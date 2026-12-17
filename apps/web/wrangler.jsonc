@@ -26,8 +26,8 @@
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
     // Static files skip the Worker, except the paths it decides on: the
-    // feedback relay, unprefixed pages that a language choice redirects, and
-    // addresses from before the static site.
+    // feedback relay, unprefixed pages that a language choice redirects, the
+    // pages with a Markdown copy, and addresses from before the static site.
     "run_worker_first": [
       "/api/*",
       "/",
@@ -42,6 +42,8 @@
       "/template",
       "/profile",
       "/changelog",
+      "/id/changelog",
+      "/fr/changelog",
       "/feedback",
       "/feedback/*",
       "/privacy",
