@@ -3,10 +3,11 @@
  * sits in front of a few paths to relay feedback (and email the maintainer
  * about it) and find similar issues, serve the contributor list
  * and the star count,
- * pick the visitor's language, forward addresses from older layouts, and
+ * pick the visitor's language, forward addresses from older layouts, answer
+ * an agent that asks for Markdown with the page's Markdown copy, and
  * serve the editor page for /editor/<id>. Résumé content never reaches it.
  */
-import { S } from "@mobily/ts-belt";
+import { O, S } from "@mobily/ts-belt";
 import { CONTRIBUTORS_PATH } from "../src/lib/contributors";
 import { SIMILAR_ISSUES_PATH } from "../src/lib/feedback/similar-issues";
 import { STARS_PATH } from "../src/lib/github-stars";
@@ -14,6 +15,12 @@ import { appPageFor, legacyTarget } from "../src/lib/route-rules";
 import { serveContributors } from "./contributors";
 import { FeedbackError, fileFeedback } from "./feedback";
 import { localeRedirect } from "./locale";
+import {
+  markdownTwin,
+  serveMarkdown,
+  variesOnAccept,
+  wantsMarkdown,
+} from "./markdown";
 import type { NotifyEnv } from "./notify";
 import { serveSimilarIssues } from "./similar-issues";
 import { serveStars } from "./stars";
@@ -90,10 +97,18 @@ export default {
     const legacy = legacyTarget(url);
     if (legacy) return Response.redirect(legacy.href, 301);
 
+    const twin = markdownTwin(url.pathname);
+    if (O.isSome(twin) && wantsMarkdown(request)) {
+      return serveMarkdown(request, twin, env.ASSETS);
+    }
+
     const redirect = localeRedirect(request, url);
     if (redirect) return redirect;
     const page = appPageFor(url.pathname);
-    if (!page) return env.ASSETS.fetch(request);
+    if (!page) {
+      const response = await env.ASSETS.fetch(request);
+      return O.isSome(twin) ? variesOnAccept(response) : response;
+    }
     return unindexed(
       await env.ASSETS.fetch(new Request(new URL(page, url), request)),
     );

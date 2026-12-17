@@ -5,6 +5,18 @@
   Content-Security-Policy: frame-ancestors 'none'
   Strict-Transport-Security: max-age=31536000
 
+/
+  Link: </llms.txt>; rel="describedby"; type="text/markdown", </sitemap-index.xml>; rel="sitemap"; type="application/xml", <https://github.com/rimzzlabs/lanjut/blob/main/LICENSE>; rel="license"
+
+/id/changelog
+  Link: </id/changelog.md>; rel="alternate"; type="text/markdown"
+
+/fr/changelog
+  Link: </fr/changelog.md>; rel="alternate"; type="text/markdown"
+
+/changelog
+  Link: </changelog.md>; rel="alternate"; type="text/markdown"
+
 /sw.js
   Cache-Control: no-cache
 

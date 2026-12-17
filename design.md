@@ -168,7 +168,8 @@ editorial
   title over its description. From `lg` the version column stays in view while its
   release scrolls past. From `xl` a Versions list stays in view on the right, marks
   the release being read, and scrolls on its own, keeping that release in view. Below `md` the version sits over the
-  highlights. The same history is Markdown at `/changelog.md`.
+  highlights. The same history is Markdown at `/changelog.md`, and the
+  changelog page answers with it when a request accepts `text/markdown`.
 - A résumé card is one link: its title stretches over the whole card
   (`CARD_LINK`), so there is no button inside it to compete. Its actions sit in a
   "…" menu that lifts above the link. Hover and focus ring the whole card.
