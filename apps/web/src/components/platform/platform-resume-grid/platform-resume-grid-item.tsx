@@ -29,7 +29,10 @@ export function PlatformResumeGridItem(props: PlatformResumeGridItemProps) {
   const document = useResumeDocument(resume.id, resume.updatedAt);
 
   return (
-    <Card size="sm" className={cn("relative gap-3 p-1.5 pb-3", CARD_LINK_RING)}>
+    <Card
+      size="sm"
+      className={cn("relative h-full gap-3 p-1.5 pb-3", CARD_LINK_RING)}
+    >
       <PlatformPaperFrame>
         <PlatformResumeSheet document={document} />
       </PlatformPaperFrame>

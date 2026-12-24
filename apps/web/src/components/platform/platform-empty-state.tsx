@@ -6,10 +6,10 @@ import {
   EmptyTitle,
 } from "@lanjut/ui/components/empty";
 import { cn } from "@lanjut/ui/lib/utils";
-import { TrayIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import { useProfileLabel } from "@/hooks/use-profile-label";
 import { selectActiveProfile, useProfileStore } from "@/lib/store";
+import { PlatformEmptyPaper } from "./platform-empty-paper";
 import { PlatformLibraryStart } from "./platform-library-start/platform-library-start";
 
 /**
@@ -36,10 +36,12 @@ export function PlatformEmptyState(props: {
         aria-hidden={unknown}
       >
         <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <TrayIcon />
+          <EmptyMedia className="mb-4">
+            <PlatformEmptyPaper />
           </EmptyMedia>
-          <EmptyTitle>{title}</EmptyTitle>
+          <EmptyTitle className="font-brand text-xl font-bold tracking-[-0.02em]">
+            {title}
+          </EmptyTitle>
           <EmptyDescription>{description}</EmptyDescription>
         </EmptyHeader>
       </Empty>

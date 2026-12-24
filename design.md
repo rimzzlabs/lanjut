@@ -85,14 +85,22 @@ editorial
   page is one panel under the navbar: a border on its top and left, a `rounded-xl`
   top-left corner, and no gap to the window's right and bottom edges. Below `md`
   the navbar has a bottom border and the page fills the screen. The page scrolls
-  inside the panel (`PlatformPageScroll`), not the window. Collapsed on
+  inside the panel (`PlatformPageScroll`), not the window. After a move inside the
+  app, the new page rises 6px and fades in over `--motion-3` (`app-page-enter`, on
+  the panel's `data-navigated`); a document load does not play it. Collapsed on
   desktop, the sidebar folds to a rail of icons with tooltips. The résumé list hides
   there, and a create button takes its place.
-- The sidebar reads top to bottom with no gaps: the wordmark, then Dashboard,
-  Templates, and Profiles, then "Recent" with the five résumés edited last and
-  "View all" when there are more, then Other (Guide, Changelog, and Send feedback)
-  and Support. With no résumé saved, "Recent" is left out, not shown empty.
-  Changelog shows a dot until the person opens it after a release. A résumé's menu
+- The active sidebar item, a page or the open résumé, sits on a raised mark: the
+  white in light (8% white in dark) with a faint ring and a small shadow, its icon in
+  `primary-ink` (`PlatformSidebarActiveMark`). Every item shares one motion layout
+  id, so the mark slides to the next item with a spring.
+- The sidebar holds the work at the top and help at the foot. At the top: the
+  wordmark, then Dashboard, Templates, and Profiles with no group label, then
+  "Recent" with the five résumés edited last and "View all" when there are more.
+  At the foot, pinned under the free space: Other (Guide, Changelog, and Send
+  feedback) and Support, so they never move as Recent grows or shrinks. With no
+  résumé saved, "Recent" is left out, not shown empty. Changelog shows a still dot
+  (it does not pulse) until the person opens it after a release. A résumé's menu
   offers Delete even while it is open; deleting the open résumé returns to the
   library first.
 - In the desktop app, the sidebar footer shows "AI assistant connected" while an
@@ -115,8 +123,8 @@ editorial
   form below `md`). Below `sm` the two header buttons split the row, so every
   card stays on screen.
 - The navbar holds the sidebar trigger, the breadcrumb, and the save state on the
-  left; below `md` the breadcrumb hides. On the right it holds two 36px controls only: the GitHub link (icon only
-  below `md`) and the profile menu. The profile menu is the active profile's avatar
+  left; below `md` the breadcrumb hides. On the right it holds two 36px controls only: the GitHub link, a ghost
+  button in muted text (icon only below `md`), and the profile menu. The profile menu is the active profile's avatar
   alone (photo or initials); its name, "Guest" until the person saves a profile,
   is for screen readers. It opens a card with the avatar, name, person, and email,
   the switch between profiles (each with its résumé count), and Settings,
@@ -164,8 +172,9 @@ editorial
 - The library (`/editor`) and the template page (`/template`) share one frame: a page
   header (title on the left, search and actions on the right, a hairline rule under
   them) over sections in a column that fills the page panel, so a wide screen
-  gets more résumé columns, not wider margins. Each section has a small semibold
-  heading over its content.
+  gets more résumé columns, not wider margins. The page title is in the brand face
+  (Plus Jakarta Sans, extra bold, `text-3xl` from `sm`), and each section has a
+  bold heading in the brand face over its content.
 - The changelog (`/changelog`) is one release history in the same column: the
   title and a subtitle over a hairline rule, then one row per release. On the left
   of a row: the version in mono, which links to its GitHub release, the date, and
@@ -178,21 +187,27 @@ editorial
 - A résumé card is one link: its title stretches over the whole card
   (`CARD_LINK`), so there is no button inside it to compete. Its actions sit in a
   "…" menu that lifts above the link. Hover and focus ring the whole card.
-- The library leads with the résumé edited last: a wide card with its sheet, title,
+- The library leads with the résumé edited last: a wide card with its sheet (288px
+  wide from `sm`), its title in the brand face,
   template, edit time, a quiet "Open editor →" label, its readiness as a ring
   (`ProgressRing`) with the percent inside and "Readiness" under it (below `sm`,
   a 16px ring and "60% ready" under the edit time, so the title keeps its width),
   and the "…" menu (Rename, Duplicate, Download,
   Delete) in its corner. Below `md` a tap opens a drawer with
   every page and all the actions. Then the start row: four
-  tiles (Blank, Sample, Import a file, Browse templates). The first three open the
+  tiles (Blank, Sample, Import a file, Browse templates). A tile lifts 2px on hover
+  and settles on press, and reduced motion keeps it still. The first three open the
   create Sheet with that source chosen, and Blank and Sample open on the Template
   step. Then all résumés, sorted by last edit or name, as a grid of cards or a list of
-  rows. Between the start row and all résumés, a thank-you band shows the
+  rows. A new sort or search moves each card or row to its next place, and the
+  ones a search drops fade out (`PlatformResumeMotionItem`, motion layout); reduced
+  motion keeps the fade and drops the movement. Between the start row and all
+  résumés, a thank-you band shows the
   contributors' avatars (from GitHub, refreshed daily at 00:00 UTC) beside an
   invitation and a "Contribute on GitHub" link; without the list, the invitation
   stands alone. A search shows only the matches. An empty library shows the empty
-  message over the start row.
+  message over the start row: two blank résumé pages, fanned (`PlatformEmptyPaper`,
+  the still form of `PlatformPaperSkeleton`), over a title in the brand face.
 - From `lg` the template page is a list beside a preview. The list is a radio group
   of template rows (sheet, name, description) that stays in view. The preview card
   shows the chosen template at full size, every page, on the sample or on one saved
@@ -409,8 +424,9 @@ column is `w-11/12 max-w-5xl` centered.
   `.landing-rise` plays once on load on the hero headline, deck, and reader, staggered
   120ms with `--rise`. It rises 16px and does not fade, because a fade from opacity 0
   holds back the largest contentful paint until it ends. Reduced motion turns it off.
-  It lives in `apps/web/src/styles/globals.css`. The static sections below the hero have
-  no scroll motion.
+  It lives in `apps/web/src/styles/globals.css`. The sections below the hero rise
+  into place on a CSS scroll timeline (`.landing-reveal`), and every word stays in
+  the HTML. Where the browser has no scroll timeline, they show at rest.
 - The reader sheet's intro sweep is the landing page's one authored motion. It is
   described under "Landing world: Two Readers".
 - Inside React islands and the app, `motion/react` carries the motion.

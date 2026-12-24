@@ -1,6 +1,5 @@
 import {
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
@@ -19,6 +18,10 @@ import {
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
 } from "@/lib/routes";
+import {
+  ACTIVE_MARK_BUTTON,
+  PlatformSidebarActiveMark,
+} from "./platform-sidebar-active-mark";
 import { PlatformSidebarCollapsedCreate } from "./platform-sidebar-collapsed-create";
 
 export function PlatformSidebarPlatform() {
@@ -26,37 +29,44 @@ export function PlatformSidebarPlatform() {
   const view = useWorkspaceView();
   const t = useTranslations("platform.sidebar");
   const tp = useTranslations("profile");
+  const onLibrary =
+    view === "library" && S.startsWith(pathname, EDITOR_PATHNAME);
+  const onTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
+  const onProfiles = S.startsWith(pathname, PROFILE_PATHNAME);
 
   return (
     <SidebarGroup id="tour-sidebar-nav">
-      <SidebarGroupLabel>{t("platform")}</SidebarGroupLabel>
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton
-            isActive={
-              view === "library" && S.startsWith(pathname, EDITOR_PATHNAME)
-            }
+            isActive={onLibrary}
             tooltip={t("dashboard")}
+            className={ACTIVE_MARK_BUTTON}
             render={<Link href={EDITOR_PATHNAME} />}
           >
+            {onLibrary && <PlatformSidebarActiveMark />}
             <LayoutIcon /> {t("dashboard")}
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton
-            isActive={S.startsWith(pathname, TEMPLATE_PATHNAME)}
+            isActive={onTemplates}
             tooltip={t("browseTemplate")}
+            className={ACTIVE_MARK_BUTTON}
             render={<Link href={TEMPLATE_PATHNAME} />}
           >
+            {onTemplates && <PlatformSidebarActiveMark />}
             <SquaresFourIcon /> {t("browseTemplate")}
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton
-            isActive={S.startsWith(pathname, PROFILE_PATHNAME)}
+            isActive={onProfiles}
             tooltip={tp("profiles")}
+            className={ACTIVE_MARK_BUTTON}
             render={<Link href={PROFILE_PATHNAME} />}
           >
+            {onProfiles && <PlatformSidebarActiveMark />}
             <IdentificationCardIcon /> {tp("profiles")}
           </SidebarMenuButton>
         </SidebarMenuItem>

@@ -157,6 +157,11 @@ export default defineConfig({
     // build gives workers only the plugins listed here, and the PDF styles
     // import the compiled app stylesheet.
     worker: { format: "es", plugins: () => [tailwindcss()] },
+    // The app pages load their code on demand. Vite would find a page's
+    // libraries only on its first visit, bundle them again, and answer the
+    // old request with "504 Outdated Optimize Dep", which blanks the page.
+    // Scanning every source file at startup bundles them all once.
+    optimizeDeps: { entries: ["src/**/*.{astro,tsx}"] },
     // nextstepjs ships extensionless ESM imports, which Node cannot load
     // during prerender. Bundling it lets Vite resolve them.
     ssr: { noExternal: ["nextstepjs"] },

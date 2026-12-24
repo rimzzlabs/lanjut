@@ -83,14 +83,14 @@ function PlatformLibraryContinueSkeleton() {
         {t("continue")}
       </PlatformSectionHeading>
       <Card className="flex-row gap-0 p-1.5">
-        <div className="w-28 shrink-0 sm:w-60">
+        <div className="w-28 shrink-0 sm:w-72">
           <PlatformPaperFrame>
             <PlatformPaperSkeleton />
           </PlatformPaperFrame>
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-4 px-4 py-2 sm:justify-between sm:px-6 sm:py-4">
           <div className="flex flex-col gap-1 sm:gap-2">
-            <Skeleton className="h-6 w-1/2" />
+            <Skeleton className="h-6 w-1/2 sm:h-7" />
             <Skeleton className="h-4 w-1/3" />
             <div className="mt-1 sm:hidden">
               <PlatformResumeReadinessLineSkeleton />

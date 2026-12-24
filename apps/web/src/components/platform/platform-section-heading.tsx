@@ -8,7 +8,7 @@ export function PlatformSectionHeading(props: {
   return (
     <h2
       id={props.id}
-      className="flex items-center gap-2 text-sm font-semibold tracking-tight"
+      className="flex items-center gap-2 font-brand text-base font-bold tracking-[-0.015em]"
     >
       {props.children}
     </h2>

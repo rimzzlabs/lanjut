@@ -33,7 +33,7 @@ export function PlatformSidebarChangelog() {
             <span className="sr-only">, {t("changelogUnseen")}</span>
             <span
               aria-hidden
-              className="ml-auto size-2 shrink-0 animate-pulse rounded-full bg-primary motion-reduce:animate-none group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:top-1 group-data-[collapsible=icon]:right-1"
+              className="ml-auto size-2 shrink-0 rounded-full bg-primary group-data-[collapsible=icon]:absolute group-data-[collapsible=icon]:top-1 group-data-[collapsible=icon]:right-1"
             />
           </>
         )}

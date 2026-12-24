@@ -54,7 +54,7 @@ export function PlatformLibraryContinue(props: { resume: ResumeIndexEntry }) {
       </PlatformSectionHeading>
 
       <Card className={cn("relative flex-row gap-0 p-1.5", CARD_LINK_RING)}>
-        <div className="w-28 shrink-0 sm:w-60">
+        <div className="w-28 shrink-0 sm:w-72">
           <PlatformPaperFrame>
             <PlatformResumeSheet document={document} />
           </PlatformPaperFrame>
@@ -62,7 +62,7 @@ export function PlatformLibraryContinue(props: { resume: ResumeIndexEntry }) {
 
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-4 px-4 py-2 sm:justify-between sm:px-6 sm:py-4">
           <div className="flex min-w-0 flex-col gap-1 md:pr-10">
-            <h3 className="min-w-0 text-base font-semibold tracking-tight sm:text-lg">
+            <h3 className="min-w-0 font-brand text-base font-bold tracking-[-0.02em] sm:text-xl">
               {isMobile && (
                 <button
                   type="button"

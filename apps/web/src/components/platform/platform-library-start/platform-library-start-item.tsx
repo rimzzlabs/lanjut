@@ -3,8 +3,9 @@ import { Link } from "@/i18n/navigation";
 
 // The icon box sits 12px inside the tile, so `rounded-sm` (9.6px) stays
 // concentric with the tile's `rounded-xl` (22.4px).
+// A tile lifts 2px on hover and settles on press; reduced motion keeps it still.
 const TILE =
-  "group/start flex h-full w-full cursor-pointer items-center gap-3 sm:items-start rounded-xl bg-card p-3 text-left ring-1 ring-foreground/10 outline-none transition-[background-color,box-shadow] hover:bg-muted/50 hover:ring-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50";
+  "group/start flex h-full w-full cursor-pointer items-center gap-3 sm:items-start rounded-xl bg-card p-3 text-left ring-1 ring-foreground/10 outline-none transition-[background-color,box-shadow,translate] duration-(--motion-2) ease-(--ease-snappy) hover:-translate-y-0.5 hover:shadow-[0_6px_16px_-8px_rgb(0_0_0/0.18)] hover:ring-foreground/20 active:translate-y-0 active:shadow-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:hover:translate-y-0";
 
 interface StartTileProps {
   icon: Icon;

@@ -33,8 +33,8 @@ export function PlatformNavbar() {
           <ExternalLink
             href={REPO_URL}
             className={cn(
-              buttonVariants({ variant: "outline" }),
-              "gap-2 bg-neutral-800 hover:bg-neutral-700 dark:bg-background text-neutral-50 hover:text-neutral-50 dark:text-stone-50 max-md:w-9 max-md:px-0",
+              buttonVariants({ variant: "ghost" }),
+              "gap-2 text-muted-foreground hover:text-foreground max-md:w-9 max-md:px-0",
             )}
           >
             <GithubMarkIcon />

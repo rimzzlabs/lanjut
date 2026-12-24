@@ -30,7 +30,7 @@ export function PlatformResumeListItem(props: PlatformResumeListItemProps) {
 
   return (
     <Item
-      render={<li />}
+      render={<div />}
       size="sm"
       className="relative flex-nowrap rounded-lg p-1.5 pr-2 hover:bg-muted/60 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-ring/50"
     >

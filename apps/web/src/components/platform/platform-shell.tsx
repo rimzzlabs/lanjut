@@ -3,7 +3,8 @@ import {
   SidebarFooter,
   SidebarInset,
 } from "@lanjut/ui/components/sidebar";
-import type { PropsWithChildren } from "react";
+import { type PropsWithChildren, useEffect, useRef } from "react";
+import { APP_NAVIGATE_EVENT } from "@/components/platform/platform-app-router";
 import { PlatformDatabaseNotice } from "@/components/platform/platform-database-notice";
 import { PlatformFeedbackSheet } from "@/components/platform/platform-feedback-sheet";
 import { PlatformLibraryMemory } from "@/components/platform/platform-library-memory";
@@ -20,6 +21,18 @@ import { IS_DESKTOP } from "@/lib/build-target";
 
 /** The chrome every platform page shares: sidebar, navbar, tours, feedback. */
 export function PlatformShell(props: PropsWithChildren) {
+  const panel = useRef<HTMLDivElement>(null);
+
+  // A page enters with a short rise only after a move inside the app. On a
+  // document load the static shell already drew the page, so it stays still.
+  useEffect(() => {
+    function markNavigated() {
+      panel.current?.setAttribute("data-navigated", "");
+    }
+    window.addEventListener(APP_NAVIGATE_EVENT, markNavigated);
+    return () => window.removeEventListener(APP_NAVIGATE_EVENT, markNavigated);
+  }, []);
+
   return (
     <TourProvider>
       <PlatformSidebarProvider>
@@ -42,7 +55,11 @@ export function PlatformShell(props: PropsWithChildren) {
           <PlatformNavbar />
           {/* The page panel. Only its top-left corner rounds, and it runs to
               the window's right and bottom edges, so the page gets the room. */}
-          <div className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden bg-background md:rounded-tl-xl md:border-t md:border-l">
+          <div
+            ref={panel}
+            data-app-panel
+            className="grid min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden bg-background md:rounded-tl-xl md:border-t md:border-l"
+          >
             {props.children}
           </div>
         </SidebarInset>

@@ -30,7 +30,9 @@ export function PlatformResumeGridEmptySearch(
           <MagnifyingGlassIcon />
         </EmptyMedia>
 
-        <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+        <EmptyTitle className="font-brand text-lg font-bold tracking-[-0.02em]">
+          {t("emptyTitle")}
+        </EmptyTitle>
         <EmptyDescription className="mx-auto max-w-xl truncate">
           &ldquo;{query}&rdquo;
         </EmptyDescription>

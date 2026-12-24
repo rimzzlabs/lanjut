@@ -24,12 +24,17 @@ export function PlatformSidebar() {
 
   return (
     <SidebarContent>
-      <nav aria-label={t("label")} className="flex flex-col gap-2">
+      {/* The work sits at the top: the pages and the résumés edited last.
+          Help and support sit at the foot, so they never move as Recent
+          grows or shrinks. */}
+      <nav aria-label={t("label")} className="flex flex-1 flex-col gap-2">
         <PlatformSidebarHeader />
         <PlatformSidebarPlatform />
         <PlatformSidebarResume />
-        <PlatformSidebarOther />
-        <PlatformSidebarSupport />
+        <div className="mt-auto flex flex-col gap-2 pb-2">
+          <PlatformSidebarOther />
+          <PlatformSidebarSupport />
+        </div>
       </nav>
     </SidebarContent>
   );
