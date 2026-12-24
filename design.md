@@ -155,7 +155,10 @@ editorial
   title, résumé count, an "Active" badge). From `lg` the list stays in view beside
   the chosen profile's card: who it is, Use this profile or Active, the form, and
   Delete. The card stops at `56rem`, so the fields keep a usable width on a wide
-  screen. Below `lg` a row opens the same card in a drawer. Add new profile sits in
+  screen. The chosen row takes a soft primary edge and tint, the card names the
+  profile in the brand face, and opening another profile fades its card in
+  (`PlatformProfilesFade`, never on the first load). Below `lg` a row opens the
+  same card in a drawer. Add new profile sits in
   the page header; while its form shows, a dashed "New profile, not saved yet" row
   is the current row in the list, and the form has Cancel. Delete shows only when
   more than one profile exists, and its confirmation picks where the résumés move.

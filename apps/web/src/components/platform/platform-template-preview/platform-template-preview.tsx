@@ -1,6 +1,7 @@
 import type { Resume, ResumeIndexEntry } from "@lanjut/resume";
 import type { TemplateSummary } from "@lanjut/resume/templates";
 import { cn } from "@lanjut/ui/lib/utils";
+import { AnimatePresence } from "motion/react";
 import type { ReactNode } from "react";
 import { useId } from "react";
 import { useTranslations } from "use-intl";
@@ -86,16 +87,18 @@ export function PlatformTemplatePreview(props: PlatformTemplatePreviewProps) {
         data-paper-desk
         className="rounded-lg bg-muted p-4 sm:p-8"
       >
-        {props.preview && (
-          <PlatformTemplatePreviewFade key={props.template.id}>
-            <div inert data-template={props.template.id}>
-              <ResumeDocument
-                resume={props.preview}
-                template={props.template.id}
-              />
-            </div>
-          </PlatformTemplatePreviewFade>
-        )}
+        <AnimatePresence initial={false} mode="wait">
+          {props.preview && (
+            <PlatformTemplatePreviewFade key={props.template.id}>
+              <div inert data-template={props.template.id}>
+                <ResumeDocument
+                  resume={props.preview}
+                  template={props.template.id}
+                />
+              </div>
+            </PlatformTemplatePreviewFade>
+          )}
+        </AnimatePresence>
         {!props.preview && <EditorPreviewSkeleton />}
       </div>
     </section>
