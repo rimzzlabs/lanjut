@@ -10,6 +10,13 @@ import {
   updateSectionOfType,
   updateSections,
 } from "..";
+import {
+  foldLevel,
+  type LevelSectionType,
+  levelValue,
+  PRINTED_LEVEL_WORDS,
+  phraseLevels,
+} from "../levels";
 import { getSectionSchema } from "../schema-registry";
 import type { TemplateId } from "../templates";
 import type { HeadingMatch } from "./headings";
@@ -201,7 +208,8 @@ function fillDated(
   };
 }
 
-// Proficiency words (en + id) that end a skill or language item. Detecting them
+// Proficiency words that end a skill or language item, with every printed
+// level of each document language. Detecting them
 // splits a "Name Level Name Level" run, which is how a two-column skills grid
 // extracts once its columns are merged onto one line.
 const PROFICIENCY_WORDS = new Set([
@@ -228,11 +236,20 @@ const PROFICIENCY_WORDS = new Set([
   "dasar",
   "aktif",
   "pasif",
+  ...PRINTED_LEVEL_WORDS,
 ]);
 
 function isProficiency(word: string): boolean {
   return PROFICIENCY_WORDS.has(
-    pipe(word, S.toLowerCase, S.replaceByRe(/[^a-z]/g, "")),
+    pipe(foldLevel(word), S.replaceByRe(/[^a-z]/g, "")),
+  );
+}
+
+// A level of two words, such as "Langue maternelle", becomes its stored
+// one-word value first, so the pair split below still ends an item on it.
+function joinPhraseLevels(text: string, type: LevelSectionType): string {
+  return A.reduce(phraseLevels(type), text, (acc, [value, printed]) =>
+    S.replaceByRe(acc, new RegExp(printed, "giu"), value),
   );
 }
 
@@ -277,6 +294,7 @@ function splitProficiencyPairs(text: string): ReadonlyArray<ProficiencyPair> {
  * are present (also un-merging a two-column grid), otherwise a delimited list. */
 function fillNamedList(
   section: Section,
+  type: LevelSectionType,
   lines: ReadonlyArray<string>,
 ): Section {
   const text = pipe(
@@ -285,6 +303,7 @@ function fillNamedList(
     A.map(S.trim),
     A.reject(S.isEmpty),
     A.join(" "),
+    (joined) => joinPhraseLevels(joined, type),
   );
 
   if (
@@ -297,7 +316,7 @@ function fillNamedList(
         fields: {
           ...base.fields,
           name: plain(pair.name),
-          ...plainIfPresent("level", pair.level),
+          ...plainIfPresent("level", levelValue(type, pair.level)),
         },
       };
     });
@@ -460,12 +479,13 @@ function fillSummary(
 
 function fillLists(
   section: Section,
+  type: LevelSectionType,
   lines: ReadonlyArray<string>,
   context: ParseContext,
 ): SectionFill {
   const split = splitLinkLines(lines, context);
   return {
-    section: fillNamedList(section, split.lines),
+    section: fillNamedList(section, type, split.lines),
     leftovers: split.urls,
   };
 }
@@ -489,7 +509,7 @@ function fillSection(
       return fillCertifications(section, lines, context);
     case "skills":
     case "languages":
-      return fillLists(section, lines, context);
+      return fillLists(section, section.type, lines, context);
     default:
       return { section, leftovers: [] };
   }

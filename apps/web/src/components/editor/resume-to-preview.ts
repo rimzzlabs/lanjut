@@ -4,6 +4,7 @@ import {
   usableContactLabels,
 } from "@lanjut/resume/contact-labels";
 import { RESUME_LABELS } from "@lanjut/resume/labels";
+import { type LevelSectionType, levelLabel } from "@lanjut/resume/levels";
 import {
   type RichBlock,
   tiptapToRichBlocks,
@@ -14,7 +15,7 @@ import {
   type ReorderableSectionType,
 } from "@lanjut/resume/schema-registry";
 import { joinPresent } from "@lanjut/resume/text";
-import type { Field, Resume, Section } from "@lanjut/resume/types";
+import type { Entry, Field, Resume, Section } from "@lanjut/resume/types";
 import { A, O, pipe, S } from "@mobily/ts-belt";
 import { resolveFont } from "@/lib/fonts";
 import { localizeDateValue } from "./month-year-menu/month-year-menu-data";
@@ -31,6 +32,16 @@ import { byRecency } from "./resume-sort";
 
 function plain(field: Field | undefined): string {
   return field?.kind === "plain" ? S.trim(field.value) : "";
+}
+
+function shownLevel(
+  show: boolean,
+  type: LevelSectionType,
+  resume: Resume,
+  entry: Entry,
+): string {
+  if (!show) return "";
+  return levelLabel(type, resume.language, plain(entry.fields.level));
 }
 
 function richBlocks(field: Field | undefined): ReadonlyArray<RichBlock> {
@@ -446,7 +457,7 @@ export function resumeToPreview(resume: Resume): ResumePreview {
       A.map((entry) => ({
         id: entry.id,
         name: plain(entry.fields.name),
-        proficiency: skillsShowProficiency ? plain(entry.fields.level) : "",
+        proficiency: shownLevel(skillsShowProficiency, "skills", resume, entry),
       })),
     ),
     skillsColumns: O.mapWithDefault(
@@ -460,7 +471,12 @@ export function resumeToPreview(resume: Resume): ResumePreview {
       A.map((entry) => ({
         id: entry.id,
         name: plain(entry.fields.name),
-        proficiency: languagesShowProficiency ? plain(entry.fields.level) : "",
+        proficiency: shownLevel(
+          languagesShowProficiency,
+          "languages",
+          resume,
+          entry,
+        ),
       })),
     ),
     languagesColumns: O.mapWithDefault(

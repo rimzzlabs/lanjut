@@ -198,6 +198,12 @@
       "latest": "Terbaru",
       "fullChangelog": "Changelog lengkap di GitHub",
       "entries": {
+        "1_8_3": [
+          {
+            "title": "Perbaikan bug",
+            "description": "Level keahlian dan bahasa sekarang tampil dalam bahasa CV kamu. CV berbahasa Indonesia menampilkan \"Mahir\" dan \"Fasih\", bukan \"Advanced\" dan \"Fluent\"."
+          }
+        ],
         "1_8_2": [
           {
             "title": "Perbaikan bug",
