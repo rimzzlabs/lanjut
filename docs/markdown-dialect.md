@@ -110,6 +110,10 @@ date is empty or when the start date has " - " in it.
 Each skill or language is one list line: `- TypeScript: Advanced`, or `- Go` with no
 level. The text before the first ": " is the name.
 
+A level from the menu stays in English in the text, as it is stored. The résumé's
+language picks the printed word: `Advanced` prints as `Avancé` in French and as `Mahir`
+in Indonesian (`packages/resume/src/levels.ts`).
+
 A name that a line cannot hold takes the entry form. A name is such a name when it is
 empty or when it has ": " in it:
 

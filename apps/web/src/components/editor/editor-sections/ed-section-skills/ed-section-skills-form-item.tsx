@@ -14,13 +14,7 @@ import { type Control, Controller } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { SortableItem } from "@/components/shared/sortable-list";
 import type { SkillsFormValues } from "../resume-form-adapter-lists";
-
-const PROFICIENCY_LEVELS = [
-  "Beginner",
-  "Intermediate",
-  "Advanced",
-  "Expert",
-] as const;
+import { useLevelItems } from "../use-level-items";
 
 interface EditorSectionSkillsFormItemProps {
   id: string;
@@ -34,6 +28,7 @@ export function EditorSectionSkillsFormItem(
   props: EditorSectionSkillsFormItemProps,
 ) {
   const t = useTranslations("editor.skills");
+  const levels = useLevelItems("skills");
 
   return (
     <SortableItem id={props.id} handleLabel={t("reorder")}>
@@ -80,17 +75,18 @@ export function EditorSectionSkillsFormItem(
               const { field } = controller;
               return (
                 <Select
+                  items={levels}
                   value={field.value || null}
                   onValueChange={(value) => field.onChange(value)}
                 >
-                  <SelectTrigger className="w-[87.888%] md:w-36">
+                  <SelectTrigger className="w-[87.888%] md:w-40">
                     <SelectValue placeholder={t("proficiency")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      {PROFICIENCY_LEVELS.map((level) => (
-                        <SelectItem key={level} value={level}>
-                          {level}
+                      {levels.map((level) => (
+                        <SelectItem key={level.value} value={level.value}>
+                          {level.label}
                         </SelectItem>
                       ))}
                     </SelectGroup>

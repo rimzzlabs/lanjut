@@ -198,6 +198,12 @@
       "latest": "Latest",
       "fullChangelog": "Full changelog on GitHub",
       "entries": {
+        "1_8_3": [
+          {
+            "title": "Bug fixes",
+            "description": "Skill and language levels now print in the résumé's language. A French résumé shows \"Avancé\" and \"Courant\", not \"Advanced\" and \"Fluent\"."
+          }
+        ],
         "1_8_2": [
           {
             "title": "Bug fixes",

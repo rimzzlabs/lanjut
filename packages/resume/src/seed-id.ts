@@ -4,9 +4,8 @@ import { CURRENT_SCHEMA_VERSION } from "./types";
 
 /**
  * The Indonesian sample, the same résumé as `SEED_RESUME` in Indonesian. Dates
- * and levels keep the stored English form: the document's language turns the
- * dates into Indonesian when it renders, and the level menus list English
- * values.
+ * and levels keep the stored English form: the document's language turns
+ * them into Indonesian when it renders.
  */
 export const SEED_RESUME_ID: Resume = {
   id: "seed",

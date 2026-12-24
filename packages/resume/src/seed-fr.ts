@@ -4,8 +4,8 @@ import { CURRENT_SCHEMA_VERSION } from "./types";
 
 /**
  * The French sample, the same résumé as `SEED_RESUME` in French. Dates and
- * levels keep the stored English form: the document's language turns the
- * dates into French when it renders, and the level menus list English values.
+ * levels keep the stored English form: the document's language turns them
+ * into French when it renders.
  */
 export const SEED_RESUME_FR: Resume = {
   id: "seed",

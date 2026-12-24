@@ -14,14 +14,7 @@ import { type Control, Controller } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { SortableItem } from "@/components/shared/sortable-list";
 import type { LanguagesFormValues } from "../resume-form-adapter-lists";
-
-const LANGUAGE_LEVELS = [
-  "Native",
-  "Fluent",
-  "Professional",
-  "Conversational",
-  "Basic",
-] as const;
+import { useLevelItems } from "../use-level-items";
 
 interface EditorSectionLanguagesFormItemProps {
   id: string;
@@ -35,6 +28,7 @@ export function EditorSectionLanguagesFormItem(
   props: EditorSectionLanguagesFormItemProps,
 ) {
   const t = useTranslations("editor.languages");
+  const levels = useLevelItems("languages");
 
   return (
     <SortableItem id={props.id} handleLabel={t("reorder")}>
@@ -81,17 +75,18 @@ export function EditorSectionLanguagesFormItem(
               const { field } = controller;
               return (
                 <Select
+                  items={levels}
                   value={field.value || null}
                   onValueChange={(value) => field.onChange(value)}
                 >
-                  <SelectTrigger className="w-[87.888%] md:w-40">
+                  <SelectTrigger className="w-[87.888%] md:w-44">
                     <SelectValue placeholder={t("proficiency")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      {LANGUAGE_LEVELS.map((level) => (
-                        <SelectItem key={level} value={level}>
-                          {level}
+                      {levels.map((level) => (
+                        <SelectItem key={level.value} value={level.value}>
+                          {level.label}
                         </SelectItem>
                       ))}
                     </SelectGroup>

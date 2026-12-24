@@ -198,6 +198,12 @@
       "latest": "Dernière",
       "fullChangelog": "Historique complet sur GitHub",
       "entries": {
+        "1_8_3": [
+          {
+            "title": "Corrections de bugs",
+            "description": "Les niveaux des compétences et des langues s'affichent maintenant dans la langue du CV. Un CV en français affiche « Avancé » et « Courant », et non plus « Advanced » et « Fluent »."
+          }
+        ],
         "1_8_2": [
           {
             "title": "Corrections de bugs",
