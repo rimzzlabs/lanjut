@@ -39,7 +39,7 @@ export function EditorLayoutTemplateItem(props: EditorLayoutTemplateItemProps) {
 
       <p className="flex items-center gap-1.5 px-3 pb-2 pt-1 text-sm font-medium">
         {props.template.name}
-        <CheckIcon className="ml-auto size-3.5 text-primary opacity-0 transition-opacity group-data-checked/radio-card:opacity-100" />
+        <CheckIcon className="ml-auto size-3.5 text-primary-ink opacity-0 transition-opacity group-data-checked/radio-card:opacity-100" />
       </p>
     </RadioCard>
   );

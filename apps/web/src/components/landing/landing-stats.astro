@@ -1,0 +1,83 @@
+---
+import { type Locale, routing } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { TEMPLATES } from "@lanjut/resume/templates";
+import { A, O, pipe } from "@mobily/ts-belt";
+import { contributorsAtBuild } from "@/lib/contributors-build";
+import { formatStars } from "@/lib/github-stars";
+import { starsAtBuild } from "@/lib/github-stars-build";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslator(locale, "landing.stats");
+const count = new Intl.NumberFormat(locale);
+
+interface Stat {
+  key: string;
+  value: string;
+  live?: boolean;
+  accent?: boolean;
+}
+
+// Every number comes from the build: the GitHub counts from GitHub, the rest
+// from the code. A count GitHub did not answer stays out.
+const stars = pipe(
+  await starsAtBuild(),
+  O.map(
+    (value): Stat => ({
+      key: "stars",
+      value: formatStars(locale, value),
+      live: true,
+    }),
+  ),
+);
+const contributors = await contributorsAtBuild();
+const people = pipe(
+  contributors,
+  O.fromPredicate(A.isNotEmpty),
+  O.map(
+    (list): Stat => ({
+      key: "contributors",
+      value: count.format(A.length(list)),
+    }),
+  ),
+);
+
+const FIXED: ReadonlyArray<Stat> = [
+  { key: "templates", value: count.format(A.length(TEMPLATES)) },
+  { key: "languages", value: count.format(A.length(routing.locales)) },
+  { key: "paid", value: count.format(0), accent: true },
+];
+
+const STATS: ReadonlyArray<Stat> = pipe(
+  [stars, people],
+  A.filterMap((stat) => stat),
+  A.concat(FIXED),
+);
+---
+
+<section class="border-b border-border" aria-label={t("label")}>
+  <dl
+    class="landing-reveal mx-auto grid w-11/12 max-w-6xl grid-cols-2 gap-x-6 gap-y-10 py-12 sm:grid-cols-3 md:flex md:justify-between md:py-16"
+  >
+    {
+      STATS.map((stat) => (
+        <div class="flex flex-col-reverse gap-2">
+          <dt class="text-sm text-muted-foreground">{t(stat.key)}</dt>
+          <dd
+            class:list={[
+              "font-brand text-5xl leading-none font-extrabold tracking-[-0.04em] tabular-nums md:text-6xl",
+              stat.accent && "text-primary-ink",
+            ]}
+            data-github-stars={stat.live ? "" : undefined}
+          >
+            {stat.value}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

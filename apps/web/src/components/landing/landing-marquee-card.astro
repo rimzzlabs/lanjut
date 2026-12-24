@@ -1,0 +1,32 @@
+---
+import type { TemplateId } from "@lanjut/resume/templates";
+import type { ResumePreview } from "@/components/editor/resume-preview";
+import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
+
+interface Props {
+  id: TemplateId;
+  name: string;
+  href: string;
+  preview: ResumePreview;
+}
+
+const { id, name, href, preview } = Astro.props;
+---
+
+{/* The page holds links of its own, so it sits beside the card's link, which
+    covers the whole card, never inside it. */}
+<li
+  class="group relative w-52 shrink-0 rounded-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring md:w-60"
+>
+  <div
+    class="aspect-3/4 overflow-hidden rounded-md bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_18px_36px_-20px_rgb(0_0_0/0.3)] ring-1 ring-black/10 transition-transform duration-(--motion-2) ease-out group-hover:-translate-y-1"
+  >
+    <ResumeThumbnail resume={preview} template={id} />
+  </div>
+  <a
+    href={href}
+    class="mt-3 block text-sm font-semibold outline-none after:absolute after:inset-0 group-hover:text-primary-ink"
+  >
+    {name}
+  </a>
+</li>

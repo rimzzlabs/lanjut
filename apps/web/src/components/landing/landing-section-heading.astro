@@ -1,0 +1,28 @@
+---
+import HeadingText from "@/components/shared/heading-text.astro";
+
+interface Props {
+  heading: string;
+  body?: string;
+  id?: string;
+}
+
+const { heading, body, id } = Astro.props;
+---
+
+<div class="landing-reveal flex flex-col gap-5 md:gap-6">
+  <h2
+    id={id}
+    class="max-w-[18ch] text-[clamp(2.375rem,5.2vw,4.25rem)] leading-[0.96] font-extrabold tracking-[-0.04em] text-balance"
+  >
+    <HeadingText text={heading} />
+  </h2>
+  {
+    body && (
+      <p class="max-w-[56ch] text-base text-pretty text-muted-foreground sm:text-lg">
+        {body}
+      </p>
+    )
+  }
+  <slot />
+</div>

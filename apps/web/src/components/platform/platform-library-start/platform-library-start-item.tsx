@@ -17,7 +17,7 @@ function StartTileBody(props: StartTileProps) {
 
   return (
     <>
-      <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-muted text-muted-foreground transition-colors group-hover/start:bg-primary/10 group-hover/start:text-primary">
+      <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-muted text-muted-foreground transition-colors group-hover/start:bg-primary/10 group-hover/start:text-primary-ink">
         <TileIcon className="size-4.5" />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5 sm:pt-px">

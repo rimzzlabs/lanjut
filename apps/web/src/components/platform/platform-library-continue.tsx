@@ -91,7 +91,7 @@ export function PlatformLibraryContinue(props: { resume: ResumeIndexEntry }) {
 
           <span
             aria-hidden
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary max-md:hidden"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-ink max-md:hidden"
           >
             {t("library.openEditor")}
             <ArrowRightIcon className="size-4 transition-transform group-hover/card:translate-x-0.5" />

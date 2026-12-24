@@ -1,0 +1,58 @@
+---
+import { type Locale, localizePath } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { guidePath } from "@/lib/guides";
+import LandingSectionHeading from "./landing-section-heading.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslator(locale, "landing.ats");
+
+const RULES = ["order", "text", "headings"] as const;
+---
+
+{/* A plain answer to "what is an ATS", so a reader and an answer engine both
+    get it in one passage, right before the demo that proves it. */}
+<section class="mx-auto w-11/12 max-w-6xl pb-16 md:pb-24">
+  <LandingSectionHeading heading={t("heading")} />
+  <div class="mt-10 grid grid-cols-1 gap-12 md:mt-14 lg:grid-cols-12">
+    <div class="landing-reveal lg:col-span-7">
+      <div
+        class="flex max-w-[60ch] flex-col gap-5 text-base text-pretty text-muted-foreground sm:text-lg"
+      >
+        <p class="text-foreground">{t("p1")}</p>
+        <p>{t("p2")}</p>
+        <p>{t("p3")}</p>
+      </div>
+      <a
+        href={localizePath(guidePath("how-to-make-an-ats-resume"), locale)}
+        class="mt-8 inline-block rounded-xs font-semibold text-foreground underline underline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {t("guideLink")}
+      </a>
+    </div>
+
+    <aside class="landing-reveal lg:col-span-5" style="--stagger: 1">
+      <h3 class="text-sm font-semibold text-muted-foreground">
+        {t("rulesLabel")}
+      </h3>
+      <ul class="mt-4 border-t border-border">
+        {
+          RULES.map((rule) => (
+            <li class="border-b border-border py-5">
+              <p class="font-brand text-xl font-extrabold tracking-[-0.02em]">
+                {t(`rules.${rule}.title`)}
+              </p>
+              <p class="mt-1.5 text-pretty text-muted-foreground">
+                {t(`rules.${rule}.body`)}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+    </aside>
+  </div>
+</section>

@@ -2,6 +2,7 @@
 import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
 import { A } from "@mobily/ts-belt";
+import HeadingText from "@/components/shared/heading-text.astro";
 import { contributorsAtBuild } from "@/lib/contributors-build";
 import { DOWNLOAD_PATHNAME, TEMPLATE_PATHNAME } from "@/lib/routes";
 import { LandingClosureActions } from "./landing-closure-actions";
@@ -22,19 +23,40 @@ const downloadLabels = A.map(DOWNLOAD_LABEL_KEYS, (item) => ({
 }));
 ---
 
-{/* The last push: a centered call to action with the hero's own actions, so
-    the page ends where it starts. Under it, the people who build Lanjut. */}
+{/* The people who build Lanjut, then the last push: a primary band that
+    mirrors the hero, so the page ends where it starts. */}
 <section class="mx-auto w-11/12 max-w-6xl pb-24 md:pb-32">
-  <div class="text-center">
-    <h2
-      class="mx-auto max-w-4xl text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance"
-    >
-      {t("closeHeading")}
+  <div class="landing-reveal border-t border-border pt-8 md:pt-10">
+    <h2 class="font-brand text-2xl font-extrabold tracking-[-0.03em] md:text-3xl">
+      {t("openHeading")}
     </h2>
-    <p class="mx-auto mt-6 max-w-[52ch] text-base text-balance text-muted-foreground sm:text-lg">
+    <div class="mt-5">
+      <LandingContributors
+        client:visible
+        locale={locale}
+        pathname={pathname}
+        contributors={contributors}
+      />
+    </div>
+  </div>
+</section>
+
+<section
+  class="bg-linear-to-b from-(--band-top) to-(--band) text-white"
+>
+  <div class="mx-auto w-11/12 max-w-6xl py-24 md:py-36">
+    <h2
+      class="landing-reveal max-w-[14ch] text-[clamp(3rem,8vw,6.5rem)] leading-[0.92] font-extrabold tracking-[-0.045em] text-balance"
+    >
+      <HeadingText text={t("closeHeading")} />
+    </h2>
+    <p
+      class="landing-reveal mt-8 max-w-[52ch] text-base text-pretty text-white/80 sm:text-lg"
+      style="--stagger: 1"
+    >
       {t("closeBody")}
     </p>
-    <div class="mt-8 md:mt-10">
+    <div class="landing-reveal mt-10" style="--stagger: 2">
       <LandingClosureActions
         client:visible
         locale={locale}
@@ -43,18 +65,6 @@ const downloadLabels = A.map(DOWNLOAD_LABEL_KEYS, (item) => ({
         templatesLabel={t("heroTemplates")}
         downloadHref={localizePath(DOWNLOAD_PATHNAME, locale)}
         downloadLabels={downloadLabels}
-      />
-    </div>
-  </div>
-
-  <div class="mt-20 rounded-xl bg-card p-6 ring-1 ring-foreground/10 md:mt-28 md:p-8">
-    <h3 class="text-lg font-bold tracking-tight">{t("openHeading")}</h3>
-    <div class="mt-5">
-      <LandingContributors
-        client:visible
-        locale={locale}
-        pathname={pathname}
-        contributors={contributors}
       />
     </div>
   </div>

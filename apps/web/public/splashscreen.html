@@ -18,18 +18,18 @@
 
       :root {
         color-scheme: light dark;
-        --paper: #fdfcf7;
-        --ink: #0f2f26;
-        --muted: #0e8a66;
+        --paper: #fafafa;
+        --ink: #161616;
+        --muted: #2867e4;
       }
 
       /* The app follows the system theme, so the window that precedes it must
          too. A light splash in front of a dark app reads as a flash. */
       @media (prefers-color-scheme: dark) {
         :root {
-          --paper: #121a17;
-          --ink: #e8f2ed;
-          --muted: #3fae87;
+          --paper: #0f0f0f;
+          --ink: #f5f5f5;
+          --muted: #6ba5fb;
         }
       }
 
@@ -60,14 +60,16 @@
       }
 
       .disc {
-        transform-origin: 32px 32px;
+        transform-origin: 128px 128px;
         animation: rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
       }
 
-      .stroke {
-        stroke-dasharray: 120;
-        stroke-dashoffset: 120;
-        animation: draw 880ms cubic-bezier(0.65, 0, 0.35, 1) 240ms both;
+      .stem {
+        animation: pop 520ms cubic-bezier(0.22, 1, 0.36, 1) 200ms both;
+      }
+
+      .page {
+        animation: drop 620ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both;
       }
 
       .wordmark {
@@ -90,9 +92,14 @@
         }
       }
 
-      @keyframes draw {
+      @keyframes drop {
+        from {
+          opacity: 0;
+          transform: translate(28px, -28px);
+        }
         to {
-          stroke-dashoffset: 0;
+          opacity: 1;
+          transform: translate(0, 0);
         }
       }
 
@@ -133,12 +140,10 @@
 
       @media (prefers-reduced-motion: reduce) {
         .disc,
-        .stroke,
+        .stem,
+        .page,
         .wordmark {
           animation: none;
-        }
-        .stroke {
-          stroke-dashoffset: 0;
         }
         /* The spinner still turns: it is a progress signal, not decoration. */
         .spinner {
@@ -152,24 +157,15 @@
     <div class="stack">
       <svg
         class="mark"
-        viewBox="0 0 64 64"
+        viewBox="0 0 256 256"
         xmlns="http://www.w3.org/2000/svg"
         role="img"
         aria-label="Lanjut"
       >
-        <defs>
-          <clipPath id="tile"><circle cx="32" cy="32" r="32" /></clipPath>
-        </defs>
-        <circle class="disc" cx="32" cy="32" r="32" fill="#0e8a66" />
-        <g clip-path="url(#tile)">
-          <path
-            class="stroke"
-            d="M14 18 H42 C51 18 51 32 42 32 H22 C13 32 13 46 22 46 H72"
-            fill="none"
-            stroke="#ffffff"
-            stroke-width="6.5"
-            stroke-linecap="round"
-          />
+        <rect class="disc" width="256" height="256" rx="58" fill="#2867e4" />
+        <g fill="#ffffff" transform="translate(28.16 28.16) scale(0.78)">
+          <path class="stem" d="M79.55 40.00 L81.56 40.00 C97.35 40.00 105.78 50.04 103.03 65.60 L91.60 130.43 C88.58 147.54 102.40 164.00 119.77 164.00 L183.29 164.00 C199.08 164.00 207.84 174.44 205.10 189.99 L204.68 192.37 C202.33 205.72 190.07 216.00 176.52 216.00 L58.60 216.00 C41.23 216.00 27.42 199.54 30.43 182.43 L51.38 63.63 C53.73 50.28 65.99 40.00 79.55 40.00 Z" />
+          <path class="page" d="M142.09 40.00 L187.87 40.00 C190.14 40.00 192.44 41.08 193.89 42.84 L222.21 77.23 C223.63 78.95 224.26 81.35 223.87 83.54 L215.76 129.55 C215.11 133.20 211.77 136.00 208.07 136.00 L127.92 136.00 C123.18 136.00 119.41 131.51 120.23 126.85 L134.41 46.45 C135.05 42.80 138.39 40.00 142.09 40.00 Z" />
         </g>
       </svg>
       <div class="wordmark" aria-hidden="true">Lanjut</div>

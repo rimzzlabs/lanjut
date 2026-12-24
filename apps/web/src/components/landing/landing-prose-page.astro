@@ -35,8 +35,6 @@ const hasRail = Astro.slots.has("rail");
   >
     {tNav("skipToContent")}
   </a>
-
-  <Font slot="head" cssVariable="--font-landing" preload />
   <Font slot="head" cssVariable="--font-machine" />
   <LandingNavbar locale={locale} pathname={pathname} />
   {/* The navbar's own container, so the text starts under the logo and a

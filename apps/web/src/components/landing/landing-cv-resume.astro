@@ -1,0 +1,35 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import LandingSectionHeading from "./landing-section-heading.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = getTranslator(Astro.props.locale, "landing.cvResume");
+const TERMS = ["resume", "cv"] as const;
+---
+
+<section class="mx-auto w-11/12 max-w-6xl pb-24 md:pb-36">
+  <LandingSectionHeading heading={t("heading")} body={t("note")} />
+  <dl
+    class="mt-12 grid grid-cols-1 border-t border-border md:mt-16 md:grid-cols-2"
+  >
+    {
+      TERMS.map((term, index) => (
+        <div
+          class="landing-reveal border-border pt-8 pb-4 md:pt-10 md:odd:pr-12 md:even:border-l md:even:pl-12"
+          style={`--stagger: ${index}`}
+        >
+          <dt class="font-brand text-[clamp(3.5rem,9vw,7.5rem)] leading-[0.9] font-extrabold tracking-[-0.05em]">
+            {t(`${term}.title`)}
+          </dt>
+          <dd class="mt-6 max-w-[44ch] text-base text-pretty text-muted-foreground sm:text-lg">
+            {t(`${term}.body`)}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

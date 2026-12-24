@@ -67,7 +67,7 @@ function CodeStatus(props: { draft: CodeDraft | null }) {
   }
   return (
     <>
-      <CheckCircleIcon weight="fill" className="shrink-0 text-primary" />
+      <CheckCircleIcon weight="fill" className="shrink-0 text-primary-ink" />
       {t("statusValid")}
     </>
   );

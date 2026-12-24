@@ -20,6 +20,8 @@
 - Exports: PDF, Word (.docx), plain text (.txt), JSON, and YAML.
 - Import: a PDF resume with real text (not a scan), or a JSON or YAML file exported from Lanjut.
 - Templates: twenty (Awal, Ketat, Luasa, Tebal, Klasik, Ketik, Polos, Garis, Anggun, Tegas, Segar, Rapi, Lugas, Kertas, Jurnal, Kode, Mesin, Ringkas, Tengah, Elok). A template changes the look only, never the reading order.
+- Templates by job: Awal for a first job or a fresh graduate, Kode for software engineers, Polos for strict applicant tracking systems, Klasik for law, finance, and formal roles, Kertas for research and teaching, and Ringkas to fit a long career on one page.
+- Resume or CV: Lanjut makes the same ATS-friendly document under either name. In the United States and Canada it is a résumé; in the UK, Europe, India, Indonesia, and much of the world it is a CV.
 - Readiness: a meter shows what a resume still needs, and counts only the person's own words.
 - Languages: English, Indonesian, and French, for the app and for a resume's headings and dates. Each language has its own sample resume.
 - Indonesian: at https://lanjut.org/id, Lanjut is a free ATS CV builder (pembuat CV ATS gratis), with no sign-up and no account (tanpa daftar, tanpa akun).
@@ -30,7 +32,7 @@
 
 ## Pages
 
-- [Home](https://lanjut.org): what Lanjut does, a picture of the editor, a live demo of the text an ATS reads back from a resume, and common questions
+- [Home](https://lanjut.org): what Lanjut does, a picture of the editor, the four steps from a blank page to a download, what an ATS does with a resume, a live demo of the text an ATS reads back from a resume, a template for each kind of job, resume or CV, common questions, and the guides
 - [Editor](https://lanjut.org/editor): start from a blank page, the sample, a resume file, or a template
 - [Templates](https://lanjut.org/template): the twenty templates, each shown on a full page
 - [Changelog](https://lanjut.org/changelog): the highlights of every release, newest first. The same history as Markdown: [changelog.md](https://lanjut.org/changelog.md)

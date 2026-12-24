@@ -35,7 +35,7 @@ export function PlatformTemplateListItem(props: PlatformTemplateListItemProps) {
 
       <CheckIcon
         weight="bold"
-        className="absolute top-3 right-3 size-4 text-primary opacity-0 transition-opacity group-data-checked/radio-card:opacity-100"
+        className="absolute top-3 right-3 size-4 text-primary-ink opacity-0 transition-opacity group-data-checked/radio-card:opacity-100"
       />
     </RadioCard>
   );

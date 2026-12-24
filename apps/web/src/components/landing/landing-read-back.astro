@@ -1,6 +1,7 @@
 ---
 import type { Locale } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
+import HeadingText from "@/components/shared/heading-text.astro";
 import { LandingReaders } from "./landing-readers";
 
 interface Props {
@@ -17,7 +18,7 @@ const t = getTranslator(locale, "landing");
     <h2
       class="text-[clamp(2rem,4vw,3rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance md:col-span-6"
     >
-      {t("readersHeading")}
+      <HeadingText text={t("readersHeading")} />
     </h2>
     <p class="max-w-[52ch] text-muted-foreground md:col-span-6">
       {t("readersBody")}

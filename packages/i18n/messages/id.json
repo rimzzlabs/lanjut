@@ -1825,19 +1825,11 @@
     "cta": "Lanjut ke editor",
     "allTemplates": "Lihat semua 20 template",
     "noAccount": "Tanpa akun. Tanpa unggah.",
-    "looksHeading": "Pilih tampilan apa saja. Software tetap membacanya dengan benar.",
-    "looksBody": "Dua puluh template, masing-masing dengan huruf dan spasinya sendiri. Software rekrutmen membaca halaman dari atas ke bawah, jadi semua template menyusun bagian CV kamu dengan urutan sederhana yang sama. Yang berubah cuma tampilannya.",
-    "looksShowcase": {
-      "awal": "Titik awal. Bersih dan simpel, kontak di kanan, dan ada ruang buat semua bagian. Kalau bingung, mulai dari sini.",
-      "tebal": "Buat CV yang mau langsung menonjol. Nama besar dan judul tebal bikin tiap bagian gampang ditemukan sekilas.",
-      "klasik": "Formal dan kalem, pakai huruf tradisional ala buku, dengan nama di tengah atas. Cocok buat kerja di bidang hukum, keuangan, dan akademik.",
-      "ketik": "Dibuat buat developer. Nama, judul, dan tanggal kelihatan seperti diketik pakai mesin tik, isinya tetap enak dibaca.",
-      "tegas": "Judul klasik dengan bilah tebal di atas teks modern yang bersih. Tegas, tapi tetap enak dibaca walau riwayatmu panjang."
+    "marquee": {
+      "heading": "Dua puluh template, semuanya gratis.",
+      "body": "Tiap template punya huruf dan jarak sendiri, dan semuanya tetap memakai urutan atas ke bawah yang dibaca ATS. Pilih sekarang, atau ganti kapan saja di editor.",
+      "pause": "Jeda template yang bergerak"
     },
-    "looksTry": "Coba di CV di bawah",
-    "looksTried": "Dipakai di CV di bawah",
-    "looksMoreHeading": "Mau lihat yang lain?",
-    "looksMoreBody": "Masih ada 15 template lagi di halaman template. Masing-masing tampil satu halaman penuh, pakai contoh atau CV kamu sendiri.",
     "lookAwal": "Polos dan lega",
     "lookTebal": "Nama besar, judul tebal",
     "lookKlasik": "Tradisional, rata tengah",
@@ -1930,7 +1922,27 @@
         "question": "Bisa pasang foto?",
         "answer": "Iya, foto bisa dipasang di header. Fotonya opsional dan mati secara bawaan. Foto muncul di PDF dan .docx, file .txt nggak menyertakannya, dan foto nggak pernah mengubah teks yang dibaca software."
       },
-      "guideLink": "Baca panduan lengkapnya"
+      "guideLink": "Baca panduan lengkapnya",
+      "noExperience": {
+        "question": "Gimana cara bikin CV tanpa pengalaman kerja?",
+        "answer": "Mulai dari template yang punya ruang untuk semua bagian, misalnya Awal. Geser Pendidikan ke atas, lalu pakai Proyek, Magang, dan Organisasi untuk tugas kuliah, proyek pribadi, dan kegiatan sukarela. Bagian yang nggak relevan bisa kamu sembunyikan."
+      },
+      "length": {
+        "question": "CV sebaiknya berapa halaman?",
+        "answer": "Satu halaman cocok untuk kebanyakan orang dengan pengalaman di bawah sepuluh tahun, dan dua halaman adalah batas untuk kebanyakan lowongan. CV akademik boleh lebih panjang. Pratinjau menunjukkan batas halaman saat kamu mengetik, dan satu entri nggak pernah terpotong ke dua halaman."
+      },
+      "phone": {
+        "question": "Bisa bikin CV di HP?",
+        "answer": "Bisa. Lanjut jalan di browser HP dan tablet, dengan editor dan unduhan yang sama. Layar yang lebih besar bikin edit panjang lebih nyaman."
+      },
+      "desktop": {
+        "question": "Ada aplikasi desktop?",
+        "answer": "Ada. Aplikasi desktop Lanjut gratis untuk Mac, Windows, dan Linux. Aplikasinya jalan penuh tanpa internet dan menyimpan CV kamu di komputermu. Butuh macOS 13 ke atas, atau Windows 10 ke atas."
+      },
+      "ai": {
+        "question": "Bisa minta bantuan asisten AI untuk menulis CV?",
+        "answer": "Bisa, di aplikasi desktop. Kamu bisa menghubungkan asisten AI yang sudah kamu pakai, seperti Claude atau Codex, lalu minta dia meringkas poin atau menyesuaikan ringkasan dengan lowongan. Fitur ini mati sampai kamu menyalakannya, dan versi web nggak punya fitur ini."
+      }
     },
     "heroLead": "Bikin CV ramah ATS,",
     "heroAccent": "gratis.",
@@ -2021,7 +2033,104 @@
       },
       "privacyLink": "Lihat kapan saja Lanjut terhubung ke server"
     },
-    "openHeading": "Dibangun secara terbuka"
+    "openHeading": "Dibangun secara terbuka",
+    "stats": {
+      "label": "Lanjut dalam angka",
+      "stars": "bintang GitHub",
+      "contributors": "kontributor",
+      "templates": "template",
+      "languages": "bahasa",
+      "paid": "paket berbayar"
+    },
+    "steps": {
+      "heading": "Dari halaman kosong sampai CV siap kirim.",
+      "body": "Empat langkah, tanpa daftar akun. Semuanya jalan di browser kamu.",
+      "start": {
+        "title": "Mulai sesukamu",
+        "body": "Mulai dari halaman kosong, contoh, template, atau PDF CV lamamu."
+      },
+      "write": {
+        "title": "Isi tiap bagian",
+        "body": "Ketik di formulir yang simpel. Lanjut atur judul bagian dan format tanggal sesuai bahasa CV kamu."
+      },
+      "check": {
+        "title": "Cek yang masih kurang",
+        "body": "Meteran kesiapan menunjukkan apa yang masih kurang di CV kamu, dan cuma menghitung tulisanmu sendiri."
+      },
+      "send": {
+        "title": "Unduh dan lamar",
+        "body": "Ambil PDF untuk formulir lamaran, file Word kalau rekruter minta, atau teks biasa buat ditempel."
+      }
+    },
+    "ats": {
+      "heading": "Apa yang ATS lakukan dengan CV kamu.",
+      "p1": "Applicant tracking system (ATS) adalah software yang dipakai banyak perusahaan untuk mengumpulkan lamaran kerja. Saat kamu mengunggah CV, ATS mengambil teks dari file lalu memilahnya ke beberapa kolom: nama, kontak, pengalaman kerja, pendidikan, dan keahlian. Rekruter lalu mencari dan menyaring kolom-kolom itu.",
+      "p2": "ATS membaca halaman dari atas ke bawah, satu baris demi satu baris. Dua kolom, tabel, kotak teks, dan teks di dalam gambar bisa merusak urutan itu, jadi jabatan bisa nyasar ke perusahaan yang salah atau satu bagian hilang begitu saja.",
+      "p3": "Lanjut menjaga setiap template dalam satu urutan baca. Kamu bebas ganti font, jarak, dan warna, sementara teks di baliknya tetap dalam urutan yang ATS harapkan. Demo di bawah menunjukkan dua cara baca dari halaman yang sama.",
+      "rulesLabel": "Yang ATS butuhkan",
+      "rules": {
+        "order": {
+          "title": "Satu urutan baca",
+          "body": "Dari atas ke bawah, tanpa kolom atau tabel yang bikin bingung."
+        },
+        "text": {
+          "title": "Teks asli",
+          "body": "Kata-kata yang bisa dipilih dan disalin, bukan teks yang digambar di dalam gambar."
+        },
+        "headings": {
+          "title": "Judul bagian yang lazim",
+          "body": "Pengalaman, Pendidikan, Keahlian: nama yang sudah ATS kenal."
+        }
+      },
+      "guideLink": "Baca panduannya: cara membuat CV ATS"
+    },
+    "roles": {
+      "heading": "Template untuk pekerjaan yang kamu incar.",
+      "body": "Semua template menjaga urutan yang ramah ATS. Ini titik awal yang pas.",
+      "items": {
+        "graduate": {
+          "title": "Kerja pertama atau fresh graduate",
+          "body": "Satu kolom yang rapi, dengan ruang untuk pendidikan, proyek, magang, dan organisasi."
+        },
+        "engineer": {
+          "title": "Software engineer",
+          "body": "Judul dan tanggal bergaya monospace di atas teks yang nyaman dibaca, dengan garis titik dan ikon kontak."
+        },
+        "strict": {
+          "title": "Portal kerja yang ketat",
+          "body": "Halaman polos ala Harvard dengan font mirip Arial. Pilihan paling aman untuk ATS yang ketat."
+        },
+        "formal": {
+          "title": "Hukum, keuangan, dan posisi formal",
+          "body": "Halaman serif klasik dengan nama di tengah dan judul yang kalem."
+        },
+        "academic": {
+          "title": "Riset dan mengajar",
+          "body": "Halaman akademik dengan serif mirip Times dan judul tebal bergaris."
+        },
+        "senior": {
+          "title": "Karier panjang dalam satu halaman",
+          "body": "Tata letak paling padat, dengan jarak rapat supaya pengalaman bertahun-tahun muat."
+        }
+      }
+    },
+    "cvResume": {
+      "heading": "Resume atau CV? Lanjut bikin dua-duanya.",
+      "resume": {
+        "title": "Résumé",
+        "body": "Di Amerika Serikat dan Kanada, résumé adalah ringkasan singkat pengalaman kerjamu, biasanya satu atau dua halaman, untuk satu lowongan."
+      },
+      "cv": {
+        "title": "CV",
+        "body": "Di Inggris, Eropa, India, Indonesia, dan banyak negara lain, CV (curriculum vitae) adalah sebutan sehari-hari untuk dokumen yang sama. Di Amerika Serikat, CV biasanya berarti riwayat akademik yang panjang."
+      },
+      "note": "Lanjut membuat dokumen ramah ATS yang sama, apa pun sebutannya. Buat singkat untuk kebanyakan lowongan, dan lebih panjang untuk posisi akademik."
+    },
+    "guides": {
+      "heading": "Panduan untuk lamaran berikutnya.",
+      "body": "Panduan singkat dan praktis tentang apa yang Lanjut lakukan dan bagaimana software rekrutmen membaca CV kamu.",
+      "all": "Semua panduan"
+    }
   },
   "contributors": {
     "title": "Terima kasih untuk semua yang membangun Lanjut",

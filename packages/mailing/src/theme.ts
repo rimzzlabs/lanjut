@@ -1,14 +1,14 @@
 // The light palette of the app (`globals.css`), as hex: email clients do not
 // read oklch.
 export const EMAIL_COLORS = {
-  background: "#fcfbf7",
-  card: "#fefdfa",
-  foreground: "#111813",
-  muted: "#f2f0ea",
-  mutedForeground: "#5e685c",
-  border: "#e1e0da",
-  primary: "#007a4a",
-  primaryForeground: "#f5fdf6",
+  background: "#fafafa",
+  card: "#ffffff",
+  foreground: "#161616",
+  muted: "#f3f3f3",
+  mutedForeground: "#636363",
+  border: "#e4e4e4",
+  primary: "#2867e4",
+  primaryForeground: "#ffffff",
 };
 
 export const EMAIL_FONTS = {

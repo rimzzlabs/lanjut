@@ -116,7 +116,7 @@ function SourceCard(props: { option: SourceOption }) {
       value={props.option.value}
       className="flex-row items-center gap-3 p-3"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-sm border bg-muted/60 text-muted-foreground transition-colors group-data-checked/radio-card:border-primary/30 group-data-checked/radio-card:bg-primary/10 group-data-checked/radio-card:text-primary">
+      <span className="grid size-10 shrink-0 place-items-center rounded-sm border bg-muted/60 text-muted-foreground transition-colors group-data-checked/radio-card:border-primary/30 group-data-checked/radio-card:bg-primary/10 group-data-checked/radio-card:text-primary-ink">
         <SourceIcon className="size-5" />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">
@@ -127,7 +127,7 @@ function SourceCard(props: { option: SourceOption }) {
       </span>
       <CheckIcon
         weight="bold"
-        className="ml-auto size-4 shrink-0 text-primary opacity-0 transition-opacity group-data-checked/radio-card:opacity-100"
+        className="ml-auto size-4 shrink-0 text-primary-ink opacity-0 transition-opacity group-data-checked/radio-card:opacity-100"
       />
     </RadioCard>
   );

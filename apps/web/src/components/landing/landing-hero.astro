@@ -1,16 +1,14 @@
 ---
 import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
-import { A } from "@mobily/ts-belt";
+import { buttonVariants } from "@lanjut/ui/components/button";
+import { cn } from "@lanjut/ui/lib/utils";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
+import { samplePreview } from "@/components/editor/sample-preview";
+import HeadingText from "@/components/shared/heading-text.astro";
 import HeadlineWords from "@/components/shared/headline-words.astro";
-import {
-  DOWNLOAD_PATHNAME,
-  EDITOR_PATHNAME,
-  TEMPLATE_PATHNAME,
-} from "@/lib/routes";
-import { DOWNLOAD_LABEL_KEYS } from "./landing-download-labels";
-import LandingEditorShot from "./landing-editor-shot.astro";
-import { LandingHeroActions } from "./landing-hero-actions";
+import { EDITOR_PATHNAME, TEMPLATE_PATHNAME } from "@/lib/routes";
 
 interface Props {
   locale: Locale;
@@ -18,45 +16,80 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getTranslator(locale, "landing");
-const downloadLabels = A.map(DOWNLOAD_LABEL_KEYS, (item) => ({
-  os: item.os,
-  label: t(item.key),
-}));
+const preview = samplePreview(locale);
+const STACK = [
+  { id: "klasik", pose: "left-[2%] top-[12%] -rotate-[7deg]" },
+  { id: "kode", pose: "left-[30%] top-[4%] rotate-[4deg]" },
+  { id: "tebal", pose: "left-[16%] top-[20%] -rotate-1 z-10" },
+] as const;
 ---
 
 <section
-  class="mx-auto w-11/12 max-w-6xl pt-10 pb-16 text-center md:pt-16 md:pb-20"
+  class="relative flex min-h-svh flex-col overflow-hidden bg-linear-to-b from-(--band-top) to-(--band) text-white md:-mt-16"
 >
-  <h1
-    class="landing-rise mx-auto max-w-5xl text-[clamp(2.75rem,6.6vw,5.5rem)] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance"
-    style="--rise: 0"
+  <div
+    class="mx-auto grid w-11/12 max-w-6xl flex-1 md:pt-16 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-10"
   >
-    <span class="sr-only">{t("srHeading")}</span>{" "}
-    <HeadlineWords text={t("heroLead")} />{" "}
-    <span class="text-primary">{t("heroAccent")}</span>
-  </h1>
-
-  <p
-    class="landing-rise mx-auto mt-6 max-w-[58ch] text-base text-balance text-muted-foreground sm:text-lg md:mt-8"
-    style="--rise: 1"
-  >
-    {t("deck")}
-  </p>
-
-  <div class="landing-rise mt-8 md:mt-10" style="--rise: 2">
-    <LandingHeroActions
-      client:idle
-      buildHref={localizePath(EDITOR_PATHNAME, locale)}
-      buildLabel={t("heroCta")}
-      templatesHref={localizePath(TEMPLATE_PATHNAME, locale)}
-      templatesLabel={t("heroTemplates")}
-      downloadHref={localizePath(DOWNLOAD_PATHNAME, locale)}
-      downloadLabels={downloadLabels}
-    />
-    <p class="mt-4 text-sm text-muted-foreground">{t("noAccount")}</p>
-  </div>
-
-  <div class="landing-rise mt-12 md:mt-16" style="--rise: 3">
-    <LandingEditorShot locale={locale} />
+    <div class="relative z-10 pt-14 pb-10 md:pt-16 lg:self-center lg:py-16">
+      <h1
+        class="landing-rise text-[clamp(2.75rem,6vw,5.25rem)] leading-[0.94] font-extrabold tracking-[-0.035em] text-balance"
+        style="--rise: 0"
+      >
+        <span class="sr-only">{t("srHeading")}</span>{" "}
+        <HeadlineWords text={t("heroLead")} />{" "}
+        <span class="text-white/70"><HeadingText text={t("heroAccent")} /></span>
+      </h1>
+      <p
+        class="landing-rise mt-6 max-w-[48ch] text-base text-pretty text-white/80 sm:text-lg"
+        style="--rise: 1"
+      >
+        {t("deck")}
+      </p>
+      <div
+        class="landing-rise mt-9 flex flex-wrap items-center gap-3"
+        style="--rise: 2"
+      >
+        <a
+          href={localizePath(EDITOR_PATHNAME, locale)}
+          class={cn(
+            buttonVariants({ size: "lg" }),
+            "h-11 gap-2 bg-white bg-none px-5 text-neutral-950 shadow-sm hover:bg-white/90",
+          )}
+        >
+          {t("heroCta")}
+          <ArrowRightIcon />
+        </a>
+        <a
+          href={localizePath(TEMPLATE_PATHNAME, locale)}
+          class={cn(
+            buttonVariants({ variant: "ghost", size: "lg" }),
+            "h-11 px-5 text-white hover:bg-white/10 hover:text-white focus-visible:ring-white/60 dark:hover:bg-white/10",
+          )}
+        >
+          {t("heroTemplates")}
+        </a>
+      </div>
+      <p class="landing-rise mt-4 text-sm text-white/70" style="--rise: 2">
+        {t("noAccount")}
+      </p>
+    </div>
+    <div
+      aria-hidden="true"
+      class="landing-rise relative h-[24rem] sm:h-[32rem] lg:h-auto"
+      style="--rise: 3"
+    >
+      {
+        STACK.map((card) => (
+          <div
+            class={cn(
+              "absolute w-[min(28rem,68%)] overflow-hidden rounded-md bg-white shadow-[0_2px_4px_rgb(0_0_0/0.12),0_48px_90px_-36px_rgb(0_10_40/0.65)]",
+              card.pose,
+            )}
+          >
+            <ResumeThumbnail resume={preview} template={card.id} />
+          </div>
+        ))
+      }
+    </div>
   </div>
 </section>

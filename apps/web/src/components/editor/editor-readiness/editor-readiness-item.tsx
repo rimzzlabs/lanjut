@@ -33,7 +33,7 @@ export function EditorReadinessItem(props: EditorReadinessItemProps) {
       onClick={() => onJump(check.target)}
     >
       {check.done ? (
-        <CheckCircleIcon weight="fill" className="text-primary" />
+        <CheckCircleIcon weight="fill" className="text-primary-ink" />
       ) : (
         <CircleDashedIcon className="text-muted-foreground" />
       )}

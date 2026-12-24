@@ -1,12 +1,8 @@
 ---
 import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
-import {
-  ArrowRightIcon,
-  CloudSlashIcon,
-  FloppyDiskIcon,
-  UserCircleDashedIcon,
-} from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import HeadingText from "@/components/shared/heading-text.astro";
 import { PRIVACY_PATHNAME } from "@/lib/routes";
 
 interface Props {
@@ -15,38 +11,36 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getTranslator(locale, "landing.proof");
-
-const FACTS = [
-  { key: "noAccount", Icon: UserCircleDashedIcon },
-  { key: "noUpload", Icon: CloudSlashIcon },
-  { key: "backup", Icon: FloppyDiskIcon },
-] as const;
+const FACTS = ["noAccount", "noUpload", "backup"] as const;
 ---
 
-{/* The one inverted band on the page. It backs the local-first pillar with
-    three facts and a link to the page that lists every network call. */}
-<section class="mx-auto w-11/12 max-w-6xl pb-24 md:pb-36">
-  <div class="rounded-2xl bg-foreground px-6 py-12 text-background md:px-12 md:py-16">
-    <div class="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-end md:gap-12">
-      <h2
-        class="text-[clamp(2rem,4vw,3rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance md:col-span-7"
-      >
-        {t("heading")}
-      </h2>
-      <p class="max-w-[52ch] text-background/70 md:col-span-5">{t("body")}</p>
-    </div>
-
-    <ul
-      class="mt-12 grid grid-cols-1 gap-8 border-t border-background/15 pt-10 md:mt-16 md:grid-cols-3"
+{/* The one dark band on the page, dark in both themes. It backs the
+    local-first pillar with three facts and a link to the page that lists
+    every network call. */}
+<section class="mb-24 bg-(--ink) text-white md:mb-36 dark:border-y dark:border-white/10">
+  <div class="mx-auto w-11/12 max-w-6xl py-20 md:py-32">
+    <h2
+      class="landing-reveal max-w-[16ch] text-[clamp(2.375rem,5.2vw,4.25rem)] leading-[0.96] font-extrabold tracking-[-0.04em] text-balance"
     >
+      <HeadingText text={t("heading")} />
+    </h2>
+    <p
+      class="landing-reveal mt-6 max-w-[56ch] text-base text-pretty text-white/70 sm:text-lg"
+    >
+      {t("body")}
+    </p>
+
+    <ul class="mt-14 grid grid-cols-1 gap-10 md:mt-20 md:grid-cols-3 md:gap-8">
       {
-        FACTS.map((fact) => (
-          <li class="flex flex-col gap-3">
-            <span class="grid size-11 place-items-center rounded-lg bg-background/10">
-              <fact.Icon aria-hidden="true" weight="duotone" className="size-6" />
-            </span>
-            <h3 class="text-lg font-bold tracking-tight">{t(`${fact.key}.title`)}</h3>
-            <p class="text-background/70">{t(`${fact.key}.body`)}</p>
+        FACTS.map((fact, index) => (
+          <li
+            class="landing-reveal border-t border-white/20 pt-6"
+            style={`--stagger: ${index}`}
+          >
+            <h3 class="font-brand text-2xl font-extrabold tracking-[-0.03em] md:text-3xl">
+              {t(`${fact}.title`)}
+            </h3>
+            <p class="mt-3 text-pretty text-white/70">{t(`${fact}.body`)}</p>
           </li>
         ))
       }
@@ -54,7 +48,7 @@ const FACTS = [
 
     <a
       href={localizePath(PRIVACY_PATHNAME, locale)}
-      class="mt-10 inline-flex items-center gap-2 rounded-xs font-medium underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background md:mt-12"
+      class="mt-12 inline-flex items-center gap-2 rounded-xs font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:mt-16"
     >
       {t("privacyLink")}
       <ArrowRightIcon aria-hidden="true" className="size-4" />

@@ -22,10 +22,15 @@ editorial
   settings menu, and a Menu button on the right. Menu opens a drawer with the desktop
   links in the same order, then GitHub and the "Build your CV" action
   (`landing-mobile-menu.tsx`). The hero sets the headline,
-  the deck, and the actions over a picture of the editor. Then the three pillars (free,
-  open source, local-first), Looks, the read-back demo with the reader sheet, Features,
-  Local, FAQ, a statement close, and a footer of titled link groups (Product, Project, Support). No
-  kickers, eyebrows, section numbers, or stat rows.
+  the deck, and the actions over a picture of the editor. Then a row of real numbers
+  from the build (GitHub stars, contributors, templates, languages, and zero paid
+  plans), the three pillars (free, open source, local-first), the four steps of the
+  app on a rail that fills as it scrolls, Looks, a plain answer to "what does an ATS
+  do with my CV", the read-back demo with the reader sheet, Features, a template per
+  kind of job, résumé or CV, Local, FAQ, the guides, a statement close, and a footer
+  of titled link groups (Product, Project, Support). Sections rise into place on a
+  CSS view timeline (`landing-reveal`), so no script runs and a browser without view
+  timelines shows them at rest. No kickers or eyebrows.
 - The download page (`/download`): the same frame as the privacy page, at full width,
   with the `/guide` header: the headline with one accent word and the lead beside it.
   A head script marks the visitor's system on `<html>` (`data-os`), and CSS shows one
@@ -328,28 +333,58 @@ editorial
     screenshot.
 - Content pages: none currently.
 
-## Theme — "evergreen broadsheet"
+## Theme — "cobalt"
 
-Warm-cream paper, deep evergreen accent, warm-green-tinted neutrals and hairlines.
-Mapped onto the existing shadcn variable names so every primitive inherits it.
+Neutral greys with no tint, in both modes, and one cobalt accent. Mapped onto the
+existing shadcn variable names so every primitive inherits it. Every text color
+passes WCAG AA (4.5:1) on every surface in both modes.
 
 Light:
 
-- `--background` oklch(0.988 0.006 92) — warm cream (never pure #fff)
-- `--foreground` oklch(0.2 0.014 155) — deep evergreen-tinted ink
-- `--primary` oklch(0.505 0.13 160) — evergreen accent
-- `--muted-foreground` oklch(0.505 0.022 140)
-- `--border` / `--input` oklch(0.905 0.008 100) — warm hairline
-- `--ring` oklch(0.505 0.13 160) — focus reads as the accent
+- `--background` oklch(0.985 0 0), `--card` / `--popover` oklch(1 0 0)
+- `--foreground` oklch(0.2 0 0), `--muted-foreground` oklch(0.5 0 0)
+- `--accent` / `--muted` / `--secondary` oklch(0.955 to 0.965 0 0) — grey washes
+- `--border` / `--input` oklch(0.92 0 0)
+- `--primary` oklch(0.55 0.2 262) — cobalt (#2867e4), white text on it at 5.0:1
+- `--primary-ink` — the same cobalt, for blue text
 
 Dark:
 
-- `--background` oklch(0.17 0.014 155) — warm-green charcoal
-- `--foreground` oklch(0.965 0.006 95)
-- `--primary` oklch(0.72 0.13 162) with dark ink foreground oklch(0.19 0.02 160)
+- `--background` oklch(0.17 0 0) — plain near-black, never navy
+- `--card` / `--popover` oklch(0.205 0 0), `--muted` / `--accent` oklch(0.269 0 0)
+- `--foreground` oklch(0.97 0 0), `--muted-foreground` oklch(0.71 0 0)
+- `--primary` oklch(0.52 0.195 262) — a slightly deeper cobalt, still with white text
+  (5.7:1), as Kumo darkens its brand in dark mode
+- `--primary-ink` oklch(0.72 0.14 258) — a lighter blue for text (7.7:1 on the page)
+
+Two blues, because white text on a fill and blue text on a near-black page cannot
+share one shade at AA. Fills (`bg-primary`, with `text-primary-foreground`) use
+`--primary`. Blue text (`text-primary-ink`: links, the highlighted headline word, the
+active menu item) uses `--primary-ink`. Never write `text-primary`.
 
 Accent footprint stays under ~5% per viewport: one wordmark link, CTA fills, active
 state, focus ring, a single highlighted headline word. Never carpet a section in it.
+
+### Depth
+
+Only the default `Button` carries depth, and it stays faint. No border and no ring:
+an outline of any kind reads as a stock browser button. The fill is a vertical
+gradient from `--primary-top` (the primary with 15% white) to `--primary`, with a
+1px inner top line of `--primary-shine` (20% white) and a small `--button-drop`
+shadow. Hover moves the gradient top to the shine, faded through the registered
+`--tw-gradient-from`. Outline and secondary keep the plain `shadow-xs`, and ghost,
+link, and destructive stay flat. The `--primary-*` mixes are declared on `:root`,
+`.light`, and `.dark`, so a `.light` preview inside a dark page mixes its own
+primary.
+
+### Logo
+
+The mark is a slanted L that holds a sheet of paper with one clipped corner. The gap
+between the two is the winding lane of the earlier road mark. The corners are
+smoothed after the slant, so each one is a true curve. `favicon.svg` is the cobalt
+tile with the white mark (the small-size cut, with crisper page corners), and every
+place that shows the logo uses it beside "Lanjut" set in Plus Jakarta Sans bold. The
+desktop app icon is the same tile on the macOS icon grid.
 
 ## Typography
 
@@ -381,7 +416,7 @@ column is `w-11/12 max-w-5xl` centered.
 - Inside React islands and the app, `motion/react` carries the motion.
 - The desktop app's full-page loader (`platform-loading.astro`), which its root file
   shows, is SVG and CSS, so it plays before any JavaScript. A sheet writes its lines, a scan beam reads them and turns
-  them green, and the Lanjut mark stamps the corner. The loop is 3.2s. Every element
+  them blue, and the Lanjut mark stamps the corner while its page drops into place. The loop is 3.2s. Every element
   rests on the finished sheet, so reduced motion shows that sheet and only fades
   the lines.
 - The animation setting (System, On, Off) lives in the navbar settings menu on the
@@ -405,10 +440,10 @@ column is `w-11/12 max-w-5xl` centered.
 
 ## CTA voice
 
-- Primary CTA: filled evergreen (`Button` default), trailing `ArrowRightIcon`.
-- Filled hover states mix the fill 12% toward `--foreground` (`color-mix` in oklch), as the
-  secondary variant does. Do not fade a fill with an alpha such as `bg-primary/80`: it lightens
-  the evergreen under white text to 3.6:1.
+- Primary CTA: the default `Button` with its depth (see Theme, Depth), trailing `ArrowRightIcon`.
+- The primary hover lights the gradient top. The secondary variant mixes its fill 5% toward
+  `--foreground` (`color-mix` in oklch). Do not fade a fill with an alpha such as
+  `bg-primary/80`: it lowers the contrast of the white text on it.
 - Secondary CTA: `Button variant="outline"`, leading `MagnifyingGlassIcon`.
 - Copy is verb-led and drawn from `packages/i18n/messages/*.json` (i18n); never hard-code English.
 
@@ -421,8 +456,8 @@ column is `w-11/12 max-w-5xl` centered.
 
 ## What pages MUST share
 
-- The wordmark (the Reading Line mark + "Lanjut" set in Plus Jakarta Sans bold, everywhere via `font-brand`).
-- The palette: the warm cream neutrals and the evergreen accent at ≤5% placement.
+- The wordmark (the L-and-sheet mark + "Lanjut" set in Plus Jakarta Sans bold, everywhere via `font-brand`).
+- The palette: the neutral greys and the cobalt accent at ≤5% placement.
   The landing world takes them from the app.
 - The Inter body / Geist Mono pairing, on every page except the landing page.
 - The CTA voice (button shape, radius `--radius` 1rem with `rounded-md` controls, icon placement).
@@ -443,31 +478,30 @@ by a machine.
 
 ### Palette
 
-The landing pages use the app's palette (`:root` and `.dark` above), so the site,
-the editor screenshot in the hero, and the app share one warm cream background
-and one evergreen accent. `[data-world="readers"]` in
+The landing pages use the app's palette (`:root` and `.dark` above), so the site
+and the app share one neutral background and one cobalt accent. `[data-world="readers"]` in
 `apps/web/src/styles/globals.css` adds only the machine tokens below, and the
 landing fonts.
 
 Machine tokens. These name the parser's side of the page:
 
-- `--ink` oklch(0.17 0.02 168) light, oklch(0.12 0.016 168) dark: the panel a
+- `--ink` oklch(0.17 0.03 262) light, oklch(0.12 0.025 262) dark: the panel a
   parser's output sits on. It stays dark in both themes.
-- `--ink-line` oklch(0.3 0.025 168) light, oklch(0.28 0.022 168) dark: rules on ink.
-- `--machine` oklch(0.86 0.1 158): machine text and headings on ink.
-- `--machine-muted` oklch(0.66 0.05 162): body machine text on ink.
-- `--scanner` oklch(0.74 0.16 160): the scanner line and handle only.
+- `--ink-line` oklch(0.3 0.035 262) light, oklch(0.28 0.03 262) dark: rules on ink.
+- `--machine` oklch(0.86 0.09 235): machine text and headings on ink.
+- `--machine-muted` oklch(0.66 0.05 245): body machine text on ink.
+- `--scanner` oklch(0.72 0.15 245): the scanner line and handle only.
 
 `--machine`, `--machine-muted`, and `--scanner` are set once, in the light block. Dark
 inherits them, because they only ever sit on `--ink`.
 
 ### Faces
 
-Both faces are declared in `astro.config.ts` and loaded only by the landing page,
-through `<Font>` in `apps/web/src/pages/[...lang]/index.astro`.
+The landing world uses the app's faces, plus the machine face.
 
-- **Schibsted Grotesk** (`--font-landing`, weights 400 to 900, preloaded). The world
-  sets it as the wrapper's `font-family`, ahead of `--font-sans`. Headings use it at
+- **Plus Jakarta Sans** (`--font-brand`, weights 600 to 800, preloaded on the landing
+  world by `RootLayout`) sets every `h1`, `h2`, and `h3` inside `[data-world="readers"]`,
+  so the wordmark and the headlines share one voice. Body copy is Inter. Headings use
   `font-extrabold` with negative tracking: the hero and the close at
   `text-[clamp(2.75rem,7.4vw,6rem)]` (close `8vw`), leading 0.95, tracking -0.035em.
   Section headings at `text-[clamp(2rem,4vw,3rem)]`, leading 1.02, tracking -0.03em.
@@ -509,64 +543,82 @@ component. It sits in the read-back section, under the draft row.
 
 Every section is a `<section>` on `mx-auto w-11/12 max-w-6xl`, with bottom padding
 `pb-24 md:pb-36` (the close uses `pb-28 md:pb-40`). Sections build on a 12-column grid
-from `md`. No section carries a kicker, eyebrow, or number above its heading.
+from `md`. No section carries a kicker, eyebrow, or number above its heading. A
+section heading (`landing-section-heading.astro`) is large
+(`clamp(2.375rem,5.2vw,4.25rem)`, `max-w-[18ch]`), with its line of body text under
+it at `56ch`.
 
-- Pillars (`landing-pillars.astro`): three columns between hairlines, right under
-  the hero: free, open source, and local-first. Each has a duotone icon on a
-  `bg-primary/10` tile, a short heading, and one sentence.
-- Hero (`landing-hero.astro`): centered. The headline, with its last phrase in
-  `text-primary` and each hyphenated word kept on one line (`headline-words.astro`),
-  then the deck at `58ch`, then the actions in one row (`landing-hero-actions.tsx`):
-  one labeled primary action, "Build your CV", and two 44px outline icon buttons for
-  the templates and the download. Each icon button carries its name as visually
-  hidden text and in a tooltip. The download name says the visitor's system
-  (`data-os-only`, with the labels in `landing-download-labels.ts`). Then a
-  screenshot of the editor (`landing-editor-shot.astro`, from
-  `apps/web/src/assets/landing/editor.png`) in a `rounded-2xl` frame that fades
-  into the page from 55% of its height (`mask-b-from-55%`). Astro's
-  `Picture` writes it as AVIF and WebP at five widths, and it loads eagerly with high
-  fetch priority, because it is the hero's largest element. The screenshot is of the
-  light theme, so dark mode dims it to 85% brightness (`dark:brightness-85`). As it scrolls into view
-  it settles from a 22° backward lean to flat (`landing-tilt` in `globals.css`, a
-  scroll-driven CSS animation with no script). Browsers without view timelines and
-  reduced motion show it flat. Retake the screenshot when the editor's layout changes.
-- Looks (`landing-looks.astro`, `landing-looks.tsx`): from `lg` the section pins
-  for one screen while the page scrolls through a track of about 340svh. The left 5
-  columns hold the heading, the deck, and a list of five templates
-  (`LANDING_SHOWCASE`, the most different looks) plus a closing "see more" row. The
-  scroll opens one row at a time: a 2px `border-primary` marks it, and its body shows
-  the description and an outline button that restyles the reader sheet below. The right 7
-  columns hold one résumé page that fades to the open row, or three fanned pages for
-  the closing row, which links to `/template`. A click on a row scrolls to its
-  place in the track. Below `lg` nothing pins: the rows work as an accordion, and
-  each open row draws its own page.
+- Numbers (`landing-stats.astro`): a full-width strip right under the hero, closed by
+  a hairline. Large numerals in the brand face over a short label. Only "0 paid
+  plans" is blue, the one accent.
+- Pillars (`landing-pillars.astro`): free, open source, and local-first as three
+  statement rows between hairlines. Each row is a large heading on the left and one
+  sentence on the right. No icons.
+- Steps (`landing-steps.astro`): four steps in columns. Each starts with a large blue
+  numeral that sits on a 2px line, and the line fills with the primary as the
+  section scrolls into view.
+- Hero (`landing-hero.astro`): a full-width primary band that fills the first
+  screen (`min-h-svh`) and starts behind the navbar. On it the navbar is white, with
+  a white logo tile (`onBrand` on `LandingNavbar`, `public/logo-on-primary.svg`),
+  until it turns into the pill. The band runs from `--band-top` to `--band`: the
+  primary in light mode, a deeper blue in dark mode, because the fill blue at screen
+  size is too bright on a dark page. Left: the headline in white with its last phrase
+  at 70% white, the deck, a white "Build your CV" button, and a ghost "Browse
+  templates" link. Right: three real sample pages (Klasik, Kode, Tebal) drawn with
+  `ResumeThumbnail`, stacked at angles and cut by the band's bottom edge. Below `lg`
+  the pages follow the text.
+- Templates (`landing-marquee.astro`, `landing-marquee-card.astro`): the heading
+  and deck, then every template in two full-width rows of cards. Each card is the
+  top of a real sample page (`ResumeThumbnail`, cut to the first section to keep the
+  page light) over the template name, and links to `/template?template=<id>`. A
+  script repeats each row once and moves the top row left and the bottom row right,
+  90 seconds per loop (`landing-marquee` in `globals.css`). Hover or focus on a row
+  pauses it, and an outline Pause button pauses both. With no script or with reduced
+  motion, nothing moves and the button stays hidden: each row is a strip that
+  scrolls sideways, lined up with the page's left edge.
+- ATS (`landing-ats.astro`): the section heading, then the three paragraphs at
+  reading size on 7 columns, the first in the foreground color. On the right, what
+  an ATS needs: three rules as rows between hairlines, each a heading in the brand
+  face over one sentence. No icons and no card.
 - Read-back (`landing-read-back.astro`): heading over 6 columns beside the deck, then
   the draft row (first name, last name, role, look, primary action) and the reader
   sheet (`landing-readers.tsx`).
-- Features (`landing-features.astro`, `landing-feature-card.astro`): heading beside
-  the deck, then a bento grid of nine cards on three columns from `lg` (two from
-  `sm`). Each card has a duotone Phosphor icon on a `bg-primary/10` tile, a heading
-  written as the phrase people search for, and one or two sentences. Profiles spans
-  two columns with three example profile chips. Offline spans the full row with the
-  download action for the visitor's system and the three system logos.
-- Local (`landing-local.astro`): the one inverted band on the page,
-  `bg-foreground text-background` at `rounded-2xl`, so it is dark on the light theme
-  and light on the dark theme. The heading sits beside the deck, then three facts
-  under a hairline (no account, no upload, your own backup), each with a duotone icon
-  on a `bg-background/10` tile, then a link to `/privacy`. It is static HTML, with no
-  island.
-- FAQ (`landing-faq.astro`, `landing-faq.tsx`): the heading beside a GitHub issues
-  link, then the questions in two columns from `lg`, each its own `Accordion` at
-  `rounded-xl`: the first half, then the rest. Each answer says only what ships.
-  Panels use `hiddenUntilFound`, so closed answers stay in the HTML for search and
-  find-in-page.
-- Close (`landing-closure.astro`): a centered call to action, then the hero's actions
-  (`landing-closure-actions.tsx`, sharing `landing-secondary-actions.tsx` with the
-  hero). Its primary action carries any draft typed in the read-back demo into the
-  editor. Under it, a "Built in the open" card with the contributors row
-  (`landing-contributors.tsx`): the contributors' faces (from the build, then
-  refreshed from the Worker's daily list), an invitation to translate, fix a bug, or
-  build a feature, and a plain "Contribute on GitHub" link.
+- Features (`landing-features.astro`, `landing-feature-card.astro`): the section
+  heading, then a spec sheet on three columns from `lg` (two from `sm`), with no
+  cards and no icons. Each feature sits under a hairline: a heading in the brand face,
+  written as the phrase people search for, and one or two sentences. Profiles opens
+  the sheet two columns wide with three example profile chips. Offline closes it
+  across the full row with the download action for the visitor's system and the
+  three system logos.
+- Roles (`landing-roles.astro`, `landing-role-row.astro`): six roles as rows
+  between hairlines on 7 columns. Each row links to its template: a large heading
+  in the brand face, one sentence, and the template name with an arrow. From `lg`, a
+  sticky page on the right shows the first role's template, and switches to a row's
+  template while that row is hovered or focused (`[data-roles]` with `:has()` in
+  `globals.css`, no script). Below `lg`, each row shows its own small page.
+- Résumé or CV (`landing-cv-resume.astro`): the section heading with the note, then
+  the two words set very large side by side, split by a hairline, each over its
+  explanation. One column below `md`.
+- Local (`landing-local.astro`): the one dark band on the page, full width, on
+  `--ink` in both themes, so it stays dark in the dark theme too. The section heading
+  size in white, the body at 70% white, then three facts under white hairlines (no
+  account, no upload, your own backup), each a heading in the brand face over one
+  sentence, then a link to `/privacy`. It is static HTML, with no island.
+- FAQ (`landing-faq.astro`, `landing-faq.tsx`): the section heading with the GitHub
+  issues link under it, then the questions in two columns from `lg`, each its own
+  `Accordion` at `rounded-xl`: the first half, then the rest. Each answer says only
+  what ships. Panels use `hiddenUntilFound`, so closed answers stay in the HTML for
+  search and find-in-page.
+- Close (`landing-closure.astro`): first "Built in the open" under a hairline, with
+  the contributors row (`landing-contributors.tsx`): the contributors' faces (from
+  the build, then refreshed from the Worker's daily list), an invitation to
+  translate, fix a bug, or build a feature, and a plain "Contribute on GitHub" link.
+  Then the last push: a full-width primary band on `--band-top` to `--band`, the same
+  as the hero, so the page ends where it starts. A very large white heading, the body
+  at 80% white, and the actions (`landing-closure-actions.tsx`): a white primary
+  button that carries any draft typed in the read-back demo into the editor, and the
+  templates and download icon buttons in white on a faint white fill (`onBrand` on
+  `landing-secondary-actions.tsx`).
 - Footer (`landing-footer.astro`): over a top hairline, a brand column of 4 (wordmark,
   tagline, the three pillars as outline chips, a GitHub button with the star count
   (from the build, then refreshed from the Worker's hourly count), and the byline), beside four link groups: Product (editor,
@@ -606,7 +658,7 @@ Never put human copy on it.
 
 ### Accent budget
 
-- The logo green (`--primary`) fills the primary actions, takes the one accent word
+- The logo cobalt (`--primary`) fills the primary actions, takes the one accent word
   in the hero headline, the file icons of the export card, marks the focus ring, and rings the picked look with its
   check. Link hover may use it.
 - Everything else stays neutral: the desktop nav is all ghost buttons, in this
@@ -616,9 +668,9 @@ Never put human copy on it.
 - GitHub and Linux use their usual marks from Simple Icons
   (`apps/web/src/components/shared/brand-icons.tsx`), not Phosphor's versions.
   Apple and Windows keep Phosphor's filled logos.
-- `--scanner` is the brighter green. It belongs to the scanner line and handle only.
-- No section is carpeted in green. The large color fields on the page are `--ink`,
-  not green.
+- `--scanner` is the brighter blue. It belongs to the scanner line and handle only.
+- No section is carpeted in blue. The large color fields on the page are `--ink`,
+  not cobalt.
 
 ## Constraints inherited from AGENTS.md
 
@@ -637,14 +689,14 @@ The live values are in [`apps/web/src/styles/globals.css`](apps/web/src/styles/g
 
 ```css
 :root {
-  --background: oklch(0.988 0.006 92);
-  --foreground: oklch(0.2 0.014 155);
-  --primary: oklch(0.505 0.13 160);
-  --primary-foreground: oklch(0.985 0.012 150);
-  --muted: oklch(0.955 0.008 95);
-  --muted-foreground: oklch(0.505 0.022 140);
-  --border: oklch(0.905 0.008 100);
-  --ring: oklch(0.505 0.13 160);
+  --background: oklch(0.985 0.004 250);
+  --foreground: oklch(0.21 0.02 260);
+  --primary: oklch(0.55 0.2 262);
+  --primary-foreground: oklch(0.99 0.005 250);
+  --muted: oklch(0.965 0.008 250);
+  --muted-foreground: oklch(0.5 0.02 255);
+  --border: oklch(0.91 0.01 250);
+  --ring: oklch(0.55 0.2 262);
   --radius: 1rem;
 }
 ```

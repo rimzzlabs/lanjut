@@ -96,7 +96,7 @@ function FeedbackStepLabel(props: {
         <span
           className={cn(
             "grid size-6 place-items-center rounded-full border text-xs tabular-nums",
-            current && "border-primary text-primary",
+            current && "border-primary text-primary-ink",
           )}
         >
           {number}

@@ -60,7 +60,9 @@ export function ChangelogRelease(props: {
           )}
         </time>
         {props.isLatest && (
-          <Badge className="bg-primary/10 text-primary">{t("latest")}</Badge>
+          <Badge className="bg-primary/10 text-primary-ink">
+            {t("latest")}
+          </Badge>
         )}
       </div>
 

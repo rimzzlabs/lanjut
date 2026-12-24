@@ -72,7 +72,7 @@ export function PlatformTemplatesSkeleton() {
               {template.id === selectedId && (
                 <CheckIcon
                   weight="bold"
-                  className="absolute top-3 right-3 size-4 text-primary"
+                  className="absolute top-3 right-3 size-4 text-primary-ink"
                 />
               )}
             </li>

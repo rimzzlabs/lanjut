@@ -175,7 +175,7 @@ function LandingReadersBoard() {
             {t("sampleNote")} {t("noAccount")}{" "}
             <Link
               href={TEMPLATE_PATHNAME}
-              className="rounded-xs text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="rounded-xs text-foreground underline underline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {t("allTemplates")}
             </Link>

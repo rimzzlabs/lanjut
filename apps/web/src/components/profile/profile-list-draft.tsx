@@ -13,7 +13,7 @@ export function ProfileListDraft() {
       aria-current="true"
       className="flex w-full items-center gap-3 rounded-xl border border-dashed border-primary bg-primary/5 p-3 ring-1 ring-primary"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-full border border-dashed border-primary/60 text-primary">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full border border-dashed border-primary/60 text-primary-ink">
         <PlusIcon className="size-4" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">

@@ -1,0 +1,132 @@
+---
+import { type Locale, localizePath } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { SORTED_TEMPLATES } from "@lanjut/resume/templates";
+import { buttonVariants } from "@lanjut/ui/components/button";
+import { cn } from "@lanjut/ui/lib/utils";
+import { A } from "@mobily/ts-belt";
+import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
+import { samplePreview } from "@/components/editor/sample-preview";
+import { TEMPLATE_PATHNAME } from "@/lib/routes";
+import LandingMarqueeCard from "./landing-marquee-card.astro";
+import LandingSectionHeading from "./landing-section-heading.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslator(locale, "landing");
+const templatesHref = localizePath(TEMPLATE_PATHNAME, locale);
+const sample = samplePreview(locale);
+// A card shows only the top of the page, so one section is enough to fill
+// it, and the page stays light with twenty of them.
+const preview = { ...sample, sectionOrder: A.take(sample.sectionOrder, 1) };
+const cards = A.mapWithIndex(SORTED_TEMPLATES, (index, template) => ({
+  index,
+  id: template.id,
+  name: template.name,
+  href: `${templatesHref}?template=${template.id}`,
+}));
+const ROWS = [
+  { direction: "left", cards: A.filter(cards, (card) => card.index % 2 === 0) },
+  {
+    direction: "right",
+    cards: A.filter(cards, (card) => card.index % 2 === 1),
+  },
+] as const;
+---
+
+<section data-marquee class="pb-24 md:pb-36">
+  <div class="mx-auto w-11/12 max-w-6xl">
+    <LandingSectionHeading
+      heading={t("marquee.heading")}
+      body={t("marquee.body")}
+    />
+  </div>
+
+  <div class="mt-12 flex flex-col gap-8 md:mt-16">
+    {
+      ROWS.map((row) => (
+        <div class="landing-marquee-viewport overflow-x-auto pb-2 [scrollbar-width:none] md:mask-x-from-92%">
+          <ul
+            data-marquee-track
+            data-direction={row.direction}
+            class="landing-marquee-track flex w-max gap-6 pr-6"
+          >
+            {row.cards.map((card) => (
+              <LandingMarqueeCard
+                id={card.id}
+                name={card.name}
+                href={card.href}
+                preview={preview}
+              />
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+
+  <div
+    class="mx-auto mt-10 flex w-11/12 max-w-6xl items-center justify-between gap-4"
+  >
+    <a
+      href={templatesHref}
+      class="rounded-xs font-semibold underline underline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      {t("allTemplates")}
+    </a>
+    <button
+      type="button"
+      data-marquee-toggle
+      aria-pressed="false"
+      hidden
+      class={cn(
+        buttonVariants({ variant: "outline", size: "icon" }),
+        "group/toggle size-10",
+      )}
+    >
+      <PauseIcon className="size-4 group-aria-pressed/toggle:hidden" />
+      <PlayIcon className="hidden size-4 group-aria-pressed/toggle:block" />
+      <span class="sr-only">{t("marquee.pause")}</span>
+    </button>
+  </div>
+</section>
+
+<script>
+  function reduceMotion() {
+    return (
+      document.documentElement.dataset.motion === "reduce" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    );
+  }
+
+  function startMarquee(root: HTMLElement) {
+    if (reduceMotion()) return;
+    // Each row repeats once, so moving it by half its width loops with no seam.
+    for (const track of root.querySelectorAll("[data-marquee-track]")) {
+      for (const card of Array.from(track.children)) {
+        const copy = card.cloneNode(true) as HTMLElement;
+        copy.setAttribute("aria-hidden", "true");
+        copy.inert = true;
+        track.append(copy);
+      }
+    }
+    root.dataset.running = "";
+
+    const toggle = root.querySelector<HTMLButtonElement>(
+      "[data-marquee-toggle]",
+    );
+    if (!toggle) return;
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => {
+      const paused = toggle.getAttribute("aria-pressed") !== "true";
+      toggle.setAttribute("aria-pressed", String(paused));
+      root.toggleAttribute("data-paused", paused);
+    });
+  }
+
+  const marquee = document.querySelector<HTMLElement>("[data-marquee]");
+  if (marquee) startMarquee(marquee);
+</script>

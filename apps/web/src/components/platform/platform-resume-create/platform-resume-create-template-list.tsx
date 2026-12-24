@@ -57,7 +57,7 @@ function TemplateRow(props: {
         <ResumeThumbnail resume={props.preview} template={props.template.id} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-sm font-medium group-data-checked/radio-card:text-primary">
+        <span className="text-sm font-medium group-data-checked/radio-card:text-primary-ink">
           {props.template.name}
         </span>
         <span className="line-clamp-2 text-xs text-muted-foreground">
@@ -66,7 +66,7 @@ function TemplateRow(props: {
       </span>
       <CheckIcon
         weight="bold"
-        className="size-4 shrink-0 text-primary opacity-0 transition-opacity group-data-checked/radio-card:opacity-100"
+        className="size-4 shrink-0 text-primary-ink opacity-0 transition-opacity group-data-checked/radio-card:opacity-100"
       />
     </RadioCard>
   );

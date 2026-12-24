@@ -1825,19 +1825,11 @@
     "cta": "Continuer dans l'éditeur",
     "allTemplates": "Voir les vingt modèles",
     "noAccount": "Sans compte. Rien n'est envoyé.",
-    "looksHeading": "Choisissez le style. Le logiciel le lit toujours correctement.",
-    "looksBody": "Vingt modèles, chacun avec ses polices et ses espacements. Les logiciels de recrutement lisent une page de haut en bas, donc chaque modèle garde vos sections dans le même ordre simple. Seul le style change.",
-    "looksShowcase": {
-      "awal": "Le point de départ. Sobre et simple, avec vos coordonnées à droite et de la place pour chaque section. Si vous hésitez, commencez ici.",
-      "tebal": "Pour un CV qui doit se démarquer. Un grand nom et des titres en gras rendent chaque partie facile à repérer d'un coup d'œil.",
-      "klasik": "Formel et discret, dans une police classique de livre, avec votre nom centré en haut. Il convient au droit, à la finance et aux postes universitaires.",
-      "ketik": "Pensé pour les développeurs. Le nom, les titres et les dates semblent tapés à la machine, et le reste reste facile à lire.",
-      "tegas": "Des titres classiques, chacun marqué d'une barre épaisse, sur un texte moderne et net. Affirmé, et toujours facile à lire avec un long parcours."
+    "marquee": {
+      "heading": "Vingt modèles, tous gratuits.",
+      "body": "Chacun a ses propres polices et espacements, et tous gardent l'ordre simple, de haut en bas, que lit un ATS. Choisissez-en un maintenant, ou changez à tout moment dans l'éditeur.",
+      "pause": "Mettre en pause les modèles qui défilent"
     },
-    "looksTry": "Essayez-le sur le CV ci-dessous",
-    "looksTried": "Sur le CV ci-dessous",
-    "looksMoreHeading": "Envie d'en voir plus ?",
-    "looksMoreBody": "Quinze autres modèles vous attendent sur la page des modèles. Chacun s'affiche en pleine page, sur l'exemple ou sur votre propre CV.",
     "lookAwal": "Simple et aéré",
     "lookTebal": "Grand nom, titres épais",
     "lookKlasik": "Classique, centré",
@@ -1930,7 +1922,27 @@
         "question": "Puis-je ajouter une photo ?",
         "answer": "Oui, vous pouvez ajouter une photo. La photo d'en-tête est facultative et désactivée par défaut. Elle apparaît dans le PDF et le .docx, le .txt la laisse de côté, et elle ne change jamais le texte que lit le logiciel."
       },
-      "guideLink": "Lire le guide complet"
+      "guideLink": "Lire le guide complet",
+      "noExperience": {
+        "question": "Comment faire un CV sans expérience professionnelle ?",
+        "answer": "Partez d'un modèle qui laisse de la place à chaque rubrique, comme Awal. Remontez la Formation, puis utilisez Projets, Stages et Associations pour vos travaux d'études, vos projets personnels et votre bénévolat. Vous pouvez masquer toute rubrique qui ne vous concerne pas."
+      },
+      "length": {
+        "question": "Quelle longueur pour mon CV ?",
+        "answer": "Une page convient à la plupart des personnes avec moins de dix ans d'expérience, et deux pages sont la limite pour la plupart des postes. Un CV académique peut être plus long. L'aperçu montre les sauts de page pendant que vous écrivez, et une entrée n'est jamais coupée sur deux pages."
+      },
+      "phone": {
+        "question": "Puis-je faire mon CV sur mon téléphone ?",
+        "answer": "Oui. Lanjut fonctionne dans le navigateur des téléphones et des tablettes, avec le même éditeur et les mêmes téléchargements. Un écran plus grand rend les longues modifications plus faciles."
+      },
+      "desktop": {
+        "question": "Existe-t-il une application de bureau ?",
+        "answer": "Oui. L'application de bureau Lanjut est gratuite pour Mac, Windows et Linux. Elle fonctionne entièrement hors ligne et garde vos CV sur votre ordinateur. Elle demande macOS 13 ou plus récent, ou Windows 10 ou plus récent."
+      },
+      "ai": {
+        "question": "Un assistant IA peut-il m'aider à écrire mon CV ?",
+        "answer": "Oui, dans l'application de bureau. Vous pouvez connecter l'assistant IA que vous utilisez déjà, comme Claude ou Codex, et lui demander de raccourcir vos puces ou d'adapter votre résumé à une offre. La fonction reste désactivée tant que vous ne l'activez pas, et l'application web ne l'a pas."
+      }
     },
     "heroLead": "Créez un CV compatible ATS",
     "heroAccent": "gratuitement.",
@@ -2021,7 +2033,104 @@
       },
       "privacyLink": "Voir chaque échange de Lanjut avec un serveur"
     },
-    "openHeading": "Développé en public"
+    "openHeading": "Développé en public",
+    "stats": {
+      "label": "Lanjut en chiffres",
+      "stars": "étoiles GitHub",
+      "contributors": "contributeurs",
+      "templates": "modèles",
+      "languages": "langues",
+      "paid": "offre payante"
+    },
+    "steps": {
+      "heading": "D'une page blanche à un CV prêt à envoyer.",
+      "body": "Quatre étapes, sans inscription. Tout se passe dans votre navigateur.",
+      "start": {
+        "title": "Commencez comme vous voulez",
+        "body": "Partez d'une page blanche, de l'exemple, d'un modèle ou du PDF de votre ancien CV."
+      },
+      "write": {
+        "title": "Remplissez les rubriques",
+        "body": "Écrivez dans des formulaires simples. Lanjut règle les titres des rubriques et le format des dates dans la langue de votre CV."
+      },
+      "check": {
+        "title": "Voyez ce qui manque",
+        "body": "La jauge de préparation liste ce qu'il manque à votre CV, et ne compte que vos propres mots."
+      },
+      "send": {
+        "title": "Téléchargez et postulez",
+        "body": "Obtenez un PDF pour les formulaires en ligne, un fichier Word quand un recruteur en demande un, ou du texte brut à coller."
+      }
+    },
+    "ats": {
+      "heading": "Ce qu'un ATS fait de votre CV.",
+      "p1": "Un ATS (applicant tracking system, ou logiciel de suivi des candidatures) est le logiciel que beaucoup d'entreprises utilisent pour recevoir les candidatures. Quand vous envoyez votre CV, l'ATS extrait le texte du fichier et le range dans des champs : votre nom, vos coordonnées, vos postes, vos formations et vos compétences. Les recruteurs cherchent et filtrent ensuite dans ces champs.",
+      "p2": "Un ATS lit une page de haut en bas, une ligne après l'autre. Les deux colonnes, les tableaux, les zones de texte et le texte dans les images peuvent casser cet ordre : un intitulé de poste se retrouve à côté de la mauvaise entreprise, ou une rubrique entière disparaît.",
+      "p3": "Lanjut garde chaque modèle dans un seul ordre de lecture. Vous changez les polices, les espacements et les couleurs, et le texte en dessous reste dans l'ordre qu'un ATS attend. La démonstration ci-dessous montre les deux lectures d'une même page.",
+      "rulesLabel": "Ce dont un ATS a besoin",
+      "rules": {
+        "order": {
+          "title": "Un seul ordre de lecture",
+          "body": "De haut en bas, sans colonnes ni tableaux à démêler."
+        },
+        "text": {
+          "title": "Du vrai texte",
+          "body": "Des mots qu'il peut sélectionner et copier, jamais du texte dessiné dans une image."
+        },
+        "headings": {
+          "title": "Des titres de rubrique simples",
+          "body": "Expérience, Formation, Compétences : des noms qu'il connaît déjà."
+        }
+      },
+      "guideLink": "Lire le guide : créer un CV compatible ATS"
+    },
+    "roles": {
+      "heading": "Un modèle pour le poste que vous visez.",
+      "body": "Chaque modèle garde le même ordre compatible ATS. Voici de bons points de départ.",
+      "items": {
+        "graduate": {
+          "title": "Premier emploi ou jeune diplômé",
+          "body": "Une colonne claire, avec de la place pour la formation, les projets, les stages et les associations."
+        },
+        "engineer": {
+          "title": "Ingénieur logiciel",
+          "body": "Titres et dates en chasse fixe sur un texte facile à lire, avec des filets pointillés et des icônes de contact."
+        },
+        "strict": {
+          "title": "Portails de recrutement stricts",
+          "body": "Une page sobre façon Harvard, dans une police proche d'Arial. Le choix le plus sûr pour les ATS stricts."
+        },
+        "formal": {
+          "title": "Droit, finance et postes formels",
+          "body": "Une page classique tout en serif, avec le nom centré et des titres discrets."
+        },
+        "academic": {
+          "title": "Recherche et enseignement",
+          "body": "Une page académique dans une serif proche de Times, avec des titres gras soulignés d'un filet."
+        },
+        "senior": {
+          "title": "Une longue carrière sur une page",
+          "body": "La mise en page la plus compacte, avec des espacements serrés pour faire tenir des années d'expérience."
+        }
+      }
+    },
+    "cvResume": {
+      "heading": "Resume ou CV ? Lanjut fait les deux.",
+      "resume": {
+        "title": "Résumé",
+        "body": "Aux États-Unis et au Canada anglophone, le résumé est un court bilan de votre parcours, en général une ou deux pages, écrit pour un poste."
+      },
+      "cv": {
+        "title": "CV",
+        "body": "Au Royaume-Uni, en Europe, en Inde, en Indonésie et dans une grande partie du monde, le CV (curriculum vitae) est le mot courant pour ce même document. Aux États-Unis, un CV désigne plutôt un long parcours académique."
+      },
+      "note": "Lanjut crée le même document compatible ATS, quel que soit son nom. Restez court pour la plupart des postes, et allez plus loin pour les postes académiques."
+    },
+    "guides": {
+      "heading": "Des guides pour votre prochaine candidature.",
+      "body": "Des guides courts et pratiques qui montrent ce que fait Lanjut et comment les logiciels de recrutement lisent votre CV.",
+      "all": "Tous les guides"
+    }
   },
   "contributors": {
     "title": "Merci à toutes les personnes qui développent Lanjut",

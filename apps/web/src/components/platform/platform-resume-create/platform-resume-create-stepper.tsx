@@ -109,7 +109,7 @@ function StepBadge(props: { number: number; done: boolean; current: boolean }) {
     <span
       className={cn(
         "grid size-6 place-items-center rounded-full border text-xs tabular-nums",
-        props.current && "border-primary text-primary",
+        props.current && "border-primary text-primary-ink",
       )}
     >
       {props.number}

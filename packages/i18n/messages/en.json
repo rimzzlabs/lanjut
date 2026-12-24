@@ -1825,19 +1825,11 @@
     "cta": "Continue in the editor",
     "allTemplates": "See all twenty templates",
     "noAccount": "No account. Nothing uploaded.",
-    "looksHeading": "Pick any look. The software still reads it right.",
-    "looksBody": "Twenty templates, each with its own fonts and spacing. Hiring software reads a page from top to bottom, so every template keeps your sections in the same simple order. Only the look changes.",
-    "looksShowcase": {
-      "awal": "The starting point. Clean and simple, with your contact details on the right and room for every section. If you are not sure, start here.",
-      "tebal": "For a résumé that should stand out. A large name and bold headings make each part easy to find at a glance.",
-      "klasik": "Formal and quiet, in a traditional book-style font, with your name centered at the top. It suits law, finance, and academic jobs.",
-      "ketik": "Made for developers. The name, headings, and dates look typed on a typewriter, and the rest stays easy to read.",
-      "tegas": "Classic headings, each marked with a thick bar, over clean modern text. Strong, and still easy to read when your history is long."
+    "marquee": {
+      "heading": "Twenty templates, all free.",
+      "body": "Each one has its own fonts and spacing, and every one keeps the simple top-to-bottom order an ATS reads. Pick one now, or switch any time in the editor.",
+      "pause": "Pause the moving templates"
     },
-    "looksTry": "Try it on the résumé below",
-    "looksTried": "On the résumé below",
-    "looksMoreHeading": "Want to see more?",
-    "looksMoreBody": "Fifteen more templates wait on the templates page. Each one shows as a full page, on the sample or on your own résumé.",
     "lookAwal": "Plain and roomy",
     "lookTebal": "Big name, heavy headings",
     "lookKlasik": "Traditional, centered",
@@ -1930,7 +1922,27 @@
         "question": "Can I add a photo?",
         "answer": "Yes, you can add a photo. The header photo is optional and off by default. It shows in the PDF and the .docx, the .txt leaves it out, and it never changes the text the software reads."
       },
-      "guideLink": "Read the full guide"
+      "guideLink": "Read the full guide",
+      "noExperience": {
+        "question": "How do I make a resume with no work experience?",
+        "answer": "Start with a template that has room for every section, such as Awal. Drag Education up, then use Projects, Internship, and Organizations for school work, side projects, and volunteering. You can hide any section that does not apply."
+      },
+      "length": {
+        "question": "How long should my resume be?",
+        "answer": "One page suits most people with less than ten years of experience, and two pages is the limit for most jobs. Academic CVs can run longer. The preview shows the page breaks as you type, and an entry never splits across two pages."
+      },
+      "phone": {
+        "question": "Can I make my resume on my phone?",
+        "answer": "Yes. Lanjut works in the browser on phones and tablets, with the same editor and the same downloads. A larger screen makes long edits easier."
+      },
+      "desktop": {
+        "question": "Is there a desktop app?",
+        "answer": "Yes. The Lanjut desktop app is free for Mac, Windows, and Linux. It works fully offline and keeps your CVs on your computer. It needs macOS 13 or later, or Windows 10 or later."
+      },
+      "ai": {
+        "question": "Can an AI assistant help me write my resume?",
+        "answer": "Yes, in the desktop app. You can connect the AI assistant you already use, such as Claude or Codex, and ask it to shorten your bullets or fit your summary to a job post. The feature is off until you turn it on, and the web app does not have it."
+      }
     },
     "heroLead": "Build an ATS-friendly CV",
     "heroAccent": "for free.",
@@ -2021,7 +2033,104 @@
       },
       "privacyLink": "See every time Lanjut talks to a server"
     },
-    "openHeading": "Built in the open"
+    "openHeading": "Built in the open",
+    "stats": {
+      "label": "Lanjut in numbers",
+      "stars": "GitHub stars",
+      "contributors": "contributors",
+      "templates": "templates",
+      "languages": "languages",
+      "paid": "paid plans"
+    },
+    "steps": {
+      "heading": "From a blank page to a CV you can send.",
+      "body": "Four steps, no sign-up in between. Everything happens in your browser.",
+      "start": {
+        "title": "Start your way",
+        "body": "Begin from a blank page, the sample, a template, or the PDF of your old CV."
+      },
+      "write": {
+        "title": "Fill in the sections",
+        "body": "Type into simple forms. Lanjut sets the section headings and the date format in your CV's language."
+      },
+      "check": {
+        "title": "See what is missing",
+        "body": "The readiness meter lists what your CV still needs, and it counts only your own words."
+      },
+      "send": {
+        "title": "Download and apply",
+        "body": "Get a PDF for upload forms, a Word file when a recruiter asks for one, or plain text to paste."
+      }
+    },
+    "ats": {
+      "heading": "What an ATS does with your CV.",
+      "p1": "An applicant tracking system (ATS) is the software many companies use to collect job applications. When you upload your CV, the ATS pulls the text out of the file and sorts it into fields: your name, your contact details, your jobs, your schools, and your skills. Recruiters then search and filter those fields.",
+      "p2": "An ATS reads a page from top to bottom, one line at a time. Two columns, tables, text boxes, and text inside pictures can break that order, so a job title lands next to the wrong company or a whole section goes missing.",
+      "p3": "Lanjut keeps every template in one reading order. You change the fonts, the spacing, and the colors, and the text underneath stays in the order an ATS expects. The demo below shows both readings of the same page.",
+      "rulesLabel": "What an ATS needs",
+      "rules": {
+        "order": {
+          "title": "One reading order",
+          "body": "Top to bottom, with no columns or tables to untangle."
+        },
+        "text": {
+          "title": "Real text",
+          "body": "Words it can select and copy, never text drawn into a picture."
+        },
+        "headings": {
+          "title": "Plain section headings",
+          "body": "Experience, Education, Skills: names it already knows."
+        }
+      },
+      "guideLink": "Read the guide: how to make an ATS resume"
+    },
+    "roles": {
+      "heading": "A template for the job you want.",
+      "body": "Every template keeps the same ATS-friendly order. These are good places to start.",
+      "items": {
+        "graduate": {
+          "title": "First job or fresh graduate",
+          "body": "A clean single column with room for education, projects, internships, and organizations."
+        },
+        "engineer": {
+          "title": "Software engineer",
+          "body": "Monospace headings and dates over an easy body, with dotted rules and contact icons."
+        },
+        "strict": {
+          "title": "Strict job portals",
+          "body": "A plain, Harvard-style page in an Arial-like sans. The safest choice for strict tracking systems."
+        },
+        "formal": {
+          "title": "Law, finance, and formal roles",
+          "body": "A traditional all-serif page with a centered name and quiet headings."
+        },
+        "academic": {
+          "title": "Research and teaching",
+          "body": "An academic page in a Times-like serif, with bold ruled headings."
+        },
+        "senior": {
+          "title": "A long career on one page",
+          "body": "The most compact layout, with tight spacing to fit years of experience."
+        }
+      }
+    },
+    "cvResume": {
+      "heading": "Resume or CV? Lanjut builds both.",
+      "resume": {
+        "title": "Résumé",
+        "body": "In the United States and Canada, a résumé is a short summary of your work, usually one or two pages, written for one job."
+      },
+      "cv": {
+        "title": "CV",
+        "body": "In the UK, Europe, India, Indonesia, and much of the world, CV (curriculum vitae) is the everyday word for that same document. In the United States, a CV usually means a long academic record."
+      },
+      "note": "Lanjut makes the same ATS-friendly document under either name. Keep it short for most jobs, and let it run longer for academic roles."
+    },
+    "guides": {
+      "heading": "Guides for your next application.",
+      "body": "Short, practical guides that show what Lanjut does and how hiring software reads your CV.",
+      "all": "All guides"
+    }
   },
   "contributors": {
     "title": "Thanks to everyone building Lanjut",

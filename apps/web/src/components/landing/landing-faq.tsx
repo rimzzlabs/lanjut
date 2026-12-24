@@ -15,6 +15,8 @@ import { FAQ_KEYS, type FaqKey } from "./landing-faq-keys";
 // The answers that a guide covers in full.
 const FAQ_GUIDES: Partial<Record<FaqKey, GuideSlug>> = {
   ats: "how-to-make-an-ats-resume",
+  noExperience: "ats-resume-examples",
+  ai: "write-your-resume-with-ai",
 };
 
 /** The questions people have before they start, answered from what ships. */
@@ -82,7 +84,7 @@ function LandingFaqGuideLink(props: { id: FaqKey }) {
   return (
     <a
       href={localizePath(guidePath(slug), locale as Locale)}
-      className="mt-3 inline-block text-sm rounded-xs text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="mt-3 inline-block text-sm rounded-xs text-foreground underline underline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       {t("faq.guideLink")}
     </a>
