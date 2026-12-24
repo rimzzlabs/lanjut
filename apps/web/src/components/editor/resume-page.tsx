@@ -30,6 +30,7 @@ const PAPER_STYLE: CSSProperties = {
 export function ResumePage(props: ResumePageProps) {
   return (
     <div
+      data-slot="resume-page"
       className="relative mx-auto overflow-hidden rounded border bg-white text-left text-foreground shadow-sm"
       style={PAPER_STYLE}
     >

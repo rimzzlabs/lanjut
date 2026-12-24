@@ -28,7 +28,10 @@ export function EditorSectionVisibility(props: EditorSectionVisibilityProps) {
   );
   if (O.isNone(section)) return null;
   return (
-    <div className={cn("absolute top-3 right-10 z-10", props.className)}>
+    <div
+      data-section-hidden={section.hidden ? "" : undefined}
+      className={cn("absolute top-3 right-10 z-10", props.className)}
+    >
       <EditorSectionVisibilityToggle
         hidden={section.hidden ?? false}
         onToggle={() => toggleSectionVisibility(section.id)}

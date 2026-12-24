@@ -297,6 +297,15 @@ editorial
     and Download), and Import (the file drop area, an "or" rule, the paste
     button, and the import disclaimer). The library's download dialog shows the
     same format hints for all five formats.
+- The editor's preview sets each page on a desk (`data-paper-desk`): a hairline
+  edge and a soft lift replace the page border, in light and dark. The border
+  stays transparent, so the page keeps its measured width. While the résumé
+  loads, the preview shows `PlatformPaperSkeleton` in the same sheet.
+- The Content tab lists the sections as accordion rows (`SECTION_ROW`): an icon,
+  the title, the readiness mark, the eye toggle, and one caret that turns 180°
+  as the row opens. A row does not underline on hover. The open section's icon
+  takes `primary-ink`. A section hidden from the résumé greys its title. A
+  dragged row lifts on a shadow and a hairline ring and folds to its header.
 - The Content tab's forms follow the panel's width, not the window's. When a
   form is 28rem wide or more (the panel at about 30rem), paired fields sit side
   by side: company and location, context and website, email and phone, website
@@ -311,10 +320,14 @@ editorial
   ready", then "Ready to send"; "60%" alone on a phone) beside a thin `Progress`
   bar that fills the preview's width. At its right edge, on every screen, sit undo,
   redo, a rule, and the Section order menu (Experience first, Skills first). The
+  undo and redo tooltips show their keys in `Kbd` (⌘Z and ⇧⌘Z on Apple systems,
+  Ctrl+Z and Ctrl+Shift+Z elsewhere, from `shortcutKeys`). The
   menu marks the order the sections follow, and none after a manual drag. They
   live only there; in the edit sheet
   below `xl`, the tabs start under the close button, with a gap. The bar stays in
-  place, and only the page scrolls under it.
+  place, and only the page scrolls under it. The four tabs (Content, Layout,
+  Styling, Document) use the `slide` tab list: the active tab's background is a
+  `TabsIndicator` that slides to the next tab, and reduced motion moves it at once.
   The label opens a popover with ten checks. Each check opens its section on the
   Content tab and focuses its field. Below `xl`, it opens the edit sheet first. Personal
   Information, Summary, Experience, Education, and Skills carry a mark beside

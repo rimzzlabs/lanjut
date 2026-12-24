@@ -31,7 +31,7 @@ export function EditorPreviewScroll(props: EditorPreviewScrollProps) {
         <EditorPreviewActions />
       </EditorPreviewBar>
       <ScrollArea className="h-full">
-        <div className="bg-muted px-6 py-10 min-h-screen">
+        <div data-paper-desk className="bg-muted px-6 py-10 min-h-screen">
           <EditorAssistantChip />
           {props.children}
         </div>

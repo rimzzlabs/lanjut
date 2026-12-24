@@ -1,4 +1,5 @@
 import { Button } from "@lanjut/ui/components/button";
+import { Kbd, KbdGroup } from "@lanjut/ui/components/kbd";
 import {
   Tooltip,
   TooltipContent,
@@ -6,6 +7,7 @@ import {
 } from "@lanjut/ui/components/tooltip";
 import { ArrowUUpLeftIcon, ArrowUUpRightIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
+import { shortcutKeys } from "@/lib/shortcut-keys";
 import { useResumeStore } from "@/lib/store";
 
 export function EditorUndoRedo() {
@@ -31,7 +33,10 @@ export function EditorUndoRedo() {
           <ArrowUUpLeftIcon />
           <span className="sr-only">{t("undo")}</span>
         </TooltipTrigger>
-        <TooltipContent>{t("undo")}</TooltipContent>
+        <TooltipContent className="flex items-center gap-2">
+          {t("undo")}
+          <ShortcutHint keys={shortcutKeys("Z")} />
+        </TooltipContent>
       </Tooltip>
       <Tooltip>
         <TooltipTrigger
@@ -47,8 +52,21 @@ export function EditorUndoRedo() {
           <ArrowUUpRightIcon />
           <span className="sr-only">{t("redo")}</span>
         </TooltipTrigger>
-        <TooltipContent>{t("redo")}</TooltipContent>
+        <TooltipContent className="flex items-center gap-2">
+          {t("redo")}
+          <ShortcutHint keys={shortcutKeys("Z", { shift: true })} />
+        </TooltipContent>
       </Tooltip>
     </div>
+  );
+}
+
+function ShortcutHint(props: { keys: ReadonlyArray<string> }) {
+  return (
+    <KbdGroup>
+      {props.keys.map((key) => (
+        <Kbd key={key}>{key}</Kbd>
+      ))}
+    </KbdGroup>
   );
 }

@@ -89,6 +89,7 @@ function PreviewContentReveal(props: { children: ReactNode }) {
     <div className="relative">
       <div
         aria-hidden
+        data-slot="paper-sheet"
         className="absolute inset-x-0 top-0 mx-auto aspect-210/297 w-full max-w-198.5 rounded border bg-white shadow-sm"
       />
       <motion.div

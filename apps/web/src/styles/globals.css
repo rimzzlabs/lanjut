@@ -514,6 +514,24 @@ html:not([data-workspace="editor"]) [data-workspace-view="editor"] {
 
 /* A page of the app rises into place after a move inside the app
    (`data-navigated`, set by the shell). A document load never sets it. */
+/* The editor's preview sets each page on a desk: a hairline edge and a soft
+   lift in place of the border, so the paper reads as a sheet. The border stays
+   transparent, not removed, so the page keeps its exact measured width. */
+[data-paper-desk] :is([data-slot="resume-page"], [data-slot="paper-sheet"]) {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 14px 36px -18px rgb(0 0 0 / 0.3);
+}
+.dark
+  [data-paper-desk]
+  :is([data-slot="resume-page"], [data-slot="paper-sheet"]) {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 18px 44px -18px rgb(0 0 0 / 0.75);
+}
+
 @keyframes app-page-enter {
   from {
     opacity: 0;
