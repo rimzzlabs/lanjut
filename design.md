@@ -212,7 +212,10 @@ editorial
   of template rows (sheet, name, description) that stays in view. The preview card
   shows the chosen template at full size, every page, on the sample or on one saved
   résumé ("Preview with"). Its bar (name, "Preview with", actions) stays at the top
-  while the pages scroll. Below `lg` the page shows template cards only, and a card
+  while the pages scroll. The pages sit on the same desk as the editor's preview
+  (`data-paper-desk`), and they fade and rise 6px when another template is picked
+  (`PlatformTemplatePreviewFade`). Paper backdrops are plain muted surfaces, never
+  a dot grid. Below `lg` the page shows template cards only, and a card
   opens the same preview in a bottom drawer that rises to near the top of the screen.
   On a phone, the bar puts the name and the close button on one row, and the
   content switch and Use below it in two columns. With the sample,

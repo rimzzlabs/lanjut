@@ -114,7 +114,7 @@ export function PlatformTemplatesSkeleton() {
           <p className="max-w-prose px-4 py-3 text-sm text-muted-foreground">
             {t(`templates.descriptions.${selectedId}`)}
           </p>
-          <div className="rounded-lg bg-muted/50 bg-[radial-gradient(color-mix(in_oklab,var(--color-foreground)_7%,transparent)_1px,transparent_1px)] bg-size-[0.625rem_0.625rem] p-8">
+          <div data-paper-desk className="rounded-lg bg-muted p-4 sm:p-8">
             <EditorPreviewSkeleton />
           </div>
         </div>

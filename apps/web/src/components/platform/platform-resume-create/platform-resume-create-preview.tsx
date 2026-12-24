@@ -23,7 +23,7 @@ export function PlatformResumeCreatePreview(
   return (
     <section
       aria-label={t("previewLabel")}
-      className="hidden min-h-0 grid-cols-1 border-l bg-muted/40 bg-[radial-gradient(color-mix(in_oklab,var(--color-foreground)_7%,transparent)_1px,transparent_1px)] bg-size-[0.625rem_0.625rem] lg:grid"
+      className="hidden min-h-0 grid-cols-1 border-l bg-muted/50 lg:grid"
     >
       <ScrollArea className="min-h-0">
         <div className="p-8">

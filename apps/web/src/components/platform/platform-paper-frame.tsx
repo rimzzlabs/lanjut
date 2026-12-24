@@ -14,7 +14,7 @@ export function PlatformPaperFrame(props: {
   return (
     <div
       className={cn(
-        "relative aspect-4/3 overflow-hidden rounded-lg bg-muted/50 bg-[radial-gradient(color-mix(in_oklab,var(--color-foreground)_7%,transparent)_1px,transparent_1px)] bg-size-[0.625rem_0.625rem]",
+        "relative aspect-4/3 overflow-hidden rounded-lg bg-muted/60",
         props.className,
       )}
     >

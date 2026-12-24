@@ -8,6 +8,7 @@ import { EditorPreviewSkeleton } from "@/components/editor/editor-preview-skelet
 import { ResumeDocument } from "@/components/editor/resume-document";
 import type { ResumePreview } from "@/components/editor/resume-preview";
 import { PlatformTemplatePreviewActions } from "./platform-template-preview-actions";
+import { PlatformTemplatePreviewFade } from "./platform-template-preview-fade";
 import { PlatformTemplatePreviewSource } from "./platform-template-preview-source";
 
 interface PlatformTemplatePreviewProps {
@@ -51,7 +52,7 @@ export function PlatformTemplatePreview(props: PlatformTemplatePreviewProps) {
         <h2
           id={headingId}
           className={cn(
-            "mr-auto text-lg leading-8 font-semibold tracking-tight",
+            "mr-auto font-brand text-xl leading-8 font-bold tracking-[-0.02em]",
             props.headerEnd && "max-sm:pr-10",
           )}
         >
@@ -82,15 +83,18 @@ export function PlatformTemplatePreview(props: PlatformTemplatePreviewProps) {
       <div
         aria-label={t("previewLabel", { name: props.template.name })}
         role="img"
-        className="rounded-lg bg-muted/50 bg-[radial-gradient(color-mix(in_oklab,var(--color-foreground)_7%,transparent)_1px,transparent_1px)] bg-size-[0.625rem_0.625rem] p-4 sm:p-8"
+        data-paper-desk
+        className="rounded-lg bg-muted p-4 sm:p-8"
       >
         {props.preview && (
-          <div inert data-template={props.template.id}>
-            <ResumeDocument
-              resume={props.preview}
-              template={props.template.id}
-            />
-          </div>
+          <PlatformTemplatePreviewFade key={props.template.id}>
+            <div inert data-template={props.template.id}>
+              <ResumeDocument
+                resume={props.preview}
+                template={props.template.id}
+              />
+            </div>
+          </PlatformTemplatePreviewFade>
         )}
         {!props.preview && <EditorPreviewSkeleton />}
       </div>
