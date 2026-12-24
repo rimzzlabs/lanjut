@@ -16,12 +16,14 @@ import {
   ArrowRightIcon,
   CheckIcon,
   CircleNotchIcon,
+  MinusIcon,
   XIcon,
 } from "@phosphor-icons/react";
 import { useMemo, useRef } from "react";
 import { useLocale, useTranslations } from "use-intl";
 import { resumeToPreview } from "@/components/editor/resume-to-preview";
 import { resumeToText } from "@/components/editor/resume-to-text";
+import { HeadingText } from "@/components/shared/heading-text";
 import { IslandProviders } from "@/components/shared/island-providers";
 import type { IslandProps } from "@/components/shared/providers";
 import { useLandingDraftCreate } from "@/hooks/use-landing-draft-create";
@@ -81,74 +83,77 @@ function LandingReadersBoard() {
   }
 
   return (
-    <div className="grid grid-cols-2 items-end gap-3 md:grid-cols-[1fr_1fr_1.4fr_10rem_auto]">
-      <Field className="order-1 md:order-0">
-        <FieldLabel htmlFor="read-first">{t("firstName")}</FieldLabel>
-        <Input
-          id="read-first"
-          autoComplete="given-name"
-          placeholder={t("firstNamePlaceholder")}
-          className="h-11"
-          {...field("firstName")}
-        />
-      </Field>
-      <Field className="order-1 md:order-0">
-        <FieldLabel htmlFor="read-last">{t("lastName")}</FieldLabel>
-        <Input
-          id="read-last"
-          autoComplete="family-name"
-          placeholder={t("lastNamePlaceholder")}
-          className="h-11"
-          {...field("lastName")}
-        />
-      </Field>
-      <Field className="order-3 col-span-2 md:order-0 md:col-span-1">
-        <FieldLabel htmlFor="read-role">{t("role")}</FieldLabel>
-        <Input
-          id="read-role"
-          autoComplete="organization-title"
-          placeholder={t("rolePlaceholder")}
-          className="h-11"
-          {...field("jobTitle")}
-        />
-      </Field>
-      <Field className="order-3 col-span-2 md:order-0 md:col-span-1">
-        <FieldLabel htmlFor="read-look">{t("look")}</FieldLabel>
-        <Select
-          items={TEMPLATE_OPTIONS}
-          value={template}
-          onValueChange={(value) => setTemplate(value as TemplateId)}
-        >
-          <SelectTrigger
-            id="read-look"
-            className="w-full data-[size=default]:h-11"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              {TEMPLATE_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </Field>
-      <Button
-        size="lg"
-        className="order-3 col-span-2 h-11 gap-2 px-5 md:order-0 md:col-span-1"
-        disabled={creating}
-        onClick={() => void create()}
-      >
-        {t("cta")}
-        <ArrowRightIcon />
-      </Button>
+    <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-x-12 md:gap-y-10">
+      <div className="flex flex-col gap-8 md:col-span-5 md:row-start-1">
+        <div className="flex flex-col gap-4">
+          <h2 className="text-[clamp(2rem,4vw,3rem)] leading-[1.02] font-extrabold tracking-[-0.03em] text-balance">
+            <HeadingText text={t("readersHeading")} />
+          </h2>
+          <p className="max-w-[52ch] text-muted-foreground">
+            {t("readersBody")}
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Field>
+            <FieldLabel htmlFor="read-first">{t("firstName")}</FieldLabel>
+            <Input
+              id="read-first"
+              autoComplete="given-name"
+              placeholder={t("firstNamePlaceholder")}
+              className="h-11"
+              {...field("firstName")}
+            />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="read-last">{t("lastName")}</FieldLabel>
+            <Input
+              id="read-last"
+              autoComplete="family-name"
+              placeholder={t("lastNamePlaceholder")}
+              className="h-11"
+              {...field("lastName")}
+            />
+          </Field>
+          <Field className="col-span-2">
+            <FieldLabel htmlFor="read-role">{t("role")}</FieldLabel>
+            <Input
+              id="read-role"
+              autoComplete="organization-title"
+              placeholder={t("rolePlaceholder")}
+              className="h-11"
+              {...field("jobTitle")}
+            />
+          </Field>
+          <Field className="col-span-2">
+            <FieldLabel htmlFor="read-look">{t("look")}</FieldLabel>
+            <Select
+              items={TEMPLATE_OPTIONS}
+              value={template}
+              onValueChange={(value) => setTemplate(value as TemplateId)}
+            >
+              <SelectTrigger
+                id="read-look"
+                className="w-full data-[size=default]:h-11"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  {TEMPLATE_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+        </div>
+      </div>
 
       <div
         ref={readerRef}
-        className="order-2 col-span-2 mt-4 mb-4 md:order-0 md:col-span-5 md:mt-5 md:mb-0"
+        className="md:col-span-7 md:col-start-6 md:row-span-2 md:row-start-1"
       >
         <p
           aria-hidden
@@ -166,11 +171,23 @@ function LandingReadersBoard() {
           status={readerStatus(read)}
           chars={report?.chars ?? null}
         />
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-          <LandingReaderChecks
-            report={report}
-            reading={read.status === "reading"}
-          />
+      </div>
+
+      <div className="flex flex-col gap-6 md:col-span-5 md:row-start-2">
+        <LandingReaderChecks
+          report={report}
+          reading={read.status === "reading"}
+        />
+        <div className="flex flex-col gap-3">
+          <Button
+            size="lg"
+            className="h-11 w-full gap-2 px-5 sm:w-fit"
+            disabled={creating}
+            onClick={() => void create()}
+          >
+            {t("cta")}
+            <ArrowRightIcon />
+          </Button>
           <p className="text-sm text-muted-foreground">
             {t("sampleNote")} {t("noAccount")}{" "}
             <Link
@@ -221,24 +238,29 @@ function LandingReaderChecks(props: {
   ];
 
   return (
-    <ul
-      data-nosnippet
-      className="flex flex-wrap items-center gap-x-5 gap-y-2 font-machine text-xs"
-    >
-      {checks.map((check) => (
-        <li key={check.label} className="flex items-center gap-1.5">
-          <CheckMark ok={check.ok} reading={props.reading} />
-          <span className="text-muted-foreground">{check.label}</span>
-          <span className="sr-only">
-            {checkState(check.ok, props.reading, {
-              pending: t("reading"),
-              done: tUi("done"),
-              failed: tUi("notDone"),
-            })}
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div data-nosnippet>
+      <h3 className="font-brand text-sm font-bold tracking-[-0.01em]">
+        {t("readersFound")}
+      </h3>
+      <ul className="mt-3 divide-y border-y">
+        {checks.map((check) => (
+          <li
+            key={check.label}
+            className="flex items-center justify-between gap-3 py-3"
+          >
+            <span>{check.label}</span>
+            <CheckMark ok={check.ok} reading={props.reading} />
+            <span className="sr-only">
+              {checkState(check.ok, props.reading, {
+                pending: t("reading"),
+                done: tUi("done"),
+                failed: tUi("notDone"),
+              })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -252,24 +274,28 @@ function checkState(
 }
 
 function CheckMark(props: { ok: boolean | undefined; reading: boolean }) {
-  if (props.ok === undefined || props.reading) {
+  if (props.reading) {
     return (
       <CircleNotchIcon
         aria-hidden
-        className="size-3.5 animate-spin text-muted-foreground"
+        className="size-4 animate-spin text-muted-foreground"
       />
     );
+  }
+  // No PDF read in this browser: nothing was checked, so no mark claims it.
+  if (props.ok === undefined) {
+    return <MinusIcon aria-hidden className="size-4 text-muted-foreground" />;
   }
   if (props.ok) {
     return (
       <CheckIcon
         aria-hidden
         weight="bold"
-        className="size-3.5 text-foreground"
+        className="size-4 text-primary-ink"
       />
     );
   }
   return (
-    <XIcon aria-hidden weight="bold" className="size-3.5 text-destructive" />
+    <XIcon aria-hidden weight="bold" className="size-4 text-destructive" />
   );
 }

@@ -1816,6 +1816,7 @@
     "reading": "Lecture de votre PDF…",
     "readDone": "Relu depuis un vrai PDF · {chars, number} caractères",
     "readFallback": "Export en texte brut. La lecture du PDF a échoué dans ce navigateur.",
+    "readersFound": "Ce que le logiciel a trouvé",
     "checkName": "Nom trouvé",
     "checkRole": "Poste trouvé",
     "checkEmail": "E-mail trouvé",

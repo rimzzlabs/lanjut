@@ -1816,6 +1816,7 @@
     "reading": "Reading your PDF…",
     "readDone": "Read back from a real PDF · {chars, number} characters",
     "readFallback": "Plain-text export. The PDF read failed in this browser.",
+    "readersFound": "What the software found",
     "checkName": "Name found",
     "checkRole": "Role found",
     "checkEmail": "Email found",

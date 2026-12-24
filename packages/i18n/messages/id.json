@@ -1816,6 +1816,7 @@
     "reading": "Membaca PDF kamu…",
     "readDone": "Dibaca ulang dari PDF asli · {chars, number} karakter",
     "readFallback": "Ekspor teks biasa. Pembacaan PDF gagal di browser ini.",
+    "readersFound": "Yang ketemu sama software-nya",
     "checkName": "Nama terbaca",
     "checkRole": "Posisi terbaca",
     "checkEmail": "Email ketemu",

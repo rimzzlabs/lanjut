@@ -525,7 +525,7 @@ Machine tokens. These name the parser's side of the page:
 - `--ink-line` oklch(0.3 0.035 262) light, oklch(0.28 0.03 262) dark: rules on ink.
 - `--machine` oklch(0.86 0.09 235): machine text and headings on ink.
 - `--machine-muted` oklch(0.66 0.05 245): body machine text on ink.
-- `--scanner` oklch(0.72 0.15 245): the scanner line and handle only.
+- `--scanner` oklch(0.72 0.15 245): the scanner line and handle only, with no glow.
 
 `--machine`, `--machine-muted`, and `--scanner` are set once, in the light block. Dark
 inherits them, because they only ever sit on `--ink`.
@@ -549,10 +549,13 @@ The landing world uses the app's faces, plus the machine face.
 ### Signature: the reader sheet
 
 `apps/web/src/components/landing/landing-reader-sheet.tsx` is the page's one signature
-component. It sits in the read-back section, under the draft row.
+component. The read-back section is two columns from `md`: on the left the heading,
+the draft fields (first and last name side by side, then the role and the look), the
+read checks, and Continue in the editor; on the right the sheet, over both rows of
+the left column. On a phone the sheet sits between the fields and the checks.
 
 - One white sheet (`bg-white` in both themes, `rounded-xl`, `ring-1 ring-black/10`, a
-  soft drop shadow, a bottom fade mask). Aspect 3/4 on mobile, 16/10 from `sm`.
+  soft drop shadow, a bottom fade mask). Aspect 3/4 on mobile, 4/5 from `sm`.
 - Left of the scanner: the live résumé render (`ResumeThumbnail`) in the chosen
   template. It is in the static HTML, so the page shows at the first paint. Right of it: an `--ink` panel in `font-machine` with the text a parser
   pulled out of that page's PDF. Lines in all caps read as headings in `--machine`;
@@ -561,7 +564,7 @@ component. It sits in the read-back section, under the draft row.
   reads it back through `runParserProof`, in the PDF worker, so the page never waits for it. It starts when the sheet comes within 120px
   of the viewport, and runs again 900ms after typing pauses. A newer run supersedes an
   older one. Until a read lands, the panel shows the plain text export of the draft.
-- The scanner is a 2px `--scanner` line with a glow, and a 44px round handle with
+- The scanner is a plain 2px `--scanner` line, and a 44px round handle with
   `role="slider"`. Arrow keys move it 4%, Page Up and Page Down 12%, Home and End to
   the edges. A mouse can drag anywhere on the sheet. Touch drags from the handle, or
   from anywhere on the sheet once the finger moves sideways. An up or down swipe still
@@ -569,8 +572,10 @@ component. It sits in the read-back section, under the draft row.
 - The intro sweep waits 700ms, moves the scanner from 40% to 34%, then back to 40%,
   with the ease-out curve. Any key or drag stops it. Under reduced motion it never
   plays, and the scanner rests at 40%.
-- Status ("reading", the character count, or the fallback) and the read checks sit in
-  `font-machine` with Phosphor check and x icons. Labels on the sheet fade out when
+- Status ("reading", the character count, or the fallback) sits in `font-machine`.
+  The read checks ("What the software found") are four ruled rows: a primary check, a
+  red x, a spinner while a read runs, and a dash when no PDF read was possible, so no
+  mark claims a check that did not run. Labels on the sheet fade out when
   the scanner covers them, and hide below `sm`, where a plain caption row replaces
   them.
 

@@ -185,7 +185,7 @@ export function LandingReaderSheet(props: LandingReaderSheetProps) {
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
       onLostPointerCapture={onLostPointerCapture}
-      className="relative aspect-3/4 cursor-col-resize touch-pan-y touch-pinch-zoom overflow-hidden rounded-xl bg-white shadow-[0_48px_96px_-40px_rgb(0_0_0/0.55)] ring-1 ring-black/10 select-none @container mask-[linear-gradient(to_bottom,black_82%,transparent)] sm:aspect-16/10"
+      className="relative aspect-3/4 cursor-col-resize touch-pan-y touch-pinch-zoom overflow-hidden rounded-xl bg-white shadow-[0_24px_56px_-32px_rgb(0_0_0/0.45)] ring-1 ring-black/10 select-none @container mask-[linear-gradient(to_bottom,black_86%,transparent)] sm:aspect-4/5"
     >
       <div className="absolute inset-y-0 left-0 w-full min-w-220 sm:min-w-0">
         <ResumeThumbnail resume={props.preview} template={props.template} />
@@ -239,7 +239,7 @@ export function LandingReaderSheet(props: LandingReaderSheetProps) {
       </div>
 
       <div
-        className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-(--scanner) shadow-[0_0_28px_2px_var(--scanner)]"
+        className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-(--scanner)"
         style={{ left: `${position}%` }}
       >
         <button
