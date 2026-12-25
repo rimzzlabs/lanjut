@@ -35,7 +35,10 @@ export function ChangelogRelease(props: {
       aria-labelledby={headingId}
       className="grid scroll-mt-6 gap-4 py-10 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10"
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 md:flex-col md:items-start lg:sticky lg:top-8 lg:self-start">
+      <div
+        id={props.isLatest ? "tour-changelog-latest" : undefined}
+        className="flex flex-wrap items-center gap-x-3 gap-y-2 md:flex-col md:items-start lg:sticky lg:top-8 lg:self-start"
+      >
         <h2 id={headingId}>
           <Button
             variant="outline"

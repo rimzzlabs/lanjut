@@ -182,6 +182,24 @@
         "title": "Changer depuis n'importe où",
         "content": "Votre avatar dans la barre du haut change de profil depuis n'importe quelle page."
       }
+    },
+    "changelog": {
+      "intro": {
+        "title": "Les nouveautés de Lanjut",
+        "content": "Cette page présente chaque version et ce qui a changé, de la plus récente à la plus ancienne."
+      },
+      "release": {
+        "title": "La dernière version",
+        "content": "Chaque version affiche son numéro, sa date et ses changements. Appuyez sur le numéro pour l'ouvrir sur GitHub."
+      },
+      "unseen": {
+        "title": "Savoir quand il y a du nouveau",
+        "content": "Un point s'affiche ici quand une nouvelle version est sortie. Il disparaît dès que vous ouvrez cette page."
+      },
+      "unseenPhone": {
+        "title": "Savoir quand il y a du nouveau",
+        "content": "Ouvrez ce menu pour trouver les nouveautés. Un point s'affiche à côté quand une nouvelle version est sortie."
+      }
     }
   },
   "platform": {
@@ -198,6 +216,12 @@
       "latest": "Dernière",
       "fullChangelog": "Historique complet sur GitHub",
       "entries": {
+        "1_8_4": [
+          {
+            "title": "Corrections de bugs",
+            "description": "Sur la page des nouveautés, le guide explique maintenant cette page. Avant, il ouvrait le guide du tableau de bord."
+          }
+        ],
         "1_8_3": [
           {
             "title": "Corrections de bugs",

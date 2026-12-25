@@ -182,6 +182,24 @@
         "title": "Switch from anywhere",
         "content": "Your avatar in the top bar switches profiles from any page."
       }
+    },
+    "changelog": {
+      "intro": {
+        "title": "What is new in Lanjut",
+        "content": "This page lists every release and what changed in it, with the newest at the top."
+      },
+      "release": {
+        "title": "The latest release",
+        "content": "Each release shows its version, its date, and what changed. Press the version to open it on GitHub."
+      },
+      "unseen": {
+        "title": "Know when there is more",
+        "content": "A dot shows here when a new release is out. It goes away once you open this page."
+      },
+      "unseenPhone": {
+        "title": "Know when there is more",
+        "content": "Open this menu to find the changelog. A dot shows beside it when a new release is out."
+      }
     }
   },
   "platform": {
@@ -198,6 +216,12 @@
       "latest": "Latest",
       "fullChangelog": "Full changelog on GitHub",
       "entries": {
+        "1_8_4": [
+          {
+            "title": "Bug fixes",
+            "description": "Guide on the changelog page now explains the changelog. Before, it opened the dashboard's guide."
+          }
+        ],
         "1_8_3": [
           {
             "title": "Bug fixes",

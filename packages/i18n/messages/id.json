@@ -182,6 +182,24 @@
         "title": "Ganti dari mana saja",
         "content": "Avatar kamu di bilah atas bisa mengganti profil dari halaman mana pun."
       }
+    },
+    "changelog": {
+      "intro": {
+        "title": "Yang baru di Lanjut",
+        "content": "Halaman ini berisi semua rilis dan apa aja yang berubah, dari yang paling baru."
+      },
+      "release": {
+        "title": "Rilis terbaru",
+        "content": "Tiap rilis menampilkan versi, tanggal, dan daftar perubahannya. Tekan versinya buat membukanya di GitHub."
+      },
+      "unseen": {
+        "title": "Tahu kalau ada yang baru",
+        "content": "Titik muncul di sini kalau ada rilis baru. Titiknya hilang begitu kamu buka halaman ini."
+      },
+      "unseenPhone": {
+        "title": "Tahu kalau ada yang baru",
+        "content": "Buka menu ini buat menemukan catatan rilis. Titik muncul di sampingnya kalau ada rilis baru."
+      }
     }
   },
   "platform": {
@@ -198,6 +216,12 @@
       "latest": "Terbaru",
       "fullChangelog": "Changelog lengkap di GitHub",
       "entries": {
+        "1_8_4": [
+          {
+            "title": "Perbaikan bug",
+            "description": "Panduan di halaman catatan rilis sekarang menjelaskan catatan rilis. Sebelumnya, yang kebuka malah panduan dasbor."
+          }
+        ],
         "1_8_3": [
           {
             "title": "Perbaikan bug",
