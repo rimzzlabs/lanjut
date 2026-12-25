@@ -96,8 +96,9 @@ editorial
   It opens Settings on AI assistant. With no assistant connected, the footer is
   empty, and the web app has no footer.
 - Guide starts the tour of the page on screen: the library, the templates, the
-  profiles, or the editor. The changelog has no tour, so Guide is disabled there. Each tour also starts by itself the first time its page
-  opens. A tour only points. The spotlight blocks clicks on its target, and the page
+  profiles, the editor, or the changelog. Each tour also starts by itself the first
+  time its page opens, except the changelog's, which starts only from Guide: that
+  page is public, and a tour must not cover it for a reader. A tour only points. The spotlight blocks clicks on its target, and the page
   under the card is inert, sheets included, so no step can open a sheet or a menu.
   Focus moves to the card's primary button on each step. The editor tour walks the
   preview, the readiness bar, then the four tabs; below `xl` it shows the Edit
@@ -107,7 +108,8 @@ editorial
   list, Add new profile, Import profile, the Backup box, and the avatar menu.
   Below `lg`, where a profile's details sit in a drawer, its Backup step points at
   the list and says where Backup is (a step's `narrow` form, beside its `phone`
-  form below `md`). Below `sm` the two header buttons split the row, so every
+  form below `md`). The changelog tour says what the page is, then shows the latest
+  release and the sidebar link that carries the new-release dot. Below `sm` the two header buttons split the row, so every
   card stays on screen.
 - The navbar holds the sidebar trigger, the breadcrumb, and the save state on the
   left; below `md` the breadcrumb hides. On the right it holds two 36px controls only: the GitHub link (icon only

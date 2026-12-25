@@ -23,6 +23,7 @@ export function PlatformSidebarChangelog() {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
+        id="tour-changelog-link"
         isActive={S.startsWith(pathname, CHANGELOG_PATHNAME)}
         tooltip={t("changelog")}
         render={<Link href={CHANGELOG_PATHNAME} />}
