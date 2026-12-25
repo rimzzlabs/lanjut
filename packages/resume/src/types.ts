@@ -1,13 +1,14 @@
 import type { JSONContent } from "@tiptap/core";
 import type { ResumeColors } from "./colors";
 import type { ContactLabels } from "./contact-labels";
+import type { LinkPlatform } from "./header-links";
 
 /**
  * In-document field-shape version. Distinct from the IndexedDB DB version, which
  * governs object-store/index structure only. Bumped whenever a persisted field
  * shape changes; every bump gets a forward-only step in the migration ladder.
  */
-export const CURRENT_SCHEMA_VERSION = 27;
+export const CURRENT_SCHEMA_VERSION = 28;
 
 /** The language the rendered document's fixed labels (headings, dates) use. */
 export type ResumeLanguage = "en" | "id" | "fr";
@@ -105,8 +106,24 @@ export interface Section {
  * The privileged, single-instance, non-reorderable top of a Resume. Always first
  * in reading order. Not a Section. Field keys are defined by the header schema.
  */
+/**
+ * One address in the header's contact row, such as a portfolio or a GitHub
+ * profile. The platform picks its icon and its label in the code mode. The
+ * résumé prints the address, which parsers read as a link.
+ */
+export interface HeaderLink {
+  id: string;
+  platform: LinkPlatform;
+  url: string;
+}
+
 export interface Header {
   fields: Record<FieldKey, Field>;
+  /**
+   * The links of the contact row, in the order they print, at most
+   * `MAX_HEADER_LINKS`. Absent on headers from before v28 that held no link.
+   */
+  links?: ReadonlyArray<HeaderLink>;
   /**
    * Opt-in portrait as a data URL, downscaled at upload. Absence means no
    * photo. Presentation-only: it carries no text and every export ignores it
@@ -220,7 +237,7 @@ export interface Resume {
   colors?: ResumeColors;
   /**
    * Text shown in place of a contact's address in the preview, the PDF, and
-   * the .docx. The link keeps the full address and the plain text export
+   * the .docx, keyed by `email` or by a header link's id. The link keeps the full address and the plain text export
    * prints it. Absent means the address shows.
    */
   contactLabels?: ContactLabels;

@@ -1,23 +1,15 @@
-import {
-  CONTACT_LABEL_MAX,
-  type ContactLabelKind,
-} from "@lanjut/resume/contact-labels";
+import { CONTACT_LABEL_MAX } from "@lanjut/resume/contact-labels";
 import { Field, FieldLabel } from "@lanjut/ui/components/field";
 import { Input } from "@lanjut/ui/components/input";
 import { useId } from "react";
-import { useTranslations } from "use-intl";
 import { useResumeStore } from "@/lib/store";
 import { withContactLabel } from "./styling-values";
 
-const LABEL_KEYS: Record<ContactLabelKind, string> = {
-  email: "labelEmail",
-  website: "labelWebsite",
-  linkedin: "labelLinkedin",
-  link: "labelLink",
-};
-
 interface EditorStylingContactLabelProps {
-  kind: ContactLabelKind;
+  /** `email` or a link's id. */
+  labelKey: string;
+  /** What the contact is, such as "Email" or "GitHub". */
+  name: string;
   address: string;
   label: string;
 }
@@ -27,13 +19,12 @@ export function EditorStylingContactLabel(
   props: EditorStylingContactLabelProps,
 ) {
   const updateOpen = useResumeStore((state) => state.updateOpen);
-  const t = useTranslations("editor.styling");
   const id = useId();
 
   return (
     <Field>
       <FieldLabel htmlFor={id} className="font-normal text-muted-foreground">
-        {t(LABEL_KEYS[props.kind])}
+        {props.name}
       </FieldLabel>
       <Input
         id={id}
@@ -43,7 +34,9 @@ export function EditorStylingContactLabel(
         value={props.label}
         onChange={(event) => {
           const label = event.target.value;
-          updateOpen((resume) => withContactLabel(resume, props.kind, label));
+          updateOpen((resume) =>
+            withContactLabel(resume, props.labelKey, label),
+          );
         }}
       />
     </Field>

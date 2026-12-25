@@ -8,6 +8,7 @@ import {
 } from "@lanjut/resume";
 import type { TemplateId } from "@lanjut/resume/templates";
 import { joinPresent } from "@lanjut/resume/text";
+import type { HeaderLink } from "@lanjut/resume/types";
 import { A, pipe, S } from "@mobily/ts-belt";
 import type { LandingDraft } from "@/lib/store";
 
@@ -39,14 +40,31 @@ export function draftToResume(
         ...(S.isNotEmpty(jobTitle) && { jobTitle: plainField(jobTitle) }),
         ...(S.isNotEmpty(handle.dotted) && {
           email: plainField(`${handle.dotted}@example.com`),
-          website: plainField(`${handle.compact}.example.com`),
-          linkedin: plainField(`linkedin.com/in/${handle.compact}`),
-          link: plainField(`github.com/${handle.compact}`),
         }),
       },
+      ...(S.isNotEmpty(handle.dotted) && {
+        links: draftLinks(handle.compact),
+      }),
     },
     sections: withRoleSummary(resume.sections, jobTitle, language),
   };
+}
+
+/** The sample's links, with their ids, at the visitor's own handle. */
+function draftLinks(handle: string): ReadonlyArray<HeaderLink> {
+  return [
+    {
+      id: "seed-link-website",
+      platform: "website",
+      url: `${handle}.example.com`,
+    },
+    {
+      id: "seed-link-linkedin",
+      platform: "linkedin",
+      url: `linkedin.com/in/${handle}`,
+    },
+    { id: "seed-link-github", platform: "github", url: `github.com/${handle}` },
+  ];
 }
 
 function withRoleSummary(

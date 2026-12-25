@@ -1,11 +1,11 @@
-/** The most résumés the Recent list of the sidebar shows. "View all" follows when there are more. */
-export const RECENT_LIMIT = 5;
+/** The most loading rows the résumé list of the sidebar shows. */
+const LOADING_ROWS = 6;
 
 const RECENT_ROWS_KEY = "lanjut:recent-rows";
 
-/** The number of rows the Recent list shows for a number of résumés. */
+/** The number of loading rows the résumé list shows for a number of résumés. */
 export function recentRows(count: number): number {
-  return Math.min(count, RECENT_LIMIT) + (count > RECENT_LIMIT ? 1 : 0);
+  return Math.min(count, LOADING_ROWS);
 }
 
 /**

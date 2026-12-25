@@ -26,7 +26,12 @@ const HARD_CASE = {
     lastName: "dela Cruz",
     jobTitle: "C# *Dev* [lead] _x_ {y}",
     email: "a_b@c.dev",
-    website: "https://x.dev/ä_(1)",
+    links: [
+      { platform: "website", url: "https://x.dev/ä_(1)" },
+      { platform: "github", url: "github.com/a_b" },
+      { platform: "github", url: "github.com/second" },
+      { platform: "other", url: "a.co/x: y" },
+    ],
     city: "A: B",
   },
   sections: [

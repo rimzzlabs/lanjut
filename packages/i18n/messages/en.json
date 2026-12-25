@@ -58,17 +58,9 @@
         "title": "Create a resume",
         "content": "Start a new resume from here. You can keep as many as you like."
       },
-      "start": {
-        "title": "Pick how to start",
-        "content": "Begin from a blank page, the sample, a resume you already have, or a template."
-      },
-      "search": {
-        "title": "Find it later",
-        "content": "Search your library by title once it grows."
-      },
       "nav": {
         "title": "Get around",
-        "content": "Switch between your dashboard, the templates, and your profiles from here."
+        "content": "Switch between your dashboard and the templates from here."
       },
       "replay": {
         "title": "Replay anytime",
@@ -76,7 +68,7 @@
       },
       "navPhone": {
         "title": "Get around",
-        "content": "Open this menu to switch between your dashboard, the templates, and your profiles."
+        "content": "Open this menu to switch between your dashboard and the templates."
       },
       "replayPhone": {
         "title": "Replay anytime",
@@ -91,10 +83,6 @@
       "preview": {
         "title": "Try it on",
         "content": "Preview the template on the sample or on one of your resumes. Then start a new resume with it, or apply it to that one."
-      },
-      "search": {
-        "title": "Search",
-        "content": "Look up a template by name."
       }
     },
     "editor": {
@@ -198,6 +186,12 @@
       "latest": "Latest",
       "fullChangelog": "Full changelog on GitHub",
       "entries": {
+        "1_9_0": [
+          {
+            "title": "Back up all your profiles at once",
+            "description": "Put one profile, the ones you pick, or all of them in one backup file. On a new device, Lanjut offers to restore it on your first visit, so you do not start from scratch."
+          }
+        ],
         "1_8_3": [
           {
             "title": "Bug fixes",
@@ -861,8 +855,8 @@
       "reportBug": "Report a bug",
       "featureRequest": "Feature request",
       "myResume": "My Resume",
-      "recent": "Recent",
-      "viewAll": "View all",
+      "backToDashboard": "Back to dashboard",
+      "workspace": "Workspace",
       "createResume": "Create Resume",
       "itemMenu": "Menu",
       "modify": "Modify <b>{title}</b>",
@@ -872,36 +866,35 @@
       "delete": "Delete",
       "label": "App navigation",
       "feedback": "Send feedback",
-      "changelog": "Changelog",
-      "changelogUnseen": "New release",
       "assistantConnected": "AI assistant connected"
     },
     "toolbar": {
       "searchResume": "Search your resume",
-      "resume": "Resume",
-      "searchTemplates": "Search templates",
+      "newResume": "New resume",
       "sortNameAsc": "Name (A–Z)"
     },
     "emptyState": {
       "title": "No resumes yet",
-      "description": "Nothing is saved on this device yet. Start from a template, or create a blank resume.",
+      "description": "Nothing is saved on this device yet. Start from an example filled with your profile, or pick a template first.",
       "browseTemplates": "Browse templates",
+      "startSample": "Start from an example",
       "profileTitle": "No resumes in {name} yet",
-      "profileDescription": "Each profile keeps its own resumes. Start one below, or switch profiles from your avatar in the top bar."
+      "profileDescription": "Each profile keeps its own resumes. Start one below, or switch profiles from your avatar in the top bar.",
+      "restoreTitle": "Used Lanjut on another device?",
+      "restoreDrop": "Drop the backup file to restore it.",
+      "restoreButton": "Restore from backup"
     },
     "library": {
-      "continue": "Continue where you left off",
-      "openEditor": "Open editor",
       "readiness": "Readiness",
-      "readinessDone": "Ready to send",
       "templateHint": "Pick a look first, then start.",
       "all": "All resumes",
-      "sort": "Sort resumes",
+      "lastEdited": "Last edited",
+      "sortBy": "Sort by",
+      "layout": "Layout",
       "sortEdited": "Last edited",
       "view": "View",
       "viewGrid": "Grid",
-      "viewList": "List",
-      "preview": "Preview {title}"
+      "viewList": "List"
     },
     "unreadable": {
       "title": "Some resumes need a newer version of the app",
@@ -925,7 +918,6 @@
       "delete": "Delete"
     },
     "templates": {
-      "noMatch": "No templates match “{query}”.",
       "use": "Use {name}",
       "useTemplate": "Use {name} template",
       "descriptions": {
@@ -955,9 +947,7 @@
       "previewLabel": "Preview of {name}",
       "applyTo": "Apply to {title}",
       "inUse": "In use",
-      "heading": "ATS resume templates",
-      "intro": "Twenty free templates for an ATS-friendly resume or CV. Each one changes the type and spacing only, so an applicant tracking system reads your text in the same order. Pick one and fill it in, with no account.",
-      "exampleLink": "See every template on a full ATS resume example"
+      "heading": "ATS resume templates"
     },
     "navbar": {
       "starOnGithub": "Star on GitHub"
@@ -979,22 +969,26 @@
     "menuLabel": "Profile menu for {name}",
     "profiles": "Profiles",
     "settings": "Settings",
-    "settingsDescription": "Your profiles and the preferences of this device.",
     "preferences": "Preferences",
     "addProfile": "Add new profile",
+    "switchTo": "Switch to",
+    "editProfile": "Edit profile",
+    "details": {
+      "noJobTitle": "No job title",
+      "noEmail": "No email",
+      "noPlace": "No location"
+    },
     "newShort": "New profile",
     "profileSection": "Profile",
     "profileDescription": "Your personal information and summary. New resumes in this profile start with them.",
     "newTitle": "New profile",
     "newDescription": "Keep one profile for each kind of job or job market. Each profile keeps its own resumes, and new resumes start with its information.",
-    "name": "Profile name",
-    "namePlaceholder": "Frontend roles",
-    "nameHint": "Only you see this name. It tells your profiles apart.",
     "save": "Save changes",
     "create": "Add profile",
+    "autoSaving": "Saving your profile…",
+    "autoSaved": "Profile saved on this device",
     "deleteTitle": "Delete profile",
     "deleteDescription": "Its resumes move to a profile you pick. Only the information saved in this profile goes away.",
-    "deleteConfirm": "Delete {name}?",
     "prefillNote": "This resume goes into the profile <b>{name}</b> and starts with its personal information and summary.",
     "preferencesDescription": "How Lanjut looks and moves on this device.",
     "theme": "Theme",
@@ -1010,8 +1004,6 @@
     "useProfile": "Use this profile",
     "draftHint": "Not saved yet",
     "resumeCount": "{count, plural, =0 {No resumes} one {# resume} other {# resumes}}",
-    "deleteMove": "{count, plural, one {Its # resume moves} other {Its # resumes move}} to the profile below. Only the information saved in this profile goes away.",
-    "deleteEmpty": "It holds no resumes. Only the information saved in this profile goes away.",
     "moveTo": "Move resumes to",
     "backupTitle": "Backup",
     "backupDescription": "{count, plural, =0 {Download this profile as one file.} one {Download this profile and its resume as one file.} other {Download this profile and its # resumes as one file.}} Import the file on another device to carry on there.",
@@ -1021,17 +1013,7 @@
     "backupFailed": "Couldn't make the backup. Try again.",
     "backupShareFallback": "This browser can't share the file, so it downloaded instead. Send it from your downloads.",
     "importProfile": "Import profile",
-    "importTitle": "Import {name}?",
-    "importProfileAdd": "This profile is new on this device.",
-    "importProfileSame": "This device has this profile, with the same details.",
-    "importProfileUpdate": "This device has this profile. The details in the file are newer, so they replace the ones here.",
-    "importProfileKeep": "This device has this profile. Its details here are as new as the file's or newer, so they stay.",
-    "importNew": "New resumes",
-    "importNewer": "Newer than the copy here",
-    "importSame": "Already up to date",
-    "importNote": "Nothing on this device is deleted. Lanjut switches to this profile after the import.",
     "importCancel": "Cancel",
-    "importConfirm": "Import",
     "importDone": "{name} imported",
     "importErrorInvalid": "This file is not a Lanjut profile backup.",
     "importErrorResume": "This file holds one resume. Import it from the Document tab in the editor.",
@@ -1103,7 +1085,57 @@
           "action": "Copy entry"
         }
       }
-    }
+    },
+    "sameName": {
+      "title": "Another profile is named {name}",
+      "description": "Two profiles with one name are hard to tell apart in the switcher. Change the name, or keep it.",
+      "kept": "You kept this name. Both profiles show it.",
+      "keep": "Keep this name",
+      "confirm": "Two profiles with one name are hard to tell apart in the switcher. Save with this name anyway?",
+      "change": "Change name",
+      "save": "Save anyway"
+    },
+    "delete": {
+      "titleOne": "Delete {name}?",
+      "titleMany": "Delete {count} profiles?",
+      "lost": "{count, plural, one {This profile and the information saved in it will be lost} other {These # profiles and the information saved in them will be lost}}: the name, contact details, links, photo, and summary. This cannot be undone.",
+      "move": "{count, plural, one {# resume moves} other {# resumes move}} here, so no resume is lost.",
+      "action": "{count, plural, one {Delete profile} other {Delete # profiles}}"
+    },
+    "select": {
+      "one": "Select {name}",
+      "count": "{count} selected",
+      "clear": "Clear selection",
+      "delete": "Delete",
+      "export": "Export"
+    },
+    "export": {
+      "button": "Export profile",
+      "title": "Export profiles",
+      "cancel": "Cancel",
+      "description": "Pick the profiles to put in the backup. You get one file. Import it on another device to carry on there.",
+      "download": "{count, plural, =0 {Download} one {Download # profile} other {Download # profiles}}",
+      "all": "Select all",
+      "none": "Clear all"
+    },
+    "backupAll": "Back up all profiles",
+    "restore": {
+      "button": "Restore from backup",
+      "title": "{count, plural, one {Restore # profile?} other {Restore # profiles?}}",
+      "description": "Pick the profiles to restore. Nothing on this device is deleted, and the newer copy of each resume stays. Lanjut switches to the first profile you pick.",
+      "nothingNew": "This device already has everything in this file.",
+      "confirm": "{count, plural, =0 {Restore} one {Restore # profile} other {Restore # profiles}}",
+      "done": "{count} profiles restored",
+      "statusAdd": "New profile",
+      "statusUpdate": "Newer details",
+      "statusHere": "On this device",
+      "statusSame": "Already up to date",
+      "countNew": "{count, plural, one {# new resume} other {# new resumes}}",
+      "countNewer": "{count} newer",
+      "countSame": "{count} up to date"
+    },
+    "newCreated": "{name} is saved on this device.",
+    "newSwitch": "Switch"
   },
   "forms": {
     "common": {
@@ -1122,14 +1154,12 @@
       "fileNameRequired": "Name the file before downloading.",
       "sectionTitleRequired": "Enter a section name.",
       "verificationRequired": "Finish the quick verification first.",
-      "profileNameRequired": "Name this profile.",
+      "profileNameRequired": "Enter a first name. It names this profile.",
       "feedbackRequired": "Fill this in."
     },
     "create": {
       "title": "Create a new resume",
-      "description": "Choose where to start, pick a template, then name it.",
-      "label": "Resume name",
-      "placeholder": "Software Engineer",
+      "description": "Pick a look first, then choose what fills it.",
       "template": "Template",
       "sourceLabel": "Start from",
       "sourceSample": "Sample",
@@ -1137,19 +1167,20 @@
       "sourceImport": "Import a file",
       "submit": "Create resume",
       "stepsLabel": "Steps",
-      "stepStart": "Start",
       "stepTemplate": "Template",
-      "stepReview": "Review",
       "stepOf": "Step {current} of {total}",
       "sourceSampleHint": "A filled-in example that you edit into your own.",
       "sourceEmptyHint": "Every section, empty and ready for your words.",
       "sourceImportHint": "Bring a PDF, JSON, or YAML resume.",
-      "templateHint": "Pick a look. You can change it any time in the editor.",
-      "reviewHint": "Name it so you can find it in your library.",
-      "change": "Change",
+      "templateHint": "Every template shows your content. You can switch any time in the editor.",
       "previewLabel": "Preview",
       "previewImport": "Drop a file to see your resume here.",
-      "showTemplate": "Show {name}"
+      "showTemplate": "Show {name}",
+      "stepContent": "Content",
+      "contentTitle": "What goes in it?",
+      "contentHint": "Your new resume opens as \"{untitled}\". Rename it from the library or the editor.",
+      "untitled": "Untitled resume",
+      "previewOf": "Preview of {name}"
     },
     "rename": {
       "title": "Rename",
@@ -1392,9 +1423,6 @@
       "resetContactLabels": "Reset contact labels",
       "contactLabelsEmpty": "Add an email or a link in Personal Information first.",
       "labelEmail": "Email",
-      "labelWebsite": "Website",
-      "labelLinkedin": "LinkedIn",
-      "labelLink": "Link",
       "contactLabelsWarningTitle": "Labels hide the address from ATS",
       "contactLabelsWarning": "Most applicant tracking systems read only the text on the page, not the link behind it. The plain text download always shows the full address.",
       "contactLabelsEmailWarning": "Recruiters also copy your email from the text, so keep it visible if you can."
@@ -1446,18 +1474,33 @@
       "emailPlaceholder": "john@acme.inc",
       "phone": "Phone Number",
       "phonePlaceholder": "+62812345678",
-      "website": "Website",
-      "websitePlaceholder": "rimzzlabs.com",
-      "linkedin": "LinkedIn",
-      "linkedinPlaceholder": "johndoe",
-      "link": "Link",
-      "linkPlaceholder": "github.com/johndoe",
+      "phoneOptional": "Optional. Many applications ask for it in their own field.",
+      "links": {
+        "title": "Links",
+        "description": "Add up to {max}: LinkedIn, a portfolio, or the profile your field looks at, such as GitHub, Behance, or Google Scholar.",
+        "add": "Add link",
+        "full": "{max} links added",
+        "remove": "Remove {name}",
+        "platform": "Platform",
+        "urlFor": "{name} address",
+        "urlPlaceholder": "yourname.com",
+        "handlePlaceholder": "yourname",
+        "notAnAddress": "Enter a full address, such as yourname.com.",
+        "website": "Website or portfolio",
+        "other": "Other link",
+        "groups": {
+          "general": "General",
+          "software": "Software and data",
+          "creative": "Design and creative",
+          "media": "Writing and media",
+          "research": "Research and academia",
+          "other": "Other"
+        }
+      },
       "location": "Location",
       "locationDesc": "Where are you from?",
-      "city": "City",
-      "cityPlaceholder": "Pandeglang",
-      "province": "Province",
-      "provincePlaceholder": "Banten",
+      "cityState": "City / State",
+      "cityStatePlaceholder": "Pandeglang, Banten",
       "country": "Country",
       "countryPlaceholder": "Indonesia",
       "photo": "Photo",
@@ -1769,7 +1812,6 @@
         "name": "Add your name",
         "jobTitle": "Add a job title",
         "email": "Add an email address",
-        "phone": "Add a phone number",
         "location": "Add your city or country",
         "summary": "Write a summary of {min} words or more",
         "experience": "Add a job with a start date",

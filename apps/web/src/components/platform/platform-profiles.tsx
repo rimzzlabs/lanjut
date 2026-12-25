@@ -1,6 +1,6 @@
 import { Button } from "@lanjut/ui/components/button";
 import { A } from "@mobily/ts-belt";
-import { PlusIcon } from "@phosphor-icons/react";
+import { UserPlusIcon } from "@phosphor-icons/react";
 import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
@@ -44,7 +44,7 @@ export function PlatformProfiles() {
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
           <ProfileImport onImported={open} />
           <Button id="tour-add-profile" onClick={() => open(NEW_PROFILE)}>
-            <PlusIcon data-icon="inline-start" />
+            <UserPlusIcon data-icon="inline-start" />
             {t("addProfile")}
           </Button>
         </div>

@@ -1,24 +1,20 @@
 import { A, D, G, pipe, S } from "@mobily/ts-belt";
+import { headerLinks } from "./header-links";
+import type { Header } from "./types";
 
-/** The contacts that can show a label in place of their address. */
-export type ContactLabelKind = "email" | "website" | "linkedin" | "link";
-
-export const CONTACT_LABEL_KINDS: ReadonlyArray<ContactLabelKind> = [
-  "email",
-  "website",
-  "linkedin",
-  "link",
-];
+/** The key of the email's label. Each header link's label is keyed by its id. */
+export const EMAIL_LABEL_KEY = "email";
 
 /**
- * Text shown in place of a contact's address, such as "LinkedIn". The link
- * still opens the full address, and the plain text export prints it.
+ * Text shown in place of a contact's address, such as "LinkedIn", keyed by
+ * `email` or by a header link's id. The link still opens the full address,
+ * and the plain text export prints it.
  */
-export type ContactLabels = Partial<Record<ContactLabelKind, string>>;
+export type ContactLabels = Readonly<Record<string, string>>;
 
 export const CONTACT_LABEL_MAX = 40;
 
-function isLabel(value: unknown): value is string {
+export function isContactLabel(value: unknown): value is string {
   return (
     G.isString(value) &&
     !S.isEmpty(S.trim(value)) &&
@@ -26,14 +22,28 @@ function isLabel(value: unknown): value is string {
   );
 }
 
-/** The labels that are usable, from a value of unknown shape. */
-export function usableContactLabels(value: unknown): ContactLabels {
+/** The keys a label can have on this header: the email, then each link. */
+export function contactLabelKeys(header: Header): ReadonlyArray<string> {
+  return A.concat(
+    [EMAIL_LABEL_KEY],
+    A.map(headerLinks(header), (link) => link.id),
+  );
+}
+
+/**
+ * The labels that are usable, from a value of unknown shape. A label of a
+ * link that the header no longer holds is left out.
+ */
+export function usableContactLabels(
+  value: unknown,
+  header: Header,
+): ContactLabels {
   if (!G.isObject(value) || G.isArray(value)) return {};
   const record = value as Record<string, unknown>;
   return pipe(
-    CONTACT_LABEL_KINDS,
-    A.filter((kind) => isLabel(record[kind])),
-    A.map((kind) => [kind, S.trim(record[kind] as string)] as const),
+    contactLabelKeys(header),
+    A.filter((key) => isContactLabel(record[key])),
+    A.map((key) => [key, S.trim(record[key] as string)] as const),
     D.fromPairs,
   );
 }

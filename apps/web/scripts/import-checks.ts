@@ -1,4 +1,5 @@
 import type { Entry, Field, Resume } from "@lanjut/resume";
+import { headerLinks } from "@lanjut/resume/header-links";
 import { importResumeFromPdf } from "@lanjut/resume/import";
 import { SAMPLE_RESUME_LIST } from "@lanjut/resume/samples";
 import { TEMPLATES, type TemplateId } from "@lanjut/resume/templates";
@@ -123,7 +124,7 @@ function headerErrors(
 ): ReadonlyArray<string> {
   const want = textsOf(expected.header.fields);
   const got = textsOf(actual.header.fields);
-  return pipe(
+  const fieldErrors = pipe(
     D.toPairs(want),
     A.filter(([key, text]) => got[key] !== text),
     A.map(
@@ -131,6 +132,28 @@ function headerErrors(
         `${label}: header.${key} "${text}" came back as "${got[key] ?? ""}"`,
     ),
   );
+  return A.concat(fieldErrors, linkErrors(expected, actual, label));
+}
+
+// The PDF prints each address with its scheme, so the check compares the
+// address without it.
+function linkKeys(resume: Resume): ReadonlyArray<string> {
+  return A.map(
+    headerLinks(resume.header),
+    (link) =>
+      `${link.platform} ${S.replaceByRe(S.trim(link.url), /^https?:\/\//i, "")}`,
+  );
+}
+
+function linkErrors(
+  expected: Resume,
+  actual: Resume,
+  label: string,
+): ReadonlyArray<string> {
+  const want = A.join(linkKeys(expected), " | ");
+  const got = A.join(linkKeys(actual), " | ");
+  if (want === got) return [];
+  return [`${label}: header links "${want}" came back as "${got}"`];
 }
 
 async function roundTrip(

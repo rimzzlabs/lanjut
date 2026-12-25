@@ -14,7 +14,9 @@ import {
   PROFILE_BACKUP_FORMAT,
   PROFILE_BACKUP_VERSION,
   type ProfileBackupFile,
+  type ProfileBackupFileV1,
   profileBackupSchema,
+  profileBackupV1Schema,
 } from "./profile-backup-schema";
 
 /** A profile and its résumés, read back from a backup file. */
@@ -36,25 +38,51 @@ export type ProfileBackupError =
   | "invalid";
 
 type PhotoKeys = Readonly<Record<string, string>>;
+type BackupProfile = ProfileBackupFile["profiles"][number];
+type BackupResume = BackupProfile["resumes"][number];
 
 function photoKeyOf(keys: PhotoKeys, photo: string | undefined) {
   return photo === undefined ? undefined : keys[photo];
 }
 
+function encodeProfile(backup: ProfileBackup, keys: PhotoKeys): BackupProfile {
+  const profile = backup.profile;
+  return {
+    id: profile.id,
+    name: profile.name,
+    createdAt: profile.createdAt,
+    updatedAt: profile.updatedAt,
+    header: headerToInterchange(profile.header),
+    photo: photoKeyOf(keys, profile.header.photo),
+    summary: tiptapToMarkdown(profile.summary),
+    resumes: F.toMutable(
+      A.map(backup.resumes, (resume) => ({
+        id: resume.id,
+        createdAt: resume.createdAt,
+        updatedAt: resume.updatedAt,
+        photo: photoKeyOf(keys, resume.header.photo),
+        resume: D.deleteKey(resumeToInterchange(resume), "photo"),
+      })),
+    ),
+  };
+}
+
 /**
- * One profile and its résumés as compact JSON. Each photo is stored once
- * under a key and the profile and résumés point to it, since a person's
+ * Profiles and their résumés as compact JSON. Each photo is stored once
+ * under a key and the profiles and résumés point to it, since a person's
  * résumés usually share one portrait and it outweighs their text.
  */
 export function profileBackupToJson(
-  profile: Profile,
-  resumes: ReadonlyArray<Resume>,
+  backups: ReadonlyArray<ProfileBackup>,
   exportedAt: string,
 ): string {
   const photoList = pipe(
-    A.prepend(
-      A.map(resumes, (resume) => resume.header.photo),
-      profile.header.photo,
+    backups,
+    A.flatMap((backup) =>
+      A.prepend(
+        A.map(backup.resumes, (resume) => resume.header.photo),
+        backup.profile.header.photo,
+      ),
     ),
     A.filter(G.isString),
     A.uniq,
@@ -66,35 +94,18 @@ export function profileBackupToJson(
     format: PROFILE_BACKUP_FORMAT,
     version: PROFILE_BACKUP_VERSION,
     exportedAt,
-    profile: {
-      id: profile.id,
-      name: profile.name,
-      createdAt: profile.createdAt,
-      updatedAt: profile.updatedAt,
-      header: headerToInterchange(profile.header),
-      photo: photoKeyOf(keys, profile.header.photo),
-      summary: tiptapToMarkdown(profile.summary),
-    },
     photos: D.fromPairs(
       A.mapWithIndex(
         photoList,
         (index, photo) => [`p${index}`, photo] as const,
       ),
     ),
-    resumes: F.toMutable(
-      A.map(resumes, (resume) => ({
-        id: resume.id,
-        createdAt: resume.createdAt,
-        updatedAt: resume.updatedAt,
-        photo: photoKeyOf(keys, resume.header.photo),
-        resume: D.deleteKey(resumeToInterchange(resume), "photo"),
-      })),
+    profiles: F.toMutable(
+      A.map(backups, (backup) => encodeProfile(backup, keys)),
     ),
   };
   return JSON.stringify(file);
 }
-
-type BackupResume = ProfileBackupFile["resumes"][number];
 
 function photoOf(
   photos: PhotoKeys,
@@ -138,6 +149,53 @@ function decodeResume(
   );
 }
 
+function decodeProfile(
+  item: BackupProfile,
+  photos: PhotoKeys,
+): R.Result<ProfileBackup, ProfileBackupError> {
+  const decoded = A.map(item.resumes, (resume) =>
+    decodeResume(resume, photos, item.id),
+  );
+  // One bad résumé rejects the file, as one bad field rejects a résumé.
+  if (A.some(decoded, R.isError)) return R.makeError("invalid");
+  return pipe(
+    photoOf(photos, item.photo),
+    R.map(
+      (photo): ProfileBackup => ({
+        profile: {
+          id: item.id,
+          name: item.name,
+          createdAt: item.createdAt,
+          updatedAt: item.updatedAt,
+          header: headerFromInterchange(item.header, photo),
+          summary: markdownToTiptap(item.summary ?? ""),
+        },
+        resumes: A.filterMap(decoded, R.toOption),
+      }),
+    ),
+  );
+}
+
+function decodeFile(
+  file: ProfileBackupFile,
+): R.Result<ReadonlyArray<ProfileBackup>, ProfileBackupError> {
+  const photos: PhotoKeys = file.photos ?? {};
+  const decoded = A.map(file.profiles, (item) => decodeProfile(item, photos));
+  if (A.some(decoded, R.isError)) return R.makeError("invalid");
+  return R.makeOk(A.filterMap(decoded, R.toOption));
+}
+
+/** A version 1 file is the version 2 file with one profile. */
+function fromV1(file: ProfileBackupFileV1): ProfileBackupFile {
+  return {
+    format: file.format,
+    version: PROFILE_BACKUP_VERSION,
+    exportedAt: file.exportedAt,
+    photos: file.photos,
+    profiles: [{ ...file.profile, resumes: file.resumes }],
+  };
+}
+
 /** The format and version a JSON value claims, before the full check. */
 function claimOf(data: unknown): { format: unknown; version: unknown } {
   if (!G.isObject(data)) return { format: undefined, version: undefined };
@@ -155,47 +213,31 @@ function checkClaim(data: unknown): R.Result<unknown, ProfileBackupError> {
   return R.makeOk(data);
 }
 
-function decodeFile(
-  file: ProfileBackupFile,
-): R.Result<ProfileBackup, ProfileBackupError> {
-  const photos: PhotoKeys = file.photos ?? {};
-  const decoded = A.map(file.resumes, (item) =>
-    decodeResume(item, photos, file.profile.id),
-  );
-  // One bad résumé rejects the file, as one bad field rejects a résumé.
-  if (A.some(decoded, R.isError)) return R.makeError("invalid");
-  return pipe(
-    photoOf(photos, file.profile.photo),
-    R.map(
-      (photo): ProfileBackup => ({
-        profile: {
-          id: file.profile.id,
-          name: file.profile.name,
-          createdAt: file.profile.createdAt,
-          updatedAt: file.profile.updatedAt,
-          header: headerFromInterchange(file.profile.header, photo),
-          summary: markdownToTiptap(file.profile.summary ?? ""),
-        },
-        resumes: A.filterMap(decoded, R.toOption),
-      }),
-    ),
-  );
+function validFile(
+  data: unknown,
+): R.Result<ProfileBackupFile, ProfileBackupError> {
+  if (claimOf(data).version === 1) {
+    const parsed = profileBackupV1Schema.safeParse(data);
+    return parsed.success
+      ? R.makeOk(fromV1(parsed.data))
+      : R.makeError("invalid");
+  }
+  const parsed = profileBackupSchema.safeParse(data);
+  return parsed.success ? R.makeOk(parsed.data) : R.makeError("invalid");
 }
 
-/** Reads a backup file. Anything short of a complete, valid file is refused. */
+/**
+ * Reads a backup file, of either version, as its list of profiles. Anything
+ * short of a complete, valid file is refused.
+ */
 export function parseProfileBackup(
   text: string,
-): R.Result<ProfileBackup, ProfileBackupError> {
+): R.Result<ReadonlyArray<ProfileBackup>, ProfileBackupError> {
   return pipe(
     R.fromExecution(() => JSON.parse(text) as unknown),
     R.mapError((): ProfileBackupError => "syntax"),
     R.flatMap(checkClaim),
-    R.flatMap((data) => {
-      const parsed = profileBackupSchema.safeParse(data);
-      if (!parsed.success) {
-        return R.makeError<ProfileBackup, ProfileBackupError>("invalid");
-      }
-      return decodeFile(parsed.data);
-    }),
+    R.flatMap(validFile),
+    R.flatMap(decodeFile),
   );
 }

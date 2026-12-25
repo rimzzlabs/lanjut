@@ -1,4 +1,5 @@
 import { A, type R } from "@mobily/ts-belt";
+import { moveLegacyLinks } from "../header-links";
 import type { Profile } from "../profile";
 import {
   type ExpectedRevision,
@@ -7,11 +8,22 @@ import {
 } from "./revision";
 import { getDb, META_KEYS } from "./schema";
 
+/**
+ * A profile has the résumé header's shape but no schema version, so a header
+ * change carries it on read. The next save stores the new shape.
+ */
+function currentProfile(profile: Profile): Profile {
+  const header = moveLegacyLinks(profile.header).header;
+  return header === profile.header ? profile : { ...profile, header };
+}
+
 /** Every saved profile, oldest first. */
 export async function listProfiles(): Promise<ReadonlyArray<Profile>> {
   const db = await getDb();
   const profiles = await db.getAll("profiles");
-  return A.sort(profiles, (a, b) => a.createdAt.localeCompare(b.createdAt));
+  return A.sort(A.map(profiles, currentProfile), (a, b) =>
+    a.createdAt.localeCompare(b.createdAt),
+  );
 }
 
 /** Save a profile with the next revision; see `writeRevised`. */

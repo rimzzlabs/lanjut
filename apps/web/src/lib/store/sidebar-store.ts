@@ -28,6 +28,36 @@ function saveSidebarState(open: boolean) {
   }
 }
 
+/** Holds the width in px the person dragged the sidebar to. The head script in src/scripts/preferences.js reads it. */
+export const SIDEBAR_WIDTH_KEY = "lanjut:sidebar-width";
+
+const PICK_PROPERTY = "--sidebar-pick";
+
+/**
+ * Saves the dragged width for the next page load, and sets it on <html>, where
+ * the clamp of the sidebar wrapper reads it. No width means the smallest.
+ */
+function saveSidebarWidth(width: number | null) {
+  const root = document.documentElement;
+  if (width === null) root.style.removeProperty(PICK_PROPERTY);
+  else root.style.setProperty(PICK_PROPERTY, `${width}px`);
+  try {
+    if (width === null) localStorage.removeItem(SIDEBAR_WIDTH_KEY);
+    else localStorage.setItem(SIDEBAR_WIDTH_KEY, String(width));
+  } catch {
+    // Storage can be blocked. The width still holds for this page.
+  }
+}
+
+/** The width the head script set on <html>, if any. */
+function savedWidth(): number | null {
+  if (typeof document === "undefined") return null;
+  const value = Number.parseFloat(
+    document.documentElement.style.getPropertyValue(PICK_PROPERTY),
+  );
+  return Number.isNaN(value) ? null : value;
+}
+
 /** The state the head script read from storage. A build has no document, and it renders expanded. */
 function savedOpen(): boolean {
   if (typeof document === "undefined") return true;
@@ -37,6 +67,8 @@ function savedOpen(): boolean {
 interface SidebarStoreState {
   open: boolean;
   setOpen: (open: boolean) => void;
+  width: number | null;
+  setWidth: (width: number | null) => void;
   locale: Locale | null;
   setLocale: (locale: Locale) => void;
   mobileControl: ((open: boolean) => void) | null;
@@ -51,6 +83,11 @@ export const useSidebarStore = create<SidebarStoreState>()(
       setOpen: (open) => {
         set({ open });
         saveSidebarState(open);
+      },
+      width: savedWidth(),
+      setWidth: (width) => {
+        set({ width });
+        saveSidebarWidth(width);
       },
       locale: null,
       setLocale: (locale) => set({ locale }),

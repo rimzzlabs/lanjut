@@ -3,25 +3,26 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@lanjut/ui/components/input-group";
+import { cn } from "@lanjut/ui/lib/utils";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
-import { useTemplateSearchQuery } from "@/hooks/use-template-search";
+import { useResumeSearchQuery } from "@/hooks/use-resume-search";
 
-/** The template search in the page header, shown while the page loads too. */
-export function PlatformTemplateSearch() {
+/** The library search, held in the address so a reload keeps it. */
+export function PlatformResumeSearch(props: { className?: string }) {
+  const [query, setQuery] = useResumeSearchQuery();
   const t = useTranslations("platform.toolbar");
-  const [query, setQuery] = useTemplateSearchQuery();
 
   return (
-    <InputGroup id="tour-search-template" className="sm:w-64">
+    <InputGroup id="tour-search-resume" className={cn("h-9", props.className)}>
       <InputGroupAddon>
         <MagnifyingGlassIcon />
       </InputGroupAddon>
       <InputGroupInput
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder={t("searchTemplates")}
-        aria-label={t("searchTemplates")}
+        placeholder={t("searchResume")}
+        aria-label={t("searchResume")}
       />
     </InputGroup>
   );

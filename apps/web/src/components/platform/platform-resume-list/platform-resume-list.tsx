@@ -5,13 +5,17 @@ import { PlatformResumeListItem } from "./platform-resume-list-item";
 
 export function PlatformResumeList(props: {
   resumes: readonly ResumeIndexEntry[];
+  latestId: string | undefined;
 }) {
   return (
-    <ul className="flex flex-col gap-1 rounded-xl bg-card p-1.5 ring-1 ring-foreground/10">
+    <ul className="-mx-2 flex flex-col gap-1">
       <AnimatePresence initial={false} mode="popLayout">
         {props.resumes.map((resume) => (
           <PlatformResumeMotionItem key={resume.id} as="li">
-            <PlatformResumeListItem resume={resume} />
+            <PlatformResumeListItem
+              resume={resume}
+              latest={resume.id === props.latestId}
+            />
           </PlatformResumeMotionItem>
         ))}
       </AnimatePresence>

@@ -1,6 +1,7 @@
-import { A, O, pipe, S } from "@mobily/ts-belt";
+import { A, D, F, O, pipe, S } from "@mobily/ts-belt";
 import type { ElementNode, Node as MdNode } from "comark";
 import type { CustomVariant, SectionType } from "..";
+import { isLinkPlatform, MAX_HEADER_LINKS } from "../header-links";
 import {
   countBlocks,
   hasTag,
@@ -24,6 +25,7 @@ import {
   isGridSection,
   type LabelLine,
   type LabelTable,
+  LINK_LABELS,
   readLabelLine,
   readSectionHeading,
   type SectionHeading,
@@ -31,7 +33,11 @@ import {
   splitName,
   typeOfTitle,
 } from "./resume-md-schema";
-import type { InterchangeResume, InterchangeSection } from "./schema";
+import type {
+  InterchangeHeader,
+  InterchangeResume,
+  InterchangeSection,
+} from "./schema";
 
 type Fields = Readonly<Record<string, string>>;
 
@@ -302,13 +308,49 @@ interface HeaderState {
 }
 
 interface HeaderRead {
-  header: Fields;
+  header: InterchangeHeader;
   /** Text above the first section that is not the name or a label. */
   stray: Nodes;
 }
 
+// A link line gets a key of its own, so two links of one platform both stay.
+// The key holds characters that no label or address has.
+const LINK_KEY = "\u0000link\u0000";
+
+function headerResolver(): Resolve {
+  const fields = resolver(HEADER_LABELS, false);
+  return (line) => {
+    const platform = LINK_LABELS.get(line.label);
+    if (platform === undefined) return fields(line);
+    if (S.isEmpty(line.value)) return {};
+    return { [`${LINK_KEY}${platform}\u0000${line.value}`]: line.value };
+  };
+}
+
+/** The header's link lines as links, in the order they stand. */
+function withLinks(fields: Fields): InterchangeHeader {
+  const linkKeys = A.filter(D.keys(fields), (key) =>
+    S.startsWith(key, LINK_KEY),
+  );
+  const plain = D.rejectWithKey(fields, (key) => S.startsWith(key, LINK_KEY));
+  const links = A.filterMap(linkKeys, (key) => {
+    const platform = pipe(
+      S.split(S.removeAll(key, LINK_KEY), "\u0000"),
+      A.head,
+      O.getWithDefault(""),
+    );
+    const url = fields[key];
+    if (!isLinkPlatform(platform) || url === undefined) return O.None;
+    return O.Some({ platform, url });
+  });
+  const kept = A.take(links, MAX_HEADER_LINKS);
+  const header = plain as InterchangeHeader;
+  if (A.isEmpty(kept)) return header;
+  return { ...header, links: F.toMutable(kept) };
+}
+
 function readHeader(nodes: Nodes): HeaderRead {
-  const resolve = resolver(HEADER_LABELS, false);
+  const resolve = headerResolver();
   const start: HeaderState = { name: undefined, block: undefined, stray: [] };
   const end = A.reduce(nodes, start, (state, node): HeaderState => {
     if (state.name === undefined && hasTag(node, ["h1"])) {
@@ -320,7 +362,7 @@ function readHeader(nodes: Nodes): HeaderRead {
     return { ...state, stray: A.append(state.stray, node) };
   });
   return {
-    header: { ...splitName(end.name ?? ""), ...end.block?.fields },
+    header: withLinks({ ...splitName(end.name ?? ""), ...end.block?.fields }),
     stray: A.concat(end.block?.rest ?? [], end.stray),
   };
 }

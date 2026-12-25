@@ -1,8 +1,8 @@
 import type { TemplateSummary } from "@lanjut/resume/templates";
 import { useTranslations } from "use-intl";
 import type { ResumePreview } from "@/components/editor/resume-preview";
-import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
-import { PlatformPaperFrame } from "../platform-paper-frame";
+import { PlatformTemplateTileLabel } from "../platform-template-tile/platform-template-tile-label";
+import { PlatformTemplateTilePaper } from "../platform-template-tile/platform-template-tile-paper";
 
 interface PlatformTemplateCardProps {
   id: string | undefined;
@@ -11,7 +11,7 @@ interface PlatformTemplateCardProps {
   onOpen: () => void;
 }
 
-/** A template as a card: the sheet in its tray, the name, the description. */
+/** Below `lg`: a template tile that opens its preview in a drawer. */
 export function PlatformTemplateCard(props: PlatformTemplateCardProps) {
   const t = useTranslations("platform.templates");
 
@@ -21,19 +21,16 @@ export function PlatformTemplateCard(props: PlatformTemplateCardProps) {
       type="button"
       aria-label={t("previewLabel", { name: props.template.name })}
       onClick={props.onOpen}
-      className="group/card flex h-full w-full cursor-pointer flex-col gap-2 rounded-xl bg-card p-1.5 pb-3 text-left ring-1 ring-foreground/10 outline-none transition-shadow hover:ring-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="group/tile flex h-full w-full cursor-pointer flex-col gap-2.5 rounded-md text-left outline-none"
     >
-      <PlatformPaperFrame className="w-full">
-        <ResumeThumbnail resume={props.preview} template={props.template.id} />
-      </PlatformPaperFrame>
-      <span className="flex min-w-0 flex-col gap-0.5 px-1.5">
-        <span className="truncate text-sm font-medium">
-          {props.template.name}
-        </span>
-        <span className="line-clamp-2 text-xs text-muted-foreground">
-          {props.template.description}
-        </span>
-      </span>
+      <PlatformTemplateTilePaper
+        template={props.template.id}
+        preview={props.preview}
+      />
+      <PlatformTemplateTileLabel
+        name={props.template.name}
+        description={props.template.description}
+      />
     </button>
   );
 }

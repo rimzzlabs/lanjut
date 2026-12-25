@@ -1,6 +1,5 @@
 import type { Resume } from "@lanjut/resume";
 import type { ColorPart } from "@lanjut/resume/colors";
-import type { ContactLabelKind } from "@lanjut/resume/contact-labels";
 import { D, S } from "@mobily/ts-belt";
 
 function withRecord(
@@ -28,12 +27,12 @@ export function withColor(
 /** Sets one contact's label. An empty label shows the address again. */
 export function withContactLabel(
   resume: Resume,
-  kind: ContactLabelKind,
+  key: string,
   label: string,
 ): Resume {
   const labels = resume.contactLabels ?? {};
   if (S.isEmpty(S.trim(label))) {
-    return withRecord(resume, "contactLabels", D.deleteKey(labels, kind));
+    return withRecord(resume, "contactLabels", D.deleteKey(labels, key));
   }
-  return withRecord(resume, "contactLabels", D.set(labels, kind, label));
+  return withRecord(resume, "contactLabels", D.set(labels, key, label));
 }

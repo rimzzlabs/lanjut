@@ -3,6 +3,7 @@ import type { ProfileBackupError } from "@lanjut/resume/backup/profile-backup";
 import type { ProfileImportPlan } from "@lanjut/resume/backup/profile-import-plan";
 import { getResume } from "@lanjut/resume/db";
 import { A, G, pipe, R } from "@mobily/ts-belt";
+import { format } from "date-fns";
 import { safeFileName } from "@/components/editor/download-file";
 import { useProfileStore, useResumeStore } from "@/lib/store";
 
@@ -25,35 +26,53 @@ async function readyLibrary() {
   };
 }
 
-/** The profile and its résumés as saved, after any pending edit lands. */
-export async function buildProfileBackup(
-  profile: Profile,
-  label: string,
+/**
+ * Profiles and their résumés as saved, after any pending edit lands, as one
+ * file named `<baseName>.lanjut.json`.
+ */
+export async function buildProfilesBackup(
+  profiles: ReadonlyArray<Profile>,
+  baseName: string,
 ): Promise<File> {
   const { profileBackupToJson } = await import(
     "@lanjut/resume/backup/profile-backup"
   );
-  const { profiles, index } = await readyLibrary();
-  const ids = pipe(
-    index,
-    A.filter(
-      (entry) =>
-        resolveResumeProfileId(entry.profileId, profiles) === profile.id,
-    ),
-    A.map((entry) => entry.id),
+  const library = await readyLibrary();
+  const backups = await Promise.all(
+    A.map(profiles, async (profile) => {
+      const ids = pipe(
+        library.index,
+        A.filter(
+          (entry) =>
+            resolveResumeProfileId(entry.profileId, library.profiles) ===
+            profile.id,
+        ),
+        A.map((entry) => entry.id),
+      );
+      // An unreadable résumé is left out rather than failing the whole backup.
+      const documents = await Promise.all(
+        A.map(ids, (id) => getResume(id).catch(() => undefined)),
+      );
+      return { profile, resumes: A.filter(documents, G.isNotNullable) };
+    }),
   );
-  // An unreadable résumé is left out rather than failing the whole backup.
-  const documents = await Promise.all(
-    A.map(ids, (id) => getResume(id).catch(() => undefined)),
-  );
-  const json = profileBackupToJson(
-    profile,
-    A.filter(documents, G.isNotNullable),
-    new Date().toISOString(),
-  );
-  return new File([json], `${safeFileName(label)}${EXTENSION}`, {
+  const json = profileBackupToJson(backups, new Date().toISOString());
+  return new File([json], `${safeFileName(baseName)}${EXTENSION}`, {
     type: "application/json",
   });
+}
+
+/** One profile's backup, named after the profile. */
+export function buildProfileBackup(
+  profile: Profile,
+  label: string,
+): Promise<File> {
+  return buildProfilesBackup([profile], label);
+}
+
+/** The name of a backup of several profiles: `lanjut-backup-2026-12-26`. */
+export function backupBaseName(now: Date): string {
+  return `lanjut-backup-${format(now, "yyyy-MM-dd")}`;
 }
 
 /**
@@ -70,32 +89,42 @@ export function shareableBackup(file: File): File {
 /** The file types the import picker offers: the backup under either name. */
 export const BACKUP_ACCEPT = ".json,.txt,application/json,text/plain";
 
-/** Reads a backup file and works out what importing it would change. */
+/** Reads a backup file and works out what importing each profile changes. */
 export async function planBackupImport(
   file: File,
-): Promise<R.Result<ProfileImportPlan, ProfileImportError>> {
+): Promise<R.Result<ReadonlyArray<ProfileImportPlan>, ProfileImportError>> {
   if (file.size > MAX_BYTES) return R.makeError("tooLarge");
   const text = await file.text().catch(() => undefined);
   if (text === undefined) return R.makeError("unreadable");
-  const [{ parseProfileBackup }, { planProfileImport }] = await Promise.all([
+  const [backupModule, planModule] = await Promise.all([
     import("@lanjut/resume/backup/profile-backup"),
     import("@lanjut/resume/backup/profile-import-plan"),
   ]);
-  const { profiles, index } = await readyLibrary();
-  return R.map(parseProfileBackup(text), (backup) =>
-    planProfileImport(backup, { profiles, resumes: index }),
+  const library = await readyLibrary();
+  return R.map(backupModule.parseProfileBackup(text), (backups) =>
+    planModule.planBackupImport(backups, {
+      profiles: library.profiles,
+      resumes: library.index,
+    }),
   );
 }
 
-/** Writes what the plan adds and updates, then makes the profile active. */
-export async function applyBackupImport(plan: ProfileImportPlan) {
-  await useProfileStore
-    .getState()
-    .importProfile(
-      plan.profile,
-      plan.profileAction === "keep" || plan.profileAction === "same",
-    );
+/**
+ * Writes what the plans add and update, then makes `activeId` the active
+ * profile.
+ */
+export async function applyBackupImport(
+  plans: ReadonlyArray<ProfileImportPlan>,
+  activeId: string,
+) {
+  await useProfileStore.getState().importProfiles(
+    A.map(plans, (plan) => ({
+      profile: plan.profile,
+      keepLocal: plan.profileAction === "keep" || plan.profileAction === "same",
+    })),
+    activeId,
+  );
   await useResumeStore
     .getState()
-    .importResumes(A.concat(plan.add, plan.update));
+    .importResumes(A.flatMap(plans, (plan) => A.concat(plan.add, plan.update)));
 }

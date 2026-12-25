@@ -1,14 +1,14 @@
-import type { Profile } from "@lanjut/resume";
+import { type Profile, profileDisplayName } from "@lanjut/resume";
 import { S } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
 
-/** A profile's own name, or the guest label before the person names it. */
+/** The person's name on a profile, or the guest label before there is one. */
 export function profileLabelOf(profile: Profile, guest: string): string {
-  if (S.isEmpty(S.trim(profile.name))) return guest;
-  return profile.name;
+  const name = profileDisplayName(profile);
+  return S.isEmpty(name) ? guest : name;
 }
 
-/** The name a profile shows: its own, or "Guest" before the person saves one. */
+/** The name a profile shows: the person's, or "Guest" before there is one. */
 export function useProfileLabel(profile: Profile): string {
   const t = useTranslations("profile");
   return profileLabelOf(profile, t("guest"));

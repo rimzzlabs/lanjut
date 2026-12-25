@@ -13,28 +13,31 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@lanjut/ui/components/sheet";
-import { A } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
-import { SegmentedControl } from "@/components/shared/segmented-control";
 import { MEDIA_LG, useMediaQuery } from "@/hooks/use-media-query";
 import {
   type ProfileSettingsSection,
   useProfileSettingsStore,
 } from "@/lib/store";
 import { ProfileSettingsBody } from "./profile-settings-body";
-import { ProfileSettingsNav, SETTINGS_SECTIONS } from "./profile-settings-nav";
 
-const SHORT_LABEL_KEYS: Record<ProfileSettingsSection, string> = {
+// Each section draws its own heading, so the surface's title and description
+// are for screen readers.
+const TITLE_KEYS: Record<ProfileSettingsSection, string> = {
   profile: "profileSection",
-  preferences: "preferences",
-  assistant: "assistant.navShort",
-  new: "newShort",
+  new: "newTitle",
+  assistant: "assistant.title",
+};
+
+const DESCRIPTION_KEYS: Record<ProfileSettingsSection, string> = {
+  profile: "profileDescription",
+  new: "newDescription",
+  assistant: "assistant.description",
 };
 
 /**
- * Profile settings, preferences, and a new profile in one surface. From `lg`
- * it is a wide sheet with the sections in a side column. Below `lg` it is a
- * drawer with the sections in a switch at the top.
+ * One thing at a time: the active profile, a new profile, or (desktop app
+ * only) the AI assistant. From `lg` it is a sheet, below `lg` a drawer.
  */
 export function ProfileSettings() {
   const t = useTranslations("profile");
@@ -46,19 +49,16 @@ export function ProfileSettings() {
   if (wide) {
     return (
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-none lg:data-[side=right]:w-[min(56rem,94vw)]">
+        <SheetContent className="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-none lg:data-[side=right]:w-[min(44rem,94vw)]">
           <SheetHeader className="sr-only">
-            <SheetTitle>{t("settings")}</SheetTitle>
-            <SheetDescription>{t("settingsDescription")}</SheetDescription>
+            <SheetTitle>{t(TITLE_KEYS[section])}</SheetTitle>
+            <SheetDescription>{t(DESCRIPTION_KEYS[section])}</SheetDescription>
           </SheetHeader>
-          <div className="grid min-h-0 flex-1 grid-cols-[15rem_minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
-            <ProfileSettingsNav />
-            <ScrollArea className="min-h-0">
-              <div className="mx-auto max-w-2xl p-8 pt-12">
-                <ProfileSettingsBody section={section} />
-              </div>
-            </ScrollArea>
-          </div>
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="mx-auto max-w-2xl p-8 pt-12">
+              <ProfileSettingsBody section={section} />
+            </div>
+          </ScrollArea>
         </SheetContent>
       </Sheet>
     );
@@ -67,38 +67,16 @@ export function ProfileSettings() {
   return (
     <Drawer showSwipeHandle open={open} onOpenChange={setOpen}>
       <DrawerContent className="h-[calc(100dvh-3rem)]">
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)]">
-          <DrawerHeader className="items-center gap-3 border-b pb-4">
-            <DrawerTitle className="sr-only">{t("settings")}</DrawerTitle>
-            <DrawerDescription className="sr-only">
-              {t("settingsDescription")}
-            </DrawerDescription>
-            <ProfileSettingsSwitch section={section} />
-          </DrawerHeader>
-          <ScrollArea className="min-h-0">
-            <div className="p-4 pb-8">
-              <ProfileSettingsBody section={section} />
-            </div>
-          </ScrollArea>
-        </div>
+        <DrawerHeader className="sr-only">
+          <DrawerTitle>{t(TITLE_KEYS[section])}</DrawerTitle>
+          <DrawerDescription>{t(DESCRIPTION_KEYS[section])}</DrawerDescription>
+        </DrawerHeader>
+        <ScrollArea className="min-h-0 flex-1">
+          <div className="p-4 pb-8">
+            <ProfileSettingsBody section={section} />
+          </div>
+        </ScrollArea>
       </DrawerContent>
     </Drawer>
-  );
-}
-
-function ProfileSettingsSwitch(props: { section: ProfileSettingsSection }) {
-  const t = useTranslations("profile");
-  const openAt = useProfileSettingsStore((state) => state.openAt);
-
-  return (
-    <SegmentedControl
-      aria-label={t("settings")}
-      value={props.section}
-      onValueChange={(value) => openAt(value as ProfileSettingsSection)}
-      items={A.map(SETTINGS_SECTIONS, (item) => ({
-        value: item.section,
-        label: t(SHORT_LABEL_KEYS[item.section]),
-      }))}
-    />
   );
 }

@@ -1,0 +1,158 @@
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+  usePanelRef,
+} from "@lanjut/ui/components/resizable";
+import { Sidebar, useSidebar } from "@lanjut/ui/components/sidebar";
+import {
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  currentSidebarBounds,
+  type SidebarBounds,
+  sidebarBounds,
+} from "@/lib/sidebar-width";
+import { useSidebarStore } from "@/lib/store";
+import { isSidebarSheet } from "@/lib/store/sidebar-store";
+
+// The icon rail. The handle beside it draws the 1px line.
+const COLLAPSED_SIZE = "3rem";
+const BUILD_BOUNDS = sidebarBounds(1440, 16);
+
+function subscribeResize(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
+
+function readViewport(): number {
+  return window.innerWidth;
+}
+
+function useSidebarBounds(): SidebarBounds {
+  const viewport = useSyncExternalStore(subscribeResize, readViewport, () => 0);
+  if (viewport === 0) return BUILD_BOUNDS;
+  return currentSidebarBounds();
+}
+
+/** The saved width held to the bounds, or the smallest width with none saved. */
+function openSize(bounds: SidebarBounds): string {
+  const width = useSidebarStore.getState().width ?? bounds.min;
+  return `${Math.min(bounds.max, Math.max(bounds.min, width))}px`;
+}
+
+function startSize(): string {
+  if (!useSidebarStore.getState().open) return COLLAPSED_SIZE;
+  if (typeof window === "undefined") return `${BUILD_BOUNDS.min}px`;
+  return openSize(currentSidebarBounds());
+}
+
+interface PlatformSidebarLayoutProps {
+  sidebar: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * The sidebar and the page as two resizable panels, from md. The sidebar is
+ * at least the viewport rule's width and at most a quarter of the window.
+ * Below md the sidebar is the shadcn sheet, and its panel stays out.
+ */
+export function PlatformSidebarLayout(props: PlatformSidebarLayoutProps) {
+  const { state, isMobile } = useSidebar();
+  const open = useSidebarStore((store) => store.open);
+  const bounds = useSidebarBounds();
+  const panelRef = usePanelRef();
+  const panelElement = useRef<HTMLDivElement>(null);
+  const [defaultSize] = useState(startSize);
+
+  // The store is the source of the open state: the trigger, Cmd+B, and the
+  // tour change it, and the panel follows. The width eases only from the
+  // first toggle on, so the first layout of a page load does not animate.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || open !== panel.isCollapsed()) return;
+    panelElement.current?.setAttribute("data-animate", "");
+    if (!open) {
+      panel.collapse();
+      return;
+    }
+    panel.expand();
+    panel.resize(openSize(currentSidebarBounds()));
+  }, [open, panelRef]);
+
+  // With no saved width, the sidebar follows the viewport rule as the window
+  // changes size.
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || panel.isCollapsed()) return;
+    if (useSidebarStore.getState().width !== null) return;
+    panel.resize(`${bounds.min}px`);
+  }, [bounds.min, panelRef]);
+
+  // A drag past the smallest width folds the sidebar to icons, at once.
+  // Below md the panel is hidden and reads as collapsed, so it is ignored.
+  function onResize() {
+    if (isSidebarSheet()) return;
+    const store = useSidebarStore.getState();
+    const collapsed = panelRef.current?.isCollapsed() ?? false;
+    if (collapsed === store.open) store.setOpen(!collapsed);
+  }
+
+  // Only a width the person chose is saved. Until then the sidebar keeps
+  // following the viewport rule.
+  function onLayoutChanged(
+    _layout: unknown,
+    meta: { isUserInteraction: boolean },
+  ) {
+    const panel = panelRef.current;
+    if (!meta.isUserInteraction || !panel || panel.isCollapsed()) return;
+    useSidebarStore.getState().setWidth(Math.round(panel.getSize().inPixels));
+  }
+
+  return (
+    <div className="h-svh min-w-0 flex-1">
+      <ResizablePanelGroup onLayoutChanged={onLayoutChanged}>
+        <ResizablePanel
+          id="sidebar"
+          data-sidebar-panel=""
+          panelRef={panelRef}
+          elementRef={panelElement}
+          defaultSize={defaultSize}
+          minSize={`${bounds.min}px`}
+          maxSize={`${bounds.max}px`}
+          collapsible
+          collapsedSize={COLLAPSED_SIZE}
+          groupResizeBehavior="preserve-pixel-size"
+          onResize={onResize}
+          style={{ overflow: "clip" }}
+        >
+          <div
+            data-slot="sidebar"
+            data-state={state}
+            data-collapsible={state === "collapsed" ? "icon" : ""}
+            data-variant="sidebar"
+            data-side="left"
+            className="group peer h-full text-sidebar-foreground"
+          >
+            <Sidebar collapsible="none" className="w-full">
+              {!isMobile && props.sidebar}
+            </Sidebar>
+          </div>
+        </ResizablePanel>
+
+        <ResizableHandle
+          data-sidebar-handle=""
+          className="bg-sidebar-border transition-colors after:w-2 focus-visible:bg-foreground/25 focus-visible:ring-0 data-[separator=active]:bg-foreground/25 data-[separator=hover]:bg-foreground/15"
+        />
+
+        <ResizablePanel id="page" style={{ overflow: "clip" }}>
+          {props.children}
+        </ResizablePanel>
+      </ResizablePanelGroup>
+    </div>
+  );
+}

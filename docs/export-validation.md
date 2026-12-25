@@ -16,7 +16,7 @@ XML, and the serializer output for `.txt`. It then asserts:
 
 - **Reading order**: `Summary → Experience → Education → Certificates → Skills →
 Languages` appears in that order in every format.
-- **Field mapping**: name, headline, email, website, each employer, an employer and a
+- **Field mapping**: name, headline, email, each header link, each employer, an employer and a
   school location, company context, education, certificate, a representative skill,
   and a language are all present in the extracted text.
 - **Company-context order**: an optional company-context line follows its employer

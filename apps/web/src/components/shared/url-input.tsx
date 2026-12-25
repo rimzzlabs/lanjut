@@ -9,6 +9,8 @@ import { S } from "@mobily/ts-belt";
 interface UrlInputProps {
   id?: string;
   "aria-describedby"?: string;
+  "aria-label"?: string;
+  "aria-invalid"?: boolean;
   value: string;
   placeholder?: string;
   onChange: (value: string) => void;
@@ -31,6 +33,8 @@ export function UrlInput(props: UrlInputProps) {
       <InputGroupInput
         id={props.id}
         aria-describedby={props["aria-describedby"]}
+        aria-label={props["aria-label"]}
+        aria-invalid={props["aria-invalid"] || undefined}
         value={display}
         placeholder={props.placeholder}
         onChange={(event) => props.onChange(event.target.value)}

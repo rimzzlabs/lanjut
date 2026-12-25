@@ -60,53 +60,59 @@ editorial
   The changelog's static shell holds the full release history. `/editor` and
   `/editor/<id>` are one file with a static shell for each, and the head script shows
   the one for the address. A saved collapsed sidebar is the icon rail from the first
-  paint. The sidebar's "Recent" list loads as the number of rows it had on the last
+  paint. The editor sidebar's résumé list loads as the number of rows it had on the last
   visit, so the groups under it stay in place, and it stays out on a first visit.
-  The library loads on the block it had on the last visit, the continue card or the
-  empty state, and the empty state shows its message only after the app reads the
-  résumés. The Changelog dot shows only after the app mounts.
+  The library loads on the block it had on the last visit, the résumé collection or
+  the empty state, and the empty state shows its message only after the app reads the
+  résumés.
   Only the desktop app's root file still opens on the full-page
   loader (see Motion). Moving
   between them keeps the shell. While a page's code loads, the content area shows a
-  skeleton of that page: the library, the template list beside a blank sheet, the
+  skeleton of that page: the library, the template tiles beside a blank sheet, the
   profiles, or the editor's blank sheet and side panel. Each skeleton is the loading
   state that the page itself shows next, so the two hand over without a jump. A
-  skeleton keeps real whatever needs no data (headings, start tiles, toolbars,
-  template names), follows the shape the data will take when it is already known,
+  skeleton keeps real whatever needs no data (headings, toolbars, template names), follows the shape the data will take when it is already known,
   and draws a loading résumé page as white paper with faint lines, never a grey
   block. The avatar is a grey circle until the profiles load. Creating a résumé
-  opens a wide Sheet in three steps (Start, Template, Review). From `lg` a preview
-  beside the steps shows every page of the résumé being created, including an
-  imported file; below `lg` the Template step is a carousel of page-wide previews,
-  and a tap on a slide opens every page of that template in a drawer. Function
+  opens a wide Sheet in two steps (Template, Content). The look comes first, so
+  the person sees the résumé before choosing a sample, a blank start, or an
+  import. The résumé takes the default name "Untitled resume" (or the imported
+  file's name), so no text field stands before the editor. From `lg` small
+  template pages on a muted desk sit beside a preview of every page of the
+  résumé being created, so the person browses and reads the detail at once,
+  including an imported file; below `lg` the Template step is a
+  carousel of page-wide previews, and a tap on a slide opens every page of that
+  template in a drawer. Function
   carries the page; no enrichment, no display serif.
-- The app shell: from `md` the sidebar and the navbar sit on
-  `--sidebar`, the navbar beside the sidebar and as tall as its wordmark row. The
-  page is one panel under the navbar: a border on its top and left, a `rounded-xl`
-  top-left corner, and no gap to the window's right and bottom edges. Below `md`
-  the navbar has a bottom border and the page fills the screen. The page scrolls
+- The app shell: from `md` the sidebar and the page fill the window edge to edge,
+  with no outer padding, border, or rounding. The sidebar is on `--sidebar`, and
+  a 1px border line, the resize handle, parts it from the page column. It stays a neutral grey and lightens a little on hover, drag, or keyboard focus. The navbar heads the page column
+  with a bottom border and holds the sidebar toggle. Its height follows the viewport, from 3rem up to 4rem on a 2560px screen. Below `md` the page fills the
+  screen, and the toggle opens the sidebar sheet. The page scrolls
   inside the panel (`PlatformPageScroll`), not the window. After a move inside the
   app, the new page rises 6px and fades in over `--motion-3` (`app-page-enter`, on
   the panel's `data-navigated`); a document load does not play it. Collapsed on
   desktop, the sidebar folds to a rail of icons with tooltips. The résumé list hides
-  there, and a create button takes its place.
+  there, and a create button takes its place. Open, the sidebar is as wide as the
+  viewport allows: 13rem on a small laptop up to 18rem on a wide screen. Drag its
+  edge to widen it, up to a quarter of the window (30rem at most), or drag it past
+  its smallest width to fold it.
 - The active sidebar item, a page or the open résumé, sits on a raised mark: the
   white in light (8% white in dark) with a faint ring and a small shadow, its icon in
   `primary-ink` (`PlatformSidebarActiveMark`). Every item shares one motion layout
   id, so the mark slides to the next item with a spring.
-- The sidebar holds the work at the top and help at the foot. At the top: the
-  wordmark, then Dashboard, Templates, and Profiles with no group label, then
-  "Recent" with the five résumés edited last and "View all" when there are more.
-  At the foot, pinned under the free space: Other (Guide, Changelog, and Send
-  feedback) and Support, so they never move as Recent grows or shrinks. With no
-  résumé saved, "Recent" is left out, not shown empty. Changelog shows a still dot
-  (it does not pulse) until the person opens it after a release. A résumé's menu
+- The sidebar is one column of labeled groups. On the library and the template
+  page: the wordmark, then Workspace (Dashboard and Templates). Profiles has no sidebar item, because the navbar's profile menu covers it.
+  In the editor the sidebar narrows to the task: "Back to dashboard", then "My
+  Resume" with every résumé of the active profile, newest first. With no résumé
+  saved, that list is left out, not shown empty. Under them, in the same flow:
+  Other (Guide and Send feedback), and Support outside the editor. A résumé's menu
   offers Delete even while it is open; deleting the open résumé returns to the
   library first.
 - In the desktop app, the sidebar footer shows "AI assistant connected" while an
   assistant is connected: a `SidebarMenuButton` with the plugs icon and a primary
   dot at its right end. On the icon rail, the dot sits at the icon's top right.
-  It opens Settings on AI assistant. With no assistant connected, the footer is
+  It opens the AI assistant settings. With no assistant connected, the footer is
   empty, and the web app has no footer.
 - Guide starts the tour of the page on screen: the library, the templates, the
   profiles, or the editor. The changelog has no tour, so Guide is disabled there. Each tour also starts by itself the first time its page
@@ -125,19 +131,61 @@ editorial
 - The navbar holds the sidebar trigger, the breadcrumb, and the save state on the
   left; below `md` the breadcrumb hides. On the right it holds two 36px controls only: the GitHub link, a ghost
   button in muted text (icon only below `md`), and the profile menu. The profile menu is the active profile's avatar
-  alone (photo or initials); its name, "Guest" until the person saves a profile,
-  is for screen readers. It opens a card with the avatar, name, person, and email,
-  the switch between profiles (each with its résumé count), and Settings,
-  Preferences, and Add new profile. A profile is a workspace: switching it changes
-  the library, Recent, and the template preview to that profile's résumés, and a
-  new résumé joins it. Those three open one surface: a wide Sheet from `lg` with the
-  sections in a side column, a Drawer below `lg` with the sections in a segmented
-  switch. Theme, language, animation, and Developer mode live in Preferences, not
-  in the navbar. Developer mode is a `Switch`, off by default.
-  The theme is three cards, each a small mockup of the app drawn with the real
-  tokens of its theme (`.light` or `.dark` on the mockup); System splits the
-  mockup diagonally.
-- Settings has an AI assistant section in the desktop app only, after Preferences.
+  (photo or initials) with a small round switch badge (two arrows) at its lower
+  right; its name, "Guest" until the person saves a profile, is for screen
+  readers. It opens a `Popover` (w-80). The top shows the active profile in full:
+  the 40px avatar with a small pen badge (a click edits the profile in the
+  profile sheet; a tooltip says "Edit profile" after 100ms, and the badge turns
+  cobalt on hover), the person's name with the job title under it, and at the
+  row's end a ghost trash button (shown when another profile exists, with a
+  "Delete profile" tooltip). Then one row per fact it holds, each with an icon
+  (email, place, résumé count). Every row always shows, so each profile's card
+  has the same shape: an empty fact, and an empty job title, shows a faint
+  placeholder (`text-muted-foreground/60`), such as "No email". An outline
+  Export profile button ends the card. It opens `ProfileExportDialog`, which
+  says the profile downloads as one backup file and lists each résumé in it by
+  title (past five it scrolls), then Download saves it through
+  `triggerDownload`. Under it, "Switch to" lists every
+  other profile (32px avatar, name, résumé count, 48px rows; past five rows the
+  list scrolls), and a click on the row makes that profile active. The avatar is
+  a toggle button that selects the profile, as in a mail inbox: a pointer over
+  it, or keyboard focus, blurs the avatar to a soft silhouette under a round box, a selected row keeps a checked
+  cobalt box and a faint cobalt tint, and every other row keeps its avatar.
+  While any profile is selected, a row tap selects too, and the "Switch to"
+  heading turns into a bar: clear, "2 selected", and Delete. Both deletes open
+  `ProfileDeleteDialog` outside the popover, which closes first. The dialog
+  lists every profile it takes (avatar, name, résumé count; past four it
+  scrolls), says that their information is lost with no undo, and, when they
+  hold résumés, picks the profile those résumés move to (by default the one that
+  becomes active). A deleted active profile hands over to the next profile in
+  the list, else the one before it (`nextActiveId`). With one profile, the list
+  does not show. Add new profile sits last. Every action closes the popover. A profile is a workspace:
+  switching it changes the library, the editor's résumé list, and the template preview to that
+  profile's résumés, and a new résumé joins it.
+- A profile has no name field: the person's first and last name name it
+  (`profileDisplayName`), and the first name is required. A profile saved
+  before keeps its own name until it holds a person's name. When the typed name
+  is another profile's (case and spaces ignored, `findSameNamedProfile`), an
+  `Alert` under the name says so and offers "Keep this name". A form with a
+  button asks in an `AlertDialog` first (Change name, Save anyway), and an
+  auto-saved form holds its save until the person keeps the name or changes it.
+  Closing the sheet still saves, so nothing typed is lost.
+- The profile sheet edits one profile at a time, always the active one. In the
+  avatar popover, Edit profile opens it with that profile's form and
+  delete box. A delete from the box uses the same dialog and closes the sheet. To edit another profile, the person switches to it first.
+  The form has no button: it saves 1.5 seconds after the last change, and once
+  more when the sheet closes. Each save shows a toast, "Saving your profile…",
+  then "Profile saved on this device". Add new profile opens the sheet with an
+  empty form and an Add profile button, and saving it makes the new profile
+  active, closes the sheet, and shows the same saved toast. If the person closes the sheet with changes and no
+  save, the new profile saves itself (with no first name, it is named "New
+  profile") and a toast says it is saved and kept on this device. It is a Sheet from `lg` (44rem wide) and a
+  Drawer below `lg`, and each section draws its own heading. Settings and
+  Preferences are out of the app for now, until they return in a new form. Their
+  components stay in the code (`ProfileSettingsPreferences`, the theme cards:
+  three mockups of the app drawn with the real tokens of each theme, System split
+  diagonally).
+- The same surface holds the AI assistant settings in the desktop app only.
   It is a heading, then one `Switch` row, "Work with an AI assistant", off by
   default. Turning it on opens a `ResponsiveDialog` first, with what the assistant
   gets (it reads and changes the résumés of the active profile, its provider can
@@ -151,7 +199,7 @@ editorial
   button) or an outline button that opens the assistant. When the helper is
   missing, a destructive `Alert` takes the place of the rows. When macOS
   quarantines it, an `Alert` with the `xattr` command to copy takes their place.
-- The Profiles page (`/profile`) lists every profile (avatar, name, person, job
+- The Profiles page (`/profile`) lists every profile (avatar, name, job
   title, résumé count, an "Active" badge). From `lg` the list stays in view beside
   the chosen profile's card: who it is, Use this profile or Active, the form, and
   Delete. The card stops at `56rem`, so the fields keep a usable width on a wide
@@ -172,12 +220,12 @@ editorial
   here, the same details, replaced by the newer file, or kept), three counts (new
   résumés, newer than the copy here, already up to date), and the note that nothing
   is deleted and Lanjut switches to the profile.
-- The library (`/editor`) and the template page (`/template`) share one frame: a page
-  header (title on the left, search and actions on the right, a hairline rule under
-  them) over sections in a column that fills the page panel, so a wide screen
-  gets more résumé columns, not wider margins. The page title is in the brand face
-  (Plus Jakarta Sans, extra bold, `text-3xl` from `sm`), and each section has a
-  bold heading in the brand face over its content.
+- The template page (`/template`) and the library (`/editor`) have no visible
+  page title, no intro text, and no rules. The page title is for screen readers
+  only. The template page opens on the templates, with no search: twenty
+  templates fit in one scroll. The library opens on the collection's own header
+  (see below). Both fill the page panel, so a wide
+  screen gets more columns, not wider margins.
 - The changelog (`/changelog`) is one release history in the same column: the
   title and a subtitle over a hairline rule, then one row per release. On the left
   of a row: the version in mono, which links to its GitHub release, the date, and
@@ -187,43 +235,68 @@ editorial
   the release being read, and scrolls on its own, keeping that release in view. Below `md` the version sits over the
   highlights. The same history is Markdown at `/changelog.md`, and the
   changelog page answers with it when a request accepts `text/markdown`.
-- A résumé card is one link: its title stretches over the whole card
+- A résumé item is one link: its title stretches over the whole item
   (`CARD_LINK`), so there is no button inside it to compete. Its actions sit in a
-  "…" menu that lifts above the link. Hover and focus ring the whole card.
-- The library leads with the résumé edited last: a wide card with its sheet (288px
-  wide from `sm`), its title in the brand face,
-  template, edit time, a quiet "Open editor →" label, its readiness as a ring
-  (`ProgressRing`) with the percent inside and "Readiness" under it (below `sm`,
-  a 16px ring and "60% ready" under the edit time, so the title keeps its width),
-  and the "…" menu (Rename, Duplicate, Download,
-  Delete) in its corner. Below `md` a tap opens a drawer with
-  every page and all the actions. Then the start row: four
-  tiles (Blank, Sample, Import a file, Browse templates). A tile lifts 2px on hover
-  and settles on press, and reduced motion keeps it still. The first three open the
-  create Sheet with that source chosen, and Blank and Sample open on the Template
-  step. Then all résumés, sorted by last edit or name, as a grid of cards or a list of
-  rows. A new sort or search moves each card or row to its next place, and the
+  "…" menu (Rename, Duplicate, Download, Delete) that lifts above the link.
+- The library is one collection: every résumé of the active profile, sorted by
+  last edit (the default, so the one edited last is on top) or by name. Every
+  control that acts on it sits in one row over it: search on the left (up to
+  `max-w-sm`), and on the right the View menu (an outline button with a sliders
+  icon; its label hides below `sm`) beside "New resume", the one primary action.
+  All three share the button's 36px height and `rounded-md` radius. The View menu
+  holds two submenus, "Sort by" and "Layout", with no current choice beside them: the
+  submenu marks it (Last edited or Name (A–Z), and Grid or List). The collection's name
+  and count ("All resumes (3)") are a visually hidden heading. With no résumé, the
+  row stays out and the empty state leads. The résumé edited last carries a "Last edited" label
+  (a primary dot and text, after the title) under any sort. Neither view draws a
+  card, a tray, or a rule: the page itself is the object (`PlatformResumePaper`,
+  white, 3px paper corners, a hairline edge, a soft shadow; in dark mode at 90%
+  brightness, full on hover). The grid sets its columns on its own width (a container query), not the
+  window: 2, then 3 from 42rem, 4 from 56rem (a laptop with the sidebar open), and
+  5 from 88rem. A grid item is the full first page, then the title, the template and edit time, and the readiness
+  as a 16px ring with "60% ready". On hover the page lifts and its shadow deepens.
+  A list row is a 44px page, the title, the template and edit time, the readiness
+  from `md`, and the menu; a hover fills the row. Focus outlines the whole item. A new sort or search moves each card or row to its next place, and the
   ones a search drops fade out (`PlatformResumeMotionItem`, motion layout); reduced
-  motion keeps the fade and drops the movement. Between the start row and all
-  résumés, a thank-you band shows the
+  motion keeps the fade and drops the movement. Last, a thank-you band (a card
+  with no ring) that keeps to the bottom of the page when the content is short, shows the
   contributors' avatars (from GitHub, refreshed daily at 00:00 UTC) beside an
   invitation and a "Contribute on GitHub" link; without the list, the invitation
-  stands alone. A search shows only the matches. An empty library shows the empty
-  message over the start row: two blank résumé pages, fanned (`PlatformEmptyPaper`,
-  the still form of `PlatformPaperSkeleton`), over a title in the brand face.
-- From `lg` the template page is a list beside a preview. The list is a radio group
-  of template rows (sheet, name, description) that stays in view. The preview card
-  shows the chosen template at full size, every page, on the sample or on one saved
-  résumé ("Preview with"). Its bar (name, "Preview with", actions) stays at the top
-  while the pages scroll. The pages sit on the same desk as the editor's preview
-  (`data-paper-desk`), and they fade and rise 6px when another template is picked
-  (`PlatformTemplatePreviewFade`). Paper backdrops are plain muted surfaces, never
-  a dot grid. Below `lg` the page shows template cards only, and a card
+  stands alone. A search shows only the matches. An empty library shows one centered
+  block: two blank résumé pages, fanned (`PlatformEmptyPaper`, the still form of
+  `PlatformPaperSkeleton`), a title in the brand face, the description, then two
+  actions. "Start from an example" (primary) opens the create Sheet with the sample
+  chosen, on the Template step, so the first résumé is the sample filled with the
+  active profile, not a blank page, and "Browse templates" (outline) goes to the templates. On a
+  device with nothing saved, a quiet line under them offers "Restore from backup",
+  and a backup file dropped anywhere on the block restores it (a dashed outline
+  shows while a file is over it).
+- From `lg` the template page is small pages beside a preview, the same tiles as
+  the create Sheet's Template step (`platform-template-tile/`). The tiles are a
+  radio group in two columns: each is the template's first page
+  with a soft shadow and no card, with the name under it (the description is for
+  screen readers only). The
+  choice gets a thin primary outline 4px out and a check by the name. The column
+  takes a third of the page, from 17rem to 28rem. The page fills its track, as
+  the editor does: the tiles and the preview scroll on their own, side by side,
+  over the bar, so nothing depends on the navbar's height. The preview stands on the page
+  with no card and no visible title (the tile and the Use button name it): the chosen
+  template at full size, every page, on the sample or on one saved résumé. All
+  the controls sit in one bar at the bottom of the page, as in the create
+  Sheet: "Preview with" on the left, the actions on the right, one main button
+  and at most one outline button beside it. The pages sit
+  straight on the page, with no padding and no backdrop, and keep the editor
+  desk's edge and shadow (`data-paper-desk`). They fade and rise 6px
+  when another template is picked (`PlatformTemplatePreviewFade`). Paper backdrops
+  are plain muted surfaces, never a dot grid. Below `lg` the page shows the tiles
+  only, in two or three columns, and a tile
   opens the same preview in a bottom drawer that rises to near the top of the screen.
-  On a phone, the bar puts the name and the close button on one row, and the
-  content switch and Use below it in two columns. With the sample,
-  the action is Use, which opens the create Sheet. With a saved résumé, the action is
-  Apply to that résumé: it opens the résumé and changes its template as one edit, so
+  The drawer has the name and the close button at the top, the pages in the
+  middle, and the same bottom bar, stacked on a phone with the main action on
+  top. With the sample,
+  the action is Use, which opens the create Sheet on the Content step, with that
+  template chosen. With a saved résumé, Use steps back to an outline button and
+  the main action is Apply to that résumé: it opens the résumé and changes its template as one edit, so
   Undo in the editor brings the old template back.
 - Corners in the app follow the Vega radii, and a nested corner is always
   concentric: its radius is the outer radius less the gap between the two edges.
@@ -314,9 +387,37 @@ editorial
   dragged row lifts on a shadow and a hairline ring and folds to its header.
 - The Content tab's forms follow the panel's width, not the window's. When a
   form is 28rem wide or more (the panel at about 30rem), paired fields sit side
-  by side: company and location, context and website, email and phone, website
-  and LinkedIn, issuer and certificate URL, and city, province, and country in
-  one row. A title with its remove button, dates, and rich text stay full width.
+  by side: company and location, context and website, and issuer and
+  certificate URL. A title with its remove button, dates, and rich text stay
+  full width.
+- Personal information, in the editor and in the profile form, runs in this
+  order: the photo, the name, the job title, the email at full width, then
+  Links, then the place (one "City / State" field beside Country; the form
+  saves the whole value as the city and clears the province, so the printed
+  place reads the same), and the phone last with an "Optional" hint. Phone is not
+  a readiness check. Links (`HeaderLinksField`) is a list of up to five rows:
+  a platform `Select` (the trigger shows the platform's icon alone; the list,
+  15rem wide and below the trigger, shows icon and name, grouped by priority
+  as General (LinkedIn, Website), Software and data, Design and creative,
+  Writing and media, Research and academia, and Other (Other link) last), the address, and a ghost remove button. A platform with a fixed
+  profile address shows its start as a prefix (`linkPrefix`, such as
+  `github.com/` or `linkedin.com/in/`), so the person types only their handle,
+  and the stored address is the whole one. Website, Substack, and Other link
+  have no prefix and take the whole address in a `UrlInput`. A pasted full
+  address keeps only its handle, a pasted address of another site switches the
+  platform or stays whole, and an address saved before its platform had a
+  prefix shows whole. A platform switch (`switchLinkPlatform`) carries the
+  handle between two prefixed platforms and the address between Website and
+  Other link. It clears a value that means nothing on the new platform, such as
+  a handle as a website, and the row brings back what it held on a platform when
+  the person switches back. A Website or Other link that holds a bare word shows
+  "Enter a full address" after the field loses focus. An outline
+  "Add link" button adds a row with LinkedIn, then Website, then Other link, and
+  at five links it reads "5 links added" and is disabled. A row on Website or
+  Other link takes the platform of an address pasted into it, such as GitHub for
+  a `github.com` address. The résumé shows each link with its platform's icon
+  (`LINK_PLATFORM_ICONS`: the logo where Phosphor has one, else a glyph) when
+  contact icons are on.
 - The paste dialog (`EditorDocumentPaste`) shows the pasted JSON or YAML in color
   in a `CodeTextarea` and checks it as the person types. It shows "Ready to
   import", the parser's syntax error, or the first three fields that do not match.

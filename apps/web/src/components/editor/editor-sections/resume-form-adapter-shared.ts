@@ -1,6 +1,7 @@
 import { emptyRichTextValue } from "@lanjut/resume";
+import { joinPresent } from "@lanjut/resume/text";
 import type { Field, Resume, Section } from "@lanjut/resume/types";
-import { A, O } from "@mobily/ts-belt";
+import { A, O, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import { nanoid } from "nanoid";
 
@@ -45,4 +46,18 @@ export function entryId(section: Section, index: number): string {
 
 export function sectionById(resume: Resume, id: string): O.Option<Section> {
   return A.find(resume.sections, (section) => section.id === id);
+}
+
+/**
+ * The city and the province as one value, "City, State", for the one place
+ * field of the personal forms. A form saves it all as the city and clears the
+ * province, so the printed place reads the same.
+ */
+export function cityStateValue(
+  fields: Readonly<Record<string, Field | undefined>>,
+): string {
+  return joinPresent(
+    A.map([plainValue(fields.city), plainValue(fields.province)], S.trim),
+    ", ",
+  );
 }

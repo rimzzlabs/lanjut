@@ -187,7 +187,7 @@ async function createNewProfile(
       });
   if (R.isError(text)) return text;
   const profile = { ...empty, ...R.getExn(text) };
-  await useProfileStore.getState().addProfile(profile);
+  await useProfileStore.getState().addProfile(profile, true);
   const shown = await showProfile(profile.id, win);
   if (R.isError(shown)) return shown;
   return R.makeOk({

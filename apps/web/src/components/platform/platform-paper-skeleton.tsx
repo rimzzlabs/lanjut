@@ -14,6 +14,7 @@ export function PlatformPaperSkeleton(props: {
   return (
     <div
       aria-hidden
+      data-slot="paper-skeleton"
       className={cn(
         "@container aspect-210/297 w-full overflow-hidden bg-white",
         props.className,

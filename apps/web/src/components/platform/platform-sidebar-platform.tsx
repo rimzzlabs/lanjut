@@ -1,23 +1,16 @@
 import {
   SidebarGroup,
+  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@lanjut/ui/components/sidebar";
 import { S } from "@mobily/ts-belt";
-import {
-  IdentificationCardIcon,
-  LayoutIcon,
-  SquaresFourIcon,
-} from "@phosphor-icons/react";
+import { LayoutIcon, SquaresFourIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import { useWorkspaceView } from "@/hooks/use-workspace-view";
 import { Link, usePathname } from "@/i18n/navigation";
-import {
-  EDITOR_PATHNAME,
-  PROFILE_PATHNAME,
-  TEMPLATE_PATHNAME,
-} from "@/lib/routes";
+import { EDITOR_PATHNAME, TEMPLATE_PATHNAME } from "@/lib/routes";
 import {
   ACTIVE_MARK_BUTTON,
   PlatformSidebarActiveMark,
@@ -28,14 +21,13 @@ export function PlatformSidebarPlatform() {
   const pathname = usePathname();
   const view = useWorkspaceView();
   const t = useTranslations("platform.sidebar");
-  const tp = useTranslations("profile");
   const onLibrary =
     view === "library" && S.startsWith(pathname, EDITOR_PATHNAME);
   const onTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
-  const onProfiles = S.startsWith(pathname, PROFILE_PATHNAME);
 
   return (
     <SidebarGroup id="tour-sidebar-nav">
+      <SidebarGroupLabel>{t("workspace")}</SidebarGroupLabel>
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton
@@ -57,17 +49,6 @@ export function PlatformSidebarPlatform() {
           >
             {onTemplates && <PlatformSidebarActiveMark />}
             <SquaresFourIcon /> {t("browseTemplate")}
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            isActive={onProfiles}
-            tooltip={tp("profiles")}
-            className={ACTIVE_MARK_BUTTON}
-            render={<Link href={PROFILE_PATHNAME} />}
-          >
-            {onProfiles && <PlatformSidebarActiveMark />}
-            <IdentificationCardIcon /> {tp("profiles")}
           </SidebarMenuButton>
         </SidebarMenuItem>
         <PlatformSidebarCollapsedCreate />

@@ -307,16 +307,37 @@
   margin-right: 0.5rem;
 }
 
-/* The head script marks a saved collapsed state on <html>, and it sets the icon
-   state on the sidebar of a static shell. These rules give the widths of the
-   shadcn icon collapse from the mark alone, so the sidebar never starts wide.
-   Unlayered, so they win over the utilities. */
-html[data-sidebar="collapsed"] [data-slot="sidebar-gap"] {
-  width: calc(var(--sidebar-width-icon) + 1rem);
+/* Below md the sidebar is the shadcn sheet, so the panel and its handle stay out. */
+@media (width < 48rem) {
+  [data-sidebar-panel],
+  [data-sidebar-handle] {
+    /* biome-ignore lint/complexity/noImportantStyles: the panel library sets display inline. */
+    display: none !important;
+  }
 }
 
-html[data-sidebar="collapsed"] [data-slot="sidebar-container"] {
-  width: calc(var(--sidebar-width-icon) + 1rem + 2px);
+/* A toggle eases the width. A drag follows the pointer with no delay. */
+[data-sidebar-panel][data-animate] {
+  transition: flex-grow 200ms ease-linear;
+}
+
+:root[data-motion="reduce"] [data-sidebar-panel],
+[data-group]:has([data-separator="active"]) [data-sidebar-panel] {
+  transition: none;
+}
+
+/* Until the panel group measures the window, as in a static shell, the panel
+   takes its width from the clamp of the sidebar wrapper, which reads the saved
+   width that the head script set. A saved collapsed state gives the icon rail.
+   Unlayered, so they win over the inline flex of the panel. */
+[data-static-shell] [data-sidebar-panel] {
+  /* biome-ignore lint/complexity/noImportantStyles: the panel library sets flex inline. */
+  flex: 0 0 var(--sidebar-width) !important;
+}
+
+html[data-sidebar="collapsed"] [data-static-shell] [data-sidebar-panel] {
+  /* biome-ignore lint/complexity/noImportantStyles: the panel library sets flex inline. */
+  flex-basis: var(--sidebar-width-icon) !important;
 }
 
 /* The landing head script marks the visitor's system on <html> (data-os): mac,
@@ -530,6 +551,25 @@ html:not([data-workspace="editor"]) [data-workspace-view="editor"] {
   box-shadow:
     0 0 0 1px rgb(255 255 255 / 0.06),
     0 18px 44px -18px rgb(0 0 0 / 0.75);
+}
+
+/* White paper glares on a dark page, so dark mode dims each résumé page a
+   little. A page inside another dimmed page is skipped, so nothing dims twice.
+   The PDF worker renders without `.dark`, so exports keep pure white. */
+.dark
+:is(
+  [data-slot="resume-page"],
+  [data-slot="paper-sheet"],
+  [data-slot="paper-skeleton"]
+):not(
+  :is(
+      [data-slot="resume-page"],
+      [data-slot="paper-sheet"],
+      [data-slot="paper-skeleton"]
+    )
+    *
+) {
+  filter: brightness(0.9);
 }
 
 @keyframes app-page-enter {

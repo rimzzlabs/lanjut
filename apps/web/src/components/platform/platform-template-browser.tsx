@@ -1,11 +1,7 @@
 import type { ResumeLanguage } from "@lanjut/resume";
-import {
-  filterTemplates,
-  SORTED_TEMPLATES,
-  type TemplateId,
-} from "@lanjut/resume/templates";
+import { SORTED_TEMPLATES, type TemplateId } from "@lanjut/resume/templates";
 import { ScrollArea } from "@lanjut/ui/components/scroll-area";
-import { A, O, pipe, S } from "@mobily/ts-belt";
+import { A, O, pipe } from "@mobily/ts-belt";
 import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "use-intl";
 import {
@@ -17,28 +13,27 @@ import { useHydrateResumeLibrary } from "@/hooks/use-hydrate-resume-library";
 import { MEDIA_LG, useMediaQuery } from "@/hooks/use-media-query";
 import { useProfileResumes } from "@/hooks/use-profile-resumes";
 import { useResumeDocument } from "@/hooks/use-resume-document";
-import {
-  useSelectedTemplate,
-  useTemplateSearchQuery,
-} from "@/hooks/use-template-search";
+import { useSelectedTemplate } from "@/hooks/use-template-search";
+import { PlatformPageScroll } from "./platform-page-scroll";
 import { PlatformTemplateCards } from "./platform-template-cards/platform-template-cards";
 import { PlatformTemplateDrawer } from "./platform-template-drawer";
 import { PlatformTemplateList } from "./platform-template-list/platform-template-list";
+import { PlatformTemplateControls } from "./platform-template-preview/platform-template-controls";
 import { PlatformTemplatePreview } from "./platform-template-preview/platform-template-preview";
 import { SAMPLE_SOURCE } from "./platform-template-preview/platform-template-preview-source";
 
 /**
  * Pick a template, then see it at full size on the sample or on one of your
- * own résumés. From `lg` the list sits beside the preview, stays in view while
- * the pages scroll, and scrolls on its own when it is taller than the window. Below `lg` the templates are cards, and a card opens
- * its preview in a drawer.
+ * own résumés. From `lg` the page fills its track, as the editor does: the
+ * small pages and the preview scroll on their own, side by side, over one bar
+ * of controls. Below `lg` the tiles scroll as a page, and a tile opens its
+ * preview in a drawer with the same bar.
  */
 export function PlatformTemplateBrowser() {
   useHydrateResumeLibrary();
   const t = useTranslations("platform.templates");
   const sample = samplePreview(useLocale() as ResumeLanguage);
   const wide = useMediaQuery(MEDIA_LG);
-  const [query] = useTemplateSearchQuery();
   const [templateId, setTemplateId] = useSelectedTemplate();
   const [source, setSource] = useState(SAMPLE_SOURCE);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -64,14 +59,12 @@ export function PlatformTemplateBrowser() {
     ...template,
     description: t(`descriptions.${template.id}`),
   }));
-  const results = filterTemplates(templates, query);
   const selected = A.find(templates, (template) => template.id === templateId);
 
   if (O.isNone(selected)) return null;
 
-  const previewProps = {
+  const controlsProps = {
     template: selected,
-    preview,
     source: O.isNone(target) ? SAMPLE_SOURCE : source,
     onSourceChange: setSource,
     resumes: index,
@@ -81,11 +74,11 @@ export function PlatformTemplateBrowser() {
 
   if (!wide) {
     return (
-      <>
+      <PlatformPageScroll>
+        <h1 className="sr-only">{t("heading")}</h1>
         <PlatformTemplateCards
-          templates={results}
+          templates={templates}
           preview={tilePreview}
-          query={S.trim(query)}
           onOpen={(id: TemplateId) => {
             void setTemplateId(id);
             setDrawerOpen(true);
@@ -94,30 +87,42 @@ export function PlatformTemplateBrowser() {
         <PlatformTemplateDrawer
           open={drawerOpen}
           onOpenChange={setDrawerOpen}
-          {...previewProps}
+          preview={preview}
+          {...controlsProps}
         />
-      </>
+      </PlatformPageScroll>
     );
   }
 
   return (
-    <div className="grid grid-cols-[18rem_minmax(0,1fr)] items-start gap-6">
-      {/* The window less the navbar (4rem and its 1px border) and the sticky offset. */}
-      <div className="sticky top-6">
-        <ScrollArea className="h-[calc(100svh-5.5rem-1px)]">
-          <div className="p-0.5 pr-3 pb-8">
+    <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto]">
+      <h1 className="sr-only">{t("heading")}</h1>
+      <div className="grid min-h-0 grid-cols-[clamp(17rem,34%,28rem)_minmax(0,1fr)]">
+        <ScrollArea className="min-h-0">
+          <div className="p-8 pr-4">
             <PlatformTemplateList
-              templates={results}
+              templates={templates}
               value={templateId}
               onValueChange={setTemplateId}
               preview={tilePreview}
-              query={S.trim(query)}
+            />
+          </div>
+        </ScrollArea>
+
+        <ScrollArea className="min-h-0">
+          <div className="p-8 pl-4">
+            <PlatformTemplatePreview
+              heading
+              template={selected}
+              preview={preview}
             />
           </div>
         </ScrollArea>
       </div>
 
-      <PlatformTemplatePreview variant="card" {...previewProps} />
+      <div className="border-t bg-background px-8 py-3">
+        <PlatformTemplateControls {...controlsProps} />
+      </div>
     </div>
   );
 }

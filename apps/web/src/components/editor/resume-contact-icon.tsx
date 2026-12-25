@@ -1,24 +1,23 @@
+import type { LinkPlatform } from "@lanjut/resume/header-links";
 import { cn } from "@lanjut/ui/lib/utils";
 import {
-  ArrowSquareOutIcon,
   EnvelopeSimpleIcon,
-  GlobeIcon,
+  type Icon,
   LinkIcon,
   MapPinIcon,
   PhoneIcon,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
+import { LINK_PLATFORM_ICONS } from "@/components/shared/link-platform-icons";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import type { ContactKind } from "./resume-preview";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-const CONTACT_ICON: Record<ContactKind, typeof PhoneIcon> = {
+const CONTACT_ICON: Record<ContactKind, Icon> = {
   phone: PhoneIcon,
   email: EnvelopeSimpleIcon,
-  website: GlobeIcon,
-  linkedin: LinkIcon,
-  link: ArrowSquareOutIcon,
+  link: LinkIcon,
   location: MapPinIcon,
 };
 
@@ -37,6 +36,8 @@ const EXPANDED: Record<IconEdge, Record<string, number | string>> = {
 
 interface ResumeContactIconProps {
   kind: ContactKind;
+  /** A link's platform. Its icon replaces the plain link glyph. */
+  platform?: LinkPlatform;
   show: boolean;
   /** Which edge of the contact row the icon sits on. Defaults to "start". */
   edge?: IconEdge;
@@ -51,7 +52,9 @@ interface ResumeContactIconProps {
  */
 export function ResumeContactIcon(props: ResumeContactIconProps) {
   const reduce = useReducedMotionPreference();
-  const Icon = CONTACT_ICON[props.kind];
+  const Icon = props.platform
+    ? LINK_PLATFORM_ICONS[props.platform]
+    : CONTACT_ICON[props.kind];
   const edge = props.edge ?? "start";
   const collapsed = COLLAPSED[edge];
   const expanded = EXPANDED[edge];

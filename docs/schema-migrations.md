@@ -40,8 +40,8 @@ version, keyed by the version it migrates _from_ (`LADDER[N]: vN → vN+1`).
 raw document on disk is untouched until the user's next edit persists the
 migrated shape.
 
-The steps live beside it. `migrations-v1-v11.ts`, `migrations-v11-v26.ts`, and
-`migrations-v26-v27.ts` hold the steps by version range, and `migrations-shared.ts` holds the document type
+The steps live beside it. `migrations-v1-v11.ts`, `migrations-v11-v26.ts`,
+`migrations-v26-v27.ts`, and `migrations-v27-v28.ts` hold the steps by version range, and `migrations-shared.ts` holds the document type
 and the helpers they share. Write a new step in the newest range file, or start
 a new range file when that one passes 600 lines, then add it to `LADDER`.
 
@@ -71,11 +71,23 @@ count of writes of the stored copy. It reshapes nothing: a résumé without
 not versioned, so it needs no rung. The field is storage only: it never renders,
 and the interchange and the profile backup leave it out.
 
-The current v26→v27 rung stamps the version for the optional `colors` and
+The v26→v27 rung stamps the version for the optional `colors` and
 `contactLabels`. It reshapes nothing: an absent value keeps the template's
 colors and the full addresses. The read sanitizes both (`allowedColors` in
 `colors.ts`, `usableContactLabels` in `contact-labels.ts`), so a color below AA
 or a malformed label renders as absent and stays stored as it was.
+
+The current v27→v28 rung moves the header's three fixed link fields, `website`,
+`linkedin`, and `link`, into `header.links`, a list of `{ id, platform, url }`
+with at most five items (`header-links.ts`). Each address takes the platform its
+host names (`detectLinkPlatform`), else `website`, `linkedin`, or `other` from
+the field it came from. An empty field goes away. The contact labels keyed
+`website`, `linkedin`, and `link` move to the ids of their new links, and the
+email label keeps its `email` key. A header of another shape stays as it was.
+Profiles have the same header but no schema version, so `listProfiles` carries
+each one through the same move (`moveLegacyLinks`) on read, and the next save
+stores the new shape. The JSON and YAML interchange still reads the old keys,
+and a profile backup or a file from before v28 imports with its links.
 
 Documents with a `schemaVersion` **newer** than the running app (a stale cached
 bundle or a long-lived old tab after a deploy) fail migration with an error.

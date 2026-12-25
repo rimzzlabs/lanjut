@@ -1,5 +1,11 @@
 import { A, D, F, G, O, pipe, S } from "@mobily/ts-belt";
 import type { Field, FieldKey, Resume } from "..";
+import {
+  createHeaderLink,
+  detectLinkPlatform,
+  type LinkPlatform,
+  MAX_HEADER_LINKS,
+} from "../header-links";
 import { cleanUrl, findUrls, isUrlToken, type PdfLink, urlKey } from "./links";
 import { isLinkLine, type LinkLineRules, plain } from "./parse-rich-lines";
 
@@ -231,8 +237,25 @@ export function fillHeader(params: FillHeaderParams): HeaderFill {
       ),
   );
   const addresses = headerAddresses(preamble, headerLinks);
-  const website = A.get(addresses, 0);
-  const link = A.get(addresses, 1);
+  // The first address is most often the person's own site, so it keeps the
+  // place the old Website field had, before LinkedIn.
+  type Found = readonly [string, LinkPlatform];
+  const ordered: ReadonlyArray<Found> = A.concat(
+    A.concat(
+      A.map(A.take(addresses, 1), (url): Found => [url, "website"]),
+      pipe(
+        [linkedin],
+        A.filterMap(F.identity),
+        A.map((url): Found => [url, "linkedin"]),
+      ),
+    ),
+    A.map(A.drop(addresses, 1), (url): Found => [url, "other"]),
+  );
+  const headerLinkList = A.map(
+    A.take(ordered, MAX_HEADER_LINKS),
+    ([url, fallback]) =>
+      createHeaderLink(detectLinkPlatform(url, fallback), url),
+  );
 
   const named = pipe(
     lines,
@@ -268,9 +291,6 @@ export function fillHeader(params: FillHeaderParams): HeaderFill {
     resume.header.fields,
     setPlain("email", email),
     setPlain("phone", phone),
-    setPlain("linkedin", linkedin),
-    setPlain("website", website),
-    setPlain("link", link),
     D.merge(nameFields(nameLine)),
     setPlain("jobTitle", headlineLine),
     D.merge(locationFields(locationLine)),
@@ -279,21 +299,21 @@ export function fillHeader(params: FillHeaderParams): HeaderFill {
   const used = new Set(
     pipe([nameLine, headlineLine, locationLine], A.filterMap(F.identity)),
   );
-  // The header holds two addresses. Any more are listed, not dropped.
+  // The header holds `MAX_HEADER_LINKS` links. Any more are listed, not dropped.
   const leftovers = pipe(
     lines,
     A.map(S.trim),
     A.reject(
       (line) => S.isEmpty(line) || used.has(line) || isHeaderContact(line),
     ),
-    A.concat(A.drop(addresses, 2)),
+    A.concat(A.map(A.drop(ordered, MAX_HEADER_LINKS), ([url]) => url)),
   );
-  const urls = pipe(
-    A.concat(addresses, pipe([linkedin], A.filterMap(F.identity))),
-    A.map(urlKey),
-  );
+  const urls = A.map(ordered, ([url]) => urlKey(url));
   return {
-    resume: { ...resume, header: { ...resume.header, fields } },
+    resume: {
+      ...resume,
+      header: { ...resume.header, fields, links: headerLinkList },
+    },
     leftovers,
     urls: new Set(urls),
   };

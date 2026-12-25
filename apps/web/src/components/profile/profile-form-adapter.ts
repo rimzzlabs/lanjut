@@ -1,26 +1,23 @@
 import type { Profile } from "@lanjut/resume";
-import { S } from "@mobily/ts-belt";
+import { F, S } from "@mobily/ts-belt";
 import {
+  cityStateValue,
   plain,
   plainValue,
 } from "@/components/editor/editor-sections/resume-form-adapter-shared";
-import type { ProfileForm } from "@/lib/forms/profile";
+import { PROFILE_NAME_MAX_LENGTH, type ProfileForm } from "@/lib/forms/profile";
 
 export function toProfileFormValues(profile: Profile): ProfileForm {
   const fields = profile.header.fields;
   return {
-    name: profile.name,
     photo: profile.header.photo ?? "",
     firstName: plainValue(fields.firstName),
     lastName: plainValue(fields.lastName),
     jobTitle: plainValue(fields.jobTitle),
     email: plainValue(fields.email),
     phone: plainValue(fields.phone),
-    website: plainValue(fields.website),
-    linkedin: plainValue(fields.linkedin),
-    link: plainValue(fields.link),
-    city: plainValue(fields.city),
-    province: plainValue(fields.province),
+    links: F.toMutable(profile.header.links ?? []),
+    city: cityStateValue(fields),
     country: plainValue(fields.country),
     summary: profile.summary,
   };
@@ -32,10 +29,15 @@ export function applyProfileFormValues(
 ): Profile {
   return {
     ...profile,
-    name: values.name,
+    name: S.slice(
+      S.trim(`${S.trim(values.firstName)} ${S.trim(values.lastName)}`),
+      0,
+      PROFILE_NAME_MAX_LENGTH,
+    ),
     header: {
       ...profile.header,
       photo: S.isEmpty(values.photo) ? undefined : values.photo,
+      links: values.links,
       fields: {
         ...profile.header.fields,
         firstName: plain(values.firstName),
@@ -43,11 +45,8 @@ export function applyProfileFormValues(
         jobTitle: plain(values.jobTitle),
         email: plain(values.email),
         phone: plain(values.phone),
-        website: plain(values.website),
-        linkedin: plain(values.linkedin),
-        link: plain(values.link),
         city: plain(values.city),
-        province: plain(values.province),
+        province: plain(""),
         country: plain(values.country),
       },
     },

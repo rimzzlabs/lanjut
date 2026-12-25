@@ -5,7 +5,7 @@ import type { ResumePreview } from "@/components/editor/resume-preview";
 import { MEDIA_LG, useMediaQuery } from "@/hooks/use-media-query";
 import { PlatformResumeCreateStepHeading } from "./platform-resume-create-step-heading";
 import { PlatformResumeCreateTemplateCarousel } from "./platform-resume-create-template-carousel";
-import { PlatformResumeCreateTemplateList } from "./platform-resume-create-template-list";
+import { PlatformResumeCreateTemplateGrid } from "./platform-resume-create-template-grid";
 
 interface PlatformResumeCreateTemplateProps {
   value: TemplateId;
@@ -15,8 +15,9 @@ interface PlatformResumeCreateTemplateProps {
 }
 
 /**
- * Step two: the look. From the `lg` breakpoint a list sits beside the large
- * preview; below it, a carousel of page-wide previews takes its place.
+ * Step one: the look, chosen first, so the person sees the résumé before
+ * deciding what fills it. From the `lg` breakpoint small pages sit beside the
+ * large preview; below it, a carousel of page-wide previews takes its place.
  */
 export function PlatformResumeCreateTemplate(
   props: PlatformResumeCreateTemplateProps,
@@ -25,7 +26,7 @@ export function PlatformResumeCreateTemplate(
   const wide = useMediaQuery(MEDIA_LG);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 lg:gap-5">
       <PlatformResumeCreateStepHeading
         ref={props.headingRef}
         title={t("template")}
@@ -33,7 +34,7 @@ export function PlatformResumeCreateTemplate(
       />
 
       {props.preview && wide && (
-        <PlatformResumeCreateTemplateList
+        <PlatformResumeCreateTemplateGrid
           value={props.value}
           onValueChange={props.onValueChange}
           preview={props.preview}

@@ -14,6 +14,7 @@ import { extractText, getDocumentProxy } from "unpdf";
 import { buildAwalDocx } from "@/components/editor/docx/resume-to-docx";
 import { resumeToPreview } from "@/components/editor/resume-to-preview";
 import { resumeToText } from "@/components/editor/resume-to-text";
+import { runBackupChecks } from "./backup-checks";
 import { runImportChecks } from "./import-checks";
 import { runMarkdownChecks } from "./markdown-checks";
 import { runTakumiChecks } from "./takumi-checks";
@@ -240,9 +241,9 @@ async function main(): Promise<void> {
     ...SEED_RESUME,
     contactLabels: {
       email: "Email",
-      website: "Website",
-      linkedin: "LinkedIn",
-      link: "GitHub",
+      "seed-link-website": "Website",
+      "seed-link-linkedin": "LinkedIn",
+      "seed-link-github": "GitHub",
     },
   });
   const labeledText = resumeToText(labeledPreview);
@@ -274,6 +275,7 @@ async function main(): Promise<void> {
   errors.push(...takumiErrors);
   errors.push(...(await runImportChecks()));
   errors.push(...(await runMarkdownChecks()));
+  errors.push(...runBackupChecks());
 
   if (errors.length > 0) {
     for (const error of errors) console.error(`  ✗ ${error}`);

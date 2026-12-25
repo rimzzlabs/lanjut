@@ -2,6 +2,7 @@ import { useTranslations } from "use-intl";
 import {
   selectActiveProfile,
   selectCanDeleteProfile,
+  useProfileSettingsStore,
   useProfileStore,
 } from "@/lib/store";
 import { ProfileDelete } from "./profile-delete";
@@ -13,6 +14,7 @@ export function ProfileSettingsProfile() {
   const t = useTranslations("profile");
   const profile = useProfileStore(selectActiveProfile);
   const canDelete = useProfileStore(selectCanDeleteProfile);
+  const setOpen = useProfileSettingsStore((state) => state.setOpen);
 
   return (
     <div className="flex flex-col gap-8">
@@ -20,8 +22,14 @@ export function ProfileSettingsProfile() {
         title={t("profileSection")}
         description={t("profileDescription")}
       />
-      <ProfileLockedForm profile={profile} />
-      {canDelete && <ProfileDelete key={profile.id} profile={profile} />}
+      <ProfileLockedForm profile={profile} autoSave />
+      {canDelete && (
+        <ProfileDelete
+          key={profile.id}
+          profile={profile}
+          onDeleted={() => setOpen(false)}
+        />
+      )}
     </div>
   );
 }

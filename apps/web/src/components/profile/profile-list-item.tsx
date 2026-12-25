@@ -15,7 +15,7 @@ interface ProfileListItemProps {
 }
 
 /**
- * One profile: its avatar, name, person, job title, how many résumés it
+ * One profile: its avatar, the person's name, the job title, how many résumés it
  * holds, and whether it is active.
  */
 export function ProfileListItem(props: ProfileListItemProps) {

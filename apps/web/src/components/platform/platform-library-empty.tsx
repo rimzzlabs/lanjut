@@ -1,7 +1,7 @@
 import { A } from "@mobily/ts-belt";
 import { useResumeStore } from "@/lib/store";
+import { PlatformEmptyActions } from "./platform-empty-actions";
 import { PlatformEmptyState } from "./platform-empty-state";
-import { PlatformLibraryStart } from "./platform-library-start/platform-library-start";
 
 /**
  * The active profile holds no résumé. With nothing saved at all, the device's
@@ -13,6 +13,12 @@ export function PlatformLibraryEmpty() {
   const unreadableCount = useResumeStore((state) => state.unreadableCount);
 
   // With unreadable documents present, "No résumés yet" would be a lie.
-  if (total === 0 && unreadableCount > 0) return <PlatformLibraryStart />;
+  if (total === 0 && unreadableCount > 0) {
+    return (
+      <div className="flex justify-center py-12">
+        <PlatformEmptyActions />
+      </div>
+    );
+  }
   return <PlatformEmptyState scope={total === 0 ? "device" : "profile"} />;
 }

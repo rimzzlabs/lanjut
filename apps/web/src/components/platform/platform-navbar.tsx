@@ -15,10 +15,10 @@ export function PlatformNavbar() {
   const t = useTranslations("platform.navbar");
 
   return (
-    // From md the bar sits on the shell, above the page panel, and is as tall
-    // as the sidebar's logo row, so the two line up.
-    <header className="border-b bg-background md:border-b-0 md:bg-transparent">
-      <div className="flex h-12 items-center gap-2 px-4 md:h-16 md:px-6">
+    // From md the bar follows the viewport like the sidebar: about 52px tall
+    // at 1440px and 64px at 2560px.
+    <header className="border-b bg-background">
+      <div className="flex h-12 items-center gap-2 px-4 md:h-[clamp(3rem,2.3rem+1.07vw,4rem)] md:px-[clamp(1rem,0.65rem+0.54vw,1.5rem)]">
         <SidebarTrigger id="tour-menu-button" />
         <div className="max-md:hidden">
           <PlatformNavbarBreadcrumb />

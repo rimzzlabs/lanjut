@@ -3,11 +3,16 @@ import {
   updateSectionById,
   updateSections,
 } from "@lanjut/resume";
-import type { Entry, Resume } from "@lanjut/resume/types";
-import { A, O, pipe } from "@mobily/ts-belt";
+import {
+  type ContactLabels,
+  EMAIL_LABEL_KEY,
+} from "@lanjut/resume/contact-labels";
+import type { Entry, HeaderLink, Resume } from "@lanjut/resume/types";
+import { A, D, F, O, pipe } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import { nanoid } from "nanoid";
 import {
+  cityStateValue,
   plain,
   plainValue,
   rich,
@@ -21,11 +26,9 @@ export interface PersonalFormValues {
   jobTitle: string;
   email: string;
   phone: string;
-  website: string;
-  linkedin: string;
-  link: string;
+  /** Mutable for react-hook-form; the résumé keeps a ReadonlyArray. */
+  links: HeaderLink[];
   city: string;
-  province: string;
   country: string;
 }
 
@@ -43,13 +46,29 @@ export function toPersonalValues(resume: Resume): PersonalFormValues {
     jobTitle: plainValue(fields.jobTitle),
     email: plainValue(fields.email),
     phone: plainValue(fields.phone),
-    website: plainValue(fields.website),
-    linkedin: plainValue(fields.linkedin),
-    link: plainValue(fields.link),
-    city: plainValue(fields.city),
-    province: plainValue(fields.province),
+    links: F.toMutable(resume.header.links ?? []),
+    city: cityStateValue(fields),
     country: plainValue(fields.country),
   };
+}
+
+/**
+ * A removed link takes its contact label with it, so no label waits for an
+ * id that is gone.
+ */
+export function labelsOfLinks(
+  labels: ContactLabels | undefined,
+  links: ReadonlyArray<HeaderLink>,
+): ContactLabels | undefined {
+  if (labels === undefined) return undefined;
+  const kept = D.selectKeys(
+    labels,
+    A.concat(
+      [EMAIL_LABEL_KEY],
+      A.map(links, (link) => link.id),
+    ),
+  );
+  return D.isEmpty(kept) ? undefined : kept;
 }
 
 export function applyPersonalValues(
@@ -58,8 +77,10 @@ export function applyPersonalValues(
 ): Resume {
   return {
     ...resume,
+    contactLabels: labelsOfLinks(resume.contactLabels, values.links),
     header: {
       ...resume.header,
+      links: values.links,
       fields: {
         ...resume.header.fields,
         firstName: plain(values.firstName),
@@ -67,11 +88,8 @@ export function applyPersonalValues(
         jobTitle: plain(values.jobTitle),
         email: plain(values.email),
         phone: plain(values.phone),
-        website: plain(values.website),
-        linkedin: plain(values.linkedin),
-        link: plain(values.link),
         city: plain(values.city),
-        province: plain(values.province),
+        province: plain(""),
         country: plain(values.country),
       },
     },

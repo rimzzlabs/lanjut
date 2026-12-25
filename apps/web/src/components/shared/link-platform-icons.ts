@@ -1,0 +1,57 @@
+import type { LinkPlatform } from "@lanjut/resume/header-links";
+import {
+  BehanceLogoIcon,
+  ChartBarIcon,
+  DribbbleLogoIcon,
+  FigmaLogoIcon,
+  FlaskIcon,
+  GithubLogoIcon,
+  GitlabLogoIcon,
+  GlobeIcon,
+  GraduationCapIcon,
+  type Icon,
+  IdentificationBadgeIcon,
+  InstagramLogoIcon,
+  LinkedinLogoIcon,
+  LinkIcon,
+  MediumLogoIcon,
+  NewspaperIcon,
+  PaletteIcon,
+  SmileyIcon,
+  SoundcloudLogoIcon,
+  StackOverflowLogoIcon,
+  TiktokLogoIcon,
+  VideoCameraIcon,
+  XLogoIcon,
+  YoutubeLogoIcon,
+} from "@phosphor-icons/react";
+
+/**
+ * The icon of each link platform: its logo where Phosphor has one, else a
+ * glyph of what the platform holds.
+ */
+export const LINK_PLATFORM_ICONS: Record<LinkPlatform, Icon> = {
+  website: GlobeIcon,
+  linkedin: LinkedinLogoIcon,
+  github: GithubLogoIcon,
+  gitlab: GitlabLogoIcon,
+  stackoverflow: StackOverflowLogoIcon,
+  kaggle: ChartBarIcon,
+  huggingface: SmileyIcon,
+  behance: BehanceLogoIcon,
+  dribbble: DribbbleLogoIcon,
+  artstation: PaletteIcon,
+  figma: FigmaLogoIcon,
+  vimeo: VideoCameraIcon,
+  soundcloud: SoundcloudLogoIcon,
+  medium: MediumLogoIcon,
+  substack: NewspaperIcon,
+  youtube: YoutubeLogoIcon,
+  instagram: InstagramLogoIcon,
+  tiktok: TiktokLogoIcon,
+  x: XLogoIcon,
+  scholar: GraduationCapIcon,
+  orcid: IdentificationBadgeIcon,
+  researchgate: FlaskIcon,
+  other: LinkIcon,
+};

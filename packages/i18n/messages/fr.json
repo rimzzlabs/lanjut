@@ -58,17 +58,9 @@
         "title": "Créer un CV",
         "content": "Commencez un nouveau CV ici. Vous pouvez en garder autant que vous voulez."
       },
-      "start": {
-        "title": "Choisir comment commencer",
-        "content": "Partez d'une page vierge, de l'exemple, d'un CV que vous avez déjà ou d'un modèle."
-      },
-      "search": {
-        "title": "Le retrouver plus tard",
-        "content": "Quand votre bibliothèque grandit, cherchez un CV par son titre."
-      },
       "nav": {
         "title": "Se déplacer",
-        "content": "Passez d'ici à votre tableau de bord, aux modèles et à vos profils."
+        "content": "Passez d'ici à votre tableau de bord et aux modèles."
       },
       "replay": {
         "title": "Revoir à tout moment",
@@ -76,7 +68,7 @@
       },
       "navPhone": {
         "title": "Se déplacer",
-        "content": "Ouvrez ce menu pour passer à votre tableau de bord, aux modèles et à vos profils."
+        "content": "Ouvrez ce menu pour passer à votre tableau de bord et aux modèles."
       },
       "replayPhone": {
         "title": "Revoir à tout moment",
@@ -91,10 +83,6 @@
       "preview": {
         "title": "Essayez-le",
         "content": "Affichez le modèle sur l'exemple ou sur l'un de vos CV. Ensuite, commencez un nouveau CV avec, ou appliquez-le à ce CV."
-      },
-      "search": {
-        "title": "Rechercher",
-        "content": "Cherchez un modèle par son nom."
       }
     },
     "editor": {
@@ -198,6 +186,12 @@
       "latest": "Dernière",
       "fullChangelog": "Historique complet sur GitHub",
       "entries": {
+        "1_9_0": [
+          {
+            "title": "Sauvegardez tous vos profils d’un coup",
+            "description": "Mettez un profil, ceux que vous choisissez, ou tous dans un seul fichier de sauvegarde. Sur un nouvel appareil, Lanjut vous propose de le restaurer dès la première visite, pour ne pas repartir de zéro."
+          }
+        ],
         "1_8_3": [
           {
             "title": "Corrections de bugs",
@@ -861,8 +855,8 @@
       "reportBug": "Signaler un bug",
       "featureRequest": "Demander une fonctionnalité",
       "myResume": "Mes CV",
-      "recent": "Récents",
-      "viewAll": "Tout voir",
+      "backToDashboard": "Retour au tableau de bord",
+      "workspace": "Espace de travail",
       "createResume": "Créer un CV",
       "itemMenu": "Menu",
       "modify": "Modifier <b>{title}</b>",
@@ -872,36 +866,35 @@
       "delete": "Supprimer",
       "label": "Navigation de l'application",
       "feedback": "Envoyer un retour",
-      "changelog": "Nouveautés",
-      "changelogUnseen": "Nouvelle version",
       "assistantConnected": "Assistant IA connecté"
     },
     "toolbar": {
       "searchResume": "Rechercher dans vos CV",
-      "resume": "CV",
-      "searchTemplates": "Rechercher des modèles",
+      "newResume": "Nouveau CV",
       "sortNameAsc": "Nom (A–Z)"
     },
     "emptyState": {
       "title": "Aucun CV pour l'instant",
-      "description": "Rien n'est encore enregistré sur cet appareil. Partez d'un modèle ou créez un CV vierge.",
+      "description": "Rien n'est encore enregistré sur cet appareil. Partez d'un exemple rempli avec votre profil, ou choisissez d'abord un modèle.",
       "browseTemplates": "Parcourir les modèles",
+      "startSample": "Partir d'un exemple",
       "profileTitle": "Aucun CV dans {name} pour l'instant",
-      "profileDescription": "Chaque profil garde ses propres CV. Créez-en un ci-dessous, ou changez de profil depuis votre avatar dans la barre du haut."
+      "profileDescription": "Chaque profil garde ses propres CV. Créez-en un ci-dessous, ou changez de profil depuis votre avatar dans la barre du haut.",
+      "restoreTitle": "Vous avez utilisé Lanjut sur un autre appareil ?",
+      "restoreDrop": "Déposez le fichier de sauvegarde pour le restaurer.",
+      "restoreButton": "Restaurer une sauvegarde"
     },
     "library": {
-      "continue": "Reprenez là où vous en étiez",
-      "openEditor": "Ouvrir l'éditeur",
       "readiness": "Préparation",
-      "readinessDone": "Prêt à envoyer",
       "templateHint": "Choisissez d'abord un style, puis lancez-vous.",
       "all": "Tous les CV",
-      "sort": "Trier les CV",
+      "lastEdited": "Dernière modification",
+      "sortBy": "Trier par",
+      "layout": "Disposition",
       "sortEdited": "Récents",
       "view": "Affichage",
       "viewGrid": "Grille",
-      "viewList": "Liste",
-      "preview": "Aperçu de {title}"
+      "viewList": "Liste"
     },
     "unreadable": {
       "title": "Certains CV ont besoin d'une version plus récente de l'application",
@@ -925,7 +918,6 @@
       "delete": "Supprimer"
     },
     "templates": {
-      "noMatch": "Aucun modèle ne correspond à « {query} ».",
       "use": "Utiliser {name}",
       "useTemplate": "Utiliser le modèle {name}",
       "descriptions": {
@@ -955,9 +947,7 @@
       "previewLabel": "Aperçu de {name}",
       "applyTo": "Appliquer à {title}",
       "inUse": "Utilisé",
-      "heading": "Modèles de CV ATS",
-      "intro": "Vingt modèles gratuits pour un CV compatible ATS. Chacun change seulement la police et les espacements, donc un logiciel de recrutement lit votre texte dans le même ordre. Choisissez-en un et remplissez-le, sans compte.",
-      "exampleLink": "Voir chaque modèle sur un exemple complet de CV ATS"
+      "heading": "Modèles de CV ATS"
     },
     "navbar": {
       "starOnGithub": "Mettre une étoile sur GitHub"
@@ -979,22 +969,26 @@
     "menuLabel": "Menu du profil de {name}",
     "profiles": "Profils",
     "settings": "Paramètres",
-    "settingsDescription": "Vos profils et les préférences de cet appareil.",
     "preferences": "Préférences",
     "addProfile": "Ajouter un profil",
+    "switchTo": "Passer à",
+    "editProfile": "Modifier le profil",
+    "details": {
+      "noJobTitle": "Aucun intitulé de poste",
+      "noEmail": "Aucun e-mail",
+      "noPlace": "Aucune localisation"
+    },
     "newShort": "Nouveau profil",
     "profileSection": "Profil",
     "profileDescription": "Vos informations personnelles et votre résumé. Les nouveaux CV de ce profil partent de ces informations.",
     "newTitle": "Nouveau profil",
     "newDescription": "Créez un profil par type de poste ou par marché de l'emploi. Chaque profil garde ses propres CV, et les nouveaux CV partent de ses informations.",
-    "name": "Nom du profil",
-    "namePlaceholder": "Postes frontend",
-    "nameHint": "Vous seul voyez ce nom. Il sert à distinguer vos profils.",
     "save": "Enregistrer",
     "create": "Ajouter le profil",
+    "autoSaving": "Enregistrement de votre profil…",
+    "autoSaved": "Profil enregistré sur cet appareil",
     "deleteTitle": "Supprimer le profil",
     "deleteDescription": "Ses CV passent dans le profil de votre choix. Seules les informations enregistrées dans ce profil disparaissent.",
-    "deleteConfirm": "Supprimer {name} ?",
     "prefillNote": "Ce CV va dans le profil <b>{name}</b> et part de ses informations personnelles et de son résumé.",
     "preferencesDescription": "L'apparence et les animations de Lanjut sur cet appareil.",
     "theme": "Thème",
@@ -1010,8 +1004,6 @@
     "useProfile": "Utiliser ce profil",
     "draftHint": "Pas encore enregistré",
     "resumeCount": "{count, plural, =0 {Aucun CV} one {# CV} other {# CV}}",
-    "deleteMove": "{count, plural, one {Son CV passe} other {Ses # CV passent}} dans le profil ci-dessous. Seules les informations enregistrées dans ce profil disparaissent.",
-    "deleteEmpty": "Il ne contient aucun CV. Seules les informations enregistrées dans ce profil disparaissent.",
     "moveTo": "Déplacer les CV vers",
     "backupTitle": "Sauvegarde",
     "backupDescription": "{count, plural, =0 {Téléchargez ce profil dans un seul fichier.} one {Téléchargez ce profil et son CV dans un seul fichier.} other {Téléchargez ce profil et ses # CV dans un seul fichier.}} Importez le fichier sur un autre appareil pour continuer là-bas.",
@@ -1021,17 +1013,7 @@
     "backupFailed": "Impossible de créer la sauvegarde. Réessayez.",
     "backupShareFallback": "Ce navigateur ne peut pas partager le fichier, il a donc été téléchargé. Envoyez-le depuis vos téléchargements.",
     "importProfile": "Importer un profil",
-    "importTitle": "Importer {name} ?",
-    "importProfileAdd": "Ce profil est nouveau sur cet appareil.",
-    "importProfileSame": "Cet appareil a déjà ce profil, avec les mêmes informations.",
-    "importProfileUpdate": "Cet appareil a déjà ce profil. Les informations du fichier sont plus récentes, elles remplacent donc celles d'ici.",
-    "importProfileKeep": "Cet appareil a déjà ce profil. Ses informations ici sont aussi récentes que celles du fichier, ou plus, elles restent donc.",
-    "importNew": "Nouveaux CV",
-    "importNewer": "Plus récents que la copie d'ici",
-    "importSame": "Déjà à jour",
-    "importNote": "Rien n'est supprimé sur cet appareil. Lanjut passe à ce profil après l'import.",
     "importCancel": "Annuler",
-    "importConfirm": "Importer",
     "importDone": "{name} importé",
     "importErrorInvalid": "Ce fichier n'est pas une sauvegarde de profil Lanjut.",
     "importErrorResume": "Ce fichier contient un seul CV. Importez-le depuis l'onglet Document de l'éditeur.",
@@ -1103,7 +1085,57 @@
           "action": "Copier l'entrée"
         }
       }
-    }
+    },
+    "sameName": {
+      "title": "Un autre profil s'appelle {name}",
+      "description": "Deux profils du même nom sont difficiles à distinguer dans la liste. Changez le nom, ou gardez-le.",
+      "kept": "Vous gardez ce nom. Les deux profils l'affichent.",
+      "keep": "Garder ce nom",
+      "confirm": "Deux profils du même nom sont difficiles à distinguer dans la liste. Enregistrer quand même avec ce nom ?",
+      "change": "Changer le nom",
+      "save": "Enregistrer quand même"
+    },
+    "delete": {
+      "titleOne": "Supprimer {name} ?",
+      "titleMany": "Supprimer {count} profils ?",
+      "lost": "{count, plural, one {Ce profil et les informations qu'il contient seront perdus} other {Ces # profils et les informations qu'ils contiennent seront perdus}} : le nom, les coordonnées, les liens, la photo et le résumé. Cette action est définitive.",
+      "move": "{count, plural, one {# CV est déplacé} other {# CV sont déplacés}} ici, donc aucun CV n'est perdu.",
+      "action": "{count, plural, one {Supprimer le profil} other {Supprimer # profils}}"
+    },
+    "select": {
+      "one": "Sélectionner {name}",
+      "count": "{count} sélectionné(s)",
+      "clear": "Effacer la sélection",
+      "delete": "Supprimer",
+      "export": "Exporter"
+    },
+    "export": {
+      "button": "Exporter le profil",
+      "title": "Exporter des profils",
+      "cancel": "Annuler",
+      "description": "Choisissez les profils à mettre dans la sauvegarde. Vous obtenez un seul fichier. Importez-le sur un autre appareil pour continuer là-bas.",
+      "download": "{count, plural, =0 {Télécharger} one {Télécharger # profil} other {Télécharger # profils}}",
+      "all": "Tout sélectionner",
+      "none": "Tout effacer"
+    },
+    "backupAll": "Sauvegarder tous les profils",
+    "restore": {
+      "button": "Restaurer une sauvegarde",
+      "title": "{count, plural, one {Restaurer # profil ?} other {Restaurer # profils ?}}",
+      "description": "Choisissez les profils à restaurer. Rien n’est supprimé sur cet appareil, et la copie la plus récente de chaque CV est conservée. Lanjut passe au premier profil choisi.",
+      "nothingNew": "Cet appareil a déjà tout le contenu de ce fichier.",
+      "confirm": "{count, plural, =0 {Restaurer} one {Restaurer # profil} other {Restaurer # profils}}",
+      "done": "{count} profils restaurés",
+      "statusAdd": "Nouveau profil",
+      "statusUpdate": "Infos plus récentes",
+      "statusHere": "Sur cet appareil",
+      "statusSame": "Déjà à jour",
+      "countNew": "{count, plural, one {# nouveau CV} other {# nouveaux CV}}",
+      "countNewer": "{count} plus récent(s)",
+      "countSame": "{count} à jour"
+    },
+    "newCreated": "{name} est enregistré sur cet appareil.",
+    "newSwitch": "Y passer"
   },
   "forms": {
     "common": {
@@ -1122,14 +1154,12 @@
       "fileNameRequired": "Nommez le fichier avant de le télécharger.",
       "sectionTitleRequired": "Saisissez un nom de section.",
       "verificationRequired": "Terminez d'abord la vérification rapide.",
-      "profileNameRequired": "Nommez ce profil.",
+      "profileNameRequired": "Saisissez un prénom. Il nomme ce profil.",
       "feedbackRequired": "Remplissez ce champ."
     },
     "create": {
       "title": "Créer un nouveau CV",
-      "description": "Choisissez un point de départ, un modèle, puis donnez-lui un nom.",
-      "label": "Nom du CV",
-      "placeholder": "Ingénieur logiciel",
+      "description": "Choisissez d'abord un style, puis ce qui le remplit.",
       "template": "Modèle",
       "sourceLabel": "Partir de",
       "sourceSample": "Exemple",
@@ -1137,19 +1167,20 @@
       "sourceImport": "Importer un fichier",
       "submit": "Créer le CV",
       "stepsLabel": "Étapes",
-      "stepStart": "Départ",
       "stepTemplate": "Modèle",
-      "stepReview": "Vérification",
       "stepOf": "Étape {current} sur {total}",
       "sourceSampleHint": "Un exemple rempli que vous adaptez à votre profil.",
       "sourceEmptyHint": "Toutes les sections, vides et prêtes pour vos mots.",
       "sourceImportHint": "Importez un CV en PDF, JSON ou YAML.",
-      "templateHint": "Choisissez un style. Vous pourrez le changer à tout moment dans l'éditeur.",
-      "reviewHint": "Nommez-le pour le retrouver dans votre bibliothèque.",
-      "change": "Modifier",
+      "templateHint": "Chaque modèle montre votre contenu. Vous pourrez en changer à tout moment dans l'éditeur.",
       "previewLabel": "Aperçu",
       "previewImport": "Déposez un fichier pour voir votre CV ici.",
-      "showTemplate": "Afficher {name}"
+      "showTemplate": "Afficher {name}",
+      "stepContent": "Contenu",
+      "contentTitle": "Que contient-il ?",
+      "contentHint": "Votre nouveau CV s'ouvre sous le nom « {untitled} ». Renommez-le depuis la bibliothèque ou l'éditeur.",
+      "untitled": "CV sans titre",
+      "previewOf": "Aperçu de {name}"
     },
     "rename": {
       "title": "Renommer",
@@ -1392,9 +1423,6 @@
       "resetContactLabels": "Réinitialiser les libellés",
       "contactLabelsEmpty": "Ajoutez d'abord un e-mail ou un lien dans Informations personnelles.",
       "labelEmail": "E-mail",
-      "labelWebsite": "Site web",
-      "labelLinkedin": "LinkedIn",
-      "labelLink": "Lien",
       "contactLabelsWarningTitle": "Les libellés cachent l'adresse aux ATS",
       "contactLabelsWarning": "La plupart des logiciels de recrutement lisent seulement le texte de la page, pas le lien derrière. Le téléchargement en texte brut affiche toujours l'adresse complète.",
       "contactLabelsEmailWarning": "Les recruteurs copient aussi votre e-mail depuis le texte, alors gardez-le visible si possible."
@@ -1446,18 +1474,33 @@
       "emailPlaceholder": "jean@acme.inc",
       "phone": "Téléphone",
       "phonePlaceholder": "+33612345678",
-      "website": "Site web",
-      "websitePlaceholder": "rimzzlabs.com",
-      "linkedin": "LinkedIn",
-      "linkedinPlaceholder": "jeandupont",
-      "link": "Lien",
-      "linkPlaceholder": "github.com/jeandupont",
+      "phoneOptional": "Facultatif. Beaucoup de candidatures le demandent dans un champ à part.",
+      "links": {
+        "title": "Liens",
+        "description": "Ajoutez-en jusqu'à {max} : LinkedIn, un portfolio, ou le profil que votre domaine regarde, comme GitHub, Behance ou Google Scholar.",
+        "add": "Ajouter un lien",
+        "full": "{max} liens ajoutés",
+        "remove": "Retirer {name}",
+        "platform": "Plateforme",
+        "urlFor": "Adresse {name}",
+        "urlPlaceholder": "votrenom.com",
+        "handlePlaceholder": "votrenom",
+        "notAnAddress": "Saisissez une adresse complète, comme votrenom.com.",
+        "website": "Site ou portfolio",
+        "other": "Autre lien",
+        "groups": {
+          "general": "Général",
+          "software": "Logiciel et données",
+          "creative": "Design et création",
+          "media": "Écriture et médias",
+          "research": "Recherche et université",
+          "other": "Autre"
+        }
+      },
       "location": "Localisation",
       "locationDesc": "D'où venez-vous ?",
-      "city": "Ville",
-      "cityPlaceholder": "Lyon",
-      "province": "Région",
-      "provincePlaceholder": "Auvergne-Rhône-Alpes",
+      "cityState": "Ville / Région",
+      "cityStatePlaceholder": "Lyon, Auvergne-Rhône-Alpes",
       "country": "Pays",
       "countryPlaceholder": "France",
       "photo": "Photo",
@@ -1769,7 +1812,6 @@
         "name": "Ajoutez votre nom",
         "jobTitle": "Ajoutez un intitulé de poste",
         "email": "Ajoutez une adresse e-mail",
-        "phone": "Ajoutez un numéro de téléphone",
         "location": "Ajoutez votre ville ou votre pays",
         "summary": "Écrivez un résumé d'au moins {min} mots",
         "experience": "Ajoutez un poste avec une date de début",

@@ -1,4 +1,5 @@
 import type { ParseResult } from "@lanjut/resume/import";
+import type { TemplateId } from "@lanjut/resume/templates";
 import { RadioCard } from "@lanjut/ui/components/radio-card";
 import { RadioGroup } from "@lanjut/ui/components/radio-group";
 import {
@@ -11,6 +12,8 @@ import {
 import type { Ref } from "react";
 import { type Control, Controller } from "react-hook-form";
 import { useTranslations } from "use-intl";
+import type { ResumePreview } from "@/components/editor/resume-preview";
+import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
 import type { ResumeCreateForm, ResumeSource } from "@/lib/forms/resume";
 import { ResumeImportDisclaimer } from "../../shared/resume-import-disclaimer";
 import { PlatformResumeImportDropzone } from "../platform-resume-import-dropzone";
@@ -45,7 +48,7 @@ const SOURCES: ReadonlyArray<SourceOption> = [
   },
 ];
 
-interface PlatformResumeCreateStartProps {
+interface PlatformResumeCreateContentProps {
   control: Control<ResumeCreateForm>;
   source: ResumeSource;
   onSourceChange: (source: ResumeSource) => void;
@@ -53,11 +56,16 @@ interface PlatformResumeCreateStartProps {
   onParsed: (file: File, result: ParseResult) => void;
   onCleared: () => void;
   headingRef: Ref<HTMLHeadingElement>;
+  preview: ResumePreview | null;
+  template: TemplateId;
 }
 
-/** Step one: where the new résumé's content comes from. */
-export function PlatformResumeCreateStart(
-  props: PlatformResumeCreateStartProps,
+/**
+ * Step two: what fills the chosen template. Below the `lg` breakpoint the
+ * first page shows under the choices, as it will open in the editor.
+ */
+export function PlatformResumeCreateContent(
+  props: PlatformResumeCreateContentProps,
 ) {
   const t = useTranslations("forms.create");
 
@@ -65,7 +73,8 @@ export function PlatformResumeCreateStart(
     <div className="flex flex-col gap-4">
       <PlatformResumeCreateStepHeading
         ref={props.headingRef}
-        title={t("sourceLabel")}
+        title={t("contentTitle")}
+        hint={t("contentHint", { untitled: t("untitled") })}
       />
 
       <Controller
@@ -91,8 +100,6 @@ export function PlatformResumeCreateStart(
         }}
       />
 
-      <PlatformResumeCreateProfileNote source={props.source} />
-
       {props.source === "import" && (
         <div className="flex flex-col gap-3">
           <ResumeImportDisclaimer />
@@ -101,6 +108,17 @@ export function PlatformResumeCreateStart(
             onParsed={props.onParsed}
             onCleared={props.onCleared}
           />
+        </div>
+      )}
+
+      <PlatformResumeCreateProfileNote source={props.source} />
+
+      {props.preview && (
+        <div
+          inert
+          className="mx-auto w-full max-w-xs overflow-hidden rounded-sm bg-white shadow-sm ring-1 ring-black/5 lg:hidden"
+        >
+          <ResumeThumbnail resume={props.preview} template={props.template} />
         </div>
       )}
     </div>
@@ -116,7 +134,7 @@ function SourceCard(props: { option: SourceOption }) {
       value={props.option.value}
       className="flex-row items-center gap-3 p-3"
     >
-      <span className="grid size-10 shrink-0 place-items-center rounded-sm border bg-muted/60 text-muted-foreground transition-colors group-data-checked/radio-card:border-primary/30 group-data-checked/radio-card:bg-primary/10 group-data-checked/radio-card:text-primary-ink">
+      <span className="grid size-10 shrink-0 place-items-center rounded-md border bg-muted/60 text-muted-foreground transition-colors group-data-checked/radio-card:border-primary/30 group-data-checked/radio-card:bg-primary/10 group-data-checked/radio-card:text-primary-ink">
         <SourceIcon className="size-5" />
       </span>
       <span className="flex min-w-0 flex-col gap-0.5">

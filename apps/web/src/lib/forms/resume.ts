@@ -33,13 +33,12 @@ export type ResumeTitleForm = z.infer<
 export const RESUME_SOURCES = ["sample", "empty", "import"] as const;
 export type ResumeSource = (typeof RESUME_SOURCES)[number];
 
-/** The create sheet adds the content-source choice on top of the title field. */
-export function createResumeCreateSchema(t: Translator) {
-  return createResumeTitleSchema(t).extend({
-    source: z.enum(RESUME_SOURCES),
-  });
-}
+/**
+ * The create sheet asks only where the content starts. The résumé takes a
+ * default name, so creating one never stops at a text field.
+ */
+export const resumeCreateSchema = z.object({
+  source: z.enum(RESUME_SOURCES),
+});
 
-export type ResumeCreateForm = z.infer<
-  ReturnType<typeof createResumeCreateSchema>
->;
+export type ResumeCreateForm = z.infer<typeof resumeCreateSchema>;

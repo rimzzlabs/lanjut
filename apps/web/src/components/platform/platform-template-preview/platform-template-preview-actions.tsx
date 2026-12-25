@@ -1,12 +1,8 @@
 import type { Resume, ResumeIndexEntry } from "@lanjut/resume";
-import {
-  resolveTemplateId,
-  type TemplateSummary,
-} from "@lanjut/resume/templates";
-import { Badge } from "@lanjut/ui/components/badge";
+import type { TemplateSummary } from "@lanjut/resume/templates";
 import { Button } from "@lanjut/ui/components/button";
 import { Spinner } from "@lanjut/ui/components/spinner";
-import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { useApplyTemplate } from "@/hooks/use-apply-template";
@@ -19,11 +15,14 @@ interface PlatformTemplatePreviewActionsProps {
   /** The saved résumé the preview wears, or undefined for the sample. */
   target: ResumeIndexEntry | undefined;
   document: Resume | null;
+  inUse: boolean;
 }
 
 /**
- * With the sample, the template starts a new résumé. With a saved résumé, it
- * applies to that résumé, or opens it when the résumé already uses it.
+ * With the sample, one button starts a new résumé in the template. With a
+ * saved résumé, the main button applies the template to it, or opens it when
+ * it already uses the template, and starting a new résumé steps back to an
+ * outline button beside it.
  */
 export function PlatformTemplatePreviewActions(
   props: PlatformTemplatePreviewActionsProps,
@@ -32,24 +31,22 @@ export function PlatformTemplatePreviewActions(
   const [createOpen, setCreateOpen] = useState(false);
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:contents">
-      {props.target && (
-        <div className="flex flex-wrap items-center gap-2 max-sm:order-2 max-sm:col-span-2">
-          <TargetAction
-            template={props.template}
-            target={props.target}
-            document={props.document}
-          />
-        </div>
-      )}
+    <div className="flex shrink-0 items-center gap-2 max-sm:flex-col-reverse max-sm:items-stretch">
       <Button
         variant={props.target ? "outline" : "default"}
-        className="max-sm:order-1"
         onClick={() => setCreateOpen(true)}
       >
         {t("use", { name: props.template.name })}
         {!props.target && <ArrowRightIcon data-icon="inline-end" />}
       </Button>
+      {props.target && (
+        <TargetAction
+          template={props.template}
+          target={props.target}
+          document={props.document}
+          inUse={props.inUse}
+        />
+      )}
 
       <PlatformResumeCreateSheet
         key={props.template.id}
@@ -65,38 +62,28 @@ function TargetAction(props: {
   template: TemplateSummary;
   target: ResumeIndexEntry;
   document: Resume | null;
+  inUse: boolean;
 }) {
   const t = useTranslations("platform");
   const applyTemplate = useApplyTemplate();
   const [applying, setApplying] = useState(false);
-  const inUse =
-    props.document !== null &&
-    resolveTemplateId(props.document.templateId) === props.template.id;
 
-  if (inUse) {
+  if (props.inUse) {
     return (
-      <>
-        <Badge variant="secondary" className="gap-1">
-          <CheckIcon weight="bold" />
-          {t("templates.inUse")}
-        </Badge>
-        <Button
-          nativeButton={false}
-          className="max-sm:flex-1"
-          render={<Link href={editorHref(props.target.id)} />}
-        >
-          <span className="max-w-48 truncate">
-            {t("grid.open", { title: props.target.title })}
-          </span>
-          <ArrowRightIcon data-icon="inline-end" />
-        </Button>
-      </>
+      <Button
+        nativeButton={false}
+        render={<Link href={editorHref(props.target.id)} />}
+      >
+        <span className="max-w-48 truncate">
+          {t("grid.open", { title: props.target.title })}
+        </span>
+        <ArrowRightIcon data-icon="inline-end" />
+      </Button>
     );
   }
 
   return (
     <Button
-      className="max-sm:flex-1"
       disabled={!props.document || applying}
       onClick={async () => {
         setApplying(true);

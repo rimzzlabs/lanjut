@@ -42,6 +42,7 @@ export {
   useProfileSettingsStore,
 } from "./profile-settings-store";
 export {
+  nextActiveId,
   selectActiveProfile,
   selectCanDeleteProfile,
   selectProfile,

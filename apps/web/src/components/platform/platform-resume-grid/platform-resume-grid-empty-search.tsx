@@ -24,7 +24,7 @@ export function PlatformResumeGridEmptySearch(
   const t = useTranslations("platform.grid");
 
   return (
-    <Empty className="border border-dashed">
+    <Empty>
       <EmptyHeader className="max-w-full">
         <EmptyMedia variant="icon">
           <MagnifyingGlassIcon />

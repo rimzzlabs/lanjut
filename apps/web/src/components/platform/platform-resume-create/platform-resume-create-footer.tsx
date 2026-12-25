@@ -8,15 +8,11 @@ import {
 } from "@phosphor-icons/react";
 import type { MouseEvent } from "react";
 import { useTranslations } from "use-intl";
-import {
-  type CreateStep,
-  NEXT_STEP,
-  PREVIOUS_STEP,
-} from "./platform-resume-create-steps";
+import type { CreateStep } from "./platform-resume-create-steps";
 
 interface PlatformResumeCreateFooterProps {
   step: CreateStep;
-  canAdvance: boolean;
+  canCreate: boolean;
   submitting: boolean;
   onCancel: () => void;
   onStepChange: (step: CreateStep) => void;
@@ -30,15 +26,15 @@ interface PlatformResumeCreateFooterProps {
 export function PlatformResumeCreateFooter(
   props: PlatformResumeCreateFooterProps,
 ) {
-  const first = props.step === "start";
-  const last = props.step === "review";
+  const first = props.step === "template";
+  const last = props.step === "content";
 
   function onSecondary() {
     if (first) {
       props.onCancel();
       return;
     }
-    props.onStepChange(PREVIOUS_STEP[props.step]);
+    props.onStepChange("template");
   }
 
   function onPrimary(event: MouseEvent<HTMLButtonElement>) {
@@ -46,7 +42,7 @@ export function PlatformResumeCreateFooter(
     // The step change turns this button into Create while the click is still
     // in flight. Cancelling the click keeps the browser from submitting.
     event.preventDefault();
-    props.onStepChange(NEXT_STEP[props.step]);
+    props.onStepChange("content");
   }
 
   return (
@@ -57,7 +53,7 @@ export function PlatformResumeCreateFooter(
       <Button
         type={last ? "submit" : "button"}
         className="ml-auto"
-        disabled={last ? props.submitting : !props.canAdvance}
+        disabled={last && (props.submitting || !props.canCreate)}
         onClick={onPrimary}
       >
         <PrimaryLabel last={last} />

@@ -21,7 +21,7 @@ export function KodeHeader(props: HeaderView) {
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 resume-body-xs">
             {props.contacts.map((contact) => (
               <ResumeHeaderContact
-                key={contact.kind}
+                key={contact.id}
                 showIcons={props.showIcons}
                 {...contact}
               />

@@ -1,53 +1,56 @@
 import type { ResumeIndexEntry } from "@lanjut/resume";
-import {
-  Card,
-  CardAction,
-  CardHeader,
-  CardTitle,
-} from "@lanjut/ui/components/card";
-import { cn } from "@lanjut/ui/lib/utils";
 import { useResumeDocument } from "@/hooks/use-resume-document";
 import { Link } from "@/i18n/navigation";
 import { editorHref } from "@/lib/routes";
 import { TruncatedLabel } from "../../shared/truncated-label";
-import { CARD_LINK, CARD_LINK_RING } from "../platform-card-link";
-import { PlatformPaperFrame } from "../platform-paper-frame";
+import { PlatformResumeLatestLabel } from "../platform-resume-latest-label";
 import { PlatformResumeMeta } from "../platform-resume-meta";
+import { PlatformResumePaper } from "../platform-resume-paper";
+import { PlatformResumeReadinessLine } from "../platform-resume-readiness";
 import { PlatformResumeSheet } from "../platform-resume-sheet";
 import { PlatformResumeGridItemMenu } from "./platform-resume-grid-item-menu";
 
 interface PlatformResumeGridItemProps {
   resume: ResumeIndexEntry;
+  /** The résumé edited last. */
+  latest: boolean;
 }
 
 /**
- * One résumé as a card. The whole card is one link into the editor (the title
- * stretches over it); only the menu sits above it.
+ * One résumé as its first page, with the title and facts under it and no card
+ * around them. The title link stretches over the whole item; only the menu
+ * sits above it.
  */
 export function PlatformResumeGridItem(props: PlatformResumeGridItemProps) {
   const { resume } = props;
   const document = useResumeDocument(resume.id, resume.updatedAt);
 
   return (
-    <Card
-      size="sm"
-      className={cn("relative h-full gap-3 p-1.5 pb-3", CARD_LINK_RING)}
-    >
-      <PlatformPaperFrame>
+    <article className="group/card relative flex h-full flex-col gap-4 rounded-[3px] outline-offset-4 has-focus-visible:outline-2 has-focus-visible:outline-ring">
+      <PlatformResumePaper>
         <PlatformResumeSheet document={document} />
-      </PlatformPaperFrame>
+      </PlatformResumePaper>
 
-      <CardHeader className="px-2.5">
-        <CardTitle className="min-w-0">
-          <Link href={editorHref(resume.id)} className={CARD_LINK}>
-            <TruncatedLabel text={resume.title} />
-          </Link>
-        </CardTitle>
-        <PlatformResumeMeta resume={resume} document={document} />
-        <CardAction className="relative z-10">
+      <div className="flex items-start gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <h3 className="min-w-0 text-sm font-medium">
+              <Link
+                href={editorHref(resume.id)}
+                className="block min-w-0 outline-none after:absolute after:inset-0"
+              >
+                <TruncatedLabel text={resume.title} />
+              </Link>
+            </h3>
+            {props.latest && <PlatformResumeLatestLabel />}
+          </div>
+          <PlatformResumeMeta resume={resume} document={document} />
+          <PlatformResumeReadinessLine document={document} />
+        </div>
+        <div className="relative z-10 -mt-1.5 -mr-1.5">
           <PlatformResumeGridItemMenu resume={resume} />
-        </CardAction>
-      </CardHeader>
-    </Card>
+        </div>
+      </div>
+    </article>
   );
 }

@@ -1,5 +1,4 @@
 import type { TemplateId, TemplateSummary } from "@lanjut/resume/templates";
-import { A } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
 import type { ResumePreview } from "@/components/editor/resume-preview";
 import { PlatformTemplateCard } from "./platform-template-card";
@@ -7,7 +6,6 @@ import { PlatformTemplateCard } from "./platform-template-card";
 interface PlatformTemplateCardsProps {
   templates: ReadonlyArray<TemplateSummary>;
   preview: ResumePreview;
-  query: string;
   onOpen: (template: TemplateId) => void;
 }
 
@@ -15,19 +13,11 @@ interface PlatformTemplateCardsProps {
 export function PlatformTemplateCards(props: PlatformTemplateCardsProps) {
   const t = useTranslations("platform.templates");
 
-  if (A.isEmpty(props.templates)) {
-    return (
-      <p className="py-8 text-center text-sm text-muted-foreground">
-        {t("noMatch", { query: props.query })}
-      </p>
-    );
-  }
-
   return (
     <ul
       id="tour-template-list"
       aria-label={t("listLabel")}
-      className="grid grid-cols-2 gap-3 sm:grid-cols-3"
+      className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-x-5"
     >
       {props.templates.map((template, index) => (
         <li key={template.id}>
