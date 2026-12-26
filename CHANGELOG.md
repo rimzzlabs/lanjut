@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.8.4](https://github.com/rimzzlabs/lanjut/compare/v1.8.3...v1.8.4) (2026-12-25)
+
+
+### Bug Fixes
+
+* give the changelog page its own guide ([#296](https://github.com/rimzzlabs/lanjut/issues/296)) ([9051cc2](https://github.com/rimzzlabs/lanjut/commit/9051cc23667fd7db30106d624db299109fb16ad9)), refs [#294](https://github.com/rimzzlabs/lanjut/issues/294)
+
+## [1.8.3](https://github.com/rimzzlabs/lanjut/compare/v1.8.2...v1.8.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* print skill and language levels in the resume language ([#292](https://github.com/rimzzlabs/lanjut/issues/292)) ([fff50b8](https://github.com/rimzzlabs/lanjut/commit/fff50b8ce1c02fbb628291cb635f9eb99d20de09))
+
 ## [1.8.2](https://github.com/rimzzlabs/lanjut/compare/v1.8.1...v1.8.2) (2026-11-23)
 
 

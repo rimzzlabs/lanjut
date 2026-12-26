@@ -204,6 +204,12 @@
             "description": "Put one profile, the ones you pick, or all of them in one backup file. On a new device, Lanjut offers to restore it on your first visit, so you do not start from scratch."
           }
         ],
+        "1_8_4": [
+          {
+            "title": "Bug fixes",
+            "description": "Guide on the changelog page now explains the changelog. Before, it opened the dashboard's guide."
+          }
+        ],
         "1_8_3": [
           {
             "title": "Bug fixes",

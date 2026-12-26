@@ -204,6 +204,12 @@
             "description": "Mettez un profil, ceux que vous choisissez, ou tous dans un seul fichier de sauvegarde. Sur un nouvel appareil, Lanjut vous propose de le restaurer dès la première visite, pour ne pas repartir de zéro."
           }
         ],
+        "1_8_4": [
+          {
+            "title": "Corrections de bugs",
+            "description": "Sur la page des nouveautés, le guide explique maintenant cette page. Avant, il ouvrait le guide du tableau de bord."
+          }
+        ],
         "1_8_3": [
           {
             "title": "Corrections de bugs",

@@ -204,6 +204,12 @@
             "description": "Masukkan satu profil, beberapa yang kamu pilih, atau semuanya ke satu file cadangan. Di perangkat baru, Lanjut langsung nawarin buat memulihkannya pas pertama buka, jadi kamu nggak perlu mulai dari nol."
           }
         ],
+        "1_8_4": [
+          {
+            "title": "Perbaikan bug",
+            "description": "Panduan di halaman catatan rilis sekarang menjelaskan catatan rilis. Sebelumnya, yang kebuka malah panduan dasbor."
+          }
+        ],
         "1_8_3": [
           {
             "title": "Perbaikan bug",
