@@ -54,7 +54,7 @@ editorial
   landing grids: the hero's headline with one accent phrase and the lead beside it,
   then a section with a sticky heading on the left and a row per guide on the right
   (reading time and date in the machine font, the title in the accent on hover).
-- App pages (`/workspace`, `/template`, `/profile`): **Workbench-minimal**. They load
+- App pages (`/workspace`, `/template`, `/profile`, `/tracker`): **Workbench-minimal**. They load
   client-only, and their first paint is the app's shell as static HTML, around the
   skeleton of the page, so the page reads the same before and after the script runs.
   `/workspace` and
@@ -209,6 +209,18 @@ editorial
   button) or an outline button that opens the assistant. When the helper is
   missing, a destructive `Alert` takes the place of the rows. When macOS
   quarantines it, an `Alert` with the `xattr` command to copy takes their place.
+- The job tracker (`/tracker`) has the page header with New application, then
+  stage tabs (the `slide` variant, a count in each) over one row per application:
+  role and company, the linked résumé and the date, and a stage badge. A row opens
+  the application in a right sheet (`max-w-xl`). An open application's header is
+  its role, its stage badge, and its company. The form runs in five sections
+  under brand-face legends: the job, the stage (one radio card per stage with
+  its icon and meaning; only Offer takes the primary fill on its badge), the
+  links (each opens its page once the address is valid), the résumé and the
+  Keyword match panel under the job description (a `ProgressRing` score, then
+  Missing terms as outline badges and Found terms as secondary badges), and the
+  notes. The footer holds Delete
+  (ghost, destructive text, with an undo toast), Cancel, and Save.
 - The Profiles page (`/profile`) lists every profile (avatar, name, job
   title, résumé count, an "Active" badge). From `lg` the list stays in view beside
   the chosen profile's card: who it is, Use this profile or Active, the form, and

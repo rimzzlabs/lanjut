@@ -4,6 +4,7 @@ import type { FeedbackArea, FeedbackPayload } from "./feedback/feedback-schema";
 import {
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
+  TRACKER_PATHNAME,
   WORKSPACE_PATHNAME,
 } from "./routes";
 
@@ -23,6 +24,7 @@ export function areaForPathname(
   if (S.startsWith(pathname, TEMPLATE_PATHNAME)) return "templates";
   if (S.startsWith(pathname, WORKSPACE_PATHNAME)) return "library";
   if (S.startsWith(pathname, PROFILE_PATHNAME)) return "library";
+  if (S.startsWith(pathname, TRACKER_PATHNAME)) return "library";
   if (pathname === "/") return "home";
   return "other";
 }

@@ -15,6 +15,9 @@ export const TEMPLATE_PATHNAME = "/template";
 /** The profiles: the personal information and summary that fill new résumés. */
 export const PROFILE_PATHNAME = "/profile";
 
+/** The job tracker: each job applied to, beside the résumé sent. */
+export const TRACKER_PATHNAME = "/tracker";
+
 /** The release history. It renders inside the app shell and is indexed. */
 export const CHANGELOG_PATHNAME = "/changelog";
 export const PRIVACY_PATHNAME = "/privacy";

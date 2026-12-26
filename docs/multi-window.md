@@ -42,13 +42,13 @@ A window lets a lock go in two steps: it resolves its request, and the browser t
 
 `window-channel.ts` opens one `BroadcastChannel`. It reaches the windows of the same origin on the same device, and no server. A message holds a type, a kind, and an id, never content.
 
-| Type       | Sent when                           | The other windows                                                           |
-| ---------- | ----------------------------------- | --------------------------------------------------------------------------- |
-| `saved`    | A résumé or a profile was written   | Read that résumé's library entry again, or reload the profile list          |
-| `deleted`  | A résumé or a profile was deleted   | Drop it from the list. A window that has the résumé open asks to restore it |
-| `handover` | A frozen window pressed "Edit here" | The window that edits the item gives it up                                  |
+| Type       | Sent when                                             | The other windows                                                                                           |
+| ---------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `saved`    | A résumé, a profile, or a job application was written | Read that résumé's library entry again, or reload the profile list or the application list                  |
+| `deleted`  | A résumé, a profile, or a job application was deleted | Drop it from the list, or reload the application list. A window that has the résumé open asks to restore it |
+| `handover` | A frozen window pressed "Edit here"                   | The window that edits the item gives it up                                                                  |
 
-A create sends `saved`. The profile list keeps this window's copy of a profile that it edits, so a form does not change under the person.
+A create sends `saved`. A job application has no edit lock and never takes `handover`: the revision check refuses the second of two saves, and that window reloads the list. The profile list keeps this window's copy of a profile that it edits, so a form does not change under the person.
 
 ## Revision check
 

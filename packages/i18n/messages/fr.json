@@ -202,6 +202,10 @@
           {
             "title": "Sauvegardez tous vos profils d’un coup",
             "description": "Mettez un profil, ceux que vous choisissez, ou tous dans un seul fichier de sauvegarde. Sur un nouvel appareil, Lanjut vous propose de le restaurer dès la première visite, pour ne pas repartir de zéro."
+          },
+          {
+            "title": "Suivez vos candidatures",
+            "description": "Le nouveau suivi des candidatures garde chaque offre avec son étape, le CV envoyé et vos notes. Collez la description du poste pour voir à quel point votre CV y correspond et quels mots-clés lui manquent."
           }
         ],
         "1_8_4": [
@@ -867,6 +871,7 @@
       "tagline": "Créateur de CV ATS",
       "workspace": "Espace de travail",
       "browseTemplate": "Parcourir les modèles",
+      "tracker": "Suivi des candidatures",
       "other": "Autre",
       "support": "Soutenir",
       "guide": "Guide",
@@ -2261,7 +2266,7 @@
     "heading": "Confidentialité",
     "lead": "Vous n'avez besoin d'aucun compte pour utiliser Lanjut, et il n'a ni statistiques d'audience ni publicité. Vos CV restent sur votre appareil. Voici chaque fois que le site échange avec un serveur, pour que vous puissiez vérifier chacun de ces échanges.",
     "storedTitle": "Ce qui reste sur votre appareil",
-    "storedBody": "Vos CV, vos profils et vos réglages sont enregistrés dans le stockage propre à votre navigateur, sur cet appareil. Ils ne sont jamais envoyés à un serveur, sauf si vous connectez un assistant IA dans l'application de bureau (voir ci-dessous). Si vous effacez les données du site ou changez de navigateur, ils disparaissent, alors gardez une sauvegarde depuis la page Profil.",
+    "storedBody": "Vos CV, vos profils, vos candidatures et vos réglages sont enregistrés dans le stockage propre à votre navigateur, sur cet appareil. Ils ne sont jamais envoyés à un serveur, sauf si vous connectez un assistant IA dans l'application de bureau (voir ci-dessous). Si vous effacez les données du site ou changez de navigateur, ils disparaissent, alors gardez une sauvegarde depuis la page Profil. La sauvegarde ne contient pas encore les candidatures.",
     "networkTitle": "Quand Lanjut échange avec un serveur",
     "items": {
       "hosting": {
@@ -2385,5 +2390,77 @@
     "sampleOpen": "Ouvrir un aperçu plus grand",
     "sampleAll": "Voir les vingt modèles",
     "sampleUse": "Utiliser ce modèle"
+  },
+  "tracker": {
+    "title": "Suivi des candidatures",
+    "description": "Gardez chaque candidature à côté du CV envoyé, et voyez à quel point les deux correspondent.",
+    "newApplication": "Nouvelle candidature",
+    "emptyTitle": "Aucune candidature",
+    "emptyDescription": "Ajoutez une offre pour suivre son étape et comparer votre CV à l’annonce.",
+    "allStages": "Toutes",
+    "stages": {
+      "saved": "Enregistrée",
+      "applied": "Envoyée",
+      "interview": "Entretien",
+      "offer": "Offre",
+      "rejected": "Refusée"
+    },
+    "form": {
+      "newTitle": "Nouvelle candidature",
+      "editTitle": "Modifier la candidature",
+      "sheetDescription": "Reste sur cet appareil. Le texte de l’annonce sert uniquement à la comparer avec votre CV.",
+      "company": "Entreprise",
+      "companyPlaceholder": "Société Exemple",
+      "role": "Poste",
+      "rolePlaceholder": "Développeur frontend",
+      "stage": "Étape",
+      "resume": "CV envoyé",
+      "resumeNone": "Aucun pour l’instant",
+      "postingUrl": "Annonce",
+      "postingUrlPlaceholder": "https://",
+      "postingText": "Description du poste",
+      "postingTextHint": "Collez l’annonce ici pour voir à quel point votre CV y correspond.",
+      "notes": "Notes",
+      "companyRequired": "Saisissez le nom de l’entreprise.",
+      "roleRequired": "Saisissez le poste.",
+      "urlInvalid": "Saisissez un lien qui commence par http:// ou https://.",
+      "conflict": "Une autre fenêtre a modifié cette candidature. La liste affiche maintenant la version enregistrée.",
+      "deleted": "{company} supprimée.",
+      "jobSection": "Le poste",
+      "linksSection": "Liens",
+      "linksDescription": "Les pages où vous reviendrez tant que la candidature est en cours.",
+      "matchSection": "CV et correspondance",
+      "portalUrl": "Portail de candidature",
+      "portalUrlHint": "Là où vous suivez votre candidature, comme le site carrières de l’entreprise ou un site d’emploi.",
+      "companyUrl": "Site de l’entreprise",
+      "openLink": "Ouvrir : {label}"
+    },
+    "list": {
+      "resumeDeleted": "CV supprimé",
+      "noResume": "Aucun CV lié",
+      "applied": "Envoyée le {date}",
+      "added": "Ajoutée le {date}",
+      "untitled": "Sans nom"
+    },
+    "match": {
+      "title": "Correspondance des mots-clés",
+      "description": "La part des mots-clés de l’annonce que contient votre CV. Les mots que l’annonce répète comptent davantage.",
+      "noResume": "Liez un CV pour le comparer à l’annonce.",
+      "noPosting": "Collez la description du poste pour la comparer à votre CV.",
+      "noWords": "L’annonce n’a pas encore de mots-clés à comparer.",
+      "resumeGone": "Le CV lié a été supprimé.",
+      "scoreLabel": "Correspondance de {score} %",
+      "missing": "Manquants ({count})",
+      "matched": "Trouvés ({count})",
+      "more": "+{count} de plus",
+      "allFound": "Votre CV contient tous les mots-clés de l’annonce."
+    },
+    "stageMeanings": {
+      "saved": "Gardée de côté. Pas encore envoyée.",
+      "applied": "Envoyée. En attente d’une réponse.",
+      "interview": "En cours : présélection ou entretiens.",
+      "offer": "Vous avez reçu une offre.",
+      "rejected": "Close, sans offre."
+    }
   }
 }

@@ -6,11 +6,15 @@ import {
   SidebarMenuItem,
 } from "@lanjut/ui/components/sidebar";
 import { S } from "@mobily/ts-belt";
-import { LayoutIcon, SquaresFourIcon } from "@phosphor-icons/react";
+import { KanbanIcon, LayoutIcon, SquaresFourIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import { useWorkspaceView } from "@/hooks/use-workspace-view";
 import { Link, usePathname } from "@/i18n/navigation";
-import { TEMPLATE_PATHNAME, WORKSPACE_PATHNAME } from "@/lib/routes";
+import {
+  TEMPLATE_PATHNAME,
+  TRACKER_PATHNAME,
+  WORKSPACE_PATHNAME,
+} from "@/lib/routes";
 import {
   ACTIVE_MARK_BUTTON,
   PlatformSidebarActiveMark,
@@ -24,6 +28,7 @@ export function PlatformSidebarPlatform() {
   const onLibrary =
     view === "library" && S.startsWith(pathname, WORKSPACE_PATHNAME);
   const onTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
+  const onTracker = S.startsWith(pathname, TRACKER_PATHNAME);
 
   return (
     <SidebarGroup id="tour-sidebar-nav">
@@ -49,6 +54,17 @@ export function PlatformSidebarPlatform() {
           >
             {onTemplates && <PlatformSidebarActiveMark />}
             <SquaresFourIcon /> {t("browseTemplate")}
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            isActive={onTracker}
+            tooltip={t("tracker")}
+            className={ACTIVE_MARK_BUTTON}
+            render={<Link href={TRACKER_PATHNAME} />}
+          >
+            {onTracker && <PlatformSidebarActiveMark />}
+            <KanbanIcon /> {t("tracker")}
           </SidebarMenuButton>
         </SidebarMenuItem>
         <PlatformSidebarCollapsedCreate />

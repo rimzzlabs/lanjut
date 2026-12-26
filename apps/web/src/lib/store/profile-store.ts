@@ -9,6 +9,7 @@ import {
 import {
   getActiveProfileId,
   listProfiles,
+  moveApplicationsToProfile,
   type RevisionError,
   revisionOf,
   setActiveProfileId,
@@ -303,6 +304,9 @@ export const useProfileStore = create<ProfileStoreState>()((set, get) => ({
       A.map((entry) => entry.id),
     );
     await useResumeStore.getState().moveToProfile(owned, targetId);
+    await Promise.all(
+      A.map(ids, (id) => moveApplicationsToProfile(id, targetId)),
+    );
     // One at a time, so each delete is announced to the other windows in order.
     await A.reduce(ids, Promise.resolve(), (queue, id) =>
       queue.then(() => deleteProfileAnnounced(id)),

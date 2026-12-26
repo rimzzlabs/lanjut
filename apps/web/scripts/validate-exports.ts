@@ -17,6 +17,7 @@ import { resumeToText } from "@/components/editor/resume-to-text";
 import { runBackupChecks } from "./backup-checks";
 import { runImportChecks } from "./import-checks";
 import { runMarkdownChecks } from "./markdown-checks";
+import { runMatchChecks } from "./match-checks";
 import { runTakumiChecks } from "./takumi-checks";
 
 /**
@@ -276,6 +277,7 @@ async function main(): Promise<void> {
   errors.push(...(await runImportChecks()));
   errors.push(...(await runMarkdownChecks()));
   errors.push(...runBackupChecks());
+  errors.push(...runMatchChecks());
 
   if (errors.length > 0) {
     for (const error of errors) console.error(`  ✗ ${error}`);

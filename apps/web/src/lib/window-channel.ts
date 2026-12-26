@@ -3,16 +3,17 @@ import { F } from "@mobily/ts-belt";
 /** The two kinds of item that one window edits at a time. */
 export type EditKind = "resume" | "profile";
 
+/** Every kind of stored item a window tells the others about. */
+export type StoredKind = EditKind | "application";
+
 /**
  * What one window tells the others of this browser. `saved` and `deleted`
  * refresh their lists. `handover` asks the window that edits an item to give
  * it up. A message carries a kind and an id, never content.
  */
-export interface WindowMessage {
-  type: "saved" | "deleted" | "handover";
-  kind: EditKind;
-  id: string;
-}
+export type WindowMessage =
+  | { type: "saved" | "deleted"; kind: StoredKind; id: string }
+  | { type: "handover"; kind: EditKind; id: string };
 
 const CHANNEL_NAME = "lanjut";
 

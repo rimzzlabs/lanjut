@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { handOverEditLock } from "@/lib/edit-lock";
+import { syncApplicationsFromDisk } from "@/lib/store/application-store";
 import { syncProfilesFromDisk } from "@/lib/store/profile-store";
 import {
   forgetDeletedResume,
@@ -10,6 +11,10 @@ import { onWindowMessage, type WindowMessage } from "@/lib/window-channel";
 function handleMessage(message: WindowMessage): void {
   if (message.type === "handover") {
     void handOverEditLock(message.kind, message.id);
+    return;
+  }
+  if (message.kind === "application") {
+    void syncApplicationsFromDisk();
     return;
   }
   if (message.kind === "profile") {
