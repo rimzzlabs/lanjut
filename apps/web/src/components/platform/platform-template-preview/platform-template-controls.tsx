@@ -1,15 +1,16 @@
 import type { Resume, ResumeIndexEntry } from "@lanjut/resume";
-import {
-  resolveTemplateId,
-  type TemplateSummary,
-} from "@lanjut/resume/templates";
+import { COLOR_PARTS } from "@lanjut/resume/colors";
+import { presetColors } from "@lanjut/resume/template-presets";
+import { resolveTemplateId } from "@lanjut/resume/templates";
+import { A } from "@mobily/ts-belt";
 import { CheckIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
+import type { GalleryPreset } from "../platform-template-gallery/platform-template-gallery-item";
 import { PlatformTemplatePreviewActions } from "./platform-template-preview-actions";
 import { PlatformTemplatePreviewSource } from "./platform-template-preview-source";
 
 export interface PlatformTemplateControlsProps {
-  template: TemplateSummary;
+  item: GalleryPreset;
   source: string;
   onSourceChange: (source: string) => void;
   resumes: readonly ResumeIndexEntry[];
@@ -28,13 +29,10 @@ export function PlatformTemplateControls(props: PlatformTemplateControlsProps) {
   const inUse =
     props.target !== undefined &&
     props.document !== null &&
-    resolveTemplateId(props.document.templateId) === props.template.id;
+    wearsPreset(props.document, props.item);
 
   return (
-    <div
-      id="tour-template-try"
-      className="flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-3"
-    >
+    <div className="flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
       <div className="flex min-w-0 items-center gap-3">
         <PlatformTemplatePreviewSource
           value={props.source}
@@ -49,11 +47,22 @@ export function PlatformTemplateControls(props: PlatformTemplateControlsProps) {
         )}
       </div>
       <PlatformTemplatePreviewActions
-        template={props.template}
+        item={props.item}
         target={props.target}
         document={props.document}
         inUse={inUse}
       />
     </div>
+  );
+}
+
+/** Whether a résumé already has a preset's layout, font, and colors. */
+function wearsPreset(resume: Resume, item: GalleryPreset): boolean {
+  const colors = presetColors(item.preset) ?? {};
+  const own = resume.colors ?? {};
+  return (
+    resolveTemplateId(resume.templateId) === item.preset.layout &&
+    (resume.font ?? undefined) === item.preset.font &&
+    A.every(COLOR_PARTS, (part) => own[part] === colors[part])
   );
 }

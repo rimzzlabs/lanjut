@@ -5,9 +5,18 @@ import {
   type Profile,
   type Resume,
   type ResumeLanguage,
-  SAMPLE_RESUMES,
 } from "@lanjut/resume";
+import type { ResumeColors } from "@lanjut/resume/colors";
+import { fieldSample } from "@lanjut/resume/field-samples";
+import type { TemplateField } from "@lanjut/resume/template-presets";
 import { nanoid } from "nanoid";
+
+/** What a gallery preset adds to a new résumé: its look and its field's sample person. */
+export interface PresetLook {
+  font?: string;
+  colors?: ResumeColors;
+  field?: TemplateField;
+}
 
 export interface CreateResumeOptions {
   templateId?: string;
@@ -25,6 +34,7 @@ export interface CreateResumeOptions {
    * keeps what the file holds.
    */
   profile?: Profile;
+  look?: PresetLook;
 }
 
 /** The document a new résumé starts from: an import, a blank page, or the sample. */
@@ -35,13 +45,22 @@ function startingResume(title: string, options?: CreateResumeOptions): Resume {
     return { ...options.imported.resume, id: nanoid(), title };
   }
   if (options?.source === "empty") return createEmptyResume(title);
-  return cloneResumeAsNew(SAMPLE_RESUMES[options?.language ?? "en"], title);
+  const sample = fieldSample(
+    options?.look?.field ?? "software",
+    options?.language ?? "en",
+  );
+  return cloneResumeAsNew(sample, title);
 }
 
 /** A sample or blank start takes its header and summary from the profile. */
 function withProfile(resume: Resume, options?: CreateResumeOptions): Resume {
   if (!options?.profile || options.source === "import") return resume;
   return applyProfile(resume, options.profile);
+}
+
+function withLook(look: PresetLook | undefined): Partial<Resume> {
+  if (!look) return {};
+  return { font: look.font, colors: look.colors };
 }
 
 /**
@@ -57,5 +76,6 @@ export function buildNewResume(
     ...base,
     templateId: options?.templateId || base.templateId,
     language: options?.language || base.language,
+    ...withLook(options?.look),
   };
 }

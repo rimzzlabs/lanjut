@@ -12,8 +12,8 @@ import { starsAtBuild } from "@/lib/github-stars-build";
 import { GUIDE_PATHNAME } from "@/lib/guides";
 import {
   DOWNLOAD_PATHNAME,
-  EDITOR_PATHNAME,
   TEMPLATE_PATHNAME,
+  WORKSPACE_PATHNAME,
 } from "@/lib/routes";
 import { REPO_URL } from "@/lib/site";
 import LandingGithubStars from "./landing-github-stars.astro";
@@ -33,7 +33,7 @@ const onBrandTop = onBrand
   : "";
 const t = getTranslator(locale, "nav");
 const homeHref = localizePath("/", locale);
-const builderHref = localizePath(EDITOR_PATHNAME, locale);
+const builderHref = localizePath(WORKSPACE_PATHNAME, locale);
 const LINKS = [
   { href: localizePath(GUIDE_PATHNAME, locale), label: t("guides") },
   {

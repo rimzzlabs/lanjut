@@ -1,0 +1,107 @@
+import { A } from "@mobily/ts-belt";
+import { PERSONA_ACADEMIC_EN } from "./personas/academic-en";
+import { PERSONA_ACADEMIC_FR } from "./personas/academic-fr";
+import { PERSONA_ACADEMIC_ID } from "./personas/academic-id";
+import { PERSONA_BUSINESS_EN } from "./personas/business-en";
+import { PERSONA_BUSINESS_FR } from "./personas/business-fr";
+import { PERSONA_BUSINESS_ID } from "./personas/business-id";
+import { PERSONA_CREATIVE_EN } from "./personas/creative-en";
+import { PERSONA_CREATIVE_FR } from "./personas/creative-fr";
+import { PERSONA_CREATIVE_ID } from "./personas/creative-id";
+import { PERSONA_EDUCATION_EN } from "./personas/education-en";
+import { PERSONA_EDUCATION_FR } from "./personas/education-fr";
+import { PERSONA_EDUCATION_ID } from "./personas/education-id";
+import { PERSONA_HEALTHCARE_EN } from "./personas/healthcare-en";
+import { PERSONA_HEALTHCARE_FR } from "./personas/healthcare-fr";
+import { PERSONA_HEALTHCARE_ID } from "./personas/healthcare-id";
+import { PERSONA_MARKETING_EN } from "./personas/marketing-en";
+import { PERSONA_MARKETING_FR } from "./personas/marketing-fr";
+import { PERSONA_MARKETING_ID } from "./personas/marketing-id";
+import { PERSONA_TECHNOLOGY_EN } from "./personas/technology-en";
+import { PERSONA_TECHNOLOGY_FR } from "./personas/technology-fr";
+import { PERSONA_TECHNOLOGY_ID } from "./personas/technology-id";
+import { CANONICAL_SECTION_ORDER, getSectionSchema } from "./schema-registry";
+import { SEED_RESUME } from "./seed";
+import { SEED_RESUME_FR } from "./seed-fr";
+import { SEED_RESUME_ID } from "./seed-id";
+import type { TemplateField } from "./template-presets";
+import type { Resume, ResumeLanguage, Section } from "./types";
+
+/**
+ * One sample person per field of work and language. Each language has its own
+ * local person, so the gallery never shows the same name twice. Software
+ * engineering keeps the original samples.
+ */
+export const FIELD_SAMPLES: Record<
+  TemplateField,
+  Record<ResumeLanguage, Resume>
+> = {
+  software: { en: SEED_RESUME, id: SEED_RESUME_ID, fr: SEED_RESUME_FR },
+  technology: {
+    en: withCoreSections(PERSONA_TECHNOLOGY_EN),
+    id: withCoreSections(PERSONA_TECHNOLOGY_ID),
+    fr: withCoreSections(PERSONA_TECHNOLOGY_FR),
+  },
+  creative: {
+    en: withCoreSections(PERSONA_CREATIVE_EN),
+    id: withCoreSections(PERSONA_CREATIVE_ID),
+    fr: withCoreSections(PERSONA_CREATIVE_FR),
+  },
+  academic: {
+    en: withCoreSections(PERSONA_ACADEMIC_EN),
+    id: withCoreSections(PERSONA_ACADEMIC_ID),
+    fr: withCoreSections(PERSONA_ACADEMIC_FR),
+  },
+  business: {
+    en: withCoreSections(PERSONA_BUSINESS_EN),
+    id: withCoreSections(PERSONA_BUSINESS_ID),
+    fr: withCoreSections(PERSONA_BUSINESS_FR),
+  },
+  healthcare: {
+    en: withCoreSections(PERSONA_HEALTHCARE_EN),
+    id: withCoreSections(PERSONA_HEALTHCARE_ID),
+    fr: withCoreSections(PERSONA_HEALTHCARE_FR),
+  },
+  education: {
+    en: withCoreSections(PERSONA_EDUCATION_EN),
+    id: withCoreSections(PERSONA_EDUCATION_ID),
+    fr: withCoreSections(PERSONA_EDUCATION_FR),
+  },
+  marketing: {
+    en: withCoreSections(PERSONA_MARKETING_EN),
+    id: withCoreSections(PERSONA_MARKETING_ID),
+    fr: withCoreSections(PERSONA_MARKETING_FR),
+  },
+};
+
+/**
+ * A saved résumé holds every core section, empty or not, as a blank one does.
+ * A sample that leaves one out gains it here, empty and at the end, where the
+ * Markdown of the code mode puts a section it does not find. Its own text
+ * then reads back as the same résumé.
+ */
+function withCoreSections(resume: Resume): Resume {
+  const missing = A.filter(
+    CANONICAL_SECTION_ORDER,
+    (type) =>
+      type !== "custom" &&
+      !A.some(resume.sections, (section) => section.type === type),
+  );
+  const empty = A.map(
+    missing,
+    (type): Section => ({
+      id: `${resume.id}-${type}`,
+      type,
+      title: getSectionSchema(type).defaultTitle,
+      entries: [],
+    }),
+  );
+  return { ...resume, sections: A.concat(resume.sections, empty) };
+}
+
+export function fieldSample(
+  field: TemplateField,
+  language: ResumeLanguage,
+): Resume {
+  return FIELD_SAMPLES[field][language];
+}

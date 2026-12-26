@@ -26,18 +26,20 @@ import { ProfileSettingsBody } from "./profile-settings-body";
 const TITLE_KEYS: Record<ProfileSettingsSection, string> = {
   profile: "profileSection",
   new: "newTitle",
+  preferences: "preferences",
   assistant: "assistant.title",
 };
 
 const DESCRIPTION_KEYS: Record<ProfileSettingsSection, string> = {
   profile: "profileDescription",
   new: "newDescription",
+  preferences: "preferencesDescription",
   assistant: "assistant.description",
 };
 
 /**
- * One thing at a time: the active profile, a new profile, or (desktop app
- * only) the AI assistant. From `lg` it is a sheet, below `lg` a drawer.
+ * One thing at a time: the active profile, a new profile, the preferences, or
+ * (desktop app only) the AI assistant. From `lg` it is a sheet, below `lg` a drawer.
  */
 export function ProfileSettings() {
   const t = useTranslations("profile");

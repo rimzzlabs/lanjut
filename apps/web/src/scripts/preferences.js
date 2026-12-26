@@ -50,10 +50,16 @@
   const recent = read("lanjut:recent-rows") ?? "";
   if (/^[0-6]$/.test(recent)) root.dataset.recent = recent;
 
-  // One file answers /editor and /editor/<id> and holds a static shell for
+  // One file answers /workspace and /workspace/<id> and holds a static shell for
   // each. globals.css shows the one for this address.
-  const inEditor = /\/editor\/[^/]+\/?$/.test(window.location.pathname);
+  const inEditor = /\/workspace\/[^/]+\/?$/.test(window.location.pathname);
   root.dataset.workspace = inEditor ? "editor" : "library";
+
+  // The template page opens on the gallery, and on a preview once a preset is
+  // in the address. globals.css shows the static shell for that view.
+  if (new URLSearchParams(window.location.search).has("template")) {
+    root.dataset.templateOpen = "";
+  }
 
   // Motion: "system" follows prefers-reduced-motion.
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");

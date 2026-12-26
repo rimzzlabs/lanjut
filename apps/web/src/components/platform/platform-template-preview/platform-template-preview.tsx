@@ -1,13 +1,13 @@
-import type { TemplateSummary } from "@lanjut/resume/templates";
 import { AnimatePresence } from "motion/react";
 import { useTranslations } from "use-intl";
 import { EditorPreviewSkeleton } from "@/components/editor/editor-preview-skeleton";
 import { ResumeDocument } from "@/components/editor/resume-document";
 import type { ResumePreview } from "@/components/editor/resume-preview";
+import type { GalleryPreset } from "../platform-template-gallery/platform-template-gallery-item";
 import { PlatformTemplatePreviewFade } from "./platform-template-preview-fade";
 
 interface PlatformTemplatePreviewProps {
-  template: TemplateSummary;
+  item: GalleryPreset;
   preview: ResumePreview | null;
   /** Names the template for screen readers. A drawer leaves it to its own title. */
   heading?: boolean;
@@ -24,23 +24,23 @@ export function PlatformTemplatePreview(props: PlatformTemplatePreviewProps) {
 
   return (
     <section
-      aria-label={t("previewLabel", { name: props.template.name })}
+      aria-label={t("previewLabel", { name: props.item.name })}
       className="flex min-w-0 flex-col"
     >
-      {props.heading && <h2 className="sr-only">{props.template.name}</h2>}
+      {props.heading && <h2 className="sr-only">{props.item.name}</h2>}
 
       <div
         role="img"
-        aria-label={t("previewLabel", { name: props.template.name })}
+        aria-label={t("previewLabel", { name: props.item.name })}
         data-paper-desk
       >
         <AnimatePresence initial={false} mode="wait">
           {props.preview && (
-            <PlatformTemplatePreviewFade key={props.template.id}>
-              <div inert data-template={props.template.id}>
+            <PlatformTemplatePreviewFade key={props.item.preset.id}>
+              <div inert data-template={props.item.preset.layout}>
                 <ResumeDocument
                   resume={props.preview}
-                  template={props.template.id}
+                  template={props.item.preset.layout}
                 />
               </div>
             </PlatformTemplatePreviewFade>

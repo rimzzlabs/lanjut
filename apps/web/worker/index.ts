@@ -5,7 +5,7 @@
  * and the star count,
  * pick the visitor's language, forward addresses from older layouts, answer
  * an agent that asks for Markdown with the page's Markdown copy, and
- * serve the editor page for /editor/<id>. Résumé content never reaches it.
+ * serve the workspace page for /workspace/<id>. Résumé content never reaches it.
  */
 import { O, S } from "@mobily/ts-belt";
 import { CONTRIBUTORS_PATH } from "../src/lib/contributors";
@@ -115,7 +115,7 @@ export default {
   },
 };
 
-// One résumé's address serves the editor page, whose canonical is /editor.
+// One résumé's address serves the workspace page, whose canonical is /workspace.
 // Search engines must not list each id as a copy of it.
 function unindexed(response: Response): Response {
   const copy = new Response(response.body, response);

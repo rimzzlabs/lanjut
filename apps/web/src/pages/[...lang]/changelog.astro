@@ -5,9 +5,14 @@ import {
   localizePath,
 } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
-import PlatformAppPage from "@/components/platform/platform-app-page.astro";
-import RootLayout from "@/components/shared/root-layout.astro";
+import { A } from "@mobily/ts-belt";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import ChangelogRelease from "@/components/changelog/changelog-release.astro";
+import { ChangelogVersions } from "@/components/changelog/changelog-versions";
+import LandingProsePage from "@/components/landing/landing-prose-page.astro";
+import { CHANGELOG } from "@/lib/changelog";
 import { CHANGELOG_MARKDOWN_PATHNAME } from "@/lib/changelog-markdown";
+import { REPO_URL } from "@/lib/site";
 
 export function getStaticPaths() {
   return localeStaticPaths();
@@ -18,14 +23,16 @@ interface Props {
 }
 
 const locale = Astro.props.locale;
-const pathname = Astro.url.pathname;
 const t = getTranslator(locale, "meta");
+const tc = getTranslator(locale, "platform.changelog");
+const versions = A.map(CHANGELOG, (entry) => entry.version);
 ---
 
-<RootLayout
+<LandingProsePage
   locale={locale}
   title={t("changelogTitle")}
   description={t("changelogDescription")}
+  width="full"
 >
   <link
     slot="head"
@@ -33,7 +40,38 @@ const t = getTranslator(locale, "meta");
     type="text/markdown"
     href={localizePath(CHANGELOG_MARKDOWN_PATHNAME, locale)}
   />
-  {/* The static shell of this page holds the full release history, so
-      crawlers and agents read the changelog in the HTML. */}
-  <PlatformAppPage locale={locale} pathname={pathname} />
-</RootLayout>
+  <header class="flex flex-col gap-3 border-b pb-8">
+    <h1 class="text-4xl font-extrabold tracking-tight md:text-5xl">
+      {tc("title")}
+    </h1>
+    <p class="text-lg text-muted-foreground">{tc("subtitle")}</p>
+  </header>
+
+  <ol class="divide-y">
+    {
+      CHANGELOG.map((entry, index) => (
+        <li>
+          <ChangelogRelease locale={locale} entry={entry} isLatest={index === 0} />
+        </li>
+      ))
+    }
+  </ol>
+
+  <footer class="border-t pt-6">
+    <a
+      href={`${REPO_URL}/releases`}
+      target="_blank"
+      rel="noreferrer"
+      class="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    >
+      {tc("fullChangelog")}
+      <ArrowUpRightIcon aria-hidden="true" className="size-4" />
+    </a>
+  </footer>
+
+  <aside slot="rail" class="hidden xl:block">
+    <div class="sticky top-24">
+      <ChangelogVersions client:idle label={tc("versions")} versions={versions} />
+    </div>
+  </aside>
+</LandingProsePage>

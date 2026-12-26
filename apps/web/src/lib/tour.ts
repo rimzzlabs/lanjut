@@ -179,7 +179,7 @@ export const TOUR_STEPS: AppTourMeta[] = [
         id: "browse",
         sidebar: "closed",
         selector: "#tour-template-list",
-        side: "right",
+        side: "bottom-left",
       },
       {
         ...TOP_STEP,

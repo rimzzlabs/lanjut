@@ -10,7 +10,7 @@ export const CONTRIBUTORS_PATH = "/api/contributors";
 
 const GITHUB_CONTRIBUTORS_URL = `https://api.github.com/repos/${GITHUB_REPO}/contributors?per_page=100`;
 
-/** One person who contributed to the repository, as the dashboard shows them. */
+/** One person who contributed to the repository, as the workspace shows them. */
 export interface Contributor {
   login: string;
   avatarUrl: string;

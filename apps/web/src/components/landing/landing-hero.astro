@@ -8,7 +8,7 @@ import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
 import { samplePreview } from "@/components/editor/sample-preview";
 import HeadingText from "@/components/shared/heading-text.astro";
 import HeadlineWords from "@/components/shared/headline-words.astro";
-import { EDITOR_PATHNAME, TEMPLATE_PATHNAME } from "@/lib/routes";
+import { TEMPLATE_PATHNAME, WORKSPACE_PATHNAME } from "@/lib/routes";
 
 interface Props {
   locale: Locale;
@@ -50,7 +50,7 @@ const STACK = [
         style="--rise: 2"
       >
         <a
-          href={localizePath(EDITOR_PATHNAME, locale)}
+          href={localizePath(WORKSPACE_PATHNAME, locale)}
           class={cn(
             buttonVariants({ size: "lg" }),
             "h-11 gap-2 bg-white bg-none px-5 text-neutral-950 shadow-sm hover:bg-white/90",

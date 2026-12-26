@@ -54,11 +54,11 @@ editorial
   landing grids: the hero's headline with one accent phrase and the lead beside it,
   then a section with a sticky heading on the left and a row per guide on the right
   (reading time and date in the machine font, the title in the accent on hover).
-- App pages (`/editor`, `/template`, `/profile`, `/changelog`): **Workbench-minimal**. They load
+- App pages (`/workspace`, `/template`, `/profile`): **Workbench-minimal**. They load
   client-only, and their first paint is the app's shell as static HTML, around the
   skeleton of the page, so the page reads the same before and after the script runs.
-  The changelog's static shell holds the full release history. `/editor` and
-  `/editor/<id>` are one file with a static shell for each, and the head script shows
+  `/workspace` and
+  `/workspace/<id>` are one file with a static shell for each, and the head script shows
   the one for the address. A saved collapsed sidebar is the icon rail from the first
   paint. The editor sidebar's résumé list loads as the number of rows it had on the last
   visit, so the groups under it stay in place, and it stays out on a first visit.
@@ -102,20 +102,30 @@ editorial
   `primary-ink` (`PlatformSidebarActiveMark`). Every item shares one motion layout
   id, so the mark slides to the next item with a spring.
 - The sidebar is one column of labeled groups. On the library and the template
-  page: the wordmark, then Workspace (Dashboard and Templates). Profiles has no sidebar item, because the navbar's profile menu covers it.
-  In the editor the sidebar narrows to the task: "Back to dashboard", then "My
-  Resume" with every résumé of the active profile, newest first. With no résumé
+  page: the wordmark, then Pages (Workspace and Templates). Profiles has no sidebar item, because the navbar's profile menu covers it.
+  In the editor the sidebar narrows to the task: "My Resume" with every résumé of the active profile, newest first. With no résumé
   saved, that list is left out, not shown empty. Under them, in the same flow:
-  Other (Guide and Send feedback), and Support outside the editor. A résumé's menu
+  Other (Guide and Send feedback). A résumé's menu
   offers Delete even while it is open; deleting the open résumé returns to the
   library first.
+- The sidebar footer holds Settings on every page (`PlatformSidebarSettings`): a
+  large `SidebarMenuButton` with a primary gear tile, "Settings", the version under
+  it, and a vertical dots icon. It opens a popover to its right (above it in the
+  phone sheet), built like the profile menu (`w-80`, no padding, groups parted by a
+  `Separator`). The head repeats the block, with a Latest badge in the desktop app
+  when its last update check found nothing newer. Then come a Dark theme switch,
+  Language, More settings, and Changelog (it opens the public page in a new tab,
+  with an arrow up-right icon after its text, and the website's page in the desktop app),
+  then Support with the donation links. More settings opens the settings sheet on
+  Preferences, which holds every setting: Theme (the three theme cards),
+  Language, Animation, Developer mode, and in the desktop app the AI assistant.
 - In the desktop app, the sidebar footer shows "AI assistant connected" while an
   assistant is connected: a `SidebarMenuButton` with the plugs icon and a primary
   dot at its right end. On the icon rail, the dot sits at the icon's top right.
   It opens the AI assistant settings. With no assistant connected, the footer is
   empty, and the web app has no footer.
 - Guide starts the tour of the page on screen: the library, the templates, the
-  profiles, or the editor. The changelog has no tour, so Guide is disabled there. Each tour also starts by itself the first time its page
+  profiles, or the editor. Each tour also starts by itself the first time its page
   opens. A tour only points. The spotlight blocks clicks on its target, and the page
   under the card is inert, sheets included, so no step can open a sheet or a menu.
   Focus moves to the card's primary button on each step. The editor tour walks the
@@ -180,11 +190,11 @@ editorial
   active, closes the sheet, and shows the same saved toast. If the person closes the sheet with changes and no
   save, the new profile saves itself (with no first name, it is named "New
   profile") and a toast says it is saved and kept on this device. It is a Sheet from `lg` (44rem wide) and a
-  Drawer below `lg`, and each section draws its own heading. Settings and
-  Preferences are out of the app for now, until they return in a new form. Their
-  components stay in the code (`ProfileSettingsPreferences`, the theme cards:
-  three mockups of the app drawn with the real tokens of each theme, System split
-  diagonally).
+  Drawer below `lg`, and each section draws its own heading. The Preferences
+  section holds every setting: Theme (three mockups of the app drawn with the real
+  tokens of each theme, System split diagonally), Language, Animation, Developer
+  mode, and in the desktop app the AI assistant. The Settings popover of the
+  sidebar repeats Dark theme and Language as shortcuts.
 - The same surface holds the AI assistant settings in the desktop app only.
   It is a heading, then one `Switch` row, "Work with an AI assistant", off by
   default. Turning it on opens a `ResponsiveDialog` first, with what the assistant
@@ -220,13 +230,17 @@ editorial
   here, the same details, replaced by the newer file, or kept), three counts (new
   résumés, newer than the copy here, already up to date), and the note that nothing
   is deleted and Lanjut switches to the profile.
-- The template page (`/template`) and the library (`/editor`) have no visible
+- The template page (`/template`) and the library (`/workspace`) have no visible
   page title, no intro text, and no rules. The page title is for screen readers
-  only. The template page opens on the templates, with no search: twenty
-  templates fit in one scroll. The library opens on the collection's own header
+  only. The template page opens on the gallery, with no search: about 100
+  presets in eight sections, one per field of work, each with its field name as
+  a heading and one line that names whose résumé the pages show. The grid has
+  two columns on a phone, three from `sm`, and four from `xl`. The library opens on the collection's own header
   (see below). Both fill the page panel, so a wide
   screen gets more columns, not wider margins.
-- The changelog (`/changelog`) is one release history in the same column: the
+- The changelog (`/changelog`) is a public page in the landing frame
+  (`landing-prose-page.astro`), outside the app shell. It is static HTML, and only
+  the Versions list is an island. It is one release history: the
   title and a subtitle over a hairline rule, then one row per release. On the left
   of a row: the version in mono, which links to its GitHub release, the date, and
   Latest on the newest. On the right: each highlight as a
@@ -271,9 +285,12 @@ editorial
   device with nothing saved, a quiet line under them offers "Restore from backup",
   and a backup file dropped anywhere on the block restores it (a dashed outline
   shows while a file is over it).
-- From `lg` the template page is small pages beside a preview, the same tiles as
-  the create Sheet's Template step (`platform-template-tile/`). The tiles are a
-  radio group in two columns: each is the template's first page
+- From `lg`, once a preset is open, the template page is the presets of its
+  field beside a preview, the same tiles as the create Sheet's Template step
+  (`platform-template-tile/`). Above the tiles, one row holds an outline Back
+  button and a select of the fields. The button shows "Back", and screen readers
+  hear "Back to all templates". The select opens another field on its first
+  preset. The tiles are a radio group in two columns: each is the template's first page
   with a soft shadow and no card, with the name under it (the description is for
   screen readers only). The
   choice gets a thin primary outline 4px out and a check by the name. The column
@@ -288,9 +305,8 @@ editorial
   straight on the page, with no padding and no backdrop, and keep the editor
   desk's edge and shadow (`data-paper-desk`). They fade and rise 6px
   when another template is picked (`PlatformTemplatePreviewFade`). Paper backdrops
-  are plain muted surfaces, never a dot grid. Below `lg` the page shows the tiles
-  only, in two or three columns, and a tile
-  opens the same preview in a bottom drawer that rises to near the top of the screen.
+  are plain muted surfaces, never a dot grid. Below `lg` the page keeps the
+  gallery, and a tile opens the same preview in a bottom drawer that rises to near the top of the screen.
   The drawer has the name and the close button at the top, the pages in the
   middle, and the same bottom bar, stacked on a phone with the main action on
   top. With the sample,
@@ -307,7 +323,7 @@ editorial
   because it stands for a sheet of paper. A picture card whose width changes a
   lot (the theme picker) sets its radii in container units of its own width, so a
   narrow card is less round than a wide one and the nested corners stay concentric.
-- The editor is `/editor/<id>` on web and desktop, served by the same page as the
+- The editor is `/workspace/<id>` on web and desktop, served by the same page as the
   library. It shows the **Workbench-minimal** editor surface inside the platform
   shell. When the résumé does not exist, the not-found message takes the whole
   panel, with no side panel, edit sheet, or undo keys. From `xl`, the side panel
@@ -556,7 +572,7 @@ column is `w-11/12 max-w-5xl` centered.
   rests on the finished sheet, so reduced motion shows that sheet and only fades
   the lines.
 - The animation setting (System, On, Off) lives in the navbar settings menu on the
-  landing page (`SiteSettingsMenu`) and in Preferences in the app. The head
+  landing page (`SiteSettingsMenu`) and under More settings in the app. The head
   script and `useMotionStore` write it to `data-motion` on `<html>`. System follows
   `prefers-reduced-motion`.
 - Reduced motion collapses spatial motion to opacity only. CSS reads `data-motion`

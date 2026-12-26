@@ -6,7 +6,7 @@ import { buttonVariants } from "@lanjut/ui/components/button";
 import { cn } from "@lanjut/ui/lib/utils";
 import { BrowserIcon, DownloadSimpleIcon } from "@phosphor-icons/react";
 import { desktopFileUrl } from "@/lib/desktop-files";
-import { EDITOR_PATHNAME } from "@/lib/routes";
+import { WORKSPACE_PATHNAME } from "@/lib/routes";
 import DownloadOsIcon from "./download-os-icon.astro";
 import {
   DOWNLOAD_PLATFORMS,
@@ -88,7 +88,7 @@ const t = getTranslator(locale, "download");
       </div>
       <div class="md:col-span-4 md:text-right">
         <a
-          href={localizePath(EDITOR_PATHNAME, locale)}
+          href={localizePath(WORKSPACE_PATHNAME, locale)}
           class={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}
         >
           {t("webCta")}

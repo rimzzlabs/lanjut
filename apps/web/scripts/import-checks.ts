@@ -1,7 +1,7 @@
 import type { Entry, Field, Resume } from "@lanjut/resume";
 import { headerLinks } from "@lanjut/resume/header-links";
 import { importResumeFromPdf } from "@lanjut/resume/import";
-import { SAMPLE_RESUME_LIST } from "@lanjut/resume/samples";
+import { SAMPLE_RESUMES } from "@lanjut/resume/samples";
 import { TEMPLATES, type TemplateId } from "@lanjut/resume/templates";
 import { A, D, G, O, pipe, S } from "@mobily/ts-belt";
 import { resumeToPreview } from "@/components/editor/resume-to-preview";
@@ -200,7 +200,7 @@ async function roundTrip(
 }
 
 /**
- * Exports each sample résumé with every template, imports each PDF, and
+ * Exports each language's first sample résumé with every template, imports each PDF, and
  * compares every field the template prints. Text formatting such as bold is
  * not compared: a PDF's text layer does not carry it.
  */
@@ -209,7 +209,7 @@ export async function runImportChecks(): Promise<ReadonlyArray<string>> {
   try {
     const errors = await Promise.all(
       A.flatMap(TEMPLATES, (summary) =>
-        A.map(SAMPLE_RESUME_LIST, (sample) =>
+        A.map(D.values(SAMPLE_RESUMES), (sample) =>
           roundTrip(takumi, summary.id, sample),
         ),
       ),

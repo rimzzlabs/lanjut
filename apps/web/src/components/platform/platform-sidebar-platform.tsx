@@ -10,7 +10,7 @@ import { LayoutIcon, SquaresFourIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import { useWorkspaceView } from "@/hooks/use-workspace-view";
 import { Link, usePathname } from "@/i18n/navigation";
-import { EDITOR_PATHNAME, TEMPLATE_PATHNAME } from "@/lib/routes";
+import { TEMPLATE_PATHNAME, WORKSPACE_PATHNAME } from "@/lib/routes";
 import {
   ACTIVE_MARK_BUTTON,
   PlatformSidebarActiveMark,
@@ -22,22 +22,22 @@ export function PlatformSidebarPlatform() {
   const view = useWorkspaceView();
   const t = useTranslations("platform.sidebar");
   const onLibrary =
-    view === "library" && S.startsWith(pathname, EDITOR_PATHNAME);
+    view === "library" && S.startsWith(pathname, WORKSPACE_PATHNAME);
   const onTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
 
   return (
     <SidebarGroup id="tour-sidebar-nav">
-      <SidebarGroupLabel>{t("workspace")}</SidebarGroupLabel>
+      <SidebarGroupLabel>{t("pages")}</SidebarGroupLabel>
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton
             isActive={onLibrary}
-            tooltip={t("dashboard")}
+            tooltip={t("workspace")}
             className={ACTIVE_MARK_BUTTON}
-            render={<Link href={EDITOR_PATHNAME} />}
+            render={<Link href={WORKSPACE_PATHNAME} />}
           >
             {onLibrary && <PlatformSidebarActiveMark />}
-            <LayoutIcon /> {t("dashboard")}
+            <LayoutIcon /> {t("workspace")}
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>

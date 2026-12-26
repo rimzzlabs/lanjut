@@ -12,7 +12,7 @@ import { PlatformResumeUnreadableNotice } from "./platform-resume-unreadable-not
  * create sheet lives here, bound to the address (`?create=true`), so a deep
  * link opens it whether or not the library has résumés.
  */
-export function PlatformDashboard() {
+export function PlatformWorkspace() {
   const t = useTranslations("platform.sidebar");
   const [createOpen, setCreateOpen] = useResumeCreateSheet();
 

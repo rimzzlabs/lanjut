@@ -4,7 +4,7 @@ import { useTranslations } from "use-intl";
 import { useResumeCreateSheet } from "@/hooks/use-resume-create-sheet";
 
 /**
- * Opens the create sheet through the address (`?create=true`). The dashboard
+ * Opens the create sheet through the address (`?create=true`). The workspace
  * holds the sheet, so the button works while the library's code still loads.
  */
 export function PlatformResumeNewButton() {

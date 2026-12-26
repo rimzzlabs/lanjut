@@ -34,6 +34,7 @@ import {
   useProfileStore,
   useResumeStore,
 } from "@/lib/store";
+import type { PresetLook } from "@/lib/store/new-resume";
 import { PlatformResumeCreateContent } from "./platform-resume-create-content";
 import { PlatformResumeCreateFooter } from "./platform-resume-create-footer";
 import { PlatformResumeCreatePreview } from "./platform-resume-create-preview";
@@ -65,6 +66,8 @@ interface PlatformResumeCreateSheetProps {
   templateId?: string;
   /** Preselects where the content starts. */
   initialSource?: ResumeSource;
+  /** A gallery preset's colors, font, and sample person. */
+  look?: PresetLook;
 }
 
 /**
@@ -102,8 +105,8 @@ export function PlatformResumeCreateSheet(
     defaultValues,
   });
   const source = form.watch("source");
-  const draft = useResumeCreateDraft(source, imported);
-  const sampleDraft = useResumeCreateDraft("sample", null);
+  const draft = useResumeCreateDraft(source, imported, props.look);
+  const sampleDraft = useResumeCreateDraft("sample", null, props.look);
   // Templates are always shown on real content: the person's file once it is
   // read, the sample until then.
   const templatePreview = draft ?? sampleDraft;
@@ -141,6 +144,7 @@ export function PlatformResumeCreateSheet(
       imported: imported ?? undefined,
       language: locale as ResumeLanguage,
       profile,
+      look: props.look,
     });
     // Close first, so the library's history entry loses `?create=true` before
     // the editor's entry is pushed. Back then returns to a closed sheet.

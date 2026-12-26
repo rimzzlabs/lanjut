@@ -1,4 +1,3 @@
-import type { TemplateSummary } from "@lanjut/resume/templates";
 import { Button } from "@lanjut/ui/components/button";
 import {
   Drawer,
@@ -20,7 +19,6 @@ import { PlatformTemplatePreview } from "./platform-template-preview/platform-te
 interface PlatformTemplateDrawerProps extends PlatformTemplateControlsProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  template: TemplateSummary;
   preview: ResumePreview | null;
 }
 
@@ -39,10 +37,10 @@ export function PlatformTemplateDrawer(props: PlatformTemplateDrawerProps) {
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto]">
           <div className="flex items-center gap-3 border-b px-4 py-3">
             <DrawerTitle className="mr-auto font-brand text-xl font-extrabold tracking-[-0.03em]">
-              {props.template.name}
+              {props.item.name}
             </DrawerTitle>
             <DrawerDescription className="sr-only">
-              {props.template.description}
+              {props.item.description}
             </DrawerDescription>
             <DrawerClose render={<Button variant="ghost" size="icon-sm" />}>
               <XIcon />
@@ -53,7 +51,7 @@ export function PlatformTemplateDrawer(props: PlatformTemplateDrawerProps) {
           <ScrollArea className="min-h-0">
             <div className="p-4">
               <PlatformTemplatePreview
-                template={props.template}
+                item={props.item}
                 preview={props.preview}
               />
             </div>
@@ -61,7 +59,7 @@ export function PlatformTemplateDrawer(props: PlatformTemplateDrawerProps) {
 
           <div className="border-t bg-background px-4 py-3">
             <PlatformTemplateControls
-              template={props.template}
+              item={props.item}
               source={props.source}
               onSourceChange={props.onSourceChange}
               resumes={props.resumes}

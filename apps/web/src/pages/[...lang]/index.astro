@@ -45,7 +45,7 @@ const structuredData = homeStructuredData(
 ---
 
 {/* The desktop window never shows the landing page. Tauri falls back to
-    this root file for a path without one (/editor/<id> on a reload), so
+    this root file for a path without one (/workspace/<id> on a reload), so
     the desktop build boots the app here. */}
 {IS_DESKTOP && <PlatformDesktopRoot locale={locale} />}
 {!IS_DESKTOP && (

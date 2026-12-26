@@ -4,9 +4,8 @@ import {
   resumeToCodeText,
 } from "@lanjut/resume/interchange/code-edit";
 import { importResumeFromJson } from "@lanjut/resume/interchange/import-file";
+import { SAMPLE_RESUME_LIST } from "@lanjut/resume/samples";
 import { SEED_RESUME } from "@lanjut/resume/seed";
-import { SEED_RESUME_FR } from "@lanjut/resume/seed-fr";
-import { SEED_RESUME_ID } from "@lanjut/resume/seed-id";
 import { A, S } from "@mobily/ts-belt";
 
 // A résumé that puts every escape and every fallback of the Markdown dialect
@@ -169,12 +168,12 @@ function attributeErrors(): string[] {
 export async function runMarkdownChecks(): Promise<string[]> {
   const hard = hardCase();
   if (!hard) return ["Markdown: the hard-case document does not import"];
-  const [seed, seedId, hardCaseErrors] = await Promise.all([
-    roundTripErrors(SEED_RESUME, "sample"),
-    roundTripErrors(SEED_RESUME_ID, "Indonesian sample"),
-    roundTripErrors(SEED_RESUME_FR, "French sample"),
+  const errors = await Promise.all([
+    ...A.map(SAMPLE_RESUME_LIST, (sample) =>
+      roundTripErrors(sample, `sample ${sample.id}`),
+    ),
     roundTripErrors(hard, "hard case"),
   ]);
   console.log("Markdown: the samples and the hard case read back unchanged");
-  return [...seed, ...seedId, ...hardCaseErrors, ...attributeErrors()];
+  return [...A.flat(errors), ...attributeErrors()];
 }

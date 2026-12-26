@@ -74,7 +74,7 @@ jobs:
           set -euo pipefail
           dist=$(node -p "require('./apps/desktop/src-tauri/tauri.conf.json').build.frontendDist")
           resolved="apps/desktop/src-tauri/${dist}"
-          test -f "${resolved}/editor.html" \
+          test -f "${resolved}/workspace.html" \
             || { echo "frontendDist ${dist} has no exported page"; exit 1; }
           test -f "${resolved}/splashscreen.html" \
             || { echo "frontendDist ${dist} has no splash screen"; exit 1; }

@@ -15,6 +15,7 @@ import { PlatformSidebar } from "@/components/platform/platform-sidebar";
 import { PlatformSidebarAssistant } from "@/components/platform/platform-sidebar-assistant";
 import { PlatformSidebarLayout } from "@/components/platform/platform-sidebar-layout";
 import { PlatformSidebarProvider } from "@/components/platform/platform-sidebar-provider";
+import { PlatformSidebarSettings } from "@/components/platform/platform-sidebar-settings";
 import { PlatformWindowSync } from "@/components/platform/platform-window-sync";
 import { ProfileConflictNotice } from "@/components/profile/profile-conflict-notice";
 import { ProfileSettings } from "@/components/profile/profile-settings";
@@ -76,11 +77,10 @@ function PlatformShellSidebar() {
   return (
     <>
       <PlatformSidebar />
-      {IS_DESKTOP && (
-        <SidebarFooter>
-          <PlatformSidebarAssistant />
-        </SidebarFooter>
-      )}
+      <SidebarFooter>
+        {IS_DESKTOP && <PlatformSidebarAssistant />}
+        <PlatformSidebarSettings />
+      </SidebarFooter>
     </>
   );
 }

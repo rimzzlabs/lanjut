@@ -1,36 +1,37 @@
-import type { TemplateId, TemplateSummary } from "@lanjut/resume/templates";
 import { RadioGroup } from "@lanjut/ui/components/radio-group";
 import { useTranslations } from "use-intl";
-import type { ResumePreview } from "@/components/editor/resume-preview";
+import type { GalleryPreset } from "../platform-template-gallery/platform-template-gallery-item";
 import { PlatformTemplateTileRadio } from "../platform-template-tile/platform-template-tile-radio";
 
 interface PlatformTemplateListProps {
-  templates: ReadonlyArray<TemplateSummary>;
-  value: TemplateId;
-  onValueChange: (template: TemplateId) => void;
-  preview: ResumePreview;
+  items: ReadonlyArray<GalleryPreset>;
+  value: string;
+  onValueChange: (presetId: string) => void;
 }
 
 /**
- * From `lg`: the templates as one choice, small pages in two columns beside
- * the preview. The arrow keys move the choice, and the preview follows it.
+ * From `lg`: the presets of one field as one choice, small pages in two
+ * columns beside the preview. The arrow keys move the choice, and the
+ * preview follows it.
  */
 export function PlatformTemplateList(props: PlatformTemplateListProps) {
   const t = useTranslations("platform.templates");
 
   return (
     <RadioGroup
-      id="tour-template-list"
       aria-label={t("listLabel")}
       value={props.value}
-      onValueChange={(value) => props.onValueChange(value as TemplateId)}
+      onValueChange={(value) => props.onValueChange(value as string)}
       className="grid grid-cols-2 gap-x-5 gap-y-6"
     >
-      {props.templates.map((template) => (
+      {props.items.map((item) => (
         <PlatformTemplateTileRadio
-          key={template.id}
-          template={template}
-          preview={props.preview}
+          key={item.preset.id}
+          value={item.preset.id}
+          layout={item.preset.layout}
+          name={item.name}
+          description={item.description}
+          preview={item.preview}
         />
       ))}
     </RadioGroup>

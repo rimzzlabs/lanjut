@@ -1,17 +1,18 @@
 import type { Resume, ResumeIndexEntry } from "@lanjut/resume";
-import type { TemplateSummary } from "@lanjut/resume/templates";
 import { Button } from "@lanjut/ui/components/button";
 import { Spinner } from "@lanjut/ui/components/spinner";
 import { ArrowRightIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "use-intl";
 import { useApplyTemplate } from "@/hooks/use-apply-template";
 import { Link } from "@/i18n/navigation";
 import { editorHref } from "@/lib/routes";
+import { presetLook } from "@/lib/template-preset-look";
 import { PlatformResumeCreateSheet } from "../platform-resume-create/platform-resume-create-sheet";
+import type { GalleryPreset } from "../platform-template-gallery/platform-template-gallery-item";
 
 interface PlatformTemplatePreviewActionsProps {
-  template: TemplateSummary;
+  item: GalleryPreset;
   /** The saved résumé the preview wears, or undefined for the sample. */
   target: ResumeIndexEntry | undefined;
   document: Resume | null;
@@ -29,6 +30,7 @@ export function PlatformTemplatePreviewActions(
 ) {
   const t = useTranslations("platform.templates");
   const [createOpen, setCreateOpen] = useState(false);
+  const look = useMemo(() => presetLook(props.item.preset), [props.item]);
 
   return (
     <div className="flex shrink-0 items-center gap-2 max-sm:flex-col-reverse max-sm:items-stretch">
@@ -36,12 +38,12 @@ export function PlatformTemplatePreviewActions(
         variant={props.target ? "outline" : "default"}
         onClick={() => setCreateOpen(true)}
       >
-        {t("use", { name: props.template.name })}
+        {t("use", { name: props.item.name })}
         {!props.target && <ArrowRightIcon data-icon="inline-end" />}
       </Button>
       {props.target && (
         <TargetAction
-          template={props.template}
+          item={props.item}
           target={props.target}
           document={props.document}
           inUse={props.inUse}
@@ -49,8 +51,9 @@ export function PlatformTemplatePreviewActions(
       )}
 
       <PlatformResumeCreateSheet
-        key={props.template.id}
-        templateId={props.template.id}
+        key={props.item.preset.id}
+        templateId={props.item.preset.layout}
+        look={look}
         open={createOpen}
         onOpenChange={setCreateOpen}
       />
@@ -59,7 +62,7 @@ export function PlatformTemplatePreviewActions(
 }
 
 function TargetAction(props: {
-  template: TemplateSummary;
+  item: GalleryPreset;
   target: ResumeIndexEntry;
   document: Resume | null;
   inUse: boolean;
@@ -87,7 +90,11 @@ function TargetAction(props: {
       disabled={!props.document || applying}
       onClick={async () => {
         setApplying(true);
-        await applyTemplate(props.target.id, props.template.id);
+        await applyTemplate(
+          props.target.id,
+          props.item.preset.layout,
+          presetLook(props.item.preset),
+        );
       }}
     >
       <span className="max-w-48 truncate">

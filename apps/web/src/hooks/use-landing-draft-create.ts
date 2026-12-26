@@ -7,12 +7,12 @@ import {
   draftToResume,
 } from "@/components/landing/landing-draft-resume";
 import { useRouter } from "@/i18n/navigation";
-import { EDITOR_PATHNAME, editorHref } from "@/lib/routes";
+import { editorHref, WORKSPACE_PATHNAME } from "@/lib/routes";
 import { useLandingDraftStore, useResumeStore } from "@/lib/store";
 
 /**
  * Turns the landing draft into a created résumé and opens it in the editor. An
- * untouched draft opens the dashboard's create sheet instead.
+ * untouched draft opens the workspace's create sheet instead.
  */
 export function useLandingDraftCreate() {
   const t = useTranslations("landing");
@@ -24,7 +24,7 @@ export function useLandingDraftCreate() {
   async function create() {
     const { draft, template } = useLandingDraftStore.getState();
     if (!draftHasContent(draft)) {
-      router.push(`${EDITOR_PATHNAME}?create=true`);
+      router.push(`${WORKSPACE_PATHNAME}?create=true`);
       return;
     }
     setCreating(true);

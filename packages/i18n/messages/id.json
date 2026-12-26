@@ -60,7 +60,7 @@
       },
       "nav": {
         "title": "Pindah halaman",
-        "content": "Bolak-balik antara dasbor dan galeri template dari sini."
+        "content": "Bolak-balik antara ruang kerja dan galeri template dari sini."
       },
       "replay": {
         "title": "Putar ulang kapan aja",
@@ -68,7 +68,7 @@
       },
       "navPhone": {
         "title": "Pindah halaman",
-        "content": "Buka menu ini buat bolak-balik antara dasbor dan galeri template."
+        "content": "Buka menu ini buat bolak-balik antara ruang kerja dan galeri template."
       },
       "replayPhone": {
         "title": "Putar ulang kapan aja",
@@ -77,12 +77,12 @@
     },
     "template": {
       "browse": {
-        "title": "Jelajahi template",
-        "content": "Template cuma ngubah tampilan: tipografi, spasi, aksen. Strukturnya tetap linear biar parser ATS selalu bisa baca CV kamu."
+        "title": "Template per bidang",
+        "content": "Tiap bidang menampilkan CV orang yang bekerja di bidang itu. Template hanya mengubah font, jarak, dan warna, jadi ATS tetap bisa membaca CV kamu."
       },
       "preview": {
-        "title": "Coba dulu",
-        "content": "Lihat template ini di contoh atau di salah satu CV kamu. Lalu mulai CV baru, atau pakai langsung di CV itu."
+        "title": "Buka satu",
+        "content": "Buka template untuk melihat semua halamannya dalam ukuran penuh, di contoh atau di salah satu CV kamu. Lalu mulai CV baru dengannya, atau pakai di CV itu."
       }
     },
     "editor": {
@@ -174,7 +174,7 @@
   },
   "platform": {
     "breadcrumb": {
-      "platform": "Dasbor",
+      "platform": "Ruang kerja",
       "editor": "Editor",
       "browseTemplates": "Jelajahi Template",
       "changelog": "Catatan rilis"
@@ -187,6 +187,18 @@
       "fullChangelog": "Changelog lengkap di GitHub",
       "entries": {
         "1_9_0": [
+          {
+            "title": "Tampilan baru",
+            "description": "Lanjut punya warna biru baru, logo baru, dan halaman depan baru. Perpindahan halaman juga makin halus."
+          },
+          {
+            "title": "Template sesuai bidangmu",
+            "description": "Cari template berdasarkan bidang kerja, dari software sampai kesehatan. Tiap template nunjukin contoh résumé dari bidang itu, lengkap dengan warna dan font-nya."
+          },
+          {
+            "title": "Workspace dan Pengaturan",
+            "description": "Semua résumé kamu sekarang ada di Workspace. Pengaturan ada di bawah sidebar, jadi tema, bahasa, dan semua preferensi ada di satu tempat."
+          },
           {
             "title": "Cadangkan semua profil sekaligus",
             "description": "Masukkan satu profil, beberapa yang kamu pilih, atau semuanya ke satu file cadangan. Di perangkat baru, Lanjut langsung nawarin buat memulihkannya pas pertama buka, jadi kamu nggak perlu mulai dari nol."
@@ -779,7 +791,7 @@
           },
           {
             "title": "Tur berpemandu",
-            "description": "Tur berpemandu menuntun kamu mengelilingi dasbor, template, dan editor saat pertama kali berkunjung."
+            "description": "Tur berpemandu menuntun kamu mengelilingi ruang kerja, template, dan editor saat pertama kali berkunjung."
           },
           {
             "title": "Panduan halaman depan",
@@ -847,7 +859,7 @@
     "sidebar": {
       "localFirst": "Local-First",
       "tagline": "Pembuat CV ATS",
-      "dashboard": "Dasbor",
+      "workspace": "Ruang kerja",
       "browseTemplate": "Jelajahi Template",
       "other": "Lainnya",
       "support": "Dukungan",
@@ -855,8 +867,8 @@
       "reportBug": "Ada masalah?",
       "featureRequest": "Ajukan fitur",
       "myResume": "CV Saya",
-      "backToDashboard": "Kembali ke dasbor",
-      "workspace": "Ruang kerja",
+      "pages": "Halaman",
+      "settings": "Pengaturan",
       "createResume": "Buat CV",
       "itemMenu": "Menu",
       "modify": "Ubah <b>{title}</b>",
@@ -866,7 +878,12 @@
       "delete": "Hapus",
       "label": "Navigasi aplikasi",
       "feedback": "Kirim masukan",
-      "assistantConnected": "Asisten AI terhubung"
+      "assistantConnected": "Asisten AI terhubung",
+      "version": "Versi {version}",
+      "latest": "Terbaru",
+      "changelog": "Catatan rilis",
+      "darkTheme": "Tema gelap",
+      "moreSettings": "Pengaturan lain"
     },
     "toolbar": {
       "searchResume": "Cari CV kamu",
@@ -947,7 +964,44 @@
       "previewLabel": "Pratinjau {name}",
       "applyTo": "Pakai di {title}",
       "inUse": "Sedang dipakai",
-      "heading": "Template CV ATS"
+      "heading": "Template CV ATS",
+      "allTemplates": "Kembali ke semua template",
+      "fields": {
+        "software": {
+          "title": "Rekayasa perangkat lunak",
+          "body": "Ditampilkan di CV seorang software engineer."
+        },
+        "technology": {
+          "title": "Teknologi",
+          "body": "Ditampilkan di CV seorang data scientist."
+        },
+        "creative": {
+          "title": "Kreatif dan desain",
+          "body": "Ditampilkan di CV seorang desainer brand."
+        },
+        "academic": {
+          "title": "Akademik dan riset",
+          "body": "Ditampilkan di CV seorang peneliti pascadoktoral."
+        },
+        "business": {
+          "title": "Bisnis dan keuangan",
+          "body": "Ditampilkan di CV seorang analis keuangan."
+        },
+        "healthcare": {
+          "title": "Kesehatan",
+          "body": "Ditampilkan di CV seorang perawat."
+        },
+        "education": {
+          "title": "Pendidikan",
+          "body": "Ditampilkan di CV seorang guru matematika."
+        },
+        "marketing": {
+          "title": "Pemasaran dan penjualan",
+          "body": "Ditampilkan di CV seorang manajer pemasaran digital."
+        }
+      },
+      "back": "Kembali",
+      "fieldLabel": "Bidang kerja"
     },
     "navbar": {
       "starOnGithub": "Beri bintang di GitHub"
@@ -969,7 +1023,6 @@
     "menuLabel": "Menu profil untuk {name}",
     "profiles": "Profil",
     "settings": "Pengaturan",
-    "preferences": "Preferensi",
     "addProfile": "Tambah profil baru",
     "switchTo": "Ganti ke",
     "editProfile": "Ubah profil",
@@ -990,16 +1043,11 @@
     "deleteTitle": "Hapus profil",
     "deleteDescription": "CV-nya pindah ke profil yang kamu pilih. Hanya informasi yang tersimpan di profil ini yang hilang.",
     "prefillNote": "CV ini masuk ke profil <b>{name}</b> dan dimulai dengan informasi pribadi serta ringkasannya.",
-    "preferencesDescription": "Tampilan dan gerak Lanjut di perangkat ini.",
     "theme": "Tema",
-    "themeDescription": "Terang, gelap, atau ikut perangkat kamu.",
     "themeLight": "Terang",
     "themeDark": "Gelap",
     "themeSystem": "Sistem",
-    "languageDescription": "Bahasa aplikasi. Setiap CV punya bahasanya sendiri.",
-    "animationDescription": "Mati menghentikan gerakan di layar. Sistem mengikuti perangkat kamu.",
     "developerMode": "Mode developer",
-    "developerModeDescription": "Menambahkan tombol Form dan Kode di editor. Edit CV sebagai Markdown, YAML, atau JSON.",
     "active": "Aktif",
     "useProfile": "Pakai profil ini",
     "draftHint": "Belum disimpan",
@@ -1135,7 +1183,13 @@
       "countSame": "{count} sudah sama"
     },
     "newCreated": "{name} udah tersimpan di perangkat ini.",
-    "newSwitch": "Ganti"
+    "newSwitch": "Ganti",
+    "preferences": "Preferensi",
+    "preferencesDescription": "Tampilan dan gerak Lanjut di perangkat ini.",
+    "animationDescription": "Mati menghentikan gerakan di layar. Sistem mengikuti perangkat kamu.",
+    "developerModeDescription": "Menambahkan tombol Form dan Kode di editor. Edit CV sebagai Markdown, YAML, atau JSON.",
+    "themeDescription": "Terang, gelap, atau ikut perangkat kamu.",
+    "languageDescription": "Bahasa aplikasi. Setiap CV punya bahasanya sendiri."
   },
   "forms": {
     "common": {
@@ -1437,7 +1491,7 @@
       "notFound": "CV nggak ketemu",
       "didYouMean": "maksud kamu:",
       "notExist": "CV ini nggak ada di penyimpanan browser ini.",
-      "dashboard": "Dasbor",
+      "workspace": "Ruang kerja",
       "browseTemplates": "Jelajahi Template",
       "showSection": "Tampilkan bagian",
       "hideSection": "Sembunyikan bagian",

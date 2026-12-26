@@ -60,7 +60,7 @@
       },
       "nav": {
         "title": "Se déplacer",
-        "content": "Passez d'ici à votre tableau de bord et aux modèles."
+        "content": "Passez d'ici à votre espace de travail et aux modèles."
       },
       "replay": {
         "title": "Revoir à tout moment",
@@ -68,7 +68,7 @@
       },
       "navPhone": {
         "title": "Se déplacer",
-        "content": "Ouvrez ce menu pour passer à votre tableau de bord et aux modèles."
+        "content": "Ouvrez ce menu pour passer à votre espace de travail et aux modèles."
       },
       "replayPhone": {
         "title": "Revoir à tout moment",
@@ -77,12 +77,12 @@
     },
     "template": {
       "browse": {
-        "title": "Parcourir les modèles",
-        "content": "Les modèles changent seulement la présentation : typographie, espacement, accents. La structure reste linéaire, pour que les ATS puissent toujours lire votre CV."
+        "title": "Modèles par domaine",
+        "content": "Chaque domaine montre le CV d'une personne qui y travaille. Un modèle change seulement les polices, les espacements et les couleurs : les logiciels ATS lisent toujours votre CV."
       },
       "preview": {
-        "title": "Essayez-le",
-        "content": "Affichez le modèle sur l'exemple ou sur l'un de vos CV. Ensuite, commencez un nouveau CV avec, ou appliquez-le à ce CV."
+        "title": "Ouvrez-en un",
+        "content": "Ouvrez un modèle pour voir chaque page en taille réelle, sur l'exemple ou sur l'un de vos CV. Ensuite, commencez un nouveau CV avec, ou appliquez-le."
       }
     },
     "editor": {
@@ -174,7 +174,7 @@
   },
   "platform": {
     "breadcrumb": {
-      "platform": "Tableau de bord",
+      "platform": "Espace de travail",
       "editor": "Éditeur",
       "browseTemplates": "Parcourir les modèles",
       "changelog": "Nouveautés"
@@ -187,6 +187,18 @@
       "fullChangelog": "Historique complet sur GitHub",
       "entries": {
         "1_9_0": [
+          {
+            "title": "Un nouveau look",
+            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil. Les pages changent plus en douceur pendant que vous travaillez."
+          },
+          {
+            "title": "Des modèles pour votre métier",
+            "description": "Parcourez les modèles par domaine, du logiciel à la santé. Chacun montre un CV d’exemple de ce domaine, avec ses couleurs et sa police."
+          },
+          {
+            "title": "Espace de travail et Paramètres",
+            "description": "Vos CV sont maintenant dans l’Espace de travail. Les Paramètres sont en bas de la barre latérale, avec le thème, la langue et toutes vos préférences au même endroit."
+          },
           {
             "title": "Sauvegardez tous vos profils d’un coup",
             "description": "Mettez un profil, ceux que vous choisissez, ou tous dans un seul fichier de sauvegarde. Sur un nouvel appareil, Lanjut vous propose de le restaurer dès la première visite, pour ne pas repartir de zéro."
@@ -779,7 +791,7 @@
           },
           {
             "title": "Visite guidée",
-            "description": "Une visite guidée vous présente le tableau de bord, les modèles et l'éditeur lors de votre première visite."
+            "description": "Une visite guidée vous présente l'espace de travail, les modèles et l'éditeur lors de votre première visite."
           },
           {
             "title": "Présentation sur la page d'accueil",
@@ -847,7 +859,7 @@
     "sidebar": {
       "localFirst": "Local d'abord",
       "tagline": "Créateur de CV ATS",
-      "dashboard": "Tableau de bord",
+      "workspace": "Espace de travail",
       "browseTemplate": "Parcourir les modèles",
       "other": "Autre",
       "support": "Soutenir",
@@ -855,8 +867,8 @@
       "reportBug": "Signaler un bug",
       "featureRequest": "Demander une fonctionnalité",
       "myResume": "Mes CV",
-      "backToDashboard": "Retour au tableau de bord",
-      "workspace": "Espace de travail",
+      "pages": "Pages",
+      "settings": "Paramètres",
       "createResume": "Créer un CV",
       "itemMenu": "Menu",
       "modify": "Modifier <b>{title}</b>",
@@ -866,7 +878,12 @@
       "delete": "Supprimer",
       "label": "Navigation de l'application",
       "feedback": "Envoyer un retour",
-      "assistantConnected": "Assistant IA connecté"
+      "assistantConnected": "Assistant IA connecté",
+      "version": "Version {version}",
+      "latest": "Dernière",
+      "changelog": "Nouveautés",
+      "darkTheme": "Thème sombre",
+      "moreSettings": "Plus de paramètres"
     },
     "toolbar": {
       "searchResume": "Rechercher dans vos CV",
@@ -947,7 +964,44 @@
       "previewLabel": "Aperçu de {name}",
       "applyTo": "Appliquer à {title}",
       "inUse": "Utilisé",
-      "heading": "Modèles de CV ATS"
+      "heading": "Modèles de CV ATS",
+      "allTemplates": "Retour à tous les modèles",
+      "fields": {
+        "software": {
+          "title": "Développement logiciel",
+          "body": "Présenté sur le CV d'une ingénieure logiciel."
+        },
+        "technology": {
+          "title": "Technologie",
+          "body": "Présenté sur le CV d'un data scientist."
+        },
+        "creative": {
+          "title": "Création et design",
+          "body": "Présenté sur le CV d'une directrice artistique."
+        },
+        "academic": {
+          "title": "Recherche et enseignement supérieur",
+          "body": "Présenté sur le CV d'une chercheuse postdoctorante."
+        },
+        "business": {
+          "title": "Finance et gestion",
+          "body": "Présenté sur le CV d'un analyste financier."
+        },
+        "healthcare": {
+          "title": "Santé",
+          "body": "Présenté sur le CV d'une infirmière."
+        },
+        "education": {
+          "title": "Enseignement",
+          "body": "Présenté sur le CV d'un professeur de mathématiques."
+        },
+        "marketing": {
+          "title": "Marketing et vente",
+          "body": "Présenté sur le CV d'une responsable marketing digital."
+        }
+      },
+      "back": "Retour",
+      "fieldLabel": "Domaine"
     },
     "navbar": {
       "starOnGithub": "Mettre une étoile sur GitHub"
@@ -969,7 +1023,6 @@
     "menuLabel": "Menu du profil de {name}",
     "profiles": "Profils",
     "settings": "Paramètres",
-    "preferences": "Préférences",
     "addProfile": "Ajouter un profil",
     "switchTo": "Passer à",
     "editProfile": "Modifier le profil",
@@ -990,16 +1043,11 @@
     "deleteTitle": "Supprimer le profil",
     "deleteDescription": "Ses CV passent dans le profil de votre choix. Seules les informations enregistrées dans ce profil disparaissent.",
     "prefillNote": "Ce CV va dans le profil <b>{name}</b> et part de ses informations personnelles et de son résumé.",
-    "preferencesDescription": "L'apparence et les animations de Lanjut sur cet appareil.",
     "theme": "Thème",
-    "themeDescription": "Clair, sombre, ou comme votre appareil.",
     "themeLight": "Clair",
     "themeDark": "Sombre",
     "themeSystem": "Système",
-    "languageDescription": "La langue de l'app. Chaque CV garde la sienne.",
-    "animationDescription": "Désactivé arrête les mouvements à l'écran. Système suit votre appareil.",
     "developerMode": "Mode développeur",
-    "developerModeDescription": "Ajoute un sélecteur Formulaire et Code à l'éditeur. Modifiez un CV en Markdown, YAML ou JSON.",
     "active": "Actif",
     "useProfile": "Utiliser ce profil",
     "draftHint": "Pas encore enregistré",
@@ -1135,7 +1183,13 @@
       "countSame": "{count} à jour"
     },
     "newCreated": "{name} est enregistré sur cet appareil.",
-    "newSwitch": "Y passer"
+    "newSwitch": "Y passer",
+    "preferences": "Préférences",
+    "preferencesDescription": "L'apparence et les animations de Lanjut sur cet appareil.",
+    "animationDescription": "Désactivé arrête les mouvements à l'écran. Système suit votre appareil.",
+    "developerModeDescription": "Ajoute un sélecteur Formulaire et Code à l'éditeur. Modifiez un CV en Markdown, YAML ou JSON.",
+    "themeDescription": "Clair, sombre, ou comme votre appareil.",
+    "languageDescription": "La langue de l'app. Chaque CV garde la sienne."
   },
   "forms": {
     "common": {
@@ -1437,7 +1491,7 @@
       "notFound": "CV introuvable",
       "didYouMean": "vouliez-vous dire :",
       "notExist": "Ce CV n'existe pas dans le stockage de ce navigateur.",
-      "dashboard": "Tableau de bord",
+      "workspace": "Espace de travail",
       "browseTemplates": "Voir les modèles",
       "showSection": "Afficher la section",
       "hideSection": "Masquer la section",

@@ -1,35 +1,31 @@
-import type { TemplateSummary } from "@lanjut/resume/templates";
 import { useTranslations } from "use-intl";
-import type { ResumePreview } from "@/components/editor/resume-preview";
 import { PlatformTemplateTileLabel } from "../platform-template-tile/platform-template-tile-label";
 import { PlatformTemplateTilePaper } from "../platform-template-tile/platform-template-tile-paper";
+import type { GalleryPreset } from "./platform-template-gallery-item";
 
-interface PlatformTemplateCardProps {
+/** A preset's first page and name. A press opens the preset's preview. */
+export function PlatformTemplateGalleryCard(props: {
   id: string | undefined;
-  template: TemplateSummary;
-  preview: ResumePreview;
+  item: GalleryPreset;
   onOpen: () => void;
-}
-
-/** Below `lg`: a template tile that opens its preview in a drawer. */
-export function PlatformTemplateCard(props: PlatformTemplateCardProps) {
+}) {
   const t = useTranslations("platform.templates");
 
   return (
     <button
       id={props.id}
       type="button"
-      aria-label={t("previewLabel", { name: props.template.name })}
+      aria-label={t("previewLabel", { name: props.item.name })}
       onClick={props.onOpen}
       className="group/tile flex h-full w-full cursor-pointer flex-col gap-2.5 rounded-md text-left outline-none"
     >
       <PlatformTemplateTilePaper
-        template={props.template.id}
-        preview={props.preview}
+        template={props.item.preset.layout}
+        preview={props.item.preview}
       />
       <PlatformTemplateTileLabel
-        name={props.template.name}
-        description={props.template.description}
+        name={props.item.name}
+        description={props.item.description}
       />
     </button>
   );

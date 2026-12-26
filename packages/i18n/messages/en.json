@@ -60,7 +60,7 @@
       },
       "nav": {
         "title": "Get around",
-        "content": "Switch between your dashboard and the templates from here."
+        "content": "Switch between your workspace and the templates from here."
       },
       "replay": {
         "title": "Replay anytime",
@@ -68,7 +68,7 @@
       },
       "navPhone": {
         "title": "Get around",
-        "content": "Open this menu to switch between your dashboard and the templates."
+        "content": "Open this menu to switch between your workspace and the templates."
       },
       "replayPhone": {
         "title": "Replay anytime",
@@ -77,12 +77,12 @@
     },
     "template": {
       "browse": {
-        "title": "Browse templates",
-        "content": "Templates change presentation only: typography, spacing, accents. The structure stays linear so ATS parsers can always read your resume."
+        "title": "Templates by field",
+        "content": "Each field shows the resume of someone who works in it. A template changes only fonts, spacing, and colors, so ATS parsers can always read your resume."
       },
       "preview": {
-        "title": "Try it on",
-        "content": "Preview the template on the sample or on one of your resumes. Then start a new resume with it, or apply it to that one."
+        "title": "Open one",
+        "content": "Open a template to see every page at full size, on the sample or on one of your resumes. Then start a new resume with it, or apply it."
       }
     },
     "editor": {
@@ -174,7 +174,7 @@
   },
   "platform": {
     "breadcrumb": {
-      "platform": "Dashboard",
+      "platform": "Workspace",
       "editor": "Editor",
       "browseTemplates": "Browse Templates",
       "changelog": "Changelog"
@@ -187,6 +187,18 @@
       "fullChangelog": "Full changelog on GitHub",
       "entries": {
         "1_9_0": [
+          {
+            "title": "A fresh new look",
+            "description": "Lanjut has a new blue color, a new logo, and a new home page. Pages move more smoothly as you work."
+          },
+          {
+            "title": "Templates for your field",
+            "description": "Browse templates by field of work, from software to healthcare. Each one shows a sample résumé from that field, with its own colors and font."
+          },
+          {
+            "title": "Workspace and Settings",
+            "description": "Your résumés now live under Workspace. Settings sits at the bottom of the sidebar, with the theme, the language, and every preference in one place."
+          },
           {
             "title": "Back up all your profiles at once",
             "description": "Put one profile, the ones you pick, or all of them in one backup file. On a new device, Lanjut offers to restore it on your first visit, so you do not start from scratch."
@@ -779,7 +791,7 @@
           },
           {
             "title": "Guided tour",
-            "description": "A guided tour walks you through the dashboard, the templates, and the editor on your first visit."
+            "description": "A guided tour walks you through the workspace, the templates, and the editor on your first visit."
           },
           {
             "title": "Landing page walkthrough",
@@ -847,7 +859,7 @@
     "sidebar": {
       "localFirst": "Local-First",
       "tagline": "ATS Resume Builder",
-      "dashboard": "Dashboard",
+      "workspace": "Workspace",
       "browseTemplate": "Browse Template",
       "other": "Other",
       "support": "Support",
@@ -855,8 +867,8 @@
       "reportBug": "Report a bug",
       "featureRequest": "Feature request",
       "myResume": "My Resume",
-      "backToDashboard": "Back to dashboard",
-      "workspace": "Workspace",
+      "pages": "Pages",
+      "settings": "Settings",
       "createResume": "Create Resume",
       "itemMenu": "Menu",
       "modify": "Modify <b>{title}</b>",
@@ -866,7 +878,12 @@
       "delete": "Delete",
       "label": "App navigation",
       "feedback": "Send feedback",
-      "assistantConnected": "AI assistant connected"
+      "assistantConnected": "AI assistant connected",
+      "version": "Version {version}",
+      "latest": "Latest",
+      "changelog": "Changelog",
+      "darkTheme": "Dark theme",
+      "moreSettings": "More settings"
     },
     "toolbar": {
       "searchResume": "Search your resume",
@@ -947,7 +964,44 @@
       "previewLabel": "Preview of {name}",
       "applyTo": "Apply to {title}",
       "inUse": "In use",
-      "heading": "ATS resume templates"
+      "heading": "ATS resume templates",
+      "allTemplates": "Back to all templates",
+      "fields": {
+        "software": {
+          "title": "Software engineering",
+          "body": "Shown on the résumé of a software engineer."
+        },
+        "technology": {
+          "title": "Technology",
+          "body": "Shown on the résumé of a data scientist."
+        },
+        "creative": {
+          "title": "Creative and design",
+          "body": "Shown on the résumé of a brand designer."
+        },
+        "academic": {
+          "title": "Academic and research",
+          "body": "Shown on the résumé of a postdoctoral researcher."
+        },
+        "business": {
+          "title": "Business and finance",
+          "body": "Shown on the résumé of a financial analyst."
+        },
+        "healthcare": {
+          "title": "Healthcare",
+          "body": "Shown on the résumé of a registered nurse."
+        },
+        "education": {
+          "title": "Education",
+          "body": "Shown on the résumé of a mathematics teacher."
+        },
+        "marketing": {
+          "title": "Marketing and sales",
+          "body": "Shown on the résumé of a digital marketing manager."
+        }
+      },
+      "back": "Back",
+      "fieldLabel": "Field of work"
     },
     "navbar": {
       "starOnGithub": "Star on GitHub"
@@ -969,7 +1023,6 @@
     "menuLabel": "Profile menu for {name}",
     "profiles": "Profiles",
     "settings": "Settings",
-    "preferences": "Preferences",
     "addProfile": "Add new profile",
     "switchTo": "Switch to",
     "editProfile": "Edit profile",
@@ -990,16 +1043,11 @@
     "deleteTitle": "Delete profile",
     "deleteDescription": "Its resumes move to a profile you pick. Only the information saved in this profile goes away.",
     "prefillNote": "This resume goes into the profile <b>{name}</b> and starts with its personal information and summary.",
-    "preferencesDescription": "How Lanjut looks and moves on this device.",
     "theme": "Theme",
-    "themeDescription": "Light, dark, or the same as your device.",
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "System",
-    "languageDescription": "The language of the app. Each resume keeps its own.",
-    "animationDescription": "Off stops movement on screen. System follows your device.",
     "developerMode": "Developer mode",
-    "developerModeDescription": "Adds a Form and Code switch to the editor. Edit a resume as Markdown, YAML, or JSON.",
     "active": "Active",
     "useProfile": "Use this profile",
     "draftHint": "Not saved yet",
@@ -1135,7 +1183,13 @@
       "countSame": "{count} up to date"
     },
     "newCreated": "{name} is saved on this device.",
-    "newSwitch": "Switch"
+    "newSwitch": "Switch",
+    "preferences": "Preferences",
+    "preferencesDescription": "How Lanjut looks and moves on this device.",
+    "animationDescription": "Off stops movement on screen. System follows your device.",
+    "developerModeDescription": "Adds a Form and Code switch to the editor. Edit a resume as Markdown, YAML, or JSON.",
+    "themeDescription": "Light, dark, or the same as your device.",
+    "languageDescription": "The language of the app. Each resume keeps its own."
   },
   "forms": {
     "common": {
@@ -1437,7 +1491,7 @@
       "notFound": "Resume not found",
       "didYouMean": "did you mean:",
       "notExist": "This resume doesn't exist in this browser's storage.",
-      "dashboard": "Dashboard",
+      "workspace": "Workspace",
       "browseTemplates": "Browse Templates",
       "showSection": "Show section",
       "hideSection": "Hide section",

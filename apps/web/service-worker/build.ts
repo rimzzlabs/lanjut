@@ -32,7 +32,7 @@ const REQUIRED_PAGES = pipe(
   routing.locales,
   A.flatMap((locale) =>
     A.map(
-      ["/", "/editor", "/template", "/profile", "/changelog", "/404"],
+      ["/", "/workspace", "/template", "/profile", "/changelog", "/404"],
       (page) => localizePath(page, locale),
     ),
   ),

@@ -379,12 +379,25 @@ html:not([data-recent]) [data-library-loading="some"] {
   display: none;
 }
 
-/* /editor and /editor/<id> are one file with a static shell for each route.
+/* /workspace and /workspace/<id> are one file with a static shell for each route.
    The head script names the route on <html>, and the other shell stays out.
    With no script, the library shows. */
 html[data-workspace="editor"] [data-workspace-view="library"],
 html:not([data-workspace="editor"]) [data-workspace-view="editor"] {
   display: none;
+}
+
+/* The template page's static shell holds the gallery and, from lg, the
+   preview of one preset. The head script marks a preset in the address, and
+   the other view stays out. */
+html:not([data-template-open]) [data-template-view="split"] {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  html[data-template-open] [data-template-view="gallery"] {
+    display: none;
+  }
 }
 
 /* The landing hero entrance, in CSS so the static sections ship no JavaScript.

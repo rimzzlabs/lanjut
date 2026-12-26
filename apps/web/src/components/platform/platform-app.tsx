@@ -8,14 +8,13 @@ import {
 } from "react";
 import { useTranslations } from "use-intl";
 import { Redirect, Route, Switch } from "wouter";
-import { ChangelogPage } from "@/components/changelog/changelog-page";
 import { EditorWorkspaceSkeleton } from "@/components/editor/editor-workspace-skeleton";
 import { PlatformAppRouter } from "@/components/platform/platform-app-router";
-import { PlatformDashboardSkeleton } from "@/components/platform/platform-dashboard-skeleton";
 import { PlatformProfilesSkeleton } from "@/components/platform/platform-profiles-skeleton";
 import { PlatformShell } from "@/components/platform/platform-shell";
 import { StaticShellContext } from "@/components/platform/platform-static-shell";
 import { PlatformTemplatesSkeleton } from "@/components/platform/platform-templates-skeleton";
+import { PlatformWorkspaceSkeleton } from "@/components/platform/platform-workspace-skeleton";
 import { AppProviders } from "@/components/shared/app-providers";
 import { DesktopAssistantBridge } from "@/components/shared/desktop-assistant-bridge";
 import type { IslandProps } from "@/components/shared/providers";
@@ -23,17 +22,17 @@ import { useEditorId } from "@/hooks/use-editor-id";
 import type { WorkspaceView } from "@/hooks/use-workspace-view";
 import { IS_DESKTOP } from "@/lib/build-target";
 import {
-  CHANGELOG_PATHNAME,
-  EDITOR_DOCUMENT_ROUTE,
-  EDITOR_PATHNAME,
+  editorHref,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
+  WORKSPACE_DOCUMENT_ROUTE,
+  WORKSPACE_PATHNAME,
 } from "@/lib/routes";
 import { SITE } from "@/lib/site";
 
-const PlatformDashboard = lazy(() =>
-  import("@/components/platform/platform-dashboard").then((module) => ({
-    default: module.PlatformDashboard,
+const PlatformWorkspace = lazy(() =>
+  import("@/components/platform/platform-workspace").then((module) => ({
+    default: module.PlatformWorkspace,
   })),
 );
 const PlatformTemplates = lazy(() =>
@@ -52,8 +51,7 @@ const EditorWorkspace = lazy(() =>
   })),
 );
 
-type LazyPage = WorkspaceView | "templates" | "profiles";
-type AppPage = LazyPage | "changelog";
+type AppPage = WorkspaceView | "templates" | "profiles";
 
 // The library and the templates keep the titles their pages are indexed
 // under: search engines read the title after this effect runs.
@@ -62,17 +60,20 @@ const PAGE_TITLE_KEYS: Record<AppPage, string> = {
   editor: "editor.chrome.editorTitle",
   templates: "meta.templateTitle",
   profiles: "profile.profiles",
-  changelog: "meta.changelogTitle",
 };
 
 // What each page shows inside the shell while its code loads: a skeleton of
 // the page itself, not a spinner.
-const PAGE_SKELETONS: Record<LazyPage, ReactNode> = {
-  library: <PlatformDashboardSkeleton />,
+const PAGE_SKELETONS: Record<AppPage, ReactNode> = {
+  library: <PlatformWorkspaceSkeleton />,
   editor: <EditorWorkspaceSkeleton />,
   templates: <PlatformTemplatesSkeleton />,
   profiles: <PlatformProfilesSkeleton />,
 };
+
+// The desktop app has no Worker to forward an old address, and a webview can
+// still reload one from before the move to /workspace.
+const LEGACY_DOCUMENT_ROUTE = "/editor/:id";
 
 /** Marks the static shells that a page ships beside the app (`platform-app-page.astro`). */
 export const STATIC_SHELL_ATTRIBUTE = "data-static-shell";
@@ -97,17 +98,17 @@ function PlatformAppFrame(props: PlatformAppFrameProps) {
             <Route path={PROFILE_PATHNAME}>
               <Page page="profiles" />
             </Route>
-            <Route path={CHANGELOG_PATHNAME}>
-              <Page page="changelog" />
-            </Route>
-            <Route path={EDITOR_DOCUMENT_ROUTE}>
+            <Route path={WORKSPACE_DOCUMENT_ROUTE}>
               <Page page="editor" />
             </Route>
-            <Route path={EDITOR_PATHNAME}>
+            <Route path={WORKSPACE_PATHNAME}>
               <Page page="library" />
             </Route>
+            <Route path={LEGACY_DOCUMENT_ROUTE}>
+              {(params) => <Redirect to={editorHref(params.id)} replace />}
+            </Route>
             <Route>
-              <Redirect to={EDITOR_PATHNAME} replace />
+              <Redirect to={WORKSPACE_PATHNAME} replace />
             </Route>
           </Switch>
         </PlatformShell>
@@ -117,9 +118,9 @@ function PlatformAppFrame(props: PlatformAppFrameProps) {
 }
 
 /**
- * The app: the shell around the library, the editor, the templates, the
- * profiles, and the changelog. One root serves `/editor`, `/template`,
- * `/profile`, and `/changelog`, so moving between them keeps the shell and
+ * The app: the shell around the library, the editor, the templates, and the
+ * profiles. One root serves `/workspace`, `/template`, and `/profile`, so
+ * moving between them keeps the shell and
  * loads only the content, with a skeleton of that page inside the shell.
  */
 export function PlatformApp(props: IslandProps) {
@@ -152,7 +153,7 @@ function removeStaticShells() {
 
 /**
  * The app as static HTML, for the first paint of a document load: the shell
- * around the skeleton of the page, or around the changelog itself. It loads
+ * around the skeleton of the page. It loads
  * no page code and reads no storage, so the build can render it.
  */
 export function PlatformAppStatic(props: IslandProps) {
@@ -164,7 +165,6 @@ export function PlatformAppStatic(props: IslandProps) {
 }
 
 function PlatformStaticPage(props: { page: AppPage }) {
-  if (props.page === "changelog") return <ChangelogPage />;
   return PAGE_SKELETONS[props.page];
 }
 
@@ -176,11 +176,6 @@ function PlatformAppPage(props: { page: AppPage }) {
     document.title = `${title} · ${SITE.name}`;
   }, [title]);
 
-  // The changelog ships with the app, so it needs no boundary. React outlines
-  // a large boundary into a hidden block that a script reveals, and a crawler
-  // that runs no script would read the build's changelog as hidden.
-  if (props.page === "changelog") return <ChangelogPage />;
-
   return (
     <Suspense fallback={PAGE_SKELETONS[props.page]}>
       <PlatformAppPageView page={props.page} />
@@ -188,11 +183,11 @@ function PlatformAppPage(props: { page: AppPage }) {
   );
 }
 
-function PlatformAppPageView(props: { page: LazyPage }) {
+function PlatformAppPageView(props: { page: AppPage }) {
   const id = useEditorId();
 
   if (props.page === "templates") return <PlatformTemplates />;
   if (props.page === "profiles") return <PlatformProfiles />;
-  if (props.page === "library") return <PlatformDashboard />;
+  if (props.page === "library") return <PlatformWorkspace />;
   return <EditorWorkspace key={id} />;
 }

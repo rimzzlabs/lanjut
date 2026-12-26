@@ -6,7 +6,7 @@ import { PlatformPageScroll } from "./platform-page-scroll";
  * The library while its code loads: the body the library shows while it
  * reads the résumés, so the two hand over without a jump.
  */
-export function PlatformDashboardSkeleton() {
+export function PlatformWorkspaceSkeleton() {
   const t = useTranslations("platform.sidebar");
 
   return (

@@ -1,18 +1,28 @@
 import { ScrollArea } from "@lanjut/ui/components/scroll-area";
 import { cn } from "@lanjut/ui/lib/utils";
+import { A } from "@mobily/ts-belt";
 import { ClockCounterClockwiseIcon } from "@phosphor-icons/react";
-import { useEffect, useId, useRef } from "react";
-import { useTranslations } from "use-intl";
-import { CHANGELOG, changelogAnchor } from "@/lib/changelog";
+import { useEffect, useId, useMemo, useRef } from "react";
+import { useActiveHeading } from "@/hooks/use-active-heading";
+import { changelogAnchor } from "@/lib/changelog";
+
+interface ChangelogVersionsProps {
+  label: string;
+  versions: ReadonlyArray<string>;
+}
 
 /**
  * From `xl`: every version, as links down the page, with the one being read
  * marked. The list scrolls on its own and keeps the marked version in view.
  */
-export function ChangelogVersions(props: { active: string }) {
-  const t = useTranslations("platform.changelog");
+export function ChangelogVersions(props: ChangelogVersionsProps) {
   const headingId = useId();
   const listRef = useRef<HTMLUListElement>(null);
+  const anchors = useMemo(
+    () => A.map(props.versions, changelogAnchor),
+    [props.versions],
+  );
+  const active = useActiveHeading(anchors);
 
   useEffect(() => {
     const list = listRef.current;
@@ -20,7 +30,7 @@ export function ChangelogVersions(props: { active: string }) {
       '[data-slot="scroll-area-viewport"]',
     );
     const link = list?.querySelector<HTMLElement>('[aria-current="location"]');
-    if (!viewport || !link || !props.active) return;
+    if (!viewport || !link || !active) return;
 
     const view = viewport.getBoundingClientRect();
     const box = link.getBoundingClientRect();
@@ -28,30 +38,26 @@ export function ChangelogVersions(props: { active: string }) {
     if (box.bottom > view.bottom) {
       viewport.scrollBy({ top: box.bottom - view.bottom });
     }
-  }, [props.active]);
+  }, [active]);
 
-  // The rail sticks 2rem under the top of the page panel and stops 2rem above
-  // its bottom. The panel is the window less the 4rem navbar and its 1px top
-  // border.
+  // The rail sticks 6rem under the top of the window, below the navbar, and
+  // stops 1.5rem above its bottom.
   return (
     <nav
       aria-labelledby={headingId}
-      className="sticky top-8 grid max-h-[calc(100svh-8rem-1px)] grid-rows-[auto_minmax(0,1fr)] gap-3 self-start max-xl:hidden"
+      className="grid max-h-[calc(100svh-7.5rem)] grid-rows-[auto_minmax(0,1fr)] gap-3"
     >
-      <h2
-        id={headingId}
-        className="flex items-center gap-2 text-sm font-medium"
-      >
-        <ClockCounterClockwiseIcon className="size-4" />
-        {t("versions")}
-      </h2>
+      <p id={headingId} className="flex items-center gap-2 text-sm font-medium">
+        <ClockCounterClockwiseIcon aria-hidden className="size-4" />
+        {props.label}
+      </p>
       <ScrollArea className="min-h-0">
         <ul ref={listRef} className="flex flex-col pr-3">
-          {CHANGELOG.map((entry) => (
+          {props.versions.map((version) => (
             <ChangelogVersionLink
-              key={entry.version}
-              version={entry.version}
-              active={changelogAnchor(entry.version) === props.active}
+              key={version}
+              version={version}
+              active={changelogAnchor(version) === active}
             />
           ))}
         </ul>

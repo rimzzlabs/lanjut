@@ -3,7 +3,7 @@ import { PlatformApp } from "./platform-app";
 
 /**
  * The desktop build's root page. Tauri serves it for any path that has no file
- * of its own, such as /editor/<id> on a reload, so the language and the route
+ * of its own, such as /workspace/<id> on a reload, so the language and the route
  * come from the address, not from the page that was built.
  */
 export function PlatformAppFromLocation() {

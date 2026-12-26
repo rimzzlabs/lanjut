@@ -28,7 +28,10 @@ export function PlatformResumeCreateTemplateGrid(
       {SORTED_TEMPLATES.map((template) => (
         <PlatformTemplateTileRadio
           key={template.id}
-          template={template}
+          value={template.id}
+          layout={template.id}
+          name={template.name}
+          description={template.description}
           preview={props.preview}
         />
       ))}

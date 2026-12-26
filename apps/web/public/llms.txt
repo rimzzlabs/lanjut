@@ -3,7 +3,7 @@
 > Lanjut is a free, open-source ATS resume builder (a CV builder too) that runs in the browser with no account. Resumes stay on the person's own device; nothing is uploaded to a server.
 
 - Website: https://lanjut.org (English), https://lanjut.org/id (Indonesian), and https://lanjut.org/fr (French)
-- Start a resume: https://lanjut.org/editor
+- Start a resume: https://lanjut.org/workspace
 - Templates: https://lanjut.org/template
 - Changelog: https://lanjut.org/changelog (Markdown: https://lanjut.org/changelog.md, Indonesian: https://lanjut.org/id/changelog.md, French: https://lanjut.org/fr/changelog.md)
 - Source code (AGPL-3.0): https://github.com/rimzzlabs/lanjut
@@ -33,7 +33,7 @@
 ## Pages
 
 - [Home](https://lanjut.org): what Lanjut does, a picture of the editor, the four steps from a blank page to a download, what an ATS does with a resume, a live demo of the text an ATS reads back from a resume, a template for each kind of job, resume or CV, common questions, and the guides
-- [Editor](https://lanjut.org/editor): start from a blank page, the sample, a resume file, or a template
+- [Editor](https://lanjut.org/workspace): start from a blank page, the sample, a resume file, or a template
 - [Templates](https://lanjut.org/template): the twenty templates, each shown on a full page
 - [Changelog](https://lanjut.org/changelog): the highlights of every release, newest first. The same history as Markdown: [changelog.md](https://lanjut.org/changelog.md)
 - [Feedback](https://lanjut.org/feedback): report a bug or suggest an idea, with no account needed

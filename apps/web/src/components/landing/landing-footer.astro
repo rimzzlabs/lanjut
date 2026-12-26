@@ -11,9 +11,9 @@ import { GUIDE_PATHNAME, GUIDE_SLUGS, guidePath } from "@/lib/guides";
 import {
   CHANGELOG_PATHNAME,
   DOWNLOAD_PATHNAME,
-  EDITOR_PATHNAME,
   PRIVACY_PATHNAME,
   TEMPLATE_PATHNAME,
+  WORKSPACE_PATHNAME,
 } from "@/lib/routes";
 import { CONTRIBUTING_URL, DONATION_LINKS, REPO_URL } from "@/lib/site";
 import LandingGithubStars from "./landing-github-stars.astro";
@@ -82,7 +82,7 @@ const GROUPS: ReadonlyArray<FooterGroup> = [
     id: "footer-product",
     title: t("product"),
     links: [
-      { label: t("editor"), href: localizePath(EDITOR_PATHNAME, locale) },
+      { label: t("editor"), href: localizePath(WORKSPACE_PATHNAME, locale) },
       { label: t("templates"), href: localizePath(TEMPLATE_PATHNAME, locale) },
       { label: t("download"), href: localizePath(DOWNLOAD_PATHNAME, locale) },
       {

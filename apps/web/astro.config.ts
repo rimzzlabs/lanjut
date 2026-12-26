@@ -16,7 +16,7 @@ const desktop = process.env.LANJUT_TARGET === "desktop";
 
 /**
  * The Worker routes page requests in production: it forwards older addresses
- * and serves the editor page for /editor/<id>. Pages in `astro dev` never pass
+ * and serves the workspace page for /workspace/<id>. Pages in `astro dev` never pass
  * through it, so the dev server applies the same rules here. It reads the raw
  * request, because Astro hides the query of a static page.
  */
