@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.9.0](https://github.com/rimzzlabs/lanjut/compare/v1.8.4...v1.9.0) (2026-12-26)
+
+
+### Features
+
+* add a job tracker with a keyword match score ([#299](https://github.com/rimzzlabs/lanjut/issues/299)) ([e6a2cd0](https://github.com/rimzzlabs/lanjut/commit/e6a2cd01276f65a6a34639788ef64b1470da9719))
+* give the job tracker cards, company icons, and autosave ([#300](https://github.com/rimzzlabs/lanjut/issues/300)) ([5b16dd2](https://github.com/rimzzlabs/lanjut/commit/5b16dd25bb428b69c63e4a40c4e53989c12161b8))
+* overhaul the brand, landing page, and app with cobalt ([#295](https://github.com/rimzzlabs/lanjut/issues/295)) ([328da2a](https://github.com/rimzzlabs/lanjut/commit/328da2afb7f712f5e25af6b43e3e39ad6ef1ee44))
+
 ## [1.8.4](https://github.com/rimzzlabs/lanjut/compare/v1.8.3...v1.8.4) (2026-12-25)
 
 
