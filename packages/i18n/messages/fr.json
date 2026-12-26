@@ -205,7 +205,7 @@
           },
           {
             "title": "Suivez vos candidatures",
-            "description": "Le nouveau suivi des candidatures garde chaque offre avec son étape, le CV envoyé et vos notes. Collez la description du poste pour voir à quel point votre CV y correspond et quels mots-clés lui manquent."
+            "description": "Le nouveau suivi des candidatures garde chaque offre avec son étape, les liens utiles, le CV envoyé et vos notes. Chaque carte montre où en est la candidature et depuis quand, et chaque modification est enregistrée pendant la saisie. Collez la description du poste pour voir à quel point votre CV y correspond et quels mots-clés lui manquent."
           }
         ],
         "1_8_4": [
@@ -2289,6 +2289,10 @@
         "title": "Contributeurs.",
         "body": "La page d'accueil montre les personnes qui développent Lanjut. Votre navigateur charge leurs photos de profil depuis GitHub."
       },
+      "companyIcons": {
+        "title": "Icônes des entreprises dans le suivi des candidatures.",
+        "body": "Quand vous ajoutez le site d’une entreprise à une candidature, votre navigateur charge l’icône de ce site depuis l’adresse de l’entreprise, qui peut donc voir la requête. L’application de bureau ne la charge pas et affiche la première lettre à la place."
+      },
       "updates": {
         "title": "Mises à jour de l'application de bureau.",
         "body": "L'application de bureau cherche une nouvelle version sur GitHub au plus une fois tous les trois jours. Rien ne s'installe avant que vous cliquiez."
@@ -2393,7 +2397,6 @@
   },
   "tracker": {
     "title": "Suivi des candidatures",
-    "description": "Gardez chaque candidature à côté du CV envoyé, et voyez à quel point les deux correspondent.",
     "newApplication": "Nouvelle candidature",
     "emptyTitle": "Aucune candidature",
     "emptyDescription": "Ajoutez une offre pour suivre son étape et comparer votre CV à l’annonce.",
@@ -2408,7 +2411,6 @@
     "form": {
       "newTitle": "Nouvelle candidature",
       "editTitle": "Modifier la candidature",
-      "sheetDescription": "Reste sur cet appareil. Le texte de l’annonce sert uniquement à la comparer avec votre CV.",
       "company": "Entreprise",
       "companyPlaceholder": "Société Exemple",
       "role": "Poste",
@@ -2417,7 +2419,6 @@
       "resume": "CV envoyé",
       "resumeNone": "Aucun pour l’instant",
       "postingUrl": "Annonce",
-      "postingUrlPlaceholder": "https://",
       "postingText": "Description du poste",
       "postingTextHint": "Collez l’annonce ici pour voir à quel point votre CV y correspond.",
       "notes": "Notes",
@@ -2426,21 +2427,26 @@
       "urlInvalid": "Saisissez un lien qui commence par http:// ou https://.",
       "conflict": "Une autre fenêtre a modifié cette candidature. La liste affiche maintenant la version enregistrée.",
       "deleted": "{company} supprimée.",
-      "jobSection": "Le poste",
       "linksSection": "Liens",
-      "linksDescription": "Les pages où vous reviendrez tant que la candidature est en cours.",
-      "matchSection": "CV et correspondance",
       "portalUrl": "Portail de candidature",
-      "portalUrlHint": "Là où vous suivez votre candidature, comme le site carrières de l’entreprise ou un site d’emploi.",
       "companyUrl": "Site de l’entreprise",
-      "openLink": "Ouvrir : {label}"
+      "openLink": "Ouvrir : {label}",
+      "notesPlaceholder": "Vos contacts, la prochaine étape, tout ce qu’il faut retenir.",
+      "newDescription": "Enregistrée pendant la saisie, sur cet appareil uniquement.",
+      "postingUrlPlaceholder": "entreprise.fr/carrieres/123",
+      "portalUrlPlaceholder": "emplois.entreprise.fr",
+      "companyUrlPlaceholder": "entreprise.fr",
+      "autoSaving": "Enregistrement de la candidature…",
+      "autoSaved": "Candidature enregistrée sur cet appareil",
+      "notSaved": "Non enregistrée : ajoutez un poste et une entreprise."
     },
     "list": {
-      "resumeDeleted": "CV supprimé",
-      "noResume": "Aucun CV lié",
-      "applied": "Envoyée le {date}",
-      "added": "Ajoutée le {date}",
-      "untitled": "Sans nom"
+      "noneAtStage": "Rien à cette étape pour l’instant.",
+      "since": "{stage} · {date}",
+      "open": "Ouvrir {role} chez {company}",
+      "openPosting": "Ouvrir l’annonce",
+      "openPortal": "Ouvrir le portail de candidature",
+      "progress": "Étape {step} sur 4 : {stage}"
     },
     "match": {
       "title": "Correspondance des mots-clés",
@@ -2461,6 +2467,16 @@
       "interview": "En cours : présélection ou entretiens.",
       "offer": "Vous avez reçu une offre.",
       "rejected": "Close, sans offre."
+    },
+    "tabs": {
+      "details": "Détails",
+      "match": "Correspondance",
+      "notes": "Notes"
+    },
+    "toolbar": {
+      "search": "Chercher un poste ou une entreprise",
+      "stage": "Étape",
+      "noMatch": "Aucune candidature ne correspond à « {query} »."
     }
   }
 }

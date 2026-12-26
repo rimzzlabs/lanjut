@@ -1,12 +1,11 @@
 import { useEffect, useRef } from "react";
-import type { UseFormReturn } from "react-hook-form";
-import type { ProfileForm } from "@/lib/forms/profile";
+import type { FieldValues, UseFormReturn } from "react-hook-form";
 
 /** The pause after the last change before an auto-save runs. */
-export const PROFILE_AUTO_SAVE_DELAY = 1500;
+export const AUTO_SAVE_DELAY = 1500;
 
-interface ProfileFormSavingParams {
-  form: UseFormReturn<ProfileForm>;
+interface FormAutoSaveParams<T extends FieldValues> {
+  form: UseFormReturn<T>;
   /** Validates and saves the form, as its submit does. */
   submit: () => Promise<void>;
   /** Save a pause after each change, and once more on unmount. */
@@ -14,14 +13,16 @@ interface ProfileFormSavingParams {
   /** False holds the auto-save until it turns true and the person edits again. */
   canAutoSave?: () => boolean;
   /** Called on unmount with the typed values, valid or not, while unsaved. */
-  onLeave?: (values: ProfileForm) => void;
+  onLeave?: (values: T) => void;
 }
 
 /**
- * When a profile form saves without its button. `markSaved` and
+ * When a form saves without a button: the profile and the job tracker. `markSaved` and
  * `markUnsaved` keep the record of unsaved changes true around a submit.
  */
-export function useProfileFormSaving(params: ProfileFormSavingParams) {
+export function useFormAutoSave<T extends FieldValues>(
+  params: FormAutoSaveParams<T>,
+) {
   const { form, autoSave } = params;
   const latest = useRef(params);
   const changed = useRef(false);
@@ -50,7 +51,7 @@ export function useProfileFormSaving(params: ProfileFormSavingParams) {
         timer = undefined;
         if (latest.current.canAutoSave?.() === false) return;
         save();
-      }, PROFILE_AUTO_SAVE_DELAY);
+      }, AUTO_SAVE_DELAY);
     });
 
     return () => {

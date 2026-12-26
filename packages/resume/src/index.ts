@@ -3,6 +3,7 @@ export {
   type Application,
   type ApplicationStage,
   createApplication,
+  stageSince,
   withStage,
 } from "./application";
 export { convertCustomSection } from "./custom-section";
