@@ -209,18 +209,32 @@ editorial
   button) or an outline button that opens the assistant. When the helper is
   missing, a destructive `Alert` takes the place of the rows. When macOS
   quarantines it, an `Alert` with the `xattr` command to copy takes their place.
-- The job tracker (`/tracker`) has the page header with New application, then
-  stage tabs (the `slide` variant, a count in each) over one row per application:
-  role and company, the linked résumé and the date, and a stage badge. A row opens
-  the application in a right sheet (`max-w-xl`). An open application's header is
-  its role, its stage badge, and its company. The form runs in five sections
-  under brand-face legends: the job, the stage (one radio card per stage with
-  its icon and meaning; only Offer takes the primary fill on its badge), the
-  links (each opens its page once the address is valid), the résumé and the
-  Keyword match panel under the job description (a `ProgressRing` score, then
-  Missing terms as outline badges and Found terms as secondary badges), and the
-  notes. The footer holds Delete
-  (ghost, destructive text, with an undo toast), Cancel, and Save.
+- The job tracker (`/tracker`) has no visible page header, as the library has none:
+  its `h1` is for screen readers. One toolbar row heads it: search (role or
+  company, the `q` param) on the left, then a Stage dropdown (one group, each
+  stage with its icon and count) and New application on the right. Applications show as cards in an auto-fit grid
+  (`repeat(auto-fit, minmax(min(100%, 26rem), 1fr))`): one card fills the row,
+  and more cards wrap into as many columns as fit. Each card reads top to bottom in the order they matter: the company's
+  mark (its website's icon on a white tile, or its first letter) and name, quiet,
+  with icon shortcuts to the posting and the portal; the role, large in the brand
+  face, which is the card's button stretched over the card; the résumé sent; and
+  last a four-step track (Saved to Offer, filled in primary; muted red when
+  rejected) beside the stage and how long ago it got there.
+  Cards move to their next place when the filter changes and fade on add or delete
+  (`PlatformResumeMotionItem`). A row opens the application in a right sheet
+  (`max-w-xl`). Its header is the company's mark, the role, and the company. Under it, the stage is one
+  slim row of five steps on a muted track: the raised mark slides to the chosen
+  step (a shared `layoutId`), and one line under it says what the stage means.
+  Then three `line` tabs, one concern at a time: Details (role, company, the
+  résumé, and the three links, each opening its page once valid), Match (the job
+  description, then a `ProgressRing` score that counts up, Missing terms as
+  outline badges, Found terms as secondary badges; the tab label carries the
+  score), and Notes. The sheet has no Save button: like the profile page, it
+  saves a pause after each change and once more on close (`useFormAutoSave`),
+  with the same loading and saved toasts. A new application saves first once it
+  has a role and a company; closed without them, a toast says it was not saved.
+  Once saved, the footer holds Delete (ghost, destructive text, with an undo
+  toast). Reduced motion keeps the fades and drops the movement.
 - The Profiles page (`/profile`) lists every profile (avatar, name, job
   title, résumé count, an "Active" badge). From `lg` the list stays in view beside
   the chosen profile's card: who it is, Use this profile or Active, the form, and

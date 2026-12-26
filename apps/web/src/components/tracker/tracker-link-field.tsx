@@ -5,35 +5,54 @@ import {
   FieldLabel,
 } from "@lanjut/ui/components/field";
 import {
-  InputGroup,
   InputGroupAddon,
   InputGroupButton,
-  InputGroupInput,
 } from "@lanjut/ui/components/input-group";
-import { S } from "@mobily/ts-belt";
-import { ArrowSquareOutIcon, type Icon } from "@phosphor-icons/react";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { type Control, Controller } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { ExternalLink } from "@/components/shared/external-link";
+import { UrlInput } from "@/components/shared/url-input";
 import {
   type ApplicationForm,
   type ApplicationLinkField,
   isWebUrl,
+  withHttps,
 } from "@/lib/forms/application";
 
 interface TrackerLinkFieldProps {
   control: Control<ApplicationForm>;
   name: ApplicationLinkField;
   label: string;
-  icon: Icon;
+  placeholder: string;
   hint?: string;
 }
 
-/** A link field that opens its page once the address is valid. */
-export function TrackerLinkField(props: TrackerLinkFieldProps) {
+function TrackerOpenLink(props: { href: string; label: string }) {
   const t = useTranslations("tracker.form");
+  if (!isWebUrl(props.href)) return null;
+
+  return (
+    <InputGroupAddon align="inline-end">
+      <InputGroupButton
+        size="icon-xs"
+        nativeButton={false}
+        aria-label={t("openLink", { label: props.label })}
+        render={<ExternalLink href={props.href} />}
+      >
+        <ArrowSquareOutIcon />
+      </InputGroupButton>
+    </InputGroupAddon>
+  );
+}
+
+/**
+ * A link field with `https://` fixed in front, as the résumé's link fields
+ * have, so the person types or pastes only the address. It opens its page
+ * once the address is valid.
+ */
+export function TrackerLinkField(props: TrackerLinkFieldProps) {
   const id = `tracker-${props.name}`;
-  const LinkIcon = props.icon;
 
   return (
     <Controller
@@ -41,35 +60,23 @@ export function TrackerLinkField(props: TrackerLinkFieldProps) {
       name={props.name}
       render={(controller) => {
         const { field, fieldState } = controller;
-        const href = S.trim(field.value);
         return (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor={id}>{props.label}</FieldLabel>
-            <InputGroup>
-              <InputGroupAddon>
-                <LinkIcon />
-              </InputGroupAddon>
-              <InputGroupInput
-                id={id}
-                type="url"
-                inputMode="url"
-                placeholder="https://"
-                aria-invalid={fieldState.invalid}
-                {...field}
-              />
-              {isWebUrl(href) && (
-                <InputGroupAddon align="inline-end">
-                  <InputGroupButton
-                    size="icon-xs"
-                    nativeButton={false}
-                    aria-label={t("openLink", { label: props.label })}
-                    render={<ExternalLink href={href} />}
-                  >
-                    <ArrowSquareOutIcon />
-                  </InputGroupButton>
-                </InputGroupAddon>
-              )}
-            </InputGroup>
+            <UrlInput
+              id={id}
+              value={field.value}
+              placeholder={props.placeholder}
+              aria-invalid={fieldState.invalid}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              end={
+                <TrackerOpenLink
+                  href={withHttps(field.value)}
+                  label={props.label}
+                />
+              }
+            />
             {props.hint && <FieldDescription>{props.hint}</FieldDescription>}
             <FieldError errors={[fieldState.error]} />
           </Field>

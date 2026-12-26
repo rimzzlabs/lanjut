@@ -2,26 +2,29 @@ import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
 import { type Application, createApplication, withStage } from "@lanjut/resume";
 import { revisionOf } from "@lanjut/resume/db";
 import { Button } from "@lanjut/ui/components/button";
-import { ScrollArea } from "@lanjut/ui/components/scroll-area";
 import { SheetFooter } from "@lanjut/ui/components/sheet";
-import { R } from "@mobily/ts-belt";
-import { FloppyDiskIcon, TrashIcon } from "@phosphor-icons/react";
-import { useMemo } from "react";
+import { R, S } from "@mobily/ts-belt";
+import { TrashIcon } from "@phosphor-icons/react";
+import { type SubmitEvent, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { useTranslations } from "use-intl";
+import { useFormAutoSave } from "@/hooks/use-form-auto-save";
 import {
   type ApplicationForm,
   createApplicationSchema,
+  withHttps,
+  withoutScheme,
 } from "@/lib/forms/application";
 import {
   selectActiveProfile,
   useApplicationStore,
   useProfileStore,
 } from "@/lib/store";
-import { TrackerFormFields } from "./tracker-form-fields";
-import { TrackerMatch } from "./tracker-match";
+import { TrackerFormTabs, type TrackerTab } from "./tracker-form-tabs";
 import { NO_RESUME } from "./tracker-resume-field";
+import { TrackerStageStepper } from "./tracker-stage-stepper";
+import { useApplicationMatch } from "./use-application-match";
 
 const UNDO_WINDOW_MS = 10_000;
 
@@ -31,9 +34,9 @@ function formValues(application: Application): ApplicationForm {
     role: application.role,
     stage: application.stage,
     resumeId: application.resumeId ?? NO_RESUME,
-    postingUrl: application.postingUrl ?? "",
-    portalUrl: application.portalUrl ?? "",
-    companyUrl: application.companyUrl ?? "",
+    postingUrl: withoutScheme(application.postingUrl ?? ""),
+    portalUrl: withoutScheme(application.portalUrl ?? ""),
+    companyUrl: withoutScheme(application.companyUrl ?? ""),
     postingText: application.postingText,
     notes: application.notes,
   };
@@ -50,9 +53,9 @@ function fromForm(base: Application, values: ApplicationForm): Application {
     company: values.company,
     role: values.role,
     resumeId: values.resumeId === NO_RESUME ? undefined : values.resumeId,
-    postingUrl: optionalText(values.postingUrl),
-    portalUrl: optionalText(values.portalUrl),
-    companyUrl: optionalText(values.companyUrl),
+    postingUrl: optionalText(withHttps(values.postingUrl)),
+    portalUrl: optionalText(withHttps(values.portalUrl)),
+    companyUrl: optionalText(withHttps(values.companyUrl)),
     postingText: values.postingText,
     notes: values.notes,
     updatedAt: now,
@@ -60,42 +63,84 @@ function fromForm(base: Application, values: ApplicationForm): Application {
   return withStage(edited, values.stage, now);
 }
 
-/**
- * Creates or edits one application. `application` is null for a new one,
- * which joins the active profile.
- */
-export function TrackerForm(props: {
+function hasName(values: ApplicationForm): boolean {
+  return !S.isEmpty(S.trim(values.role)) && !S.isEmpty(S.trim(values.company));
+}
+
+interface TrackerFormProps {
   application: Application | null;
+  /** Called once, when a new application is first saved. */
+  onCreated: (id: string) => void;
   onDone: () => void;
-}) {
+}
+
+/**
+ * Creates or edits one application, and saves a pause after each change and
+ * once more on close, as the profile page does. A new application joins the
+ * active profile with its first save, once it has a role and a company.
+ */
+export function TrackerForm(props: TrackerFormProps) {
   const t = useTranslations("tracker.form");
   const tc = useTranslations("forms.common");
   const profileId = useProfileStore((state) => selectActiveProfile(state).id);
   const save = useApplicationStore((state) => state.save);
   const remove = useApplicationStore((state) => state.remove);
-  const base = useMemo(
+  const [draft] = useState(
     () => props.application ?? createApplication(profileId),
-    [props.application, profileId],
   );
+  // The copy this form last wrote: each save expects its revision.
+  const written = useRef<Application | null>(props.application);
+  const [saved, setSaved] = useState(props.application !== null);
   const schema = useMemo(() => createApplicationSchema(t), [t]);
   const form = useForm<ApplicationForm>({
     resolver: standardSchemaResolver(schema),
-    defaultValues: formValues(base),
+    defaultValues: formValues(draft),
     mode: "onTouched",
   });
 
+  const [tab, setTab] = useState<TrackerTab>("details");
   const resumeId = useWatch({ control: form.control, name: "resumeId" });
   const postingText = useWatch({ control: form.control, name: "postingText" });
+  const match = useApplicationMatch(
+    resumeId === NO_RESUME ? undefined : resumeId,
+    postingText,
+  );
 
-  const onSubmit = form.handleSubmit(async (values) => {
-    const expected = props.application ? revisionOf(props.application) : "new";
-    const saved = await save(fromForm(base, values), expected);
-    if (R.isError(saved)) toast.error(t("conflict"));
-    props.onDone();
+  const submit = form.handleSubmit(async (values) => {
+    autoSave.markSaved();
+    const base = written.current ?? draft;
+    const expected = written.current ? revisionOf(written.current) : "new";
+    const id = `application-save-${draft.id}`;
+    toast.loading(t("autoSaving"), { id });
+    const result = await save(fromForm(base, values), expected);
+    R.match(
+      result,
+      (application) => {
+        toast.success(t("autoSaved"), { id });
+        if (written.current === null) props.onCreated(application.id);
+        written.current = application;
+        setSaved(true);
+      },
+      () => {
+        toast.error(t("conflict"), { id });
+        props.onDone();
+      },
+    );
+  });
+
+  const autoSave = useFormAutoSave({
+    form,
+    submit: () => submit(),
+    autoSave: true,
+    canAutoSave: () => hasName(form.getValues()),
+    onLeave: (values) => {
+      if (!hasName(values)) toast.error(t("notSaved"));
+    },
   });
 
   async function onDelete() {
-    const removed = base;
+    const removed = written.current ?? draft;
+    autoSave.markSaved();
     props.onDone();
     await remove(removed.id);
     toast(t("deleted", { company: removed.company }), {
@@ -107,44 +152,38 @@ export function TrackerForm(props: {
     });
   }
 
+  function onSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    autoSave.saveNow();
+  }
+
   return (
     <form
       onSubmit={onSubmit}
-      className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_auto]"
+      className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)_auto]"
     >
-      <ScrollArea className="min-h-0">
-        <div className="p-4 sm:p-6">
-          <TrackerFormFields
-            control={form.control}
-            match={
-              <TrackerMatch
-                resumeId={resumeId === NO_RESUME ? "" : resumeId}
-                postingText={postingText}
-              />
-            }
-          />
-        </div>
-      </ScrollArea>
-      <SheetFooter className="flex-row justify-end border-t">
-        {props.application && (
+      <div className="px-4 pt-2 pb-3 sm:px-6">
+        <TrackerStageStepper control={form.control} />
+      </div>
+      <TrackerFormTabs
+        control={form.control}
+        tab={tab}
+        onTabChange={setTab}
+        match={match}
+      />
+      {saved && (
+        <SheetFooter className="flex-row border-t">
           <Button
             type="button"
             variant="ghost"
-            className="mr-auto text-destructive"
+            className="text-destructive"
             onClick={() => void onDelete()}
           >
             <TrashIcon data-icon="inline-start" />
             {tc("delete")}
           </Button>
-        )}
-        <Button type="button" variant="outline" onClick={props.onDone}>
-          {tc("cancel")}
-        </Button>
-        <Button type="submit" disabled={form.formState.isSubmitting}>
-          <FloppyDiskIcon data-icon="inline-start" />
-          {tc("save")}
-        </Button>
-      </SheetFooter>
+        </SheetFooter>
+      )}
     </form>
   );
 }

@@ -1,19 +1,10 @@
 import { FieldLegend } from "@lanjut/ui/components/field";
-import { cn } from "@lanjut/ui/lib/utils";
 import type { ReactNode } from "react";
 
-/** A form section's heading, set in the brand face so it outranks the field labels. */
-export function TrackerSectionLegend(props: {
-  children: ReactNode;
-  className?: string;
-}) {
+/** A group heading inside a tab: quiet, so the fields stay the focus. */
+export function TrackerSectionLegend(props: { children: ReactNode }) {
   return (
-    <FieldLegend
-      className={cn(
-        "font-brand text-base font-bold tracking-[-0.01em]",
-        props.className,
-      )}
-    >
+    <FieldLegend variant="label" className="mb-3 text-muted-foreground">
       {props.children}
     </FieldLegend>
   );

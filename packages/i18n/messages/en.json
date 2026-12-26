@@ -205,7 +205,7 @@
           },
           {
             "title": "Track your job applications",
-            "description": "A new Job tracker keeps each job you apply to with its stage, the résumé you sent, and your notes. Paste the job description to see how well your résumé matches it and which keywords it is missing."
+            "description": "A new Job tracker keeps each job you apply to with its stage, the links you need, the résumé you sent, and your notes. Each card shows how far the application went and how long ago, and every change saves as you type. Paste the job description to see how well your résumé matches it and which keywords it is missing."
           }
         ],
         "1_8_4": [
@@ -2289,6 +2289,10 @@
         "title": "Contributors.",
         "body": "The home page shows the people who build Lanjut. Your browser loads their profile pictures from GitHub."
       },
+      "companyIcons": {
+        "title": "Company icons in the job tracker.",
+        "body": "When you add a company website to an application, your browser loads that site’s icon from the company’s own address, so the company can see the request. The desktop app does not load it, and shows the first letter instead."
+      },
       "updates": {
         "title": "Desktop updates.",
         "body": "The desktop app checks GitHub for a new version at most once every three days. Nothing installs until you click."
@@ -2393,7 +2397,6 @@
   },
   "tracker": {
     "title": "Job tracker",
-    "description": "Keep each job you apply to beside the résumé you sent, and see how well the two match.",
     "newApplication": "New application",
     "emptyTitle": "No applications yet",
     "emptyDescription": "Add a job to follow its stage and check your résumé against the posting.",
@@ -2408,7 +2411,6 @@
     "form": {
       "newTitle": "New application",
       "editTitle": "Edit application",
-      "sheetDescription": "Stays on this device. The posting text is used only to compare it with your résumé.",
       "company": "Company",
       "companyPlaceholder": "Acme Corp",
       "role": "Role",
@@ -2417,7 +2419,6 @@
       "resume": "Résumé sent",
       "resumeNone": "None yet",
       "postingUrl": "Job posting",
-      "postingUrlPlaceholder": "https://",
       "postingText": "Job description",
       "postingTextHint": "Paste the posting here to see how well your résumé matches it.",
       "notes": "Notes",
@@ -2426,21 +2427,26 @@
       "urlInvalid": "Enter a link that starts with http:// or https://.",
       "conflict": "Another window changed this application. The list shows the saved copy now.",
       "deleted": "Deleted {company}.",
-      "jobSection": "The job",
       "linksSection": "Links",
-      "linksDescription": "The pages you will come back to while this application is open.",
-      "matchSection": "Résumé and match",
       "portalUrl": "Application portal",
-      "portalUrlHint": "Where you check your status, such as the company’s careers site or a job board.",
       "companyUrl": "Company website",
-      "openLink": "Open {label}"
+      "openLink": "Open {label}",
+      "notesPlaceholder": "Who you spoke to, what comes next, anything to remember.",
+      "newDescription": "Saves as you type, on this device only.",
+      "postingUrlPlaceholder": "company.com/careers/123",
+      "portalUrlPlaceholder": "jobs.company.com",
+      "companyUrlPlaceholder": "company.com",
+      "autoSaving": "Saving the application…",
+      "autoSaved": "Application saved on this device",
+      "notSaved": "Not saved: add a role and a company."
     },
     "list": {
-      "resumeDeleted": "Résumé deleted",
-      "noResume": "No résumé linked",
-      "applied": "Applied {date}",
-      "added": "Added {date}",
-      "untitled": "Untitled"
+      "noneAtStage": "Nothing at this stage yet.",
+      "since": "{stage} · {date}",
+      "open": "Open {role} at {company}",
+      "openPosting": "Open the job posting",
+      "openPortal": "Open the application portal",
+      "progress": "Stage {step} of 4: {stage}"
     },
     "match": {
       "title": "Keyword match",
@@ -2461,6 +2467,16 @@
       "interview": "In talks: screening or interviews.",
       "offer": "They made you an offer.",
       "rejected": "Closed with no offer."
+    },
+    "tabs": {
+      "details": "Details",
+      "match": "Match",
+      "notes": "Notes"
+    },
+    "toolbar": {
+      "search": "Search role or company",
+      "stage": "Stage",
+      "noMatch": "No application matches “{query}”."
     }
   }
 }

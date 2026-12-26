@@ -5,6 +5,7 @@ import {
   InputGroupText,
 } from "@lanjut/ui/components/input-group";
 import { S } from "@mobily/ts-belt";
+import type { ReactNode } from "react";
 
 interface UrlInputProps {
   id?: string;
@@ -15,6 +16,8 @@ interface UrlInputProps {
   placeholder?: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
+  /** An addon at the end, such as a button that opens the link. */
+  end?: ReactNode;
 }
 
 /**
@@ -36,10 +39,16 @@ export function UrlInput(props: UrlInputProps) {
         aria-label={props["aria-label"]}
         aria-invalid={props["aria-invalid"] || undefined}
         value={display}
+        type="text"
+        inputMode="url"
+        autoComplete="off"
+        autoCapitalize="none"
+        spellCheck={false}
         placeholder={props.placeholder}
         onChange={(event) => props.onChange(event.target.value)}
         onBlur={props.onBlur}
       />
+      {props.end}
     </InputGroup>
   );
 }

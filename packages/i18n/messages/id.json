@@ -205,7 +205,7 @@
           },
           {
             "title": "Lacak lamaran kerjamu",
-            "description": "Pelacak lamaran yang baru nyimpen setiap lamaran bareng tahapnya, CV yang kamu kirim, dan catatanmu. Tempel deskripsi pekerjaannya buat lihat seberapa cocok CV kamu dan kata kunci apa yang belum ada."
+            "description": "Pelacak lamaran yang baru nyimpen setiap lamaran bareng tahapnya, link yang kamu butuhin, CV yang kamu kirim, dan catatanmu. Tiap kartu nunjukin sejauh mana lamarannya dan sudah berapa lama, dan semua perubahan langsung tersimpan saat kamu ngetik. Tempel deskripsi pekerjaannya buat lihat seberapa cocok CV kamu dan kata kunci apa yang belum ada."
           }
         ],
         "1_8_4": [
@@ -2289,6 +2289,10 @@
         "title": "Foto kontributor.",
         "body": "Halaman utama menampilkan orang-orang yang ikut membangun Lanjut. Browser kamu memuat foto profil mereka langsung dari GitHub."
       },
+      "companyIcons": {
+        "title": "Ikon perusahaan di pelacak lamaran.",
+        "body": "Kalau kamu mengisi situs perusahaan di sebuah lamaran, browser memuat ikon situs itu langsung dari alamat perusahaannya, jadi perusahaan itu bisa melihat permintaannya. Aplikasi desktop nggak memuatnya, dan menampilkan huruf pertamanya saja."
+      },
       "updates": {
         "title": "Pembaruan aplikasi desktop.",
         "body": "Aplikasi desktop mengecek versi terbaru di GitHub paling sering tiga hari sekali. Nggak ada yang terpasang sebelum kamu klik."
@@ -2393,7 +2397,6 @@
   },
   "tracker": {
     "title": "Pelacak lamaran",
-    "description": "Simpan setiap lamaran kerja bareng CV yang kamu kirim, dan lihat seberapa cocok keduanya.",
     "newApplication": "Lamaran baru",
     "emptyTitle": "Belum ada lamaran",
     "emptyDescription": "Tambahkan lowongan buat pantau tahapnya dan cek CV kamu dengan iklan lowongannya.",
@@ -2408,7 +2411,6 @@
     "form": {
       "newTitle": "Lamaran baru",
       "editTitle": "Ubah lamaran",
-      "sheetDescription": "Tetap di perangkat ini. Teks lowongan cuma dipakai buat dibandingin sama CV kamu.",
       "company": "Perusahaan",
       "companyPlaceholder": "PT Maju Jaya",
       "role": "Posisi",
@@ -2417,7 +2419,6 @@
       "resume": "CV yang dikirim",
       "resumeNone": "Belum ada",
       "postingUrl": "Iklan lowongan",
-      "postingUrlPlaceholder": "https://",
       "postingText": "Deskripsi pekerjaan",
       "postingTextHint": "Tempel iklan lowongannya di sini buat lihat seberapa cocok CV kamu.",
       "notes": "Catatan",
@@ -2426,21 +2427,26 @@
       "urlInvalid": "Isi link yang diawali http:// atau https://.",
       "conflict": "Jendela lain mengubah lamaran ini. Daftar sekarang menampilkan versi yang tersimpan.",
       "deleted": "{company} dihapus.",
-      "jobSection": "Pekerjaan",
       "linksSection": "Link",
-      "linksDescription": "Halaman yang bakal kamu buka lagi selama lamaran ini berjalan.",
-      "matchSection": "CV dan kecocokan",
       "portalUrl": "Portal lamaran",
-      "portalUrlHint": "Tempat kamu cek status lamaran, misalnya situs karier perusahaan atau job board.",
       "companyUrl": "Situs perusahaan",
-      "openLink": "Buka {label}"
+      "openLink": "Buka {label}",
+      "notesPlaceholder": "Siapa yang kamu hubungi, langkah berikutnya, apa pun yang perlu diingat.",
+      "newDescription": "Tersimpan otomatis saat kamu mengetik, cuma di perangkat ini.",
+      "postingUrlPlaceholder": "perusahaan.com/karier/123",
+      "portalUrlPlaceholder": "karier.perusahaan.com",
+      "companyUrlPlaceholder": "perusahaan.com",
+      "autoSaving": "Lagi nyimpen lamaran…",
+      "autoSaved": "Lamaran tersimpan di perangkat ini",
+      "notSaved": "Belum tersimpan: isi posisi dan perusahaan dulu."
     },
     "list": {
-      "resumeDeleted": "CV sudah dihapus",
-      "noResume": "Belum ada CV",
-      "applied": "Dilamar {date}",
-      "added": "Ditambah {date}",
-      "untitled": "Tanpa nama"
+      "noneAtStage": "Belum ada di tahap ini.",
+      "since": "{stage} · {date}",
+      "open": "Buka {role} di {company}",
+      "openPosting": "Buka iklan lowongan",
+      "openPortal": "Buka portal lamaran",
+      "progress": "Tahap {step} dari 4: {stage}"
     },
     "match": {
       "title": "Kecocokan kata kunci",
@@ -2461,6 +2467,16 @@
       "interview": "Lagi proses: screening atau wawancara.",
       "offer": "Kamu dapat tawaran.",
       "rejected": "Selesai, tanpa tawaran."
+    },
+    "tabs": {
+      "details": "Detail",
+      "match": "Kecocokan",
+      "notes": "Catatan"
+    },
+    "toolbar": {
+      "search": "Cari posisi atau perusahaan",
+      "stage": "Tahap",
+      "noMatch": "Nggak ada lamaran yang cocok dengan “{query}”."
     }
   }
 }

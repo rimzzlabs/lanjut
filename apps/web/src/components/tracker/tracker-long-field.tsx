@@ -17,6 +17,9 @@ export function TrackerLongField(props: {
   name: "postingText" | "notes";
   label: string;
   hint?: string;
+  placeholder?: string;
+  /** The tab already names the field, so the label is for screen readers only. */
+  hideLabel?: boolean;
 }) {
   const id = `tracker-${props.name}`;
   const notes = props.name === "notes";
@@ -29,16 +32,22 @@ export function TrackerLongField(props: {
         const { field, fieldState } = controller;
         return (
           <Field data-invalid={fieldState.invalid}>
-            <FieldLabel htmlFor={id}>{props.label}</FieldLabel>
+            <FieldLabel
+              htmlFor={id}
+              className={props.hideLabel ? "sr-only" : undefined}
+            >
+              {props.label}
+            </FieldLabel>
             <Textarea
               id={id}
-              rows={notes ? 4 : 8}
+              rows={notes ? 12 : 10}
+              placeholder={props.placeholder}
               maxLength={
                 notes
                   ? APPLICATION_NOTES_MAX_LENGTH
                   : APPLICATION_POSTING_MAX_LENGTH
               }
-              className="resize-y"
+              className={notes ? "min-h-64 resize-y" : "min-h-48 resize-y"}
               {...field}
             />
             {props.hint && <FieldDescription>{props.hint}</FieldDescription>}

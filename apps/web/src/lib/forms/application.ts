@@ -1,5 +1,5 @@
 import { APPLICATION_STAGES, type ApplicationStage } from "@lanjut/resume";
-import { A } from "@mobily/ts-belt";
+import { A, S } from "@mobily/ts-belt";
 import { z } from "zod";
 
 export const APPLICATION_TEXT_MAX_LENGTH = 120;
@@ -19,11 +19,28 @@ export function isWebUrl(value: string): boolean {
   }
 }
 
+/**
+ * A link field holds the address after `https://`, which the field shows as a
+ * fixed prefix. A pasted scheme is dropped, so it never doubles up.
+ */
+export function withoutScheme(value: string): string {
+  return S.replaceByRe(S.trim(value), /^https?:\/\//i, "");
+}
+
+/** The stored link: `https://` and the address, or empty. */
+export function withHttps(value: string): string {
+  const address = withoutScheme(value);
+  return S.isEmpty(address) ? "" : `https://${address}`;
+}
+
 function webUrl(t: Translator) {
   return z
     .string()
     .trim()
-    .refine((value) => value === "" || isWebUrl(value), t("urlInvalid"));
+    .refine(
+      (value) => S.isEmpty(withoutScheme(value)) || isWebUrl(withHttps(value)),
+      t("urlInvalid"),
+    );
 }
 
 /**

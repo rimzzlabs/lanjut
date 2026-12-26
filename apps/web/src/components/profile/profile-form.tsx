@@ -17,6 +17,7 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { RichTextField } from "@/components/editor/rich-text/rich-text-field";
 import { HeaderLinksField } from "@/components/shared/header-links-field";
+import { useFormAutoSave } from "@/hooks/use-form-auto-save";
 import { useValidationTranslator } from "@/hooks/use-validation-translator";
 import {
   createProfileSchema,
@@ -31,7 +32,6 @@ import { ProfileFormPhoto } from "./profile-form-photo";
 import { useSameNameCheck } from "./profile-form-same-name";
 import { ProfileFormSameNameAlert } from "./profile-form-same-name-alert";
 import { ProfileFormSameNameDialog } from "./profile-form-same-name-dialog";
-import { useProfileFormSaving } from "./profile-form-saving";
 import { ProfileFormText } from "./profile-form-text";
 
 interface ProfileFormProps {
@@ -90,7 +90,7 @@ export function ProfileForm(props: ProfileFormProps) {
     if (autoSave) saving.saveNow();
   }
 
-  const saving = useProfileFormSaving({
+  const saving = useFormAutoSave({
     form,
     submit: () => onSubmit(),
     autoSave,

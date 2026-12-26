@@ -1,46 +1,64 @@
-import { A } from "@mobily/ts-belt";
+import { A, S } from "@mobily/ts-belt";
+import { useTranslations } from "use-intl";
 import { PlatformPageScroll } from "@/components/platform/platform-page-scroll";
 import { useApplications } from "@/hooks/use-applications";
 import { useHydrateProfiles } from "@/hooks/use-hydrate-profiles";
 import { useHydrateResumeLibrary } from "@/hooks/use-hydrate-resume-library";
+import { useTrackerSearch } from "@/hooks/use-tracker-search";
 import {
   NEW_APPLICATION,
   useTrackerSelection,
 } from "@/hooks/use-tracker-selection";
 import { useTrackerStage } from "@/hooks/use-tracker-stage";
 import { TrackerEmpty } from "./tracker-empty";
-import { TrackerHeader } from "./tracker-header";
+import { filterApplications } from "./tracker-filter";
 import { TrackerList } from "./tracker-list";
 import { TrackerSheet } from "./tracker-sheet";
 import { TrackerListSkeleton } from "./tracker-skeleton";
-import { TrackerStageFilter } from "./tracker-stage-filter";
+import { TrackerToolbar } from "./tracker-toolbar";
 
-/** The job tracker: every application of the active profile. */
+/** The line under the toolbar when the stage or the search leaves nothing. */
+function TrackerNoResults(props: { query: string }) {
+  const t = useTranslations("tracker");
+  const query = S.trim(props.query);
+  const text = S.isEmpty(query)
+    ? t("list.noneAtStage")
+    : t("toolbar.noMatch", { query });
+
+  return (
+    <p className="py-10 text-center text-sm text-muted-foreground">{text}</p>
+  );
+}
+
+/** The job tracker: every application of the active profile, under one toolbar. */
 export function TrackerPage() {
   useHydrateProfiles();
   useHydrateResumeLibrary();
+  const t = useTranslations("tracker");
   const { applications, ready } = useApplications();
   const [stage] = useTrackerStage();
+  const [query] = useTrackerSearch();
   const [, setSelection] = useTrackerSelection();
-  const shown =
-    stage === "all"
-      ? applications
-      : A.filter(applications, (item) => item.stage === stage);
+  const shown = filterApplications(applications, stage, query);
 
   return (
     <PlatformPageScroll>
-      <TrackerHeader onCreate={() => void setSelection(NEW_APPLICATION)} />
-      {!ready && <TrackerListSkeleton />}
-      {ready && A.isEmpty(applications) && <TrackerEmpty />}
-      {ready && !A.isEmpty(applications) && (
-        <div className="flex flex-col gap-4">
-          <TrackerStageFilter applications={applications} />
+      <h1 className="sr-only">{t("title")}</h1>
+      <div className="flex flex-col gap-6">
+        <TrackerToolbar
+          applications={ready ? applications : undefined}
+          onCreate={() => void setSelection(NEW_APPLICATION)}
+        />
+        {!ready && <TrackerListSkeleton />}
+        {ready && A.isEmpty(applications) && <TrackerEmpty />}
+        {ready && !A.isEmpty(applications) && (
           <TrackerList
             applications={shown}
             onOpen={(id) => void setSelection(id)}
+            empty={<TrackerNoResults query={query} />}
           />
-        </div>
-      )}
+        )}
+      </div>
       <TrackerSheet applications={applications} />
     </PlatformPageScroll>
   );

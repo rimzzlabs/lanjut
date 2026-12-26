@@ -39,6 +39,8 @@ export interface Application {
   notes: string;
   /** ISO 8601. Set when the stage first leaves `saved`. */
   appliedAt?: string;
+  /** ISO 8601. When the stage last changed; older entries fall back to `createdAt`. */
+  stageChangedAt?: string;
   /** How many times the stored copy was written; see `Resume.revision`. */
   revision?: number;
   /** ISO 8601. */
@@ -65,7 +67,10 @@ export function createApplication(
   };
 }
 
-/** Moves to a stage, and dates the application the first time it is sent. */
+/**
+ * Moves to a stage and dates the move, and dates the application the first
+ * time it is sent.
+ */
 export function withStage(
   application: Application,
   stage: ApplicationStage,
@@ -77,6 +82,12 @@ export function withStage(
     ...application,
     stage,
     appliedAt: sent ? now : application.appliedAt,
+    stageChangedAt: now,
     updatedAt: now,
   };
+}
+
+/** When the application reached its current stage. */
+export function stageSince(application: Application): string {
+  return application.stageChangedAt ?? application.createdAt;
 }
