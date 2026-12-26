@@ -202,6 +202,10 @@
           {
             "title": "Cadangkan semua profil sekaligus",
             "description": "Masukkan satu profil, beberapa yang kamu pilih, atau semuanya ke satu file cadangan. Di perangkat baru, Lanjut langsung nawarin buat memulihkannya pas pertama buka, jadi kamu nggak perlu mulai dari nol."
+          },
+          {
+            "title": "Lacak lamaran kerjamu",
+            "description": "Pelacak lamaran yang baru nyimpen setiap lamaran bareng tahapnya, CV yang kamu kirim, dan catatanmu. Tempel deskripsi pekerjaannya buat lihat seberapa cocok CV kamu dan kata kunci apa yang belum ada."
           }
         ],
         "1_8_4": [
@@ -867,6 +871,7 @@
       "tagline": "Pembuat CV ATS",
       "workspace": "Ruang kerja",
       "browseTemplate": "Jelajahi Template",
+      "tracker": "Pelacak lamaran",
       "other": "Lainnya",
       "support": "Dukungan",
       "guide": "Panduan",
@@ -2261,7 +2266,7 @@
     "heading": "Privasi",
     "lead": "Di Lanjut, kamu nggak perlu bikin akun, dan nggak ada analitik atau iklan. CV kamu tetap ada di perangkatmu. Di bawah ini ada daftar semua momen saat Lanjut terhubung ke server, jadi kamu bisa cek sendiri satu per satu.",
     "storedTitle": "Yang tetap ada di perangkatmu",
-    "storedBody": "CV, profil, dan pengaturanmu disimpan di browser pada perangkat ini, dan nggak pernah dikirim ke server, kecuali kamu menghubungkan asisten AI di aplikasi desktop (lihat di bawah). Kalau data situs dihapus atau kamu pindah browser, semuanya ikut hilang. Jadi, simpan cadangannya lewat halaman Profil.",
+    "storedBody": "CV, profil, lamaran kerja, dan pengaturanmu disimpan di browser pada perangkat ini, dan nggak pernah dikirim ke server, kecuali kamu menghubungkan asisten AI di aplikasi desktop (lihat di bawah). Kalau data situs dihapus atau kamu pindah browser, semuanya ikut hilang. Jadi, simpan cadangannya lewat halaman Profil. Cadangan itu belum memuat lamaran kerja.",
     "networkTitle": "Kapan Lanjut terhubung ke server",
     "items": {
       "hosting": {
@@ -2385,5 +2390,77 @@
     "sampleOpen": "Buka pratinjau besar",
     "sampleAll": "Lihat semua 20 template",
     "sampleUse": "Pakai template ini"
+  },
+  "tracker": {
+    "title": "Pelacak lamaran",
+    "description": "Simpan setiap lamaran kerja bareng CV yang kamu kirim, dan lihat seberapa cocok keduanya.",
+    "newApplication": "Lamaran baru",
+    "emptyTitle": "Belum ada lamaran",
+    "emptyDescription": "Tambahkan lowongan buat pantau tahapnya dan cek CV kamu dengan iklan lowongannya.",
+    "allStages": "Semua",
+    "stages": {
+      "saved": "Disimpan",
+      "applied": "Dilamar",
+      "interview": "Wawancara",
+      "offer": "Tawaran",
+      "rejected": "Ditolak"
+    },
+    "form": {
+      "newTitle": "Lamaran baru",
+      "editTitle": "Ubah lamaran",
+      "sheetDescription": "Tetap di perangkat ini. Teks lowongan cuma dipakai buat dibandingin sama CV kamu.",
+      "company": "Perusahaan",
+      "companyPlaceholder": "PT Maju Jaya",
+      "role": "Posisi",
+      "rolePlaceholder": "Frontend Engineer",
+      "stage": "Tahap",
+      "resume": "CV yang dikirim",
+      "resumeNone": "Belum ada",
+      "postingUrl": "Iklan lowongan",
+      "postingUrlPlaceholder": "https://",
+      "postingText": "Deskripsi pekerjaan",
+      "postingTextHint": "Tempel iklan lowongannya di sini buat lihat seberapa cocok CV kamu.",
+      "notes": "Catatan",
+      "companyRequired": "Isi nama perusahaan.",
+      "roleRequired": "Isi posisinya.",
+      "urlInvalid": "Isi link yang diawali http:// atau https://.",
+      "conflict": "Jendela lain mengubah lamaran ini. Daftar sekarang menampilkan versi yang tersimpan.",
+      "deleted": "{company} dihapus.",
+      "jobSection": "Pekerjaan",
+      "linksSection": "Link",
+      "linksDescription": "Halaman yang bakal kamu buka lagi selama lamaran ini berjalan.",
+      "matchSection": "CV dan kecocokan",
+      "portalUrl": "Portal lamaran",
+      "portalUrlHint": "Tempat kamu cek status lamaran, misalnya situs karier perusahaan atau job board.",
+      "companyUrl": "Situs perusahaan",
+      "openLink": "Buka {label}"
+    },
+    "list": {
+      "resumeDeleted": "CV sudah dihapus",
+      "noResume": "Belum ada CV",
+      "applied": "Dilamar {date}",
+      "added": "Ditambah {date}",
+      "untitled": "Tanpa nama"
+    },
+    "match": {
+      "title": "Kecocokan kata kunci",
+      "description": "Porsi kata kunci lowongan yang ada di CV kamu. Kata yang sering diulang di lowongan dihitung lebih berat.",
+      "noResume": "Pilih CV buat dibandingin sama lowongannya.",
+      "noPosting": "Tempel deskripsi pekerjaan buat dibandingin sama CV kamu.",
+      "noWords": "Lowongannya belum punya kata kunci buat dibandingin.",
+      "resumeGone": "CV yang dipilih sudah dihapus.",
+      "scoreLabel": "Cocok {score}%",
+      "missing": "Belum ada ({count})",
+      "matched": "Ketemu ({count})",
+      "more": "+{count} lagi",
+      "allFound": "CV kamu sudah memuat semua kata kunci lowongan ini."
+    },
+    "stageMeanings": {
+      "saved": "Ditandai. Belum dikirim.",
+      "applied": "Sudah dikirim. Nunggu balasan.",
+      "interview": "Lagi proses: screening atau wawancara.",
+      "offer": "Kamu dapat tawaran.",
+      "rejected": "Selesai, tanpa tawaran."
+    }
   }
 }

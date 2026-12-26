@@ -15,7 +15,9 @@ Never bump `DB_VERSION` for a field-shape change, and never reshape documents
 inside idb's `upgrade` callback. Version 4 adds the `profiles` store, which holds
 the pre-fill profiles. A profile's `header` has the résumé header's shape and is
 not versioned, so a step that changes `HEADER_SCHEMA` must also carry the saved
-profiles across. The `upgrade` callback only creates stores
+profiles across. Version 5 adds the `applications` store for the job
+tracker, with a `by-profileId` index. An application has no schema version
+either. The `upgrade` callback only creates stores
 guarded by `objectStoreNames.contains`, so opening the database can never drop
 existing data.
 

@@ -18,6 +18,7 @@ import { PlatformWorkspaceSkeleton } from "@/components/platform/platform-worksp
 import { AppProviders } from "@/components/shared/app-providers";
 import { DesktopAssistantBridge } from "@/components/shared/desktop-assistant-bridge";
 import type { IslandProps } from "@/components/shared/providers";
+import { TrackerSkeleton } from "@/components/tracker/tracker-skeleton";
 import { useEditorId } from "@/hooks/use-editor-id";
 import type { WorkspaceView } from "@/hooks/use-workspace-view";
 import { IS_DESKTOP } from "@/lib/build-target";
@@ -25,6 +26,7 @@ import {
   editorHref,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
+  TRACKER_PATHNAME,
   WORKSPACE_DOCUMENT_ROUTE,
   WORKSPACE_PATHNAME,
 } from "@/lib/routes";
@@ -45,13 +47,18 @@ const PlatformProfiles = lazy(() =>
     default: module.PlatformProfiles,
   })),
 );
+const TrackerPage = lazy(() =>
+  import("@/components/tracker/tracker-page").then((module) => ({
+    default: module.TrackerPage,
+  })),
+);
 const EditorWorkspace = lazy(() =>
   import("@/components/editor/editor-workspace").then((module) => ({
     default: module.EditorWorkspace,
   })),
 );
 
-type AppPage = WorkspaceView | "templates" | "profiles";
+type AppPage = WorkspaceView | "templates" | "profiles" | "tracker";
 
 // The library and the templates keep the titles their pages are indexed
 // under: search engines read the title after this effect runs.
@@ -60,6 +67,7 @@ const PAGE_TITLE_KEYS: Record<AppPage, string> = {
   editor: "editor.chrome.editorTitle",
   templates: "meta.templateTitle",
   profiles: "profile.profiles",
+  tracker: "tracker.title",
 };
 
 // What each page shows inside the shell while its code loads: a skeleton of
@@ -69,6 +77,7 @@ const PAGE_SKELETONS: Record<AppPage, ReactNode> = {
   editor: <EditorWorkspaceSkeleton />,
   templates: <PlatformTemplatesSkeleton />,
   profiles: <PlatformProfilesSkeleton />,
+  tracker: <TrackerSkeleton />,
 };
 
 // The desktop app has no Worker to forward an old address, and a webview can
@@ -98,6 +107,9 @@ function PlatformAppFrame(props: PlatformAppFrameProps) {
             <Route path={PROFILE_PATHNAME}>
               <Page page="profiles" />
             </Route>
+            <Route path={TRACKER_PATHNAME}>
+              <Page page="tracker" />
+            </Route>
             <Route path={WORKSPACE_DOCUMENT_ROUTE}>
               <Page page="editor" />
             </Route>
@@ -119,7 +131,8 @@ function PlatformAppFrame(props: PlatformAppFrameProps) {
 
 /**
  * The app: the shell around the library, the editor, the templates, and the
- * profiles. One root serves `/workspace`, `/template`, and `/profile`, so
+ * profiles, and the tracker. One root serves `/workspace`, `/template`,
+ * `/profile`, and `/tracker`, so
  * moving between them keeps the shell and
  * loads only the content, with a skeleton of that page inside the shell.
  */
@@ -188,6 +201,7 @@ function PlatformAppPageView(props: { page: AppPage }) {
 
   if (props.page === "templates") return <PlatformTemplates />;
   if (props.page === "profiles") return <PlatformProfiles />;
+  if (props.page === "tracker") return <TrackerPage />;
   if (props.page === "library") return <PlatformWorkspace />;
   return <EditorWorkspace key={id} />;
 }

@@ -1,8 +1,10 @@
-import type { Profile, Resume } from "@lanjut/resume";
+import type { Application, Profile, Resume } from "@lanjut/resume";
 import {
+  deleteApplication,
   deleteProfile,
   deleteResume,
   type ExpectedRevision,
+  putApplication,
   putProfile,
   putResume,
 } from "@lanjut/resume/db";
@@ -42,4 +44,24 @@ export async function putProfileAnnounced(
 export async function deleteProfileAnnounced(id: string): Promise<void> {
   await deleteProfile(id);
   postWindowMessage({ type: "deleted", kind: "profile", id });
+}
+
+export async function putApplicationAnnounced(
+  application: Application,
+  expected: ExpectedRevision,
+) {
+  const saved = await putApplication(application, expected);
+  if (R.isOk(saved)) {
+    postWindowMessage({
+      type: "saved",
+      kind: "application",
+      id: application.id,
+    });
+  }
+  return saved;
+}
+
+export async function deleteApplicationAnnounced(id: string): Promise<void> {
+  await deleteApplication(id);
+  postWindowMessage({ type: "deleted", kind: "application", id });
 }

@@ -1,5 +1,6 @@
 import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 import type { Resume } from "..";
+import type { Application } from "../application";
 import type { Profile } from "../profile";
 
 const DB_NAME = "lanjut";
@@ -13,8 +14,9 @@ const DB_NAME = "lanjut";
  * v2: adds the `backups` store for raw pre-migration document snapshots.
  * v3: adds the `leftovers` store for import text that could not be placed.
  * v4: adds the `profiles` store for the pre-fill profiles.
+ * v5: adds the `applications` store for the job tracker.
  */
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 /** Keys used in the single-value `app` meta store. */
 export const META_KEYS = {
@@ -72,6 +74,12 @@ export interface LanjutDB extends DBSchema {
     key: string;
     value: Profile;
   };
+  /** The job tracker: one entry per job the person applies to. */
+  applications: {
+    key: string;
+    value: Application;
+    indexes: { "by-profileId": string };
+  };
 }
 
 let dbPromise: Promise<IDBPDatabase<LanjutDB>> | null = null;
@@ -120,6 +128,12 @@ export function getDb(): Promise<IDBPDatabase<LanjutDB>> {
         }
         if (!db.objectStoreNames.contains("profiles")) {
           db.createObjectStore("profiles", { keyPath: "id" });
+        }
+        if (!db.objectStoreNames.contains("applications")) {
+          const store = db.createObjectStore("applications", {
+            keyPath: "id",
+          });
+          store.createIndex("by-profileId", "profileId");
         }
       },
       blocked() {

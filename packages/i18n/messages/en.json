@@ -202,6 +202,10 @@
           {
             "title": "Back up all your profiles at once",
             "description": "Put one profile, the ones you pick, or all of them in one backup file. On a new device, Lanjut offers to restore it on your first visit, so you do not start from scratch."
+          },
+          {
+            "title": "Track your job applications",
+            "description": "A new Job tracker keeps each job you apply to with its stage, the résumé you sent, and your notes. Paste the job description to see how well your résumé matches it and which keywords it is missing."
           }
         ],
         "1_8_4": [
@@ -867,6 +871,7 @@
       "tagline": "ATS Resume Builder",
       "workspace": "Workspace",
       "browseTemplate": "Browse Template",
+      "tracker": "Job tracker",
       "other": "Other",
       "support": "Support",
       "guide": "Guide",
@@ -2261,7 +2266,7 @@
     "heading": "Privacy",
     "lead": "You need no account to use Lanjut, and it has no analytics or ads. Your résumés stay on your device. Below is every time the site talks to a server, so you can check each one.",
     "storedTitle": "What stays on your device",
-    "storedBody": "Your résumés, your profiles, and your settings are saved in your browser's own storage on this device. They are never sent to a server, unless you connect an AI assistant in the desktop app (see below). If you clear the site's data or change browsers, they are gone, so keep a backup from the Profile page.",
+    "storedBody": "Your résumés, your profiles, your job applications, and your settings are saved in your browser's own storage on this device. They are never sent to a server, unless you connect an AI assistant in the desktop app (see below). If you clear the site's data or change browsers, they are gone, so keep a backup from the Profile page. The backup does not hold job applications yet.",
     "networkTitle": "When Lanjut talks to a server",
     "items": {
       "hosting": {
@@ -2385,5 +2390,77 @@
     "sampleOpen": "Open a larger preview",
     "sampleAll": "See all twenty templates",
     "sampleUse": "Use this template"
+  },
+  "tracker": {
+    "title": "Job tracker",
+    "description": "Keep each job you apply to beside the résumé you sent, and see how well the two match.",
+    "newApplication": "New application",
+    "emptyTitle": "No applications yet",
+    "emptyDescription": "Add a job to follow its stage and check your résumé against the posting.",
+    "allStages": "All",
+    "stages": {
+      "saved": "Saved",
+      "applied": "Applied",
+      "interview": "Interview",
+      "offer": "Offer",
+      "rejected": "Rejected"
+    },
+    "form": {
+      "newTitle": "New application",
+      "editTitle": "Edit application",
+      "sheetDescription": "Stays on this device. The posting text is used only to compare it with your résumé.",
+      "company": "Company",
+      "companyPlaceholder": "Acme Corp",
+      "role": "Role",
+      "rolePlaceholder": "Frontend Engineer",
+      "stage": "Stage",
+      "resume": "Résumé sent",
+      "resumeNone": "None yet",
+      "postingUrl": "Job posting",
+      "postingUrlPlaceholder": "https://",
+      "postingText": "Job description",
+      "postingTextHint": "Paste the posting here to see how well your résumé matches it.",
+      "notes": "Notes",
+      "companyRequired": "Enter the company name.",
+      "roleRequired": "Enter the role.",
+      "urlInvalid": "Enter a link that starts with http:// or https://.",
+      "conflict": "Another window changed this application. The list shows the saved copy now.",
+      "deleted": "Deleted {company}.",
+      "jobSection": "The job",
+      "linksSection": "Links",
+      "linksDescription": "The pages you will come back to while this application is open.",
+      "matchSection": "Résumé and match",
+      "portalUrl": "Application portal",
+      "portalUrlHint": "Where you check your status, such as the company’s careers site or a job board.",
+      "companyUrl": "Company website",
+      "openLink": "Open {label}"
+    },
+    "list": {
+      "resumeDeleted": "Résumé deleted",
+      "noResume": "No résumé linked",
+      "applied": "Applied {date}",
+      "added": "Added {date}",
+      "untitled": "Untitled"
+    },
+    "match": {
+      "title": "Keyword match",
+      "description": "The share of the posting’s keywords that your résumé holds. Words the posting repeats count more.",
+      "noResume": "Link a résumé to compare it with the posting.",
+      "noPosting": "Paste the job description to compare it with your résumé.",
+      "noWords": "The posting has no keywords to compare yet.",
+      "resumeGone": "The linked résumé was deleted.",
+      "scoreLabel": "{score}% match",
+      "missing": "Missing ({count})",
+      "matched": "Found ({count})",
+      "more": "+{count} more",
+      "allFound": "Your résumé holds every keyword of the posting."
+    },
+    "stageMeanings": {
+      "saved": "Bookmarked. Not sent yet.",
+      "applied": "Sent. Waiting for a reply.",
+      "interview": "In talks: screening or interviews.",
+      "offer": "They made you an offer.",
+      "rejected": "Closed with no offer."
+    }
   }
 }

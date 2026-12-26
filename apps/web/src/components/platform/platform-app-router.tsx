@@ -17,6 +17,7 @@ import { scrollPageToTop } from "@/lib/page-scroll";
 import {
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
+  TRACKER_PATHNAME,
   WORKSPACE_PATHNAME,
 } from "@/lib/routes";
 
@@ -28,6 +29,7 @@ function isAppPathname(pathname: string) {
     pathname === WORKSPACE_PATHNAME ||
     pathname === TEMPLATE_PATHNAME ||
     pathname === PROFILE_PATHNAME ||
+    pathname === TRACKER_PATHNAME ||
     S.startsWith(pathname, `${WORKSPACE_PATHNAME}/`)
   );
 }

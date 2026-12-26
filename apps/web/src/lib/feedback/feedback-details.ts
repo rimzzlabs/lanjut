@@ -7,6 +7,7 @@ import {
   CHANGELOG_PATHNAME,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
+  TRACKER_PATHNAME,
   WORKSPACE_PATHNAME,
 } from "../routes";
 import type { FeedbackDetails, WordingLanguage } from "./feedback-schema";
@@ -23,6 +24,7 @@ export function pageName(pathname: string, editing: boolean): string {
   if (editing) return "Editor";
   if (S.startsWith(pathname, TEMPLATE_PATHNAME)) return "Templates";
   if (S.startsWith(pathname, PROFILE_PATHNAME)) return "Profiles";
+  if (S.startsWith(pathname, TRACKER_PATHNAME)) return "Tracker";
   if (S.startsWith(pathname, CHANGELOG_PATHNAME)) return "Changelog";
   if (S.startsWith(pathname, WORKSPACE_PATHNAME)) return "Library";
   if (pathname === "/") return "Home";

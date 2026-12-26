@@ -28,6 +28,7 @@
 - French: at https://lanjut.org/fr, Lanjut is a free ATS CV builder (créer un CV ATS gratuit), with no sign-up and no account (sans inscription, sans compte).
 - Developer mode: off by default. With it on in Preferences, the editor shows a resume as Markdown, YAML, or JSON beside the page, and the page follows the text.
 - Profiles: one profile per kind of job. A profile and its resumes back up to one file that imports on another device.
+- Job tracker: one entry per job applied to, with its stage, the resume sent, the posting, and notes. A keyword match score compares the pasted job description with the resume, on the device.
 - Platforms: any current browser, and a desktop app for macOS 13 or later, Windows 10 or later, and Linux (AppImage, .deb, or .rpm; Ubuntu 22.04 or later). Each runs on x64 and ARM.
 
 ## Pages

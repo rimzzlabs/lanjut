@@ -13,6 +13,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import {
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
+  TRACKER_PATHNAME,
   WORKSPACE_PATHNAME,
 } from "@/lib/routes";
 
@@ -21,9 +22,12 @@ export function PlatformNavbarBreadcrumb() {
   const view = useWorkspaceView();
   const t = useTranslations("platform.breadcrumb");
   const tp = useTranslations("profile");
+  const tt = useTranslations("tracker");
   const atTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
   const atProfiles = S.startsWith(pathname, PROFILE_PATHNAME);
-  const atLibrary = !atTemplates && !atProfiles && view !== "editor";
+  const atTracker = S.startsWith(pathname, TRACKER_PATHNAME);
+  const atLibrary =
+    !atTemplates && !atProfiles && !atTracker && view !== "editor";
 
   return (
     <Breadcrumb>
@@ -53,6 +57,16 @@ export function PlatformNavbarBreadcrumb() {
 
             <BreadcrumbItem>
               <BreadcrumbPage>{tp("profiles")}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </>
+        )}
+
+        {atTracker && (
+          <>
+            <BreadcrumbSeparator />
+
+            <BreadcrumbItem>
+              <BreadcrumbPage>{tt("title")}</BreadcrumbPage>
             </BreadcrumbItem>
           </>
         )}

@@ -41,6 +41,7 @@ Customization applies to how the resume looks. It does not extend to layouts tha
 - Copy, download, and re-import a résumé as JSON or YAML, from a file or as pasted text shown in color
 - Developer mode (off by default, in Settings): a Form/Code switch in the editor shows the résumé as Markdown, YAML, or JSON in three views (code, split, preview). The page follows the text as you type, and a text with an error never reaches the résumé
 - Work with an AI assistant (desktop app only, off by default, in Settings): connect Claude Code, Codex, Cursor, LM Studio, Claude Desktop, or another MCP client, and it can change the text and the look of a résumé (template, font, sizes, colors, section order and visibility, and a photo from an image file on the device), create and copy résumés, and read, create, change, and switch profiles. A delete and an export open Lanjut's own dialog, and only the person can confirm. The app serves MCP on a local socket and opens no network port. Each change to a résumé opens in the editor, is one undo step, and comes with a notice that can undo it. A chip on the page names the assistant, and the changed blocks show a short tint. The assistant never receives the photo. The guide is at `/guide/write-your-resume-with-ai`
+- Job tracker: keep each job you apply to with its stage, the résumé you sent, links to the posting, the application portal, and the company, and notes. Paste the job description to see a keyword match score and the terms your résumé is missing. It runs on the device, and nothing is sent anywhere. Applications are not in the backup file yet
 - Back up one profile, the profiles you pick, or all of them as one small file, and restore it on another device. A new device offers the restore on its first visit. Nothing goes to a server, a restore never deletes anything, and where both devices have a résumé the newer one wins
 - A readiness meter that shows what your résumé still needs, counting only your own words, never the sample's
 - Guided tours of the library, templates, profiles, and editor
@@ -157,7 +158,7 @@ Run every script from the repo root.
 
 ## Data and Privacy
 
-Resume content is stored in IndexedDB in the browser. No resume content is sent to any server, API route, or third-party service. The one exception is the opt-in AI assistant of the desktop app: the assistant the person connects receives the text it reads, and a cloud assistant's provider can process it. Clearing browser storage deletes saved resumes; export your work before doing so.
+Resume content and job tracker entries are stored in IndexedDB in the browser. No resume content, posting text, is sent to any server, API route, or third-party service. The one exception is the opt-in AI assistant of the desktop app: the assistant the person connects receives the text it reads, and a cloud assistant's provider can process it. Clearing browser storage deletes saved resumes; export your work before doing so.
 
 ## Export Formats
 
