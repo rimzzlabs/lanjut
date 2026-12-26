@@ -9,6 +9,7 @@ export function ResumeHeaderContact(
     <li className="flex items-center gap-2">
       <ResumeContactIcon
         kind={props.kind}
+        platform={props.platform}
         show={props.showIcons}
         className="text-muted-foreground"
       />

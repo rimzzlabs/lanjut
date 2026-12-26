@@ -45,7 +45,7 @@ function PasteStatusBody(props: {
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Badge variant="secondary">{formatName}</Badge>
-        <CheckCircleIcon weight="fill" className="text-primary" />
+        <CheckCircleIcon weight="fill" className="text-primary-ink" />
         {t("ready")}
       </p>
     );

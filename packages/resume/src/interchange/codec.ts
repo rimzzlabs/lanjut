@@ -18,11 +18,24 @@ import {
   type Section,
 } from "..";
 import { allowedColors, type ResumeColors } from "../colors";
-import { type ContactLabels, usableContactLabels } from "../contact-labels";
+import {
+  type ContactLabels,
+  EMAIL_LABEL_KEY,
+  usableContactLabels,
+} from "../contact-labels";
+import {
+  createHeaderLink,
+  headerLinks,
+  LEGACY_LINK_KEYS,
+  moveLegacyLinks,
+} from "../header-links";
 import { markdownToTiptap, tiptapToMarkdown } from "./markdown";
 import {
+  headerTextOf,
   INTERCHANGE_FORMAT,
   INTERCHANGE_VERSION,
+  type InterchangeHeader,
+  type InterchangeLink,
   type InterchangeResume,
   type InterchangeSection,
 } from "./schema";
@@ -131,30 +144,100 @@ function sectionToInterchange(section: Section): InterchangeSection {
   return base as InterchangeSection;
 }
 
-/** The header's text fields as strings, by key. The photo stays out. */
-export function headerToInterchange(header: Header): Record<string, string> {
-  return pipe(
+/**
+ * The header's text fields as strings, by key, then its links, each with its
+ * label. The photo stays out.
+ */
+export function headerToInterchange(
+  header: Header,
+  labels: ContactLabels = {},
+): InterchangeHeader {
+  const fields = pipe(
     HEADER_SCHEMA,
     A.map((field): readonly [string, string] => [
       field.key,
       fieldToString(header.fields[field.key]),
     ]),
     D.fromPairs,
-  );
+  ) as InterchangeHeader;
+  const links = A.map(headerLinks(header), (link): InterchangeLink => {
+    const label = labels[link.id];
+    const base = { platform: link.platform, url: link.url };
+    return label === undefined ? base : { ...base, label };
+  });
+  if (A.isEmpty(links)) return fields;
+  return { ...fields, links: F.toMutable(links) };
 }
 
-/** A header from its interchange fields and photo; absent fields stay empty. */
+export interface InterchangeHeaderRead {
+  header: Header;
+  /** The labels of the email and of each link, keyed as `ContactLabels`. */
+  labels: ContactLabels;
+}
+
+function plainSet(
+  fields: Header["fields"],
+  key: string,
+  value: string | undefined,
+): Header["fields"] {
+  if (value === undefined) return fields;
+  return D.set(fields, key, { kind: "plain", value: S.trim(value) });
+}
+
+/**
+ * A header from its interchange fields, links, and photo, and the contact
+ * labels that go with it. The old `website`, `linkedin`, and `link` keys, and
+ * their labels, become links. Absent fields stay empty.
+ */
+export function readInterchangeHeader(
+  values: InterchangeHeader | undefined,
+  photo: string | undefined,
+  contactLabels?: Readonly<Record<string, string | undefined>>,
+): InterchangeHeaderRead {
+  const empty = createEmptyHeader();
+  const fields = A.reduce(HEADER_SCHEMA, empty.fields, (acc, field) =>
+    plainSet(acc, field.key, headerTextOf(values, field.key)),
+  );
+  const withLegacy = A.reduce(LEGACY_LINK_KEYS, fields, (acc, key) =>
+    plainSet(acc, key, headerTextOf(values, key)),
+  );
+  const listed = pipe(
+    values?.links ?? [],
+    A.filter((item) => S.isNotEmpty(S.trim(item.url))),
+    A.map((item) => ({
+      link: createHeaderLink(item.platform, S.trim(item.url)),
+      label: item.label,
+    })),
+  );
+  const move = moveLegacyLinks({
+    ...empty,
+    fields: withLegacy,
+    links: A.map(listed, (item) => item.link),
+  });
+  const labels = {
+    email: contactLabels?.email,
+    ...D.fromPairs(
+      A.map(
+        LEGACY_LINK_KEYS,
+        (key) => [move.ids[key] ?? key, contactLabels?.[key]] as const,
+      ),
+    ),
+    ...D.fromPairs(
+      A.map(listed, (item) => [item.link.id, item.label] as const),
+    ),
+  };
+  return {
+    header: withPhoto(move.header, photo),
+    labels: usableContactLabels(labels, move.header),
+  };
+}
+
+/** A header from its interchange fields, links, and photo. */
 export function headerFromInterchange(
-  values: Readonly<Record<string, string | undefined>> | undefined,
+  values: InterchangeHeader | undefined,
   photo: string | undefined,
 ): Header {
-  const empty = createEmptyHeader();
-  const fields = A.reduce(HEADER_SCHEMA, empty.fields, (acc, field) => {
-    const value = values?.[field.key];
-    if (value === undefined) return acc;
-    return D.set(acc, field.key, { kind: "plain", value: S.trim(value) });
-  });
-  return withPhoto({ ...empty, fields }, photo);
+  return readInterchangeHeader(values, photo).header;
 }
 
 function nonEmpty<T extends object>(value: T): T | undefined {
@@ -162,7 +245,8 @@ function nonEmpty<T extends object>(value: T): T | undefined {
 }
 
 export function resumeToInterchange(resume: Resume): InterchangeResume {
-  const header = headerToInterchange(resume.header);
+  const labels = usableContactLabels(resume.contactLabels, resume.header);
+  const header = headerToInterchange(resume.header, labels);
   return {
     format: INTERCHANGE_FORMAT,
     version: INTERCHANGE_VERSION,
@@ -178,7 +262,7 @@ export function resumeToInterchange(resume: Resume): InterchangeResume {
     titleScale: resume.titleScale,
     bodyScale: resume.bodyScale,
     colors: nonEmpty(allowedColors(resume.colors)),
-    contactLabels: nonEmpty(usableContactLabels(resume.contactLabels)),
+    contactLabels: nonEmpty(D.selectKeys(labels, [EMAIL_LABEL_KEY])),
     header,
     photo: resume.header.photo,
     photoSize: resume.photoSize,
@@ -316,7 +400,11 @@ function completeSections(
 }
 
 export function interchangeToContent(data: InterchangeResume): ResumeContent {
-  const header = headerFromInterchange(data.header, data.photo);
+  const read = readInterchangeHeader(
+    data.header,
+    data.photo,
+    data.contactLabels,
+  );
 
   // Summary is pinned first; core sections the document omits are appended
   // empty so the editor always has its full fixed set.
@@ -337,11 +425,11 @@ export function interchangeToContent(data: InterchangeResume): ResumeContent {
     titleScale: data.titleScale,
     bodyScale: data.bodyScale,
     colors: data.colors,
-    contactLabels: data.contactLabels,
+    contactLabels: nonEmpty(read.labels),
     photoSize: data.photoSize,
     photoRadius: data.photoRadius,
     photoAlign: data.photoAlign,
-    header,
+    header: read.header,
     sections,
   };
 }

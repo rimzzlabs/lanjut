@@ -22,8 +22,8 @@ export function AppProviders(props: PropsWithChildren<IslandProps>) {
       messages={MESSAGES[props.locale]}
     >
       {/* wouter reads `location` while rendering unless a router supplies the
-          path and search, and /feedback and /changelog render on the server.
-          The build names /changelog.html, so the routes get the public path. */}
+          path and search, and /feedback renders on the server. The build
+          names /feedback.html, so the routes get the public path. */}
       <Router ssrPath={publicPath(props.pathname)} ssrSearch="">
         <NuqsAdapter>
           {IS_DESKTOP && <DesktopLocaleMemory />}

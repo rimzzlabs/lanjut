@@ -17,8 +17,8 @@ export function isLocale(value: unknown): value is Locale {
 const LOCALE_PREFIX = /^\/(id|fr)(?=\/|$)/;
 
 /**
- * Drops the locale prefix and any trailing slash: `/id/editor/` becomes
- * `/editor`.
+ * Drops the locale prefix and any trailing slash: `/id/workspace/` becomes
+ * `/workspace`.
  */
 export function stripLocale(pathname: string): string {
   return (

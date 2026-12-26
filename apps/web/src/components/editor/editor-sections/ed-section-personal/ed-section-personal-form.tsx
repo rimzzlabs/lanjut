@@ -8,12 +8,12 @@ import {
   FieldSet,
 } from "@lanjut/ui/components/field";
 import { Input } from "@lanjut/ui/components/input";
+import { F } from "@mobily/ts-belt";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
-import { LinkedinInput } from "@/components/shared/linkedin-input";
+import { HeaderLinksField } from "@/components/shared/header-links-field";
 import { PhoneNumberInput } from "@/components/shared/phone-number-input";
-import { UrlInput } from "@/components/shared/url-input";
 import { useResumeStore } from "@/lib/store";
 import {
   applyPersonalValues,
@@ -127,107 +127,35 @@ export function EditorSectionPersonalForm() {
             {t("contactInfoDesc")}
           </FieldDescription>
           <FieldGroup>
-            <div className="grid gap-7 @md/field-group:grid-cols-2 @md/field-group:gap-x-3">
-              <Controller
-                control={form.control}
-                name="email"
-                render={(controller) => {
-                  const { field, fieldState } = controller;
-                  return (
-                    <Field>
-                      <FieldLabel htmlFor={field.name}>{t("email")}</FieldLabel>
-                      <Input
-                        placeholder={t("emailPlaceholder")}
-                        {...field}
-                        id={field.name}
-                      />
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
-                  );
-                }}
-              />
-              <Controller
-                control={form.control}
-                name="phone"
-                render={(controller) => {
-                  const { field, fieldState } = controller;
-                  return (
-                    <Field>
-                      <FieldLabel htmlFor={field.name}>{t("phone")}</FieldLabel>
-                      <PhoneNumberInput
-                        id={field.name}
-                        value={field.value}
-                        placeholder={t("phonePlaceholder")}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                      />
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
-                  );
-                }}
-              />
-              <Controller
-                control={form.control}
-                name="website"
-                render={(controller) => {
-                  const { field, fieldState } = controller;
-                  return (
-                    <Field>
-                      <FieldLabel htmlFor={field.name}>
-                        {t("website")}
-                      </FieldLabel>
-                      <UrlInput
-                        id={field.name}
-                        value={field.value}
-                        placeholder={t("websitePlaceholder")}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                      />
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
-                  );
-                }}
-              />
-              <Controller
-                control={form.control}
-                name="linkedin"
-                render={(controller) => {
-                  const { field, fieldState } = controller;
-                  return (
-                    <Field>
-                      <FieldLabel htmlFor={field.name}>
-                        {t("linkedin")}
-                      </FieldLabel>
-                      <LinkedinInput
-                        id={field.name}
-                        value={field.value}
-                        placeholder={t("linkedinPlaceholder")}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                      />
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
-                  );
-                }}
-              />
-            </div>
             <Controller
               control={form.control}
-              name="link"
+              name="email"
               render={(controller) => {
                 const { field, fieldState } = controller;
                 return (
                   <Field>
-                    <FieldLabel htmlFor={field.name}>{t("link")}</FieldLabel>
-                    <UrlInput
+                    <FieldLabel htmlFor={field.name}>{t("email")}</FieldLabel>
+                    <Input
+                      placeholder={t("emailPlaceholder")}
+                      {...field}
                       id={field.name}
-                      value={field.value}
-                      placeholder={t("linkPlaceholder")}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
                     />
                     <FieldError errors={[fieldState.error]} />
                   </Field>
+                );
+              }}
+            />
+            <Controller
+              control={form.control}
+              name="links"
+              render={(controller) => {
+                const { field } = controller;
+                return (
+                  <HeaderLinksField
+                    value={field.value}
+                    onChange={(links) => field.onChange(F.toMutable(links))}
+                    onBlur={field.onBlur}
+                  />
                 );
               }}
             />
@@ -242,7 +170,7 @@ export function EditorSectionPersonalForm() {
             {t("locationDesc")}
           </FieldDescription>
           <FieldGroup>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-7 @md/field-group:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-7">
               <Controller
                 control={form.control}
                 name="city"
@@ -250,29 +178,11 @@ export function EditorSectionPersonalForm() {
                   const { field, fieldState } = controller;
                   return (
                     <Field>
-                      <FieldLabel htmlFor={field.name}>{t("city")}</FieldLabel>
-                      <Input
-                        placeholder={t("cityPlaceholder")}
-                        {...field}
-                        id={field.name}
-                      />
-                      <FieldError errors={[fieldState.error]} />
-                    </Field>
-                  );
-                }}
-              />
-              <Controller
-                control={form.control}
-                name="province"
-                render={(controller) => {
-                  const { field, fieldState } = controller;
-                  return (
-                    <Field>
                       <FieldLabel htmlFor={field.name}>
-                        {t("province")}
+                        {t("cityState")}
                       </FieldLabel>
                       <Input
-                        placeholder={t("provincePlaceholder")}
+                        placeholder={t("cityStatePlaceholder")}
                         {...field}
                         id={field.name}
                       />
@@ -281,14 +191,13 @@ export function EditorSectionPersonalForm() {
                   );
                 }}
               />
-
               <Controller
                 control={form.control}
                 name="country"
                 render={(controller) => {
                   const { field, fieldState } = controller;
                   return (
-                    <Field className="col-span-2 @md/field-group:col-span-1">
+                    <Field>
                       <FieldLabel htmlFor={field.name}>
                         {t("country")}
                       </FieldLabel>
@@ -305,6 +214,28 @@ export function EditorSectionPersonalForm() {
             </div>
           </FieldGroup>
         </FieldSet>
+
+        <Controller
+          control={form.control}
+          name="phone"
+          render={(controller) => {
+            const { field, fieldState } = controller;
+            return (
+              <Field>
+                <FieldLabel htmlFor={field.name}>{t("phone")}</FieldLabel>
+                <PhoneNumberInput
+                  id={field.name}
+                  value={field.value}
+                  placeholder={t("phonePlaceholder")}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                />
+                <FieldDescription>{t("phoneOptional")}</FieldDescription>
+                <FieldError errors={[fieldState.error]} />
+              </Field>
+            );
+          }}
+        />
       </FieldGroup>
     </form>
   );

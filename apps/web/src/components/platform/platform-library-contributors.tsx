@@ -20,11 +20,14 @@ export function PlatformLibraryContributors() {
   const state = useContributors();
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3">
+    <section
+      aria-labelledby={headingId}
+      className="mt-auto flex flex-col gap-3 pt-8"
+    >
       <PlatformSectionHeading id={headingId}>
         {t("title")}
       </PlatformSectionHeading>
-      <div className="flex flex-col gap-5 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5 md:flex-row md:items-center md:justify-between">
+      <div className="flex flex-col gap-5 rounded-xl bg-card p-4 sm:p-5 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 flex-col gap-4">
           <p className="max-w-prose text-sm text-muted-foreground">
             {t("description")}

@@ -15,10 +15,10 @@ export function PlatformNavbar() {
   const t = useTranslations("platform.navbar");
 
   return (
-    // From md the bar sits on the shell, above the page panel, and is as tall
-    // as the sidebar's logo row, so the two line up.
-    <header className="border-b bg-background md:border-b-0 md:bg-transparent">
-      <div className="flex h-12 items-center gap-2 px-4 md:h-16 md:px-6">
+    // From md the bar follows the viewport like the sidebar: about 52px tall
+    // at 1440px and 64px at 2560px.
+    <header className="border-b bg-background">
+      <div className="flex h-12 items-center gap-2 px-4 md:h-[clamp(3rem,2.3rem+1.07vw,4rem)] md:px-[clamp(1rem,0.65rem+0.54vw,1.5rem)]">
         <SidebarTrigger id="tour-menu-button" />
         <div className="max-md:hidden">
           <PlatformNavbarBreadcrumb />
@@ -33,8 +33,8 @@ export function PlatformNavbar() {
           <ExternalLink
             href={REPO_URL}
             className={cn(
-              buttonVariants({ variant: "outline" }),
-              "gap-2 bg-neutral-800 hover:bg-neutral-700 dark:bg-background text-neutral-50 hover:text-neutral-50 dark:text-stone-50 max-md:w-9 max-md:px-0",
+              buttonVariants({ variant: "ghost" }),
+              "gap-2 text-muted-foreground hover:text-foreground max-md:w-9 max-md:px-0",
             )}
           >
             <GithubMarkIcon />

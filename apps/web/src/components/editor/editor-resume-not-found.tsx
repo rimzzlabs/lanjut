@@ -12,7 +12,11 @@ import { FileDashedIcon, SquaresFourIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import { useEditorId } from "@/hooks/use-editor-id";
 import { Link } from "@/i18n/navigation";
-import { EDITOR_PATHNAME, editorHref, TEMPLATE_PATHNAME } from "@/lib/routes";
+import {
+  editorHref,
+  TEMPLATE_PATHNAME,
+  WORKSPACE_PATHNAME,
+} from "@/lib/routes";
 import { useResumeStore } from "@/lib/store";
 
 /**
@@ -44,8 +48,11 @@ export function EditorResumeNotFound() {
         {!suggestion && <EmptyDescription>{t("notExist")}</EmptyDescription>}
       </EmptyHeader>
       <EmptyContent className="flex-row justify-center">
-        <Button nativeButton={false} render={<Link href={EDITOR_PATHNAME} />}>
-          {t("dashboard")}
+        <Button
+          nativeButton={false}
+          render={<Link href={WORKSPACE_PATHNAME} />}
+        >
+          {t("workspace")}
         </Button>
         <Button
           variant="outline"

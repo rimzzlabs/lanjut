@@ -2,6 +2,7 @@ import {
   createGuestProfile,
   createProfile,
   GUEST_PROFILE_ID,
+  isProfileEmpty,
   type Profile,
   resolveResumeProfileId,
 } from "@lanjut/resume";
@@ -38,10 +39,11 @@ interface ProfileStoreState {
   conflict: ProfileConflict | null;
   hydrate: () => Promise<void>;
   /**
-   * Save a new profile and make it the active one. The guest is saved with
-   * it, so the résumés it holds keep a profile of their own.
+   * Save a new profile, and make it the active one when `activate` is true.
+   * The guest is saved with it, so the résumés it holds keep a profile of
+   * their own.
    */
-  addProfile: (profile: Profile) => Promise<void>;
+  addProfile: (profile: Profile, activate: boolean) => Promise<void>;
   /**
    * Save changes to a profile, the unsaved guest included. Resolves false when
    * another window changed or deleted it first, and sets `conflict`.
@@ -56,14 +58,31 @@ interface ProfileStoreState {
   /** Drop this window's version of a profile another window deleted. */
   closeDeletedProfile: () => Promise<void>;
   /**
-   * Save a profile from a backup file as it is, edit time included, unless
-   * this device's copy is kept, then make it the active one. The guest is
-   * saved first, as when adding a profile.
+   * Save profiles from a backup file as they are, edit times included,
+   * except those where this device's copy is kept, then make `activeId` the
+   * active one. The guest is saved first, as when adding a profile, unless it
+   * was never saved, holds nothing, and owns no résumé: then it goes.
    */
-  importProfile: (profile: Profile, keepLocal: boolean) => Promise<void>;
+  importProfiles: (
+    imports: ReadonlyArray<ProfileImport>,
+    activeId: string,
+  ) => Promise<void>;
   /** Delete a profile after its résumés move to `targetId`. */
-  removeProfile: (id: string, targetId: string) => Promise<void>;
+  /**
+   * Delete profiles after moving their résumés to `targetId`. At least one
+   * profile stays. A deleted active profile hands over to the next one.
+   */
+  removeProfiles: (
+    ids: ReadonlyArray<string>,
+    targetId: string,
+  ) => Promise<void>;
   setActive: (id: string) => Promise<void>;
+}
+
+/** A profile from a backup file, and whether this device's copy stays. */
+export interface ProfileImport {
+  profile: Profile;
+  keepLocal: boolean;
 }
 
 const GUEST = createGuestProfile();
@@ -88,6 +107,29 @@ function firstId(profiles: ReadonlyArray<Profile>): string {
     profiles,
     A.head,
     O.mapWithDefault(GUEST_PROFILE_ID, (profile) => profile.id),
+  );
+}
+
+/**
+ * The active profile after a delete: the same one when it stays, else the
+ * next profile in the list that stays, else the nearest one before it.
+ */
+export function nextActiveId(
+  profiles: ReadonlyArray<Profile>,
+  deletedIds: ReadonlyArray<string>,
+  activeId: string,
+): string {
+  if (!A.includes(deletedIds, activeId)) return activeId;
+  const index = O.getWithDefault(
+    A.getIndexBy(profiles, (item) => item.id === activeId),
+    0,
+  );
+  const stays = (item: Profile) => !A.includes(deletedIds, item.id);
+  const after = A.find(A.drop(profiles, index + 1), stays);
+  const before = A.find(A.reverse(A.take(profiles, index)), stays);
+  return pipe(
+    O.isSome(after) ? after : before,
+    O.mapWithDefault(GUEST_PROFILE_ID, (item) => item.id),
   );
 }
 
@@ -116,7 +158,7 @@ export const useProfileStore = create<ProfileStoreState>()((set, get) => ({
     }
   },
 
-  async addProfile(profile) {
+  async addProfile(profile, activate) {
     const guest = A.filter(
       get().profiles,
       (item) => item.id === GUEST_PROFILE_ID,
@@ -126,44 +168,71 @@ export const useProfileStore = create<ProfileStoreState>()((set, get) => ({
     );
     const saved = await putProfileAnnounced(profile, "new");
     const written = R.getWithDefault(saved, profile);
-    await setActiveProfileId(profile.id);
-    set((state) => ({
-      profiles: upsert(state.profiles, written),
-      activeId: profile.id,
-    }));
+    set((state) => ({ profiles: upsert(state.profiles, written) }));
+    if (activate) await get().setActive(profile.id);
   },
 
-  async importProfile(profile, keepLocal) {
+  async importProfiles(imports, activeId) {
     // A résumé with no known profile belongs to the oldest one. An imported
     // profile can be older, so pin those résumés where they show now first.
     const resumes = useResumeStore.getState();
     if (resumes.indexStatus !== "ready") await resumes.hydrateIndex();
+    const index = useResumeStore.getState().index;
     const known = (id: string | undefined) =>
       A.some(get().profiles, (item) => item.id === id);
     const unowned = pipe(
-      useResumeStore.getState().index,
+      index,
       A.reject((entry) => known(entry.profileId)),
       A.map((entry) => entry.id),
     );
-    if (!A.isEmpty(unowned)) {
+    const importedIds = A.map(imports, (item) => item.profile.id);
+    const guest = A.filter(
+      get().profiles,
+      (item) =>
+        item.id === GUEST_PROFILE_ID && !A.includes(importedIds, item.id),
+    );
+    const guestOwnsResumes = A.some(
+      index,
+      (entry) =>
+        resolveResumeProfileId(entry.profileId, get().profiles) ===
+        GUEST_PROFILE_ID,
+    );
+    // The guest of a new device: nothing to keep, so a restore replaces it.
+    const dropGuest =
+      !A.isEmpty(guest) &&
+      !guestOwnsResumes &&
+      A.every(guest, (item) => revisionOf(item) === 0 && isProfileEmpty(item));
+    if (!A.isEmpty(unowned) && !dropGuest) {
       await useResumeStore
         .getState()
         .moveToProfile(unowned, firstId(get().profiles));
     }
-    const guest = A.filter(
-      get().profiles,
-      (item) => item.id === GUEST_PROFILE_ID && item.id !== profile.id,
-    );
-    await Promise.all(
-      A.map(guest, (item) => putProfileAnnounced(item, "replace")),
-    );
-    if (!keepLocal) {
-      const saved = await putProfileAnnounced(profile, "replace");
-      const written = R.getWithDefault(saved, profile);
-      set((state) => ({ profiles: upsert(state.profiles, written) }));
+    if (dropGuest) {
+      set((state) => ({
+        profiles: A.reject(state.profiles, (item) =>
+          A.some(guest, (dropped) => dropped.id === item.id),
+        ),
+      }));
+    } else {
+      await Promise.all(
+        A.map(guest, (item) => putProfileAnnounced(item, "replace")),
+      );
     }
-    await setActiveProfileId(profile.id);
-    set({ activeId: profile.id });
+    const written = await Promise.all(
+      pipe(
+        imports,
+        A.reject((item) => item.keepLocal),
+        A.map(async (item) => {
+          const saved = await putProfileAnnounced(item.profile, "replace");
+          return R.getWithDefault(saved, item.profile);
+        }),
+      ),
+    );
+    set((state) => ({
+      profiles: A.reduce(written, state.profiles, upsert),
+    }));
+    await setActiveProfileId(activeId);
+    set({ activeId });
   },
 
   async saveProfile(profile) {
@@ -220,26 +289,27 @@ export const useProfileStore = create<ProfileStoreState>()((set, get) => ({
     await reloadProfiles();
   },
 
-  async removeProfile(id, targetId) {
-    if (!selectCanDeleteProfile(get()) || id === targetId) return;
+  async removeProfiles(ids, targetId) {
+    const { profiles } = get();
+    const kept = A.reject(profiles, (item) => A.includes(ids, item.id));
+    if (A.isEmpty(ids) || A.isEmpty(kept) || A.includes(ids, targetId)) return;
     const resumes = useResumeStore.getState();
     if (resumes.indexStatus !== "ready") await resumes.hydrateIndex();
     const owned = pipe(
       useResumeStore.getState().index,
-      A.filter(
-        (entry) =>
-          resolveResumeProfileId(entry.profileId, get().profiles) === id,
+      A.filter((entry) =>
+        A.includes(ids, resolveResumeProfileId(entry.profileId, profiles)),
       ),
       A.map((entry) => entry.id),
     );
     await useResumeStore.getState().moveToProfile(owned, targetId);
-    await deleteProfileAnnounced(id);
-    const profiles = withGuest(
-      A.reject(get().profiles, (item) => item.id === id),
+    // One at a time, so each delete is announced to the other windows in order.
+    await A.reduce(ids, Promise.resolve(), (queue, id) =>
+      queue.then(() => deleteProfileAnnounced(id)),
     );
-    const activeId = get().activeId === id ? firstId(profiles) : get().activeId;
+    const activeId = nextActiveId(profiles, ids, get().activeId);
     await setActiveProfileId(activeId);
-    set({ profiles, activeId });
+    set({ profiles: withGuest(kept), activeId });
   },
 
   async setActive(id) {

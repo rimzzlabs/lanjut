@@ -16,7 +16,6 @@ import { usePathname } from "@/i18n/navigation";
 import { useResumeStore } from "@/lib/store";
 import { EDITOR_SHEET_TOUR, EDITOR_TOUR, tourForPathname } from "@/lib/tour";
 import { preloadFeedbackFlow } from "./platform-feedback-sheet";
-import { PlatformSidebarChangelog } from "./platform-sidebar-changelog";
 
 export function PlatformSidebarOther() {
   const pathname = usePathname();
@@ -47,8 +46,6 @@ export function PlatformSidebarOther() {
             <QuestionIcon /> {t("guide")}
           </SidebarMenuButton>
         </SidebarMenuItem>
-
-        <PlatformSidebarChangelog />
 
         <SidebarMenuItem>
           <SidebarMenuButton

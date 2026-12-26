@@ -58,17 +58,9 @@
         "title": "Buat CV",
         "content": "Mulai CV baru dari sini. Mau bikin sebanyak apa pun, bebas!"
       },
-      "start": {
-        "title": "Pilih cara memulai",
-        "content": "Mulai dari halaman kosong, contoh, CV yang sudah kamu punya, atau template."
-      },
-      "search": {
-        "title": "Cari nanti",
-        "content": "Cari pustaka kamu berdasarkan judul kalau koleksinya udah banyak."
-      },
       "nav": {
         "title": "Pindah halaman",
-        "content": "Bolak-balik antara dasbor, galeri template, dan profil kamu dari sini."
+        "content": "Bolak-balik antara ruang kerja dan galeri template dari sini."
       },
       "replay": {
         "title": "Putar ulang kapan aja",
@@ -76,7 +68,7 @@
       },
       "navPhone": {
         "title": "Pindah halaman",
-        "content": "Buka menu ini buat bolak-balik antara dasbor, galeri template, dan profil kamu."
+        "content": "Buka menu ini buat bolak-balik antara ruang kerja dan galeri template."
       },
       "replayPhone": {
         "title": "Putar ulang kapan aja",
@@ -85,16 +77,12 @@
     },
     "template": {
       "browse": {
-        "title": "Jelajahi template",
-        "content": "Template cuma ngubah tampilan: tipografi, spasi, aksen. Strukturnya tetap linear biar parser ATS selalu bisa baca CV kamu."
+        "title": "Template per bidang",
+        "content": "Tiap bidang menampilkan CV orang yang bekerja di bidang itu. Template hanya mengubah font, jarak, dan warna, jadi ATS tetap bisa membaca CV kamu."
       },
       "preview": {
-        "title": "Coba dulu",
-        "content": "Lihat template ini di contoh atau di salah satu CV kamu. Lalu mulai CV baru, atau pakai langsung di CV itu."
-      },
-      "search": {
-        "title": "Cari",
-        "content": "Cari template berdasarkan nama."
+        "title": "Buka satu",
+        "content": "Buka template untuk melihat semua halamannya dalam ukuran penuh, di contoh atau di salah satu CV kamu. Lalu mulai CV baru dengannya, atau pakai di CV itu."
       }
     },
     "editor": {
@@ -182,29 +170,11 @@
         "title": "Ganti dari mana saja",
         "content": "Avatar kamu di bilah atas bisa mengganti profil dari halaman mana pun."
       }
-    },
-    "changelog": {
-      "intro": {
-        "title": "Yang baru di Lanjut",
-        "content": "Halaman ini berisi semua rilis dan apa aja yang berubah, dari yang paling baru."
-      },
-      "release": {
-        "title": "Rilis terbaru",
-        "content": "Tiap rilis menampilkan versi, tanggal, dan daftar perubahannya. Tekan versinya buat membukanya di GitHub."
-      },
-      "unseen": {
-        "title": "Tahu kalau ada yang baru",
-        "content": "Titik muncul di sini kalau ada rilis baru. Titiknya hilang begitu kamu buka halaman ini."
-      },
-      "unseenPhone": {
-        "title": "Tahu kalau ada yang baru",
-        "content": "Buka menu ini buat menemukan catatan rilis. Titik muncul di sampingnya kalau ada rilis baru."
-      }
     }
   },
   "platform": {
     "breadcrumb": {
-      "platform": "Dasbor",
+      "platform": "Ruang kerja",
       "editor": "Editor",
       "browseTemplates": "Jelajahi Template",
       "changelog": "Catatan rilis"
@@ -216,6 +186,24 @@
       "latest": "Terbaru",
       "fullChangelog": "Changelog lengkap di GitHub",
       "entries": {
+        "1_9_0": [
+          {
+            "title": "Tampilan baru",
+            "description": "Lanjut punya warna biru baru, logo baru, dan halaman depan baru. Perpindahan halaman juga makin halus."
+          },
+          {
+            "title": "Template sesuai bidangmu",
+            "description": "Cari template berdasarkan bidang kerja, dari software sampai kesehatan. Tiap template nunjukin contoh résumé dari bidang itu, lengkap dengan warna dan font-nya."
+          },
+          {
+            "title": "Workspace dan Pengaturan",
+            "description": "Semua résumé kamu sekarang ada di Workspace. Pengaturan ada di bawah sidebar, jadi tema, bahasa, dan semua preferensi ada di satu tempat."
+          },
+          {
+            "title": "Cadangkan semua profil sekaligus",
+            "description": "Masukkan satu profil, beberapa yang kamu pilih, atau semuanya ke satu file cadangan. Di perangkat baru, Lanjut langsung nawarin buat memulihkannya pas pertama buka, jadi kamu nggak perlu mulai dari nol."
+          }
+        ],
         "1_8_4": [
           {
             "title": "Perbaikan bug",
@@ -809,7 +797,7 @@
           },
           {
             "title": "Tur berpemandu",
-            "description": "Tur berpemandu menuntun kamu mengelilingi dasbor, template, dan editor saat pertama kali berkunjung."
+            "description": "Tur berpemandu menuntun kamu mengelilingi ruang kerja, template, dan editor saat pertama kali berkunjung."
           },
           {
             "title": "Panduan halaman depan",
@@ -877,8 +865,7 @@
     "sidebar": {
       "localFirst": "Local-First",
       "tagline": "Pembuat CV ATS",
-      "platform": "Platform",
-      "dashboard": "Dasbor",
+      "workspace": "Ruang kerja",
       "browseTemplate": "Jelajahi Template",
       "other": "Lainnya",
       "support": "Dukungan",
@@ -886,8 +873,8 @@
       "reportBug": "Ada masalah?",
       "featureRequest": "Ajukan fitur",
       "myResume": "CV Saya",
-      "recent": "Terbaru",
-      "viewAll": "Lihat semua",
+      "pages": "Halaman",
+      "settings": "Pengaturan",
       "createResume": "Buat CV",
       "itemMenu": "Menu",
       "modify": "Ubah <b>{title}</b>",
@@ -897,36 +884,40 @@
       "delete": "Hapus",
       "label": "Navigasi aplikasi",
       "feedback": "Kirim masukan",
+      "assistantConnected": "Asisten AI terhubung",
+      "version": "Versi {version}",
+      "latest": "Terbaru",
       "changelog": "Catatan rilis",
-      "changelogUnseen": "Rilis baru",
-      "assistantConnected": "Asisten AI terhubung"
+      "darkTheme": "Tema gelap",
+      "moreSettings": "Pengaturan lain"
     },
     "toolbar": {
       "searchResume": "Cari CV kamu",
-      "resume": "CV",
-      "searchTemplates": "Cari template",
+      "newResume": "CV baru",
       "sortNameAsc": "Nama (A-Z)"
     },
     "emptyState": {
       "title": "Belum ada CV",
-      "description": "Belum ada yang tersimpan di perangkat ini. Yuk, mulai dari template atau bikin CV kosong.",
+      "description": "Belum ada yang tersimpan di perangkat ini. Yuk, mulai dari contoh yang udah diisi profilmu, atau pilih template dulu.",
       "browseTemplates": "Jelajahi template",
+      "startSample": "Mulai dari contoh",
       "profileTitle": "Belum ada CV di {name}",
-      "profileDescription": "Setiap profil menyimpan CV-nya sendiri. Mulai satu di bawah, atau ganti profil dari avatar di bilah atas."
+      "profileDescription": "Setiap profil menyimpan CV-nya sendiri. Mulai satu di bawah, atau ganti profil dari avatar di bilah atas.",
+      "restoreTitle": "Pernah pakai Lanjut di perangkat lain?",
+      "restoreDrop": "Lepas file cadangan buat memulihkannya.",
+      "restoreButton": "Pulihkan dari cadangan"
     },
     "library": {
-      "continue": "Lanjutkan yang terakhir kamu edit",
-      "openEditor": "Buka editor",
       "readiness": "Kesiapan",
-      "readinessDone": "Siap dikirim",
       "templateHint": "Pilih tampilannya dulu, baru mulai.",
       "all": "Semua CV",
-      "sort": "Urutkan CV",
+      "lastEdited": "Terakhir diedit",
+      "sortBy": "Urutkan",
+      "layout": "Tata letak",
       "sortEdited": "Terakhir diedit",
       "view": "Tampilan",
       "viewGrid": "Grid",
-      "viewList": "Daftar",
-      "preview": "Pratinjau {title}"
+      "viewList": "Daftar"
     },
     "unreadable": {
       "title": "Beberapa CV butuh versi aplikasi yang lebih baru",
@@ -950,7 +941,6 @@
       "delete": "Hapus"
     },
     "templates": {
-      "noMatch": "Nggak ada template yang cocok sama “{query}”.",
       "use": "Pakai {name}",
       "useTemplate": "Pakai template {name}",
       "descriptions": {
@@ -981,8 +971,43 @@
       "applyTo": "Pakai di {title}",
       "inUse": "Sedang dipakai",
       "heading": "Template CV ATS",
-      "intro": "Dua puluh template gratis untuk CV ATS. Tiap template cuma mengubah huruf dan spasi, jadi sistem pelacakan pelamar (ATS) tetap membaca teksmu dengan urutan yang sama. Pilih satu dan langsung isi, tanpa akun.",
-      "exampleLink": "Lihat semua template di contoh CV ATS lengkap"
+      "allTemplates": "Kembali ke semua template",
+      "fields": {
+        "software": {
+          "title": "Rekayasa perangkat lunak",
+          "body": "Ditampilkan di CV seorang software engineer."
+        },
+        "technology": {
+          "title": "Teknologi",
+          "body": "Ditampilkan di CV seorang data scientist."
+        },
+        "creative": {
+          "title": "Kreatif dan desain",
+          "body": "Ditampilkan di CV seorang desainer brand."
+        },
+        "academic": {
+          "title": "Akademik dan riset",
+          "body": "Ditampilkan di CV seorang peneliti pascadoktoral."
+        },
+        "business": {
+          "title": "Bisnis dan keuangan",
+          "body": "Ditampilkan di CV seorang analis keuangan."
+        },
+        "healthcare": {
+          "title": "Kesehatan",
+          "body": "Ditampilkan di CV seorang perawat."
+        },
+        "education": {
+          "title": "Pendidikan",
+          "body": "Ditampilkan di CV seorang guru matematika."
+        },
+        "marketing": {
+          "title": "Pemasaran dan penjualan",
+          "body": "Ditampilkan di CV seorang manajer pemasaran digital."
+        }
+      },
+      "back": "Kembali",
+      "fieldLabel": "Bidang kerja"
     },
     "navbar": {
       "starOnGithub": "Beri bintang di GitHub"
@@ -1004,39 +1029,35 @@
     "menuLabel": "Menu profil untuk {name}",
     "profiles": "Profil",
     "settings": "Pengaturan",
-    "settingsDescription": "Profil kamu dan preferensi perangkat ini.",
-    "preferences": "Preferensi",
     "addProfile": "Tambah profil baru",
+    "switchTo": "Ganti ke",
+    "editProfile": "Ubah profil",
+    "details": {
+      "noJobTitle": "Belum ada jabatan",
+      "noEmail": "Belum ada email",
+      "noPlace": "Belum ada lokasi"
+    },
     "newShort": "Profil baru",
     "profileSection": "Profil",
     "profileDescription": "Informasi pribadi dan ringkasan kamu. CV baru di profil ini dimulai dengan data ini.",
     "newTitle": "Profil baru",
     "newDescription": "Simpan satu profil untuk tiap jenis pekerjaan atau pasar kerja. Setiap profil punya CV-nya sendiri, dan CV baru dimulai dengan informasinya.",
-    "name": "Nama profil",
-    "namePlaceholder": "Lowongan frontend",
-    "nameHint": "Hanya kamu yang melihat nama ini. Gunanya untuk membedakan profil.",
     "save": "Simpan perubahan",
     "create": "Tambah profil",
+    "autoSaving": "Lagi nyimpen profil kamu…",
+    "autoSaved": "Profil tersimpan di perangkat ini",
     "deleteTitle": "Hapus profil",
     "deleteDescription": "CV-nya pindah ke profil yang kamu pilih. Hanya informasi yang tersimpan di profil ini yang hilang.",
-    "deleteConfirm": "Hapus {name}?",
     "prefillNote": "CV ini masuk ke profil <b>{name}</b> dan dimulai dengan informasi pribadi serta ringkasannya.",
-    "preferencesDescription": "Tampilan dan gerak Lanjut di perangkat ini.",
     "theme": "Tema",
-    "themeDescription": "Terang, gelap, atau ikut perangkat kamu.",
     "themeLight": "Terang",
     "themeDark": "Gelap",
     "themeSystem": "Sistem",
-    "languageDescription": "Bahasa aplikasi. Setiap CV punya bahasanya sendiri.",
-    "animationDescription": "Mati menghentikan gerakan di layar. Sistem mengikuti perangkat kamu.",
     "developerMode": "Mode developer",
-    "developerModeDescription": "Menambahkan tombol Form dan Kode di editor. Edit CV sebagai Markdown, YAML, atau JSON.",
     "active": "Aktif",
     "useProfile": "Pakai profil ini",
     "draftHint": "Belum disimpan",
     "resumeCount": "{count, plural, =0 {Belum ada CV} other {# CV}}",
-    "deleteMove": "{count} CV-nya pindah ke profil di bawah. Hanya informasi yang tersimpan di profil ini yang hilang.",
-    "deleteEmpty": "Profil ini tidak punya CV. Hanya informasi yang tersimpan di profil ini yang hilang.",
     "moveTo": "Pindahkan CV ke",
     "backupTitle": "Cadangan",
     "backupDescription": "{count, plural, =0 {Unduh profil ini sebagai satu berkas.} other {Unduh profil ini beserta # CV-nya sebagai satu berkas.}} Impor berkasnya di perangkat lain untuk lanjut di sana.",
@@ -1046,17 +1067,7 @@
     "backupFailed": "Nggak bisa membuat cadangan. Coba lagi.",
     "backupShareFallback": "Browser ini nggak bisa membagikan berkasnya, jadi berkasnya diunduh. Kirim dari folder unduhan.",
     "importProfile": "Impor profil",
-    "importTitle": "Impor {name}?",
-    "importProfileAdd": "Profil ini baru di perangkat ini.",
-    "importProfileSame": "Perangkat ini sudah punya profil ini, dengan detail yang sama.",
-    "importProfileUpdate": "Perangkat ini sudah punya profil ini. Detail di berkas lebih baru, jadi menggantikan yang ada di sini.",
-    "importProfileKeep": "Perangkat ini sudah punya profil ini. Detail di sini sama baru atau lebih baru dari berkas, jadi tetap dipakai.",
-    "importNew": "CV baru",
-    "importNewer": "Lebih baru dari salinan di sini",
-    "importSame": "Sudah terbaru",
-    "importNote": "Nggak ada yang dihapus dari perangkat ini. Lanjut pindah ke profil ini setelah impor.",
     "importCancel": "Batal",
-    "importConfirm": "Impor",
     "importDone": "{name} diimpor",
     "importErrorInvalid": "Berkas ini bukan cadangan profil Lanjut.",
     "importErrorResume": "Berkas ini berisi satu CV. Impor dari tab Dokumen di editor.",
@@ -1128,7 +1139,63 @@
           "action": "Salin entri"
         }
       }
-    }
+    },
+    "sameName": {
+      "title": "Sudah ada profil bernama {name}",
+      "description": "Dua profil dengan nama sama susah dibedakan di daftar profil. Ganti namanya, atau tetap pakai.",
+      "kept": "Nama ini tetap dipakai. Kedua profil menampilkannya.",
+      "keep": "Tetap pakai nama ini",
+      "confirm": "Dua profil dengan nama sama susah dibedakan di daftar profil. Tetap simpan dengan nama ini?",
+      "change": "Ganti nama",
+      "save": "Tetap simpan"
+    },
+    "delete": {
+      "titleOne": "Hapus {name}?",
+      "titleMany": "Hapus {count} profil?",
+      "lost": "{count, plural, one {Profil ini dan semua info di dalamnya akan hilang} other {# profil ini dan semua info di dalamnya akan hilang}}: nama, kontak, tautan, foto, dan ringkasan. Ini nggak bisa dibatalkan.",
+      "move": "{count, plural, other {# CV pindah}} ke sini, jadi nggak ada CV yang hilang.",
+      "action": "{count, plural, one {Hapus profil} other {Hapus # profil}}"
+    },
+    "select": {
+      "one": "Pilih {name}",
+      "count": "{count} dipilih",
+      "clear": "Batalkan pilihan",
+      "delete": "Hapus",
+      "export": "Ekspor"
+    },
+    "export": {
+      "button": "Ekspor profil",
+      "title": "Ekspor profil",
+      "cancel": "Batal",
+      "description": "Pilih profil yang mau dimasukkan ke cadangan. Hasilnya satu file. Impor file itu di perangkat lain buat lanjut di sana.",
+      "download": "{count, plural, =0 {Unduh} other {Unduh # profil}}",
+      "all": "Pilih semua",
+      "none": "Kosongkan"
+    },
+    "backupAll": "Cadangkan semua profil",
+    "restore": {
+      "button": "Pulihkan dari cadangan",
+      "title": "{count, plural, other {Pulihkan # profil?}}",
+      "description": "Pilih profil yang mau dipulihkan. Nggak ada yang dihapus dari perangkat ini, dan salinan CV yang lebih baru yang dipakai. Lanjut bakal pindah ke profil pertama yang kamu pilih.",
+      "nothingNew": "Perangkat ini sudah punya semua isi file ini.",
+      "confirm": "{count, plural, =0 {Pulihkan} other {Pulihkan # profil}}",
+      "done": "{count} profil dipulihkan",
+      "statusAdd": "Profil baru",
+      "statusUpdate": "Data lebih baru",
+      "statusHere": "Sudah ada di perangkat ini",
+      "statusSame": "Sudah paling baru",
+      "countNew": "{count} CV baru",
+      "countNewer": "{count} lebih baru",
+      "countSame": "{count} sudah sama"
+    },
+    "newCreated": "{name} udah tersimpan di perangkat ini.",
+    "newSwitch": "Ganti",
+    "preferences": "Preferensi",
+    "preferencesDescription": "Tampilan dan gerak Lanjut di perangkat ini.",
+    "animationDescription": "Mati menghentikan gerakan di layar. Sistem mengikuti perangkat kamu.",
+    "developerModeDescription": "Menambahkan tombol Form dan Kode di editor. Edit CV sebagai Markdown, YAML, atau JSON.",
+    "themeDescription": "Terang, gelap, atau ikut perangkat kamu.",
+    "languageDescription": "Bahasa aplikasi. Setiap CV punya bahasanya sendiri."
   },
   "forms": {
     "common": {
@@ -1147,14 +1214,12 @@
       "fileNameRequired": "Kasih nama berkasnya dulu sebelum unduh.",
       "sectionTitleRequired": "Isi nama bagian.",
       "verificationRequired": "Selesain verifikasi singkatnya dulu, ya.",
-      "profileNameRequired": "Beri nama profil ini.",
+      "profileNameRequired": "Isi nama depan. Nama ini jadi nama profil.",
       "feedbackRequired": "Isi bagian ini."
     },
     "create": {
       "title": "Buat CV baru",
-      "description": "Pilih titik awal, pilih template, lalu kasih nama.",
-      "label": "Nama CV",
-      "placeholder": "Software Engineer",
+      "description": "Pilih tampilan dulu, lalu pilih isinya.",
       "template": "Template",
       "sourceLabel": "Mulai dari",
       "sourceSample": "Contoh",
@@ -1162,19 +1227,20 @@
       "sourceImport": "Impor file",
       "submit": "Buat CV",
       "stepsLabel": "Langkah",
-      "stepStart": "Mulai",
       "stepTemplate": "Template",
-      "stepReview": "Tinjau",
       "stepOf": "Langkah {current} dari {total}",
       "sourceSampleHint": "Contoh yang sudah terisi, tinggal kamu ubah jadi milikmu.",
       "sourceEmptyHint": "Semua bagian, masih kosong dan siap kamu isi.",
       "sourceImportHint": "Bawa CV PDF, JSON, atau YAML.",
-      "templateHint": "Pilih tampilan. Kamu bisa menggantinya kapan saja di editor.",
-      "reviewHint": "Kasih nama supaya gampang dicari di daftar CV kamu.",
-      "change": "Ganti",
+      "templateHint": "Setiap template menampilkan isi CV kamu. Kamu bisa menggantinya kapan saja di editor.",
       "previewLabel": "Pratinjau",
       "previewImport": "Taruh file untuk melihat CV kamu di sini.",
-      "showTemplate": "Tampilkan {name}"
+      "showTemplate": "Tampilkan {name}",
+      "stepContent": "Isi",
+      "contentTitle": "Mau diisi apa?",
+      "contentHint": "CV baru kamu dibuka sebagai \"{untitled}\". Ganti namanya dari daftar CV atau editor.",
+      "untitled": "CV tanpa judul",
+      "previewOf": "Pratinjau {name}"
     },
     "rename": {
       "title": "Ganti nama",
@@ -1417,9 +1483,6 @@
       "resetContactLabels": "Atur ulang label kontak",
       "contactLabelsEmpty": "Isi dulu email atau tautan di Informasi Pribadi.",
       "labelEmail": "Email",
-      "labelWebsite": "Situs web",
-      "labelLinkedin": "LinkedIn",
-      "labelLink": "Tautan",
       "contactLabelsWarningTitle": "Label menyembunyikan alamat dari ATS",
       "contactLabelsWarning": "Kebanyakan ATS cuma membaca teks di halaman, bukan tautan di baliknya. Unduhan teks biasa selalu menampilkan alamat lengkap.",
       "contactLabelsEmailWarning": "Perekrut juga menyalin email dari teksnya, jadi sebisa mungkin biarkan email kelihatan."
@@ -1434,7 +1497,7 @@
       "notFound": "CV nggak ketemu",
       "didYouMean": "maksud kamu:",
       "notExist": "CV ini nggak ada di penyimpanan browser ini.",
-      "dashboard": "Dasbor",
+      "workspace": "Ruang kerja",
       "browseTemplates": "Jelajahi Template",
       "showSection": "Tampilkan bagian",
       "hideSection": "Sembunyikan bagian",
@@ -1471,18 +1534,33 @@
       "emailPlaceholder": "john@acme.inc",
       "phone": "Nomor telepon",
       "phonePlaceholder": "+62812345678",
-      "website": "Situs web",
-      "websitePlaceholder": "rimzzlabs.com",
-      "linkedin": "LinkedIn",
-      "linkedinPlaceholder": "johndoe",
-      "link": "Tautan",
-      "linkPlaceholder": "github.com/johndoe",
+      "phoneOptional": "Opsional. Banyak lamaran minta ini di kolom tersendiri.",
+      "links": {
+        "title": "Tautan",
+        "description": "Tambah sampai {max}: LinkedIn, portofolio, atau profil yang dilihat di bidang kamu, misalnya GitHub, Behance, atau Google Scholar.",
+        "add": "Tambah tautan",
+        "full": "Sudah {max} tautan",
+        "remove": "Hapus {name}",
+        "platform": "Platform",
+        "urlFor": "Alamat {name}",
+        "urlPlaceholder": "namakamu.com",
+        "handlePlaceholder": "namakamu",
+        "notAnAddress": "Isi alamat lengkap, misalnya namakamu.com.",
+        "website": "Situs atau portofolio",
+        "other": "Tautan lain",
+        "groups": {
+          "general": "Umum",
+          "software": "Software dan data",
+          "creative": "Desain dan kreatif",
+          "media": "Tulisan dan media",
+          "research": "Riset dan akademik",
+          "other": "Lainnya"
+        }
+      },
       "location": "Lokasi",
       "locationDesc": "Kamu dari mana?",
-      "city": "Kota",
-      "cityPlaceholder": "Pandeglang",
-      "province": "Provinsi",
-      "provincePlaceholder": "Banten",
+      "cityState": "Kota / Provinsi",
+      "cityStatePlaceholder": "Pandeglang, Banten",
       "country": "Negara",
       "countryPlaceholder": "Indonesia",
       "photo": "Foto",
@@ -1794,7 +1872,6 @@
         "name": "Isi nama kamu",
         "jobTitle": "Isi jabatan",
         "email": "Isi alamat email",
-        "phone": "Isi nomor telepon",
         "location": "Isi kota atau negara",
         "summary": "Tulis ringkasan minimal {min} kata",
         "experience": "Tambah pengalaman kerja dengan tanggal mulai",
@@ -1841,6 +1918,7 @@
     "reading": "Membaca PDF kamu…",
     "readDone": "Dibaca ulang dari PDF asli · {chars, number} karakter",
     "readFallback": "Ekspor teks biasa. Pembacaan PDF gagal di browser ini.",
+    "readersFound": "Yang ketemu sama software-nya",
     "checkName": "Nama terbaca",
     "checkRole": "Posisi terbaca",
     "checkEmail": "Email ketemu",
@@ -1849,19 +1927,11 @@
     "cta": "Lanjut ke editor",
     "allTemplates": "Lihat semua 20 template",
     "noAccount": "Tanpa akun. Tanpa unggah.",
-    "looksHeading": "Pilih tampilan apa saja. Software tetap membacanya dengan benar.",
-    "looksBody": "Dua puluh template, masing-masing dengan huruf dan spasinya sendiri. Software rekrutmen membaca halaman dari atas ke bawah, jadi semua template menyusun bagian CV kamu dengan urutan sederhana yang sama. Yang berubah cuma tampilannya.",
-    "looksShowcase": {
-      "awal": "Titik awal. Bersih dan simpel, kontak di kanan, dan ada ruang buat semua bagian. Kalau bingung, mulai dari sini.",
-      "tebal": "Buat CV yang mau langsung menonjol. Nama besar dan judul tebal bikin tiap bagian gampang ditemukan sekilas.",
-      "klasik": "Formal dan kalem, pakai huruf tradisional ala buku, dengan nama di tengah atas. Cocok buat kerja di bidang hukum, keuangan, dan akademik.",
-      "ketik": "Dibuat buat developer. Nama, judul, dan tanggal kelihatan seperti diketik pakai mesin tik, isinya tetap enak dibaca.",
-      "tegas": "Judul klasik dengan bilah tebal di atas teks modern yang bersih. Tegas, tapi tetap enak dibaca walau riwayatmu panjang."
+    "marquee": {
+      "heading": "Dua puluh template, semuanya gratis.",
+      "body": "Tiap template punya huruf dan jarak sendiri, dan semuanya tetap memakai urutan atas ke bawah yang dibaca ATS. Pilih sekarang, atau ganti kapan saja di editor.",
+      "pause": "Jeda template yang bergerak"
     },
-    "looksTry": "Coba di CV di bawah",
-    "looksTried": "Dipakai di CV di bawah",
-    "looksMoreHeading": "Mau lihat yang lain?",
-    "looksMoreBody": "Masih ada 15 template lagi di halaman template. Masing-masing tampil satu halaman penuh, pakai contoh atau CV kamu sendiri.",
     "lookAwal": "Polos dan lega",
     "lookTebal": "Nama besar, judul tebal",
     "lookKlasik": "Tradisional, rata tengah",
@@ -1954,7 +2024,27 @@
         "question": "Bisa pasang foto?",
         "answer": "Iya, foto bisa dipasang di header. Fotonya opsional dan mati secara bawaan. Foto muncul di PDF dan .docx, file .txt nggak menyertakannya, dan foto nggak pernah mengubah teks yang dibaca software."
       },
-      "guideLink": "Baca panduan lengkapnya"
+      "guideLink": "Baca panduan lengkapnya",
+      "noExperience": {
+        "question": "Gimana cara bikin CV tanpa pengalaman kerja?",
+        "answer": "Mulai dari template yang punya ruang untuk semua bagian, misalnya Awal. Geser Pendidikan ke atas, lalu pakai Proyek, Magang, dan Organisasi untuk tugas kuliah, proyek pribadi, dan kegiatan sukarela. Bagian yang nggak relevan bisa kamu sembunyikan."
+      },
+      "length": {
+        "question": "CV sebaiknya berapa halaman?",
+        "answer": "Satu halaman cocok untuk kebanyakan orang dengan pengalaman di bawah sepuluh tahun, dan dua halaman adalah batas untuk kebanyakan lowongan. CV akademik boleh lebih panjang. Pratinjau menunjukkan batas halaman saat kamu mengetik, dan satu entri nggak pernah terpotong ke dua halaman."
+      },
+      "phone": {
+        "question": "Bisa bikin CV di HP?",
+        "answer": "Bisa. Lanjut jalan di browser HP dan tablet, dengan editor dan unduhan yang sama. Layar yang lebih besar bikin edit panjang lebih nyaman."
+      },
+      "desktop": {
+        "question": "Ada aplikasi desktop?",
+        "answer": "Ada. Aplikasi desktop Lanjut gratis untuk Mac, Windows, dan Linux. Aplikasinya jalan penuh tanpa internet dan menyimpan CV kamu di komputermu. Butuh macOS 13 ke atas, atau Windows 10 ke atas."
+      },
+      "ai": {
+        "question": "Bisa minta bantuan asisten AI untuk menulis CV?",
+        "answer": "Bisa, di aplikasi desktop. Kamu bisa menghubungkan asisten AI yang sudah kamu pakai, seperti Claude atau Codex, lalu minta dia meringkas poin atau menyesuaikan ringkasan dengan lowongan. Fitur ini mati sampai kamu menyalakannya, dan versi web nggak punya fitur ini."
+      }
     },
     "heroLead": "Bikin CV ramah ATS,",
     "heroAccent": "gratis.",
@@ -2045,7 +2135,104 @@
       },
       "privacyLink": "Lihat kapan saja Lanjut terhubung ke server"
     },
-    "openHeading": "Dibangun secara terbuka"
+    "openHeading": "Dibangun secara terbuka",
+    "stats": {
+      "label": "Lanjut dalam angka",
+      "stars": "bintang GitHub",
+      "contributors": "kontributor",
+      "templates": "template",
+      "languages": "bahasa",
+      "paid": "paket berbayar"
+    },
+    "steps": {
+      "heading": "Dari halaman kosong sampai CV siap kirim.",
+      "body": "Empat langkah, tanpa daftar akun. Semuanya jalan di browser kamu.",
+      "start": {
+        "title": "Mulai sesukamu",
+        "body": "Mulai dari halaman kosong, contoh, template, atau PDF CV lamamu."
+      },
+      "write": {
+        "title": "Isi tiap bagian",
+        "body": "Ketik di formulir yang simpel. Lanjut atur judul bagian dan format tanggal sesuai bahasa CV kamu."
+      },
+      "check": {
+        "title": "Cek yang masih kurang",
+        "body": "Meteran kesiapan menunjukkan apa yang masih kurang di CV kamu, dan cuma menghitung tulisanmu sendiri."
+      },
+      "send": {
+        "title": "Unduh dan lamar",
+        "body": "Ambil PDF untuk formulir lamaran, file Word kalau rekruter minta, atau teks biasa buat ditempel."
+      }
+    },
+    "ats": {
+      "heading": "Apa yang ATS lakukan dengan CV kamu.",
+      "p1": "Applicant tracking system (ATS) adalah software yang dipakai banyak perusahaan untuk mengumpulkan lamaran kerja. Saat kamu mengunggah CV, ATS mengambil teks dari file lalu memilahnya ke beberapa kolom: nama, kontak, pengalaman kerja, pendidikan, dan keahlian. Rekruter lalu mencari dan menyaring kolom-kolom itu.",
+      "p2": "ATS membaca halaman dari atas ke bawah, satu baris demi satu baris. Dua kolom, tabel, kotak teks, dan teks di dalam gambar bisa merusak urutan itu, jadi jabatan bisa nyasar ke perusahaan yang salah atau satu bagian hilang begitu saja.",
+      "p3": "Lanjut menjaga setiap template dalam satu urutan baca. Kamu bebas ganti font, jarak, dan warna, sementara teks di baliknya tetap dalam urutan yang ATS harapkan. Demo di bawah menunjukkan dua cara baca dari halaman yang sama.",
+      "rulesLabel": "Yang ATS butuhkan",
+      "rules": {
+        "order": {
+          "title": "Satu urutan baca",
+          "body": "Dari atas ke bawah, tanpa kolom atau tabel yang bikin bingung."
+        },
+        "text": {
+          "title": "Teks asli",
+          "body": "Kata-kata yang bisa dipilih dan disalin, bukan teks yang digambar di dalam gambar."
+        },
+        "headings": {
+          "title": "Judul bagian yang lazim",
+          "body": "Pengalaman, Pendidikan, Keahlian: nama yang sudah ATS kenal."
+        }
+      },
+      "guideLink": "Baca panduannya: cara membuat CV ATS"
+    },
+    "roles": {
+      "heading": "Template untuk pekerjaan yang kamu incar.",
+      "body": "Semua template menjaga urutan yang ramah ATS. Ini titik awal yang pas.",
+      "items": {
+        "graduate": {
+          "title": "Kerja pertama atau fresh graduate",
+          "body": "Satu kolom yang rapi, dengan ruang untuk pendidikan, proyek, magang, dan organisasi."
+        },
+        "engineer": {
+          "title": "Software engineer",
+          "body": "Judul dan tanggal bergaya monospace di atas teks yang nyaman dibaca, dengan garis titik dan ikon kontak."
+        },
+        "strict": {
+          "title": "Portal kerja yang ketat",
+          "body": "Halaman polos ala Harvard dengan font mirip Arial. Pilihan paling aman untuk ATS yang ketat."
+        },
+        "formal": {
+          "title": "Hukum, keuangan, dan posisi formal",
+          "body": "Halaman serif klasik dengan nama di tengah dan judul yang kalem."
+        },
+        "academic": {
+          "title": "Riset dan mengajar",
+          "body": "Halaman akademik dengan serif mirip Times dan judul tebal bergaris."
+        },
+        "senior": {
+          "title": "Karier panjang dalam satu halaman",
+          "body": "Tata letak paling padat, dengan jarak rapat supaya pengalaman bertahun-tahun muat."
+        }
+      }
+    },
+    "cvResume": {
+      "heading": "Resume atau CV? Lanjut bikin dua-duanya.",
+      "resume": {
+        "title": "Résumé",
+        "body": "Di Amerika Serikat dan Kanada, résumé adalah ringkasan singkat pengalaman kerjamu, biasanya satu atau dua halaman, untuk satu lowongan."
+      },
+      "cv": {
+        "title": "CV",
+        "body": "Di Inggris, Eropa, India, Indonesia, dan banyak negara lain, CV (curriculum vitae) adalah sebutan sehari-hari untuk dokumen yang sama. Di Amerika Serikat, CV biasanya berarti riwayat akademik yang panjang."
+      },
+      "note": "Lanjut membuat dokumen ramah ATS yang sama, apa pun sebutannya. Buat singkat untuk kebanyakan lowongan, dan lebih panjang untuk posisi akademik."
+    },
+    "guides": {
+      "heading": "Panduan untuk lamaran berikutnya.",
+      "body": "Panduan singkat dan praktis tentang apa yang Lanjut lakukan dan bagaimana software rekrutmen membaca CV kamu.",
+      "all": "Semua panduan"
+    }
   },
   "contributors": {
     "title": "Terima kasih untuk semua yang membangun Lanjut",

@@ -24,13 +24,15 @@ export function PlatformResumeGridEmptySearch(
   const t = useTranslations("platform.grid");
 
   return (
-    <Empty className="border border-dashed">
+    <Empty>
       <EmptyHeader className="max-w-full">
         <EmptyMedia variant="icon">
           <MagnifyingGlassIcon />
         </EmptyMedia>
 
-        <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+        <EmptyTitle className="font-brand text-lg font-bold tracking-[-0.02em]">
+          {t("emptyTitle")}
+        </EmptyTitle>
         <EmptyDescription className="mx-auto max-w-xl truncate">
           &ldquo;{query}&rdquo;
         </EmptyDescription>

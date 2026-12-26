@@ -21,7 +21,7 @@ export function EditorLayoutTemplateItem(props: EditorLayoutTemplateItemProps) {
     >
       <div
         aria-hidden
-        className="pointer-events-none relative aspect-square overflow-hidden border-b bg-muted/40 bg-[radial-gradient(color-mix(in_oklab,var(--color-foreground)_7%,transparent)_1px,transparent_1px)] bg-size-[0.625rem_0.625rem]"
+        className="pointer-events-none relative aspect-square overflow-hidden border-b bg-muted/50"
       >
         <div className="absolute inset-x-2 top-2 overflow-hidden rounded-lg bg-white shadow-md ring-1 ring-black/5">
           <ResumeThumbnail
@@ -39,7 +39,7 @@ export function EditorLayoutTemplateItem(props: EditorLayoutTemplateItemProps) {
 
       <p className="flex items-center gap-1.5 px-3 pb-2 pt-1 text-sm font-medium">
         {props.template.name}
-        <CheckIcon className="ml-auto size-3.5 text-primary opacity-0 transition-opacity group-data-checked/radio-card:opacity-100" />
+        <CheckIcon className="ml-auto size-3.5 text-primary-ink opacity-0 transition-opacity group-data-checked/radio-card:opacity-100" />
       </p>
     </RadioCard>
   );

@@ -1,0 +1,30 @@
+---
+import { ArrowRightIcon } from "@phosphor-icons/react";
+
+interface Props {
+  title: string;
+  description: string;
+  href: string;
+  stagger: number;
+}
+
+const { title, description, href } = Astro.props;
+---
+
+<li class="landing-reveal" style={`--stagger: ${Astro.props.stagger}`}>
+  <a
+    href={href}
+    class="group flex h-full flex-col gap-3 border-t border-border pt-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+  >
+    <h3
+      class="font-brand text-xl font-extrabold tracking-[-0.02em] text-balance transition-colors duration-(--motion-2) group-hover:text-primary-ink md:text-2xl"
+    >
+      {title}
+    </h3>
+    <p class="text-muted-foreground">{description}</p>
+    <ArrowRightIcon
+      aria-hidden="true"
+      className="mt-auto size-5 text-primary-ink transition-transform duration-(--motion-2) ease-snappy group-hover:translate-x-1"
+    />
+  </a>
+</li>

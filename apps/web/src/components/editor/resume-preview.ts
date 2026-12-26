@@ -8,6 +8,7 @@
  */
 
 import type { ResumeColors } from "@lanjut/resume/colors";
+import type { LinkPlatform } from "@lanjut/resume/header-links";
 import type { RichBlock } from "@lanjut/resume/rich-content";
 import type { ReorderableSectionType } from "@lanjut/resume/schema-registry";
 import type {
@@ -16,16 +17,17 @@ import type {
   SectionColumns,
 } from "@lanjut/resume/types";
 
-export type ContactKind =
-  | "phone"
-  | "email"
-  | "website"
-  | "linkedin"
-  | "link"
-  | "location";
+export type ContactKind = "phone" | "email" | "link" | "location";
 
 export interface ContactView {
+  /**
+   * Unique in the header: the kind, or a link's id. Lists key by it, and a
+   * contact label is keyed by it.
+   */
+  id: string;
   kind: ContactKind;
+  /** A link's platform, which picks its icon. Absent on other kinds. */
+  platform?: LinkPlatform;
   /** Human-readable text shown to the reader: the label when one is set. */
   value: string;
   /** The full address, for the plain text export, which ignores labels. */

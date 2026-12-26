@@ -14,6 +14,7 @@ import { ProfileDetailHeader } from "./profile-detail-header";
 import { ProfileForm } from "./profile-form";
 import { ProfileLockedForm } from "./profile-locked-form";
 import { ProfileSettingsHeading } from "./profile-settings-heading";
+import { useProfileCreatedToast } from "./use-profile-created-toast";
 
 const FRAME = "rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-6";
 
@@ -67,6 +68,7 @@ function ProfileDetailNew(props: {
   const t = useTranslations("profile");
   const [draft] = useState(() => createProfile(""));
   const addProfile = useProfileStore((state) => state.addProfile);
+  const showCreated = useProfileCreatedToast();
 
   return (
     <section className={cn("flex flex-col gap-6", props.framed && FRAME)}>
@@ -81,8 +83,9 @@ function ProfileDetailNew(props: {
         submitLabel={t("create")}
         onCancel={props.onCancel}
         onSubmit={async (profile) => {
-          await addProfile(profile);
+          await addProfile(profile, false);
           props.onCreated(profile.id);
+          showCreated(profile);
           return true;
         }}
       />

@@ -76,7 +76,7 @@ function FeedbackKindCard(props: { kind: FeedbackKind }) {
 
   return (
     <RadioCard value={props.kind} className="flex-row items-start gap-3 p-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-sm border bg-muted/60 text-muted-foreground transition-colors group-data-checked/radio-card:border-primary/30 group-data-checked/radio-card:bg-primary/10 group-data-checked/radio-card:text-primary">
+      <span className="grid size-10 shrink-0 place-items-center rounded-sm border bg-muted/60 text-muted-foreground transition-colors group-data-checked/radio-card:border-primary/30 group-data-checked/radio-card:bg-primary/10 group-data-checked/radio-card:text-primary-ink">
         <KindIcon className="size-5" />
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
@@ -87,7 +87,7 @@ function FeedbackKindCard(props: { kind: FeedbackKind }) {
       </span>
       <CheckIcon
         weight="bold"
-        className="mt-1 size-4 shrink-0 text-primary opacity-0 transition-opacity group-data-checked/radio-card:opacity-100"
+        className="mt-1 size-4 shrink-0 text-primary-ink opacity-0 transition-opacity group-data-checked/radio-card:opacity-100"
       />
     </RadioCard>
   );

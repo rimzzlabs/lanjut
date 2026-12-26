@@ -35,9 +35,6 @@ const LINES = [
       <clipPath id="loader-sheet-clip">
         <rect x="30" y="12" width="60" height="84" rx="4"></rect>
       </clipPath>
-      <clipPath id="loader-mark-clip">
-        <circle cx="32" cy="32" r="32"></circle>
-      </clipPath>
       <linearGradient id="loader-beam-fill" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" class="loader-beam-stop" stop-opacity="0"></stop>
         <stop offset="0.75" class="loader-beam-stop" stop-opacity="0.3"></stop>
@@ -87,13 +84,11 @@ const LINES = [
     </g>
 
     <g class="loader-badge">
-      <g transform="translate(88 15) scale(0.28) translate(-32 -32)">
-        <circle class="loader-mark" cx="32" cy="32" r="32"></circle>
-        <g clip-path="url(#loader-mark-clip)">
-          <path
-            class="loader-ribbon"
-            d="M14 18 H42 C51 18 51 32 42 32 H22 C13 32 13 46 22 46 H72"
-            pathLength="100"></path>
+      <g transform="translate(88 15) scale(0.07) translate(-128 -128)">
+        <rect class="loader-mark" width="256" height="256" rx="58"></rect>
+        <g fill="#fff" transform="translate(28.16 28.16) scale(0.78)">
+          <path d="M79.55 40.00 L81.56 40.00 C97.35 40.00 105.78 50.04 103.03 65.60 L91.60 130.43 C88.58 147.54 102.40 164.00 119.77 164.00 L183.29 164.00 C199.08 164.00 207.84 174.44 205.10 189.99 L204.68 192.37 C202.33 205.72 190.07 216.00 176.52 216.00 L58.60 216.00 C41.23 216.00 27.42 199.54 30.43 182.43 L51.38 63.63 C53.73 50.28 65.99 40.00 79.55 40.00 Z"></path>
+          <path class="loader-page" d="M142.09 40.00 L187.87 40.00 C190.14 40.00 192.44 41.08 193.89 42.84 L222.21 77.23 C223.63 78.95 224.26 81.35 223.87 83.54 L215.76 129.55 C215.11 133.20 211.77 136.00 208.07 136.00 L127.92 136.00 C123.18 136.00 119.41 131.51 120.23 126.85 L134.41 46.45 C135.05 42.80 138.39 40.00 142.09 40.00 Z"></path>
         </g>
       </g>
     </g>
@@ -103,12 +98,12 @@ const LINES = [
 
 <style>
   /* A sheet writes its own lines, a scan beam reads them (the second reader),
-     and the Lanjut mark stamps the corner. Every element rests on that finished
+     and the Lanjut mark stamps the corner while its page drops into place. Every element rests on that finished
      picture, so reduced motion and a stalled animation still show it. */
   .loader {
     --loader-cycle: 3.2s;
-    --loader-ink: oklch(0.2 0.014 155 / 0.2);
-    --loader-green: #0e8a66;
+    --loader-ink: oklch(0.2 0 0 / 0.2);
+    --loader-brand: #2867e4;
     overflow: visible;
   }
 
@@ -135,7 +130,7 @@ const LINES = [
   }
 
   .loader-strong {
-    --loader-ink: oklch(0.2 0.014 155 / 0.42);
+    --loader-ink: oklch(0.2 0 0 / 0.42);
   }
 
   .loader-line,
@@ -153,12 +148,12 @@ const LINES = [
   }
 
   .loader-beam-stop {
-    stop-color: var(--loader-green);
+    stop-color: var(--loader-brand);
   }
 
   .loader-burst {
     fill: none;
-    stroke: var(--loader-green);
+    stroke: var(--loader-brand);
     stroke-width: 1.5;
     stroke-linecap: round;
     opacity: 0;
@@ -172,15 +167,12 @@ const LINES = [
   }
 
   .loader-mark {
-    fill: var(--loader-green);
+    fill: var(--loader-brand);
   }
 
-  .loader-ribbon {
-    fill: none;
-    stroke: #fff;
-    stroke-width: 6.5;
-    stroke-linecap: round;
-    stroke-dasharray: 100;
+  .loader-page {
+    transform-box: fill-box;
+    transform-origin: center;
   }
 
   :root[data-motion="full"] .loader-line {
@@ -211,8 +203,8 @@ const LINES = [
     animation: loader-stamp var(--loader-cycle) infinite both;
   }
 
-  :root[data-motion="full"] .loader-ribbon {
-    animation: loader-ribbon var(--loader-cycle) infinite both;
+  :root[data-motion="full"] .loader-page {
+    animation: loader-page var(--loader-cycle) infinite both;
   }
 
   :root[data-motion="full"] .loader-burst {
@@ -262,7 +254,7 @@ const LINES = [
     }
     45%,
     88% {
-      fill: var(--loader-green);
+      fill: var(--loader-brand);
     }
     94%,
     100% {
@@ -319,14 +311,16 @@ const LINES = [
     }
   }
 
-  @keyframes loader-ribbon {
+  @keyframes loader-page {
     0%,
     62% {
-      stroke-dashoffset: 100;
+      opacity: 0;
+      translate: 28% -28%;
     }
     76%,
     100% {
-      stroke-dashoffset: 0;
+      opacity: 1;
+      translate: 0 0;
     }
   }
 

@@ -15,9 +15,11 @@ export {
   applyProfile,
   createGuestProfile,
   createProfile,
+  findSameNamedProfile,
   GUEST_PROFILE_ID,
   isProfileEmpty,
   type Profile,
+  profileDisplayName,
   profilePersonName,
   resolveResumeProfileId,
 } from "./profile";

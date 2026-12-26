@@ -51,8 +51,15 @@ Dates: Jan 2023 - Present
   it are the first name. One word alone is the first name.
 - If a name splits another way, the writer adds a `First name:` line and a
   `Last name:` line. Those lines win over the heading.
-- The lines below the heading are labels: `Job title`, `Email`, `Phone`, `Website`,
-  `LinkedIn`, `Link`, `City`, `Province`, and `Country`.
+- The lines below the heading are labels: `Job title`, `Email`, `Phone`, `City`,
+  `Province`, and `Country`, and one line per link.
+- A link line has the name of its platform as its label, such as `GitHub:`,
+  `Behance:`, or `Google Scholar:`. The platform's id reads too (`stackoverflow:`).
+  `Website:` is the person's own site and `Link:` is any other address, so the
+  lines from before the link list still read. The writer puts the links after the
+  phone, in their order, and two lines with one platform are two links. Up to five
+  links read. The text does not hold a link's label, so a link keeps the label of
+  the link at its place when the platform is the same.
 - Text above the first section that is not the name or a label goes to the summary.
 
 ## Sections

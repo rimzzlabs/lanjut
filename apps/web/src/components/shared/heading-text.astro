@@ -1,0 +1,15 @@
+---
+import { headingRuns } from "@/lib/heading-runs";
+
+interface Props {
+  text: string;
+}
+
+const runs = headingRuns(Astro.props.text);
+---
+
+{
+  runs.map((run) =>
+    run.punct ? <span class="heading-punct">{run.text}</span> : run.text,
+  )
+}

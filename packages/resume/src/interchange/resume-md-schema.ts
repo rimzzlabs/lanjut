@@ -8,6 +8,7 @@ import {
   SECTION_REGISTRY,
   type SectionType,
 } from "..";
+import { LINK_PLATFORMS, type LinkPlatform } from "../header-links";
 
 // The rules that the Markdown form of a résumé shares between its writer and
 // its reader. docs/markdown-dialect.md describes them for people.
@@ -95,6 +96,18 @@ function labelTable(fields: ReadonlyArray<FieldSchema>): LabelTable {
 
 export const HEADER_LABELS: LabelTable = labelTable(HEADER_SCHEMA);
 
+/**
+ * A header line whose label names a link platform is a link: its label and
+ * its id both read, so `GitHub:`, `Stack Overflow:`, and `stackoverflow:` are
+ * the same. The old `Website:`, `LinkedIn:`, and `Link:` lines keep reading.
+ */
+export const LINK_LABELS: ReadonlyMap<string, LinkPlatform> = new Map(
+  A.flatMap(LINK_PLATFORMS, (item) => [
+    [normalizeLabel(item.label), item.id] as const,
+    [normalizeLabel(item.id), item.id] as const,
+  ]),
+);
+
 export function entryLabels(type: EntrySectionType): LabelTable {
   return labelTable(fieldsOf(type));
 }
@@ -121,6 +134,7 @@ export function isDatesLabel(label: string): boolean {
 const ALL_LABELS = new Set<string>([
   normalizeLabel(DATES_LABEL),
   ...HEADER_LABELS.keys(),
+  ...LINK_LABELS.keys(),
   ...A.flatMap(D.keys(HEADING_FIELD), (type) => [...entryLabels(type).keys()]),
 ]);
 

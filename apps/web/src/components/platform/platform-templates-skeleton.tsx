@@ -1,124 +1,143 @@
-import { filterTemplates, SORTED_TEMPLATES } from "@lanjut/resume/templates";
-import { Skeleton } from "@lanjut/ui/components/skeleton";
-import { cn } from "@lanjut/ui/lib/utils";
-import { A, O, pipe } from "@mobily/ts-belt";
-import { CheckIcon } from "@phosphor-icons/react";
-import { useTranslations } from "use-intl";
-import { useTemplateGuideLink } from "@/hooks/use-template-guide-link";
 import {
-  useSelectedTemplate,
-  useTemplateSearchQuery,
-} from "@/hooks/use-template-search";
+  findPreset,
+  presetsOfField,
+  TEMPLATE_FIELDS,
+  type TemplateField,
+} from "@lanjut/resume/template-presets";
+import { Skeleton } from "@lanjut/ui/components/skeleton";
+import { A, O } from "@mobily/ts-belt";
+import { useTranslations } from "use-intl";
+import { usePresetName } from "@/hooks/use-preset-name";
+import { useSelectedPreset } from "@/hooks/use-template-search";
 import { EditorPreviewSkeleton } from "../editor/editor-preview-skeleton";
-import { PlatformPageHeader } from "./platform-page-header";
 import { PlatformPageScroll } from "./platform-page-scroll";
-import { PlatformPaperFrame } from "./platform-paper-frame";
-import { PlatformPaperSkeleton } from "./platform-paper-skeleton";
-import { PlatformTemplateSearch } from "./platform-template-search";
+import { useIsStaticShell } from "./platform-static-shell";
+import { PlatformTemplateTileSkeleton } from "./platform-template-tile/platform-template-tile-skeleton";
 
 /**
- * The template page while its code loads. The search, the names, and the
- * descriptions are real, in the order and the search the page will show;
- * only the pictures of the templates wait, as white paper. From `lg` it is
- * the list beside the chosen template's card, and below `lg` the cards.
+ * The template page while its code loads. The gallery holds the real field
+ * names and preset names; only the pictures wait, as white paper. The static
+ * shell cannot read the address, so it holds both views, and the head script
+ * picks one before the first paint. Inside the app the address is known, so
+ * only that view renders.
  */
 export function PlatformTemplatesSkeleton() {
-  const t = useTranslations("platform");
-  const guideLink = useTemplateGuideLink();
-  const [query] = useTemplateSearchQuery();
-  const [selectedId] = useSelectedTemplate();
-  const templates = filterTemplates(
-    A.map(SORTED_TEMPLATES, (template) => ({
-      ...template,
-      description: t(`templates.descriptions.${template.id}`),
-    })),
-    query,
-  );
-  const selected = pipe(
-    SORTED_TEMPLATES,
-    A.find((template) => template.id === selectedId),
-  );
+  const isStatic = useIsStaticShell();
+  const [presetId] = useSelectedPreset();
+  const field = O.mapWithDefault<
+    { field: TemplateField },
+    TemplateField | null
+  >(findPreset(presetId ?? ""), null, (preset) => preset.field);
+
+  if (isStatic) {
+    return (
+      <>
+        <div data-template-view="gallery" className="grid min-h-0">
+          <GallerySkeleton />
+        </div>
+        <div
+          data-template-view="split"
+          className="hidden min-h-0 lg:grid lg:grid-rows-[minmax(0,1fr)]"
+        >
+          <SplitSkeleton field={null} />
+        </div>
+      </>
+    );
+  }
+
+  if (field) {
+    return (
+      <>
+        <div className="grid min-h-0 lg:hidden">
+          <GallerySkeleton />
+        </div>
+        <div className="hidden min-h-0 lg:grid lg:grid-rows-[minmax(0,1fr)]">
+          <SplitSkeleton field={field} />
+        </div>
+      </>
+    );
+  }
+
+  return <GallerySkeleton />;
+}
+
+function GallerySkeleton() {
+  const t = useTranslations("platform.templates");
+  const presetName = usePresetName();
 
   return (
     <PlatformPageScroll>
-      <PlatformPageHeader
-        title={t("templates.heading")}
-        description={t("templates.intro")}
-        descriptionLink={guideLink}
-      >
-        <PlatformTemplateSearch />
-      </PlatformPageHeader>
-
-      <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start">
-        <ul className="sticky top-6 flex h-[calc(100svh-5.5rem-1px)] flex-col gap-3 overflow-hidden p-0.5 pr-3 pb-8 max-lg:hidden">
-          {templates.map((template) => (
-            <li
-              key={template.id}
-              className={cn(
-                "relative flex items-center gap-3 rounded-xl border bg-card p-3",
-                template.id === selectedId &&
-                  "border-primary ring-1 ring-primary",
-              )}
-            >
-              <PlatformPaperSkeleton className="w-12 shrink-0 rounded-sm ring-1 ring-black/5" />
-              <span className="flex min-w-0 flex-col gap-0.5 pr-6">
-                <span className="truncate text-sm font-medium">
-                  {template.name}
-                </span>{" "}
-                <span className="line-clamp-2 text-xs text-muted-foreground">
-                  {template.description}
-                </span>
-              </span>
-              {template.id === selectedId && (
-                <CheckIcon
-                  weight="bold"
-                  className="absolute top-3 right-3 size-4 text-primary"
-                />
-              )}
-            </li>
-          ))}
-        </ul>
-
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:hidden">
-          {templates.map((template) => (
-            <li
-              key={template.id}
-              className="flex flex-col gap-2 rounded-xl bg-card p-1.5 pb-3 ring-1 ring-foreground/10"
-            >
-              <PlatformPaperFrame>
-                <PlatformPaperSkeleton />
-              </PlatformPaperFrame>
-              <span className="flex min-w-0 flex-col gap-0.5 px-1.5">
-                <span className="truncate text-sm font-medium">
-                  {template.name}
-                </span>{" "}
-                <span className="line-clamp-2 text-xs text-muted-foreground">
-                  {template.description}
-                </span>
-              </span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex flex-col rounded-xl bg-card p-1.5 ring-1 ring-foreground/10 max-lg:hidden">
-          <div className="flex items-center gap-4 border-b px-4 py-3">
-            <span className="mr-auto text-lg font-semibold tracking-tight">
-              {O.mapWithDefault(selected, "", (template) => template.name)}
-            </span>
-            <span className="text-sm text-muted-foreground">
-              {t("templates.previewWith")}
-            </span>
-            <Skeleton className="h-8 w-28" />
-            <Skeleton className="h-9 w-32" />
-          </div>
-          <p className="max-w-prose px-4 py-3 text-sm text-muted-foreground">
-            {t(`templates.descriptions.${selectedId}`)}
-          </p>
-          <div className="rounded-lg bg-muted/50 bg-[radial-gradient(color-mix(in_oklab,var(--color-foreground)_7%,transparent)_1px,transparent_1px)] bg-size-[0.625rem_0.625rem] p-8">
-            <EditorPreviewSkeleton />
-          </div>
-        </div>
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-14">
+        <h1 className="sr-only">{t("heading")}</h1>
+        {TEMPLATE_FIELDS.map((field) => (
+          <section key={field} className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-brand text-xl font-extrabold tracking-[-0.03em]">
+                {t(`fields.${field}.title`)}
+              </h2>
+              <p className="max-w-prose text-sm text-muted-foreground">
+                {t(`fields.${field}.body`)}
+              </p>
+            </div>
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 sm:gap-x-5 xl:grid-cols-4 xl:gap-x-6">
+              {presetsOfField(field).map((preset) => (
+                <li key={preset.id}>
+                  <PlatformTemplateTileSkeleton
+                    name={presetName(preset)}
+                    description={t(`descriptions.${preset.layout}`)}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
     </PlatformPageScroll>
+  );
+}
+
+/** From `lg`: the field's presets beside the preview, over the bar. */
+function SplitSkeleton(props: { field: TemplateField | null }) {
+  const t = useTranslations("platform.templates");
+  const presetName = usePresetName();
+  const presets = props.field ? presetsOfField(props.field) : [];
+
+  return (
+    <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_auto]">
+      <div className="grid min-h-0 grid-cols-[clamp(17rem,34%,28rem)_minmax(0,1fr)]">
+        <div className="flex min-h-0 flex-col gap-5 overflow-hidden p-8 pr-4">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-9 w-24" />
+            <Skeleton className="h-9 flex-1" />
+          </div>
+          <ul className="grid grid-cols-2 content-start gap-x-5 gap-y-6">
+            {A.isEmpty(presets) &&
+              A.makeWithIndex(6, (index) => (
+                <li key={index}>
+                  <PlatformTemplateTileSkeleton />
+                </li>
+              ))}
+            {presets.map((preset) => (
+              <li key={preset.id}>
+                <PlatformTemplateTileSkeleton name={presetName(preset)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div data-paper-desk className="min-h-0 overflow-hidden p-8 pl-4">
+          <EditorPreviewSkeleton />
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-4 border-t bg-background px-8 py-3">
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">
+            {t("previewWith")}
+          </span>
+          <Skeleton className="h-9 w-36" />
+        </div>
+        <Skeleton className="h-9 w-32" />
+      </div>
+    </div>
   );
 }

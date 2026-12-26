@@ -1,34 +1,13 @@
-import { SORTED_TEMPLATES, type TemplateId } from "@lanjut/resume/templates";
-import { A, O, pipe } from "@mobily/ts-belt";
-import { parseAsString, parseAsStringLiteral, useQueryState } from "nuqs";
+import { TEMPLATE_PRESETS } from "@lanjut/resume/template-presets";
+import { A } from "@mobily/ts-belt";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 
-const TEMPLATE_IDS = A.map(SORTED_TEMPLATES, (template) => template.id);
-
-const FIRST_TEMPLATE_ID: TemplateId = pipe(
-  TEMPLATE_IDS,
-  A.head,
-  O.getWithDefault<TemplateId>("awal"),
-);
+const PRESET_IDS = A.map(TEMPLATE_PRESETS, (preset) => preset.id);
 
 /**
- * Browse-Templates search query, held in the `q` URL param so it survives reload
- * and is shareable. Throttled and dropped from the URL when empty.
+ * The preset open in the preview, held in the `template` URL param. With no
+ * param the page shows the whole gallery.
  */
-export function useTemplateSearchQuery() {
-  return useQueryState(
-    "q",
-    parseAsString
-      .withDefault("")
-      .withOptions({ clearOnDefault: true, throttleMs: 200 }),
-  );
-}
-
-/** The template shown in the preview, held in the `template` URL param. */
-export function useSelectedTemplate() {
-  return useQueryState(
-    "template",
-    parseAsStringLiteral(TEMPLATE_IDS)
-      .withDefault(FIRST_TEMPLATE_ID)
-      .withOptions({ clearOnDefault: true }),
-  );
+export function useSelectedPreset() {
+  return useQueryState("template", parseAsStringLiteral(PRESET_IDS));
 }

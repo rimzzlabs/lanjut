@@ -1,4 +1,4 @@
-import { A, G, O, pipe, S } from "@mobily/ts-belt";
+import { A, O, pipe } from "@mobily/ts-belt";
 
 /**
  * The catalog of résumé templates shown on the Browse Templates page. Presentation
@@ -167,21 +167,6 @@ export const TEMPLATES: TemplateSummary[] = [
   { id: "tengah", name: "Tengah", addedAt: "2026-11-02T00:00:00.000Z" },
   { id: "elok", name: "Elok", addedAt: "2026-11-02T00:00:00.000Z" },
 ];
-
-export function filterTemplates(
-  templates: ReadonlyArray<TemplateSummary>,
-  query: string,
-): ReadonlyArray<TemplateSummary> {
-  const needle = pipe(query, S.trim, S.toLowerCase);
-  if (!needle) return templates;
-  return A.filter(
-    templates,
-    (template) =>
-      S.includes(S.toLowerCase(template.name), needle) ||
-      (G.isString(template.description) &&
-        S.includes(S.toLowerCase(template.description), needle)),
-  );
-}
 
 /**
  * The catalog in the default browse order. Every template grid (browse page's

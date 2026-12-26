@@ -17,7 +17,7 @@ export function KertasHeader(props: HeaderView) {
       {A.isNotEmpty(props.contacts) && (
         <ul className="mt-1 resume-body-xs flex flex-wrap justify-center gap-x-3 gap-y-0.5">
           {props.contacts.map((contact) => (
-            <li key={contact.kind}>
+            <li key={contact.id}>
               <ResumeOptionalLink
                 href={contact.href}
                 className="underline"

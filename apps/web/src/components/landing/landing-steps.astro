@@ -1,0 +1,44 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import LandingSectionHeading from "./landing-section-heading.astro";
+import { STEP_KEYS } from "./landing-steps-keys";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = getTranslator(Astro.props.locale, "landing.steps");
+const count = new Intl.NumberFormat(Astro.props.locale, {
+  minimumIntegerDigits: 2,
+});
+---
+
+<section class="mx-auto w-11/12 max-w-6xl pb-24 md:pb-36">
+  <LandingSectionHeading heading={t("heading")} body={t("body")} />
+
+  <div class="relative mt-14 md:mt-20">
+    <div
+      class="absolute top-[4.75rem] right-0 left-0 hidden h-0.5 bg-border md:block"
+      aria-hidden="true"
+    >
+      <div class="landing-rail h-full w-full bg-primary"></div>
+    </div>
+    <ol class="relative grid grid-cols-1 gap-12 sm:grid-cols-2 md:grid-cols-4 md:gap-8">
+      {
+        STEP_KEYS.map((step, index) => (
+          <li class="landing-reveal flex flex-col" style={`--stagger: ${index}`}>
+            <span
+              aria-hidden="true"
+              class="font-brand text-6xl leading-none font-extrabold tracking-[-0.05em] text-primary-ink tabular-nums md:text-7xl"
+            >
+              {count.format(index + 1)}
+            </span>
+            <h3 class="mt-6 text-xl font-bold tracking-tight md:mt-10">{t(`${step}.title`)}</h3>
+            <p class="mt-2 text-pretty text-muted-foreground">{t(`${step}.body`)}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

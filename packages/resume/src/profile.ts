@@ -2,6 +2,7 @@ import { A, D, O, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import { nanoid } from "nanoid";
 import { createEmptyHeader, emptyRichTextValue } from "./factory";
+import { headerLinks } from "./header-links";
 import { isRichEmpty, tiptapToRichBlocks } from "./rich-content";
 import type { Header, Resume } from "./types";
 import { updateSectionOfType, updateSections } from "./update";
@@ -11,7 +12,8 @@ import { updateSectionOfType, updateSections } from "./update";
  * active profile fills the header and the summary of each new résumé, so a
  * person can keep one profile per kind of job or job market. Profiles live in
  * their own IndexedDB store and never leave the browser. The header has the
- * résumé header's shape (`HEADER_SCHEMA`), so it copies across as it is.
+ * résumé header's shape (`HEADER_SCHEMA` and the links), so it copies across
+ * as it is.
  */
 export interface Profile {
   id: string;
@@ -51,6 +53,7 @@ export function createGuestProfile(): Profile {
 
 function headerHasContent(header: Header): boolean {
   if (header.photo) return true;
+  if (!A.isEmpty(headerLinks(header))) return true;
   return pipe(
     D.values(header.fields),
     A.some(
@@ -97,6 +100,37 @@ export function profilePersonName(profile: Profile): string {
       return O.Some(value);
     }),
     A.join(" "),
+  );
+}
+
+/**
+ * The name a profile goes by: the person's full name. A profile saved before
+ * the name came from the person keeps its own name until it has one.
+ */
+export function profileDisplayName(profile: Profile): string {
+  const person = profilePersonName(profile);
+  return S.isEmpty(person) ? S.trim(profile.name) : person;
+}
+
+function nameKey(name: string): string {
+  return pipe(S.trim(name), S.replaceByRe(/\s+/g, " "), S.toLowerCase);
+}
+
+/**
+ * Another profile that goes by this name, ignoring case and spaces, so two
+ * profiles do not look the same in the switcher.
+ */
+export function findSameNamedProfile(
+  profiles: ReadonlyArray<Profile>,
+  name: string,
+  exceptId: string,
+): O.Option<Profile> {
+  const key = nameKey(name);
+  if (S.isEmpty(key)) return O.None;
+  return A.find(
+    profiles,
+    (profile) =>
+      profile.id !== exceptId && nameKey(profileDisplayName(profile)) === key,
   );
 }
 

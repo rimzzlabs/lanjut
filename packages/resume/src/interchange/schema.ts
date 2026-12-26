@@ -3,12 +3,16 @@ import { z } from "zod";
 import {
   CUSTOM_LIST_FIELDS,
   type FieldSchema,
-  HEADER_SCHEMA,
   SECTION_REGISTRY,
   type SectionType,
 } from "..";
 import { type ColorPart, contrastFloor, contrastOnPaper } from "../colors";
 import { CONTACT_LABEL_MAX } from "../contact-labels";
+import {
+  LINK_PLATFORMS,
+  type LinkPlatform,
+  MAX_HEADER_LINKS,
+} from "../header-links";
 
 export const INTERCHANGE_FORMAT = "lanjut-resume";
 export const INTERCHANGE_VERSION = 1;
@@ -40,8 +44,57 @@ function entryShape(fields: FieldSchema[]) {
   return z.strictObject(shape);
 }
 
-/** Header fields, by their key in the header schema. */
-export const interchangeHeaderSchema = entryShape(HEADER_SCHEMA);
+const contactLabel = z.string().trim().min(1).max(CONTACT_LABEL_MAX);
+
+const linkPlatformSchema = z.enum(
+  A.map(LINK_PLATFORMS, (item) => item.id) as [LinkPlatform, ...LinkPlatform[]],
+);
+
+/** A header link. Its label, when set, shows in place of the address. */
+export const interchangeLinkSchema = z.strictObject({
+  platform: linkPlatformSchema,
+  url: scalarString,
+  label: contactLabel.optional(),
+});
+
+export type InterchangeLink = z.infer<typeof interchangeLinkSchema>;
+
+const headerText = scalarString.optional();
+
+/**
+ * Header fields, by their key in the header schema, and the links. The keys
+ * are spelled out so the links keep their own type: `HEADER_SCHEMA` and this
+ * list must name the same fields. The old `website`, `linkedin`, and `link`
+ * keys still read, as links.
+ */
+export const interchangeHeaderSchema = z.strictObject({
+  firstName: headerText,
+  lastName: headerText,
+  jobTitle: headerText,
+  email: headerText,
+  phone: headerText,
+  city: headerText,
+  province: headerText,
+  country: headerText,
+  website: headerText,
+  linkedin: headerText,
+  link: headerText,
+  links: z.array(interchangeLinkSchema).max(MAX_HEADER_LINKS).optional(),
+});
+
+export type InterchangeHeader = z.infer<typeof interchangeHeaderSchema>;
+
+/** A header text field by key, or nothing. `links` is not text. */
+export function headerTextOf(
+  header: InterchangeHeader | undefined,
+  key: string,
+): string | undefined {
+  if (key === "links") return undefined;
+  const value = (header as Readonly<Record<string, unknown>> | undefined)?.[
+    key
+  ];
+  return typeof value === "string" ? value : undefined;
+}
 
 /** An opt-in portrait as a JPEG or PNG data URL. */
 export const interchangePhotoSchema = z
@@ -116,8 +169,7 @@ const colorsSchema = z.strictObject({
   link: colorOf("link").optional(),
 });
 
-const contactLabel = z.string().trim().min(1).max(CONTACT_LABEL_MAX);
-
+// A link's label sits on the link. The old link keys still read.
 const contactLabelsSchema = z.strictObject({
   email: contactLabel.optional(),
   website: contactLabel.optional(),

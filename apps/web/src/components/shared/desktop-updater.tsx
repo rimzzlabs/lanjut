@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "use-intl";
 import { IS_DESKTOP } from "@/lib/build-target";
+import { LATEST_CHANGELOG_VERSION } from "@/lib/changelog";
 import { updateCheckIsDue, useUpdaterStore } from "@/lib/store";
 
 /**
@@ -29,6 +30,9 @@ export function DesktopUpdater() {
         if (cancelled) return;
 
         useUpdaterStore.getState().markChecked(Date.now());
+        useUpdaterStore
+          .getState()
+          .setLatestVersion(update?.version ?? LATEST_CHANGELOG_VERSION);
         if (!update || update.version === dismissedVersion) return;
 
         toast(t("title", { version: update.version }), {

@@ -1,43 +1,37 @@
-import type { TemplateId, TemplateSummary } from "@lanjut/resume/templates";
 import { RadioGroup } from "@lanjut/ui/components/radio-group";
-import { A } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
-import type { ResumePreview } from "@/components/editor/resume-preview";
-import { PlatformTemplateListItem } from "./platform-template-list-item";
+import type { GalleryPreset } from "../platform-template-gallery/platform-template-gallery-item";
+import { PlatformTemplateTileRadio } from "../platform-template-tile/platform-template-tile-radio";
 
 interface PlatformTemplateListProps {
-  templates: ReadonlyArray<TemplateSummary>;
-  value: TemplateId;
-  onValueChange: (template: TemplateId) => void;
-  preview: ResumePreview;
-  query: string;
+  items: ReadonlyArray<GalleryPreset>;
+  value: string;
+  onValueChange: (presetId: string) => void;
 }
 
-/** The templates as one choice, in a column beside the preview from `lg`. */
+/**
+ * From `lg`: the presets of one field as one choice, small pages in two
+ * columns beside the preview. The arrow keys move the choice, and the
+ * preview follows it.
+ */
 export function PlatformTemplateList(props: PlatformTemplateListProps) {
   const t = useTranslations("platform.templates");
 
-  if (A.isEmpty(props.templates)) {
-    return (
-      <p className="py-8 text-center text-sm text-muted-foreground">
-        {t("noMatch", { query: props.query })}
-      </p>
-    );
-  }
-
   return (
     <RadioGroup
-      id="tour-template-list"
       aria-label={t("listLabel")}
       value={props.value}
-      onValueChange={(value) => props.onValueChange(value as TemplateId)}
-      className="gap-3"
+      onValueChange={(value) => props.onValueChange(value as string)}
+      className="grid grid-cols-2 gap-x-5 gap-y-6"
     >
-      {props.templates.map((template) => (
-        <PlatformTemplateListItem
-          key={template.id}
-          template={template}
-          preview={props.preview}
+      {props.items.map((item) => (
+        <PlatformTemplateTileRadio
+          key={item.preset.id}
+          value={item.preset.id}
+          layout={item.preset.layout}
+          name={item.name}
+          description={item.description}
+          preview={item.preview}
         />
       ))}
     </RadioGroup>

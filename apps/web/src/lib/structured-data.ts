@@ -2,6 +2,7 @@ import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
 import { A, O, pipe } from "@mobily/ts-belt";
 import { FAQ_KEYS } from "@/components/landing/landing-faq-keys";
+import { STEP_KEYS } from "@/components/landing/landing-steps-keys";
 import { CHANGELOG, type ChangelogEntry } from "./changelog";
 import type { Contributor } from "./contributors";
 import { DOWNLOAD_PATHNAME } from "./routes";
@@ -37,8 +38,8 @@ const LATEST_RELEASE: ReleaseFields = pipe(
 /**
  * The home page's JSON-LD graph. `WebSite` names the site for the search
  * result (Google reads it on the home page only), the application describes
- * what Lanjut is and costs, and the FAQ repeats the questions on the page
- * so a search engine or an AI answer can quote them.
+ * what Lanjut is and costs, and the steps and the FAQ repeat what the page
+ * says, so a search engine or an AI answer can quote them.
  */
 export function homeStructuredData(
   locale: Locale,
@@ -47,6 +48,7 @@ export function homeStructuredData(
 ) {
   const t = getTranslator(locale, "meta");
   const tLanding = getTranslator(locale, "landing");
+  const tSteps = getTranslator(locale, "landing.steps");
   const pageUrl = absoluteUrl(pagePath);
 
   return {
@@ -97,6 +99,24 @@ export function homeStructuredData(
         name: "Rizki Citra",
         url: "https://rimzzlabs.com",
         sameAs: ["https://github.com/rimzzlabs"],
+      },
+      {
+        "@type": "HowTo",
+        "@id": `${pageUrl}#how-to`,
+        name: tSteps("heading"),
+        description: tSteps("body"),
+        inLanguage: locale,
+        estimatedCost: {
+          "@type": "MonetaryAmount",
+          value: "0",
+          currency: "USD",
+        },
+        step: A.mapWithIndex(STEP_KEYS, (index, key) => ({
+          "@type": "HowToStep",
+          position: index + 1,
+          name: tSteps(`${key}.title`),
+          text: tSteps(`${key}.body`),
+        })),
       },
       {
         "@type": "FAQPage",

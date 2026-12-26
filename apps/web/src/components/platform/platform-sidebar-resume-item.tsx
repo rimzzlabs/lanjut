@@ -13,6 +13,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@lanjut/ui/components/sidebar";
+import { cn } from "@lanjut/ui/lib/utils";
 import {
   CopyIcon,
   DotsThreeVerticalIcon,
@@ -29,6 +30,10 @@ import { useResumeStore } from "@/lib/store";
 import { TruncatedLabel } from "../shared/truncated-label";
 import { PlatformResumeActionDelete } from "./platform-resume-action-delete";
 import { PlatformResumeActionRename } from "./platform-resume-action-rename";
+import {
+  ACTIVE_MARK_BUTTON,
+  PlatformSidebarActiveMark,
+} from "./platform-sidebar-active-mark";
 
 interface PlatformSidebarResumeItemProps {
   resume: ResumeIndexEntry;
@@ -42,6 +47,7 @@ export function PlatformSidebarResumeItem(
   const duplicateResume = useResumeStore((state) => state.duplicateResume);
   const [open, setOpen] = useState({ rename: false, remove: false });
   const t = useTranslations("platform.sidebar");
+  const active = id === resume.id;
 
   const onDuplicate = () => {
     void duplicateResume(resume.id, t("copyOf", { title: resume.title }));
@@ -66,10 +72,11 @@ export function PlatformSidebarResumeItem(
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        isActive={id === resume.id}
-        className="truncate"
+        isActive={active}
+        className={cn("truncate", ACTIVE_MARK_BUTTON)}
         render={<Link href={editorHref(resume.id)} />}
       >
+        {active && <PlatformSidebarActiveMark />}
         <FileTextIcon />
         <TruncatedLabel text={resume.title} className="min-w-0" />
       </SidebarMenuButton>

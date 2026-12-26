@@ -1,59 +1,59 @@
 import type { Resume, ResumeIndexEntry } from "@lanjut/resume";
-import {
-  resolveTemplateId,
-  type TemplateSummary,
-} from "@lanjut/resume/templates";
-import { Badge } from "@lanjut/ui/components/badge";
 import { Button } from "@lanjut/ui/components/button";
 import { Spinner } from "@lanjut/ui/components/spinner";
-import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "use-intl";
 import { useApplyTemplate } from "@/hooks/use-apply-template";
 import { Link } from "@/i18n/navigation";
 import { editorHref } from "@/lib/routes";
+import { presetLook } from "@/lib/template-preset-look";
 import { PlatformResumeCreateSheet } from "../platform-resume-create/platform-resume-create-sheet";
+import type { GalleryPreset } from "../platform-template-gallery/platform-template-gallery-item";
 
 interface PlatformTemplatePreviewActionsProps {
-  template: TemplateSummary;
+  item: GalleryPreset;
   /** The saved résumé the preview wears, or undefined for the sample. */
   target: ResumeIndexEntry | undefined;
   document: Resume | null;
+  inUse: boolean;
 }
 
 /**
- * With the sample, the template starts a new résumé. With a saved résumé, it
- * applies to that résumé, or opens it when the résumé already uses it.
+ * With the sample, one button starts a new résumé in the template. With a
+ * saved résumé, the main button applies the template to it, or opens it when
+ * it already uses the template, and starting a new résumé steps back to an
+ * outline button beside it.
  */
 export function PlatformTemplatePreviewActions(
   props: PlatformTemplatePreviewActionsProps,
 ) {
   const t = useTranslations("platform.templates");
   const [createOpen, setCreateOpen] = useState(false);
+  const look = useMemo(() => presetLook(props.item.preset), [props.item]);
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-2 max-sm:contents">
-      {props.target && (
-        <div className="flex flex-wrap items-center gap-2 max-sm:order-2 max-sm:col-span-2">
-          <TargetAction
-            template={props.template}
-            target={props.target}
-            document={props.document}
-          />
-        </div>
-      )}
+    <div className="flex shrink-0 items-center gap-2 max-sm:flex-col-reverse max-sm:items-stretch">
       <Button
         variant={props.target ? "outline" : "default"}
-        className="max-sm:order-1"
         onClick={() => setCreateOpen(true)}
       >
-        {t("use", { name: props.template.name })}
+        {t("use", { name: props.item.name })}
         {!props.target && <ArrowRightIcon data-icon="inline-end" />}
       </Button>
+      {props.target && (
+        <TargetAction
+          item={props.item}
+          target={props.target}
+          document={props.document}
+          inUse={props.inUse}
+        />
+      )}
 
       <PlatformResumeCreateSheet
-        key={props.template.id}
-        templateId={props.template.id}
+        key={props.item.preset.id}
+        templateId={props.item.preset.layout}
+        look={look}
         open={createOpen}
         onOpenChange={setCreateOpen}
       />
@@ -62,45 +62,39 @@ export function PlatformTemplatePreviewActions(
 }
 
 function TargetAction(props: {
-  template: TemplateSummary;
+  item: GalleryPreset;
   target: ResumeIndexEntry;
   document: Resume | null;
+  inUse: boolean;
 }) {
   const t = useTranslations("platform");
   const applyTemplate = useApplyTemplate();
   const [applying, setApplying] = useState(false);
-  const inUse =
-    props.document !== null &&
-    resolveTemplateId(props.document.templateId) === props.template.id;
 
-  if (inUse) {
+  if (props.inUse) {
     return (
-      <>
-        <Badge variant="secondary" className="gap-1">
-          <CheckIcon weight="bold" />
-          {t("templates.inUse")}
-        </Badge>
-        <Button
-          nativeButton={false}
-          className="max-sm:flex-1"
-          render={<Link href={editorHref(props.target.id)} />}
-        >
-          <span className="max-w-48 truncate">
-            {t("grid.open", { title: props.target.title })}
-          </span>
-          <ArrowRightIcon data-icon="inline-end" />
-        </Button>
-      </>
+      <Button
+        nativeButton={false}
+        render={<Link href={editorHref(props.target.id)} />}
+      >
+        <span className="max-w-48 truncate">
+          {t("grid.open", { title: props.target.title })}
+        </span>
+        <ArrowRightIcon data-icon="inline-end" />
+      </Button>
     );
   }
 
   return (
     <Button
-      className="max-sm:flex-1"
       disabled={!props.document || applying}
       onClick={async () => {
         setApplying(true);
-        await applyTemplate(props.target.id, props.template.id);
+        await applyTemplate(
+          props.target.id,
+          props.item.preset.layout,
+          presetLook(props.item.preset),
+        );
       }}
     >
       <span className="max-w-48 truncate">

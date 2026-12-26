@@ -1,10 +1,12 @@
 import { A, D, O, pipe } from "@mobily/ts-belt";
 import type { Entry, Header, Resume, Section } from "..";
+import { headerLinks } from "../header-links";
 import { type ResumeContent, resumeToInterchange } from "./codec";
 import { OPTIONAL_SETTINGS, presentSettings } from "./import-file";
 import { resumeToJson } from "./json";
 import { type InterchangeFormat, parseInterchangeText } from "./paste";
 import { interchangeToMarkdown } from "./resume-md-write";
+import type { InterchangeResume } from "./schema";
 import { type ParseInterchangeResult, validateInterchange } from "./validate";
 import { resumeToYaml } from "./yaml";
 
@@ -74,13 +76,49 @@ function withSectionIds(
 }
 
 /**
+ * A parsed link takes the id of the link at its place when the platform or
+ * the address is the same, so its contact label, keyed by that id, stays.
+ */
+function withLinkIds(content: ResumeContent, previous: Header): ResumeContent {
+  const old = headerLinks(previous);
+  const renames = new Map(
+    A.mapWithIndex(content.header.links ?? [], (index, link) => {
+      const kept = pipe(
+        A.get(old, index),
+        O.filter(
+          (item) => item.platform === link.platform || item.url === link.url,
+        ),
+        O.mapWithDefault(link.id, (item) => item.id),
+      );
+      return [link.id, kept] as const;
+    }),
+  );
+  const rename = (id: string) => renames.get(id) ?? id;
+  const links = A.map(content.header.links ?? [], (link) => ({
+    ...link,
+    id: rename(link.id),
+  }));
+  const labels = pipe(
+    D.toPairs(content.contactLabels ?? {}),
+    A.map(([key, label]) => [rename(key), label] as const),
+    D.fromPairs,
+  );
+  return {
+    ...content,
+    header: { ...content.header, links },
+    contactLabels: D.isEmpty(labels) ? undefined : labels,
+  };
+}
+
+/**
  * A setting that the text leaves out goes back to its default, as in an
  * import. The title, the template, the language, and the photo stay.
  */
 export function applyContentToResume(
   resume: Resume,
-  content: ResumeContent,
+  parsed: ResumeContent,
 ): Resume {
+  const content = withLinkIds(parsed, resume.header);
   return {
     ...D.deleteKeys(resume, OPTIONAL_SETTINGS),
     title: content.title || resume.title,
@@ -118,6 +156,36 @@ interface ApplyCodeTextParams {
 
 type CodeRead = Pick<CodeEdit, "parsed" | "ignored">;
 
+/**
+ * Markdown does not hold a link's label, so a link keeps the label of the
+ * link at its place with the same platform.
+ */
+function withLinkLabels(
+  parsed: ParseInterchangeResult,
+  base: InterchangeResume,
+): ParseInterchangeResult {
+  if (!parsed.ok) return parsed;
+  const old = base.header?.links ?? [];
+  const links = parsed.content.header.links ?? [];
+  const kept = pipe(
+    A.mapWithIndex(links, (index, link) =>
+      pipe(
+        A.get(old, index),
+        O.filter((item) => item.platform === link.platform),
+        O.flatMap((item) => O.fromNullable(item.label)),
+        O.map((label): readonly [string, string] => [link.id, label]),
+      ),
+    ),
+    A.filterMap((pair) => pair),
+  );
+  if (A.isEmpty(kept)) return parsed;
+  const contactLabels = {
+    ...parsed.content.contactLabels,
+    ...D.fromPairs(kept),
+  };
+  return { ...parsed, content: { ...parsed.content, contactLabels } };
+}
+
 // comark loads with the first Markdown text, so YAML and JSON never pay for it.
 // A load that fails (the app is offline, say) reads as an error, not a crash.
 async function readMarkdown(resume: Resume, text: string): Promise<CodeRead> {
@@ -125,7 +193,8 @@ async function readMarkdown(resume: Resume, text: string): Promise<CodeRead> {
     const { markdownToInterchange } = await import("./resume-md-read");
     const base = resumeToInterchange(withoutPhoto(resume));
     const read = await markdownToInterchange(text, base);
-    return { parsed: validateInterchange(read.doc), ignored: read.ignored };
+    const parsed = withLinkLabels(validateInterchange(read.doc), base);
+    return { parsed, ignored: read.ignored };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return { parsed: { ok: false, kind: "syntax", message }, ignored: 0 };

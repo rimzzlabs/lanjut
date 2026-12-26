@@ -1,0 +1,53 @@
+---
+import { getEntry } from "astro:content";
+import { type Locale, localizePath } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { A } from "@mobily/ts-belt";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import { GUIDE_PATHNAME, GUIDE_SLUGS, guidePath } from "@/lib/guides";
+import LandingGuideCard from "./landing-guide-card.astro";
+import LandingSectionHeading from "./landing-section-heading.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslator(locale, "landing.guides");
+
+const guides = await Promise.all(
+  A.map(GUIDE_SLUGS, async (slug) => {
+    const entry = await getEntry("guides", `${locale}/${slug}`);
+    if (!entry) throw new Error(`Missing guide: ${locale}/${slug}`);
+    return {
+      slug,
+      title: entry.data.heading,
+      description: entry.data.description,
+      href: localizePath(guidePath(slug), locale),
+    };
+  }),
+);
+---
+
+<section class="mx-auto w-11/12 max-w-6xl pb-24 md:pb-36">
+  <LandingSectionHeading heading={t("heading")} body={t("body")} />
+  <ul class="mt-12 grid grid-cols-1 gap-10 md:mt-16 md:grid-cols-3 md:gap-8">
+    {
+      guides.map((guide, index) => (
+        <LandingGuideCard
+          title={guide.title}
+          description={guide.description}
+          href={guide.href}
+          stagger={index}
+        />
+      ))
+    }
+  </ul>
+  <a
+    href={localizePath(GUIDE_PATHNAME, locale)}
+    class="mt-10 inline-flex items-center gap-2 rounded-xs font-medium underline underline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  >
+    {t("all")}
+    <ArrowRightIcon aria-hidden="true" className="size-4" />
+  </a>
+</section>

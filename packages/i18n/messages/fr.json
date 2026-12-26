@@ -58,17 +58,9 @@
         "title": "Créer un CV",
         "content": "Commencez un nouveau CV ici. Vous pouvez en garder autant que vous voulez."
       },
-      "start": {
-        "title": "Choisir comment commencer",
-        "content": "Partez d'une page vierge, de l'exemple, d'un CV que vous avez déjà ou d'un modèle."
-      },
-      "search": {
-        "title": "Le retrouver plus tard",
-        "content": "Quand votre bibliothèque grandit, cherchez un CV par son titre."
-      },
       "nav": {
         "title": "Se déplacer",
-        "content": "Passez d'ici à votre tableau de bord, aux modèles et à vos profils."
+        "content": "Passez d'ici à votre espace de travail et aux modèles."
       },
       "replay": {
         "title": "Revoir à tout moment",
@@ -76,7 +68,7 @@
       },
       "navPhone": {
         "title": "Se déplacer",
-        "content": "Ouvrez ce menu pour passer à votre tableau de bord, aux modèles et à vos profils."
+        "content": "Ouvrez ce menu pour passer à votre espace de travail et aux modèles."
       },
       "replayPhone": {
         "title": "Revoir à tout moment",
@@ -85,16 +77,12 @@
     },
     "template": {
       "browse": {
-        "title": "Parcourir les modèles",
-        "content": "Les modèles changent seulement la présentation : typographie, espacement, accents. La structure reste linéaire, pour que les ATS puissent toujours lire votre CV."
+        "title": "Modèles par domaine",
+        "content": "Chaque domaine montre le CV d'une personne qui y travaille. Un modèle change seulement les polices, les espacements et les couleurs : les logiciels ATS lisent toujours votre CV."
       },
       "preview": {
-        "title": "Essayez-le",
-        "content": "Affichez le modèle sur l'exemple ou sur l'un de vos CV. Ensuite, commencez un nouveau CV avec, ou appliquez-le à ce CV."
-      },
-      "search": {
-        "title": "Rechercher",
-        "content": "Cherchez un modèle par son nom."
+        "title": "Ouvrez-en un",
+        "content": "Ouvrez un modèle pour voir chaque page en taille réelle, sur l'exemple ou sur l'un de vos CV. Ensuite, commencez un nouveau CV avec, ou appliquez-le."
       }
     },
     "editor": {
@@ -182,29 +170,11 @@
         "title": "Changer depuis n'importe où",
         "content": "Votre avatar dans la barre du haut change de profil depuis n'importe quelle page."
       }
-    },
-    "changelog": {
-      "intro": {
-        "title": "Les nouveautés de Lanjut",
-        "content": "Cette page présente chaque version et ce qui a changé, de la plus récente à la plus ancienne."
-      },
-      "release": {
-        "title": "La dernière version",
-        "content": "Chaque version affiche son numéro, sa date et ses changements. Appuyez sur le numéro pour l'ouvrir sur GitHub."
-      },
-      "unseen": {
-        "title": "Savoir quand il y a du nouveau",
-        "content": "Un point s'affiche ici quand une nouvelle version est sortie. Il disparaît dès que vous ouvrez cette page."
-      },
-      "unseenPhone": {
-        "title": "Savoir quand il y a du nouveau",
-        "content": "Ouvrez ce menu pour trouver les nouveautés. Un point s'affiche à côté quand une nouvelle version est sortie."
-      }
     }
   },
   "platform": {
     "breadcrumb": {
-      "platform": "Tableau de bord",
+      "platform": "Espace de travail",
       "editor": "Éditeur",
       "browseTemplates": "Parcourir les modèles",
       "changelog": "Nouveautés"
@@ -216,6 +186,24 @@
       "latest": "Dernière",
       "fullChangelog": "Historique complet sur GitHub",
       "entries": {
+        "1_9_0": [
+          {
+            "title": "Un nouveau look",
+            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil. Les pages changent plus en douceur pendant que vous travaillez."
+          },
+          {
+            "title": "Des modèles pour votre métier",
+            "description": "Parcourez les modèles par domaine, du logiciel à la santé. Chacun montre un CV d’exemple de ce domaine, avec ses couleurs et sa police."
+          },
+          {
+            "title": "Espace de travail et Paramètres",
+            "description": "Vos CV sont maintenant dans l’Espace de travail. Les Paramètres sont en bas de la barre latérale, avec le thème, la langue et toutes vos préférences au même endroit."
+          },
+          {
+            "title": "Sauvegardez tous vos profils d’un coup",
+            "description": "Mettez un profil, ceux que vous choisissez, ou tous dans un seul fichier de sauvegarde. Sur un nouvel appareil, Lanjut vous propose de le restaurer dès la première visite, pour ne pas repartir de zéro."
+          }
+        ],
         "1_8_4": [
           {
             "title": "Corrections de bugs",
@@ -809,7 +797,7 @@
           },
           {
             "title": "Visite guidée",
-            "description": "Une visite guidée vous présente le tableau de bord, les modèles et l'éditeur lors de votre première visite."
+            "description": "Une visite guidée vous présente l'espace de travail, les modèles et l'éditeur lors de votre première visite."
           },
           {
             "title": "Présentation sur la page d'accueil",
@@ -877,8 +865,7 @@
     "sidebar": {
       "localFirst": "Local d'abord",
       "tagline": "Créateur de CV ATS",
-      "platform": "Plateforme",
-      "dashboard": "Tableau de bord",
+      "workspace": "Espace de travail",
       "browseTemplate": "Parcourir les modèles",
       "other": "Autre",
       "support": "Soutenir",
@@ -886,8 +873,8 @@
       "reportBug": "Signaler un bug",
       "featureRequest": "Demander une fonctionnalité",
       "myResume": "Mes CV",
-      "recent": "Récents",
-      "viewAll": "Tout voir",
+      "pages": "Pages",
+      "settings": "Paramètres",
       "createResume": "Créer un CV",
       "itemMenu": "Menu",
       "modify": "Modifier <b>{title}</b>",
@@ -897,36 +884,40 @@
       "delete": "Supprimer",
       "label": "Navigation de l'application",
       "feedback": "Envoyer un retour",
+      "assistantConnected": "Assistant IA connecté",
+      "version": "Version {version}",
+      "latest": "Dernière",
       "changelog": "Nouveautés",
-      "changelogUnseen": "Nouvelle version",
-      "assistantConnected": "Assistant IA connecté"
+      "darkTheme": "Thème sombre",
+      "moreSettings": "Plus de paramètres"
     },
     "toolbar": {
       "searchResume": "Rechercher dans vos CV",
-      "resume": "CV",
-      "searchTemplates": "Rechercher des modèles",
+      "newResume": "Nouveau CV",
       "sortNameAsc": "Nom (A–Z)"
     },
     "emptyState": {
       "title": "Aucun CV pour l'instant",
-      "description": "Rien n'est encore enregistré sur cet appareil. Partez d'un modèle ou créez un CV vierge.",
+      "description": "Rien n'est encore enregistré sur cet appareil. Partez d'un exemple rempli avec votre profil, ou choisissez d'abord un modèle.",
       "browseTemplates": "Parcourir les modèles",
+      "startSample": "Partir d'un exemple",
       "profileTitle": "Aucun CV dans {name} pour l'instant",
-      "profileDescription": "Chaque profil garde ses propres CV. Créez-en un ci-dessous, ou changez de profil depuis votre avatar dans la barre du haut."
+      "profileDescription": "Chaque profil garde ses propres CV. Créez-en un ci-dessous, ou changez de profil depuis votre avatar dans la barre du haut.",
+      "restoreTitle": "Vous avez utilisé Lanjut sur un autre appareil ?",
+      "restoreDrop": "Déposez le fichier de sauvegarde pour le restaurer.",
+      "restoreButton": "Restaurer une sauvegarde"
     },
     "library": {
-      "continue": "Reprenez là où vous en étiez",
-      "openEditor": "Ouvrir l'éditeur",
       "readiness": "Préparation",
-      "readinessDone": "Prêt à envoyer",
       "templateHint": "Choisissez d'abord un style, puis lancez-vous.",
       "all": "Tous les CV",
-      "sort": "Trier les CV",
+      "lastEdited": "Dernière modification",
+      "sortBy": "Trier par",
+      "layout": "Disposition",
       "sortEdited": "Récents",
       "view": "Affichage",
       "viewGrid": "Grille",
-      "viewList": "Liste",
-      "preview": "Aperçu de {title}"
+      "viewList": "Liste"
     },
     "unreadable": {
       "title": "Certains CV ont besoin d'une version plus récente de l'application",
@@ -950,7 +941,6 @@
       "delete": "Supprimer"
     },
     "templates": {
-      "noMatch": "Aucun modèle ne correspond à « {query} ».",
       "use": "Utiliser {name}",
       "useTemplate": "Utiliser le modèle {name}",
       "descriptions": {
@@ -981,8 +971,43 @@
       "applyTo": "Appliquer à {title}",
       "inUse": "Utilisé",
       "heading": "Modèles de CV ATS",
-      "intro": "Vingt modèles gratuits pour un CV compatible ATS. Chacun change seulement la police et les espacements, donc un logiciel de recrutement lit votre texte dans le même ordre. Choisissez-en un et remplissez-le, sans compte.",
-      "exampleLink": "Voir chaque modèle sur un exemple complet de CV ATS"
+      "allTemplates": "Retour à tous les modèles",
+      "fields": {
+        "software": {
+          "title": "Développement logiciel",
+          "body": "Présenté sur le CV d'une ingénieure logiciel."
+        },
+        "technology": {
+          "title": "Technologie",
+          "body": "Présenté sur le CV d'un data scientist."
+        },
+        "creative": {
+          "title": "Création et design",
+          "body": "Présenté sur le CV d'une directrice artistique."
+        },
+        "academic": {
+          "title": "Recherche et enseignement supérieur",
+          "body": "Présenté sur le CV d'une chercheuse postdoctorante."
+        },
+        "business": {
+          "title": "Finance et gestion",
+          "body": "Présenté sur le CV d'un analyste financier."
+        },
+        "healthcare": {
+          "title": "Santé",
+          "body": "Présenté sur le CV d'une infirmière."
+        },
+        "education": {
+          "title": "Enseignement",
+          "body": "Présenté sur le CV d'un professeur de mathématiques."
+        },
+        "marketing": {
+          "title": "Marketing et vente",
+          "body": "Présenté sur le CV d'une responsable marketing digital."
+        }
+      },
+      "back": "Retour",
+      "fieldLabel": "Domaine"
     },
     "navbar": {
       "starOnGithub": "Mettre une étoile sur GitHub"
@@ -1004,39 +1029,35 @@
     "menuLabel": "Menu du profil de {name}",
     "profiles": "Profils",
     "settings": "Paramètres",
-    "settingsDescription": "Vos profils et les préférences de cet appareil.",
-    "preferences": "Préférences",
     "addProfile": "Ajouter un profil",
+    "switchTo": "Passer à",
+    "editProfile": "Modifier le profil",
+    "details": {
+      "noJobTitle": "Aucun intitulé de poste",
+      "noEmail": "Aucun e-mail",
+      "noPlace": "Aucune localisation"
+    },
     "newShort": "Nouveau profil",
     "profileSection": "Profil",
     "profileDescription": "Vos informations personnelles et votre résumé. Les nouveaux CV de ce profil partent de ces informations.",
     "newTitle": "Nouveau profil",
     "newDescription": "Créez un profil par type de poste ou par marché de l'emploi. Chaque profil garde ses propres CV, et les nouveaux CV partent de ses informations.",
-    "name": "Nom du profil",
-    "namePlaceholder": "Postes frontend",
-    "nameHint": "Vous seul voyez ce nom. Il sert à distinguer vos profils.",
     "save": "Enregistrer",
     "create": "Ajouter le profil",
+    "autoSaving": "Enregistrement de votre profil…",
+    "autoSaved": "Profil enregistré sur cet appareil",
     "deleteTitle": "Supprimer le profil",
     "deleteDescription": "Ses CV passent dans le profil de votre choix. Seules les informations enregistrées dans ce profil disparaissent.",
-    "deleteConfirm": "Supprimer {name} ?",
     "prefillNote": "Ce CV va dans le profil <b>{name}</b> et part de ses informations personnelles et de son résumé.",
-    "preferencesDescription": "L'apparence et les animations de Lanjut sur cet appareil.",
     "theme": "Thème",
-    "themeDescription": "Clair, sombre, ou comme votre appareil.",
     "themeLight": "Clair",
     "themeDark": "Sombre",
     "themeSystem": "Système",
-    "languageDescription": "La langue de l'app. Chaque CV garde la sienne.",
-    "animationDescription": "Désactivé arrête les mouvements à l'écran. Système suit votre appareil.",
     "developerMode": "Mode développeur",
-    "developerModeDescription": "Ajoute un sélecteur Formulaire et Code à l'éditeur. Modifiez un CV en Markdown, YAML ou JSON.",
     "active": "Actif",
     "useProfile": "Utiliser ce profil",
     "draftHint": "Pas encore enregistré",
     "resumeCount": "{count, plural, =0 {Aucun CV} one {# CV} other {# CV}}",
-    "deleteMove": "{count, plural, one {Son CV passe} other {Ses # CV passent}} dans le profil ci-dessous. Seules les informations enregistrées dans ce profil disparaissent.",
-    "deleteEmpty": "Il ne contient aucun CV. Seules les informations enregistrées dans ce profil disparaissent.",
     "moveTo": "Déplacer les CV vers",
     "backupTitle": "Sauvegarde",
     "backupDescription": "{count, plural, =0 {Téléchargez ce profil dans un seul fichier.} one {Téléchargez ce profil et son CV dans un seul fichier.} other {Téléchargez ce profil et ses # CV dans un seul fichier.}} Importez le fichier sur un autre appareil pour continuer là-bas.",
@@ -1046,17 +1067,7 @@
     "backupFailed": "Impossible de créer la sauvegarde. Réessayez.",
     "backupShareFallback": "Ce navigateur ne peut pas partager le fichier, il a donc été téléchargé. Envoyez-le depuis vos téléchargements.",
     "importProfile": "Importer un profil",
-    "importTitle": "Importer {name} ?",
-    "importProfileAdd": "Ce profil est nouveau sur cet appareil.",
-    "importProfileSame": "Cet appareil a déjà ce profil, avec les mêmes informations.",
-    "importProfileUpdate": "Cet appareil a déjà ce profil. Les informations du fichier sont plus récentes, elles remplacent donc celles d'ici.",
-    "importProfileKeep": "Cet appareil a déjà ce profil. Ses informations ici sont aussi récentes que celles du fichier, ou plus, elles restent donc.",
-    "importNew": "Nouveaux CV",
-    "importNewer": "Plus récents que la copie d'ici",
-    "importSame": "Déjà à jour",
-    "importNote": "Rien n'est supprimé sur cet appareil. Lanjut passe à ce profil après l'import.",
     "importCancel": "Annuler",
-    "importConfirm": "Importer",
     "importDone": "{name} importé",
     "importErrorInvalid": "Ce fichier n'est pas une sauvegarde de profil Lanjut.",
     "importErrorResume": "Ce fichier contient un seul CV. Importez-le depuis l'onglet Document de l'éditeur.",
@@ -1128,7 +1139,63 @@
           "action": "Copier l'entrée"
         }
       }
-    }
+    },
+    "sameName": {
+      "title": "Un autre profil s'appelle {name}",
+      "description": "Deux profils du même nom sont difficiles à distinguer dans la liste. Changez le nom, ou gardez-le.",
+      "kept": "Vous gardez ce nom. Les deux profils l'affichent.",
+      "keep": "Garder ce nom",
+      "confirm": "Deux profils du même nom sont difficiles à distinguer dans la liste. Enregistrer quand même avec ce nom ?",
+      "change": "Changer le nom",
+      "save": "Enregistrer quand même"
+    },
+    "delete": {
+      "titleOne": "Supprimer {name} ?",
+      "titleMany": "Supprimer {count} profils ?",
+      "lost": "{count, plural, one {Ce profil et les informations qu'il contient seront perdus} other {Ces # profils et les informations qu'ils contiennent seront perdus}} : le nom, les coordonnées, les liens, la photo et le résumé. Cette action est définitive.",
+      "move": "{count, plural, one {# CV est déplacé} other {# CV sont déplacés}} ici, donc aucun CV n'est perdu.",
+      "action": "{count, plural, one {Supprimer le profil} other {Supprimer # profils}}"
+    },
+    "select": {
+      "one": "Sélectionner {name}",
+      "count": "{count} sélectionné(s)",
+      "clear": "Effacer la sélection",
+      "delete": "Supprimer",
+      "export": "Exporter"
+    },
+    "export": {
+      "button": "Exporter le profil",
+      "title": "Exporter des profils",
+      "cancel": "Annuler",
+      "description": "Choisissez les profils à mettre dans la sauvegarde. Vous obtenez un seul fichier. Importez-le sur un autre appareil pour continuer là-bas.",
+      "download": "{count, plural, =0 {Télécharger} one {Télécharger # profil} other {Télécharger # profils}}",
+      "all": "Tout sélectionner",
+      "none": "Tout effacer"
+    },
+    "backupAll": "Sauvegarder tous les profils",
+    "restore": {
+      "button": "Restaurer une sauvegarde",
+      "title": "{count, plural, one {Restaurer # profil ?} other {Restaurer # profils ?}}",
+      "description": "Choisissez les profils à restaurer. Rien n’est supprimé sur cet appareil, et la copie la plus récente de chaque CV est conservée. Lanjut passe au premier profil choisi.",
+      "nothingNew": "Cet appareil a déjà tout le contenu de ce fichier.",
+      "confirm": "{count, plural, =0 {Restaurer} one {Restaurer # profil} other {Restaurer # profils}}",
+      "done": "{count} profils restaurés",
+      "statusAdd": "Nouveau profil",
+      "statusUpdate": "Infos plus récentes",
+      "statusHere": "Sur cet appareil",
+      "statusSame": "Déjà à jour",
+      "countNew": "{count, plural, one {# nouveau CV} other {# nouveaux CV}}",
+      "countNewer": "{count} plus récent(s)",
+      "countSame": "{count} à jour"
+    },
+    "newCreated": "{name} est enregistré sur cet appareil.",
+    "newSwitch": "Y passer",
+    "preferences": "Préférences",
+    "preferencesDescription": "L'apparence et les animations de Lanjut sur cet appareil.",
+    "animationDescription": "Désactivé arrête les mouvements à l'écran. Système suit votre appareil.",
+    "developerModeDescription": "Ajoute un sélecteur Formulaire et Code à l'éditeur. Modifiez un CV en Markdown, YAML ou JSON.",
+    "themeDescription": "Clair, sombre, ou comme votre appareil.",
+    "languageDescription": "La langue de l'app. Chaque CV garde la sienne."
   },
   "forms": {
     "common": {
@@ -1147,14 +1214,12 @@
       "fileNameRequired": "Nommez le fichier avant de le télécharger.",
       "sectionTitleRequired": "Saisissez un nom de section.",
       "verificationRequired": "Terminez d'abord la vérification rapide.",
-      "profileNameRequired": "Nommez ce profil.",
+      "profileNameRequired": "Saisissez un prénom. Il nomme ce profil.",
       "feedbackRequired": "Remplissez ce champ."
     },
     "create": {
       "title": "Créer un nouveau CV",
-      "description": "Choisissez un point de départ, un modèle, puis donnez-lui un nom.",
-      "label": "Nom du CV",
-      "placeholder": "Ingénieur logiciel",
+      "description": "Choisissez d'abord un style, puis ce qui le remplit.",
       "template": "Modèle",
       "sourceLabel": "Partir de",
       "sourceSample": "Exemple",
@@ -1162,19 +1227,20 @@
       "sourceImport": "Importer un fichier",
       "submit": "Créer le CV",
       "stepsLabel": "Étapes",
-      "stepStart": "Départ",
       "stepTemplate": "Modèle",
-      "stepReview": "Vérification",
       "stepOf": "Étape {current} sur {total}",
       "sourceSampleHint": "Un exemple rempli que vous adaptez à votre profil.",
       "sourceEmptyHint": "Toutes les sections, vides et prêtes pour vos mots.",
       "sourceImportHint": "Importez un CV en PDF, JSON ou YAML.",
-      "templateHint": "Choisissez un style. Vous pourrez le changer à tout moment dans l'éditeur.",
-      "reviewHint": "Nommez-le pour le retrouver dans votre bibliothèque.",
-      "change": "Modifier",
+      "templateHint": "Chaque modèle montre votre contenu. Vous pourrez en changer à tout moment dans l'éditeur.",
       "previewLabel": "Aperçu",
       "previewImport": "Déposez un fichier pour voir votre CV ici.",
-      "showTemplate": "Afficher {name}"
+      "showTemplate": "Afficher {name}",
+      "stepContent": "Contenu",
+      "contentTitle": "Que contient-il ?",
+      "contentHint": "Votre nouveau CV s'ouvre sous le nom « {untitled} ». Renommez-le depuis la bibliothèque ou l'éditeur.",
+      "untitled": "CV sans titre",
+      "previewOf": "Aperçu de {name}"
     },
     "rename": {
       "title": "Renommer",
@@ -1417,9 +1483,6 @@
       "resetContactLabels": "Réinitialiser les libellés",
       "contactLabelsEmpty": "Ajoutez d'abord un e-mail ou un lien dans Informations personnelles.",
       "labelEmail": "E-mail",
-      "labelWebsite": "Site web",
-      "labelLinkedin": "LinkedIn",
-      "labelLink": "Lien",
       "contactLabelsWarningTitle": "Les libellés cachent l'adresse aux ATS",
       "contactLabelsWarning": "La plupart des logiciels de recrutement lisent seulement le texte de la page, pas le lien derrière. Le téléchargement en texte brut affiche toujours l'adresse complète.",
       "contactLabelsEmailWarning": "Les recruteurs copient aussi votre e-mail depuis le texte, alors gardez-le visible si possible."
@@ -1434,7 +1497,7 @@
       "notFound": "CV introuvable",
       "didYouMean": "vouliez-vous dire :",
       "notExist": "Ce CV n'existe pas dans le stockage de ce navigateur.",
-      "dashboard": "Tableau de bord",
+      "workspace": "Espace de travail",
       "browseTemplates": "Voir les modèles",
       "showSection": "Afficher la section",
       "hideSection": "Masquer la section",
@@ -1471,18 +1534,33 @@
       "emailPlaceholder": "jean@acme.inc",
       "phone": "Téléphone",
       "phonePlaceholder": "+33612345678",
-      "website": "Site web",
-      "websitePlaceholder": "rimzzlabs.com",
-      "linkedin": "LinkedIn",
-      "linkedinPlaceholder": "jeandupont",
-      "link": "Lien",
-      "linkPlaceholder": "github.com/jeandupont",
+      "phoneOptional": "Facultatif. Beaucoup de candidatures le demandent dans un champ à part.",
+      "links": {
+        "title": "Liens",
+        "description": "Ajoutez-en jusqu'à {max} : LinkedIn, un portfolio, ou le profil que votre domaine regarde, comme GitHub, Behance ou Google Scholar.",
+        "add": "Ajouter un lien",
+        "full": "{max} liens ajoutés",
+        "remove": "Retirer {name}",
+        "platform": "Plateforme",
+        "urlFor": "Adresse {name}",
+        "urlPlaceholder": "votrenom.com",
+        "handlePlaceholder": "votrenom",
+        "notAnAddress": "Saisissez une adresse complète, comme votrenom.com.",
+        "website": "Site ou portfolio",
+        "other": "Autre lien",
+        "groups": {
+          "general": "Général",
+          "software": "Logiciel et données",
+          "creative": "Design et création",
+          "media": "Écriture et médias",
+          "research": "Recherche et université",
+          "other": "Autre"
+        }
+      },
       "location": "Localisation",
       "locationDesc": "D'où venez-vous ?",
-      "city": "Ville",
-      "cityPlaceholder": "Lyon",
-      "province": "Région",
-      "provincePlaceholder": "Auvergne-Rhône-Alpes",
+      "cityState": "Ville / Région",
+      "cityStatePlaceholder": "Lyon, Auvergne-Rhône-Alpes",
       "country": "Pays",
       "countryPlaceholder": "France",
       "photo": "Photo",
@@ -1794,7 +1872,6 @@
         "name": "Ajoutez votre nom",
         "jobTitle": "Ajoutez un intitulé de poste",
         "email": "Ajoutez une adresse e-mail",
-        "phone": "Ajoutez un numéro de téléphone",
         "location": "Ajoutez votre ville ou votre pays",
         "summary": "Écrivez un résumé d'au moins {min} mots",
         "experience": "Ajoutez un poste avec une date de début",
@@ -1841,6 +1918,7 @@
     "reading": "Lecture de votre PDF…",
     "readDone": "Relu depuis un vrai PDF · {chars, number} caractères",
     "readFallback": "Export en texte brut. La lecture du PDF a échoué dans ce navigateur.",
+    "readersFound": "Ce que le logiciel a trouvé",
     "checkName": "Nom trouvé",
     "checkRole": "Poste trouvé",
     "checkEmail": "E-mail trouvé",
@@ -1849,19 +1927,11 @@
     "cta": "Continuer dans l'éditeur",
     "allTemplates": "Voir les vingt modèles",
     "noAccount": "Sans compte. Rien n'est envoyé.",
-    "looksHeading": "Choisissez le style. Le logiciel le lit toujours correctement.",
-    "looksBody": "Vingt modèles, chacun avec ses polices et ses espacements. Les logiciels de recrutement lisent une page de haut en bas, donc chaque modèle garde vos sections dans le même ordre simple. Seul le style change.",
-    "looksShowcase": {
-      "awal": "Le point de départ. Sobre et simple, avec vos coordonnées à droite et de la place pour chaque section. Si vous hésitez, commencez ici.",
-      "tebal": "Pour un CV qui doit se démarquer. Un grand nom et des titres en gras rendent chaque partie facile à repérer d'un coup d'œil.",
-      "klasik": "Formel et discret, dans une police classique de livre, avec votre nom centré en haut. Il convient au droit, à la finance et aux postes universitaires.",
-      "ketik": "Pensé pour les développeurs. Le nom, les titres et les dates semblent tapés à la machine, et le reste reste facile à lire.",
-      "tegas": "Des titres classiques, chacun marqué d'une barre épaisse, sur un texte moderne et net. Affirmé, et toujours facile à lire avec un long parcours."
+    "marquee": {
+      "heading": "Vingt modèles, tous gratuits.",
+      "body": "Chacun a ses propres polices et espacements, et tous gardent l'ordre simple, de haut en bas, que lit un ATS. Choisissez-en un maintenant, ou changez à tout moment dans l'éditeur.",
+      "pause": "Mettre en pause les modèles qui défilent"
     },
-    "looksTry": "Essayez-le sur le CV ci-dessous",
-    "looksTried": "Sur le CV ci-dessous",
-    "looksMoreHeading": "Envie d'en voir plus ?",
-    "looksMoreBody": "Quinze autres modèles vous attendent sur la page des modèles. Chacun s'affiche en pleine page, sur l'exemple ou sur votre propre CV.",
     "lookAwal": "Simple et aéré",
     "lookTebal": "Grand nom, titres épais",
     "lookKlasik": "Classique, centré",
@@ -1954,7 +2024,27 @@
         "question": "Puis-je ajouter une photo ?",
         "answer": "Oui, vous pouvez ajouter une photo. La photo d'en-tête est facultative et désactivée par défaut. Elle apparaît dans le PDF et le .docx, le .txt la laisse de côté, et elle ne change jamais le texte que lit le logiciel."
       },
-      "guideLink": "Lire le guide complet"
+      "guideLink": "Lire le guide complet",
+      "noExperience": {
+        "question": "Comment faire un CV sans expérience professionnelle ?",
+        "answer": "Partez d'un modèle qui laisse de la place à chaque rubrique, comme Awal. Remontez la Formation, puis utilisez Projets, Stages et Associations pour vos travaux d'études, vos projets personnels et votre bénévolat. Vous pouvez masquer toute rubrique qui ne vous concerne pas."
+      },
+      "length": {
+        "question": "Quelle longueur pour mon CV ?",
+        "answer": "Une page convient à la plupart des personnes avec moins de dix ans d'expérience, et deux pages sont la limite pour la plupart des postes. Un CV académique peut être plus long. L'aperçu montre les sauts de page pendant que vous écrivez, et une entrée n'est jamais coupée sur deux pages."
+      },
+      "phone": {
+        "question": "Puis-je faire mon CV sur mon téléphone ?",
+        "answer": "Oui. Lanjut fonctionne dans le navigateur des téléphones et des tablettes, avec le même éditeur et les mêmes téléchargements. Un écran plus grand rend les longues modifications plus faciles."
+      },
+      "desktop": {
+        "question": "Existe-t-il une application de bureau ?",
+        "answer": "Oui. L'application de bureau Lanjut est gratuite pour Mac, Windows et Linux. Elle fonctionne entièrement hors ligne et garde vos CV sur votre ordinateur. Elle demande macOS 13 ou plus récent, ou Windows 10 ou plus récent."
+      },
+      "ai": {
+        "question": "Un assistant IA peut-il m'aider à écrire mon CV ?",
+        "answer": "Oui, dans l'application de bureau. Vous pouvez connecter l'assistant IA que vous utilisez déjà, comme Claude ou Codex, et lui demander de raccourcir vos puces ou d'adapter votre résumé à une offre. La fonction reste désactivée tant que vous ne l'activez pas, et l'application web ne l'a pas."
+      }
     },
     "heroLead": "Créez un CV compatible ATS",
     "heroAccent": "gratuitement.",
@@ -2045,7 +2135,104 @@
       },
       "privacyLink": "Voir chaque échange de Lanjut avec un serveur"
     },
-    "openHeading": "Développé en public"
+    "openHeading": "Développé en public",
+    "stats": {
+      "label": "Lanjut en chiffres",
+      "stars": "étoiles GitHub",
+      "contributors": "contributeurs",
+      "templates": "modèles",
+      "languages": "langues",
+      "paid": "offre payante"
+    },
+    "steps": {
+      "heading": "D'une page blanche à un CV prêt à envoyer.",
+      "body": "Quatre étapes, sans inscription. Tout se passe dans votre navigateur.",
+      "start": {
+        "title": "Commencez comme vous voulez",
+        "body": "Partez d'une page blanche, de l'exemple, d'un modèle ou du PDF de votre ancien CV."
+      },
+      "write": {
+        "title": "Remplissez les rubriques",
+        "body": "Écrivez dans des formulaires simples. Lanjut règle les titres des rubriques et le format des dates dans la langue de votre CV."
+      },
+      "check": {
+        "title": "Voyez ce qui manque",
+        "body": "La jauge de préparation liste ce qu'il manque à votre CV, et ne compte que vos propres mots."
+      },
+      "send": {
+        "title": "Téléchargez et postulez",
+        "body": "Obtenez un PDF pour les formulaires en ligne, un fichier Word quand un recruteur en demande un, ou du texte brut à coller."
+      }
+    },
+    "ats": {
+      "heading": "Ce qu'un ATS fait de votre CV.",
+      "p1": "Un ATS (applicant tracking system, ou logiciel de suivi des candidatures) est le logiciel que beaucoup d'entreprises utilisent pour recevoir les candidatures. Quand vous envoyez votre CV, l'ATS extrait le texte du fichier et le range dans des champs : votre nom, vos coordonnées, vos postes, vos formations et vos compétences. Les recruteurs cherchent et filtrent ensuite dans ces champs.",
+      "p2": "Un ATS lit une page de haut en bas, une ligne après l'autre. Les deux colonnes, les tableaux, les zones de texte et le texte dans les images peuvent casser cet ordre : un intitulé de poste se retrouve à côté de la mauvaise entreprise, ou une rubrique entière disparaît.",
+      "p3": "Lanjut garde chaque modèle dans un seul ordre de lecture. Vous changez les polices, les espacements et les couleurs, et le texte en dessous reste dans l'ordre qu'un ATS attend. La démonstration ci-dessous montre les deux lectures d'une même page.",
+      "rulesLabel": "Ce dont un ATS a besoin",
+      "rules": {
+        "order": {
+          "title": "Un seul ordre de lecture",
+          "body": "De haut en bas, sans colonnes ni tableaux à démêler."
+        },
+        "text": {
+          "title": "Du vrai texte",
+          "body": "Des mots qu'il peut sélectionner et copier, jamais du texte dessiné dans une image."
+        },
+        "headings": {
+          "title": "Des titres de rubrique simples",
+          "body": "Expérience, Formation, Compétences : des noms qu'il connaît déjà."
+        }
+      },
+      "guideLink": "Lire le guide : créer un CV compatible ATS"
+    },
+    "roles": {
+      "heading": "Un modèle pour le poste que vous visez.",
+      "body": "Chaque modèle garde le même ordre compatible ATS. Voici de bons points de départ.",
+      "items": {
+        "graduate": {
+          "title": "Premier emploi ou jeune diplômé",
+          "body": "Une colonne claire, avec de la place pour la formation, les projets, les stages et les associations."
+        },
+        "engineer": {
+          "title": "Ingénieur logiciel",
+          "body": "Titres et dates en chasse fixe sur un texte facile à lire, avec des filets pointillés et des icônes de contact."
+        },
+        "strict": {
+          "title": "Portails de recrutement stricts",
+          "body": "Une page sobre façon Harvard, dans une police proche d'Arial. Le choix le plus sûr pour les ATS stricts."
+        },
+        "formal": {
+          "title": "Droit, finance et postes formels",
+          "body": "Une page classique tout en serif, avec le nom centré et des titres discrets."
+        },
+        "academic": {
+          "title": "Recherche et enseignement",
+          "body": "Une page académique dans une serif proche de Times, avec des titres gras soulignés d'un filet."
+        },
+        "senior": {
+          "title": "Une longue carrière sur une page",
+          "body": "La mise en page la plus compacte, avec des espacements serrés pour faire tenir des années d'expérience."
+        }
+      }
+    },
+    "cvResume": {
+      "heading": "Resume ou CV ? Lanjut fait les deux.",
+      "resume": {
+        "title": "Résumé",
+        "body": "Aux États-Unis et au Canada anglophone, le résumé est un court bilan de votre parcours, en général une ou deux pages, écrit pour un poste."
+      },
+      "cv": {
+        "title": "CV",
+        "body": "Au Royaume-Uni, en Europe, en Inde, en Indonésie et dans une grande partie du monde, le CV (curriculum vitae) est le mot courant pour ce même document. Aux États-Unis, un CV désigne plutôt un long parcours académique."
+      },
+      "note": "Lanjut crée le même document compatible ATS, quel que soit son nom. Restez court pour la plupart des postes, et allez plus loin pour les postes académiques."
+    },
+    "guides": {
+      "heading": "Des guides pour votre prochaine candidature.",
+      "body": "Des guides courts et pratiques qui montrent ce que fait Lanjut et comment les logiciels de recrutement lisent votre CV.",
+      "all": "Tous les guides"
+    }
   },
   "contributors": {
     "title": "Merci à toutes les personnes qui développent Lanjut",

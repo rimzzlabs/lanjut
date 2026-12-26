@@ -91,3 +91,21 @@ export function planProfileImport(
     keep: A.length(backup.resumes) - A.length(add) - A.length(update),
   };
 }
+
+/** How each profile of a backup merges into this device, in file order. */
+export function planBackupImport(
+  backups: ReadonlyArray<ProfileBackup>,
+  local: LocalLibrary,
+): ReadonlyArray<ProfileImportPlan> {
+  return A.map(backups, (backup) => planProfileImport(backup, local));
+}
+
+/** Whether importing the plan changes anything on this device. */
+export function planChangesDevice(plan: ProfileImportPlan): boolean {
+  return (
+    plan.profileAction === "add" ||
+    plan.profileAction === "update" ||
+    !A.isEmpty(plan.add) ||
+    !A.isEmpty(plan.update)
+  );
+}

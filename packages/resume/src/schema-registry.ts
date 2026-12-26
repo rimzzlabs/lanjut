@@ -78,24 +78,6 @@ export const HEADER_SCHEMA: FieldSchema[] = [
     kind: "plain",
     placeholder: "+1 555 010 1234",
   },
-  {
-    key: "website",
-    label: "Website",
-    kind: "plain",
-    placeholder: "https://doe.dev",
-  },
-  {
-    key: "linkedin",
-    label: "LinkedIn",
-    kind: "plain",
-    placeholder: "johndoe",
-  },
-  {
-    key: "link",
-    label: "Link",
-    kind: "plain",
-    placeholder: "github.com/johndoe",
-  },
   { key: "city", label: "City", kind: "plain", placeholder: "San Francisco" },
   {
     key: "province",

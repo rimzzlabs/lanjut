@@ -6,7 +6,7 @@ import type { ResumePreview } from "@/components/editor/resume-preview";
 import { resumeToPreview } from "@/components/editor/resume-to-preview";
 import type { ResumeSource } from "@/lib/forms/resume";
 import { selectActiveProfile, useProfileStore } from "@/lib/store";
-import { buildNewResume } from "@/lib/store/new-resume";
+import { buildNewResume, type PresetLook } from "@/lib/store/new-resume";
 
 /**
  * The résumé the create flow will save, as a preview, or null while an import
@@ -16,6 +16,7 @@ import { buildNewResume } from "@/lib/store/new-resume";
 export function useResumeCreateDraft(
   source: ResumeSource,
   imported: ParseResult | null,
+  look?: PresetLook,
 ): ResumePreview | null {
   const locale = useLocale();
   const profile = useProfileStore(selectActiveProfile);
@@ -28,7 +29,8 @@ export function useResumeCreateDraft(
         imported: imported ?? undefined,
         language: locale as ResumeLanguage,
         profile,
+        look,
       }),
     );
-  }, [source, imported, locale, profile]);
+  }, [source, imported, locale, profile, look]);
 }

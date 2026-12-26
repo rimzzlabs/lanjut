@@ -16,7 +16,7 @@ const desktop = process.env.LANJUT_TARGET === "desktop";
 
 /**
  * The Worker routes page requests in production: it forwards older addresses
- * and serves the editor page for /editor/<id>. Pages in `astro dev` never pass
+ * and serves the workspace page for /workspace/<id>. Pages in `astro dev` never pass
  * through it, so the dev server applies the same rules here. It reads the raw
  * request, because Astro hides the query of a static page.
  */
@@ -130,15 +130,7 @@ export default defineConfig({
       provider: fontProviders.google(),
       name: "Plus Jakarta Sans",
       cssVariable: "--font-brand",
-      weights: [700, 800],
-      styles: ["normal"],
-      subsets: ["latin"],
-    },
-    {
-      provider: fontProviders.google(),
-      name: "Schibsted Grotesk",
-      cssVariable: "--font-landing",
-      weights: ["400 900"],
+      weights: ["600 800"],
       styles: ["normal"],
       subsets: ["latin"],
     },
@@ -165,6 +157,11 @@ export default defineConfig({
     // build gives workers only the plugins listed here, and the PDF styles
     // import the compiled app stylesheet.
     worker: { format: "es", plugins: () => [tailwindcss()] },
+    // The app pages load their code on demand. Vite would find a page's
+    // libraries only on its first visit, bundle them again, and answer the
+    // old request with "504 Outdated Optimize Dep", which blanks the page.
+    // Scanning every source file at startup bundles them all once.
+    optimizeDeps: { entries: ["src/**/*.{astro,tsx}"] },
     // nextstepjs ships extensionless ESM imports, which Node cannot load
     // during prerender. Bundling it lets Vite resolve them.
     ssr: { noExternal: ["nextstepjs"] },

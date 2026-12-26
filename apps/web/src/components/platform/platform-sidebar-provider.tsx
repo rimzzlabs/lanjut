@@ -1,6 +1,9 @@
 import { SidebarProvider, useSidebar } from "@lanjut/ui/components/sidebar";
-import { type ReactNode, useEffect } from "react";
+import { type CSSProperties, type ReactNode, useEffect } from "react";
+import { SIDEBAR_WIDTH_VARS } from "@/lib/sidebar-width";
 import { useSidebarStore } from "@/lib/store";
+
+const SIDEBAR_STYLE = SIDEBAR_WIDTH_VARS as CSSProperties;
 
 export function PlatformSidebarProvider(props: { children: ReactNode }) {
   const open = useSidebarStore((state) => state.open);
@@ -11,7 +14,7 @@ export function PlatformSidebarProvider(props: { children: ReactNode }) {
   }, []);
 
   return (
-    <SidebarProvider open={open} onOpenChange={setOpen}>
+    <SidebarProvider open={open} onOpenChange={setOpen} style={SIDEBAR_STYLE}>
       <SidebarMobileBridge />
       {props.children}
     </SidebarProvider>

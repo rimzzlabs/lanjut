@@ -120,7 +120,7 @@ const keywords = A.join(
         link: [{ rel: "author", href: "https://rimzzlabs.com" }],
       }}
     />
-    <meta name="theme-color" content="#1c6b4f" />
+    <meta name="theme-color" content="#2867e4" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png" />
@@ -131,7 +131,7 @@ const keywords = A.join(
     <Font cssVariable="--font-sans" preload />
     <Font cssVariable="--font-geist-sans" />
     <Font cssVariable="--font-geist-mono" />
-    <Font cssVariable="--font-brand" />
+    <Font cssVariable="--font-brand" preload={props.world === "readers"} />
     <Font cssVariable="--font-display" />
     <script is:inline set:html={preferencesScript} />
     {props.world === "readers" && (

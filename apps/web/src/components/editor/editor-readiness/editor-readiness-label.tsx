@@ -21,7 +21,7 @@ export function EditorReadinessLabel(props: { percent: number }) {
       animate={{ opacity: 1, y: 0 }}
       className="inline-flex items-center gap-1.5"
     >
-      {ready && <SealCheckIcon weight="fill" className="text-primary" />}
+      {ready && <SealCheckIcon weight="fill" className="text-primary-ink" />}
       <span className="max-sm:sr-only">
         {ready ? t("ready") : t("percent", { percent: props.percent })}
       </span>

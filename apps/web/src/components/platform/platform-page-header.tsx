@@ -11,7 +11,9 @@ export function PlatformPageHeader(props: {
   return (
     <header className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">{props.title}</h1>
+        <h1 className="font-brand text-2xl font-extrabold tracking-[-0.03em] sm:text-3xl">
+          {props.title}
+        </h1>
         {props.description && (
           <p className="max-w-prose text-sm text-muted-foreground">
             {props.description}
@@ -20,7 +22,7 @@ export function PlatformPageHeader(props: {
                 {" "}
                 <a
                   href={props.descriptionLink.href}
-                  className="rounded-xs text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                  className="rounded-xs text-foreground underline underline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   {props.descriptionLink.label}
                 </a>

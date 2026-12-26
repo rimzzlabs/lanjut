@@ -1,7 +1,7 @@
 // Runs inline in <head>, before the first paint, so the static HTML shows the
 // saved preferences instead of the defaults. Keep it small and dependency free.
 // The storage keys match next-themes, the sidebar and motion stores, and the
-// Recent list of the sidebar.
+// résumé list of the editor sidebar.
 (() => {
   const root = document.documentElement;
 
@@ -42,14 +42,24 @@
     document.addEventListener("DOMContentLoaded", () => observer.disconnect());
   }
 
-  // Recent list: globals.css gives its loading rows the number it had last.
+  // Sidebar width: the clamp of the sidebar wrapper reads it from <html>.
+  const width = Number.parseFloat(read("lanjut:sidebar-width") ?? "");
+  if (width > 0) root.style.setProperty("--sidebar-pick", `${width}px`);
+
+  // Résumé list: globals.css gives its loading rows the number it had last.
   const recent = read("lanjut:recent-rows") ?? "";
   if (/^[0-6]$/.test(recent)) root.dataset.recent = recent;
 
-  // One file answers /editor and /editor/<id> and holds a static shell for
+  // One file answers /workspace and /workspace/<id> and holds a static shell for
   // each. globals.css shows the one for this address.
-  const inEditor = /\/editor\/[^/]+\/?$/.test(window.location.pathname);
+  const inEditor = /\/workspace\/[^/]+\/?$/.test(window.location.pathname);
   root.dataset.workspace = inEditor ? "editor" : "library";
+
+  // The template page opens on the gallery, and on a preview once a preset is
+  // in the address. globals.css shows the static shell for that view.
+  if (new URLSearchParams(window.location.search).has("template")) {
+    root.dataset.templateOpen = "";
+  }
 
   // Motion: "system" follows prefers-reduced-motion.
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");

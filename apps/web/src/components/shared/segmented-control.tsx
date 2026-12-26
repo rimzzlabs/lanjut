@@ -48,7 +48,9 @@ interface SegmentedControlProps {
  * roving-focus keyboard support (arrow keys move, Space/Enter selects) and group
  * semantics; the active-segment pill animates between options via a shared
  * motion layout, honoring reduced-motion. The pill draws the active background,
- * so the items drop the primitive's pressed and hover fills.
+ * so the items drop the primitive's pressed and hover fills. The track is
+ * the 36px of the other controls, rounded-md, and the pill one step smaller,
+ * about the track's radius less its 3px padding, so the corners stay concentric.
  */
 export function SegmentedControl(props: SegmentedControlProps) {
   const layoutId = useId();
@@ -63,7 +65,7 @@ export function SegmentedControl(props: SegmentedControlProps) {
       }}
       size="xs"
       className={cn(
-        "inline-flex w-fit items-center gap-0 rounded-2xl border bg-muted p-0.5",
+        "inline-flex h-9 w-fit items-center gap-0 rounded-md bg-muted p-0.75",
         props.className,
       )}
     >
@@ -90,9 +92,9 @@ function SegmentedControlItem(props: SegmentedControlItemProps) {
   const reduceMotion = useReducedMotionPreference();
   const name = accessibleNameOf(item);
   const className = cn(
-    "relative min-w-9 cursor-pointer rounded-xl px-2.5 text-xs transition-colors hover:bg-transparent focus-visible:ring-2 aria-pressed:bg-transparent",
+    "relative h-full min-w-9 cursor-pointer rounded-sm px-2.5 text-xs font-medium transition-colors hover:bg-transparent focus-visible:ring-2 aria-pressed:bg-transparent",
     active && "text-foreground",
-    !active && "text-muted-foreground hover:text-foreground",
+    !active && "text-foreground/60 hover:text-foreground",
   );
   const content = (
     <>
@@ -100,7 +102,7 @@ function SegmentedControlItem(props: SegmentedControlItemProps) {
         <motion.span
           aria-hidden
           layoutId={layoutId}
-          className="absolute inset-0 rounded-xl bg-background shadow-sm"
+          className="absolute inset-0 rounded-sm bg-background shadow-sm dark:border dark:border-input dark:bg-input/30"
           transition={reduceMotion ? INSTANT : PILL_SPRING}
         />
       )}

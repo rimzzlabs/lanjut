@@ -26,7 +26,7 @@ import { EditorSectionSkills } from "./ed-section-skills/ed-section-skills";
 import { EditorSectionSummary } from "./ed-section-summary/ed-section-summary";
 import {
   EditorSectionSortableItem,
-  SECTION_TRIGGER_INSET,
+  SECTION_ROW,
 } from "./editor-section-sortable-item";
 
 /** Maps each reorderable section type to its accordion editor. */
@@ -98,10 +98,10 @@ export function EditorSectionList() {
         onFocus={() => void preloadRichTextEditor()}
         className="border-none"
       >
-        <div className={cn("not-last:border-b", SECTION_TRIGGER_INSET)}>
+        <div className={cn("not-last:border-b", SECTION_ROW)}>
           <EditorSectionPersonal />
         </div>
-        <div className={cn("not-last:border-b", SECTION_TRIGGER_INSET)}>
+        <div className={cn("not-last:border-b", SECTION_ROW)}>
           <EditorSectionSummary />
         </div>
         <SortableList

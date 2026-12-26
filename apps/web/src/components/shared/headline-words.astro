@@ -1,5 +1,6 @@
 ---
 import { pipe, S } from "@mobily/ts-belt";
+import HeadingText from "./heading-text.astro";
 
 interface Props {
   text: string;
@@ -14,7 +15,9 @@ const words = pipe(Astro.props.text, S.split(" "));
   words.map((word, index) => (
     <>
       {index > 0 && " "}
-      <span class:list={[S.includes(word, "-") && "whitespace-nowrap"]}>{word}</span>
+      <span class:list={[S.includes(word, "-") && "whitespace-nowrap"]}>
+        <HeadingText text={word} />
+      </span>
     </>
   ))
 }

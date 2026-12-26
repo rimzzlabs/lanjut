@@ -66,7 +66,7 @@ function FeedbackAccountCard(props: { account: FeedbackAccount }) {
   return (
     <RadioCard value={props.account} className="gap-2 p-3">
       <span className="flex items-center gap-2">
-        <span className="grid size-8 shrink-0 place-items-center rounded-sm border bg-muted/60 text-muted-foreground transition-colors group-data-checked/radio-card:border-primary/30 group-data-checked/radio-card:bg-primary/10 group-data-checked/radio-card:text-primary">
+        <span className="grid size-8 shrink-0 place-items-center rounded-sm border bg-muted/60 text-muted-foreground transition-colors group-data-checked/radio-card:border-primary/30 group-data-checked/radio-card:bg-primary/10 group-data-checked/radio-card:text-primary-ink">
           <AccountIcon className="size-4" />
         </span>
         <span className="text-sm font-medium">

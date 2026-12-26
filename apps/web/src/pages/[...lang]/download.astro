@@ -11,6 +11,7 @@ import DownloadPlatformList from "@/components/download/download-platform-list.a
 import DownloadRecommended from "@/components/download/download-recommended.astro";
 import { DownloadThanks } from "@/components/download/download-thanks";
 import LandingProsePage from "@/components/landing/landing-prose-page.astro";
+import HeadingText from "@/components/shared/heading-text.astro";
 import { CHANGELOG } from "@/lib/changelog";
 import { CHANGELOG_PATHNAME } from "@/lib/routes";
 
@@ -38,8 +39,8 @@ const version = pipe(
 >
   <header class="grid grid-cols-1 gap-6 pb-12 md:grid-cols-12 md:items-end md:gap-10 md:pb-16">
     <h1 class="text-[clamp(2.5rem,6.4vw,5rem)] leading-[0.95] font-extrabold tracking-[-0.035em] text-balance md:col-span-7">
-      {t("headingLead")}{" "}
-      <span class="text-primary">{t("headingAccent")}</span>
+      <HeadingText text={t("headingLead")} />{" "}
+      <span class="text-primary-ink"><HeadingText text={t("headingAccent")} /></span>
     </h1>
     <div class="md:col-span-5 md:pb-2">
       <p class="max-w-[42ch] text-base text-muted-foreground sm:text-lg">
@@ -51,7 +52,7 @@ const version = pipe(
             {t("version", { version })} ·{" "}
             <a
               href={localizePath(CHANGELOG_PATHNAME, locale)}
-              class="rounded-xs font-medium text-foreground underline underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              class="rounded-xs font-medium text-foreground underline underline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               {t("whatsNew")}
             </a>

@@ -101,7 +101,7 @@ function DownloadThanksDialog(props: { copy: DownloadThanksCopy }) {
       <DialogContent className="isolate overflow-hidden">
         {started && <DownloadConfetti pieces={started.pieces} />}
         <DialogHeader>
-          <span className="mb-2 grid size-12 place-items-center rounded-xl bg-primary/10 text-primary">
+          <span className="mb-2 grid size-12 place-items-center rounded-xl bg-primary/10 text-primary-ink">
             <DownloadSimpleIcon weight="duotone" className="size-6" />
           </span>
           <DialogTitle className="text-xl">{props.copy.title}</DialogTitle>

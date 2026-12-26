@@ -37,11 +37,8 @@ export function PlatformTemplatePreviewSource(
   }));
 
   return (
-    <div className="flex min-w-0 items-center gap-2">
-      <span
-        id={labelId}
-        className="shrink-0 text-sm text-muted-foreground max-sm:sr-only"
-      >
+    <div className="flex min-w-0 items-center gap-2 max-sm:flex-1">
+      <span id={labelId} className="shrink-0 text-sm text-muted-foreground">
         {t("platform.templates.previewWith")}
       </span>
       <Select
@@ -50,9 +47,8 @@ export function PlatformTemplatePreviewSource(
         onValueChange={(value) => props.onValueChange(value as string)}
       >
         <SelectTrigger
-          size="sm"
           aria-labelledby={labelId}
-          className="max-w-56 min-w-0 max-sm:w-full max-sm:max-w-none max-sm:data-[size=sm]:h-9"
+          className="max-w-56 min-w-0 max-sm:max-w-none max-sm:flex-1"
         >
           <SelectValue />
         </SelectTrigger>

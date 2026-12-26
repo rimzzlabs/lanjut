@@ -2,16 +2,22 @@
 import { Font } from "astro:assets";
 import { type Locale, localeStaticPaths } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
+import LandingAts from "@/components/landing/landing-ats.astro";
 import LandingClosure from "@/components/landing/landing-closure.astro";
+import LandingCvResume from "@/components/landing/landing-cv-resume.astro";
 import LandingFaq from "@/components/landing/landing-faq.astro";
 import LandingFeatures from "@/components/landing/landing-features.astro";
 import LandingFooter from "@/components/landing/landing-footer.astro";
+import LandingGuides from "@/components/landing/landing-guides.astro";
 import LandingHero from "@/components/landing/landing-hero.astro";
 import LandingLocal from "@/components/landing/landing-local.astro";
-import LandingLooks from "@/components/landing/landing-looks.astro";
+import LandingMarquee from "@/components/landing/landing-marquee.astro";
 import LandingNavbar from "@/components/landing/landing-navbar.astro";
 import LandingPillars from "@/components/landing/landing-pillars.astro";
 import LandingReadBack from "@/components/landing/landing-read-back.astro";
+import LandingRoles from "@/components/landing/landing-roles.astro";
+import LandingStats from "@/components/landing/landing-stats.astro";
+import LandingSteps from "@/components/landing/landing-steps.astro";
 import PlatformDesktopRoot from "@/components/platform/platform-desktop-root.astro";
 import RootLayout from "@/components/shared/root-layout.astro";
 import { IS_DESKTOP } from "@/lib/build-target";
@@ -39,7 +45,7 @@ const structuredData = homeStructuredData(
 ---
 
 {/* The desktop window never shows the landing page. Tauri falls back to
-    this root file for a path without one (/editor/<id> on a reload), so
+    this root file for a path without one (/workspace/<id> on a reload), so
     the desktop build boots the app here. */}
 {IS_DESKTOP && <PlatformDesktopRoot locale={locale} />}
 {!IS_DESKTOP && (
@@ -56,18 +62,22 @@ const structuredData = homeStructuredData(
     >
       {tNav("skipToContent")}
     </a>
-
-    <Font slot="head" cssVariable="--font-landing" preload />
     <Font slot="head" cssVariable="--font-machine" />
-      <LandingNavbar locale={locale} pathname={pathname} />
+      <LandingNavbar locale={locale} pathname={pathname} onBrand />
       <main id="main">
         <LandingHero locale={locale} />
+        <LandingStats locale={locale} />
         <LandingPillars locale={locale} />
-        <LandingLooks locale={locale} pathname={pathname} />
+        <LandingSteps locale={locale} />
+        <LandingMarquee locale={locale} />
+        <LandingAts locale={locale} />
         <LandingReadBack locale={locale} pathname={pathname} />
         <LandingFeatures locale={locale} />
+        <LandingRoles locale={locale} />
+        <LandingCvResume locale={locale} />
         <LandingLocal locale={locale} />
         <LandingFaq locale={locale} pathname={pathname} />
+        <LandingGuides locale={locale} />
         <LandingClosure locale={locale} pathname={pathname} />
       </main>
       <LandingFooter locale={locale} />

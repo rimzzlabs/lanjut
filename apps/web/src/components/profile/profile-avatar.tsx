@@ -35,7 +35,7 @@ export function ProfileAvatar(props: ProfileAvatarProps) {
       {props.profile.header.photo && (
         <AvatarImage src={props.profile.header.photo} alt="" />
       )}
-      <AvatarFallback className="bg-primary/15 font-medium text-primary">
+      <AvatarFallback className="bg-primary/15 font-medium text-primary-ink">
         {initials}
       </AvatarFallback>
     </Avatar>

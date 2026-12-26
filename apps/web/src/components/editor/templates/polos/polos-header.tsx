@@ -19,7 +19,7 @@ export function PolosHeader(props: HeaderView) {
         {A.isNotEmpty(props.contacts) && (
           <p className="mt-1 resume-body-xs">
             {props.contacts.map((contact, index) => (
-              <Fragment key={contact.kind}>
+              <Fragment key={contact.id}>
                 {index > 0 && <span aria-hidden> | </span>}
                 <span className="whitespace-nowrap">
                   <ResumeOptionalLink href={contact.href} className="underline">

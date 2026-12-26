@@ -12,8 +12,8 @@ import { starsAtBuild } from "@/lib/github-stars-build";
 import { GUIDE_PATHNAME } from "@/lib/guides";
 import {
   DOWNLOAD_PATHNAME,
-  EDITOR_PATHNAME,
   TEMPLATE_PATHNAME,
+  WORKSPACE_PATHNAME,
 } from "@/lib/routes";
 import { REPO_URL } from "@/lib/site";
 import LandingGithubStars from "./landing-github-stars.astro";
@@ -23,12 +23,17 @@ import { LandingNavbarSettings } from "./landing-navbar-settings";
 interface Props {
   locale: Locale;
   pathname: string;
+  /** The page opens on a primary band: the bar is white on it until it turns into the pill. */
+  onBrand?: boolean;
 }
 
-const { locale, pathname } = Astro.props;
+const { locale, pathname, onBrand = false } = Astro.props;
+const onBrandTop = onBrand
+  ? "group-data-[state=top]/header:text-white group-data-[state=top]/header:hover:bg-white/10 group-data-[state=top]/header:hover:text-white dark:group-data-[state=top]/header:hover:bg-white/10 group-data-[state=top]/header:focus-visible:ring-white/60"
+  : "";
 const t = getTranslator(locale, "nav");
 const homeHref = localizePath("/", locale);
-const builderHref = localizePath(EDITOR_PATHNAME, locale);
+const builderHref = localizePath(WORKSPACE_PATHNAME, locale);
 const LINKS = [
   { href: localizePath(GUIDE_PATHNAME, locale), label: t("guides") },
   {
@@ -63,6 +68,7 @@ const githubName = O.match(
         class={cn(
           buttonVariants({ variant: "ghost" }),
           "-ml-3 h-10 gap-2 px-3 font-brand text-lg font-bold tracking-tight transition-[margin,background-color] group-data-[state=pill]/header:ml-0 group-data-[state=pill]/header:hover:bg-transparent dark:group-data-[state=pill]/header:hover:bg-transparent",
+          onBrandTop,
         )}
       >
         <img
@@ -70,8 +76,19 @@ const githubName = O.match(
           alt=""
           width="22"
           height="22"
-          class="size-5.5"
+          class={cn("size-5.5", onBrand && "group-data-[state=top]/header:hidden")}
         />
+        {
+          onBrand && (
+            <img
+              src="/logo-on-primary.svg"
+              alt=""
+              width="22"
+              height="22"
+              class="hidden size-5.5 group-data-[state=top]/header:block"
+            />
+          )
+        }
         Lanjut
       </a>
 
@@ -83,7 +100,7 @@ const githubName = O.match(
           LINKS.map((link) => (
             <a
               href={link.href}
-              class={cn(buttonVariants({ variant: "ghost" }), "h-10 px-3")}
+              class={cn(buttonVariants({ variant: "ghost" }), "h-10 px-3", onBrandTop)}
             >
               {link.label}
             </a>
@@ -91,7 +108,7 @@ const githubName = O.match(
         }
         <a
           href={builderHref}
-          class={cn(buttonVariants({ variant: "ghost" }), "h-10 px-3")}
+          class={cn(buttonVariants({ variant: "ghost" }), "h-10 px-3", onBrandTop)}
         >
           {t("buildResume")}
         </a>
@@ -99,7 +116,7 @@ const githubName = O.match(
           href={REPO_URL}
           target="_blank"
           rel="noreferrer"
-          class={cn(buttonVariants({ variant: "ghost" }), "h-10 gap-2 px-3")}
+          class={cn(buttonVariants({ variant: "ghost" }), "h-10 gap-2 px-3", onBrandTop)}
         >
           <GithubMarkIcon className="size-5" />
           <span
@@ -114,12 +131,18 @@ const githubName = O.match(
             <span data-github-stars-name={githubNameTemplate}>{githubName}</span>, {t("newTab")}
           </span>
         </a>
-        <Separator orientation="vertical" className="my-2 bg-foreground/15" />
+        <Separator
+          orientation="vertical"
+          className={cn(
+            "my-2 bg-foreground/15",
+            onBrand && "group-data-[state=top]/header:bg-white/25",
+          )}
+        />
         <LandingNavbarSettings
           client:media="(min-width: 48rem)"
           locale={locale}
           pathname={pathname}
-          buttonClassName="size-10"
+          buttonClassName={cn("size-10", onBrandTop)}
         />
       </nav>
     </div>

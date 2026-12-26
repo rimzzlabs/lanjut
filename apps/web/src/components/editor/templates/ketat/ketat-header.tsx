@@ -10,7 +10,12 @@ function KetatHeaderContact(props: ContactView & { showIcons: boolean }) {
       <ResumeOptionalLink href={props.href} className="underline" wrapPlain>
         {props.value}
       </ResumeOptionalLink>
-      <ResumeContactIcon kind={props.kind} show={props.showIcons} edge="end" />
+      <ResumeContactIcon
+        kind={props.kind}
+        platform={props.platform}
+        show={props.showIcons}
+        edge="end"
+      />
     </li>
   );
 }
@@ -36,7 +41,7 @@ export function KetatHeader(props: HeaderView) {
       <ul className="space-y-1.5 resume-body-xs">
         {props.contacts.map((contact) => (
           <KetatHeaderContact
-            key={contact.kind}
+            key={contact.id}
             showIcons={props.showIcons}
             {...contact}
           />

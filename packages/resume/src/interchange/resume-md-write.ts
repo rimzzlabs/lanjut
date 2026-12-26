@@ -1,5 +1,6 @@
 import { A, O, pipe, S } from "@mobily/ts-belt";
-import { HEADER_SCHEMA, SECTION_REGISTRY } from "..";
+import { type FieldSchema, HEADER_SCHEMA, SECTION_REGISTRY } from "..";
+import { linkPlatformInfo } from "../header-links";
 import type { InlineRun, RichBlock } from "../rich-content";
 import { markdownToRichBlocks } from "./markdown";
 import {
@@ -20,7 +21,12 @@ import {
   typeOfTitle,
   writeHeadingAttributes,
 } from "./resume-md-schema";
-import type { InterchangeResume, InterchangeSection } from "./schema";
+import type {
+  InterchangeHeader,
+  InterchangeLink,
+  InterchangeResume,
+  InterchangeSection,
+} from "./schema";
 
 type Values = Readonly<Record<string, string | undefined>>;
 
@@ -345,15 +351,36 @@ function nameLines(header: Values): ReadonlyArray<string> {
   ];
 }
 
-function headerBlocks(header: Values): ReadonlyArray<string> {
-  const contact = pipe(
-    HEADER_SCHEMA,
-    A.reject((field) => field.key === "firstName" || field.key === "lastName"),
-    A.flatMap((field) =>
-      filledLine(field.label, fieldValue(header, field.key)),
-    ),
+function linkLines(
+  links: ReadonlyArray<InterchangeLink>,
+): ReadonlyArray<string> {
+  return A.flatMap(links, (link) =>
+    filledLine(linkPlatformInfo(link.platform).label, oneLine(link.url)),
   );
-  const lines = A.filter(A.concat(nameLines(header), contact), S.isNotEmpty);
+}
+
+// The links print where the old link fields stood: after the phone, before
+// the place.
+function headerBlocks(header: InterchangeHeader): ReadonlyArray<string> {
+  const values = header as Values;
+  const fieldLines = (fields: ReadonlyArray<FieldSchema>) =>
+    A.flatMap(fields, (field) =>
+      filledLine(field.label, fieldValue(values, field.key)),
+    );
+  const contactFields = A.reject(
+    HEADER_SCHEMA,
+    (field) => field.key === "firstName" || field.key === "lastName",
+  );
+  const placeAt = A.getIndexBy(contactFields, (field) => field.key === "city");
+  const split = O.getWithDefault(placeAt, A.length(contactFields));
+  const contact = A.concat(
+    A.concat(
+      fieldLines(A.take(contactFields, split)),
+      linkLines(header.links ?? []),
+    ),
+    fieldLines(A.drop(contactFields, split)),
+  );
+  const lines = A.filter(A.concat(nameLines(values), contact), S.isNotEmpty);
   if (A.isEmpty(lines)) return [];
   return [A.join(lines, "\n")];
 }

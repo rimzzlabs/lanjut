@@ -1,9 +1,3 @@
-/* Hallmark · pre-emit critique: P5 H4 E5 S4 R5 V5
- * genre: editorial · macrostructure: Long Document (marketing) / Workbench-minimal (app)
- * theme: custom "evergreen broadsheet" · paper: oklch(0.988 0.006 92) · accent: oklch(0.505 0.13 160)
- * display: Fraunces · body: Inter · mono: Geist Mono · axes: light / roman-serif / chromatic-green ~160
- * design-system: design.md · designed-as-app · studied: no
- */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -40,7 +34,6 @@
   --font-heading: var(--font-sans);
   --font-display: var(--font-display);
   --font-brand: var(--font-brand);
-  --font-landing: var(--font-landing);
   --font-machine: var(--font-machine);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -71,6 +64,10 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-primary-top: var(--primary-top);
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.65, 0, 0.35, 1);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -88,81 +85,117 @@
    theme previews in Preferences do. */
 :root,
 .light {
-  --background: oklch(0.988 0.006 92);
-  --foreground: oklch(0.2 0.014 155);
-  --card: oklch(0.995 0.004 92);
-  --card-foreground: oklch(0.2 0.014 155);
-  --popover: oklch(0.995 0.004 92);
-  --popover-foreground: oklch(0.2 0.014 155);
-  --primary: oklch(0.505 0.13 160);
-  --primary-foreground: oklch(0.985 0.012 150);
-  --secondary: oklch(0.955 0.008 95);
-  --secondary-foreground: oklch(0.26 0.014 155);
-  --muted: oklch(0.955 0.008 95);
-  --muted-foreground: oklch(0.505 0.022 140);
-  --accent: oklch(0.952 0.014 150);
-  --accent-foreground: oklch(0.26 0.014 155);
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.2 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0 0);
+  --primary: oklch(0.55 0.2 262);
+  --primary-foreground: oklch(1 0 0);
+  --primary-ink: oklch(0.55 0.2 262);
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: oklch(0.25 0 0);
+  --muted: oklch(0.965 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.955 0 0);
+  --accent-foreground: oklch(0.25 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.905 0.008 100);
-  --input: oklch(0.905 0.008 100);
-  --ring: oklch(0.505 0.13 160);
-  --chart-1: oklch(0.845 0.143 164.978);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.596 0.145 163.225);
-  --chart-4: oklch(0.508 0.118 165.612);
-  --chart-5: oklch(0.432 0.095 166.913);
+  --border: oklch(0.92 0 0);
+  --input: oklch(0.92 0 0);
+  --ring: oklch(0.55 0.2 262);
+  --chart-1: oklch(0.85 0.09 240);
+  --chart-2: oklch(0.72 0.14 248);
+  --chart-3: oklch(0.62 0.18 255);
+  --chart-4: oklch(0.53 0.19 262);
+  --chart-5: oklch(0.45 0.16 266);
   /* Syntax colors for JSON and YAML in the paste dialog. */
   --syntax-key: oklch(0.47 0.12 250);
   --syntax-string: oklch(0.5 0.12 150);
   --syntax-number: oklch(0.55 0.14 55);
   --syntax-literal: oklch(0.52 0.17 330);
   --radius: 1rem;
-  --sidebar: oklch(0.976 0.007 92);
-  --sidebar-foreground: oklch(0.2 0.014 155);
-  --sidebar-primary: oklch(0.505 0.13 160);
-  --sidebar-primary-foreground: oklch(0.985 0.012 150);
-  --sidebar-accent: oklch(0.95 0.012 150);
-  --sidebar-accent-foreground: oklch(0.26 0.014 155);
-  --sidebar-border: oklch(0.905 0.008 100);
-  --sidebar-ring: oklch(0.505 0.13 160);
+  --sidebar: oklch(0.975 0 0);
+  --sidebar-foreground: oklch(0.2 0 0);
+  --sidebar-primary: oklch(0.55 0.2 262);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.94 0 0);
+  --sidebar-accent-foreground: oklch(0.25 0 0);
+  --sidebar-border: oklch(0.92 0 0);
+  --sidebar-ring: oklch(0.55 0.2 262);
+  --button-drop: oklch(0 0 0 / 0.05);
 }
 
 .dark {
-  --background: oklch(0.17 0.014 155);
-  --foreground: oklch(0.965 0.006 95);
-  --card: oklch(0.215 0.016 155);
-  --card-foreground: oklch(0.965 0.006 95);
-  --popover: oklch(0.215 0.016 155);
-  --popover-foreground: oklch(0.965 0.006 95);
-  --primary: oklch(0.72 0.13 162);
-  --primary-foreground: oklch(0.19 0.02 160);
-  --secondary: oklch(0.27 0.012 150);
-  --secondary-foreground: oklch(0.965 0.006 95);
-  --muted: oklch(0.26 0.012 150);
-  --muted-foreground: oklch(0.72 0.02 130);
-  --accent: oklch(0.27 0.014 150);
-  --accent-foreground: oklch(0.965 0.006 95);
+  --background: oklch(0.17 0 0);
+  --foreground: oklch(0.97 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.97 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.97 0 0);
+  --primary: oklch(0.52 0.195 262);
+  --primary-foreground: oklch(1 0 0);
+  --primary-ink: oklch(0.72 0.14 258);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.97 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.71 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.97 0 0);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.72 0.13 162);
-  --chart-1: oklch(0.845 0.143 164.978);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.596 0.145 163.225);
-  --chart-4: oklch(0.508 0.118 165.612);
-  --chart-5: oklch(0.432 0.095 166.913);
+  --ring: oklch(0.72 0.14 258);
+  --chart-1: oklch(0.85 0.09 240);
+  --chart-2: oklch(0.72 0.14 248);
+  --chart-3: oklch(0.62 0.18 255);
+  --chart-4: oklch(0.53 0.19 262);
+  --chart-5: oklch(0.45 0.16 266);
   --syntax-key: oklch(0.8 0.09 245);
   --syntax-string: oklch(0.8 0.12 155);
   --syntax-number: oklch(0.82 0.12 70);
   --syntax-literal: oklch(0.8 0.12 330);
-  --sidebar: oklch(0.2 0.015 155);
-  --sidebar-foreground: oklch(0.965 0.006 95);
-  --sidebar-primary: oklch(0.72 0.13 162);
-  --sidebar-primary-foreground: oklch(0.19 0.02 160);
-  --sidebar-accent: oklch(0.27 0.014 150);
-  --sidebar-accent-foreground: oklch(0.965 0.006 95);
+  --sidebar: oklch(0.19 0 0);
+  --sidebar-foreground: oklch(0.97 0 0);
+  --sidebar-primary: oklch(0.52 0.195 262);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.97 0 0);
   --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.72 0.13 162);
+  --sidebar-ring: oklch(0.72 0.14 258);
+  --button-drop: oklch(0 0 0 / 0.3);
+}
+
+/* The default button: a 15% lighter top that fades to the primary, and a faint
+   lighter 1px top line. No border and no ring. Each selector recomputes the
+   mixes, so a .light preview inside a dark page mixes its own primary. */
+:root,
+.light,
+.dark {
+  --primary-top: color-mix(in oklch, var(--primary), white 15%);
+  --primary-shine: color-mix(in oklch, var(--primary), white 20%);
+}
+
+/* A full-screen primary band, as the landing hero. Dark mode deepens it: the
+   fill blue at screen size is too bright on a dark page. */
+:root,
+.light {
+  --band-top: var(--primary-top);
+  --band: var(--primary);
+}
+
+.dark {
+  --band-top: oklch(0.43 0.16 262);
+  --band: oklch(0.34 0.13 262);
+}
+
+/* Motion vocabulary. Hover and press use --motion-1, menus and toggles
+   --motion-2, sheets and page parts --motion-3, landing reveals --motion-4. */
+:root {
+  --motion-1: 120ms;
+  --motion-2: 200ms;
+  --motion-3: 320ms;
+  --motion-4: 560ms;
 }
 
 /* Résumé font-size scaling. Each utility multiplies a fixed baseline size by
@@ -243,7 +276,7 @@
     @apply italic;
   }
   .tiptap-content a {
-    @apply text-primary underline underline-offset-2;
+    @apply text-primary-ink underline underline-offset-2;
   }
   .tiptap-content ul {
     @apply my-1 list-disc pl-5;
@@ -274,16 +307,37 @@
   margin-right: 0.5rem;
 }
 
-/* The head script marks a saved collapsed state on <html>, and it sets the icon
-   state on the sidebar of a static shell. These rules give the widths of the
-   shadcn icon collapse from the mark alone, so the sidebar never starts wide.
-   Unlayered, so they win over the utilities. */
-html[data-sidebar="collapsed"] [data-slot="sidebar-gap"] {
-  width: calc(var(--sidebar-width-icon) + 1rem);
+/* Below md the sidebar is the shadcn sheet, so the panel and its handle stay out. */
+@media (width < 48rem) {
+  [data-sidebar-panel],
+  [data-sidebar-handle] {
+    /* biome-ignore lint/complexity/noImportantStyles: the panel library sets display inline. */
+    display: none !important;
+  }
 }
 
-html[data-sidebar="collapsed"] [data-slot="sidebar-container"] {
-  width: calc(var(--sidebar-width-icon) + 1rem + 2px);
+/* A toggle eases the width. A drag follows the pointer with no delay. */
+[data-sidebar-panel][data-animate] {
+  transition: flex-grow 200ms ease-linear;
+}
+
+:root[data-motion="reduce"] [data-sidebar-panel],
+[data-group]:has([data-separator="active"]) [data-sidebar-panel] {
+  transition: none;
+}
+
+/* Until the panel group measures the window, as in a static shell, the panel
+   takes its width from the clamp of the sidebar wrapper, which reads the saved
+   width that the head script set. A saved collapsed state gives the icon rail.
+   Unlayered, so they win over the inline flex of the panel. */
+[data-static-shell] [data-sidebar-panel] {
+  /* biome-ignore lint/complexity/noImportantStyles: the panel library sets flex inline. */
+  flex: 0 0 var(--sidebar-width) !important;
+}
+
+html[data-sidebar="collapsed"] [data-static-shell] [data-sidebar-panel] {
+  /* biome-ignore lint/complexity/noImportantStyles: the panel library sets flex inline. */
+  flex-basis: var(--sidebar-width-icon) !important;
 }
 
 /* The landing head script marks the visitor's system on <html> (data-os): mac,
@@ -325,12 +379,25 @@ html:not([data-recent]) [data-library-loading="some"] {
   display: none;
 }
 
-/* /editor and /editor/<id> are one file with a static shell for each route.
+/* /workspace and /workspace/<id> are one file with a static shell for each route.
    The head script names the route on <html>, and the other shell stays out.
    With no script, the library shows. */
 html[data-workspace="editor"] [data-workspace-view="library"],
 html:not([data-workspace="editor"]) [data-workspace-view="editor"] {
   display: none;
+}
+
+/* The template page's static shell holds the gallery and, from lg, the
+   preview of one preset. The head script marks a preset in the address, and
+   the other view stays out. */
+html:not([data-template-open]) [data-template-view="split"] {
+  display: none;
+}
+
+@media (width >= 64rem) {
+  html[data-template-open] [data-template-view="gallery"] {
+    display: none;
+  }
 }
 
 /* The landing hero entrance, in CSS so the static sections ship no JavaScript.
@@ -348,38 +415,195 @@ html:not([data-workspace="editor"]) [data-workspace-view="editor"] {
   animation-delay: calc(80ms + var(--rise, 0) * 120ms);
 }
 
-/* The hero screenshot leans back and settles flat as it scrolls into view.
-   The scroll drives it, so no script runs. A browser without view timelines
-   shows it flat. It does not fade, for the same reason as landing-rise. */
-@keyframes landing-tilt {
+/* Landing sections rise into place as they scroll into view. The scroll
+   drives it, so no script runs, and a browser without view timelines shows
+   everything at rest. --stagger offsets siblings along the same entry.
+   Lightning CSS folds a literal animation-timeline into the animation
+   shorthand, which browsers then reject whole, so a variable keeps it a
+   longhand. */
+@keyframes landing-reveal {
   from {
-    transform: perspective(1600px) rotateX(22deg) scale(0.92);
-  }
-  to {
-    transform: none;
+    opacity: 0;
+    translate: 0 24px;
   }
 }
 
-/* Lightning CSS folds a literal animation-timeline into the animation
-   shorthand, which browsers then reject whole. The variable keeps it a
-   longhand. */
+/* The steps rail fills from the first step to the last as the list scrolls
+   through the viewport. */
+@keyframes landing-rail {
+  from {
+    scale: 0 1;
+  }
+}
+
 @supports (animation-timeline: view()) {
-  .landing-tilt {
-    --landing-tilt-timeline: view();
-    transform-origin: 50% 0%;
-    animation-name: landing-tilt;
+  .landing-reveal {
+    --landing-reveal-timeline: view();
+    animation-name: landing-reveal;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+    animation-timeline: var(--landing-reveal-timeline);
+    animation-range: entry calc(var(--stagger, 0) * 6%) entry
+      calc(65% + var(--stagger, 0) * 6%);
+  }
+
+  .landing-rail {
+    --landing-rail-timeline: view();
+    transform-origin: 0 50%;
+    animation-name: landing-rail;
     animation-timing-function: linear;
     animation-fill-mode: both;
-    animation-timeline: var(--landing-tilt-timeline);
-    animation-range: entry 0% cover 40%;
+    animation-timeline: var(--landing-rail-timeline);
+    animation-range: entry 40% cover 55%;
   }
+}
+
+/* The template marquee. The script repeats each row and marks the section
+   running, so with no script, or with reduced motion, the rows stay a strip
+   that scrolls sideways, lined up with the page's left edge. A row moves by
+   half its width, the length of one copy. */
+@keyframes landing-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+[data-marquee]:not([data-running]) .landing-marquee-track {
+  padding-inline-start: calc(100vw / 24);
+}
+
+[data-marquee][data-running] .landing-marquee-viewport {
+  overflow: hidden;
+}
+
+[data-marquee][data-running] .landing-marquee-track {
+  animation: landing-marquee 90s linear infinite;
+}
+
+[data-marquee][data-running] .landing-marquee-track[data-direction="right"] {
+  animation-direction: reverse;
+}
+
+[data-marquee][data-paused] .landing-marquee-track,
+.landing-marquee-viewport:is(:hover, :focus-within) .landing-marquee-track {
+  animation-play-state: paused;
+}
+
+/* Templates by role: the page beside the list shows the first role until a row
+   is hovered or focused, then that row's template. CSS alone, no script. */
+[data-role-preview] {
+  opacity: 0;
+  transform: translateY(0.5rem) scale(0.98);
+  transition:
+    opacity var(--motion-3) ease-out,
+    transform var(--motion-3) ease-out;
+}
+
+[data-role-preview="0"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-roles]:has([data-role-row]:hover, [data-role-row] a:focus-visible)
+  [data-role-preview="0"] {
+  opacity: 0;
+  transform: translateY(0.5rem) scale(0.98);
+}
+
+[data-roles]:has([data-role-row="0"]:hover, [data-role-row="0"] a:focus-visible)
+  [data-role-preview="0"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-roles]:has([data-role-row="1"]:hover, [data-role-row="1"] a:focus-visible)
+  [data-role-preview="1"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-roles]:has([data-role-row="2"]:hover, [data-role-row="2"] a:focus-visible)
+  [data-role-preview="2"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-roles]:has([data-role-row="3"]:hover, [data-role-row="3"] a:focus-visible)
+  [data-role-preview="3"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-roles]:has([data-role-row="4"]:hover, [data-role-row="4"] a:focus-visible)
+  [data-role-preview="4"] {
+  opacity: 1;
+  transform: none;
+}
+
+[data-roles]:has([data-role-row="5"]:hover, [data-role-row="5"] a:focus-visible)
+  [data-role-preview="5"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* A page of the app rises into place after a move inside the app
+   (`data-navigated`, set by the shell). A document load never sets it. */
+/* The editor's preview sets each page on a desk: a hairline edge and a soft
+   lift in place of the border, so the paper reads as a sheet. The border stays
+   transparent, not removed, so the page keeps its exact measured width. */
+[data-paper-desk] :is([data-slot="resume-page"], [data-slot="paper-sheet"]) {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.05),
+    0 1px 2px rgb(0 0 0 / 0.06),
+    0 14px 36px -18px rgb(0 0 0 / 0.3);
+}
+.dark
+  [data-paper-desk]
+  :is([data-slot="resume-page"], [data-slot="paper-sheet"]) {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 18px 44px -18px rgb(0 0 0 / 0.75);
+}
+
+/* White paper glares on a dark page, so dark mode dims each résumé page a
+   little. A page inside another dimmed page is skipped, so nothing dims twice.
+   The PDF worker renders without `.dark`, so exports keep pure white. */
+.dark
+:is(
+  [data-slot="resume-page"],
+  [data-slot="paper-sheet"],
+  [data-slot="paper-skeleton"]
+):not(
+  :is(
+      [data-slot="resume-page"],
+      [data-slot="paper-sheet"],
+      [data-slot="paper-skeleton"]
+    )
+    *
+) {
+  filter: brightness(0.9);
+}
+
+@keyframes app-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+}
+
+[data-app-panel][data-navigated] > * {
+  animation: app-page-enter var(--motion-3) var(--ease-snappy);
 }
 
 /* The head script and the motion store set data-motion from the animation
    setting. Reduced motion drops movement, so the hero entrance and the
-   screenshot tilt stay out. */
+   scroll reveals stay out. */
 :root[data-motion="reduce"] .landing-rise,
-:root[data-motion="reduce"] .landing-tilt {
+:root[data-motion="reduce"] .landing-marquee-track,
+:root[data-motion="reduce"] .landing-reveal,
+:root[data-motion="reduce"] .landing-rail,
+:root[data-motion="reduce"] [data-app-panel] > * {
   animation: none;
 }
 
@@ -406,19 +630,30 @@ html:not([data-workspace="editor"]) [data-workspace-view="editor"] {
    own tokens: the ink panel of the read-back sheet, the machine text on it, and
    the scanner. */
 [data-world="readers"] {
-  --ink: oklch(0.17 0.02 168);
-  --ink-line: oklch(0.3 0.025 168);
-  --machine: oklch(0.86 0.1 158);
-  --machine-muted: oklch(0.66 0.05 162);
-  --scanner: oklch(0.74 0.16 160);
+  --ink: oklch(0.17 0 0);
+  --ink-line: oklch(0.3 0 0);
+  --machine: oklch(0.86 0.09 235);
+  --machine-muted: oklch(0.66 0.05 245);
+  --scanner: oklch(0.72 0.15 245);
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-landing), var(--font-sans), sans-serif;
+  font-family: var(--font-sans), sans-serif;
+}
+
+/* Pulls a comma or period back to the word it ends (heading-runs.ts). */
+.heading-punct {
+  margin-inline-start: -0.07em;
+}
+
+/* Landing headings set in the brand face, so the wordmark and the headlines
+   speak with one voice. Body copy stays in Inter. */
+[data-world="readers"] :is(h1, h2, h3) {
+  font-family: var(--font-brand), var(--font-sans), sans-serif;
 }
 
 .dark [data-world="readers"] {
-  --ink: oklch(0.12 0.016 168);
-  --ink-line: oklch(0.28 0.022 168);
+  --ink: oklch(0.12 0 0);
+  --ink-line: oklch(0.28 0 0);
 }
 
 /* The Markdown body of a guide. Astro renders it as plain elements, so the
@@ -450,7 +685,7 @@ html:not([data-workspace="editor"]) [data-workspace-view="editor"] {
     @apply font-semibold text-foreground;
   }
   .guide-prose a {
-    @apply font-medium text-foreground underline underline-offset-4 hover:text-primary;
+    @apply font-medium text-foreground underline underline-offset-4 hover:text-primary-ink;
   }
   .guide-prose blockquote {
     @apply mt-4 border-l-2 border-foreground/20 pl-4 italic;

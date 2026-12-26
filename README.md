@@ -22,7 +22,7 @@ Customization applies to how the resume looks. It does not extend to layouts tha
 ## Features
 
 - Twenty résumé templates, all sharing one linear document structure; only styling differs
-- Template page with search and a full-size preview of every page, on the sample or on one of your own résumés, with one-click apply (undoable in the editor)
+- Template gallery of about 100 presets, grouped by field of work, each shown on the résumé of a person from that field, with a full-size preview of every page on the sample or on one of your own résumés, and one-click apply (undoable in the editor)
 - Profiles: keep one profile per kind of job or job market. Each profile keeps its own résumés and its personal information and summary, which every new résumé in it starts with. Manage them on the Profiles page, and switch from the avatar in the top bar, where Preferences also hold the theme, language, and animation settings
 - Résumé library that leads with the résumé edited last, quick ways to start a new one, and every résumé as a grid or a list with live first-page thumbnails, its template, sort, rename, duplicate, download, and delete
 - Print-accurate A4 preview with automatic pagination
@@ -33,16 +33,17 @@ Customization applies to how the resume looks. It does not extend to layouts tha
 - Custom sections alongside the fixed types, all sharing the same restricted schema
 - Drag to reorder sections, or apply an order in one step (experience first, or skills first for a skills-led résumé), and toggle any section's visibility (entries within a section sort by date automatically)
 - Document-level presentation controls: font, font size, section spacing, line height, letter spacing, colors for the name, headings, lines, and links (each at AA contrast or better), contact-icon visibility, and a one-click style reset
+- Links for every field of work: up to five per résumé, each with its platform, from LinkedIn and a portfolio to GitHub, Behance, Dribbble, Medium, YouTube, and Google Scholar. Paste an address and the platform fills in
 - Contact labels: show a short text such as "LinkedIn" in place of a long address. The link still opens the full address, the plain text export prints it, and the readiness meter warns while a label hides an address from applicant tracking systems
 - Available in English, Indonesian, and French (`use-intl`), and each résumé can be written in any of the three
 - Theme toggle and one settings menu (language, animation) in the landing and app navbars. The animation setting (System, On, Off) follows the operating system's reduced-motion setting on System
 - Export to PDF (linear reading order preserved) and plain text / .docx
 - Copy, download, and re-import a résumé as JSON or YAML, from a file or as pasted text shown in color
-- Developer mode (off by default, in Preferences): a Form/Code switch in the editor shows the résumé as Markdown, YAML, or JSON in three views (code, split, preview). The page follows the text as you type, and a text with an error never reaches the résumé
+- Developer mode (off by default, in Settings): a Form/Code switch in the editor shows the résumé as Markdown, YAML, or JSON in three views (code, split, preview). The page follows the text as you type, and a text with an error never reaches the résumé
 - Work with an AI assistant (desktop app only, off by default, in Settings): connect Claude Code, Codex, Cursor, LM Studio, Claude Desktop, or another MCP client, and it can change the text and the look of a résumé (template, font, sizes, colors, section order and visibility, and a photo from an image file on the device), create and copy résumés, and read, create, change, and switch profiles. A delete and an export open Lanjut's own dialog, and only the person can confirm. The app serves MCP on a local socket and opens no network port. Each change to a résumé opens in the editor, is one undo step, and comes with a notice that can undo it. A chip on the page names the assistant, and the changed blocks show a short tint. The assistant never receives the photo. The guide is at `/guide/write-your-resume-with-ai`
-- Back up a profile with all its résumés as one small file and import it on another device; nothing goes to a server, an import never deletes anything, and where both devices have a résumé the newer one wins
+- Back up one profile, the profiles you pick, or all of them as one small file, and restore it on another device. A new device offers the restore on its first visit. Nothing goes to a server, a restore never deletes anything, and where both devices have a résumé the newer one wins
 - A readiness meter that shows what your résumé still needs, counting only your own words, never the sample's
-- Guided tours of the library, templates, profiles, editor, and changelog
+- Guided tours of the library, templates, profiles, and editor
 - A changelog page with the highlights of every release, also published as Markdown at `/changelog.md` for agents
 - Guides in English, Indonesian, and French at `/guide`: a full ATS résumé example in five templates, each opening at full size, how to make an ATS-friendly résumé, and how to write a résumé with an AI assistant in the desktop app
 - A download page at `/download` that offers the desktop installer for the visitor's system, links every file of the latest release, and explains the first launch of an unsigned build

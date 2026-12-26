@@ -4,7 +4,10 @@ import type { ReactElement } from "react";
 import { type Control, Controller } from "react-hook-form";
 import type { ProfileForm } from "@/lib/forms/profile";
 
-export type ProfileTextKey = Exclude<keyof ProfileForm, "summary" | "photo">;
+export type ProfileTextKey = Exclude<
+  keyof ProfileForm,
+  "summary" | "photo" | "links"
+>;
 
 interface ProfileFormTextProps {
   control: Control<ProfileForm>;

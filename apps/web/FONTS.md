@@ -62,17 +62,16 @@ uv run scripts/build-square-bullet-font.py
 
 ## Interface fonts
 
-`astro.config.ts` declares seven Google Fonts families through the Astro font API. At build time, Astro downloads the Latin subset of each family and serves it from `/_astro/fonts/`. The repository does not hold these files. None of these families has a Reserved Font Name.
+`astro.config.ts` declares six Google Fonts families through the Astro font API. At build time, Astro downloads the Latin subset of each family and serves it from `/_astro/fonts/`. The repository does not hold these files. None of these families has a Reserved Font Name.
 
-| Family            | CSS variable        | Upstream project                                                              |
-| ----------------- | ------------------- | ----------------------------------------------------------------------------- |
-| Inter             | `--font-sans`       | [rsms/inter](https://github.com/rsms/inter)                                   |
-| Geist             | `--font-geist-sans` | [vercel/geist-font](https://github.com/vercel/geist-font)                     |
-| Geist Mono        | `--font-geist-mono` | [vercel/geist-font](https://github.com/vercel/geist-font)                     |
-| Plus Jakarta Sans | `--font-brand`      | [tokotype/PlusJakartaSans](https://github.com/tokotype/PlusJakartaSans)       |
-| Schibsted Grotesk | `--font-landing`    | [schibsted/schibsted-grotesk](https://github.com/schibsted/schibsted-grotesk) |
-| Martian Mono      | `--font-machine`    | [evilmartians/mono](https://github.com/evilmartians/mono)                     |
-| Fraunces          | `--font-display`    | [undercasetype/Fraunces](https://github.com/undercasetype/Fraunces)           |
+| Family            | CSS variable        | Upstream project                                                        |
+| ----------------- | ------------------- | ----------------------------------------------------------------------- |
+| Inter             | `--font-sans`       | [rsms/inter](https://github.com/rsms/inter)                             |
+| Geist             | `--font-geist-sans` | [vercel/geist-font](https://github.com/vercel/geist-font)               |
+| Geist Mono        | `--font-geist-mono` | [vercel/geist-font](https://github.com/vercel/geist-font)               |
+| Plus Jakarta Sans | `--font-brand`      | [tokotype/PlusJakartaSans](https://github.com/tokotype/PlusJakartaSans) |
+| Martian Mono      | `--font-machine`    | [evilmartians/mono](https://github.com/evilmartians/mono)               |
+| Fraunces          | `--font-display`    | [undercasetype/Fraunces](https://github.com/undercasetype/Fraunces)     |
 
 `public/brand/plus-jakarta-sans-700.woff2` is a Latin subset of Plus Jakarta Sans Bold, version 2.071. The desktop splash window (`public/splashscreen.html`) uses it.
 

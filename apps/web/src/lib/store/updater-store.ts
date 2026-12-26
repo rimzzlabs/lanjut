@@ -7,8 +7,11 @@ const CHECK_INTERVAL_MS = 3 * 24 * 60 * 60 * 1000;
 interface UpdaterStoreState {
   lastCheckedAt: number;
   dismissedVersion: string;
+  /** The newest version the last check found, the installed one included. */
+  latestVersion: string;
   markChecked: (at: number) => void;
   dismiss: (version: string) => void;
+  setLatestVersion: (version: string) => void;
 }
 
 export const useUpdaterStore = create<UpdaterStoreState>()(
@@ -16,8 +19,10 @@ export const useUpdaterStore = create<UpdaterStoreState>()(
     (set) => ({
       lastCheckedAt: 0,
       dismissedVersion: "",
+      latestVersion: "",
       markChecked: (at) => set({ lastCheckedAt: at }),
       dismiss: (version) => set({ dismissedVersion: version }),
+      setLatestVersion: (version) => set({ latestVersion: version }),
     }),
     { name: "lanjut:updater" },
   ),

@@ -20,7 +20,7 @@ export function AnggunHeader(props: HeaderView) {
       {A.isNotEmpty(props.contacts) && (
         <p className="mt-1.5 resume-body-xs text-muted-foreground">
           {props.contacts.map((contact, index) => (
-            <Fragment key={contact.kind}>
+            <Fragment key={contact.id}>
               {index > 0 && <span aria-hidden> · </span>}
               <ResumeOptionalLink
                 href={contact.href}

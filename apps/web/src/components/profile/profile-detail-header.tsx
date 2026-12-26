@@ -25,7 +25,7 @@ export function ProfileDetailHeader(props: { profile: Profile }) {
     <div className="flex flex-wrap items-center gap-4">
       <ProfileAvatar profile={props.profile} className="size-12" />
       <div className="mr-auto flex min-w-0 flex-col gap-0.5">
-        <h2 className="truncate text-lg font-semibold tracking-tight">
+        <h2 className="truncate font-brand text-xl font-bold tracking-[-0.02em]">
           {label}
         </h2>
         {S.isNotEmpty(detail) && (

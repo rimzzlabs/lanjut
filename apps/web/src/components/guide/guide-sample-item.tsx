@@ -46,7 +46,7 @@ export function GuideSampleMore(props: { href: string; label: string }) {
         href={props.href}
         className="flex aspect-[1/1.414] w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border p-4 text-center text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <span className="grid size-10 place-items-center rounded-full bg-primary/10 text-primary">
+        <span className="grid size-10 place-items-center rounded-full bg-primary/10 text-primary-ink">
           <ArrowRightIcon aria-hidden="true" className="size-5" />
         </span>
         {props.label}

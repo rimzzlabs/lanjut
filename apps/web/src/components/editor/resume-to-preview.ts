@@ -1,8 +1,10 @@
 import { allowedColors } from "@lanjut/resume/colors";
 import {
   type ContactLabels,
+  EMAIL_LABEL_KEY,
   usableContactLabels,
 } from "@lanjut/resume/contact-labels";
+import { headerLinks } from "@lanjut/resume/header-links";
 import { RESUME_LABELS } from "@lanjut/resume/labels";
 import { type LevelSectionType, levelLabel } from "@lanjut/resume/levels";
 import {
@@ -15,12 +17,17 @@ import {
   type ReorderableSectionType,
 } from "@lanjut/resume/schema-registry";
 import { joinPresent } from "@lanjut/resume/text";
-import type { Entry, Field, Resume, Section } from "@lanjut/resume/types";
+import type {
+  Entry,
+  Field,
+  HeaderLink,
+  Resume,
+  Section,
+} from "@lanjut/resume/types";
 import { A, O, pipe, S } from "@mobily/ts-belt";
 import { resolveFont } from "@/lib/fonts";
 import { localizeDateValue } from "./month-year-menu/month-year-menu-data";
 import type {
-  ContactKind,
   ContactView,
   CustomSectionView,
   ExperienceItemView,
@@ -93,43 +100,60 @@ function effectiveHeading(params: EffectiveHeadingParams): string {
   return title;
 }
 
-function linkContact(kind: ContactKind): (value: string) => ContactView {
-  return (value) => {
-    const url = withHttps(value);
-    return { kind, value: url, address: url, href: url };
-  };
-}
-
 /**
  * A label replaces the shown text only. The link keeps the full address, so a
  * reader who clicks it still reaches it.
  */
 function withLabel(contact: ContactView, labels: ContactLabels): ContactView {
-  const label = (labels as Partial<Record<ContactKind, string>>)[contact.kind];
+  const label = labels[contact.id];
   if (label === undefined) return contact;
   return { ...contact, value: label };
 }
 
 // Links show the full URL (scheme included): a bare domain isn't recognized as
 // a link by résumé parsers, which look for http(s)://, www., or a path.
-const CONTACT_VIEWS: Record<ContactKind, (value: string) => ContactView> = {
-  phone: (value) => ({
+function linkView(link: HeaderLink): ContactView {
+  const url = withHttps(link.url);
+  return {
+    id: link.id,
+    kind: "link",
+    platform: link.platform,
+    value: url,
+    address: url,
+    href: url,
+  };
+}
+
+function phoneView(value: string): ContactView {
+  return {
+    id: "phone",
     kind: "phone",
     value,
     address: value,
     href: `tel:${S.replaceByRe(value, /\s+/g, "")}`,
-  }),
-  email: (value) => ({
+  };
+}
+
+function emailView(value: string): ContactView {
+  return {
+    id: EMAIL_LABEL_KEY,
     kind: "email",
     value,
     address: value,
     href: `mailto:${value}`,
-  }),
-  website: linkContact("website"),
-  linkedin: linkContact("linkedin"),
-  link: linkContact("link"),
-  location: (value) => ({ kind: "location", value, address: value }),
-};
+  };
+}
+
+function locationView(value: string): ContactView {
+  return { id: "location", kind: "location", value, address: value };
+}
+
+function present(
+  value: string,
+  view: (value: string) => ContactView,
+): ReadonlyArray<ContactView> {
+  return S.isEmpty(value) ? [] : [view(value)];
+}
 
 function toHeaderView(resume: Resume): HeaderView {
   const fields = resume.header.fields;
@@ -142,19 +166,15 @@ function toHeaderView(resume: Resume): HeaderView {
     [plain(fields.city), plain(fields.province), plain(fields.country)],
     ", ",
   );
-  const labels = usableContactLabels(resume.contactLabels);
-  const rawContacts: ReadonlyArray<readonly [ContactKind, string]> = [
-    ["phone", plain(fields.phone)],
-    ["email", plain(fields.email)],
-    ["website", plain(fields.website)],
-    ["linkedin", plain(fields.linkedin)],
-    ["link", plain(fields.link)],
-    ["location", location],
-  ];
+  const labels = usableContactLabels(resume.contactLabels, resume.header);
   const contacts = pipe(
-    rawContacts,
-    A.reject(([, value]) => S.isEmpty(value)),
-    A.map(([kind, value]) => CONTACT_VIEWS[kind](value)),
+    [
+      present(plain(fields.phone), phoneView),
+      present(plain(fields.email), emailView),
+      A.map(headerLinks(resume.header), linkView),
+      present(location, locationView),
+    ],
+    A.flat,
     A.map((contact) => withLabel(contact, labels)),
   );
 

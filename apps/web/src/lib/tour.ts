@@ -1,10 +1,6 @@
 import { A, F, O, pipe, S } from "@mobily/ts-belt";
 import type { Step } from "nextstepjs";
-import {
-  CHANGELOG_PATHNAME,
-  PROFILE_PATHNAME,
-  TEMPLATE_PATHNAME,
-} from "@/lib/routes";
+import { PROFILE_PATHNAME, TEMPLATE_PATHNAME } from "@/lib/routes";
 import type { EditorTab } from "@/lib/store";
 
 export const LIBRARY_TOUR = "library";
@@ -12,15 +8,13 @@ export const TEMPLATE_TOUR = "template";
 export const EDITOR_TOUR = "editor";
 export const EDITOR_SHEET_TOUR = "editor-sheet";
 export const PROFILES_TOUR = "profiles";
-export const CHANGELOG_TOUR = "changelog";
 
 export type TourName =
   | typeof LIBRARY_TOUR
   | typeof TEMPLATE_TOUR
   | typeof EDITOR_TOUR
   | typeof EDITOR_SHEET_TOUR
-  | typeof PROFILES_TOUR
-  | typeof CHANGELOG_TOUR;
+  | typeof PROFILES_TOUR;
 
 export interface AppStep extends Step {
   sidebar?: "open" | "closed";
@@ -74,7 +68,6 @@ export function tourForPathname(pathname: string, editing: boolean): TourName {
   if (editing) return EDITOR_TOUR;
   if (S.startsWith(pathname, TEMPLATE_PATHNAME)) return TEMPLATE_TOUR;
   if (S.startsWith(pathname, PROFILE_PATHNAME)) return PROFILES_TOUR;
-  if (S.startsWith(pathname, CHANGELOG_PATHNAME)) return CHANGELOG_TOUR;
   return LIBRARY_TOUR;
 }
 
@@ -154,20 +147,6 @@ export const TOUR_STEPS: AppTourMeta[] = [
       },
       {
         ...TOP_STEP,
-        id: "start",
-        sidebar: "closed",
-        selector: "#tour-library-start",
-        side: "bottom",
-      },
-      {
-        ...TOP_STEP,
-        id: "search",
-        sidebar: "closed",
-        selector: "#tour-search-resume",
-        side: "bottom-left",
-      },
-      {
-        ...TOP_STEP,
         id: "nav",
         sidebar: "open",
         selector: "#tour-sidebar-nav",
@@ -200,7 +179,7 @@ export const TOUR_STEPS: AppTourMeta[] = [
         id: "browse",
         sidebar: "closed",
         selector: "#tour-template-list",
-        side: "right",
+        side: "bottom-left",
       },
       {
         ...TOP_STEP,
@@ -208,13 +187,6 @@ export const TOUR_STEPS: AppTourMeta[] = [
         sidebar: "closed",
         selector: "#tour-template-try",
         side: "bottom-left",
-      },
-      {
-        ...TOP_STEP,
-        id: "search",
-        sidebar: "closed",
-        selector: "#tour-search-template",
-        side: "bottom-right",
       },
     ],
   },
@@ -266,31 +238,6 @@ export const TOUR_STEPS: AppTourMeta[] = [
         sidebar: "closed",
         selector: "#tour-profile-menu",
         side: "bottom-right",
-      },
-    ],
-  },
-  {
-    tour: CHANGELOG_TOUR,
-    steps: [
-      { ...TOP_STEP, id: "intro", sidebar: "closed" },
-      {
-        ...TOP_STEP,
-        id: "release",
-        sidebar: "closed",
-        selector: "#tour-changelog-latest",
-        side: "bottom-left",
-      },
-      {
-        ...TOP_STEP,
-        id: "unseen",
-        sidebar: "open",
-        selector: "#tour-changelog-link",
-        side: "right",
-        phone: {
-          id: "unseenPhone",
-          selector: "#tour-menu-button",
-          side: "bottom-left",
-        },
       },
     ],
   },

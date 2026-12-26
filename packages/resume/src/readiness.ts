@@ -1,5 +1,5 @@
 import { A, D, G, pipe, S } from "@mobily/ts-belt";
-import { usableContactLabels } from "./contact-labels";
+import { EMAIL_LABEL_KEY, usableContactLabels } from "./contact-labels";
 import {
   isSampleEntry,
   isSampleLine,
@@ -14,7 +14,6 @@ export type ReadinessCheckId =
   | "name"
   | "jobTitle"
   | "email"
-  | "phone"
   | "location"
   | "summary"
   | "experience"
@@ -116,9 +115,13 @@ type SectionCheck = (resume: Resume) => ReadinessCheck | undefined;
 // applicant tracking systems read only the visible text, so the address is
 // lost to them. It never passes: the fix is to remove the label.
 function contactLabelsCheck(resume: Resume): ReadinessCheck | undefined {
-  const labels = usableContactLabels(resume.contactLabels);
-  const hidden = A.some(D.keys(labels), (kind) =>
-    S.isNotEmpty(plainOf(resume.header.fields[kind])),
+  // A link's label counts only while its link stays, which the read checks.
+  const labels = usableContactLabels(resume.contactLabels, resume.header);
+  const hidden = A.some(
+    D.keys(labels),
+    (key) =>
+      key !== EMAIL_LABEL_KEY ||
+      S.isNotEmpty(plainOf(resume.header.fields[key])),
   );
   if (!hidden) return undefined;
   return {
@@ -205,7 +208,6 @@ export function measureReadiness(resume: Resume): Readiness {
       headerCheck(resume, "name", ["firstName", "lastName"]),
       headerCheck(resume, "jobTitle", ["jobTitle"]),
       headerCheck(resume, "email", ["email"]),
-      headerCheck(resume, "phone", ["phone"]),
       headerCheck(resume, "location", ["city", "province", "country"]),
     ],
     A.filterMap(A.append(SECTION_CHECKS, contactLabelsCheck), (check) =>

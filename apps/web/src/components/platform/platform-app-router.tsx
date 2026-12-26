@@ -15,10 +15,9 @@ import {
 } from "@/i18n/navigation";
 import { scrollPageToTop } from "@/lib/page-scroll";
 import {
-  CHANGELOG_PATHNAME,
-  EDITOR_PATHNAME,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
+  WORKSPACE_PATHNAME,
 } from "@/lib/routes";
 
 /** Fired after the app moves to another of its pages. */
@@ -26,11 +25,10 @@ export const APP_NAVIGATE_EVENT = "lanjut:navigate";
 
 function isAppPathname(pathname: string) {
   return (
-    pathname === EDITOR_PATHNAME ||
+    pathname === WORKSPACE_PATHNAME ||
     pathname === TEMPLATE_PATHNAME ||
     pathname === PROFILE_PATHNAME ||
-    pathname === CHANGELOG_PATHNAME ||
-    S.startsWith(pathname, `${EDITOR_PATHNAME}/`)
+    S.startsWith(pathname, `${WORKSPACE_PATHNAME}/`)
   );
 }
 

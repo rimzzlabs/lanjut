@@ -1,6 +1,6 @@
 import { Button } from "@lanjut/ui/components/button";
 import { Skeleton } from "@lanjut/ui/components/skeleton";
-import { PlusIcon, TrayArrowUpIcon } from "@phosphor-icons/react";
+import { TrayArrowUpIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import { ProfileList } from "@/components/profile/profile-list";
 import { useSelectedProfile } from "@/hooks/use-selected-profile";
@@ -26,7 +26,7 @@ export function PlatformProfilesSkeleton() {
             {t("importProfile")}
           </Button>
           <Button disabled>
-            <PlusIcon data-icon="inline-start" />
+            <UserPlusIcon data-icon="inline-start" />
             {t("addProfile")}
           </Button>
         </div>

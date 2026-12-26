@@ -1,38 +1,31 @@
 ---
 import type { Locale } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
-import {
-  GiftIcon,
-  GitBranchIcon,
-  ShieldCheckIcon,
-} from "@phosphor-icons/react";
+import HeadingText from "@/components/shared/heading-text.astro";
 
 interface Props {
   locale: Locale;
 }
 
 const t = getTranslator(Astro.props.locale, "landing.pillars");
-
-const PILLARS = [
-  { key: "free", Icon: GiftIcon },
-  { key: "openSource", Icon: GitBranchIcon },
-  { key: "local", Icon: ShieldCheckIcon },
-] as const;
+const PILLARS = ["free", "openSource", "local"] as const;
 ---
 
 {/* The three things Lanjut stands on, right under the hero. */}
-<section class="mx-auto w-11/12 max-w-6xl pb-24 md:pb-36">
-  <ul
-    class="grid grid-cols-1 divide-y divide-border border-y border-border md:grid-cols-3 md:divide-x md:divide-y-0"
-  >
+<section class="mx-auto w-11/12 max-w-6xl py-24 md:py-36">
+  <ul class="border-b border-border">
     {
-      PILLARS.map((pillar) => (
-        <li class="flex flex-col gap-3 py-8 md:px-8 md:first:pl-0 md:last:pr-0">
-          <span class="grid size-11 place-items-center rounded-lg bg-primary/10 text-primary">
-            <pillar.Icon aria-hidden="true" weight="duotone" className="size-6" />
-          </span>
-          <h2 class="text-xl font-bold tracking-tight">{t(`${pillar.key}.title`)}</h2>
-          <p class="text-muted-foreground">{t(`${pillar.key}.body`)}</p>
+      PILLARS.map((key, index) => (
+        <li
+          class="landing-reveal grid gap-4 border-t border-border py-10 md:grid-cols-12 md:items-baseline md:gap-12 md:py-14"
+          style={`--stagger: ${index}`}
+        >
+          <h2 class="font-brand text-[clamp(2.5rem,6vw,4.75rem)] leading-[0.95] font-extrabold tracking-[-0.045em] md:col-span-7">
+            <HeadingText text={t(`${key}.title`)} />
+          </h2>
+          <p class="max-w-[46ch] text-base text-pretty text-muted-foreground sm:text-lg md:col-span-5">
+            {t(`${key}.body`)}
+          </p>
         </li>
       ))
     }

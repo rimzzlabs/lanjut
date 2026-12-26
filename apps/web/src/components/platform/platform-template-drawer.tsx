@@ -1,5 +1,3 @@
-import type { Resume, ResumeIndexEntry } from "@lanjut/resume";
-import type { TemplateSummary } from "@lanjut/resume/templates";
 import { Button } from "@lanjut/ui/components/button";
 import {
   Drawer,
@@ -12,24 +10,23 @@ import { ScrollArea } from "@lanjut/ui/components/scroll-area";
 import { XIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import type { ResumePreview } from "@/components/editor/resume-preview";
+import {
+  PlatformTemplateControls,
+  type PlatformTemplateControlsProps,
+} from "./platform-template-preview/platform-template-controls";
 import { PlatformTemplatePreview } from "./platform-template-preview/platform-template-preview";
 
-interface PlatformTemplateDrawerProps {
+interface PlatformTemplateDrawerProps extends PlatformTemplateControlsProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  template: TemplateSummary;
   preview: ResumePreview | null;
-  source: string;
-  onSourceChange: (source: string) => void;
-  resumes: readonly ResumeIndexEntry[];
-  target: ResumeIndexEntry | undefined;
-  document: Resume | null;
 }
 
 /**
  * Below `lg`: one template's preview in a drawer that rises to near the top
- * of the screen. The bar with the actions stays at the top while the pages
- * scroll. The grid track gives the scroll region a definite height.
+ * of the screen. The name and the close button head it, the pages scroll in
+ * the middle, and the controls stay in a bar at the bottom, as on the wide
+ * page. The grid track gives the scroll region a definite height.
  */
 export function PlatformTemplateDrawer(props: PlatformTemplateDrawerProps) {
   const t = useTranslations("ui");
@@ -37,38 +34,39 @@ export function PlatformTemplateDrawer(props: PlatformTemplateDrawerProps) {
   return (
     <Drawer showSwipeHandle open={props.open} onOpenChange={props.onOpenChange}>
       <DrawerContent className="h-[calc(100dvh-3rem)]">
-        <DrawerTitle className="sr-only">{props.template.name}</DrawerTitle>
-        <DrawerDescription className="sr-only">
-          {props.template.description}
-        </DrawerDescription>
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto]">
+          <div className="flex items-center gap-3 border-b px-4 py-3">
+            <DrawerTitle className="mr-auto font-brand text-xl font-extrabold tracking-[-0.03em]">
+              {props.item.name}
+            </DrawerTitle>
+            <DrawerDescription className="sr-only">
+              {props.item.description}
+            </DrawerDescription>
+            <DrawerClose render={<Button variant="ghost" size="icon-sm" />}>
+              <XIcon />
+              <span className="sr-only">{t("close")}</span>
+            </DrawerClose>
+          </div>
 
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]">
           <ScrollArea className="min-h-0">
-            <PlatformTemplatePreview
-              variant="plain"
-              template={props.template}
-              preview={props.preview}
+            <div className="p-4">
+              <PlatformTemplatePreview
+                item={props.item}
+                preview={props.preview}
+              />
+            </div>
+          </ScrollArea>
+
+          <div className="border-t bg-background px-4 py-3">
+            <PlatformTemplateControls
+              item={props.item}
               source={props.source}
               onSourceChange={props.onSourceChange}
               resumes={props.resumes}
               target={props.target}
               document={props.document}
-              headerEnd={
-                <DrawerClose
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      className="absolute top-3 right-3"
-                    />
-                  }
-                >
-                  <XIcon />
-                  <span className="sr-only">{t("close")}</span>
-                </DrawerClose>
-              }
             />
-          </ScrollArea>
+          </div>
         </div>
       </DrawerContent>
     </Drawer>

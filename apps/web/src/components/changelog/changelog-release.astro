@@ -1,0 +1,85 @@
+---
+import { MESSAGES } from "@lanjut/i18n/messages";
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { badgeVariants } from "@lanjut/ui/components/badge";
+import { buttonVariants } from "@lanjut/ui/components/button";
+import { cn } from "@lanjut/ui/lib/utils";
+import { D, O, pipe } from "@mobily/ts-belt";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import {
+  CHANGELOG_DATE_FORMAT,
+  type ChangelogEntry,
+  type ChangelogHighlight,
+  changelogAnchor,
+  changelogMessageKey,
+  changelogReleaseUrl,
+} from "@/lib/changelog";
+
+interface Props {
+  locale: Locale;
+  entry: ChangelogEntry;
+  isLatest: boolean;
+}
+
+const { locale, entry, isLatest } = Astro.props;
+const t = getTranslator(locale, "platform.changelog");
+const anchor = changelogAnchor(entry.version);
+const headingId = `${anchor}-title`;
+const entries: Record<string, ReadonlyArray<ChangelogHighlight>> = MESSAGES[
+  locale
+].platform.changelog.entries;
+const highlights = pipe(
+  D.get(entries, changelogMessageKey(entry.version)),
+  O.getWithDefault<ReadonlyArray<ChangelogHighlight>>([]),
+);
+const date = new Intl.DateTimeFormat(locale, CHANGELOG_DATE_FORMAT).format(
+  new Date(`${entry.date}T00:00:00Z`),
+);
+---
+
+{/* One release: its version, which links to the GitHub release, its date,
+    and its highlights. From `lg` the version and date stay in view while the
+    highlights of their release scroll past. */}
+<section
+  id={anchor}
+  aria-labelledby={headingId}
+  class="grid scroll-mt-24 gap-4 py-10 md:grid-cols-[9rem_minmax(0,1fr)] md:gap-10"
+>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-2 md:flex-col md:items-start lg:sticky lg:top-24 lg:self-start">
+    <h2 id={headingId}>
+      <a
+        href={changelogReleaseUrl(entry.version)}
+        target="_blank"
+        rel="noreferrer"
+        class={cn(buttonVariants({ variant: "outline", size: "sm" }), "font-mono")}
+      >
+        v{entry.version}
+        <ArrowUpRightIcon aria-hidden="true" data-icon="inline-end" />
+      </a>
+    </h2>
+    <time datetime={entry.date} class="text-sm text-muted-foreground">
+      {date}
+    </time>
+    {
+      isLatest && (
+        <span class={cn(badgeVariants(), "bg-primary/10 text-primary-ink")}>
+          {t("latest")}
+        </span>
+      )
+    }
+  </div>
+
+  <ul class="flex flex-col gap-6">
+    {
+      highlights.map((highlight) => (
+        <li class="flex flex-col gap-1.5">
+          <h3 class="font-medium">{highlight.title}</h3>
+          <p class="max-w-prose leading-relaxed text-muted-foreground">
+            {highlight.description}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</section>

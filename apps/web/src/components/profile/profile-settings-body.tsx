@@ -7,8 +7,8 @@ import { ProfileSettingsProfile } from "./profile-settings-profile";
 export function ProfileSettingsBody(props: {
   section: ProfileSettingsSection;
 }) {
-  if (props.section === "preferences") return <ProfileSettingsPreferences />;
   if (props.section === "new") return <ProfileSettingsNew />;
+  if (props.section === "preferences") return <ProfileSettingsPreferences />;
   if (props.section === "assistant") return <ProfileSettingsAssistant />;
   return <ProfileSettingsProfile />;
 }

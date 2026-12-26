@@ -1,13 +1,11 @@
-import { type Profile, profilePersonName } from "@lanjut/resume";
-import { A, pipe, S } from "@mobily/ts-belt";
+import type { Profile } from "@lanjut/resume";
+import { S } from "@mobily/ts-belt";
 
-/** The person and the job title on a profile, as one line. */
+/**
+ * The job title on a profile. The person's name is the profile's name, so the
+ * line under it does not repeat it.
+ */
 export function profileDetailText(profile: Profile): string {
   const jobTitle = profile.header.fields.jobTitle;
-  const title = jobTitle?.kind === "plain" ? S.trim(jobTitle.value) : "";
-  return pipe(
-    [profilePersonName(profile), title],
-    A.filter(S.isNotEmpty),
-    A.join(" · "),
-  );
+  return jobTitle?.kind === "plain" ? S.trim(jobTitle.value) : "";
 }

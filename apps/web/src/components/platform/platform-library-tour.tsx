@@ -4,7 +4,7 @@ import { TourAutostart } from "../tour/tour-autostart";
 
 /**
  * Holds the library tour back while the create sheet is deep-linked open
- * (`/editor?create=true`): the user arrived with an explicit goal, so the
+ * (`/workspace?create=true`): the user arrived with an explicit goal, so the
  * dialog wins. The tour is deferred, not skipped; mounting TourAutostart on
  * close starts it if the user cancels, and saving routes to the editor where
  * the editor tour takes over.

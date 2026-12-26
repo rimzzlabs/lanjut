@@ -1,6 +1,7 @@
 import { Button } from "@lanjut/ui/components/button";
 import { A } from "@mobily/ts-belt";
-import { PlusIcon } from "@phosphor-icons/react";
+import { UserPlusIcon } from "@phosphor-icons/react";
+import { AnimatePresence } from "motion/react";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { ProfileDetail } from "@/components/profile/profile-detail";
@@ -16,6 +17,7 @@ import { PROFILES_TOUR } from "@/lib/tour";
 import { TourAutostart } from "../tour/tour-autostart";
 import { PlatformPageHeader } from "./platform-page-header";
 import { PlatformPageScroll } from "./platform-page-scroll";
+import { PlatformProfilesFade } from "./platform-profiles-fade";
 import { PlatformProfilesBodySkeleton } from "./platform-profiles-skeleton";
 
 /**
@@ -42,7 +44,7 @@ export function PlatformProfiles() {
         <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
           <ProfileImport onImported={open} />
           <Button id="tour-add-profile" onClick={() => open(NEW_PROFILE)}>
-            <PlusIcon data-icon="inline-start" />
+            <UserPlusIcon data-icon="inline-start" />
             {t("addProfile")}
           </Button>
         </div>
@@ -115,12 +117,16 @@ function PlatformProfilesBody(props: PlatformProfilesBodyProps) {
           draft={selected === NEW_PROFILE}
         />
       </div>
-      <ProfileDetail
-        selection={selected}
-        onSelect={props.onSelect}
-        onCancelNew={() => props.onSelect("")}
-        framed
-      />
+      <AnimatePresence initial={false} mode="wait">
+        <PlatformProfilesFade key={selected}>
+          <ProfileDetail
+            selection={selected}
+            onSelect={props.onSelect}
+            onCancelNew={() => props.onSelect("")}
+            framed
+          />
+        </PlatformProfilesFade>
+      </AnimatePresence>
     </div>
   );
 }

@@ -22,7 +22,7 @@ import { useIsMobile } from "@lanjut/ui/hooks/use-mobile";
 import { useTranslations } from "use-intl";
 import { useEditorId } from "@/hooks/use-editor-id";
 import { useRouter } from "@/i18n/navigation";
-import { EDITOR_PATHNAME } from "@/lib/routes";
+import { WORKSPACE_PATHNAME } from "@/lib/routes";
 import { deleteResumeWithUndo } from "./platform-resume-delete-undo";
 
 interface PlatformResumeActionDeleteProps {
@@ -47,7 +47,7 @@ export function PlatformResumeActionDelete(
   async function handleDelete() {
     props.onDeleted?.();
     props.onOpenChange(false);
-    if (editorId === props.resume.id) await router.push(EDITOR_PATHNAME);
+    if (editorId === props.resume.id) await router.push(WORKSPACE_PATHNAME);
     void deleteResumeWithUndo(props.resume.id, {
       deleted: t("toast", { title: props.resume.title }),
       undo: tc("undo"),

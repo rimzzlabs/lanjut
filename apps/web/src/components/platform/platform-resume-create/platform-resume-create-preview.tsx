@@ -1,4 +1,4 @@
-import type { TemplateId } from "@lanjut/resume/templates";
+import { type TemplateId, templateNameOf } from "@lanjut/resume/templates";
 import { ScrollArea } from "@lanjut/ui/components/scroll-area";
 import { FileArrowUpIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
@@ -19,14 +19,16 @@ export function PlatformResumeCreatePreview(
   props: PlatformResumeCreatePreviewProps,
 ) {
   const t = useTranslations("forms.create");
+  const name = templateNameOf(props.template);
 
   return (
     <section
-      aria-label={t("previewLabel")}
-      className="hidden min-h-0 grid-cols-1 border-l bg-muted/40 bg-[radial-gradient(color-mix(in_oklab,var(--color-foreground)_7%,transparent)_1px,transparent_1px)] bg-size-[0.625rem_0.625rem] lg:grid"
+      aria-label={t("previewOf", { name })}
+      className="hidden min-h-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] border-l bg-muted/50 lg:grid"
     >
+      <PreviewCaption template={props.template} name={name} />
       <ScrollArea className="min-h-0">
-        <div className="p-8">
+        <div className="px-8 pb-8">
           {props.draft && (
             <div inert data-template={props.template}>
               <ResumeDocument resume={props.draft} template={props.template} />
@@ -36,6 +38,21 @@ export function PlatformResumeCreatePreview(
         </div>
       </ScrollArea>
     </section>
+  );
+}
+
+function PreviewCaption(props: { template: TemplateId; name: string }) {
+  const t = useTranslations("platform.templates");
+
+  return (
+    <div className="px-8 pt-6 pb-4">
+      <div className="mx-auto flex max-w-198.5 items-baseline gap-2">
+        <p className="shrink-0 text-sm font-medium">{props.name}</p>
+        <p className="truncate text-sm text-muted-foreground">
+          {t(`descriptions.${props.template}`)}
+        </p>
+      </div>
+    </div>
   );
 }
 

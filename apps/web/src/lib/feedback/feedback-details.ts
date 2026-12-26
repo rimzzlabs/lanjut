@@ -5,9 +5,9 @@ import { LATEST_CHANGELOG_VERSION } from "../changelog";
 import { resolveFont } from "../fonts";
 import {
   CHANGELOG_PATHNAME,
-  EDITOR_PATHNAME,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
+  WORKSPACE_PATHNAME,
 } from "../routes";
 import type { FeedbackDetails, WordingLanguage } from "./feedback-schema";
 import { describeUserAgent } from "./user-agent";
@@ -24,7 +24,7 @@ export function pageName(pathname: string, editing: boolean): string {
   if (S.startsWith(pathname, TEMPLATE_PATHNAME)) return "Templates";
   if (S.startsWith(pathname, PROFILE_PATHNAME)) return "Profiles";
   if (S.startsWith(pathname, CHANGELOG_PATHNAME)) return "Changelog";
-  if (S.startsWith(pathname, EDITOR_PATHNAME)) return "Library";
+  if (S.startsWith(pathname, WORKSPACE_PATHNAME)) return "Library";
   if (pathname === "/") return "Home";
   return "Other";
 }

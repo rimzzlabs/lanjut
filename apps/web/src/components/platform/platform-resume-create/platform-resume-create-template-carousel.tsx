@@ -96,7 +96,7 @@ export function PlatformResumeCreateTemplateCarousel(
 
       {O.isSome(current) && (
         <div className="flex flex-col gap-0.5 text-center">
-          <p className="text-sm font-medium text-primary">{current.name}</p>
+          <p className="text-sm font-medium text-primary-ink">{current.name}</p>
           <p className="line-clamp-2 text-xs text-muted-foreground">
             {t(`descriptions.${current.id}`)}
           </p>

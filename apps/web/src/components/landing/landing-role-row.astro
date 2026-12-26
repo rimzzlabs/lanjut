@@ -1,0 +1,49 @@
+---
+import { type TemplateId, templateNameOf } from "@lanjut/resume/templates";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import type { ResumePreview } from "@/components/editor/resume-preview";
+import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
+
+interface Props {
+  index: number;
+  template: TemplateId;
+  title: string;
+  body: string;
+  href: string;
+  preview: ResumePreview;
+}
+
+const { index, template, title, body, href, preview } = Astro.props;
+---
+
+{/* The small page holds links of its own, so it sits beside the row's link,
+    which covers the whole row, never inside it. */}
+<li
+  data-role-row={index}
+  class="landing-reveal group relative grid grid-cols-[1fr_auto] items-start gap-x-6 gap-y-2 border-b border-border py-6 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring md:py-8"
+  style={`--stagger: ${index % 3}`}
+>
+  <h3
+    class="font-brand text-2xl leading-tight font-extrabold tracking-[-0.03em] transition-colors duration-(--motion-2) group-hover:text-primary-ink md:text-3xl"
+  >
+    <a href={href} class="outline-none after:absolute after:inset-0">{title}</a>
+  </h3>
+  <span
+    aria-hidden="true"
+    class="row-span-2 inline-flex items-center gap-1.5 pt-1.5 text-sm font-semibold text-primary-ink"
+  >
+    {templateNameOf(template)}
+    <ArrowRightIcon
+      className="size-4 transition-transform duration-(--motion-2) group-hover:translate-x-0.5"
+    />
+  </span>
+  <p class="max-w-[52ch] text-pretty text-muted-foreground">{body}</p>
+  <div
+    aria-hidden="true"
+    class="col-span-2 mt-3 w-36 overflow-hidden rounded-sm bg-white shadow-sm ring-1 ring-black/10 lg:hidden"
+  >
+    <div class="aspect-3/4">
+      <ResumeThumbnail resume={preview} template={template} />
+    </div>
+  </div>
+</li>

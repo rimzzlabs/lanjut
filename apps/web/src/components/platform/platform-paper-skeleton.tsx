@@ -6,16 +6,26 @@ import { cn } from "@lanjut/ui/lib/utils";
  * hand-over to the real render never flashes. Sizes are in container units,
  * so the page reads the same at 40px wide and at 240px.
  */
-export function PlatformPaperSkeleton(props: { className?: string }) {
+export function PlatformPaperSkeleton(props: {
+  className?: string;
+  /** A blank page that is not loading, such as an empty state: no pulse. */
+  still?: boolean;
+}) {
   return (
     <div
       aria-hidden
+      data-slot="paper-skeleton"
       className={cn(
         "@container aspect-210/297 w-full overflow-hidden bg-white",
         props.className,
       )}
     >
-      <div className="flex h-full animate-pulse flex-col gap-[8cqw] px-[9cqw] py-[10cqw]">
+      <div
+        className={cn(
+          "flex h-full flex-col gap-[8cqw] px-[9cqw] py-[10cqw]",
+          !props.still && "animate-pulse",
+        )}
+      >
         <div className="flex items-start justify-between gap-[6cqw]">
           <div className="flex w-1/2 flex-col gap-[2.5cqw]">
             <PaperLine className="h-[3.5cqw] w-[85%] bg-neutral-200" />

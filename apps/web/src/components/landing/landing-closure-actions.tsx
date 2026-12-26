@@ -31,17 +31,17 @@ function LandingClosureButtons(props: SecondaryActionsProps) {
   const { create, creating } = useLandingDraftCreate();
 
   return (
-    <div className="flex items-center justify-center gap-3">
+    <div className="flex flex-wrap items-center gap-3">
       <Button
         size="lg"
-        className="h-11 gap-2 px-5"
+        className="h-11 gap-2 bg-white bg-none px-5 text-neutral-950 shadow-sm hover:bg-white/90"
         disabled={creating}
         onClick={() => void create()}
       >
         {t("closeCta")}
         <ArrowRightIcon />
       </Button>
-      <LandingSecondaryActions {...props} />
+      <LandingSecondaryActions {...props} onBrand />
     </div>
   );
 }

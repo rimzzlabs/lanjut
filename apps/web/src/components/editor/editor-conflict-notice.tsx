@@ -2,7 +2,7 @@ import type { RevisionError } from "@lanjut/resume/db";
 import { useTranslations } from "use-intl";
 import { ConflictDialog } from "@/components/shared/conflict-dialog";
 import { useRouter } from "@/i18n/navigation";
-import { EDITOR_PATHNAME, editorHref } from "@/lib/routes";
+import { editorHref, WORKSPACE_PATHNAME } from "@/lib/routes";
 import { useResumeStore, useSaveStatusStore } from "@/lib/store";
 import {
   closeOpenResume,
@@ -32,7 +32,7 @@ export function EditorConflictNotice() {
   }
 
   async function close() {
-    await router.push(EDITOR_PATHNAME);
+    await router.push(WORKSPACE_PATHNAME);
     closeOpenResume();
   }
 

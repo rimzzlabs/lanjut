@@ -25,13 +25,27 @@ export const SEED_RESUME_FR: Resume = {
       jobTitle: plain("Ingénieure logiciel"),
       email: plain("camille.martin@example.com"),
       phone: plain("+33612345678"),
-      website: plain("camillemartin.dev"),
-      linkedin: plain("linkedin.com/in/camillemartin"),
-      link: plain("github.com/camillemartin"),
       city: plain("Lyon"),
       province: plain("Rhône"),
       country: plain("France"),
     },
+    links: [
+      {
+        id: "seed-link-website",
+        platform: "website",
+        url: "camillemartin.dev",
+      },
+      {
+        id: "seed-link-linkedin",
+        platform: "linkedin",
+        url: "linkedin.com/in/camillemartin",
+      },
+      {
+        id: "seed-link-github",
+        platform: "github",
+        url: "github.com/camillemartin",
+      },
+    ],
   },
   sections: [
     {

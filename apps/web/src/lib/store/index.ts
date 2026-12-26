@@ -1,4 +1,3 @@
-export { useChangelogStore } from "./changelog-store";
 export {
   type CodeView,
   useDeveloperModeStore,
@@ -42,6 +41,7 @@ export {
   useProfileSettingsStore,
 } from "./profile-settings-store";
 export {
+  nextActiveId,
   selectActiveProfile,
   selectCanDeleteProfile,
   selectProfile,

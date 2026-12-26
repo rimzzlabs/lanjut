@@ -13,7 +13,7 @@ export function EditorSectionReadiness(props: { section: string }) {
 
   if (state === "done") {
     return (
-      <span className="-ml-1.5 inline-flex text-primary">
+      <span className="-ml-1.5 inline-flex text-primary-ink">
         <CheckCircleIcon weight="fill" className="size-3.5" />
         <span className="sr-only">{t("sectionDone")}</span>
       </span>

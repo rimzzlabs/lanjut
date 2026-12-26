@@ -25,13 +25,23 @@ export const SEED_RESUME_ID: Resume = {
       jobTitle: plain("Software Engineer"),
       email: plain("budi.santoso@example.com"),
       phone: plain("+6281200001234"),
-      website: plain("budisantoso.dev"),
-      linkedin: plain("linkedin.com/in/budisantoso"),
-      link: plain("github.com/budisantoso"),
       city: plain("Jakarta"),
       province: plain("DKI Jakarta"),
       country: plain("Indonesia"),
     },
+    links: [
+      { id: "seed-link-website", platform: "website", url: "budisantoso.dev" },
+      {
+        id: "seed-link-linkedin",
+        platform: "linkedin",
+        url: "linkedin.com/in/budisantoso",
+      },
+      {
+        id: "seed-link-github",
+        platform: "github",
+        url: "github.com/budisantoso",
+      },
+    ],
   },
   sections: [
     {
