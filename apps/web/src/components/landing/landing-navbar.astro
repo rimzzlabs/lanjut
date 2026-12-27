@@ -2,10 +2,9 @@
 import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
 import { buttonVariants } from "@lanjut/ui/components/button";
-import { Separator } from "@lanjut/ui/components/separator";
 import { cn } from "@lanjut/ui/lib/utils";
 import { O } from "@mobily/ts-belt";
-import { ArrowRightIcon, StarIcon } from "@phosphor-icons/react";
+import { StarIcon } from "@phosphor-icons/react";
 import { GithubMarkIcon } from "@/components/shared/brand-icons";
 import { formatStars } from "@/lib/github-stars";
 import { starsAtBuild } from "@/lib/github-stars-build";
@@ -61,13 +60,13 @@ const githubName = O.match(
     class="group/header absolute inset-x-0 top-2 z-40 transition-[top,translate,opacity] duration-300 ease-out data-[animate=false]:transition-none data-[state=hidden]:pointer-events-none data-[state=hidden]:fixed data-[state=hidden]:top-3 data-[state=hidden]:-translate-y-[calc(100%+1rem)] data-[state=hidden]:opacity-0 data-[state=pill]:fixed data-[state=pill]:top-3"
   >
     <div
-      class="relative isolate mx-auto flex h-14 w-11/12 max-w-6xl items-center rounded-[calc(var(--radius-md)+0.5rem)] border border-transparent transition-[padding,background-color,border-color,box-shadow] duration-300 ease-out before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] group-data-[animate=false]/header:transition-none group-data-[state=pill]/header:border-foreground/10 group-data-[state=pill]/header:bg-popover/70 dark:group-data-[state=pill]/header:bg-popover/85 group-data-[state=pill]/header:px-1.75 group-data-[state=pill]/header:shadow-md group-data-[state=pill]/header:before:backdrop-blur-2xl group-data-[state=pill]/header:before:backdrop-saturate-150"
+      class="relative isolate mx-auto grid h-14 w-11/12 max-w-6xl grid-cols-[1fr_auto_1fr] items-center rounded-[calc(var(--radius-md)+0.5rem)] border border-transparent transition-[padding,background-color,border-color,box-shadow] duration-300 ease-out before:pointer-events-none before:absolute before:inset-0 before:-z-1 before:rounded-[inherit] group-data-[animate=false]/header:transition-none group-data-[state=pill]/header:border-foreground/10 group-data-[state=pill]/header:bg-popover/70 dark:group-data-[state=pill]/header:bg-popover/85 group-data-[state=pill]/header:px-1.75 group-data-[state=pill]/header:shadow-md group-data-[state=pill]/header:before:backdrop-blur-2xl group-data-[state=pill]/header:before:backdrop-saturate-150"
     >
       <a
         href={homeHref}
         class={cn(
           buttonVariants({ variant: "ghost" }),
-          "-ml-3 h-10 gap-2 px-3 font-brand text-lg font-bold tracking-tight transition-[margin,background-color] group-data-[state=pill]/header:ml-0 group-data-[state=pill]/header:hover:bg-transparent dark:group-data-[state=pill]/header:hover:bg-transparent",
+          "-ml-3 h-10 gap-2 justify-self-start px-3 font-brand text-lg font-bold tracking-tight transition-[margin,background-color] group-data-[state=pill]/header:ml-0 group-data-[state=pill]/header:hover:bg-transparent dark:group-data-[state=pill]/header:hover:bg-transparent",
           onBrandTop,
         )}
       >
@@ -92,10 +91,7 @@ const githubName = O.match(
         Lanjut
       </a>
 
-      <nav
-        aria-label={t("main")}
-        class="ml-auto inline-flex items-center gap-0.5"
-      >
+      <nav aria-label={t("main")} class="inline-flex items-center gap-0.5">
         {
           LINKS.map((link) => (
             <a
@@ -106,12 +102,9 @@ const githubName = O.match(
             </a>
           ))
         }
-        <a
-          href={builderHref}
-          class={cn(buttonVariants({ variant: "ghost" }), "h-10 px-3", onBrandTop)}
-        >
-          {t("buildResume")}
-        </a>
+      </nav>
+
+      <div class="inline-flex items-center gap-0.5 justify-self-end">
         <a
           href={REPO_URL}
           target="_blank"
@@ -122,7 +115,7 @@ const githubName = O.match(
           <span
             aria-hidden="true"
             hidden={O.isNone(stars)}
-            class="inline-flex items-center gap-1"
+            class="hidden items-center gap-1 lg:inline-flex"
           >
             <StarIcon weight="fill" className="size-3.5" />
             <span data-github-stars>{O.getWithDefault(starsCompact, "")}</span>
@@ -131,20 +124,24 @@ const githubName = O.match(
             <span data-github-stars-name={githubNameTemplate}>{githubName}</span>, {t("newTab")}
           </span>
         </a>
-        <Separator
-          orientation="vertical"
-          className={cn(
-            "my-2 bg-foreground/15",
-            onBrand && "group-data-[state=top]/header:bg-white/25",
-          )}
-        />
         <LandingNavbarSettings
           client:media="(min-width: 48rem)"
           locale={locale}
           pathname={pathname}
           buttonClassName={cn("size-10", onBrandTop)}
         />
-      </nav>
+        <a
+          href={builderHref}
+          class={cn(
+            buttonVariants(),
+            "ml-1.5 h-10 px-4",
+            onBrand &&
+              "group-data-[state=top]/header:bg-white group-data-[state=top]/header:bg-none group-data-[state=top]/header:text-neutral-950 group-data-[state=top]/header:hover:bg-white/90 group-data-[state=top]/header:focus-visible:ring-white/60",
+          )}
+        >
+          {t("buildResume")}
+        </a>
+      </div>
     </div>
   </header>
 </div>
@@ -228,6 +225,10 @@ const githubName = O.match(
   function syncMobileBar(target: HTMLElement) {
     onScrollDirection((change) => {
       target.dataset.hidden = String(isMobileBarHidden(change));
+    });
+
+    target.addEventListener("focusin", () => {
+      target.dataset.hidden = "false";
     });
   }
 

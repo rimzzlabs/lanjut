@@ -189,7 +189,7 @@
         "1_9_0": [
           {
             "title": "A fresh new look",
-            "description": "Lanjut has a new blue color, a new logo, and a new home page. Pages move more smoothly as you work."
+            "description": "Lanjut has a new blue color, a new logo, and a new home page that loads faster and scrolls smoothly, even on a phone. Pages move more smoothly as you work."
           },
           {
             "title": "Templates for your field",
@@ -1907,48 +1907,90 @@
     "notDone": "Not done"
   },
   "landing": {
-    "srHeading": "Lanjut, a free ATS resume and CV builder:",
-    "deck": "Pick a template, fill in your details, and download a PDF or Word file. Lanjut keeps your resume in the order hiring software reads, so the ATS gets the same CV a recruiter sees. No account, and your CV stays on your device.",
-    "firstName": "First name",
-    "firstNamePlaceholder": "Your first name",
-    "lastName": "Last name",
-    "lastNamePlaceholder": "Your last name",
-    "role": "Role you're applying for",
-    "rolePlaceholder": "The role you want",
-    "look": "Look",
-    "humanLabel": "What the recruiter sees",
-    "machineLabel": "What the hiring software reads",
-    "scannerLabel": "Compare the two readings",
-    "scannerValue": "{percent}% of the page shown as styled",
-    "reading": "Reading your PDF…",
-    "readDone": "Read back from a real PDF · {chars, number} characters",
-    "readFallback": "Plain-text export. The PDF read failed in this browser.",
-    "readersFound": "What the software found",
-    "checkName": "Name found",
-    "checkRole": "Role found",
-    "checkEmail": "Email found",
-    "checkOrder": "Sections in order",
-    "sampleNote": "Your name and role, on sample content.",
-    "cta": "Continue in the editor",
-    "allTemplates": "See all twenty templates",
-    "noAccount": "No account. Nothing uploaded.",
-    "marquee": {
-      "heading": "Twenty templates, all free.",
-      "body": "Each one has its own fonts and spacing, and every one keeps the simple top-to-bottom order an ATS reads. Pick one now, or switch any time in the editor.",
-      "pause": "Pause the moving templates"
+    "srHeading": "Lanjut, a free and open-source ATS resume maker and CV builder:",
+    "deck": "A free, open-source resume maker with {count} ATS-friendly templates. Fill in your details and download a PDF or Word file. No account, no sign-up, no watermark.",
+    "facts": {
+      "label": "Lanjut at a glance",
+      "templates": "templates",
+      "languages": "languages",
+      "noAccount": "No account needed"
     },
-    "lookAwal": "Plain and roomy",
-    "lookTebal": "Big name, heavy headings",
-    "lookKlasik": "Traditional, centered",
-    "lookKetik": "Typewriter style",
-    "lookTegas": "Bold bar headings",
-    "closeHeading": "Start your next CV now.",
-    "closeBody": "Free, no account, and nothing to install. Your CV is ready to download when you are.",
+    "marquee": {
+      "heading": "A sample CV for your line of work.",
+      "body": "{count} ATS-friendly resume templates, grouped by field of work. Open one, type over the sample, and it becomes your CV."
+    },
+    "free": {
+      "heading": "Everything is free. Even the download.",
+      "body": "A free CV maker with no trial, no watermark, and no paywall at the last step.",
+      "tiles": {
+        "downloads": {
+          "title": "Download it free, every time",
+          "body": "A PDF for job sites, a Word file when a recruiter asks for one, and plain text for online forms."
+        },
+        "import": {
+          "title": "Bring your old CV",
+          "body": "Drop in a PDF. Lanjut sorts it into sections, and keeps any line it cannot place in a list for you."
+        },
+        "checklist": {
+          "title": "Know when it is ready",
+          "body": "A checklist shows what your CV still needs. Only your own words count."
+        },
+        "tracker": {
+          "title": "Track every application",
+          "body": "Keep each job in one place. Paste the job ad to see which of its keywords your CV is missing."
+        },
+        "profiles": {
+          "title": "A profile for each kind of job",
+          "body": "Each profile keeps its own CVs, contact details, and summary, so a new CV starts already filled in."
+        },
+        "offline": {
+          "title": "Works offline",
+          "body": "After your first visit, the site works without a connection. A template's fonts download the first time you use it.",
+          "status": "Opens, edits, and exports with no connection"
+        },
+        "languages": {
+          "title": "In your language",
+          "body": "The app and the fixed labels on your CV follow the language you pick."
+        },
+        "photo": {
+          "title": "A photo, if you want one",
+          "body": "Add one where employers expect it. It never changes the text that hiring software reads."
+        },
+        "openSource": {
+          "title": "Open source, so anyone can check it",
+          "body": "Every line of Lanjut is public on GitHub under the AGPL license. Read the code, report a bug, or build the feature you want."
+        }
+      },
+      "visual": {
+        "oldCv": "my-old-cv.pdf",
+        "experience": "Experience",
+        "education": "Education",
+        "skills": "Skills",
+        "ready": "Ready to send",
+        "checkSummary": "A summary in your own words",
+        "checkSkills": "Your skills",
+        "match": "Keyword match",
+        "applied": "Applied",
+        "interview": "Interview",
+        "profileDesign": "Design roles",
+        "profileTeaching": "Teaching roles",
+        "cvCount": "{count, plural, one {# CV} other {# CVs}}",
+        "pdf": "PDF",
+        "docx": "Word",
+        "txt": "Plain text",
+        "stars": "stars on GitHub",
+        "license": "AGPL-3.0 license"
+      },
+      "openSourceCta": "See the code on GitHub"
+    },
+    "closeHeading": "Lanjut?",
+    "closeNote": "In Indonesian, lanjut means keep going.",
+    "closeBody": "Pick your field, type over the sample, and download it the moment it looks right.",
     "contributorsBody": "Made by people who give their time to it. Join them: add a translation, fix a bug, or build the feature you wish it had.",
     "closeCta": "Build your CV",
     "newTab": "opens in a new tab",
     "footer": {
-      "tagline": "A free, open-source ATS résumé and CV builder. Your work stays in your browser.",
+      "tagline": "Build a CV that hiring software can read. No account, no watermark, and your CVs stay on your device.",
       "product": "Product",
       "support": "Support Lanjut",
       "editor": "Build a resume or CV",
@@ -1963,12 +2005,8 @@
       "openSource": "Open source",
       "supportNote": "Lanjut is free. A donation helps keep it that way.",
       "allGuides": "All guides",
-      "contribute": "Contribute",
-      "badgeFree": "Free",
-      "badgeOpenSource": "Open source",
-      "badgeLocal": "Local-first"
+      "contribute": "Contribute"
     },
-    "draftTitle": "My resume",
     "faqHeading": "Common questions",
     "faqMissing": "Not covered here?",
     "faqMissingLink": "Ask on GitHub",
@@ -2007,7 +2045,7 @@
       },
       "ats": {
         "question": "Will my résumé get through an applicant tracking system?",
-        "answer": "No tool can promise that, because each company sets up its system its own way. Lanjut takes care of the part the file controls: real text in reading order, standard section headings, and contact details the software can find. The demo on this page shows the text the software reads back from your PDF."
+        "answer": "No tool can promise that, because each company sets up its system its own way. Lanjut takes care of the part the file controls: real text in reading order, standard section headings, and contact details the software can find. The checklist in the editor shows what your CV is still missing."
       },
       "layout": {
         "question": "Why can't I use tables or two columns?",
@@ -2051,193 +2089,64 @@
         "answer": "Yes, in the desktop app. You can connect the AI assistant you already use, such as Claude or Codex, and ask it to shorten your bullets or fit your summary to a job post. The feature is off until you turn it on, and the web app does not have it."
       }
     },
-    "heroLead": "Build an ATS-friendly CV",
-    "heroAccent": "for free.",
+    "heroLead": "Your next CV,",
+    "heroAccent": "ready tonight.",
     "heroCta": "Build your CV",
     "heroTemplates": "Browse templates",
     "downloadMac": "Download for Mac",
     "downloadWindows": "Download for Windows",
     "downloadLinux": "Download for Linux",
     "downloadApp": "Get the desktop app",
-    "mockupLabel": "The Lanjut editor: the sidebar on the left, the sample CV in the middle, and its sections listed on the right.",
-    "readersHeading": "See what the ATS reads.",
-    "readersBody": "Type your name and the role you want. The left side is the page a recruiter sees. The right side is the text that hiring software copies out of the same PDF. Drag the handle to compare the two.",
-    "pillars": {
-      "free": {
-        "title": "Free",
-        "body": "No paid plan, no trial, and no watermark. Download as many CVs as you want."
-      },
-      "openSource": {
-        "title": "Open source",
-        "body": "The code is public on GitHub under AGPL-3.0. Anyone can read it, check it, or run their own copy."
-      },
-      "local": {
-        "title": "Local-first and private",
-        "body": "Your CVs stay in your browser, on your device. No account, no upload, and no copy on a server."
-      }
-    },
-    "features": {
-      "heading": "Everything your CV needs, free.",
-      "body": "No trial, no paywall at download, and no account. Every feature works from your first visit.",
-      "profileExamples": {
-        "one": "Software engineer",
-        "two": "Product manager",
-        "three": "Remote roles"
-      },
-      "items": {
-        "profiles": {
-          "title": "Multiple CV profiles",
-          "body": "Keep one profile for each kind of job or job market. Each profile has its own CVs, contact details, and summary, and every new CV in it starts from them."
-        },
-        "templates": {
-          "title": "ATS-friendly templates",
-          "body": "Twenty templates, each with its own fonts and spacing. Every one keeps your sections in the simple order that hiring software reads."
-        },
-        "import": {
-          "title": "Import your CV from PDF",
-          "body": "Drop in your old CV. Lanjut sorts it into sections, and any line it cannot place waits in a list for you."
-        },
-        "export": {
-          "title": "Export to PDF and Word",
-          "body": "Download a PDF for upload forms, a Word file (.docx) when a recruiter asks for one, or plain text to paste."
-        },
-        "readiness": {
-          "title": "CV readiness check",
-          "body": "A meter shows what your CV still needs. It counts only your own words, never the sample's."
-        },
-        "backup": {
-          "title": "Back up to any device",
-          "body": "Save a profile and all its CVs as one small file, then open it on another computer. No server and no account."
-        },
-        "languages": {
-          "title": "English, Indonesian, and French",
-          "body": "Use the app in English, Indonesian, or French, and write each CV in any of them. Section headings and dates follow the CV's language."
-        },
-        "style": {
-          "title": "Your look, your order",
-          "body": "Change fonts, spacing, and colors, add your own sections, drag sections into place, and add a photo if you want one."
-        },
-        "offline": {
-          "title": "Works offline, on any computer",
-          "body": "After your first visit, Lanjut opens, edits, and exports without a connection. The desktop app for Mac, Windows, and Linux works offline too."
-        }
-      }
-    },
-    "proof": {
-      "heading": "Your CV never leaves your device.",
-      "body": "Lanjut is local-first. Everything you write stays in this browser, and only you decide where a file goes.",
-      "noAccount": {
-        "title": "No account",
-        "body": "Nothing to sign up for. Open the editor and start writing."
-      },
-      "noUpload": {
-        "title": "No upload",
-        "body": "Your CVs live in your browser's own storage. Lanjut keeps no copy on a server."
-      },
-      "backup": {
-        "title": "Your own backup",
-        "body": "Save a profile and all its CVs as one file, and keep it wherever you want."
-      },
-      "privacyLink": "See every time Lanjut talks to a server"
-    },
-    "openHeading": "Built in the open",
-    "stats": {
-      "label": "Lanjut in numbers",
-      "stars": "GitHub stars",
-      "contributors": "contributors",
-      "templates": "templates",
-      "languages": "languages",
-      "paid": "paid plans"
-    },
-    "steps": {
-      "heading": "From a blank page to a CV you can send.",
-      "body": "Four steps, no sign-up in between. Everything happens in your browser.",
-      "start": {
-        "title": "Start your way",
-        "body": "Begin from a blank page, the sample, a template, or the PDF of your old CV."
-      },
-      "write": {
-        "title": "Fill in the sections",
-        "body": "Type into simple forms. Lanjut sets the section headings and the date format in your CV's language."
-      },
-      "check": {
-        "title": "See what is missing",
-        "body": "The readiness meter lists what your CV still needs, and it counts only your own words."
-      },
-      "send": {
-        "title": "Download and apply",
-        "body": "Get a PDF for upload forms, a Word file when a recruiter asks for one, or plain text to paste."
-      }
-    },
     "ats": {
-      "heading": "What an ATS does with your CV.",
-      "p1": "An applicant tracking system (ATS) is the software many companies use to collect job applications. When you upload your CV, the ATS pulls the text out of the file and sorts it into fields: your name, your contact details, your jobs, your schools, and your skills. Recruiters then search and filter those fields.",
-      "p2": "An ATS reads a page from top to bottom, one line at a time. Two columns, tables, text boxes, and text inside pictures can break that order, so a job title lands next to the wrong company or a whole section goes missing.",
-      "p3": "Lanjut keeps every template in one reading order. You change the fonts, the spacing, and the colors, and the text underneath stays in the order an ATS expects. The demo below shows both readings of the same page.",
-      "rulesLabel": "What an ATS needs",
-      "rules": {
-        "order": {
-          "title": "One reading order",
-          "body": "Top to bottom, with no columns or tables to untangle."
-        },
-        "text": {
-          "title": "Real text",
-          "body": "Words it can select and copy, never text drawn into a picture."
-        },
-        "headings": {
-          "title": "Plain section headings",
-          "body": "Experience, Education, Skills: names it already knows."
-        }
-      },
-      "guideLink": "Read the guide: how to make an ATS resume"
+      "heading": "What hiring software reads.",
+      "body": "Before a person opens your CV, an applicant tracking system (ATS) pulls the text out of it. Lanjut writes real text in reading order, so what comes out is your CV, top to bottom.",
+      "pageLabel": "Your CV",
+      "textLabel": "The text an ATS pulls out",
+      "note": "Shown here: the plain-text export of the same CV."
     },
-    "roles": {
-      "heading": "A template for the job you want.",
-      "body": "Every template keeps the same ATS-friendly order. These are good places to start.",
-      "items": {
-        "graduate": {
-          "title": "First job or fresh graduate",
-          "body": "A clean single column with room for education, projects, internships, and organizations."
-        },
-        "engineer": {
-          "title": "Software engineer",
-          "body": "Monospace headings and dates over an easy body, with dotted rules and contact icons."
-        },
-        "strict": {
-          "title": "Strict job portals",
-          "body": "A plain, Harvard-style page in an Arial-like sans. The safest choice for strict tracking systems."
-        },
-        "formal": {
-          "title": "Law, finance, and formal roles",
-          "body": "A traditional all-serif page with a centered name and quiet headings."
-        },
-        "academic": {
-          "title": "Research and teaching",
-          "body": "An academic page in a Times-like serif, with bold ruled headings."
-        },
-        "senior": {
-          "title": "A long career on one page",
-          "body": "The most compact layout, with tight spacing to fit years of experience."
-        }
-      }
+    "desktop": {
+      "heading": "On your desktop, with your AI assistant.",
+      "body": "The desktop app for Mac, Windows, and Linux works fully offline and keeps your CVs on your computer. Turn on one switch, and an assistant such as Claude or Codex can edit your CV with you.",
+      "assistantGuide": "Set up your assistant",
+      "requestLabel": "You ask your assistant",
+      "request": "Shorten each bullet under Experience to one line.",
+      "undoNote": "Every change is one step you can undo."
     },
-    "cvResume": {
-      "heading": "Resume or CV? Lanjut builds both.",
-      "resume": {
-        "title": "Résumé",
-        "body": "In the United States and Canada, a résumé is a short summary of your work, usually one or two pages, written for one job."
-      },
-      "cv": {
-        "title": "CV",
-        "body": "In the UK, Europe, India, Indonesia, and much of the world, CV (curriculum vitae) is the everyday word for that same document. In the United States, a CV usually means a long academic record."
-      },
-      "note": "Lanjut makes the same ATS-friendly document under either name. Keep it short for most jobs, and let it run longer for academic roles."
+    "markdown": {
+      "heading": "Prefer plain text? Write it in Markdown.",
+      "body": "Turn on Developer mode, and the editor shows your CV as Markdown, YAML, or JSON beside the page. Edit the text, and the page follows as you type."
     },
     "guides": {
-      "heading": "Guides for your next application.",
-      "body": "Short, practical guides that show what Lanjut does and how hiring software reads your CV.",
-      "all": "All guides"
-    }
+      "heading": "Read before you send it.",
+      "body": "Short guides on what hiring software reads, with an example for each section."
+    },
+    "proof": {
+      "heading": "The only sign-up form is your CV.",
+      "body": "No account and no sign-up. Your resume saves in this browser, so your contact details stay with you instead of sitting on a server.",
+      "signup": {
+        "title": "Create an account",
+        "email": "Email",
+        "password": "Password",
+        "card": "Card number",
+        "submit": "Sign up"
+      },
+      "facts": {
+        "saved": {
+          "title": "Saved as you type",
+          "body": "Every change saves to this browser's own storage, on this device."
+        },
+        "backup": {
+          "title": "Moves in one file",
+          "body": "A backup file carries your profiles and CVs to a new device. You send it yourself."
+        },
+        "account": {
+          "title": "No account to delete",
+          "body": "Nothing of yours sits on a server, so there is nothing to close or erase."
+        }
+      },
+      "privacyLink": "See every time the site talks to a server"
+    },
+    "openHeading": "Built in the open"
   },
   "contributors": {
     "title": "Thanks to everyone building Lanjut",
@@ -2392,7 +2301,7 @@
     "hubListLabel": "All guides",
     "hubListBody": "Each one uses Lanjut's own sample résumé, so you see the result, not only the advice.",
     "sampleOpen": "Open a larger preview",
-    "sampleAll": "See all twenty templates",
+    "sampleAll": "Browse all templates",
     "sampleUse": "Use this template"
   },
   "tracker": {

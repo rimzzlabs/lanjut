@@ -15,22 +15,22 @@ editorial
 
 ## Macrostructure family
 
-- Marketing pages (`/`): **Two Readers**. One résumé is read twice: by a person, and
-  by the parser that pulls text out of its PDF. The page has its own world, documented
-  in "Landing world: Two Readers" below. Masthead nav (hides on scroll down and returns
-  as a floating pill on scroll up). On mobile a floating bottom bar holds the logo on the left, and the theme toggle, the
+- Marketing pages (`/`): **Paper on cobalt**. The page is for job seekers in every
+  field, not for developers: its subject is the résumé page itself, white paper on
+  the cobalt band. The page has its own world, documented in "Landing world: Paper
+  on cobalt" below. Masthead nav (hides on scroll down and returns as a floating pill
+  on scroll up): the wordmark on the left, three links in the center, and the
+  actions on the right. On mobile a floating bottom bar holds the logo on the left, and the theme toggle, the
   settings menu, and a Menu button on the right. Menu opens a drawer with the desktop
   links in the same order, then GitHub and the "Build your CV" action
-  (`landing-mobile-menu.tsx`). The hero sets the headline,
-  the deck, and the actions over a picture of the editor. Then a row of real numbers
-  from the build (GitHub stars, contributors, templates, languages, and zero paid
-  plans), the three pillars (free, open source, local-first), the four steps of the
-  app on a rail that fills as it scrolls, Looks, a plain answer to "what does an ATS
-  do with my CV", the read-back demo with the reader sheet, Features, a template per
-  kind of job, résumé or CV, Local, FAQ, the guides, a statement close, and a footer
-  of titled link groups (Product, Project, Support). Sections rise into place on a
-  CSS view timeline (`landing-reveal`), so no script runs and a browser without view
-  timelines shows them at rest. No kickers or eyebrows.
+  (`landing-mobile-menu.tsx`). The page tells one story in six sections, and each
+  idea gets one home. The centered hero sets the headline, the deck, the actions, and
+  one line of real numbers from the build, over a fan of five sample pages. Then a
+  sample CV per field of work, what "free" covers with the open-source strip and its contributors, Local, the
+  FAQ, and the close, then the footer, a dark sheet on the cobalt band. Longer explainers (what an ATS does, résumé or CV, a template per kind of
+  job) live in the guides, not on the page. Sections rise into place as they come
+  into view (`landing-reveal`, see Motion), and without the script they show at
+  rest. No kickers or eyebrows.
 - The download page (`/download`): the same frame as the privacy page, at full width,
   with the `/guide` header: the headline with one accent word and the lead beside it.
   A head script marks the visitor's system on `<html>` (`data-os`), and CSS shows one
@@ -518,11 +518,11 @@ passes WCAG AA (4.5:1) on every surface in both modes.
 
 Light:
 
-- `--background` oklch(0.985 0 0), `--card` / `--popover` oklch(1 0 0)
-- `--foreground` oklch(0.2 0 0), `--muted-foreground` oklch(0.5 0 0)
-- `--accent` / `--muted` / `--secondary` oklch(0.955 to 0.965 0 0) — grey washes
-- `--border` / `--input` oklch(0.92 0 0)
-- `--primary` oklch(0.55 0.2 262) — cobalt (#2867e4), white text on it at 5.0:1
+- `--background` oklch(0.975 0 0), `--card` / `--popover` oklch(1 0 0), so a white card stands off the page
+- `--foreground` oklch(0.2 0 0), `--muted-foreground` oklch(0.48 0 0), 5.4:1 or more on every grey surface
+- `--muted` oklch(0.95 0 0), `--accent` / `--secondary` oklch(0.935 0 0): grey washes that read on the page and on a card
+- `--border` oklch(0.89 0 0): hairlines. `--input` oklch(0.64 0 0): the edge of a field, a switch, or a checkbox, 3:1 on the page (WCAG 1.4.11)
+- `--primary` oklch(0.52 0.2 262): cobalt (#1f5ed9), white text on it at 5.7:1. The default button's 8% lighter top keeps white text at 4.8:1. The logo and favicon keep the brand cobalt #2867e4, which is artwork, not a fill under text
 - `--primary-ink` — the same cobalt, for blue text
 
 Dark:
@@ -567,7 +567,7 @@ desktop app icon is the same tile on the macOS icon grid.
 
 - Display: **Fraunces** (variable roman serif), weight ~600, style normal, via the
   `font-display` utility. The 404 page uses it. The landing page does not; its faces
-  are in "Landing world: Two Readers". Never italic on headings.
+  are in "Landing world: Paper on cobalt". Never italic on headings.
 - Brand wordmark: **Plus Jakarta Sans** bold, scoped via the `font-brand` utility.
 - Body / app UI: **Inter** (`--font-sans`).
 - Mono: **Geist Mono** (`--font-mono`) for measured values, captions, and the parser
@@ -583,14 +583,38 @@ column is `w-11/12 max-w-5xl` centered.
 
 - Easing `[0.16, 1, 0.3, 1]` (ease-out) on entrances.
 - The landing entrance is CSS, so the static sections ship no JavaScript.
-  `.landing-rise` plays once on load on the hero headline, deck, and reader, staggered
-  120ms with `--rise`. It rises 16px and does not fade, because a fade from opacity 0
+  `.landing-rise` plays once on load on the hero headline, deck, actions, and facts,
+  staggered 90ms with `--rise`. It rises 16px and does not fade, because a fade from opacity 0
   holds back the largest contentful paint until it ends. Reduced motion turns it off.
-  It lives in `apps/web/src/styles/globals.css`. The sections below the hero rise
-  into place on a CSS scroll timeline (`.landing-reveal`), and every word stays in
-  the HTML. Where the browser has no scroll timeline, they show at rest.
-- The reader sheet's intro sweep is the landing page's one authored motion. It is
-  described under "Landing world: Two Readers".
+  It lives in `apps/web/src/styles/globals.css`.
+- The landing page has two authored motions, both described under "Landing world:
+  Paper on cobalt": the hero fan, which rises on load and opens on scroll, and the
+  field rows, which drift and speed up with the scroll.
+- The blocks below the hero play on a clock when they come into view, not on the
+  scroll, so a block is at rest before the visitor reads it. `landing-motion.astro`
+  marks each `.landing-reveal` and `.landing-scene` below the fold
+  `data-reveal="wait"`, then `"in"` when it crosses a line 12% above the window's
+  bottom edge. A block that shows at load is never marked, so nothing on screen
+  blinks. Without the script, every block shows at rest, and every word stays in
+  the HTML. The keyframes are CSS in `globals.css`.
+- A `.landing-reveal` block fades up 24px over `--motion-4`. `--stagger` delays
+  siblings by 90ms: the section headings, the "free" tiles and the smaller features
+  under them, the open-source strip, the Local facts, the ATS panel, the Markdown
+  pane, the desktop picture, and the FAQ list.
+- The pictures inside a revealed block play after it: `--cue` orders their parts
+  80ms apart (`landing-cue-rise`, `-slide`, `-pop`, `-fill`, `-page`, `-stage`). The
+  download tile's page swings in and its three files slide in. The import tile
+  sorts its sections in one by one. The readiness bar fills, then its check pops in.
+  The tracker's stage lights up, then the keywords pop in. The profiles slide in. In
+  the desktop picture, the switch, the request, and the toast rise in that order.
+- In the Local band the CV form slides up over the account form, which tilts back,
+  when the picture comes into view (`.landing-scene`).
+  A scene stays visible while it waits, so its parts hide until it plays.
+- The close is the one motion on a view timeline: it opens from an inset card to the
+  window's edges as it scrolls in, and stays open once it has opened. Both ends of
+  that clip are an `inset()`, because a browser cannot blend `inset()` into `none`
+  and would jump halfway. A browser without view timelines shows it open.
+- Reduced motion turns all of them off, and a block that waits shows at once.
 - Inside React islands and the app, `motion/react` carries the motion.
 - The desktop app's full-page loader (`platform-loading.astro`), which its root file
   shows, is SVG and CSS, so it plays before any JavaScript. A sheet writes its lines, a scan beam reads them and turns
@@ -627,8 +651,8 @@ column is `w-11/12 max-w-5xl` centered.
 
 ## Per-page allowances
 
-- Marketing pages MAY use the Two Readers world: its own faces, the dark `--ink`
-  panels, and live résumé renders on a white sheet with a 1px ring. No
+- Marketing pages MAY use the Paper on cobalt world: its own faces, the cobalt
+  bands, the dark `--ink` band, and live résumé renders on white paper. No
   dotted-glow cards, no gradient clip-text, no pulsing badges.
 - App pages MUST NOT use the display serif or enrichment. Restraint carries them.
 
@@ -646,81 +670,68 @@ column is `w-11/12 max-w-5xl` centered.
 - Section composition within the page-type family.
 - Hero archetype on marketing.
 
-## Landing world: Two Readers
+## Landing world: Paper on cobalt
 
 The landing page (`/`, `apps/web/src/pages/[...lang]/index.astro`) wraps its content in
-`<body data-world="readers">` (the `world` prop of `RootLayout`). That attribute
-adds the machine tokens and the landing fonts on that page only. The colors are the
-app's. The page has one subject: the same résumé, read by a person and
-by a machine.
+`<body data-world="readers">` (the `world` prop of `RootLayout`; the attribute keeps
+its first name). That attribute adds the landing faces on that page only. The colors
+are the app's. The page has one subject: the résumé page, shown as real white paper,
+for every kind of job.
 
 ### Palette
 
 The landing pages use the app's palette (`:root` and `.dark` above), so the site
 and the app share one neutral background and one cobalt accent. `[data-world="readers"]` in
-`apps/web/src/styles/globals.css` adds only the machine tokens below, and the
-landing fonts.
+`apps/web/src/styles/globals.css` adds `--ink` and `--ink-line` for the Local band,
+and the machine tokens (`--machine`, `--machine-muted`, `--scanner`) that the guides'
+sample gallery uses.
 
-Machine tokens. These name the parser's side of the page:
-
-- `--ink` oklch(0.17 0.03 262) light, oklch(0.12 0.025 262) dark: the panel a
-  parser's output sits on. It stays dark in both themes.
-- `--ink-line` oklch(0.3 0.035 262) light, oklch(0.28 0.03 262) dark: rules on ink.
-- `--machine` oklch(0.86 0.09 235): machine text and headings on ink.
-- `--machine-muted` oklch(0.66 0.05 245): body machine text on ink.
-- `--scanner` oklch(0.72 0.15 245): the scanner line and handle only, with no glow.
-
-`--machine`, `--machine-muted`, and `--scanner` are set once, in the light block. Dark
-inherits them, because they only ever sit on `--ink`.
+- `--ink` oklch(0.17 0 0) light, oklch(0.225 0.018 262) dark: the Local band. It stays
+  dark in both themes. In dark mode it steps up from the page, with a trace of the
+  brand blue, so it still reads as a band.
+- `--band-top` to `--band`: the cobalt gradient of the hero and the close.
 
 ### Faces
-
-The landing world uses the app's faces, plus the machine face.
 
 - **Plus Jakarta Sans** (`--font-brand`, weights 600 to 800, preloaded on the landing
   world by `RootLayout`) sets every `h1`, `h2`, and `h3` inside `[data-world="readers"]`,
   so the wordmark and the headlines share one voice. Body copy is Inter. Headings use
-  `font-extrabold` with negative tracking: the hero and the close at
-  `text-[clamp(2.75rem,7.4vw,6rem)]` (close `8vw`), leading 0.95, tracking -0.035em.
-  Section headings at `text-[clamp(2rem,4vw,3rem)]`, leading 1.02, tracking -0.03em.
-- **Martian Mono** (`--font-machine`, the `font-machine` utility). It is for text a
-  machine reads or writes, and nothing else: the parser's extracted lines, the
-  machine label, the read checks, file extensions (`.pdf`, `.docx`), import file types,
-  IndexedDB store names, build metadata. Never for human labels or headings.
+  `font-extrabold` with negative tracking: the hero at
+  `text-[clamp(2.75rem,7vw,5.75rem)]`, the close at `8vw`, leading 0.95, tracking
+  -0.04em. Section headings at `clamp(2.375rem,5.2vw,4.25rem)`.
+- The landing page loads no mono face. **Martian Mono** (`--font-machine`) stays on
+  the guide and download pages, for commands and file metadata.
 - The wordmark keeps Plus Jakarta Sans bold (`font-brand`).
 
-### Signature: the reader sheet
+### Signature: the paper
 
-`apps/web/src/components/landing/landing-reader-sheet.tsx` is the page's one signature
-component. The read-back section is two columns from `md`: on the left the heading,
-the draft fields (first and last name side by side, then the role and the look), the
-read checks, and Continue in the editor; on the right the sheet, over both rows of
-the left column. On a phone the sheet sits between the fields and the checks.
+Every visual on the page is a real sample page drawn with `ResumeThumbnail`, in the
+static HTML, never a screenshot or an illustration.
 
-- One white sheet (`bg-white` in both themes, `rounded-xl`, `ring-1 ring-black/10`, a
-  soft drop shadow, a bottom fade mask). Aspect 3/4 on mobile, 4/5 from `sm`.
-- Left of the scanner: the live résumé render (`ResumeThumbnail`) in the chosen
-  template. It is in the static HTML, so the page shows at the first paint. Right of it: an `--ink` panel in `font-machine` with the text a parser
-  pulled out of that page's PDF. Lines in all caps read as headings in `--machine`;
-  the rest use `--machine-muted`.
-- The read is real. `apps/web/src/hooks/use-landing-read.ts` renders the draft to a PDF and
-  reads it back through `runParserProof`, in the PDF worker, so the page never waits for it. It starts when the sheet comes within 120px
-  of the viewport, and runs again 900ms after typing pauses. A newer run supersedes an
-  older one. Until a read lands, the panel shows the plain text export of the draft.
-- The scanner is a plain 2px `--scanner` line, and a 44px round handle with
-  `role="slider"`. Arrow keys move it 4%, Page Up and Page Down 12%, Home and End to
-  the edges. A mouse can drag anywhere on the sheet. Touch drags from the handle, or
-  from anywhere on the sheet once the finger moves sideways. An up or down swipe still
-  scrolls the page.
-- The intro sweep waits 700ms, moves the scanner from 40% to 34%, then back to 40%,
-  with the ease-out curve. Any key or drag stops it. Under reduced motion it never
-  plays, and the scanner rests at 40%.
-- Status ("reading", the character count, or the fallback) sits in `font-machine`.
-  The read checks ("What the software found") are four ruled rows: a primary check, a
-  red x, a spinner while a read runs, and a dash when no PDF read was possible, so no
-  mark claims a check that did not run. Labels on the sheet fade out when
-  the scanner covers them, and hide below `sm`, where a plain caption row replaces
-  them.
+- The hero fan (`landing-hero.astro`): five sample people from five fields
+  (education, healthcare, business, creative, software), each in the first colored
+  look of their field (`presetsOfField`), cut to three sections and cut again by the
+  band's bottom edge. Each page sits in a slot from -2 to 2. On load the pages rise
+  from the band's edge, the middle one first (`landing-fan-rise`, 80ms per slot). As
+  the page scrolls through its first screen, a scroll timeline runs `--fan` from 0 to
+  1, which opens the fan wider and lower (`landing-fan`). A browser without scroll
+  timelines keeps the closed fan.
+- The field rows (`landing-marquee.astro`, `landing-field-card.astro`,
+  `landing-velocity-row.tsx`, `landing-velocity-track.tsx`): two rows of sample
+  CVs, one card per field of work in each. The first row takes each field's first
+  colored look, and the second takes the next look on another layout, with the
+  fields shifted by half so the same person never passes right above. Each card
+  shows the top four fifths of the page at 16rem to 22rem wide, then the person's
+  role, the field, and the layout name. The rows drift in opposite directions at 2%
+  of their width per second, and the page scroll adds speed (motion's `useVelocity`
+  on `scrollY`, through a spring: 1000px/s of scroll makes them six times faster).
+  Scrolling up turns both around. They keep moving under the pointer, and every
+  card stays a link, the copied half included (it is `aria-hidden` and out of the
+  tab order, not `inert`). Keyboard focus on a card holds both still. Once a row moves, its thumbnails drop
+  `content-visibility: auto` one per idle moment (`landing-track-warmup.ts`), so no
+  page lays out mid-frame and no single frame lays out all 32. Off screen, a row
+  stops moving. Under reduced motion the
+  rows never move, make no copy, and scroll sideways instead.
 
 ### Composition
 
@@ -731,95 +742,108 @@ section heading (`landing-section-heading.astro`) is large
 (`clamp(2.375rem,5.2vw,4.25rem)`, `max-w-[18ch]`), with its line of body text under
 it at `56ch`.
 
-- Numbers (`landing-stats.astro`): a full-width strip right under the hero, closed by
-  a hairline. Large numerals in the brand face over a short label. Only "0 paid
-  plans" is blue, the one accent.
-- Pillars (`landing-pillars.astro`): free, open source, and local-first as three
-  statement rows between hairlines. Each row is a large heading on the left and one
-  sentence on the right. No icons.
-- Steps (`landing-steps.astro`): four steps in columns. Each starts with a large blue
-  numeral that sits on a 2px line, and the line fills with the primary as the
-  section scrolls into view.
-- Hero (`landing-hero.astro`): a full-width primary band that fills the first
-  screen (`min-h-svh`) and starts behind the navbar. On it the navbar is white, with
+- Hero (`landing-hero.astro`): a full-width primary band that starts behind the
+  navbar, everything centered. On it the navbar is white, with
   a white logo tile (`onBrand` on `LandingNavbar`, `public/logo-on-primary.svg`),
-  until it turns into the pill. The band runs from `--band-top` to `--band`: the
-  primary in light mode, a deeper blue in dark mode, because the fill blue at screen
-  size is too bright on a dark page. Left: the headline in white with its last phrase
-  at 70% white, the deck, a white "Build your CV" button, and a ghost "Browse
-  templates" link. Right: three real sample pages (Klasik, Kode, Tebal) drawn with
-  `ResumeThumbnail`, stacked at angles and cut by the band's bottom edge. Below `lg`
-  the pages follow the text.
-- Templates (`landing-marquee.astro`, `landing-marquee-card.astro`): the heading
-  and deck, then every template in two full-width rows of cards. Each card is the
-  top of a real sample page (`ResumeThumbnail`, cut to the first section to keep the
-  page light) over the template name, and links to `/template?template=<id>`. A
-  script repeats each row once and moves the top row left and the bottom row right,
-  90 seconds per loop (`landing-marquee` in `globals.css`). Hover or focus on a row
-  pauses it, and an outline Pause button pauses both. With no script or with reduced
-  motion, nothing moves and the button stays hidden: each row is a strip that
-  scrolls sideways, lined up with the page's left edge.
-- ATS (`landing-ats.astro`): the section heading, then the three paragraphs at
-  reading size on 7 columns, the first in the foreground color. On the right, what
-  an ATS needs: three rules as rows between hairlines, each a heading in the brand
-  face over one sentence. No icons and no card.
-- Read-back (`landing-read-back.astro`): heading over 6 columns beside the deck, then
-  the draft row (first name, last name, role, look, primary action) and the reader
-  sheet (`landing-readers.tsx`).
-- Features (`landing-features.astro`, `landing-feature-card.astro`): the section
-  heading, then a spec sheet on three columns from `lg` (two from `sm`), with no
-  cards and no icons. Each feature sits under a hairline: a heading in the brand face,
-  written as the phrase people search for, and one or two sentences. Profiles opens
-  the sheet two columns wide with three example profile chips. Offline closes it
-  across the full row with the download action for the visitor's system and the
-  three system logos.
-- Roles (`landing-roles.astro`, `landing-role-row.astro`): six roles as rows
-  between hairlines on 7 columns. Each row links to its template: a large heading
-  in the brand face, one sentence, and the template name with an arrow. From `lg`, a
-  sticky page on the right shows the first role's template, and switches to a row's
-  template while that row is hovered or focused (`[data-roles]` with `:has()` in
-  `globals.css`, no script). Below `lg`, each row shows its own small page.
-- Résumé or CV (`landing-cv-resume.astro`): the section heading with the note, then
-  the two words set very large side by side, split by a hairline, each over its
-  explanation. One column below `md`.
+  until it turns into the pill. The band runs from `--band-top` to `--band`: a
+  cobalt one step darker than the primary in light mode, so body text at 85% white
+  passes AA over the whole gradient, and a deeper blue in dark mode, because the fill
+  blue at screen size is too bright on a dark page. The headline in white with
+  its second line at 70% white (large text, 3.9:1 or more), the deck at 85% white, a
+  white "Build your CV" button, and a ghost "Browse templates" link, then one line of
+  facts: the template count, the language count, and "No account needed". The star
+  count lives in the navbar and the open-source strip only. Under them, the fan of
+  five sample pages (see "Signature: the paper").
+- Fields (`landing-marquee.astro`): right under the hero, so it takes top and
+  bottom padding. The section heading and its body, centered over the full-width
+  rows, with no button: each card links to its template (see "Signature: the paper").
+- What hiring software reads (`landing-ats-read.astro`): one sample person drawn
+  twice in one muted panel, the page on the left and, on the right, the text that the
+  `.txt` export writes for that same page (`resumeToText`), in mono. Both halves fade
+  out at the same height. This is the ATS promise shown, not claimed.
+- Features (`landing-features.astro`, `landing-feature-*.astro`): what "free"
+  covers, as five tiles in two sizes (`landing-feature-tile.astro`), then a plain row,
+  then the open-source strip.
+  The order of size is the order of doubt. The lead tile (4 of 6 columns, two rows
+  tall, the cobalt band gradient, a heading at `clamp(1.875rem,3.4vw,2.75rem)`)
+  promises the free download, with the creative sample person's page tilting out of
+  its corner and the three file cards (named after her) in front. Four mid tiles (`bg-muted/60`, a ring, a heading at
+  `text-2xl`): import, the checklist, the tracker with its keyword match, and
+  profiles. Each tile ends in a small picture of the feature drawn from the app's own
+  parts, never a skeleton. Below `lg` the tiles stack in two columns, the lead tile
+  across both. Under the tiles, the smaller features as one row of plain text with
+  rules between them, no cards (`landing-feature-extras.astro`): offline (a no-connection mark and what
+  still works, with no download: the Desktop section sells the app), languages (each by its own name, the page's first in
+  `primary-ink`), and the photo. Last, the open-source strip
+  (`landing-open-source.astro`): on the left the claim, a filled GitHub button, the
+  star count, and the license, each fact with its icon (a star, the scales); on the right "Built in the open" with the
+  contributors row (`landing-contributors.tsx`): faces from the build, then
+  refreshed from the Worker's daily list, and an invitation. The strip has one
+  GitHub call, its button. Every picture frame on the page takes
+  `pointer-events-none select-none`, so a drawn switch, tab, or field never takes a
+  click.
 - Local (`landing-local.astro`): the one dark band on the page, full width, on
-  `--ink` in both themes, so it stays dark in the dark theme too. The section heading
-  size in white, the body at 70% white, then three facts under white hairlines (no
-  account, no upload, your own backup), each a heading in the brand face over one
-  sentence, then a link to `/privacy`. It is static HTML, with no island.
-- FAQ (`landing-faq.astro`, `landing-faq.tsx`): the section heading with the GitHub
-  issues link under it, then the questions in two columns from `lg`, each its own
-  `Accordion` at `rounded-xl`: the first half, then the rest. Each answer says only
-  what ships. Panels use `hiddenUntilFound`, so closed answers stay in the HTML for
-  search and find-in-page.
-- Close (`landing-closure.astro`): first "Built in the open" under a hairline, with
-  the contributors row (`landing-contributors.tsx`): the contributors' faces (from
-  the build, then refreshed from the Worker's daily list), an invitation to
-  translate, fix a bug, or build a feature, and a plain "Contribute on GitHub" link.
-  Then the last push: a full-width primary band on `--band-top` to `--band`, the same
-  as the hero, so the page ends where it starts. A very large white heading, the body
-  at 80% white, and the actions (`landing-closure-actions.tsx`): a white primary
-  button that carries any draft typed in the read-back demo into the editor, and the
-  templates and download icon buttons in white on a faint white fill (`onBrand` on
-  `landing-secondary-actions.tsx`).
-- Footer (`landing-footer.astro`): over a top hairline, a brand column of 4 (wordmark,
-  tagline, the three pillars as outline chips, a GitHub button with the star count
-  (from the build, then refreshed from the Worker's hourly count), and the byline), beside four link groups: Product (editor,
-  templates, download, changelog), Resources (all guides, each guide by its heading,
-  privacy), Open source (GitHub, contributing, bug report, feature request), and
-  Support Lanjut (a one-line note over the donation links). A bottom row under a second hairline holds the copyright and plain
-  links to the home page in English and Bahasa Indonesia, the current one marked.
+  `--ink` in both themes. On the left the promise ("The only sign-up form is your
+  CV."), its body at 70% white, and an outline button to `/privacy` with no icon. On
+  the right, two forms drawn from the app's parts (`landing-local-forms.astro`):
+  behind, a faint "Create an account" form (email, password, card number, Sign up),
+  tilted back; in front, the editor's Personal Information card filled with the
+  business sample person, which ends in "Saved on this device" where the other form
+  has its sign-up button. Under both, across the band, three facts in the ruled row
+  of the smaller features (`landing-local-facts.astro`): saved as you type, moves in
+  one file, no account to delete. It is static HTML, with no island.
+- Desktop (`landing-desktop.astro`): the picture on the left this time, so it does not
+  mirror the band above, and the text first in the HTML, so a phone reads the heading
+  first. The picture is three parts of the app: the "Work with an AI assistant"
+  switch, a request to the assistant, and the toast the editor shows after the change,
+  with its Undo. The buttons are the download and the AI assistant guide.
+- Markdown (`landing-markdown.astro`): the code mode's split view, drawn from its parts:
+  the Form/Code switch, the format tabs, Markdown with line numbers from the code
+  mode's own writer (`interchangeToMarkdown`), and the same person's page beside it.
+  Below `sm` the page drops out and the code shows alone, as in the editor.
+- Guides (`landing-guides.astro`, `landing-guide-item.astro`): the heading, body, and
+  All guides button on 5 columns, and the guides as rows of one soft rounded panel on 7
+  (`bg-muted`, a faint ring, no hard rule and no cards). Each row has an icon tile, the
+  heading, and the full `description` from the content collection, with no date and
+  no clamp. The heading's link covers the row. Below `lg` the panel sits under the heading.
+- The landing page has no underlined text links in its sections. A link that leads
+  somewhere is a button (`buttonVariants`, outline or secondary), with an icon only
+  where the icon names the place: GitHub, a guide, the privacy page, a download.
+- FAQ (`landing-faq.astro`, `landing-faq-item.astro`): one boxed accordion drawn like
+  the app's `Accordion`, the first question open. Each question is a native
+  `<details>` with a shared `name`, so it needs no script, one answer opens at a time,
+  and every answer stays in the HTML for search and find-in-page. It opens by height
+  where the browser can animate to `auto` (`.landing-faq-item` in `globals.css`).
+  The section is one centered column (`max-w-3xl`): the heading on top, the
+  questions in one soft rounded panel like the guides, and the GitHub issues link under
+  the last question. The open question lifts to the page color. An answer that a
+  guide covers ends with a link to it (`FAQ_GUIDES`). Each answer says only what ships.
+- Close (`landing-closure.astro`): the last push, a full-width primary band on `--band-top` to `--band`, centered
+  like the hero, so the page ends where it starts. The heading is the name itself as
+  a question, "Lanjut?", at `clamp(4.5rem,14vw,10rem)`, then one line that says what
+  the word means, the body at 85% white, a white "Build your CV" link that opens the workspace's create
+  sheet, and a ghost download link that names the visitor's system
+  (`landing-download-button.astro`). The close is static HTML, with no island.
+- Footer (`landing-footer.astro`): a dark sheet on the cobalt band, in the `--ink` of
+  the Local band, so the page keeps one dark. The footer is `--band`, so on the home
+  page the close runs straight into it. From `md` the sheet is inset with a rounded
+  top. Below `md` it runs edge to edge with square corners. Space groups its parts,
+  never a rule. The left holds the name in the brand font, one line on what Lanjut
+  does, and the donation ask with Saweria and SociaBuzz as two filled chips. The
+  right holds three link groups under sentence-case labels: Product (editor,
+  templates, download, changelog), Resources (all guides and privacy: the Guides
+  section names each guide), and Open source (GitHub, contributing, bug report,
+  feature request). The foot holds the copyright and plain links to the home page
+  in each language, the current one marked. An arrow marks a link that leaves the
+  site. Below `sm` the groups stack in one column, and every link spans the full
+  width; below `lg` every link is 44px tall.
 
-Surfaces are four: `bg-secondary` fills, 1px `border-border` outlines, `--ink` panels,
-and the one inverted band of the Local section. `--ink` marks machine content only.
-Never put human copy on it.
+Surfaces are four: white paper, the cobalt bands (the hero, the lead tile, the close, and the footer), the muted tiles, and the `--ink` of the Local band and the footer.
 
 ### Controls
 
-- Read-back controls are 44px tall (`h-11`): the draft fields, the look select, and
-  the primary action. The scanner handle is 44px (`size-11`).
-- Every landing action button is `size="lg"` at `h-11 px-5`: the hero actions, the
-  import link, the download action, the close actions, the guide card, and the
+- The hero and close actions are `size="lg"` at `h-12 px-6 text-base`. Every other
+  landing action button is `size="lg"` at `h-11 px-5`: the guide card and the
   download page.
 - The desktop nav is 56px tall (`h-14`). Its buttons are 40px (`h-10`, `size-10`).
   The logo takes no hover fill while the nav floats as a pill.
@@ -833,27 +857,26 @@ Never put human copy on it.
 - The nav bars use `rounded-[calc(var(--radius-md)+0.5rem)]`. Their buttons sit 8px
   inside the edge, so the two curves stay concentric: the desktop pill is `h-14`
   around 40px buttons, and the mobile bar is `h-12.5` around 36px buttons.
-- Ink plates, the reader sheet, and the FAQ use `rounded-xl`. Chips and template
-  thumbnails use `rounded-md`, and the sheet labels `rounded-sm`. The scanner handle
-  stays a circle.
+- The bento tiles use `rounded-xl`. The cards inside them use `rounded-lg`. Chips and template
+  thumbnails use `rounded-md`, and the hero pages round only their top corners.
 - `data-world` sits on `<body>` (the `world` prop of `RootLayout`), so popups that
   portal out of the page (select, dropdown, tooltip) share the same tokens.
 
 ### Accent budget
 
-- The logo cobalt (`--primary`) fills the primary actions, takes the one accent word
-  in the hero headline, the file icons of the export card, marks the focus ring, and rings the picked look with its
-  check. Link hover may use it.
-- Everything else stays neutral: the desktop nav is all ghost buttons, in this
-  order: Guides, Templates, Download, "Build your CV", the GitHub link
-  with the star count, a hairline, then the theme toggle and the settings menu. The
-  parser check icons are `--foreground`.
+- The logo cobalt (`--primary`) fills the bands, the lead tile, and the primary
+  actions, fills the checklist bar and checks, rings the active profile, marks the
+  matched keywords, and marks the focus ring. Link hover may use it.
+- The desktop nav is a three-column grid: the wordmark on the left; Guides,
+  Templates, and Download as ghost buttons in the center; and the GitHub link (its
+  star count from `lg`), the theme toggle, the settings menu, and a filled "Build your
+  CV" button on the right. On the hero band that button is white, and in the pill it
+  is the primary fill.
 - GitHub and Linux use their usual marks from Simple Icons
   (`apps/web/src/components/shared/brand-icons.tsx`), not Phosphor's versions.
   Apple and Windows keep Phosphor's filled logos.
-- `--scanner` is the brighter blue. It belongs to the scanner line and handle only.
-- No section is carpeted in blue. The large color fields on the page are `--ink`,
-  not cobalt.
+- Only the hero and the close are carpeted in blue. Every section between them sits
+  on the page background, with the one `--ink` band of Local.
 
 ## Constraints inherited from AGENTS.md
 
@@ -872,14 +895,16 @@ The live values are in [`apps/web/src/styles/globals.css`](apps/web/src/styles/g
 
 ```css
 :root {
-  --background: oklch(0.985 0.004 250);
-  --foreground: oklch(0.21 0.02 260);
-  --primary: oklch(0.55 0.2 262);
-  --primary-foreground: oklch(0.99 0.005 250);
-  --muted: oklch(0.965 0.008 250);
-  --muted-foreground: oklch(0.5 0.02 255);
-  --border: oklch(0.91 0.01 250);
-  --ring: oklch(0.55 0.2 262);
+  --background: oklch(0.975 0 0);
+  --foreground: oklch(0.2 0 0);
+  --card: oklch(1 0 0);
+  --primary: oklch(0.52 0.2 262);
+  --primary-foreground: oklch(1 0 0);
+  --muted: oklch(0.95 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --border: oklch(0.89 0 0);
+  --input: oklch(0.64 0 0);
+  --ring: oklch(0.52 0.2 262);
   --radius: 1rem;
 }
 ```

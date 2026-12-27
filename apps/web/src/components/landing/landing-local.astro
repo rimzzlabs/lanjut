@@ -1,9 +1,12 @@
 ---
 import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
-import { ArrowRightIcon } from "@phosphor-icons/react";
+import { buttonVariants } from "@lanjut/ui/components/button";
+import { cn } from "@lanjut/ui/lib/utils";
 import HeadingText from "@/components/shared/heading-text.astro";
 import { PRIVACY_PATHNAME } from "@/lib/routes";
+import LandingLocalFacts from "./landing-local-facts.astro";
+import LandingLocalForms from "./landing-local-forms.astro";
 
 interface Props {
   locale: Locale;
@@ -11,47 +14,40 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getTranslator(locale, "landing.proof");
-const FACTS = ["noAccount", "noUpload", "backup"] as const;
 ---
 
-{/* The one dark band on the page, dark in both themes. It backs the
-    local-first pillar with three facts and a link to the page that lists
-    every network call. */}
-<section class="mb-24 bg-(--ink) text-white md:mb-36 dark:border-y dark:border-white/10">
-  <div class="mx-auto w-11/12 max-w-6xl py-20 md:py-32">
-    <h2
-      class="landing-reveal max-w-[16ch] text-[clamp(2.375rem,5.2vw,4.25rem)] leading-[0.96] font-extrabold tracking-[-0.04em] text-balance"
-    >
-      <HeadingText text={t("heading")} />
-    </h2>
-    <p
-      class="landing-reveal mt-6 max-w-[56ch] text-base text-pretty text-white/70 sm:text-lg"
-    >
-      {t("body")}
-    </p>
+{/* The one dark band on the page, dark in both themes. The promise on the
+    left, the picture of it on the right (the CV form over the account form it
+    replaces), and under both, three facts about what stays on the device. */}
+<section class="mb-24 overflow-clip bg-(--ink) text-white md:mb-36 dark:border-y dark:border-white/10">
+  <div
+    class="mx-auto grid w-11/12 max-w-6xl grid-cols-1 items-center gap-14 py-20 md:py-24 lg:grid-cols-12 lg:gap-16"
+  >
+    <div class="landing-reveal lg:col-span-6">
+      <h2
+        class="max-w-[14ch] text-[clamp(2.375rem,5.2vw,4.25rem)] leading-[0.96] font-extrabold tracking-[-0.04em] text-balance"
+      >
+        <HeadingText text={t("heading")} />
+      </h2>
+      <p class="mt-6 max-w-[44ch] text-base text-pretty text-white/70 sm:text-lg">
+        {t("body")}
+      </p>
+      <a
+        href={localizePath(PRIVACY_PATHNAME, locale)}
+        class={cn(
+          buttonVariants({ variant: "outline", size: "lg" }),
+          "mt-9 border-white/20 bg-transparent px-4 text-white hover:border-white/35 hover:bg-white/5 hover:text-white focus-visible:ring-white/60 dark:border-white/20 dark:bg-transparent dark:hover:bg-white/5",
+        )}
+      >
+        {t("privacyLink")}
+      </a>
+    </div>
 
-    <ul class="mt-14 grid grid-cols-1 gap-10 md:mt-20 md:grid-cols-3 md:gap-8">
-      {
-        FACTS.map((fact, index) => (
-          <li
-            class="landing-reveal border-t border-white/20 pt-6"
-            style={`--stagger: ${index}`}
-          >
-            <h3 class="font-brand text-2xl font-extrabold tracking-[-0.03em] md:text-3xl">
-              {t(`${fact}.title`)}
-            </h3>
-            <p class="mt-3 text-pretty text-white/70">{t(`${fact}.body`)}</p>
-          </li>
-        ))
-      }
-    </ul>
-
-    <a
-      href={localizePath(PRIVACY_PATHNAME, locale)}
-      class="mt-12 inline-flex items-center gap-2 rounded-xs font-semibold underline underline-offset-4 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:mt-16"
-    >
-      {t("privacyLink")}
-      <ArrowRightIcon aria-hidden="true" className="size-4" />
-    </a>
+    <div class="lg:col-span-6">
+      <LandingLocalForms locale={locale} />
+    </div>
+  </div>
+  <div class="mx-auto w-11/12 max-w-6xl pb-6 md:pb-10">
+    <LandingLocalFacts locale={locale} />
   </div>
 </section>

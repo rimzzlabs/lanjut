@@ -1,0 +1,56 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import type { TemplateField } from "@lanjut/resume/template-presets";
+import { FileDocIcon, FilePdfIcon, FileTextIcon } from "@phosphor-icons/react";
+import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
+import { fieldSamplePreview } from "@/components/editor/sample-preview";
+
+interface Props {
+  locale: Locale;
+  field: TemplateField;
+  fileName: string;
+}
+
+const { locale, field, fileName } = Astro.props;
+const t = getTranslator(locale, "landing.free.visual");
+const FILES = [
+  { key: "pdf", ext: "pdf", Icon: FilePdfIcon },
+  { key: "docx", ext: "docx", Icon: FileDocIcon },
+  { key: "txt", ext: "txt", Icon: FileTextIcon },
+] as const;
+---
+
+{/* The sample page tilts out of the tile's corner, and the three files it
+    downloads as sit in front of it. The page swings in first, then the files
+    slide in one by one. */}
+<div aria-hidden="true" class="pointer-events-none select-none relative h-52 sm:h-80 lg:h-[22rem]">
+  <div
+    class="landing-cue-page absolute right-[-6%] bottom-[-38%] w-[62%] max-w-[22rem] rotate-[-5deg] overflow-hidden rounded-md bg-white shadow-[0_2px_4px_rgb(0_0_0/0.12),0_40px_80px_-30px_rgb(0_10_40/0.7)]"
+  >
+    <ResumeThumbnail resume={fieldSamplePreview(field, locale)} template="awal" />
+  </div>
+  <ul class="absolute bottom-0 left-0 flex w-[min(15rem,62%)] flex-col gap-2.5">
+    {
+      FILES.map((file, index) => (
+        <li
+          class="landing-cue-slide flex items-center gap-3 rounded-lg bg-white p-2.5 text-neutral-950 shadow-lg"
+          style={`--cue: ${index + 3}`}
+        >
+          <span
+            class="landing-cue-pop flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"
+            style={`--cue: ${index + 5}`}
+          >
+            <file.Icon className="size-5" />
+          </span>
+          <span class="min-w-0">
+            <span class="block text-sm font-semibold">{t(file.key)}</span>
+            <span class="block truncate text-xs text-neutral-600">
+              {fileName}.{file.ext}
+            </span>
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</div>

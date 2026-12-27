@@ -1,5 +1,4 @@
 import type { ImportResult, ParseOptions } from "@lanjut/resume/import";
-import type { ExtractResult } from "@lanjut/resume/import/extract";
 import type { TemplateId } from "@lanjut/resume/templates";
 import type { ResumePreview } from "../resume-preview";
 
@@ -12,7 +11,6 @@ export interface PdfJobs {
     input: { preview: ResumePreview; template: TemplateId };
     output: Uint8Array;
   };
-  extract: { input: { bytes: Uint8Array }; output: ExtractResult };
   import: {
     input: { bytes: Uint8Array; options: ParseOptions };
     output: ImportResult;
@@ -44,11 +42,6 @@ async function render(input: PdfJobInput<"render">) {
   return renderResumePdf(input);
 }
 
-async function extract(input: PdfJobInput<"extract">) {
-  const { extractPdfText } = await import("@lanjut/resume/import/extract");
-  return extractPdfText(input.bytes);
-}
-
 async function importPdf(input: PdfJobInput<"import">) {
   const { importResumeFromPdf } = await import("@lanjut/resume/import");
   return importResumeFromPdf(input.bytes, input.options);
@@ -62,7 +55,6 @@ async function warmUp(input: PdfJobInput<"warmUp">) {
 
 const RUNNERS: PdfJobRunners = {
   render,
-  extract,
   import: importPdf,
   warmUp,
 };

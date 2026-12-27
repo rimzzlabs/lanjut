@@ -4,7 +4,7 @@ description: "A complete ATS-friendly resume example, shown in five free templat
 heading: "ATS resume example, section by section"
 lead: "Below is one complete résumé, the sample that ships with Lanjut, in five of its twenty templates. Click any one to see every page. Under them is the same résumé as plain text. That text is what an applicant tracking system (ATS) works from. If it reads in the right order, the résumé does its job."
 published: "2026-11-01"
-updated: "2026-11-02"
+updated: "2026-12-27"
 order: 1
 ---
 
@@ -68,7 +68,18 @@ If your skills are stronger than your experience, open the **Section order** men
 
 ## How to check your own résumé
 
-Open your PDF, select all the text, and paste it into a plain text editor. If the result reads in the right order, with your name first and each heading followed by its entries, a parser can read it too. The home page of Lanjut runs this same check on a real PDF while you watch.
+Open your PDF, select all the text, and paste it into a plain text editor. If the result reads in the right order, with your name first and each heading followed by its entries, a parser can read it too. The home page of Lanjut shows the sample beside the text an ATS pulls out of it.
+
+## Pick a template for your kind of job
+
+Every template keeps the same reading order, so any of them works with an ATS. These are good places to start:
+
+- **First job or fresh graduate**: [Awal](/template?template=awal), a clean single column with room for education, projects, internships, and organizations.
+- **Software engineer**: [Kode](/template?template=kode), monospace headings and dates over an easy body, with dotted rules and contact icons.
+- **Strict job portals**: [Polos](/template?template=polos), a plain, Harvard-style page in an Arial-like sans. The safest choice for strict tracking systems.
+- **Law, finance, and formal roles**: [Klasik](/template?template=klasik), a traditional all-serif page with a centered name and quiet headings.
+- **Research and teaching**: [Kertas](/template?template=kertas), an academic page in a Times-like serif, with bold ruled headings.
+- **A long career on one page**: [Ringkas](/template?template=ringkas), the most compact layout, with tight spacing to fit years of experience.
 
 ## Use this example
 

@@ -1,0 +1,87 @@
+---
+import { type Locale, routing } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { fieldSample } from "@lanjut/resume/field-samples";
+import { plainOf } from "@lanjut/resume/readiness-sample";
+import { A, pipe } from "@mobily/ts-belt";
+import { UserIcon, WifiSlashIcon } from "@phosphor-icons/react";
+import LandingFeatureExtra from "./landing-feature-extra.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslator(locale, "landing.free");
+const nurse = fieldSample("healthcare", locale).header.fields;
+// Each language by its own name, the page's language first.
+const languages = pipe(
+  routing.locales,
+  A.sort((a, b) => Number(b === locale) - Number(a === locale)),
+  A.map((code) => ({ code, name: getTranslator(code, "language")(code) })),
+);
+---
+
+{/* The three smaller features in one row of plain text, so they read as the
+    footnotes of the tiles above, not as three more tiles. */}
+<ul
+  class="mt-14 grid grid-cols-1 divide-y divide-border border-y border-border md:mt-16 md:grid-cols-3 md:divide-x md:divide-y-0 md:border-y-0"
+>
+  <LandingFeatureExtra
+    stagger={0}
+    title={t("tiles.offline.title")}
+    body={t("tiles.offline.body")}
+  >
+    <div aria-hidden="true" class="flex items-center gap-3 text-sm">
+      <span
+        class="landing-cue-pop flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-ink"
+      >
+        <WifiSlashIcon weight="duotone" className="size-5" />
+      </span>
+      <span class="min-w-0 font-medium text-pretty">{t("tiles.offline.status")}</span>
+    </div>
+  </LandingFeatureExtra>
+
+  <LandingFeatureExtra
+    stagger={1}
+    title={t("tiles.languages.title")}
+    body={t("tiles.languages.body")}
+  >
+    <ul aria-hidden="true" class="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+      {
+        languages.map((language, index) => (
+          <li
+            lang={language.code}
+            style={`--cue: ${index}`}
+            class:list={[
+              "landing-cue-rise",
+              index === 0 ? "text-primary-ink" : "text-muted-foreground",
+            ]}
+          >
+            {language.name}
+          </li>
+        ))
+      }
+    </ul>
+  </LandingFeatureExtra>
+
+  <LandingFeatureExtra
+    stagger={2}
+    title={t("tiles.photo.title")}
+    body={t("tiles.photo.body")}
+  >
+    <div aria-hidden="true" class="flex items-center gap-3">
+      <span
+        class="landing-cue-pop flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary-ink"
+      >
+        <UserIcon weight="duotone" className="size-5" />
+      </span>
+      <span class="min-w-0 text-sm">
+        <span class="block truncate font-semibold">
+          {plainOf(nurse.firstName)} {plainOf(nurse.lastName)}
+        </span>
+        <span class="block truncate text-muted-foreground">{plainOf(nurse.jobTitle)}</span>
+      </span>
+    </div>
+  </LandingFeatureExtra>
+</ul>

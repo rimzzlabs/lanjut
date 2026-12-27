@@ -1,0 +1,46 @@
+---
+import { cn } from "@lanjut/ui/lib/utils";
+
+interface Props {
+  /** lead: the one cobalt tile that carries the page's main promise. */
+  size: "lead" | "mid" | "small";
+  title: string;
+  body: string;
+  /** Orders tiles that come into view together, 90ms apart. */
+  stagger?: number;
+  class?: string;
+}
+
+const props = Astro.props;
+const TITLE_CLASS = {
+  lead: "max-w-[16ch] text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.02] tracking-[-0.035em]",
+  mid: "text-xl md:text-2xl tracking-[-0.025em]",
+  small: "text-lg md:text-xl tracking-[-0.02em]",
+} as const;
+---
+
+{/* One feature: its name, one sentence, then a small picture of it at the
+    bottom. The size sets the heading scale, so the tiles read big to small. */}
+<li
+  class={cn(
+    "landing-reveal relative flex min-h-64 flex-col overflow-clip rounded-xl p-6 md:p-7",
+    props.size === "lead"
+      ? "bg-linear-to-br from-(--band-top) to-(--band) text-white"
+      : "bg-muted/60 ring-1 ring-border dark:bg-muted/40",
+    props.class,
+  )}
+  style={`--stagger: ${props.stagger ?? 0}`}
+>
+  <h3 class={cn("font-extrabold text-balance", TITLE_CLASS[props.size])}>
+    {props.title}
+  </h3>
+  <p
+    class={cn(
+      "mt-3 max-w-[42ch] text-pretty",
+      props.size === "lead" ? "text-base text-white/85 sm:text-lg" : "text-muted-foreground",
+    )}
+  >
+    {props.body}
+  </p>
+  <div class="relative mt-auto pt-6"><slot /></div>
+</li>

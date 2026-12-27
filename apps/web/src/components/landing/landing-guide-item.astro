@@ -1,0 +1,42 @@
+---
+import type { Icon } from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+
+interface Props {
+  heading: string;
+  description: string;
+  href: string;
+  icon: Icon;
+}
+
+const props = Astro.props;
+const GuideIcon = props.icon;
+---
+
+{/* One guide as a row of the panel. The heading's link covers the whole row,
+    so the row is one target with no second link inside it. */}
+<li class="group relative flex items-start gap-4 p-5 transition-colors duration-(--motion-1) hover:bg-muted md:gap-5 md:p-6">
+  <span
+    aria-hidden="true"
+    class="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary-ink"
+  >
+    <GuideIcon className="size-5" weight="duotone" />
+  </span>
+  <div class="min-w-0 flex-1">
+    <h3 class="text-base font-bold tracking-[-0.015em] text-balance md:text-lg">
+      <a
+        href={props.href}
+        class="outline-none after:absolute after:inset-0 focus-visible:after:ring-3 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+      >
+        {props.heading}
+      </a>
+    </h3>
+    <p class="mt-1.5 text-sm text-pretty text-muted-foreground md:text-[0.9375rem]">
+      {props.description}
+    </p>
+  </div>
+  <ArrowRightIcon
+    aria-hidden="true"
+    className="mt-1 size-4 shrink-0 text-muted-foreground transition-[translate,color] duration-(--motion-1) ease-out group-hover:translate-x-0.5 group-hover:text-foreground"
+  />
+</li>

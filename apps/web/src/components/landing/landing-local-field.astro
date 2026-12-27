@@ -1,0 +1,32 @@
+---
+import { cn } from "@lanjut/ui/lib/utils";
+
+interface Props {
+  label: string;
+  /** Empty draws a blank input, as an unfilled sign-up form. */
+  value?: string;
+  /** ghost: a faint outline on the dark band, for the form Lanjut skips. */
+  tone?: "paper" | "ghost";
+  class?: string;
+}
+
+const props = Astro.props;
+const ghost = props.tone === "ghost";
+---
+
+{/* One labelled input, drawn as the editor draws it. */}
+<div class={cn("flex min-w-0 flex-col gap-1.5", props.class)}>
+  <span class={cn("text-xs font-medium", ghost ? "text-white/45" : "text-muted-foreground")}>
+    {props.label}
+  </span>
+  <span
+    class={cn(
+      "flex h-9 items-center rounded-md border px-3 text-sm",
+      ghost
+        ? "border-white/10 bg-white/[0.03]"
+        : "border-input bg-background text-foreground shadow-xs",
+    )}
+  >
+    <span class="truncate">{props.value}</span>
+  </span>
+</div>

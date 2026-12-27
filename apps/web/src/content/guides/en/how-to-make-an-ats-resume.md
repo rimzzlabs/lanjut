@@ -4,7 +4,7 @@ description: "How to make a resume an applicant tracking system can read: the fo
 heading: "How to make an ATS-friendly resume"
 lead: "An applicant tracking system (ATS) reads your résumé before a person does. It pulls the text out of your file and sorts it into fields. This guide shows how to make a résumé that comes through that step whole, in six steps."
 published: "2026-11-01"
-updated: "2026-11-22"
+updated: "2026-12-27"
 order: 2
 ---
 
@@ -63,6 +63,15 @@ This takes two minutes. Open your PDF, select all the text, copy it, and paste i
 
 If the pasted text reads cleanly, a parser can read it too. If it comes out jumbled, the layout is the problem, not the words.
 
+## Résumé or CV?
+
+The two words name the same kind of document in most of the world.
+
+- **Résumé**: in the United States and Canada, a short summary of your work, usually one or two pages, written for one job.
+- **CV** (curriculum vitae): in the UK, Europe, India, Indonesia, and much of the world, the everyday word for that same document. In the United States, a CV usually means a long academic record.
+
+The rules in this guide apply under either name. Keep it short for most jobs, and let it run longer for academic roles.
+
 ## A quick checklist
 
 - One column, read from top to bottom
@@ -83,4 +92,4 @@ Lanjut is built around these rules, so you can focus on what you write:
 3. Follow the readiness meter. It shows what is still missing and counts only your own words.
 4. Download a PDF, a .docx, or a .txt file.
 
-It is free, needs no account, and your résumé stays in your browser. The home page shows the text a parser reads back from a real PDF of the sample, so you can see the check from step 6 in action.
+It is free, needs no account, and your résumé stays in your browser. The home page shows the sample beside the text an ATS pulls out of it, the same result the check in step 6 gives you.

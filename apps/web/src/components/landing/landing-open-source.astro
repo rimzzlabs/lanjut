@@ -1,0 +1,84 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { buttonVariants } from "@lanjut/ui/components/button";
+import { O, pipe } from "@mobily/ts-belt";
+import { ScalesIcon, StarIcon } from "@phosphor-icons/react";
+import { GithubMarkIcon } from "@/components/shared/brand-icons";
+import { contributorsAtBuild } from "@/lib/contributors-build";
+import { formatStars } from "@/lib/github-stars";
+import { starsAtBuild } from "@/lib/github-stars-build";
+import { REPO_URL } from "@/lib/site";
+import { LandingContributors } from "./landing-contributors";
+
+interface Props {
+  locale: Locale;
+  pathname: string;
+}
+
+const { locale, pathname } = Astro.props;
+const t = getTranslator(locale, "landing.free");
+const tLanding = getTranslator(locale, "landing");
+const contributors = await contributorsAtBuild();
+// A star count GitHub did not answer stays out.
+const stars = pipe(
+  await starsAtBuild(),
+  O.map((value) => formatStars(locale, value)),
+);
+---
+
+{/* The open-source claim and the people behind it, side by side: the code on
+    the left, the faces that wrote it on the right. */}
+<div
+  class="landing-reveal mt-14 grid grid-cols-1 gap-10 rounded-xl bg-muted/60 p-6 ring-1 ring-border md:mt-16 md:p-8 lg:grid-cols-12 lg:gap-12 dark:bg-muted/40"
+>
+  <div class="lg:col-span-6">
+    <h3 class="text-xl font-extrabold tracking-[-0.025em] md:text-2xl">
+      {t("tiles.openSource.title")}
+    </h3>
+    <p class="mt-3 max-w-[48ch] text-pretty text-muted-foreground">
+      {t("tiles.openSource.body")}
+    </p>
+    <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a
+        href={REPO_URL}
+        target="_blank"
+        rel="noreferrer"
+        class={buttonVariants({ size: "lg", className: "h-11 px-4" })}
+      >
+        <GithubMarkIcon className="size-4" />
+        {t("openSourceCta")}
+        <span class="sr-only">{tLanding("newTab")}</span>
+      </a>
+      <ul class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        {
+          O.isSome(stars) && (
+            <li class="flex items-center gap-1.5">
+              <StarIcon aria-hidden="true" weight="fill" className="size-4 text-primary-ink" />
+              <span class="font-semibold text-foreground tabular-nums" data-github-stars>
+                {O.getWithDefault(stars, "")}
+              </span>
+              {t("visual.stars")}
+            </li>
+          )
+        }
+        <li class="flex items-center gap-1.5">
+          <ScalesIcon aria-hidden="true" className="size-4 text-primary-ink" />
+          {t("visual.license")}
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="lg:col-span-6 lg:border-l lg:border-border lg:pl-12">
+    <h3 class="text-sm font-semibold">{tLanding("openHeading")}</h3>
+    <div class="mt-4">
+      <LandingContributors
+        client:visible
+        locale={locale}
+        pathname={pathname}
+        contributors={contributors}
+      />
+    </div>
+  </div>
+</div>

@@ -4,7 +4,7 @@ description: "Contoh CV ATS lengkap dalam lima template gratis, plus versi teks 
 heading: "Contoh CV ATS, dibahas per bagian"
 lead: "Di bawah ini ada satu CV lengkap, yaitu contoh CV bawaan Lanjut, dalam lima dari 20 template yang ada. Klik salah satunya untuk melihat semua halamannya. Di bawahnya ada CV yang sama dalam bentuk teks biasa. Teks inilah yang dipakai sistem ATS (applicant tracking system). Kalau urutannya terbaca dengan benar, CV kamu aman."
 published: "2026-11-01"
-updated: "2026-11-02"
+updated: "2026-12-27"
 order: 1
 ---
 
@@ -68,7 +68,18 @@ Kalau keahlianmu lebih kuat daripada pengalamanmu, buka menu **Urutan bagian** d
 
 ## Cara mengecek CV kamu sendiri
 
-Buka PDF CV kamu, pilih semua teks, lalu tempel ke aplikasi catatan biasa. Kalau hasilnya terbaca dengan urutan yang benar, dengan nama di paling atas dan setiap judul bagian diikuti isinya, parser juga bisa membacanya. Halaman utama Lanjut menjalankan pengecekan yang sama pada PDF asli, langsung di depan kamu.
+Buka PDF CV kamu, pilih semua teks, lalu tempel ke aplikasi catatan biasa. Kalau hasilnya terbaca dengan urutan yang benar, dengan nama di paling atas dan setiap judul bagian diikuti isinya, parser juga bisa membacanya. Halaman utama Lanjut menunjukkan contoh CV di samping teks yang diambil ATS darinya.
+
+## Pilih template sesuai jenis kerjaanmu
+
+Semua template menjaga urutan baca yang sama, jadi semuanya bisa dibaca ATS. Ini titik awal yang pas:
+
+- **Kerja pertama atau fresh graduate**: [Awal](/id/template?template=awal), satu kolom yang rapi, dengan ruang untuk pendidikan, proyek, magang, dan organisasi.
+- **Software engineer**: [Kode](/id/template?template=kode), judul dan tanggal bergaya monospace di atas teks yang nyaman dibaca, dengan garis titik dan ikon kontak.
+- **Portal kerja yang ketat**: [Polos](/id/template?template=polos), halaman polos ala Harvard dengan font mirip Arial. Pilihan paling aman untuk ATS yang ketat.
+- **Hukum, keuangan, dan posisi formal**: [Klasik](/id/template?template=klasik), halaman serif klasik dengan nama di tengah dan judul yang kalem.
+- **Riset dan mengajar**: [Kertas](/id/template?template=kertas), halaman akademik dengan serif mirip Times dan judul tebal bergaris.
+- **Karier panjang dalam satu halaman**: [Ringkas](/id/template?template=ringkas), tata letak paling padat, dengan jarak rapat supaya pengalaman bertahun-tahun muat.
 
 ## Pakai contoh ini
 

@@ -1,0 +1,29 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = getTranslator(Astro.props.locale, "landing.proof.facts");
+const FACTS = ["saved", "backup", "account"] as const;
+---
+
+{/* What local-first means day to day, in the same ruled row as the smaller
+    features, so the band ends on facts and not on empty dark space. */}
+<ul
+  class="grid grid-cols-1 divide-y divide-(--ink-line) border-t border-(--ink-line) md:grid-cols-3 md:divide-x md:divide-y-0"
+>
+  {
+    FACTS.map((fact, index) => (
+      <li
+        class="landing-reveal py-6 md:px-8 md:py-8 md:first:pl-0 md:last:pr-0"
+        style={`--stagger: ${index}`}
+      >
+        <h3 class="text-lg font-extrabold tracking-[-0.02em]">{t(`${fact}.title`)}</h3>
+        <p class="mt-2 max-w-[38ch] text-pretty text-white/65">{t(`${fact}.body`)}</p>
+      </li>
+    ))
+  }
+</ul>

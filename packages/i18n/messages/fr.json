@@ -189,7 +189,7 @@
         "1_9_0": [
           {
             "title": "Un nouveau look",
-            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil. Les pages changent plus en douceur pendant que vous travaillez."
+            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil, plus rapide à charger et fluide au défilement, même sur téléphone. Les pages changent plus en douceur pendant que vous travaillez."
           },
           {
             "title": "Des modèles pour votre métier",
@@ -1907,48 +1907,90 @@
     "notDone": "Non terminé"
   },
   "landing": {
-    "srHeading": "Lanjut, un outil gratuit pour créer un CV ATS :",
-    "deck": "Choisissez un modèle, remplissez vos informations et téléchargez un PDF ou un fichier Word. Lanjut garde votre CV dans l'ordre que lisent les logiciels de recrutement, donc l'ATS reçoit le même CV que le recruteur. Sans compte, et votre CV reste sur votre appareil.",
-    "firstName": "Prénom",
-    "firstNamePlaceholder": "Votre prénom",
-    "lastName": "Nom",
-    "lastNamePlaceholder": "Votre nom",
-    "role": "Poste visé",
-    "rolePlaceholder": "Le poste que vous voulez",
-    "look": "Style",
-    "humanLabel": "Ce que voit le recruteur",
-    "machineLabel": "Ce que lit le logiciel de recrutement",
-    "scannerLabel": "Comparer les deux lectures",
-    "scannerValue": "{percent} % de la page en version mise en forme",
-    "reading": "Lecture de votre PDF…",
-    "readDone": "Relu depuis un vrai PDF · {chars, number} caractères",
-    "readFallback": "Export en texte brut. La lecture du PDF a échoué dans ce navigateur.",
-    "readersFound": "Ce que le logiciel a trouvé",
-    "checkName": "Nom trouvé",
-    "checkRole": "Poste trouvé",
-    "checkEmail": "E-mail trouvé",
-    "checkOrder": "Sections dans l'ordre",
-    "sampleNote": "Votre nom et votre poste, sur un contenu d'exemple.",
-    "cta": "Continuer dans l'éditeur",
-    "allTemplates": "Voir les vingt modèles",
-    "noAccount": "Sans compte. Rien n'est envoyé.",
-    "marquee": {
-      "heading": "Vingt modèles, tous gratuits.",
-      "body": "Chacun a ses propres polices et espacements, et tous gardent l'ordre simple, de haut en bas, que lit un ATS. Choisissez-en un maintenant, ou changez à tout moment dans l'éditeur.",
-      "pause": "Mettre en pause les modèles qui défilent"
+    "srHeading": "Lanjut, un créateur de CV ATS gratuit et open source :",
+    "deck": "Un créateur de CV gratuit et open source, avec {count} modèles compatibles ATS. Remplissez vos informations et téléchargez un PDF ou un fichier Word. Sans compte, sans inscription, sans filigrane.",
+    "facts": {
+      "label": "Lanjut en bref",
+      "templates": "modèles",
+      "languages": "langues",
+      "noAccount": "Sans compte"
     },
-    "lookAwal": "Simple et aéré",
-    "lookTebal": "Grand nom, titres épais",
-    "lookKlasik": "Classique, centré",
-    "lookKetik": "Style machine à écrire",
-    "lookTegas": "Titres à barre épaisse",
-    "closeHeading": "Créez votre prochain CV dès maintenant.",
-    "closeBody": "Gratuit, sans compte et rien à installer. Votre CV est prêt à télécharger quand vous l'êtes.",
+    "marquee": {
+      "heading": "Un exemple de CV pour votre métier.",
+      "body": "{count} modèles de CV compatibles ATS, classés par métier. Ouvrez-en un, remplacez l'exemple, et il devient votre CV."
+    },
+    "free": {
+      "heading": "Tout est gratuit. Même le téléchargement.",
+      "body": "Un créateur de CV gratuit, sans essai, sans filigrane, et rien à payer à la dernière étape.",
+      "tiles": {
+        "downloads": {
+          "title": "Téléchargez gratuitement, à chaque fois",
+          "body": "Un PDF pour les sites d'emploi, un fichier Word quand un recruteur le demande, et du texte brut pour les formulaires en ligne."
+        },
+        "import": {
+          "title": "Reprenez votre ancien CV",
+          "body": "Déposez un PDF. Lanjut le range en sections, et garde dans une liste chaque ligne qu'il ne sait pas placer."
+        },
+        "checklist": {
+          "title": "Sachez quand il est prêt",
+          "body": "Une liste montre ce qu'il manque encore à votre CV. Seuls vos propres mots comptent."
+        },
+        "tracker": {
+          "title": "Suivez chaque candidature",
+          "body": "Gardez chaque offre au même endroit. Collez l'annonce pour voir quels mots-clés manquent à votre CV."
+        },
+        "profiles": {
+          "title": "Un profil par type de poste",
+          "body": "Chaque profil garde ses CV, ses coordonnées et son résumé, donc un nouveau CV commence déjà rempli."
+        },
+        "offline": {
+          "title": "Fonctionne hors ligne",
+          "body": "Après votre première visite, le site fonctionne sans connexion. Les polices d'un modèle se téléchargent la première fois que vous l'utilisez.",
+          "status": "Ouvrir, modifier et exporter sans connexion"
+        },
+        "languages": {
+          "title": "Dans votre langue",
+          "body": "L'application et les libellés fixes de votre CV suivent la langue choisie."
+        },
+        "photo": {
+          "title": "Une photo, si vous voulez",
+          "body": "Ajoutez-en une là où les employeurs l'attendent. Elle ne change jamais le texte que lisent les logiciels de recrutement."
+        },
+        "openSource": {
+          "title": "Open source, vérifiable par tous",
+          "body": "Tout le code de Lanjut est public sur GitHub, sous licence AGPL. Lisez le code, signalez un bug, ou créez la fonction qui vous manque."
+        }
+      },
+      "visual": {
+        "oldCv": "ancien-cv.pdf",
+        "experience": "Expérience",
+        "education": "Formation",
+        "skills": "Compétences",
+        "ready": "Prêt à envoyer",
+        "checkSummary": "Un résumé avec vos propres mots",
+        "checkSkills": "Vos compétences",
+        "match": "Mots-clés trouvés",
+        "applied": "Envoyée",
+        "interview": "Entretien",
+        "profileDesign": "Postes en design",
+        "profileTeaching": "Postes d'enseignant",
+        "cvCount": "{count, plural, one {# CV} other {# CV}}",
+        "pdf": "PDF",
+        "docx": "Word",
+        "txt": "Texte brut",
+        "stars": "étoiles sur GitHub",
+        "license": "Licence AGPL-3.0"
+      },
+      "openSourceCta": "Voir le code sur GitHub"
+    },
+    "closeHeading": "Lanjut ?",
+    "closeNote": "En indonésien, lanjut veut dire « on continue ».",
+    "closeBody": "Choisissez votre domaine, remplacez l'exemple, et téléchargez-le dès qu'il vous plaît.",
     "contributorsBody": "Créé par des personnes qui y donnent de leur temps. Rejoignez-les : ajoutez une traduction, corrigez un bug ou créez la fonctionnalité qui vous manque.",
     "closeCta": "Créer votre CV",
     "newTab": "s'ouvre dans un nouvel onglet",
     "footer": {
-      "tagline": "Un outil gratuit et open source pour créer un CV ATS. Votre travail reste dans votre navigateur.",
+      "tagline": "Créez un CV que les logiciels de recrutement savent lire. Sans compte, sans filigrane, et vos CV restent sur votre appareil.",
       "product": "Produit",
       "support": "Soutenir Lanjut",
       "editor": "Créer un CV",
@@ -1963,12 +2005,8 @@
       "openSource": "Open source",
       "supportNote": "Lanjut est gratuit. Un don aide à le garder gratuit.",
       "allGuides": "Tous les guides",
-      "contribute": "Contribuer",
-      "badgeFree": "Gratuit",
-      "badgeOpenSource": "Open source",
-      "badgeLocal": "Local d'abord"
+      "contribute": "Contribuer"
     },
-    "draftTitle": "Mon CV",
     "faqHeading": "Questions fréquentes",
     "faqMissing": "Votre question n'est pas ici ?",
     "faqMissingLink": "Posez-la sur GitHub",
@@ -2007,7 +2045,7 @@
       },
       "ats": {
         "question": "Mon CV passera-t-il un système de suivi des candidatures ?",
-        "answer": "Aucun outil ne peut le promettre, car chaque entreprise configure son système à sa façon. Lanjut s'occupe de ce qui dépend du fichier : du vrai texte dans l'ordre de lecture, des titres de section standard et des coordonnées que le logiciel peut trouver. La démo sur cette page montre le texte que le logiciel relit dans votre PDF."
+        "answer": "Aucun outil ne peut le promettre, car chaque entreprise configure son système à sa façon. Lanjut s'occupe de ce qui dépend du fichier : du vrai texte dans l'ordre de lecture, des titres de section standard et des coordonnées que le logiciel peut trouver. La liste de l'éditeur montre ce qui manque encore à votre CV."
       },
       "layout": {
         "question": "Pourquoi ne puis-je pas utiliser de tableaux ni de deux colonnes ?",
@@ -2051,193 +2089,64 @@
         "answer": "Oui, dans l'application de bureau. Vous pouvez connecter l'assistant IA que vous utilisez déjà, comme Claude ou Codex, et lui demander de raccourcir vos puces ou d'adapter votre résumé à une offre. La fonction reste désactivée tant que vous ne l'activez pas, et l'application web ne l'a pas."
       }
     },
-    "heroLead": "Créez un CV compatible ATS",
-    "heroAccent": "gratuitement.",
+    "heroLead": "Votre prochain CV,",
+    "heroAccent": "prêt ce soir.",
     "heroCta": "Créer votre CV",
     "heroTemplates": "Voir les modèles",
     "downloadMac": "Télécharger pour Mac",
     "downloadWindows": "Télécharger pour Windows",
     "downloadLinux": "Télécharger pour Linux",
     "downloadApp": "Obtenir l'application de bureau",
-    "mockupLabel": "L'éditeur Lanjut : la barre latérale à gauche, le CV d'exemple au centre et ses sections listées à droite.",
-    "readersHeading": "Voyez ce que lit l'ATS.",
-    "readersBody": "Tapez votre nom et le poste que vous voulez. Le côté gauche est la page que voit le recruteur. Le côté droit est le texte que le logiciel de recrutement extrait du même PDF. Faites glisser la poignée pour comparer les deux.",
-    "pillars": {
-      "free": {
-        "title": "Gratuit",
-        "body": "Pas d'offre payante, pas d'essai et pas de filigrane. Téléchargez autant de CV que vous voulez."
-      },
-      "openSource": {
-        "title": "Open source",
-        "body": "Le code est public sur GitHub sous licence AGPL-3.0. Tout le monde peut le lire, le vérifier ou lancer sa propre copie."
-      },
-      "local": {
-        "title": "Local et privé",
-        "body": "Vos CV restent dans votre navigateur, sur votre appareil. Sans compte, sans envoi et sans copie sur un serveur."
-      }
-    },
-    "features": {
-      "heading": "Tout ce dont votre CV a besoin, gratuitement.",
-      "body": "Pas d'essai, pas de paiement au téléchargement et pas de compte. Chaque fonctionnalité marche dès votre première visite.",
-      "profileExamples": {
-        "one": "Ingénieur logiciel",
-        "two": "Chef de produit",
-        "three": "Postes en télétravail"
-      },
-      "items": {
-        "profiles": {
-          "title": "Plusieurs profils de CV",
-          "body": "Gardez un profil pour chaque type de poste ou de marché de l'emploi. Chaque profil a ses propres CV, coordonnées et résumé, et chaque nouveau CV du profil part de ces informations."
-        },
-        "templates": {
-          "title": "Modèles de CV compatibles ATS",
-          "body": "Vingt modèles, chacun avec ses polices et ses espacements. Chacun garde vos sections dans l'ordre simple que lisent les logiciels de recrutement."
-        },
-        "import": {
-          "title": "Importez votre CV depuis un PDF",
-          "body": "Déposez votre ancien CV. Lanjut le range en sections, et toute ligne qu'il ne sait pas placer vous attend dans une liste."
-        },
-        "export": {
-          "title": "Export en PDF et Word",
-          "body": "Téléchargez un PDF pour les formulaires de candidature, un fichier Word (.docx) quand un recruteur en demande un, ou du texte brut à coller."
-        },
-        "readiness": {
-          "title": "Vérification de votre CV",
-          "body": "Une jauge montre ce qui manque encore à votre CV. Elle ne compte que vos propres mots, jamais ceux de l'exemple."
-        },
-        "backup": {
-          "title": "Sauvegarde vers n'importe quel appareil",
-          "body": "Enregistrez un profil et tous ses CV dans un petit fichier, puis ouvrez-le sur un autre ordinateur. Sans serveur et sans compte."
-        },
-        "languages": {
-          "title": "Anglais, indonésien et français",
-          "body": "Utilisez l'application en anglais, en indonésien ou en français, et écrivez chaque CV dans l'une de ces langues. Les titres de section et les dates suivent la langue du CV."
-        },
-        "style": {
-          "title": "Votre style, votre ordre",
-          "body": "Changez les polices, les espacements et les couleurs, ajoutez vos propres sections, faites glisser les sections à leur place et ajoutez une photo si vous le voulez."
-        },
-        "offline": {
-          "title": "Hors ligne, sur n'importe quel ordinateur",
-          "body": "Après votre première visite, Lanjut s'ouvre, modifie et exporte sans connexion. L'application de bureau pour Mac, Windows et Linux fonctionne aussi hors ligne."
-        }
-      }
-    },
-    "proof": {
-      "heading": "Votre CV ne quitte jamais votre appareil.",
-      "body": "Lanjut fonctionne en local. Tout ce que vous écrivez reste dans ce navigateur, et vous seul décidez où va un fichier.",
-      "noAccount": {
-        "title": "Sans compte",
-        "body": "Aucune inscription. Ouvrez l'éditeur et commencez à écrire."
-      },
-      "noUpload": {
-        "title": "Sans envoi",
-        "body": "Vos CV restent dans le stockage propre à votre navigateur. Lanjut n'en garde aucune copie sur un serveur."
-      },
-      "backup": {
-        "title": "Votre propre sauvegarde",
-        "body": "Enregistrez un profil et tous ses CV dans un seul fichier, et gardez-le où vous voulez."
-      },
-      "privacyLink": "Voir chaque échange de Lanjut avec un serveur"
-    },
-    "openHeading": "Développé en public",
-    "stats": {
-      "label": "Lanjut en chiffres",
-      "stars": "étoiles GitHub",
-      "contributors": "contributeurs",
-      "templates": "modèles",
-      "languages": "langues",
-      "paid": "offre payante"
-    },
-    "steps": {
-      "heading": "D'une page blanche à un CV prêt à envoyer.",
-      "body": "Quatre étapes, sans inscription. Tout se passe dans votre navigateur.",
-      "start": {
-        "title": "Commencez comme vous voulez",
-        "body": "Partez d'une page blanche, de l'exemple, d'un modèle ou du PDF de votre ancien CV."
-      },
-      "write": {
-        "title": "Remplissez les rubriques",
-        "body": "Écrivez dans des formulaires simples. Lanjut règle les titres des rubriques et le format des dates dans la langue de votre CV."
-      },
-      "check": {
-        "title": "Voyez ce qui manque",
-        "body": "La jauge de préparation liste ce qu'il manque à votre CV, et ne compte que vos propres mots."
-      },
-      "send": {
-        "title": "Téléchargez et postulez",
-        "body": "Obtenez un PDF pour les formulaires en ligne, un fichier Word quand un recruteur en demande un, ou du texte brut à coller."
-      }
-    },
     "ats": {
-      "heading": "Ce qu'un ATS fait de votre CV.",
-      "p1": "Un ATS (applicant tracking system, ou logiciel de suivi des candidatures) est le logiciel que beaucoup d'entreprises utilisent pour recevoir les candidatures. Quand vous envoyez votre CV, l'ATS extrait le texte du fichier et le range dans des champs : votre nom, vos coordonnées, vos postes, vos formations et vos compétences. Les recruteurs cherchent et filtrent ensuite dans ces champs.",
-      "p2": "Un ATS lit une page de haut en bas, une ligne après l'autre. Les deux colonnes, les tableaux, les zones de texte et le texte dans les images peuvent casser cet ordre : un intitulé de poste se retrouve à côté de la mauvaise entreprise, ou une rubrique entière disparaît.",
-      "p3": "Lanjut garde chaque modèle dans un seul ordre de lecture. Vous changez les polices, les espacements et les couleurs, et le texte en dessous reste dans l'ordre qu'un ATS attend. La démonstration ci-dessous montre les deux lectures d'une même page.",
-      "rulesLabel": "Ce dont un ATS a besoin",
-      "rules": {
-        "order": {
-          "title": "Un seul ordre de lecture",
-          "body": "De haut en bas, sans colonnes ni tableaux à démêler."
-        },
-        "text": {
-          "title": "Du vrai texte",
-          "body": "Des mots qu'il peut sélectionner et copier, jamais du texte dessiné dans une image."
-        },
-        "headings": {
-          "title": "Des titres de rubrique simples",
-          "body": "Expérience, Formation, Compétences : des noms qu'il connaît déjà."
-        }
-      },
-      "guideLink": "Lire le guide : créer un CV compatible ATS"
+      "heading": "Ce que lit le logiciel de recrutement.",
+      "body": "Avant qu'une personne n'ouvre votre CV, un logiciel de suivi des candidatures (ATS) en extrait le texte. Lanjut écrit du vrai texte dans l'ordre de lecture : ce qui en sort, c'est votre CV, de haut en bas.",
+      "pageLabel": "Votre CV",
+      "textLabel": "Le texte qu'un ATS extrait",
+      "note": "Ici : l'export en texte brut du même CV."
     },
-    "roles": {
-      "heading": "Un modèle pour le poste que vous visez.",
-      "body": "Chaque modèle garde le même ordre compatible ATS. Voici de bons points de départ.",
-      "items": {
-        "graduate": {
-          "title": "Premier emploi ou jeune diplômé",
-          "body": "Une colonne claire, avec de la place pour la formation, les projets, les stages et les associations."
-        },
-        "engineer": {
-          "title": "Ingénieur logiciel",
-          "body": "Titres et dates en chasse fixe sur un texte facile à lire, avec des filets pointillés et des icônes de contact."
-        },
-        "strict": {
-          "title": "Portails de recrutement stricts",
-          "body": "Une page sobre façon Harvard, dans une police proche d'Arial. Le choix le plus sûr pour les ATS stricts."
-        },
-        "formal": {
-          "title": "Droit, finance et postes formels",
-          "body": "Une page classique tout en serif, avec le nom centré et des titres discrets."
-        },
-        "academic": {
-          "title": "Recherche et enseignement",
-          "body": "Une page académique dans une serif proche de Times, avec des titres gras soulignés d'un filet."
-        },
-        "senior": {
-          "title": "Une longue carrière sur une page",
-          "body": "La mise en page la plus compacte, avec des espacements serrés pour faire tenir des années d'expérience."
-        }
-      }
+    "desktop": {
+      "heading": "Sur votre ordinateur, avec votre assistant IA.",
+      "body": "L'application de bureau pour Mac, Windows et Linux fonctionne entièrement hors ligne et garde vos CV sur votre ordinateur. Activez un seul interrupteur, et un assistant comme Claude ou Codex peut modifier votre CV avec vous.",
+      "assistantGuide": "Configurer votre assistant",
+      "requestLabel": "Vous demandez à votre assistant",
+      "request": "Raccourcissez chaque puce de l'expérience à une ligne.",
+      "undoNote": "Chaque modification s'annule en une étape."
     },
-    "cvResume": {
-      "heading": "Resume ou CV ? Lanjut fait les deux.",
-      "resume": {
-        "title": "Résumé",
-        "body": "Aux États-Unis et au Canada anglophone, le résumé est un court bilan de votre parcours, en général une ou deux pages, écrit pour un poste."
-      },
-      "cv": {
-        "title": "CV",
-        "body": "Au Royaume-Uni, en Europe, en Inde, en Indonésie et dans une grande partie du monde, le CV (curriculum vitae) est le mot courant pour ce même document. Aux États-Unis, un CV désigne plutôt un long parcours académique."
-      },
-      "note": "Lanjut crée le même document compatible ATS, quel que soit son nom. Restez court pour la plupart des postes, et allez plus loin pour les postes académiques."
+    "markdown": {
+      "heading": "Vous préférez le texte brut ? Écrivez en Markdown.",
+      "body": "Activez le mode développeur, et l'éditeur affiche votre CV en Markdown, YAML ou JSON à côté de la page. Modifiez le texte, et la page suit pendant que vous tapez."
     },
     "guides": {
-      "heading": "Des guides pour votre prochaine candidature.",
-      "body": "Des guides courts et pratiques qui montrent ce que fait Lanjut et comment les logiciels de recrutement lisent votre CV.",
-      "all": "Tous les guides"
-    }
+      "heading": "À lire avant d'envoyer.",
+      "body": "De courts guides sur ce que lit le logiciel de recrutement, avec un exemple pour chaque section."
+    },
+    "proof": {
+      "heading": "Le seul formulaire à remplir, c'est votre CV.",
+      "body": "Pas de compte, pas d'inscription. Votre CV s'enregistre dans ce navigateur, donc vos coordonnées restent chez vous au lieu de dormir sur un serveur.",
+      "signup": {
+        "title": "Créer un compte",
+        "email": "E-mail",
+        "password": "Mot de passe",
+        "card": "Numéro de carte",
+        "submit": "S'inscrire"
+      },
+      "facts": {
+        "saved": {
+          "title": "Enregistré pendant que vous tapez",
+          "body": "Chaque modification s'enregistre dans le stockage de ce navigateur, sur cet appareil."
+        },
+        "backup": {
+          "title": "Transférable en un fichier",
+          "body": "Un fichier de sauvegarde emporte vos profils et vos CV vers un nouvel appareil. C'est vous qui l'envoyez."
+        },
+        "account": {
+          "title": "Aucun compte à supprimer",
+          "body": "Rien de vous n'est stocké sur un serveur, donc rien à fermer ni à effacer."
+        }
+      },
+      "privacyLink": "Voir chaque fois que le site contacte un serveur"
+    },
+    "openHeading": "Développé en public"
   },
   "contributors": {
     "title": "Merci à toutes les personnes qui développent Lanjut",
@@ -2392,7 +2301,7 @@
     "hubListLabel": "Tous les guides",
     "hubListBody": "Chacun utilise le CV d'exemple de Lanjut, pour que vous voyiez le résultat, pas seulement le conseil.",
     "sampleOpen": "Ouvrir un aperçu plus grand",
-    "sampleAll": "Voir les vingt modèles",
+    "sampleAll": "Voir tous les modèles",
     "sampleUse": "Utiliser ce modèle"
   },
   "tracker": {

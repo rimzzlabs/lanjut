@@ -1,13 +1,8 @@
 ---
-import { getEntry } from "astro:content";
 import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
-import { A, O } from "@mobily/ts-belt";
-import { ArrowUpRightIcon, StarIcon } from "@phosphor-icons/react";
-import { GithubMarkIcon } from "@/components/shared/brand-icons";
-import { formatStars } from "@/lib/github-stars";
-import { starsAtBuild } from "@/lib/github-stars-build";
-import { GUIDE_PATHNAME, GUIDE_SLUGS, guidePath } from "@/lib/guides";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { GUIDE_PATHNAME } from "@/lib/guides";
 import {
   CHANGELOG_PATHNAME,
   DOWNLOAD_PATHNAME,
@@ -25,8 +20,8 @@ interface Props {
 const { locale } = Astro.props;
 const t = getTranslator(locale, "landing.footer");
 const tLanding = getTranslator(locale, "landing");
-const tNav = getTranslator(locale, "nav");
 const tSidebar = getTranslator(locale, "platform.sidebar");
+
 const year = new Date().getFullYear();
 
 const feedbackHref = localizePath("/feedback", locale);
@@ -39,41 +34,15 @@ const LANGUAGES: ReadonlyArray<{ locale: Locale; name: string }> = [
   { locale: "fr", name: "Français" },
 ];
 
-const BADGES = ["badgeFree", "badgeOpenSource", "badgeLocal"] as const;
-
-const stars = await starsAtBuild();
-const starsLabel = O.map(stars, (count) => formatStars(locale, count));
-// The message with its placeholder kept, for the script that refreshes it.
-const githubNameTemplate = tNav("githubStars", { count: "{count}" });
-const githubName = O.match(
-  stars,
-  (count) => tNav("githubStars", { count }),
-  () => tNav("github"),
-);
-
-// Each guide by its heading, so every page links them with their own words.
-const guideLinks = await Promise.all(
-  A.map(GUIDE_SLUGS, async (slug) => {
-    const entry = await getEntry("guides", `${locale}/${slug}`);
-    if (!entry) throw new Error(`Missing guide: ${locale}/${slug}`);
-    return {
-      label: entry.data.heading,
-      href: localizePath(guidePath(slug), locale),
-    };
-  }),
-);
-
 interface FooterLink {
   label: string;
   href: string;
   external?: boolean;
-  logo?: string;
 }
 
 interface FooterGroup {
   id: string;
   title: string;
-  note?: string;
   links: ReadonlyArray<FooterLink>;
 }
 
@@ -96,7 +65,6 @@ const GROUPS: ReadonlyArray<FooterGroup> = [
     title: t("resources"),
     links: [
       { label: t("allGuides"), href: localizePath(GUIDE_PATHNAME, locale) },
-      ...guideLinks,
       { label: t("privacy"), href: localizePath(PRIVACY_PATHNAME, locale) },
     ],
   },
@@ -110,93 +78,86 @@ const GROUPS: ReadonlyArray<FooterGroup> = [
       { label: tSidebar("featureRequest"), href: `${feedbackHref}?kind=idea` },
     ],
   },
-  {
-    id: "footer-support",
-    title: t("support"),
-    note: t("supportNote"),
-    links: [
-      {
-        label: "Saweria",
-        href: DONATION_LINKS.saweria,
-        external: true,
-        logo: "/brands/saweria.png",
-      },
-      {
-        label: "SociaBuzz",
-        href: DONATION_LINKS.sociabuzz,
-        external: true,
-        logo: "/brands/sociabuzz.png",
-      },
-    ],
-  },
 ];
 
+const DONATIONS = [
+  {
+    label: "Saweria",
+    href: DONATION_LINKS.saweria,
+    logo: "/brands/saweria.png",
+  },
+  {
+    label: "SociaBuzz",
+    href: DONATION_LINKS.sociabuzz,
+    logo: "/brands/sociabuzz.png",
+  },
+] as const;
+
 const LINK_CLASS =
-  "inline-flex items-center gap-1.5 rounded-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "group flex w-full items-center gap-1.5 min-h-11 rounded-xs py-2.5 text-white/85 lg:min-h-0 lg:py-1.5 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70";
+const LABEL_CLASS = "text-sm font-medium text-white/55";
+const ARROW_CLASS =
+  "size-3 text-white/40 transition-transform duration-(--motion-1) motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5";
 ---
 
-<footer class="mx-auto w-11/12 max-w-6xl border-t border-border pt-14 pb-28 md:pb-14">
-  <div class="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
-    <div class="lg:col-span-4">
+{/* A dark sheet on the cobalt band, in the `--ink` of the Local band, so the
+    page keeps one dark. On the home page the close runs straight into it.
+    Space groups the links, not rules: the
+    name, one line, and the donation ask on the left, the site's links on the
+    right, and the copyright and languages at the foot. */}
+<footer class="bg-(--band) pt-12 md:pt-16">
+  <div
+    class="mx-auto grid w-full max-w-6xl md:w-11/12 grid-cols-1 gap-x-12 gap-y-12 bg-(--ink) px-6 md:rounded-t-xl pt-10 pb-28 text-white shadow-[0_-12px_32px_-20px_rgb(0_8_40/0.6)] dark:ring-1 dark:ring-white/10 sm:px-10 md:px-14 md:pt-14 md:pb-10 lg:grid-cols-12"
+  >
+    <div class="flex flex-col lg:col-span-5">
       <a
         href={localizePath("/", locale)}
-        class="inline-flex items-center gap-2 rounded-xs font-brand text-lg font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        class="inline-flex min-h-11 w-fit items-center gap-3 rounded-xs font-brand text-4xl font-bold tracking-[-0.035em] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70 md:text-5xl"
       >
-        <img src="/favicon.svg" alt="" width="22" height="22" class="size-5.5" />
+        <img src="/favicon.svg" alt="" width="40" height="40" class="size-8 md:size-10" />
         Lanjut
       </a>
-      <p class="mt-3 max-w-xs text-sm text-muted-foreground">{t("tagline")}</p>
-      <ul class="mt-5 flex flex-wrap gap-2">
-        {
-          BADGES.map((badge) => (
-            <li class="rounded-full border border-border px-2.5 py-1 text-xs font-medium">
-              {t(badge)}
-            </li>
-          ))
-        }
-      </ul>
-      <a
-        href={REPO_URL}
-        target="_blank"
-        rel="noreferrer"
-        class="mt-6 inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        <GithubMarkIcon className="size-4" />
-        <span aria-hidden="true">GitHub</span>
-        <span
-          aria-hidden="true"
-          hidden={O.isNone(stars)}
-          class="inline-flex items-center gap-1 text-muted-foreground"
-        >
-          <StarIcon weight="fill" className="size-3.5" />
-          <span data-github-stars>{O.getWithDefault(starsLabel, "")}</span>
-        </span>
-        <span class="sr-only">
-          <span data-github-stars-name={githubNameTemplate}>{githubName}</span>, {tLanding("newTab")}
-        </span>
-      </a>
+      <p class="mt-4 max-w-[40ch] text-base text-pretty text-white/70">{t("tagline")}</p>
+
+      <section aria-labelledby="footer-support" class="mt-10">
+        <h2 id="footer-support" class={LABEL_CLASS}>{t("support")}</h2>
+        <p class="mt-2 max-w-[40ch] text-pretty text-white/70">{t("supportNote")}</p>
+        <ul class="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+          {
+            DONATIONS.map((donation) => (
+              <li>
+                <a
+                  href={donation.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  class="group flex h-11 items-center justify-center gap-2 rounded-md bg-white/10 px-4 text-sm font-medium text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/70"
+                >
+                  <img src={donation.logo} alt="" width="16" height="16" class="size-4" />
+                  {donation.label}
+                  <ArrowUpRightIcon aria-hidden="true" className={ARROW_CLASS} />
+                  <span class="sr-only">{tLanding("newTab")}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
     </div>
 
-    <div class="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:col-span-8 lg:gap-8">
+    <div class="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-3 sm:gap-y-10 lg:col-span-7 lg:pt-3">
       {
         GROUPS.map((group) => (
           <nav aria-labelledby={group.id}>
-            <h2 id={group.id} class="text-sm font-semibold">
+            <h2 id={group.id} class={LABEL_CLASS}>
               {group.title}
             </h2>
-            {group.note && (
-              <p class="mt-3 text-xs text-muted-foreground">{group.note}</p>
-            )}
-            <ul class="mt-4 flex flex-col gap-2.5 text-sm">
+            <ul class="mt-1 flex flex-col lg:mt-2">
               {group.links.map((link) => (
                 <li>
                   {link.external && (
                     <a href={link.href} target="_blank" rel="noreferrer" class={LINK_CLASS}>
-                      {link.logo && (
-                        <img src={link.logo} alt="" width="14" height="14" class="size-3.5" />
-                      )}
                       {link.label}
-                      <ArrowUpRightIcon aria-hidden="true" className="size-3" />
+                      <ArrowUpRightIcon aria-hidden="true" className={ARROW_CLASS} />
                       <span class="sr-only">{tLanding("newTab")}</span>
                     </a>
                   )}
@@ -212,27 +173,31 @@ const LINK_CLASS =
         ))
       }
     </div>
-  </div>
 
-  <div
-    class="mt-12 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between"
-  >
-    <p>{t("rights", { year })}</p>
-    <nav aria-label={t("languages")} class="flex gap-4">
-      {
-        LANGUAGES.map((language) => (
-          <a
-            href={localizePath("/", language.locale)}
-            hreflang={language.locale}
-            lang={language.locale}
-            aria-current={language.locale === locale ? "true" : undefined}
-            class:list={[LINK_CLASS, language.locale === locale && "font-medium text-foreground"]}
-          >
-            {language.name}
-          </a>
-        ))
-      }
-    </nav>
+    <div
+      class="flex flex-col gap-1 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between lg:col-span-12"
+    >
+      <p>{t("rights", { year })}</p>
+      <nav aria-label={t("languages")} class="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-5">
+        {
+          LANGUAGES.map((language) => (
+            <a
+              href={localizePath("/", language.locale)}
+              hreflang={language.locale}
+              lang={language.locale}
+              aria-current={language.locale === locale ? "true" : undefined}
+              class:list={[
+                LINK_CLASS,
+                "text-white/55 sm:w-auto",
+                language.locale === locale && "font-medium text-white",
+              ]}
+            >
+              {language.name}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
   </div>
 </footer>
 
