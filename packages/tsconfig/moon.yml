@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=https://moonrepo.dev/schemas/project.json
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+# The shared TypeScript config. It has no code, so it has no tasks.
+language: "typescript"
+layer: "configuration"
+
+workspace:
+  inheritedTasks:
+    exclude: ["typecheck", "test"]

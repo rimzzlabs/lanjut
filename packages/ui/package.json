@@ -7,10 +7,6 @@
     "./lib/*": "./src/lib/*.ts",
     "./hooks/*": "./src/hooks/*.ts"
   },
-  "scripts": {
-    "typecheck": "tsc --noEmit",
-    "ui:add": "shadcn add"
-  },
   "dependencies": {
     "@base-ui/react": "catalog:",
     "@phosphor-icons/react": "catalog:",

@@ -9,9 +9,6 @@
     "./island-messages": "./src/island-messages.ts",
     "./messages/*.json": "./messages/*.json"
   },
-  "scripts": {
-    "typecheck": "tsc --noEmit"
-  },
   "dependencies": {
     "@mobily/ts-belt": "catalog:",
     "use-intl": "catalog:"

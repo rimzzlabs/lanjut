@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "use-intl";
 import type { ResumeExportRequest } from "@/components/editor/download-resume";
-import { IS_DESKTOP } from "@/lib/build-target";
 
 async function exportResume(request: ResumeExportRequest): Promise<boolean> {
   try {
@@ -29,9 +28,8 @@ export function useResumeExporter() {
       setExporting(true);
       const saved = await exportResume(request);
       setExporting(false);
-      // On the web a save cannot be cancelled, so a failure with no network
-      // means a file the export needs is not on this device yet.
-      if (!saved && !IS_DESKTOP && !navigator.onLine) {
+      // A save cannot be cancelled, so a failure with no network means a file the export needs is not on this device yet.
+      if (!saved && !navigator.onLine) {
         toast.error(t("offlineTitle"), {
           description: t("offlineDescription"),
         });

@@ -1,6 +1,6 @@
 # Offline web app
 
-The web app keeps its own build files on the device with a service worker, so the site opens, edits, and exports with no network. Résumés already live in IndexedDB. The desktop app loads its files from disk and has no service worker.
+The web app keeps its own build files on the device with a service worker, so the site opens, edits, and exports with no network. Résumés already live in IndexedDB.
 
 RFC: [#229](https://github.com/rimzzlabs/lanjut/issues/229).
 
@@ -58,7 +58,6 @@ The app pages differ on each build, because Astro gives each island a random id 
 `PlatformOfflineCache` registers `/sw.js` from the app shell after the `load` event. It does not register:
 
 - in `astro dev`,
-- in the desktop build (`IS_DESKTOP`),
 - when the browser reports Save-Data.
 
 A visitor who reads only the landing page downloads nothing extra. After the first registration, the service worker covers the whole origin, the landing page included.

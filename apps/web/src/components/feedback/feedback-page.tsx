@@ -5,10 +5,8 @@ import { useFeedbackLaunch } from "@/hooks/use-feedback-params";
 import { FeedbackFlow } from "./feedback-flow";
 
 /**
- * The standalone feedback page. The desktop app has no server of its own, so
- * it opens this page on the hosted site, where Turnstile and /api/feedback
- * work, and names the kind, the area, its build, and the résumé's look in the
- * query string. Anyone can also open it directly.
+ * The standalone feedback page. A link can name the kind and the area in the
+ * query string (`?kind=bug&area=pdf`).
  */
 export function FeedbackPage(props: IslandProps) {
   return (

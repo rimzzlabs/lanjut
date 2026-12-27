@@ -135,7 +135,6 @@ async function bundle(
     define: {
       __PRECACHE__: JSON.stringify(entries),
       __BUILD_ID__: JSON.stringify(buildId),
-      "import.meta.env.PUBLIC_LANJUT_TARGET": JSON.stringify(""),
     },
     build: {
       outDir,

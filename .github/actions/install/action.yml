@@ -1,0 +1,18 @@
+name: Install
+description: >-
+  moon, Node, and pnpm from .prototools, then the dependencies from
+  pnpm-lock.yaml.
+
+runs:
+  using: composite
+  steps:
+    # proto installs the versions that .prototools pins, so CI runs the same
+    # moon, Node, and pnpm as a developer.
+    - uses: moonrepo/setup-toolchain@v0
+      with:
+        auto-install: true
+
+    # `--frozen-lockfile` fails the job when package.json and pnpm-lock.yaml
+    # do not agree.
+    - shell: bash
+      run: pnpm install --frozen-lockfile

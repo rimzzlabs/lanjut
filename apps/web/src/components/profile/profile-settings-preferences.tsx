@@ -3,14 +3,12 @@ import { A } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
 import { LanguageSelect } from "@/components/shared/language-select";
 import { SegmentedControl } from "@/components/shared/segmented-control";
-import { IS_DESKTOP } from "@/lib/build-target";
 import {
   isMotionSetting,
   useDeveloperModeStore,
   useMotionStore,
 } from "@/lib/store";
 import { ProfilePreferenceRow } from "./profile-preference-row";
-import { ProfileSettingsAssistant } from "./profile-settings-assistant";
 import { ProfileSettingsHeading } from "./profile-settings-heading";
 import { ProfileThemePicker } from "./profile-theme-picker";
 
@@ -23,9 +21,8 @@ const MOTION_LABEL_KEYS: Record<(typeof MOTION_SETTINGS)[number], string> = {
 };
 
 /**
- * Every setting of this device: theme, language, animation, Developer mode,
- * and in the desktop app the AI assistant. The sidebar popover holds the
- * first two as shortcuts.
+ * Every setting of this device: theme, language, animation, and Developer
+ * mode. The sidebar popover holds the first two as shortcuts.
  */
 export function ProfileSettingsPreferences() {
   const t = useTranslations();
@@ -87,8 +84,6 @@ export function ProfileSettingsPreferences() {
           </ProfilePreferenceRow>
         </div>
       </div>
-
-      {IS_DESKTOP && <ProfileSettingsAssistant />}
     </div>
   );
 }

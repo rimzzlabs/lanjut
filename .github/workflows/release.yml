@@ -3,13 +3,6 @@ name: Release
 on:
   push:
     branches: [main]
-  # Lets the desktop app be built and attached to a tag that already exists,
-  # so a failed upload can be repaired without inventing a release.
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Existing tag to attach the desktop apps to
-        required: true
 
 permissions:
   contents: write
@@ -24,7 +17,6 @@ concurrency:
 
 jobs:
   release-please:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
@@ -40,25 +32,21 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v6
         with:
-          node-version: 24
-          cache: pnpm
+          # moon reads the git history to hash its inputs.
+          fetch-depth: 0
 
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/install
 
       - run: pnpm lint
 
-      - run: pnpm typecheck
+      - run: moon run :typecheck web:validate-exports
 
-      - run: pnpm validate:exports
+      - run: pnpm test
 
       # Public Turnstile site key, inlined at build time. The token lets the
       # landing page list the contributors past the anonymous rate limit.
-      - run: pnpm build
+      - run: moon run web:build
         env:
           PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -68,161 +56,3 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
-  desktop:
-    # Attaches the desktop apps to the release, one build per system and
-    # architecture rather than a universal binary, so nobody downloads twice the
-    # bytes they need. Keep this matrix in step with the installers job of the
-    # Desktop workflow and with PLATFORMS in the publish job.
-    needs: release-please
-    if: >-
-      always() &&
-      (needs.release-please.outputs.release_created == 'true' ||
-       github.event_name == 'workflow_dispatch')
-    runs-on: ${{ matrix.platform }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: macos-latest
-            target: aarch64-apple-darwin
-          - platform: macos-latest
-            target: x86_64-apple-darwin
-          - platform: windows-latest
-            target: x86_64-pc-windows-msvc
-          # WiX makes no ARM64 MSI, so this target builds the NSIS installer only.
-          - platform: windows-latest
-            target: aarch64-pc-windows-msvc
-            bundles: --bundles nsis
-          # Built on the oldest Ubuntu the app supports: a Linux build runs only
-          # on a glibc as new as the one it was built against, or newer.
-          - platform: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-          - platform: ubuntu-22.04-arm
-            target: aarch64-unknown-linux-gnu
-    env:
-      TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: apps/desktop/src-tauri
-          key: ${{ matrix.target }}
-
-      - name: Install the Linux webview and bundling libraries
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils libfuse2
-
-      - run: pnpm install --frozen-lockfile
-
-      # The same guard the Desktop workflow runs. A release builds from a tag, and
-      # nothing else on this path reads the config before the bundle is built.
-      - name: Confirm the shell config still holds its load-bearing values
-        run: node .github/scripts/check-tauri-config.mjs
-
-      # Resolved here rather than taken from the release-please output, so the
-      # manual path and the release path reach the action the same way.
-      - id: release
-        shell: bash
-        run: echo "id=$(gh release view "$TAG" --json databaseId --jq .databaseId)" >> "$GITHUB_OUTPUT"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - uses: tauri-apps/tauri-action@v0
-        env:
-          # The action uploads the bundle to the release, so it needs a token.
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Signs the update bundle. Without these the updater has nothing to
-          # verify against and the build produces no update manifest.
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          LANJUT_TARGET: desktop
-          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
-        with:
-          releaseId: ${{ steps.release.outputs.id }}
-          projectPath: apps/desktop
-          tauriScript: pnpm tauri
-          args: --target ${{ matrix.target }} ${{ matrix.bundles }}
-          # The publish job writes latest.json once, after every build. When
-          # each build merged its own entry, two that finished together dropped
-          # one (0.26.4 lost darwin-aarch64).
-          includeUpdaterJson: false
-
-  publish:
-    # release-please cuts every release as a draft. It stays hidden until every
-    # system and architecture has uploaded a signed bundle, so a failed build never leaves
-    # a public release with no app, and releases/latest never moves to one.
-    needs: [release-please, desktop]
-    if: >-
-      !cancelled() &&
-      needs.desktop.result == 'success' &&
-      (needs.release-please.outputs.release_created == 'true' ||
-       github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    env:
-      TAG: ${{ inputs.tag || needs.release-please.outputs.tag_name }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Write the update manifest from every signature on the release
-        run: |
-          set -euo pipefail
-          gh release download "$TAG" --pattern '*.sig' --dir sigs --clobber
-          gh release view "$TAG" --json assets --jq '[.assets[].name]' > assets.json
-          node .github/scripts/write-update-manifest.mjs sigs assets.json
-          gh release upload "$TAG" latest.json --clobber
-
-      # tauri-action warns and carries on when it builds no updater artifact or
-      # finds no signature, so the only proof is the manifest on the release.
-      # Keep this list in step with the desktop matrix.
-      - name: Confirm the release carries a signed update manifest
-        run: |
-          set -euo pipefail
-          gh release download "$TAG" --pattern latest.json --output latest.json --clobber
-          node .github/scripts/check-update-manifest.mjs
-        env:
-          PLATFORMS: >-
-            darwin-aarch64 darwin-x86_64
-            windows-x86_64 windows-aarch64
-            linux-x86_64 linux-aarch64
-
-      # The download page links releases/latest/download/<stable name>, so a
-      # visitor gets the file without the release page. The names live in
-      # apps/web/src/lib/desktop-files.json.
-      - name: Upload each installer again under its stable name
-        run: |
-          set -euo pipefail
-          gh release view "$TAG" --json assets --jq '[.assets[].name]' > assets.json
-          node .github/scripts/stable-file-names.mjs assets.json > stable.txt
-          mkdir stable
-          while read -r release file; do
-            gh release download "$TAG" --pattern "$release" --output "stable/$file" --clobber
-          done < stable.txt
-          gh release upload "$TAG" stable/* --clobber
-
-      # make_latest=legacy lets GitHub pick the latest release by date and
-      # version. The API defaults to true, which would let a repair of an older
-      # tag pull releases/latest, and every installed updater, backwards.
-      - name: Publish ${{ env.TAG }}
-        run: |
-          set -euo pipefail
-          id=$(gh release view "$TAG" --json databaseId --jq .databaseId)
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" \
-            -F draft=false -f make_latest=legacy --jq '"published \(.tag_name), draft=\(.draft)"'

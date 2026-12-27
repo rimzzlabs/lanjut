@@ -9,15 +9,11 @@ import { useTranslations } from "use-intl";
 import { triggerDownload } from "@/components/editor/download-file";
 import { useProfileLabel } from "@/hooks/use-profile-label";
 import { useProfileResumeCounts } from "@/hooks/use-profile-resumes";
-import { IS_DESKTOP } from "@/lib/build-target";
 import { buildProfileBackup, shareableBackup } from "./profile-backup-file";
 
-/**
- * Whether this browser can hand a file to the system share sheet. The Mac
- * app leaves Share out: its Download already opens a save dialog.
- */
+/** Whether this browser can hand a file to the system share sheet. */
 function canShareFiles(): boolean {
-  if (IS_DESKTOP || typeof navigator.canShare !== "function") return false;
+  if (typeof navigator.canShare !== "function") return false;
   const probe = new File(["{}"], "probe.txt", { type: "text/plain" });
   return navigator.canShare({ files: [probe] });
 }

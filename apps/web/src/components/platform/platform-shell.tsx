@@ -12,7 +12,6 @@ import { PlatformLibraryMemory } from "@/components/platform/platform-library-me
 import { PlatformNavbar } from "@/components/platform/platform-navbar";
 import { PlatformOfflineCache } from "@/components/platform/platform-offline-cache";
 import { PlatformSidebar } from "@/components/platform/platform-sidebar";
-import { PlatformSidebarAssistant } from "@/components/platform/platform-sidebar-assistant";
 import { PlatformSidebarLayout } from "@/components/platform/platform-sidebar-layout";
 import { PlatformSidebarProvider } from "@/components/platform/platform-sidebar-provider";
 import { PlatformSidebarSettings } from "@/components/platform/platform-sidebar-settings";
@@ -20,7 +19,6 @@ import { PlatformWindowSync } from "@/components/platform/platform-window-sync";
 import { ProfileConflictNotice } from "@/components/profile/profile-conflict-notice";
 import { ProfileSettings } from "@/components/profile/profile-settings";
 import { TourProvider } from "@/components/tour/tour-provider";
-import { IS_DESKTOP } from "@/lib/build-target";
 
 /** The chrome every platform page shares: sidebar, navbar, tours, feedback. */
 export function PlatformShell(props: PropsWithChildren) {
@@ -65,9 +63,7 @@ export function PlatformShell(props: PropsWithChildren) {
         <PlatformWindowSync />
         <ProfileConflictNotice />
 
-        {/* The desktop app files feedback through a hosted window, so this
-            never opens there and its bot-check widget cannot run on its origin. */}
-        {!IS_DESKTOP && <PlatformFeedbackSheet />}
+        <PlatformFeedbackSheet />
       </PlatformSidebarProvider>
     </TourProvider>
   );
@@ -78,7 +74,6 @@ function PlatformShellSidebar() {
     <>
       <PlatformSidebar />
       <SidebarFooter>
-        {IS_DESKTOP && <PlatformSidebarAssistant />}
         <PlatformSidebarSettings />
       </SidebarFooter>
     </>

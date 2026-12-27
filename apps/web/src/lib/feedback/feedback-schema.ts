@@ -13,7 +13,6 @@ export const FEEDBACK_AREAS = [
   "import",
   "templates",
   "library",
-  "desktop",
   "home",
   "other",
 ] as const;

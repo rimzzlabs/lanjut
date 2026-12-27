@@ -1,11 +1,6 @@
 import { create } from "zustand";
 
-/** `assistant` shows only in the desktop app. */
-export type ProfileSettingsSection =
-  | "profile"
-  | "new"
-  | "preferences"
-  | "assistant";
+export type ProfileSettingsSection = "profile" | "new" | "preferences";
 
 interface ProfileSettingsStoreState {
   open: boolean;

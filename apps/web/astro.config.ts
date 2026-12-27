@@ -12,8 +12,6 @@ import { INDEXED_PATHS, publicPath } from "./src/lib/seo";
 
 const pathOf = (url: string) => publicPath(new URL(url).pathname);
 
-const desktop = process.env.LANJUT_TARGET === "desktop";
-
 /**
  * The Worker routes page requests in production: it forwards older addresses
  * and serves the workspace page for /workspace/<id>. Pages in `astro dev` never pass
@@ -44,9 +42,6 @@ function appRoutesInDev(): Plugin {
 
 export default defineConfig({
   site: "https://lanjut.org",
-  // Separate output folders: the desktop build bakes a different target flag
-  // into the bundle, so one build must never overwrite the other.
-  outDir: desktop ? "dist-desktop" : "dist",
   // Pages land where their source sits: template.astro becomes template.html, and id/404.astro the localized id/404.html.
   build: { format: "preserve" },
   trailingSlash: "ignore",
@@ -66,37 +61,30 @@ export default defineConfig({
     react({
       babel: { plugins: [["babel-plugin-react-compiler", { target: "19" }]] },
     }),
-    // The web build only: the desktop app is never crawled, and it loads its
-    // files from disk, so it needs no service worker.
-    ...(desktop
-      ? []
-      : [
-          serviceWorker(),
-          sitemap({
-            filter: (page) =>
-              A.includes(INDEXED_PATHS, stripLocale(pathOf(page))),
-            i18n: {
-              defaultLocale: "en",
-              locales: { en: "en", id: "id", fr: "fr" },
-            },
-            // Every entry names the English page as x-default. No lastmod:
-            // a build time on every page tells a crawler nothing.
-            serialize: (item) => ({
-              ...item,
-              links: pipe(
-                item.links ?? [],
-                A.find((link) => link.lang === "en"),
-                O.mapWithDefault(item.links ?? [], (english) =>
-                  A.append(item.links ?? [], {
-                    lang: "x-default",
-                    url: english.url,
-                  }),
-                ),
-                F.toMutable,
-              ),
+    serviceWorker(),
+    sitemap({
+      filter: (page) => A.includes(INDEXED_PATHS, stripLocale(pathOf(page))),
+      i18n: {
+        defaultLocale: "en",
+        locales: { en: "en", id: "id", fr: "fr" },
+      },
+      // Every entry names the English page as x-default. No lastmod:
+      // a build time on every page tells a crawler nothing.
+      serialize: (item) => ({
+        ...item,
+        links: pipe(
+          item.links ?? [],
+          A.find((link) => link.lang === "en"),
+          O.mapWithDefault(item.links ?? [], (english) =>
+            A.append(item.links ?? [], {
+              lang: "x-default",
+              url: english.url,
             }),
-          }),
-        ]),
+          ),
+          F.toMutable,
+        ),
+      }),
+    }),
   ],
   // Google, like next/font before it: the files carry the weight axis only.
   // Fontsource ships Fraunces with its optical-size axis, which narrows the
@@ -167,11 +155,6 @@ export default defineConfig({
     ssr: { noExternal: ["nextstepjs"] },
     environments: {
       prerender: { resolve: { noExternal: ["nextstepjs"] } },
-    },
-    define: {
-      "import.meta.env.PUBLIC_LANJUT_TARGET": JSON.stringify(
-        process.env.LANJUT_TARGET ?? "",
-      ),
     },
     build: {
       rollupOptions: {

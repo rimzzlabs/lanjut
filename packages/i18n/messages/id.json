@@ -3,7 +3,7 @@
     "title": "Buat CV ATS Gratis, Tanpa Daftar & Tanpa Akun | Lanjut",
     "description": "Buat CV dan resume ramah ATS secara gratis. Open source, tanpa akun, tanpa daftar: CV kamu tetap di browser. Ekspor ke PDF, Word, atau teks.",
     "category": "Pembuat CV dan resume",
-    "features": "Gratis dan open source; local-first, tanpa akun dan tanpa upload; banyak profil CV; 20 template CV ramah ATS; download PDF, Word (DOCX), dan teks biasa yang ramah ATS; impor dari PDF, JSON, atau YAML; cek kesiapan CV; cadangan profil yang bisa dipindah ke perangkat lain; bahasa Inggris dan Indonesia; bisa offline, dengan aplikasi desktop untuk macOS, Windows, dan Linux",
+    "features": "Gratis dan open source; local-first, tanpa akun dan tanpa upload; banyak profil CV; 20 template CV ramah ATS; download PDF, Word (DOCX), dan teks biasa yang ramah ATS; impor dari PDF, JSON, atau YAML; cek kesiapan CV; cadangan profil yang bisa dipindah ke perangkat lain; bahasa Inggris dan Indonesia; bisa offline",
     "editorTitle": "Buat CV",
     "editorDescription": "Mulai CV dari halaman kosong, contoh, CV lamamu, atau template. Gratis, tanpa akun, dan tersimpan di browser kamu.",
     "templateTitle": "Jelajahi template",
@@ -17,13 +17,6 @@
     "id": "Bahasa Indonesia",
     "fr": "Bahasa Prancis"
   },
-  "updater": {
-    "title": "Lanjut {version} sudah tersedia",
-    "description": "Selain itu semuanya sudah terbaru. Pemasangan sebentar saja lalu aplikasi dibuka ulang.",
-    "install": "Pasang",
-    "later": "Nanti saja",
-    "installing": "Mengunduh pembaruan"
-  },
   "nav": {
     "skipToContent": "Lewati ke konten utama",
     "main": "Utama",
@@ -36,7 +29,6 @@
     "buildResume": "Buat CV",
     "exploreTemplates": "Template",
     "guides": "Panduan",
-    "download": "Download",
     "github": "Lanjut di GitHub",
     "githubStars": "Lanjut di GitHub, {count} bintang",
     "newTab": "terbuka di tab baru",
@@ -186,7 +178,7 @@
       "latest": "Terbaru",
       "fullChangelog": "Changelog lengkap di GitHub",
       "entries": {
-        "1_9_0": [
+        "2_0_0": [
           {
             "title": "Tampilan baru",
             "description": "Lanjut punya warna biru baru, logo baru, dan halaman depan baru yang lebih cepat dibuka dan mulus di-scroll, di HP juga. Perpindahan halaman juga makin halus."
@@ -206,6 +198,10 @@
           {
             "title": "Lacak lamaran kerjamu",
             "description": "Pelacak lamaran yang baru nyimpen setiap lamaran bareng tahapnya, link yang kamu butuhin, CV yang kamu kirim, dan catatanmu. Tiap kartu nunjukin sejauh mana lamarannya dan sudah berapa lama, dan semua perubahan langsung tersimpan saat kamu ngetik. Tempel deskripsi pekerjaannya buat lihat seberapa cocok CV kamu dan kata kunci apa yang belum ada."
+          },
+          {
+            "title": "Lanjut sekarang cuma di web",
+            "description": "Aplikasi desktop dan asisten AI-nya sudah pensiun. Lanjut tetap jalan di browser dan bisa offline, seperti biasa. Kalau kamu pakai aplikasi desktop, ekspor profilmu di sana lalu pulihkan di lanjut.org. Halaman Download menunjukkan caranya."
           }
         ],
         "1_8_4": [
@@ -889,9 +885,7 @@
       "delete": "Hapus",
       "label": "Navigasi aplikasi",
       "feedback": "Kirim masukan",
-      "assistantConnected": "Asisten AI terhubung",
       "version": "Versi {version}",
-      "latest": "Terbaru",
       "changelog": "Catatan rilis",
       "darkTheme": "Tema gelap",
       "moreSettings": "Pengaturan lain"
@@ -1023,10 +1017,6 @@
       "outdated": "Lanjut diperbarui di tab lain",
       "outdatedDescription": "Segarkan tab ini untuk lanjut bekerja. Sampai saat itu, tab ini tidak bisa menyimpan perubahan.",
       "refresh": "Segarkan"
-    },
-    "assistant": {
-      "changed": "Asisten AI kamu mengubah “{title}”.",
-      "undo": "Urungkan"
     }
   },
   "profile": {
@@ -1081,70 +1071,6 @@
     "importErrorTooLarge": "Berkas ini terlalu besar untuk cadangan profil.",
     "importErrorWrite": "Nggak bisa menyimpan impor. Nggak ada yang berubah. Coba lagi.",
     "joinNote": "CV ini masuk ke profil <b>{name}</b>.",
-    "assistant": {
-      "nav": "Asisten AI",
-      "navShort": "AI",
-      "title": "Kerja bareng asisten AI",
-      "description": "Hubungkan asisten AI yang sudah kamu pakai, biar dia bisa baca dan ubah CV dan profil kamu. Cuma di aplikasi desktop.",
-      "switch": "Kerja bareng asisten AI",
-      "switchDescription": "Mati sampai kamu nyalakan. Cuma aplikasi di perangkat ini, di akun kamu, yang bisa terhubung.",
-      "changeFailed": "Lanjut gagal mengubah pengaturan ini. Coba lagi.",
-      "confirmTitle": "Nyalakan Kerja bareng asisten AI?",
-      "confirmDescription": "Baca dulu apa yang didapat asisten sebelum kamu nyalakan.",
-      "factReads": "Asisten yang kamu hubungkan bisa membaca dan mengubah CV dan profil kamu. Dia tanya kamu dulu sebelum menghapus CV atau menyimpan file.",
-      "factCloud": "Lanjut tidak mengirim apa pun ke server Lanjut. Kalau asisten kamu jalan di cloud, perusahaannya menerima teks yang dia baca. Biar teksnya tetap di perangkat ini, pakai model yang jalan di sini, misalnya di LM Studio.",
-      "factPhoto": "Foto kamu tidak pernah dikirim ke asisten.",
-      "factUndo": "Setiap perubahan CV bisa diurungkan satu langkah, dan Lanjut kasih tahu kamu.",
-      "factOff": "Matikan kapan saja untuk menutup semua koneksi.",
-      "confirm": "Nyalakan",
-      "cancel": "Batal",
-      "waiting": "Nyala. Belum ada asisten yang terhubung.",
-      "connected": "{count, plural, =1 {1 asisten terhubung.} other {# asisten terhubung.}}",
-      "startInUse": "Ada Lanjut lain yang terbuka dan melayani asisten. Tutup dulu, lalu matikan dan nyalakan lagi pengaturan ini.",
-      "startFailed": "Lanjut gagal memulai koneksi. Matikan dan nyalakan lagi pengaturan ini.",
-      "missingTitle": "Pembantu asisten tidak ada",
-      "missingDescription": "Lanjut tidak menemukan lanjut-mcp, pembantu yang dijalankan asisten. Instal ulang Lanjut.",
-      "quarantineTitle": "macOS memblokir pembantu asisten",
-      "quarantineDescription": "macOS menandai Lanjut sebagai unduhan dari internet, jadi asisten tidak bisa menjalankan pembantu Lanjut. Jalankan perintah ini sekali di Terminal, lalu buka lagi halaman ini.",
-      "copyCommand": "Salin perintah",
-      "copied": "Tersalin",
-      "copyFailed": "Lanjut gagal menyalin. Pilih teksnya lalu salin sendiri.",
-      "openFailed": "Aplikasinya tidak terbuka. Pastikan sudah terinstal.",
-      "connectTitle": "Hubungkan asisten kamu",
-      "connectDescription": "Biarkan Lanjut tetap terbuka selama kamu kerja. Kalau asisten sudah jalan sebelum Lanjut dibuka, hubungkan ulang dari asistennya.",
-      "clients": {
-        "claudeCode": {
-          "name": "Claude Code",
-          "description": "Salin perintahnya, lalu jalankan di terminal.",
-          "action": "Salin perintah"
-        },
-        "codex": {
-          "name": "Codex",
-          "description": "Salin perintahnya, lalu jalankan di terminal.",
-          "action": "Salin perintah"
-        },
-        "cursor": {
-          "name": "Cursor",
-          "description": "Membuka Cursor dan menambahkan Lanjut ke tool-nya.",
-          "action": "Buka di Cursor"
-        },
-        "lmStudio": {
-          "name": "LM Studio",
-          "description": "Membuka LM Studio dan menambahkan Lanjut. Model di LM Studio jalan di perangkat ini.",
-          "action": "Buka di LM Studio"
-        },
-        "claudeDesktop": {
-          "name": "Claude Desktop",
-          "description": "Salin entrinya. Di Claude, buka Settings, lalu Developer, lalu Edit Config, dan tambahkan entri lanjut di bawah mcpServers. Lalu mulai ulang Claude.",
-          "action": "Salin entri"
-        },
-        "other": {
-          "name": "Asisten lain",
-          "description": "Salin entrinya untuk asisten yang membaca file mcpServers.",
-          "action": "Salin entri"
-        }
-      }
-    },
     "sameName": {
       "title": "Sudah ada profil bernama {name}",
       "description": "Dua profil dengan nama sama susah dibedakan di daftar profil. Ganti namanya, atau tetap pakai.",
@@ -1348,7 +1274,6 @@
       "import": "Saat mengimpor file",
       "templates": "Template",
       "library": "Pustaka dan profil",
-      "desktop": "Aplikasi desktop",
       "home": "Halaman utama",
       "other": "Tempat lain"
     },
@@ -1424,7 +1349,6 @@
     "viewIssue": "Lihat issue-nya",
     "sendAnother": "Kirim lagi",
     "close": "Tutup",
-    "offlineToast": "Kamu perlu online untuk mengirim masukan. Cek koneksimu lalu coba lagi.",
     "titleField": "Judul singkat"
   },
   "editor": {
@@ -1885,10 +1809,6 @@
         "skills": "Isi {min} keahlian",
         "contactLabels": "Tampilkan alamat lengkap: label kontak menyembunyikannya dari ATS"
       }
-    },
-    "assistant": {
-      "working": "Asisten AI sedang mengerjakan CV ini",
-      "workingNamed": "{name} sedang mengerjakan CV ini"
     }
   },
   "notFound": {
@@ -1995,7 +1915,6 @@
       "support": "Dukung Lanjut",
       "editor": "Buat CV",
       "templates": "Template",
-      "download": "Download aplikasinya",
       "github": "GitHub",
       "rights": "© {year} Lanjut. Open source dengan lisensi AGPL-3.0.",
       "privacy": "Privasi",
@@ -2013,7 +1932,7 @@
     "faq": {
       "whatIs": {
         "question": "Lanjut itu apa?",
-        "answer": "Lanjut adalah pembuat CV dan resume yang gratis serta open source, dibuat khusus untuk sistem pelacakan pelamar (ATS), yaitu software rekrutmen yang dipakai banyak perusahaan untuk membaca CV. Kamu bisa langsung memakainya di browser lewat lanjut.org, atau memasang aplikasi desktopnya untuk macOS, Windows, dan Linux. Nggak perlu akun, dan CV kamu tetap tersimpan di perangkatmu. Kedua puluh templatenya cuma mengubah tampilan, bukan urutan baca, jadi software membaca semua template dengan cara yang sama. CV bisa diekspor ke PDF, Word (.docx), atau teks biasa. Lanjut dibuat oleh Rizki Citra secara terbuka di GitHub, bersama para kontributor."
+        "answer": "Lanjut adalah pembuat CV dan resume yang gratis serta open source, dibuat khusus untuk sistem pelacakan pelamar (ATS), yaitu software rekrutmen yang dipakai banyak perusahaan untuk membaca CV. Kamu bisa langsung memakainya di browser lewat lanjut.org. Nggak perlu akun, dan CV kamu tetap tersimpan di perangkatmu. Kedua puluh templatenya cuma mengubah tampilan, bukan urutan baca, jadi software membaca semua template dengan cara yang sama. CV bisa diekspor ke PDF, Word (.docx), atau teks biasa. Lanjut dibuat oleh Rizki Citra secara terbuka di GitHub, bersama para kontributor."
       },
       "free": {
         "question": "Lanjut beneran gratis?",
@@ -2037,7 +1956,7 @@
       },
       "offline": {
         "question": "Lanjut bisa dipakai offline?",
-        "answer": "Bisa. Setelah kunjungan pertama, situsnya tetap bisa dibuka, diedit, dan download CV tanpa internet. Font PDF sebuah template diunduh saat pertama kali template itu dipakai. Aplikasi desktop untuk macOS, Windows, dan Linux juga jalan offline."
+        "answer": "Bisa. Setelah kunjungan pertama, situsnya tetap bisa dibuka, diedit, dan download CV tanpa internet. Font PDF sebuah template diunduh saat pertama kali template itu dipakai."
       },
       "files": {
         "question": "File mana yang harus aku kirim?",
@@ -2079,38 +1998,18 @@
       "phone": {
         "question": "Bisa bikin CV di HP?",
         "answer": "Bisa. Lanjut jalan di browser HP dan tablet, dengan editor dan unduhan yang sama. Layar yang lebih besar bikin edit panjang lebih nyaman."
-      },
-      "desktop": {
-        "question": "Ada aplikasi desktop?",
-        "answer": "Ada. Aplikasi desktop Lanjut gratis untuk Mac, Windows, dan Linux. Aplikasinya jalan penuh tanpa internet dan menyimpan CV kamu di komputermu. Butuh macOS 13 ke atas, atau Windows 10 ke atas."
-      },
-      "ai": {
-        "question": "Bisa minta bantuan asisten AI untuk menulis CV?",
-        "answer": "Bisa, di aplikasi desktop. Kamu bisa menghubungkan asisten AI yang sudah kamu pakai, seperti Claude atau Codex, lalu minta dia meringkas poin atau menyesuaikan ringkasan dengan lowongan. Fitur ini mati sampai kamu menyalakannya, dan versi web nggak punya fitur ini."
       }
     },
     "heroLead": "CV barumu,",
     "heroAccent": "beres malam ini.",
     "heroCta": "Buat CV kamu",
     "heroTemplates": "Lihat template",
-    "downloadMac": "Download untuk Mac",
-    "downloadWindows": "Download untuk Windows",
-    "downloadLinux": "Download untuk Linux",
-    "downloadApp": "Download aplikasinya",
     "ats": {
       "heading": "Yang dibaca software rekrutmen.",
       "body": "Sebelum ada orang yang membuka CV kamu, sistem pelacak pelamar (ATS) mengambil teksnya dulu. Lanjut menulis teks asli sesuai urutan baca, jadi yang keluar adalah CV kamu, dari atas ke bawah.",
       "pageLabel": "CV kamu",
       "textLabel": "Teks yang diambil ATS",
       "note": "Yang tampil di sini: ekspor teks biasa dari CV yang sama."
-    },
-    "desktop": {
-      "heading": "Di desktop, bareng asisten AI kamu.",
-      "body": "Aplikasi desktop untuk Mac, Windows, dan Linux jalan sepenuhnya offline dan menyimpan CV di komputermu. Nyalakan satu tombol, dan asisten seperti Claude atau Codex bisa ikut mengedit CV kamu.",
-      "assistantGuide": "Atur asistenmu",
-      "requestLabel": "Kamu minta ke asisten",
-      "request": "Pendekkan tiap poin di Pengalaman jadi satu baris.",
-      "undoNote": "Setiap perubahan bisa dibatalkan satu langkah."
     },
     "markdown": {
       "heading": "Suka teks biasa? Tulis pakai Markdown.",
@@ -2175,7 +2074,7 @@
     "heading": "Privasi",
     "lead": "Di Lanjut, kamu nggak perlu bikin akun, dan nggak ada analitik atau iklan. CV kamu tetap ada di perangkatmu. Di bawah ini ada daftar semua momen saat Lanjut terhubung ke server, jadi kamu bisa cek sendiri satu per satu.",
     "storedTitle": "Yang tetap ada di perangkatmu",
-    "storedBody": "CV, profil, lamaran kerja, dan pengaturanmu disimpan di browser pada perangkat ini, dan nggak pernah dikirim ke server, kecuali kamu menghubungkan asisten AI di aplikasi desktop (lihat di bawah). Kalau data situs dihapus atau kamu pindah browser, semuanya ikut hilang. Jadi, simpan cadangannya lewat halaman Profil. Cadangan itu belum memuat lamaran kerja.",
+    "storedBody": "CV, profil, lamaran kerja, dan pengaturanmu disimpan di browser pada perangkat ini, dan nggak pernah dikirim ke server. Kalau data situs dihapus atau kamu pindah browser, semuanya ikut hilang. Jadi, simpan cadangannya lewat halaman Profil. Cadangan itu belum memuat lamaran kerja.",
     "networkTitle": "Kapan Lanjut terhubung ke server",
     "items": {
       "hosting": {
@@ -2202,18 +2101,6 @@
         "title": "Ikon perusahaan di pelacak lamaran.",
         "body": "Kalau kamu mengisi situs perusahaan di sebuah lamaran, browser memuat ikon situs itu langsung dari alamat perusahaannya, jadi perusahaan itu bisa melihat permintaannya. Aplikasi desktop nggak memuatnya, dan menampilkan huruf pertamanya saja."
       },
-      "updates": {
-        "title": "Pembaruan aplikasi desktop.",
-        "body": "Aplikasi desktop mengecek versi terbaru di GitHub paling sering tiga hari sekali. Nggak ada yang terpasang sebelum kamu klik."
-      },
-      "assistant": {
-        "title": "Asisten AI (cuma di aplikasi desktop).",
-        "body": "Kerja bareng asisten AI mati sampai kamu nyalakan di Pengaturan. Kalau nyala, aplikasinya nggak membuka port jaringan. Dia cuma mendengarkan lewat socket lokal di perangkat kamu (named pipe di Windows), jadi cuma aplikasi di akun kamu, di perangkat ini, yang bisa terhubung. Asisten yang kamu hubungkan menerima teks CV dan profil yang dia baca, tapi nggak pernah foto kamu. Saat dia memasang foto, aplikasinya membaca file gambar di perangkat kamu, dan gambarnya nggak dikirim balik ke asisten. File yang dia simpan cuma masuk ke tempat yang kamu pilih di dialog simpan. Kalau asistennya jalan di cloud, perusahaannya bisa memproses teks itu di sana. Biar teksnya tetap di perangkat kamu, pakai model yang jalan di sini, misalnya di LM Studio. Lanjut nggak mengirim apa pun ke server Lanjut."
-      },
-      "downloads": {
-        "title": "Download aplikasi desktop.",
-        "body": "Tombol download mengambil aplikasinya dari GitHub, tempat Lanjut merilis setiap versi. Seperti host lain, GitHub menerima detail biasa dari permintaan itu."
-      },
       "donations": {
         "title": "Donasi.",
         "body": "Tautan Saweria dan SociaBuzz cuma tautan biasa. Situs mereka baru terbuka kalau kamu klik."
@@ -2223,63 +2110,6 @@
     "codeBody": "Lanjut itu open source dengan lisensi AGPL-3.0. Semua kode di balik isi halaman ini bisa kamu baca di GitHub.",
     "codeLink": "Baca kodenya",
     "updated": "Terakhir diperbarui"
-  },
-  "download": {
-    "metaTitle": "Download Lanjut untuk Mac, Windows, dan Linux",
-    "metaDescription": "Download Lanjut, pembuat CV ATS gratis, sebagai aplikasi desktop untuk macOS, Windows, dan Linux. Jalan tanpa internet, tanpa daftar akun, dan CV kamu tetap di komputermu.",
-    "headingLead": "Download",
-    "headingAccent": "Lanjut.",
-    "lead": "Pembuat CV yang sama dengan versi webnya, sekarang sebagai aplikasi di komputermu. Jalan tanpa internet, tanpa akun, dan gratis.",
-    "version": "Versi {version}",
-    "whatsNew": "Yang baru",
-    "recommended": "Untuk komputer ini",
-    "macCta": "Download untuk Mac",
-    "macNote": "Untuk Mac dengan Apple silicon (M1 ke atas).",
-    "macIntel": "Mac Intel",
-    "windowsCta": "Download untuk Windows",
-    "windowsNote": "Untuk kebanyakan PC Windows (x64).",
-    "windowsArm": "PC ARM64",
-    "linuxCta": "Download AppImage",
-    "linuxNote": "Jalan di kebanyakan distro. Paket .deb dan .rpm ada di daftar di bawah.",
-    "linuxArm": "ARM64",
-    "webTitle": "Belum ada aplikasi untuk perangkat ini",
-    "webBody": "Aplikasi desktopnya untuk komputer Mac, Windows, dan Linux. Di perangkat ini, Lanjut jalan di browser, dengan template dan format ekspor yang sama.",
-    "webCta": "Buka editor",
-    "allHeading": "Semua file",
-    "requires": {
-      "mac": "macOS 13 ke atas",
-      "windows": "Windows 10 ke atas",
-      "linux": "Ubuntu 22.04 ke atas, atau distro yang seumuran"
-    },
-    "formats": {
-      "dmg": "Disk image (.dmg)",
-      "exe": "Installer (.exe)",
-      "msi": "Installer untuk tim IT (.msi)",
-      "appimage": "AppImage, untuk distro apa pun",
-      "deb": "Ubuntu dan Debian (.deb)",
-      "rpm": "Fedora dan openSUSE (.rpm)"
-    },
-    "arch": {
-      "appleSilicon": "Apple silicon",
-      "intel": "Intel",
-      "x64": "x64",
-      "arm64": "ARM64"
-    },
-    "downloadFile": "Download {format}, {arch}",
-    "whichMac": "Mac kamu yang mana? Buka menu Apple, lalu pilih About This Mac. Kalau ada tulisan Chip, pilih Apple silicon. Kalau tulisannya Processor, pilih Intel.",
-    "helpHeading": "Pertama kali membuka aplikasinya",
-    "helpMacBody": "Lanjut belum ditandatangani Apple, jadi macOS memblokirnya di awal. Coba buka Lanjut sekali. Lalu buka System Settings, masuk ke Privacy & Security, dan klik Open Anyway.",
-    "helpMacDamaged": "Kalau macOS bilang aplikasinya rusak (damaged), jalankan perintah ini di Terminal, lalu buka Lanjut lagi:",
-    "helpWindowsBody": "Lanjut belum ditandatangani untuk Windows, jadi SmartScreen menampilkan peringatan di awal. Klik More info, lalu Run anyway.",
-    "helpUpdates": "Setelah terpasang, Lanjut mengecek versi baru paling sering tiga hari sekali. Nggak ada yang terpasang sebelum kamu klik.",
-    "older": "Cari versi lama?",
-    "olderLink": "Semua rilis di GitHub",
-    "thanks": {
-      "title": "Makasih udah download Lanjut!",
-      "body": "Download-nya bakal mulai dalam beberapa detik. Kalau belum mulai, coba lagi.",
-      "retry": "Coba lagi",
-      "steps": "Langkah pertama kali buka"
-    }
   },
   "guide": {
     "hubTitle": "Panduan CV ATS",
@@ -2387,5 +2217,19 @@
       "stage": "Tahap",
       "noMatch": "Nggak ada lamaran yang cocok dengan “{query}”."
     }
+  },
+  "download": {
+    "metaTitle": "Aplikasi desktop sudah pensiun",
+    "metaDescription": "Sekarang Lanjut cuma jalan di browser. Pindahkan CV kamu dari aplikasi desktop ke web dalam tiga langkah.",
+    "headingLead": "Aplikasi desktop",
+    "headingAccent": "sudah pensiun.",
+    "lead": "Sekarang Lanjut cuma jalan di browser, di lanjut.org. CV kamu di aplikasi desktop tetap ada di komputermu sampai kamu memindahkannya.",
+    "stepsHeading": "Pindahkan CV kamu ke web",
+    "steps": {
+      "export": "Buka aplikasi desktop, buka menu profil, lalu pilih Ekspor profil. Pilih semua profil dan download filenya.",
+      "open": "Buka lanjut.org/workspace di browser.",
+      "restore": "Buka menu profil, pilih Pulihkan dari cadangan, lalu pilih filenya. Nggak ada yang terhapus di perangkat ini."
+    },
+    "cta": "Buka editor"
   }
 }

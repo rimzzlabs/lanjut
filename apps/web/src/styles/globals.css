@@ -342,22 +342,6 @@ html[data-sidebar="collapsed"] [data-static-shell] [data-sidebar-panel] {
   flex-basis: var(--sidebar-width-icon) !important;
 }
 
-/* The landing head script marks the visitor's system on <html> (data-os): mac,
-   windows, linux, or web for phones, tablets, and other systems. An element
-   with data-os-only shows only for the systems it lists. "none" lists the case
-   with no script, so a page can name a default. */
-[data-os-only] {
-  display: none;
-}
-
-html[data-os="mac"] [data-os-only~="mac"],
-html[data-os="windows"] [data-os-only~="windows"],
-html[data-os="linux"] [data-os-only~="linux"],
-html[data-os="web"] [data-os-only~="web"],
-html:not([data-os]) [data-os-only~="none"] {
-  display: revert;
-}
-
 /* The Recent list of the sidebar reads storage. The head script marks on <html>
    the number of rows it had last, and its loading rows take that number, so the
    groups under it stay in place. With no number, the group stays out, as it

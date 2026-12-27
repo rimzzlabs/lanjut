@@ -3,7 +3,7 @@
     "title": "Free ATS Resume & CV Builder, No Account or Sign-Up | Lanjut",
     "description": "Build an ATS-friendly resume or CV for free. Open source, no account, no sign-up: your resume stays in your browser. Export PDF, Word, or plain text.",
     "category": "Resume builder",
-    "features": "Free and open source; local-first, with no account and no upload; multiple CV profiles; twenty ATS-friendly templates; ATS-friendly PDF, Word (DOCX), and plain-text export; import from PDF, JSON, or YAML; a CV readiness check; profile backups that move to another device; English and Indonesian; works offline, with a desktop app for macOS, Windows, and Linux",
+    "features": "Free and open source; local-first, with no account and no upload; multiple CV profiles; twenty ATS-friendly templates; ATS-friendly PDF, Word (DOCX), and plain-text export; import from PDF, JSON, or YAML; a CV readiness check; profile backups that move to another device; English and Indonesian; works offline",
     "editorTitle": "Build a resume",
     "editorDescription": "Start a resume from a blank page, the sample, your old resume, or a template. Free, no account, and saved in your browser.",
     "templateTitle": "Explore templates",
@@ -17,13 +17,6 @@
     "id": "Indonesia",
     "fr": "Français"
   },
-  "updater": {
-    "title": "Lanjut {version} is available",
-    "description": "You are up to date otherwise. Installing takes a moment and reopens the app.",
-    "install": "Install",
-    "later": "Not now",
-    "installing": "Downloading the update"
-  },
   "nav": {
     "skipToContent": "Skip to main content",
     "main": "Main",
@@ -36,7 +29,6 @@
     "buildResume": "Build your CV",
     "exploreTemplates": "Templates",
     "guides": "Guides",
-    "download": "Download",
     "github": "Lanjut on GitHub",
     "githubStars": "Lanjut on GitHub, {count} stars",
     "newTab": "opens in a new tab",
@@ -186,7 +178,7 @@
       "latest": "Latest",
       "fullChangelog": "Full changelog on GitHub",
       "entries": {
-        "1_9_0": [
+        "2_0_0": [
           {
             "title": "A fresh new look",
             "description": "Lanjut has a new blue color, a new logo, and a new home page that loads faster and scrolls smoothly, even on a phone. Pages move more smoothly as you work."
@@ -206,6 +198,10 @@
           {
             "title": "Track your job applications",
             "description": "A new Job tracker keeps each job you apply to with its stage, the links you need, the résumé you sent, and your notes. Each card shows how far the application went and how long ago, and every change saves as you type. Paste the job description to see how well your résumé matches it and which keywords it is missing."
+          },
+          {
+            "title": "Lanjut lives on the web",
+            "description": "The desktop app and its AI assistant are retired. Lanjut works in your browser and offline, as before. If you used the desktop app, export your profiles there and restore them on lanjut.org. The Download page shows how."
           }
         ],
         "1_8_4": [
@@ -889,9 +885,7 @@
       "delete": "Delete",
       "label": "App navigation",
       "feedback": "Send feedback",
-      "assistantConnected": "AI assistant connected",
       "version": "Version {version}",
-      "latest": "Latest",
       "changelog": "Changelog",
       "darkTheme": "Dark theme",
       "moreSettings": "More settings"
@@ -1023,10 +1017,6 @@
       "outdated": "Lanjut was updated in another tab",
       "outdatedDescription": "Refresh this tab to keep working. Until then, it cannot save changes.",
       "refresh": "Refresh"
-    },
-    "assistant": {
-      "changed": "Your AI assistant changed “{title}”.",
-      "undo": "Undo"
     }
   },
   "profile": {
@@ -1081,70 +1071,6 @@
     "importErrorTooLarge": "This file is too large to be a profile backup.",
     "importErrorWrite": "Couldn't save the import. Nothing changed. Try again.",
     "joinNote": "This resume goes into the profile <b>{name}</b>.",
-    "assistant": {
-      "nav": "AI assistant",
-      "navShort": "AI",
-      "title": "Work with an AI assistant",
-      "description": "Connect the AI assistant you already use, so it can read and change your resumes and profiles. In this desktop app only.",
-      "switch": "Work with an AI assistant",
-      "switchDescription": "Off until you turn it on. Only apps on this device, under your account, can connect.",
-      "changeFailed": "Lanjut could not change this setting. Try again.",
-      "confirmTitle": "Turn on Work with an AI assistant?",
-      "confirmDescription": "Read what the assistant gets before you turn this on.",
-      "factReads": "An assistant you connect can read and change your resumes and your profiles. It asks you before it deletes a resume or saves a file.",
-      "factCloud": "Lanjut sends nothing to a server of its own. If your assistant runs in the cloud, its company receives the text that it reads. To keep the text on this device, use a model that runs here, for example in LM Studio.",
-      "factPhoto": "Your photo never goes to the assistant.",
-      "factUndo": "Each change to a resume is one undo step, and Lanjut tells you about it.",
-      "factOff": "Turn this off at any time to close every connection.",
-      "confirm": "Turn on",
-      "cancel": "Cancel",
-      "waiting": "On. No assistant is connected.",
-      "connected": "{count, plural, =1 {1 assistant is connected.} other {# assistants are connected.}}",
-      "startInUse": "Another copy of Lanjut is open and serves the assistant. Close it, then turn this off and on again.",
-      "startFailed": "Lanjut could not start the connection. Turn this off and on again.",
-      "missingTitle": "The assistant helper is missing",
-      "missingDescription": "Lanjut cannot find lanjut-mcp, the helper that an assistant starts. Install Lanjut again.",
-      "quarantineTitle": "macOS blocks the assistant helper",
-      "quarantineDescription": "macOS marks Lanjut as downloaded from the internet, and it stops an assistant from starting Lanjut's helper. Run this command once in Terminal, then open this page again.",
-      "copyCommand": "Copy command",
-      "copied": "Copied",
-      "copyFailed": "Lanjut could not copy. Select the text and copy it.",
-      "openFailed": "The app did not open. Make sure it is installed.",
-      "connectTitle": "Connect your assistant",
-      "connectDescription": "Keep Lanjut open while you work. If the assistant ran before Lanjut opened, connect it again from the assistant.",
-      "clients": {
-        "claudeCode": {
-          "name": "Claude Code",
-          "description": "Copy the command, then run it in a terminal.",
-          "action": "Copy command"
-        },
-        "codex": {
-          "name": "Codex",
-          "description": "Copy the command, then run it in a terminal.",
-          "action": "Copy command"
-        },
-        "cursor": {
-          "name": "Cursor",
-          "description": "Opens Cursor and adds Lanjut to its tools.",
-          "action": "Open in Cursor"
-        },
-        "lmStudio": {
-          "name": "LM Studio",
-          "description": "Opens LM Studio and adds Lanjut. A model in LM Studio runs on this device.",
-          "action": "Open in LM Studio"
-        },
-        "claudeDesktop": {
-          "name": "Claude Desktop",
-          "description": "Copy the entry. In Claude, open Settings, then Developer, then Edit Config, and add the lanjut entry under mcpServers. Then restart Claude.",
-          "action": "Copy entry"
-        },
-        "other": {
-          "name": "Another assistant",
-          "description": "Copy the entry for an assistant that reads an mcpServers file.",
-          "action": "Copy entry"
-        }
-      }
-    },
     "sameName": {
       "title": "Another profile is named {name}",
       "description": "Two profiles with one name are hard to tell apart in the switcher. Change the name, or keep it.",
@@ -1348,7 +1274,6 @@
       "import": "Importing a file",
       "templates": "Templates",
       "library": "Library and profiles",
-      "desktop": "The desktop app",
       "home": "Home page",
       "other": "Somewhere else"
     },
@@ -1424,7 +1349,6 @@
     "viewIssue": "View the issue",
     "sendAnother": "Send another",
     "close": "Close",
-    "offlineToast": "You need to be online to send feedback. Check your connection and try again.",
     "titleField": "Short title"
   },
   "editor": {
@@ -1885,10 +1809,6 @@
         "skills": "List {min} skills",
         "contactLabels": "Show your full addresses: a contact label hides them from ATS"
       }
-    },
-    "assistant": {
-      "working": "An AI assistant is working on this resume",
-      "workingNamed": "{name} is working on this resume"
     }
   },
   "notFound": {
@@ -1995,7 +1915,6 @@
       "support": "Support Lanjut",
       "editor": "Build a resume or CV",
       "templates": "Templates",
-      "download": "Download the app",
       "github": "GitHub",
       "rights": "© {year} Lanjut. Open source under AGPL-3.0.",
       "privacy": "Privacy",
@@ -2013,7 +1932,7 @@
     "faq": {
       "whatIs": {
         "question": "What is Lanjut?",
-        "answer": "Lanjut is a free, open-source résumé and CV builder made for applicant tracking systems (ATS), the hiring software many companies use to read résumés. It runs in your browser at lanjut.org, and as a desktop app for macOS, Windows, and Linux. There is no account, and your résumés stay on your device. Twenty templates change the look but never the reading order, so the software reads every template the same way. You can export a PDF, a Word file (.docx), or plain text. Rizki Citra builds it in the open on GitHub, with contributors."
+        "answer": "Lanjut is a free, open-source résumé and CV builder made for applicant tracking systems (ATS), the hiring software many companies use to read résumés. It runs in your browser at lanjut.org. There is no account, and your résumés stay on your device. Twenty templates change the look but never the reading order, so the software reads every template the same way. You can export a PDF, a Word file (.docx), or plain text. Rizki Citra builds it in the open on GitHub, with contributors."
       },
       "free": {
         "question": "Is Lanjut really free?",
@@ -2037,7 +1956,7 @@
       },
       "offline": {
         "question": "Does Lanjut work offline?",
-        "answer": "Yes. After your first visit, the site opens, edits, and exports without a connection. A template's PDF fonts download the first time you use it. The desktop app for macOS, Windows, and Linux works offline too."
+        "answer": "Yes. After your first visit, the site opens, edits, and exports without a connection. A template's PDF fonts download the first time you use it."
       },
       "files": {
         "question": "Which file should I send?",
@@ -2079,38 +1998,18 @@
       "phone": {
         "question": "Can I make my resume on my phone?",
         "answer": "Yes. Lanjut works in the browser on phones and tablets, with the same editor and the same downloads. A larger screen makes long edits easier."
-      },
-      "desktop": {
-        "question": "Is there a desktop app?",
-        "answer": "Yes. The Lanjut desktop app is free for Mac, Windows, and Linux. It works fully offline and keeps your CVs on your computer. It needs macOS 13 or later, or Windows 10 or later."
-      },
-      "ai": {
-        "question": "Can an AI assistant help me write my resume?",
-        "answer": "Yes, in the desktop app. You can connect the AI assistant you already use, such as Claude or Codex, and ask it to shorten your bullets or fit your summary to a job post. The feature is off until you turn it on, and the web app does not have it."
       }
     },
     "heroLead": "Your next CV,",
     "heroAccent": "ready tonight.",
     "heroCta": "Build your CV",
     "heroTemplates": "Browse templates",
-    "downloadMac": "Download for Mac",
-    "downloadWindows": "Download for Windows",
-    "downloadLinux": "Download for Linux",
-    "downloadApp": "Get the desktop app",
     "ats": {
       "heading": "What hiring software reads.",
       "body": "Before a person opens your CV, an applicant tracking system (ATS) pulls the text out of it. Lanjut writes real text in reading order, so what comes out is your CV, top to bottom.",
       "pageLabel": "Your CV",
       "textLabel": "The text an ATS pulls out",
       "note": "Shown here: the plain-text export of the same CV."
-    },
-    "desktop": {
-      "heading": "On your desktop, with your AI assistant.",
-      "body": "The desktop app for Mac, Windows, and Linux works fully offline and keeps your CVs on your computer. Turn on one switch, and an assistant such as Claude or Codex can edit your CV with you.",
-      "assistantGuide": "Set up your assistant",
-      "requestLabel": "You ask your assistant",
-      "request": "Shorten each bullet under Experience to one line.",
-      "undoNote": "Every change is one step you can undo."
     },
     "markdown": {
       "heading": "Prefer plain text? Write it in Markdown.",
@@ -2175,7 +2074,7 @@
     "heading": "Privacy",
     "lead": "You need no account to use Lanjut, and it has no analytics or ads. Your résumés stay on your device. Below is every time the site talks to a server, so you can check each one.",
     "storedTitle": "What stays on your device",
-    "storedBody": "Your résumés, your profiles, your job applications, and your settings are saved in your browser's own storage on this device. They are never sent to a server, unless you connect an AI assistant in the desktop app (see below). If you clear the site's data or change browsers, they are gone, so keep a backup from the Profile page. The backup does not hold job applications yet.",
+    "storedBody": "Your résumés, your profiles, your job applications, and your settings are saved in your browser's own storage on this device. They are never sent to a server. If you clear the site's data or change browsers, they are gone, so keep a backup from the Profile page. The backup does not hold job applications yet.",
     "networkTitle": "When Lanjut talks to a server",
     "items": {
       "hosting": {
@@ -2202,18 +2101,6 @@
         "title": "Company icons in the job tracker.",
         "body": "When you add a company website to an application, your browser loads that site’s icon from the company’s own address, so the company can see the request. The desktop app does not load it, and shows the first letter instead."
       },
-      "updates": {
-        "title": "Desktop updates.",
-        "body": "The desktop app checks GitHub for a new version at most once every three days. Nothing installs until you click."
-      },
-      "assistant": {
-        "title": "AI assistant (desktop app only).",
-        "body": "Work with an AI assistant is off until you turn it on in Settings. When it is on, the app opens no network port. It listens on a local socket on your device (a named pipe on Windows), so only apps under your account on this device can connect. The assistant you connect receives the text of the résumés and the profiles it reads, but never your photo. When it sets a photo, the app reads the image file on your device, and the image does not go back to the assistant. A file that it saves goes only where you pick in the save dialog. If that assistant runs in the cloud, its company can process that text there. To keep the text on your device, use a model that runs on it, for example in LM Studio. Lanjut sends nothing to a server of its own."
-      },
-      "downloads": {
-        "title": "Desktop downloads.",
-        "body": "The download buttons get the app from GitHub, where Lanjut publishes each release. Like any host, GitHub receives the usual details of that request."
-      },
       "donations": {
         "title": "Donations.",
         "body": "The Saweria and SociaBuzz links are plain links. Those sites open only when you click them."
@@ -2223,63 +2110,6 @@
     "codeBody": "Lanjut is open source under AGPL-3.0. The code that does everything on this page is public on GitHub.",
     "codeLink": "Read the code",
     "updated": "Last updated"
-  },
-  "download": {
-    "metaTitle": "Download Lanjut for Mac, Windows, and Linux",
-    "metaDescription": "Download Lanjut, a free ATS résumé and CV builder, as a desktop app for macOS, Windows, and Linux. It works offline, needs no account, and keeps your résumés on your computer.",
-    "headingLead": "Download",
-    "headingAccent": "Lanjut.",
-    "lead": "The same résumé and CV builder as the website, as an app on your computer. It works offline, needs no account, and is free.",
-    "version": "Version {version}",
-    "whatsNew": "What's new",
-    "recommended": "For this computer",
-    "macCta": "Download for Mac",
-    "macNote": "For Macs with Apple silicon (M1 or later).",
-    "macIntel": "Intel Mac",
-    "windowsCta": "Download for Windows",
-    "windowsNote": "For most Windows PCs (x64).",
-    "windowsArm": "ARM64 PC",
-    "linuxCta": "Download AppImage",
-    "linuxNote": "Runs on most distributions. The .deb and .rpm packages are in the list below.",
-    "linuxArm": "ARM64",
-    "webTitle": "No app for this device",
-    "webBody": "The desktop app is for Mac, Windows, and Linux computers. On this device, Lanjut works in your browser, with the same templates and exports.",
-    "webCta": "Open the editor",
-    "allHeading": "All downloads",
-    "requires": {
-      "mac": "macOS 13 or later",
-      "windows": "Windows 10 or later",
-      "linux": "Ubuntu 22.04 or later, or a distribution of the same age"
-    },
-    "formats": {
-      "dmg": "Disk image (.dmg)",
-      "exe": "Installer (.exe)",
-      "msi": "Installer for IT teams (.msi)",
-      "appimage": "AppImage, for any distribution",
-      "deb": "Ubuntu and Debian (.deb)",
-      "rpm": "Fedora and openSUSE (.rpm)"
-    },
-    "arch": {
-      "appleSilicon": "Apple silicon",
-      "intel": "Intel",
-      "x64": "x64",
-      "arm64": "ARM64"
-    },
-    "downloadFile": "Download {format}, {arch}",
-    "whichMac": "Which Mac do I have? Open the Apple menu and choose About This Mac. If you see Chip, pick Apple silicon. If you see Processor, pick Intel.",
-    "helpHeading": "Opening the app for the first time",
-    "helpMacBody": "Apple has not yet signed Lanjut, so macOS blocks it the first time. Try to open Lanjut once. Then open System Settings, go to Privacy & Security, and click Open Anyway.",
-    "helpMacDamaged": "If macOS says that the app is damaged, run this command in Terminal, then open Lanjut again:",
-    "helpWindowsBody": "Lanjut is not yet signed for Windows, so SmartScreen shows a warning the first time. Click More info, then Run anyway.",
-    "helpUpdates": "After you install it, Lanjut checks for a new version at most once every three days. Nothing installs until you click.",
-    "older": "Looking for an older version?",
-    "olderLink": "All releases on GitHub",
-    "thanks": {
-      "title": "Thanks for downloading Lanjut!",
-      "body": "Your download should start in a few seconds. If it does not, try again.",
-      "retry": "Try again",
-      "steps": "First-launch steps"
-    }
   },
   "guide": {
     "hubTitle": "Resume and CV guides",
@@ -2387,5 +2217,19 @@
       "stage": "Stage",
       "noMatch": "No application matches “{query}”."
     }
+  },
+  "download": {
+    "metaTitle": "The desktop app is retired",
+    "metaDescription": "Lanjut now runs only in your browser. Move your résumés from the desktop app to the web in three steps.",
+    "headingLead": "The desktop app",
+    "headingAccent": "is retired.",
+    "lead": "Lanjut now runs only in your browser, at lanjut.org. Your résumés in the desktop app stay on your computer until you move them.",
+    "stepsHeading": "Move your résumés to the web",
+    "steps": {
+      "export": "Open the desktop app, open the profile menu, and choose Export profile. Select every profile and download the file.",
+      "open": "Open lanjut.org/workspace in your browser.",
+      "restore": "Open the profile menu, choose Restore from backup, and pick the file. Nothing on this device is deleted."
+    },
+    "cta": "Open the editor"
   }
 }

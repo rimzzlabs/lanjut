@@ -2,18 +2,6 @@
   "name": "@lanjut/web",
   "private": true,
   "type": "module",
-  "scripts": {
-    "dev": "pnpm run \"/^dev:(astro|api)$/\"",
-    "dev:astro": "astro dev",
-    "dev:api": "wrangler dev --port 8787 --assets public",
-    "build": "astro build",
-    "preview": "astro build && wrangler dev",
-    "ship": "astro build && wrangler deploy",
-    "upload": "astro build && wrangler versions upload",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv worker/cloudflare-env.d.ts",
-    "typecheck": "astro check && tsc -p service-worker",
-    "validate:exports": "tsx scripts/validate-exports.ts"
-  },
   "dependencies": {
     "@astrojs/react": "^6.0.6",
     "@astrojs/sitemap": "^3.7.4",
@@ -32,13 +20,6 @@
     "@phosphor-icons/react": "catalog:",
     "@react-email/render": "^2.3.1",
     "@tailwindcss/vite": "^4.3.3",
-    "@tauri-apps/api": "^2.11.1",
-    "@tauri-apps/plugin-dialog": "^2.7.3",
-    "@tauri-apps/plugin-fs": "^2.5.2",
-    "@tauri-apps/plugin-opener": "^2.5.5",
-    "@tauri-apps/plugin-os": "^2.3.2",
-    "@tauri-apps/plugin-process": "^2.3.1",
-    "@tauri-apps/plugin-updater": "^2.11.0",
     "@tiptap/core": "catalog:",
     "@tiptap/extension-bold": "^3.27.1",
     "@tiptap/extension-bubble-menu": "^3.27.1",
@@ -93,6 +74,7 @@
     "typescript": "catalog:",
     "unpdf": "catalog:",
     "vite": "8.3.2",
+    "vitest": "catalog:",
     "wrangler": "^4.107.0"
   }
 }

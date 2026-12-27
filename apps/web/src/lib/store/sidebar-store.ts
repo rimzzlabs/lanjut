@@ -1,6 +1,4 @@
-import type { Locale } from "@lanjut/i18n/routing";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 
 // Must match MOBILE_BREAKPOINT in hooks/use-mobile.ts; below it the sidebar
 // renders as a sheet controlled via `mobileControl`, not `open`.
@@ -69,47 +67,29 @@ interface SidebarStoreState {
   setOpen: (open: boolean) => void;
   width: number | null;
   setWidth: (width: number | null) => void;
-  locale: Locale | null;
-  setLocale: (locale: Locale) => void;
   mobileControl: ((open: boolean) => void) | null;
   registerMobileControl: (control: ((open: boolean) => void) | null) => void;
   ensureVisible: (visible: boolean) => void;
 }
 
-export const useSidebarStore = create<SidebarStoreState>()(
-  persist(
-    (set, get) => ({
-      open: savedOpen(),
-      setOpen: (open) => {
-        set({ open });
-        saveSidebarState(open);
-      },
-      width: savedWidth(),
-      setWidth: (width) => {
-        set({ width });
-        saveSidebarWidth(width);
-      },
-      locale: null,
-      setLocale: (locale) => set({ locale }),
-      mobileControl: null,
-      registerMobileControl: (control) => set({ mobileControl: control }),
-      ensureVisible: (visible) => {
-        if (isSidebarSheet()) {
-          get().mobileControl?.(visible);
-          return;
-        }
-        if (visible) get().setOpen(true);
-      },
-    }),
-    {
-      name: "lanjut:sidebar",
-      skipHydration: true,
-      // Version 0 also held `open`, which now lives under SIDEBAR_STATE_KEY.
-      version: 1,
-      migrate: (persisted) => ({
-        locale: (persisted as { locale?: Locale | null }).locale ?? null,
-      }),
-      partialize: (state) => ({ locale: state.locale }),
-    },
-  ),
-);
+export const useSidebarStore = create<SidebarStoreState>()((set, get) => ({
+  open: savedOpen(),
+  setOpen: (open) => {
+    set({ open });
+    saveSidebarState(open);
+  },
+  width: savedWidth(),
+  setWidth: (width) => {
+    set({ width });
+    saveSidebarWidth(width);
+  },
+  mobileControl: null,
+  registerMobileControl: (control) => set({ mobileControl: control }),
+  ensureVisible: (visible) => {
+    if (isSidebarSheet()) {
+      get().mobileControl?.(visible);
+      return;
+    }
+    if (visible) get().setOpen(true);
+  },
+}));

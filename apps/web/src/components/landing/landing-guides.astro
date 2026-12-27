@@ -5,11 +5,7 @@ import { getTranslator } from "@lanjut/i18n/translator";
 import { buttonVariants } from "@lanjut/ui/components/button";
 import { A, O, pipe } from "@mobily/ts-belt";
 import type { Icon } from "@phosphor-icons/react";
-import {
-  ListChecksIcon,
-  RobotIcon,
-  SquaresFourIcon,
-} from "@phosphor-icons/react";
+import { ListChecksIcon, SquaresFourIcon } from "@phosphor-icons/react";
 import HeadingText from "@/components/shared/heading-text.astro";
 import {
   GUIDE_PATHNAME,
@@ -30,7 +26,6 @@ const tFooter = getTranslator(locale, "landing.footer");
 const GUIDE_ICONS: Record<GuideSlug, Icon> = {
   "ats-resume-examples": SquaresFourIcon,
   "how-to-make-an-ats-resume": ListChecksIcon,
-  "write-your-resume-with-ai": RobotIcon,
 };
 
 const entries = await Promise.all(

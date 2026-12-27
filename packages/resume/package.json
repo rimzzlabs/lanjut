@@ -9,9 +9,6 @@
     "./db": "./src/db/index.ts",
     "./*": "./src/*.ts"
   },
-  "scripts": {
-    "typecheck": "tsc --noEmit"
-  },
   "dependencies": {
     "@mobily/ts-belt": "catalog:",
     "@tiptap/core": "catalog:",
@@ -24,6 +21,7 @@
   },
   "devDependencies": {
     "@lanjut/tsconfig": "workspace:*",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "catalog:"
   }
 }

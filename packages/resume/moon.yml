@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://moonrepo.dev/schemas/project.json
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+# The résumé document: types, schema registry, migrations, import,
+# interchange, storage, and the template registry. Plain TypeScript.
+language: "typescript"
+layer: "library"
+tags: ["library"]

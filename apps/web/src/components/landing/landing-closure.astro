@@ -4,7 +4,6 @@ import { getTranslator } from "@lanjut/i18n/translator";
 import { buttonVariants } from "@lanjut/ui/components/button";
 import { cn } from "@lanjut/ui/lib/utils";
 import { WORKSPACE_PATHNAME } from "@/lib/routes";
-import LandingDownloadButton from "./landing-download-button.astro";
 
 interface Props {
   locale: Locale;
@@ -53,11 +52,6 @@ const t = getTranslator(locale, "landing");
       >
         {t("closeCta")}
       </a>
-      <LandingDownloadButton
-        locale={locale}
-        variant="ghost"
-        class="h-12 px-6 text-base text-white hover:bg-white/10 hover:text-white focus-visible:ring-white/60 dark:hover:bg-white/10"
-      />
     </div>
   </div>
 </section>

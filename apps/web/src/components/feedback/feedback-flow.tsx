@@ -153,7 +153,7 @@ export function FeedbackFlow(props: FeedbackFlowProps) {
     const report = toFeedbackReport(formReport);
     const details = includeDetails ? props.details : undefined;
     if (delivery === "github") {
-      void openExternal(
+      openExternal(
         buildFallbackIssueUrl(buildFeedbackIssue(report, details, "github")),
       );
       setSent({ url: null });

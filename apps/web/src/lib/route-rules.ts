@@ -10,6 +10,11 @@ const LEGACY_PLATFORM_PATH =
 // /editor, a résumé at /editor/<id>, and before that at /editor?id=<id>.
 const LEGACY_EDITOR_PATH = /^(\/(?:id|fr))?\/editor(?:\/([^/]+))?\/?$/;
 
+// The AI assistant guide went with the desktop app. Its readers land on the
+// guide index instead of a 404.
+const RETIRED_GUIDE_PATH =
+  /^(\/(?:id|fr))?\/guide\/write-your-resume-with-ai\/?$/;
+
 /**
  * Sent by the service worker when it downloads a page to keep offline. The
  * Worker then serves each page at its own address, with no language redirect.
@@ -54,6 +59,9 @@ export function legacyTarget(url: URL): URL | null {
     const [, prefix = "", pathId] = editor;
     return editorTarget(prefix, legacyId(pathId, url), url);
   }
+
+  const guide = RETIRED_GUIDE_PATH.exec(url.pathname);
+  if (guide) return new URL(`${guide[1] ?? ""}/guide`, url);
   return null;
 }
 

@@ -40,14 +40,12 @@ Customization applies to how the resume looks. It does not extend to layouts tha
 - Export to PDF (linear reading order preserved) and plain text / .docx
 - Copy, download, and re-import a résumé as JSON or YAML, from a file or as pasted text shown in color
 - Developer mode (off by default, in Settings): a Form/Code switch in the editor shows the résumé as Markdown, YAML, or JSON in three views (code, split, preview). The page follows the text as you type, and a text with an error never reaches the résumé
-- Work with an AI assistant (desktop app only, off by default, in Settings): connect Claude Code, Codex, Cursor, LM Studio, Claude Desktop, or another MCP client, and it can change the text and the look of a résumé (template, font, sizes, colors, section order and visibility, and a photo from an image file on the device), create and copy résumés, and read, create, change, and switch profiles. A delete and an export open Lanjut's own dialog, and only the person can confirm. The app serves MCP on a local socket and opens no network port. Each change to a résumé opens in the editor, is one undo step, and comes with a notice that can undo it. A chip on the page names the assistant, and the changed blocks show a short tint. The assistant never receives the photo. The guide is at `/guide/write-your-resume-with-ai`
 - Job tracker: keep each job you apply to with its stage, the résumé you sent, links to the posting, the application portal, and the company, and notes. Paste the job description to see a keyword match score and the terms your résumé is missing. It runs on the device, and nothing is sent anywhere. Applications are not in the backup file yet
 - Back up one profile, the profiles you pick, or all of them as one small file, and restore it on another device. A new device offers the restore on its first visit. Nothing goes to a server, a restore never deletes anything, and where both devices have a résumé the newer one wins
 - A readiness meter that shows what your résumé still needs, counting only your own words, never the sample's
 - Guided tours of the library, templates, profiles, and editor
 - A changelog page with the highlights of every release, also published as Markdown at `/changelog.md` for agents
-- Guides in English, Indonesian, and French at `/guide`: a full ATS résumé example in five templates, each opening at full size, how to make an ATS-friendly résumé, and how to write a résumé with an AI assistant in the desktop app
-- A download page at `/download` that offers the desktop installer for the visitor's system, links every file of the latest release, and explains the first launch of an unsigned build
+- Guides in English, Indonesian, and French at `/guide`: a full ATS résumé example in five templates, each opening at full size, and how to make an ATS-friendly résumé
 - A privacy page at `/privacy` that lists what stays on the device and every time the site talks to a server
 - Send feedback in-app: a guided form for bugs, ideas, and wording fixes that checks for similar issues and shows the technical details it attaches (never the text of your résumé). Without a GitHub account, Lanjut posts it for you and links to the issue; with one, it opens the issue prefilled for you to post
 - Local persistence via IndexedDB, no data leaves the browser. The editor's top bar confirms each save to the device and warns when the browser refuses one
@@ -88,9 +86,6 @@ Every template renders the same linear block sequence, so switching templates ne
 | Framework            | Astro (static output, React islands)                                     |
 | Hosting              | Cloudflare Workers static assets, plus one Worker for the feedback relay |
 | Email                | Resend and react-email (tells the maintainer about new feedback)         |
-| Build targets        | Web (default), desktop (`LANJUT_TARGET=desktop`)                         |
-| Desktop shell        | Tauri 2 (macOS 13 or later, Windows 10 or later, Linux)                  |
-| AI assistant         | rmcp (MCP server in the desktop app, on a local socket)                  |
 | Internationalization | use-intl (English, Indonesian, French)                                   |
 | UI components        | shadcn (base-ui, Vega style)                                             |
 | Icons                | Phosphor (@phosphor-icons/react)                                         |
@@ -112,14 +107,18 @@ Every template renders the same linear block sequence, so switching templates ne
 | Utilities            | @mobily/ts-belt                                                          |
 | Dates                | date-fns                                                                 |
 | Lint / format        | Biome (code, JSON, CSS), Prettier (Markdown, YAML)                       |
+| Tests                | Vitest, with one coverage floor for the workspace                        |
 | Git hooks            | lefthook                                                                 |
-| Repository           | pnpm workspace                                                           |
+| Repository           | pnpm workspace, moon (tasks and cache), proto (tool versions)            |
 
 ## Getting Started
+
+[proto](https://moonrepo.dev/proto) installs the versions of moon, Node, and pnpm that `.prototools` pins.
 
 ```bash
 git clone https://github.com/rimzzlabs/lanjut.git
 cd lanjut
+proto install
 pnpm install
 pnpm dev
 ```
@@ -131,34 +130,32 @@ Open `http://localhost:4321`.
 | Workspace           | What it holds                                                        |
 | ------------------- | -------------------------------------------------------------------- |
 | `apps/web`          | The Astro site, the React app, and the Worker                        |
-| `apps/desktop`      | The Tauri shell for macOS, Windows, and Linux                        |
 | `packages/resume`   | The résumé document: model, migrations, import, interchange, storage |
 | `packages/i18n`     | The English, Indonesian, and French copy, and the routing helpers    |
 | `packages/ui`       | The shadcn primitives                                                |
 | `packages/mailing`  | The emails the Worker sends                                          |
 | `packages/tsconfig` | The shared TypeScript base                                           |
 
-Run every script from the repo root.
+Run every script from the repo root. Each project keeps its tasks in its own `moon.yml`, and the root scripts call `moon run`.
 
 ### Useful scripts
 
-| Script                             | What it does                                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------------------------ |
-| `pnpm dev`                         | Start the Astro dev server and the feedback Worker                                         |
-| `pnpm lint` / `pnpm format`        | Check / write with Biome (code) and Prettier (Markdown, YAML)                              |
-| `pnpm typecheck`                   | Type-check every workspace                                                                 |
-| `pnpm build`                       | Build the site into `apps/web/dist/`                                                       |
-| `LANJUT_TARGET=desktop pnpm build` | Build the static desktop assets into `apps/web/dist-desktop/`                              |
-| `pnpm desktop:dev`                 | Run the desktop shell against the dev server                                               |
-| `pnpm desktop:build`               | Build the desktop app and installers                                                       |
-| `pnpm validate:exports`            | Regenerate PDF/DOCX/TXT from the seed résumé and verify extraction order and field mapping |
-| `pnpm preview`                     | Build the site and serve it through the Worker locally                                     |
-| `pnpm ship`                        | Build and deploy to Cloudflare                                                             |
-| `pnpm commit`                      | Commit via the commitizen prompt                                                           |
+| Script                      | What it does                                                                               |
+| --------------------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm dev`                  | Start the Astro dev server and the feedback Worker                                         |
+| `pnpm lint` / `pnpm format` | Check / write with Biome (code) and Prettier (Markdown, YAML)                              |
+| `pnpm typecheck`            | Type-check every workspace (`moon run :typecheck`, cached)                                 |
+| `pnpm test`                 | Run every unit test once, with the coverage floor                                          |
+| `pnpm build`                | Build the site into `apps/web/dist/`                                                       |
+| `pnpm validate:exports`     | Regenerate PDF/DOCX/TXT from the seed résumé and verify extraction order and field mapping |
+| `pnpm preview`              | Build the site and serve it through the Worker locally                                     |
+| `pnpm ship`                 | Build and deploy to Cloudflare                                                             |
+| `pnpm commit`               | Commit via the commitizen prompt                                                           |
+| `moon run web:check-worker` | Build the site, then bundle the Worker without a deploy                                    |
 
 ## Data and Privacy
 
-Resume content and job tracker entries are stored in IndexedDB in the browser. No resume content, posting text, is sent to any server, API route, or third-party service. The one exception is the opt-in AI assistant of the desktop app: the assistant the person connects receives the text it reads, and a cloud assistant's provider can process it. Clearing browser storage deletes saved resumes; export your work before doing so.
+Resume content and job tracker entries are stored in IndexedDB in the browser. No resume content or posting text is sent to any server, API route, or third-party service. Clearing browser storage deletes saved resumes; export your work before doing so.
 
 ## Export Formats
 

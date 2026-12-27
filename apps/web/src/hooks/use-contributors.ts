@@ -1,6 +1,5 @@
 import { A } from "@mobily/ts-belt";
 import { useEffect, useState } from "react";
-import { IS_DESKTOP } from "@/lib/build-target";
 import {
   CONTRIBUTORS_PATH,
   type Contributor,
@@ -26,7 +25,6 @@ function loadContributors(): Promise<ReadonlyArray<Contributor>> {
 }
 
 function initialState(initial: ReadonlyArray<Contributor>): ContributorsState {
-  if (IS_DESKTOP) return { status: "unavailable" };
   if (!A.isEmpty(initial)) return { status: "ready", contributors: initial };
   return { status: "loading" };
 }
@@ -34,9 +32,7 @@ function initialState(initial: ReadonlyArray<Contributor>): ContributorsState {
 /**
  * The repository's contributors, from the Worker's daily copy. A page that
  * rendered a list at build time passes it as `initial`: it shows at once and
- * stays if the refresh fails. The desktop app makes no request: it has no
- * Worker of its own, and it makes no network call the person did not ask for.
- * Without any list, the invitation to contribute still shows. Fetching is an
+ * stays if the refresh fails. Without any list, the invitation to contribute still shows. Fetching is an
  * external-system effect.
  */
 export function useContributors(
@@ -47,7 +43,6 @@ export function useContributors(
   );
 
   useEffect(() => {
-    if (IS_DESKTOP) return;
     let cancelled = false;
     loadContributors().then(
       (contributors) => {

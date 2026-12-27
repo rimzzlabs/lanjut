@@ -1,6 +1,5 @@
 import { GITHUB_TOKEN } from "astro:env/server";
 import { R } from "@mobily/ts-belt";
-import { IS_DESKTOP } from "./build-target";
 import { type Contributor, fetchGithubContributors } from "./contributors";
 
 const NONE: ReadonlyArray<Contributor> = [];
@@ -14,7 +13,6 @@ let atBuild: Promise<ReadonlyArray<Contributor>> | undefined;
  * A failed request gives an empty list, and the browser loads the list instead.
  */
 export function contributorsAtBuild(): Promise<ReadonlyArray<Contributor>> {
-  if (IS_DESKTOP) return Promise.resolve(NONE);
   atBuild ??= fetchGithubContributors(GITHUB_TOKEN, "lanjut-build").then(
     (result) =>
       R.match(

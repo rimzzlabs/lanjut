@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=https://moonrepo.dev/schemas/project.json
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+# The copy in each language, and the routing and translator helpers.
+language: "typescript"
+layer: "library"
+tags: ["library"]
+
+# No tests yet. Add a `vitest.config.ts` and drop this exclude with the first one.
+workspace:
+  inheritedTasks:
+    exclude: ["test"]
+
+fileGroups:
+  sources:
+    - "src/**/*"
+    - "messages/**/*"
