@@ -1,7 +1,7 @@
 ---
 import type { Locale } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
-import { S } from "@mobily/ts-belt";
+import { ChalkboardTeacherIcon, PaletteIcon } from "@phosphor-icons/react";
 
 interface Props {
   locale: Locale;
@@ -9,12 +9,18 @@ interface Props {
 
 const t = getTranslator(Astro.props.locale, "landing.free.visual");
 const PROFILES = [
-  { key: "profileDesign", count: 3, active: true },
-  { key: "profileTeaching", count: 2, active: false },
+  { key: "profileDesign", count: 3, active: true, Icon: PaletteIcon },
+  {
+    key: "profileTeaching",
+    count: 2,
+    active: false,
+    Icon: ChalkboardTeacherIcon,
+  },
 ] as const;
 ---
 
 {/* The profile switcher: one profile per kind of job, each with its CVs.
+    Each mark is a tool of that job, so the kind of work reads at a glance.
     The profiles slide in one by one. */}
 <ul aria-hidden="true" class="pointer-events-none select-none flex flex-col gap-2 text-sm">
   {
@@ -28,8 +34,8 @@ const PROFILES = [
             profile.active ? "ring-2 ring-primary" : "ring-1 ring-border",
           ]}
         >
-          <span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 font-semibold text-primary-ink">
-            {S.slice(label, 0, 1)}
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary-ink">
+            <profile.Icon className="size-4.5" weight="duotone" />
           </span>
           <span class="min-w-0 flex-1 truncate font-medium">{label}</span>
           <span class="shrink-0 text-muted-foreground">
