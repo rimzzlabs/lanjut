@@ -1,15 +1,22 @@
 ---
 import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
-import { SORTED_TEMPLATES } from "@lanjut/resume/templates";
-import { buttonVariants } from "@lanjut/ui/components/button";
-import { cn } from "@lanjut/ui/lib/utils";
-import { A } from "@mobily/ts-belt";
-import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
-import { samplePreview } from "@/components/editor/sample-preview";
+import { fieldSample } from "@lanjut/resume/field-samples";
+import { plainOf } from "@lanjut/resume/readiness-sample";
+import {
+  presetsOfField,
+  TEMPLATE_FIELDS,
+  type TemplateField,
+  type TemplatePreset,
+} from "@lanjut/resume/template-presets";
+import { templateNameOf } from "@lanjut/resume/templates";
+import { A, G, O, pipe } from "@mobily/ts-belt";
+import { presetSamplePreview } from "@/components/editor/sample-preview";
 import { TEMPLATE_PATHNAME } from "@/lib/routes";
-import LandingMarqueeCard from "./landing-marquee-card.astro";
+import { templateCountLabel } from "@/lib/template-count";
+import LandingFieldCard from "./landing-field-card.astro";
 import LandingSectionHeading from "./landing-section-heading.astro";
+import { LandingVelocityRow } from "./landing-velocity-row";
 
 interface Props {
   locale: Locale;
@@ -17,116 +24,88 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = getTranslator(locale, "landing");
+const tFields = getTranslator(locale, "platform.templates.fields");
 const templatesHref = localizePath(TEMPLATE_PATHNAME, locale);
-const sample = samplePreview(locale);
-// A card shows only the top of the page, so one section is enough to fill
-// it, and the page stays light with twenty of them.
-const preview = { ...sample, sectionOrder: A.take(sample.sectionOrder, 1) };
-const cards = A.mapWithIndex(SORTED_TEMPLATES, (index, template) => ({
-  index,
-  id: template.id,
-  name: template.name,
-  href: `${templatesHref}?template=${template.id}`,
-}));
-const ROWS = [
-  { direction: "left", cards: A.filter(cards, (card) => card.index % 2 === 0) },
-  {
-    direction: "right",
-    cards: A.filter(cards, (card) => card.index % 2 === 1),
-  },
-] as const;
+
+// Each field's colored looks, so the two rows can each take a different one.
+function coloredPresets(field: TemplateField) {
+  return A.filter(presetsOfField(field), (preset) =>
+    G.isNotNullable(preset.swatch),
+  );
+}
+
+function toCard(preset: TemplatePreset) {
+  return {
+    key: preset.id,
+    template: preset.layout,
+    preview: presetSamplePreview(preset, locale),
+    role: plainOf(fieldSample(preset.field, locale).header.fields.jobTitle),
+    look: `${tFields(`${preset.field}.title`)} · ${templateNameOf(preset.layout)}`,
+    href: `${templatesHref}?template=${preset.id}`,
+  };
+}
+
+// The first row takes each field's first colored look. The second takes the
+// next look on another layout, starting halfway down the fields, so the same
+// person never passes right above themselves.
+const firstRow = A.filterMap(TEMPLATE_FIELDS, (field) =>
+  pipe(coloredPresets(field), A.head, O.map(toCard)),
+);
+const secondRow = pipe(
+  A.concat(A.sliceToEnd(TEMPLATE_FIELDS, 4), A.take(TEMPLATE_FIELDS, 4)),
+  A.filterMap((field) => {
+    const looks = coloredPresets(field);
+    return pipe(
+      A.head(looks),
+      O.flatMap((first) =>
+        A.find(looks, (preset) => preset.layout !== first.layout),
+      ),
+      O.map(toCard),
+    );
+  }),
+);
 ---
 
-<section data-marquee class="pb-24 md:pb-36">
+<section class="py-24 md:py-36">
   <div class="mx-auto w-11/12 max-w-6xl">
     <LandingSectionHeading
+      align="center"
       heading={t("marquee.heading")}
-      body={t("marquee.body")}
+      body={t("marquee.body", { count: templateCountLabel(locale) })}
     />
   </div>
 
-  <div class="mt-12 flex flex-col gap-8 md:mt-16">
-    {
-      ROWS.map((row) => (
-        <div class="landing-marquee-viewport overflow-x-auto pb-2 [scrollbar-width:none] md:mask-x-from-92%">
-          <ul
-            data-marquee-track
-            data-direction={row.direction}
-            class="landing-marquee-track flex w-max gap-6 pr-6"
-          >
-            {row.cards.map((card) => (
-              <LandingMarqueeCard
-                id={card.id}
-                name={card.name}
-                href={card.href}
-                preview={preview}
-              />
-            ))}
-          </ul>
-        </div>
-      ))
-    }
-  </div>
-
-  <div
-    class="mx-auto mt-10 flex w-11/12 max-w-6xl items-center justify-between gap-4"
-  >
-    <a
-      href={templatesHref}
-      class="rounded-xs font-semibold underline underline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+  <div class="mt-12 md:mt-16">
+    <LandingVelocityRow
+      client:visible
+      label={t("marquee.heading")}
     >
-      {t("allTemplates")}
-    </a>
-    <button
-      type="button"
-      data-marquee-toggle
-      aria-pressed="false"
-      hidden
-      class={cn(
-        buttonVariants({ variant: "outline", size: "icon" }),
-        "group/toggle size-10",
-      )}
-    >
-      <PauseIcon className="size-4 group-aria-pressed/toggle:hidden" />
-      <PlayIcon className="hidden size-4 group-aria-pressed/toggle:block" />
-      <span class="sr-only">{t("marquee.pause")}</span>
-    </button>
+      <ul class="flex">
+        {
+          firstRow.map((card) => (
+            <LandingFieldCard
+              template={card.template}
+              preview={card.preview}
+              role={card.role}
+              look={card.look}
+              href={card.href}
+            />
+          ))
+        }
+      </ul>
+      <ul slot="second" class="flex">
+        {
+          secondRow.map((card) => (
+            <LandingFieldCard
+              template={card.template}
+              preview={card.preview}
+              role={card.role}
+              look={card.look}
+              href={card.href}
+            />
+          ))
+        }
+      </ul>
+    </LandingVelocityRow>
   </div>
 </section>
-
-<script>
-  function reduceMotion() {
-    return (
-      document.documentElement.dataset.motion === "reduce" ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-  }
-
-  function startMarquee(root: HTMLElement) {
-    if (reduceMotion()) return;
-    // Each row repeats once, so moving it by half its width loops with no seam.
-    for (const track of root.querySelectorAll("[data-marquee-track]")) {
-      for (const card of Array.from(track.children)) {
-        const copy = card.cloneNode(true) as HTMLElement;
-        copy.setAttribute("aria-hidden", "true");
-        copy.inert = true;
-        track.append(copy);
-      }
-    }
-    root.dataset.running = "";
-
-    const toggle = root.querySelector<HTMLButtonElement>(
-      "[data-marquee-toggle]",
-    );
-    if (!toggle) return;
-    toggle.hidden = false;
-    toggle.addEventListener("click", () => {
-      const paused = toggle.getAttribute("aria-pressed") !== "true";
-      toggle.setAttribute("aria-pressed", String(paused));
-      root.toggleAttribute("data-paused", paused);
-    });
-  }
-
-  const marquee = document.querySelector<HTMLElement>("[data-marquee]");
-  if (marquee) startMarquee(marquee);
-</script>

@@ -1,37 +1,41 @@
 ---
 import type { Locale } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
-import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { buttonVariants } from "@lanjut/ui/components/button";
+import { GithubMarkIcon } from "@/components/shared/brand-icons";
+import HeadingText from "@/components/shared/heading-text.astro";
 import { REPO_URL } from "@/lib/site";
-import { LandingFaq } from "./landing-faq";
-import LandingSectionHeading from "./landing-section-heading.astro";
+import LandingFaqItem from "./landing-faq-item.astro";
+import { FAQ_KEYS } from "./landing-faq-keys";
 
 interface Props {
   locale: Locale;
-  pathname: string;
 }
 
-const { locale, pathname } = Astro.props;
+const { locale } = Astro.props;
 const t = getTranslator(locale, "landing");
 ---
 
-<section class="mx-auto w-11/12 max-w-6xl pb-24 md:pb-36">
-  <LandingSectionHeading heading={t("faqHeading")}>
-    <p class="text-base text-muted-foreground sm:text-lg">
-      {t("faqMissing")}{" "}
-      <a
-        href={`${REPO_URL}/issues`}
-        target="_blank"
-        rel="noreferrer"
-        class="inline-flex items-center gap-1 rounded-xs font-medium text-foreground underline underline-offset-4 hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        {t("faqMissingLink")}
-        <ArrowUpRightIcon aria-hidden="true" className="size-3.5" />
-        <span class="sr-only">{t("newTab")}</span>
-      </a>
-    </p>
-  </LandingSectionHeading>
-  <div class="mt-10 md:mt-14">
-    <LandingFaq client:visible locale={locale} pathname={pathname} />
+{/* One centered column: the heading, every question as one accordion with
+    the first one open, and the way to ask a new one under the last. */}
+<section class="mx-auto w-11/12 max-w-3xl pb-24 md:pb-36">
+  <h2 class="landing-reveal text-center text-[clamp(2rem,4vw,3.25rem)] leading-[1] font-extrabold tracking-[-0.035em] text-balance">
+    <HeadingText text={t("faqHeading")} />
+  </h2>
+  <div class="landing-reveal mt-10 flex flex-col divide-y divide-border overflow-clip rounded-2xl border border-border bg-card shadow-xs md:mt-12">
+    {FAQ_KEYS.map((id, index) => <LandingFaqItem locale={locale} id={id} open={index === 0} />)}
+  </div>
+  <div class="mt-8 flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-center">
+    <p class="text-base text-muted-foreground">{t("faqMissing")}</p>
+    <a
+      href={`${REPO_URL}/issues`}
+      target="_blank"
+      rel="noreferrer"
+      class={buttonVariants({ variant: "outline", size: "lg", className: "w-fit px-4" })}
+    >
+      <GithubMarkIcon className="size-4" />
+      {t("faqMissingLink")}
+      <span class="sr-only">{t("newTab")}</span>
+    </a>
   </div>
 </section>

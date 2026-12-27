@@ -1,0 +1,35 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { CheckCircleIcon, CircleDashedIcon } from "@phosphor-icons/react";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = getTranslator(Astro.props.locale, "landing.free.visual");
+---
+
+{/* The editor's readiness card, one check short of ready. The bar fills,
+    then the done check pops in. */}
+<div aria-hidden="true" class="pointer-events-none select-none rounded-lg bg-background p-4 text-sm ring-1 ring-border">
+  <p class="flex items-center justify-between font-semibold">
+    {t("ready")}
+    <span class="text-primary-ink tabular-nums">4/5</span>
+  </p>
+  <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+    <div class="landing-cue-fill h-full w-4/5 rounded-full bg-primary" style="--cue: 1"></div>
+  </div>
+  <ul class="mt-3 flex flex-col gap-2">
+    <li class="landing-cue-rise flex items-center gap-2" style="--cue: 2">
+      <span class="landing-cue-pop flex shrink-0" style="--cue: 8">
+        <CheckCircleIcon weight="fill" className="size-4 text-primary-ink" />
+      </span>
+      {t("checkSummary")}
+    </li>
+    <li class="landing-cue-rise flex items-center gap-2 text-muted-foreground" style="--cue: 3">
+      <CircleDashedIcon className="size-4 shrink-0" />
+      {t("checkSkills")}
+    </li>
+  </ul>
+</div>

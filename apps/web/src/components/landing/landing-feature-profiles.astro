@@ -1,0 +1,42 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { S } from "@mobily/ts-belt";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = getTranslator(Astro.props.locale, "landing.free.visual");
+const PROFILES = [
+  { key: "profileDesign", count: 3, active: true },
+  { key: "profileTeaching", count: 2, active: false },
+] as const;
+---
+
+{/* The profile switcher: one profile per kind of job, each with its CVs.
+    The profiles slide in one by one. */}
+<ul aria-hidden="true" class="pointer-events-none select-none flex flex-col gap-2 text-sm">
+  {
+    PROFILES.map((profile, index) => {
+      const label = t(profile.key);
+      return (
+        <li
+          style={`--cue: ${index * 2}`}
+          class:list={[
+            "landing-cue-slide flex items-center gap-3 rounded-lg bg-background p-2.5",
+            profile.active ? "ring-2 ring-primary" : "ring-1 ring-border",
+          ]}
+        >
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary/10 font-semibold text-primary-ink">
+            {S.slice(label, 0, 1)}
+          </span>
+          <span class="min-w-0 flex-1 truncate font-medium">{label}</span>
+          <span class="shrink-0 text-muted-foreground">
+            {t("cvCount", { count: profile.count })}
+          </span>
+        </li>
+      );
+    })
+  }
+</ul>

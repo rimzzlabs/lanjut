@@ -1,0 +1,42 @@
+---
+import type { TemplateId } from "@lanjut/resume/templates";
+import type { ResumePreview } from "@/components/editor/resume-preview";
+import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
+
+interface Props {
+  template: TemplateId;
+  preview: ResumePreview;
+  role: string;
+  look: string;
+  href: string;
+}
+
+const props = Astro.props;
+---
+
+{/* The page holds links of its own, so it sits beside the card's link, which
+    covers the whole card, never inside it. The page shows its top four
+    fifths, where the name, the summary, and the latest job sit. The right
+    padding is the gap, so the row's copy lines up with no seam. */}
+<li class="w-[16rem] shrink-0 pr-5 sm:w-[19rem] sm:pr-6 lg:w-[22rem] lg:pr-8">
+  <div
+    class="group relative rounded-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring"
+  >
+    <div
+      class="landing-field-page relative aspect-4/5 overflow-hidden rounded-md bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_24px_48px_-24px_rgb(0_0_0/0.35)] ring-1 ring-black/10 transition-transform duration-(--motion-3) ease-out group-hover:-translate-y-1.5"
+    >
+      <ResumeThumbnail resume={props.preview} template={props.template} />
+      <div
+        class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-linear-to-t from-white to-white/0"
+      >
+      </div>
+    </div>
+    <a
+      href={props.href}
+      class="mt-4 block truncate font-semibold outline-none after:absolute after:inset-0 group-hover:text-primary-ink"
+    >
+      {props.role}
+    </a>
+    <p class="mt-0.5 truncate text-sm text-muted-foreground">{props.look}</p>
+  </div>
+</li>

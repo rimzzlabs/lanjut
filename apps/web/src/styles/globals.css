@@ -85,25 +85,25 @@
    theme previews in Preferences do. */
 :root,
 .light {
-  --background: oklch(0.985 0 0);
+  --background: oklch(0.975 0 0);
   --foreground: oklch(0.2 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0 0);
-  --primary: oklch(0.55 0.2 262);
+  --primary: oklch(0.52 0.2 262);
   --primary-foreground: oklch(1 0 0);
-  --primary-ink: oklch(0.55 0.2 262);
-  --secondary: oklch(0.965 0 0);
+  --primary-ink: oklch(0.52 0.2 262);
+  --secondary: oklch(0.935 0 0);
   --secondary-foreground: oklch(0.25 0 0);
-  --muted: oklch(0.965 0 0);
-  --muted-foreground: oklch(0.5 0 0);
-  --accent: oklch(0.955 0 0);
+  --muted: oklch(0.95 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --accent: oklch(0.935 0 0);
   --accent-foreground: oklch(0.25 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0 0);
-  --input: oklch(0.92 0 0);
-  --ring: oklch(0.55 0.2 262);
+  --border: oklch(0.89 0 0);
+  --input: oklch(0.64 0 0);
+  --ring: oklch(0.52 0.2 262);
   --chart-1: oklch(0.85 0.09 240);
   --chart-2: oklch(0.72 0.14 248);
   --chart-3: oklch(0.62 0.18 255);
@@ -117,12 +117,12 @@
   --radius: 1rem;
   --sidebar: oklch(0.975 0 0);
   --sidebar-foreground: oklch(0.2 0 0);
-  --sidebar-primary: oklch(0.55 0.2 262);
+  --sidebar-primary: oklch(0.52 0.2 262);
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.94 0 0);
+  --sidebar-accent: oklch(0.935 0 0);
   --sidebar-accent-foreground: oklch(0.25 0 0);
-  --sidebar-border: oklch(0.92 0 0);
-  --sidebar-ring: oklch(0.55 0.2 262);
+  --sidebar-border: oklch(0.89 0 0);
+  --sidebar-ring: oklch(0.52 0.2 262);
   --button-drop: oklch(0 0 0 / 0.05);
 }
 
@@ -166,22 +166,24 @@
   --button-drop: oklch(0 0 0 / 0.3);
 }
 
-/* The default button: a 15% lighter top that fades to the primary, and a faint
+/* The default button: an 8% lighter top that fades to the primary, and a faint
    lighter 1px top line. No border and no ring. Each selector recomputes the
    mixes, so a .light preview inside a dark page mixes its own primary. */
 :root,
 .light,
 .dark {
-  --primary-top: color-mix(in oklch, var(--primary), white 15%);
-  --primary-shine: color-mix(in oklch, var(--primary), white 20%);
+  --primary-top: color-mix(in oklch, var(--primary), white 8%);
+  --primary-shine: color-mix(in oklch, var(--primary), white 10%);
 }
 
-/* A full-screen primary band, as the landing hero. Dark mode deepens it: the
-   fill blue at screen size is too bright on a dark page. */
+/* A full-screen cobalt band, as the landing hero. It sits a step darker than
+   the primary, so 85% white body text passes AA over the whole gradient. Dark
+   mode deepens it more: the fill blue at screen size is too bright on a dark
+   page. */
 :root,
 .light {
-  --band-top: var(--primary-top);
-  --band: var(--primary);
+  --band-top: oklch(0.5 0.195 262);
+  --band: oklch(0.44 0.18 262);
 }
 
 .dark {
@@ -401,7 +403,7 @@ html:not([data-template-open]) [data-template-view="split"] {
 }
 
 /* The landing hero entrance, in CSS so the static sections ship no JavaScript.
-   `landing-rise` plays once on load; `--rise` staggers siblings by 120ms. It
+   `landing-rise` plays once on load; `--rise` staggers siblings by 90ms. It
    moves the hero and does not fade it: a fade from opacity 0 holds back the
    largest contentful paint until the fade ends. */
 @keyframes landing-rise {
@@ -412,15 +414,15 @@ html:not([data-template-open]) [data-template-view="split"] {
 
 .landing-rise {
   animation: landing-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(80ms + var(--rise, 0) * 120ms);
+  animation-delay: calc(60ms + var(--rise, 0) * 90ms);
 }
 
-/* Landing sections rise into place as they scroll into view. The scroll
-   drives it, so no script runs, and a browser without view timelines shows
-   everything at rest. --stagger offsets siblings along the same entry.
-   Lightning CSS folds a literal animation-timeline into the animation
-   shorthand, which browsers then reject whole, so a variable keeps it a
-   longhand. */
+/* Landing sections rise into place as they come into view. The motion runs on
+   a clock, not on the scroll, so a block is at rest by the time the visitor
+   reads it. landing-motion.astro marks each `.landing-reveal` and
+   `.landing-scene` below the fold `data-reveal="wait"`, then "in" when it
+   comes into view. Without the script nothing is marked, and every block
+   shows at rest. --stagger delays siblings by 90ms. */
 @keyframes landing-reveal {
   from {
     opacity: 0;
@@ -428,122 +430,310 @@ html:not([data-template-open]) [data-template-view="split"] {
   }
 }
 
-/* The steps rail fills from the first step to the last as the list scrolls
-   through the viewport. */
-@keyframes landing-rail {
+:root:not([data-motion="reduce"]) .landing-reveal[data-reveal="wait"] {
+  opacity: 0;
+}
+
+.landing-reveal[data-reveal="in"] {
+  animation: landing-reveal var(--motion-4) cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger, 0) * 90ms);
+}
+
+/* The parts of a picture inside a revealed block play after the block starts
+   to land: --stagger is the block's delay, inherited, and --cue orders the
+   parts inside it, 80ms apart. Each keyframe starts from a hidden or moved
+   state and ends on the element's own style. */
+@keyframes landing-cue-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes landing-cue-slide {
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+}
+
+@keyframes landing-cue-pop {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+@keyframes landing-cue-fill {
   from {
     scale: 0 1;
   }
 }
 
-@supports (animation-timeline: view()) {
-  .landing-reveal {
-    --landing-reveal-timeline: view();
-    animation-name: landing-reveal;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    animation-fill-mode: both;
-    animation-timeline: var(--landing-reveal-timeline);
-    animation-range: entry calc(var(--stagger, 0) * 6%) entry
-      calc(65% + var(--stagger, 0) * 6%);
+@keyframes landing-cue-page {
+  from {
+    opacity: 0;
+    translate: 12% 30%;
+    rotate: 6deg;
   }
+}
 
-  .landing-rail {
-    --landing-rail-timeline: view();
-    transform-origin: 0 50%;
-    animation-name: landing-rail;
+@keyframes landing-cue-stage {
+  0%,
+  40% {
+    background-color: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+}
+
+[data-reveal="in"]
+  :is(
+    .landing-cue-rise,
+    .landing-cue-slide,
+    .landing-cue-pop,
+    .landing-cue-fill,
+    .landing-cue-page,
+    .landing-cue-stage
+  ) {
+  animation-duration: var(--motion-4);
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--stagger, 0) * 90ms + 160ms + var(--cue, 0) * 80ms);
+}
+
+[data-reveal="in"] .landing-cue-rise {
+  animation-name: landing-cue-rise;
+}
+
+[data-reveal="in"] .landing-cue-slide {
+  animation-name: landing-cue-slide;
+}
+
+[data-reveal="in"] .landing-cue-pop {
+  animation-name: landing-cue-pop;
+  animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+[data-reveal="in"] .landing-cue-fill {
+  animation-name: landing-cue-fill;
+  animation-duration: 900ms;
+  transform-origin: left;
+}
+
+[data-reveal="in"] .landing-cue-page {
+  animation-name: landing-cue-page;
+  animation-duration: 900ms;
+}
+
+[data-reveal="in"] .landing-cue-stage {
+  animation-name: landing-cue-stage;
+  animation-duration: 900ms;
+  animation-timing-function: ease-out;
+}
+
+/* A `.landing-scene` stays visible while it waits, so its parts hide until
+   it plays. Inside a waiting `.landing-reveal` they are hidden already. */
+:root:not([data-motion="reduce"])
+  [data-reveal="wait"]
+  :is(
+    .landing-cue-rise,
+    .landing-cue-slide,
+    .landing-cue-pop,
+    .landing-cue-fill,
+    .landing-cue-page,
+    .landing-cue-stage
+  ) {
+  opacity: 0;
+}
+
+/* In the Local band, the CV form slides up over the account form, which
+   tilts back out of the way. Both play when the band's picture comes into
+   view (`.landing-scene`), and both rest where the keyframes end. */
+@keyframes landing-form-back {
+  from {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes landing-form-front {
+  from {
+    translate: 0 4rem;
+    opacity: 0;
+  }
+}
+
+.landing-form-back {
+  transform-origin: 100% 100%;
+  translate: -1.25rem -4.75rem;
+  rotate: -4deg;
+}
+
+@media (width >= 40rem) {
+  .landing-form-back {
+    translate: -3rem -5.25rem;
+    rotate: -6deg;
+  }
+}
+
+[data-reveal="in"] .landing-form-back {
+  animation: landing-form-back 900ms cubic-bezier(0.16, 1, 0.3, 1) 250ms both;
+}
+
+[data-reveal="in"] .landing-form-front {
+  animation: landing-form-front 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+
+:root:not([data-motion="reduce"]) [data-reveal="wait"] .landing-form-back {
+  translate: 0 0;
+  rotate: 0deg;
+}
+
+:root:not([data-motion="reduce"]) [data-reveal="wait"] .landing-form-front {
+  opacity: 0;
+}
+
+/* The closing band opens from an inset card to the window's edges as it
+   scrolls in, so the page changes surface with a visible move. It is the one
+   reveal tied to the scroll, and a browser without view timelines shows it
+   open. Both ends are an inset(), because a browser cannot blend inset() into
+   none and would jump at the halfway point. The timeline treats a line 20%
+   above the window's bottom edge as the edge (`view(block 0% 20%)`).
+   Lightning CSS folds a literal animation-timeline into the animation
+   shorthand, which browsers then reject whole, so a variable keeps it a
+   longhand. */
+@keyframes landing-band-open {
+  from {
+    clip-path: inset(0 4% round 2rem);
+  }
+  to {
+    clip-path: inset(0 0% round 0rem);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .landing-band-open {
+    --landing-motion-timeline: view(block 0% 20%);
+    animation-name: landing-band-open;
     animation-timing-function: linear;
     animation-fill-mode: both;
-    animation-timeline: var(--landing-rail-timeline);
-    animation-range: entry 40% cover 55%;
+    animation-timeline: var(--landing-motion-timeline);
+    animation-range: entry 0% entry 60%;
   }
 }
 
-/* The template marquee. The script repeats each row and marks the section
-   running, so with no script, or with reduced motion, the rows stay a strip
-   that scrolls sideways, lined up with the page's left edge. A row moves by
-   half its width, the length of one copy. */
-@keyframes landing-marquee {
-  to {
-    transform: translateX(-50%);
-  }
+/* The FAQ accordion opens and closes by height. A browser that cannot
+   animate to `auto` opens it at once. */
+.landing-faq-item {
+  interpolate-size: allow-keywords;
 }
 
-[data-marquee]:not([data-running]) .landing-marquee-track {
-  padding-inline-start: calc(100vw / 24);
-}
-
-[data-marquee][data-running] .landing-marquee-viewport {
-  overflow: hidden;
-}
-
-[data-marquee][data-running] .landing-marquee-track {
-  animation: landing-marquee 90s linear infinite;
-}
-
-[data-marquee][data-running] .landing-marquee-track[data-direction="right"] {
-  animation-direction: reverse;
-}
-
-[data-marquee][data-paused] .landing-marquee-track,
-.landing-marquee-viewport:is(:hover, :focus-within) .landing-marquee-track {
-  animation-play-state: paused;
-}
-
-/* Templates by role: the page beside the list shows the first role until a row
-   is hovered or focused, then that row's template. CSS alone, no script. */
-[data-role-preview] {
-  opacity: 0;
-  transform: translateY(0.5rem) scale(0.98);
+.landing-faq-item::details-content {
+  block-size: 0;
+  overflow: clip;
   transition:
-    opacity var(--motion-3) ease-out,
-    transform var(--motion-3) ease-out;
+    block-size 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    content-visibility 0.25s allow-discrete;
 }
 
-[data-role-preview="0"] {
-  opacity: 1;
-  transform: none;
+.landing-faq-item[open]::details-content {
+  block-size: auto;
 }
 
-[data-roles]:has([data-role-row]:hover, [data-role-row] a:focus-visible)
-  [data-role-preview="0"] {
-  opacity: 0;
-  transform: translateY(0.5rem) scale(0.98);
+/* The band opens once. When its motion reaches its end, landing-motion.astro
+   marks it, and it then stays open, so scrolling back up does not close it.
+   Its keyframes end on the element's own style, so dropping the animation
+   changes nothing on screen. */
+.landing-band-open[data-landed] {
+  animation: none;
 }
 
-[data-roles]:has([data-role-row="0"]:hover, [data-role-row="0"] a:focus-visible)
-  [data-role-preview="0"] {
-  opacity: 1;
-  transform: none;
+/* A moving row fades at both edges. The track moves by transform, not by
+   scroll, so shadcn's scroll-fade cannot drive it. A mask ramps linearly
+   between stops, and a short linear ramp shows a band where it meets the
+   opaque middle, so the stops trace a wide sine ease-in-out. A still row
+   scrolls, so it takes scroll-fade-x instead. */
+.landing-track[data-still="false"] {
+  --fade: min(22%, 16rem);
+  mask-image: linear-gradient(
+    to right,
+    rgb(0 0 0 / 0) 0,
+    rgb(0 0 0 / 0.017) calc(var(--fade) * 0.083),
+    rgb(0 0 0 / 0.067) calc(var(--fade) * 0.167),
+    rgb(0 0 0 / 0.146) calc(var(--fade) * 0.25),
+    rgb(0 0 0 / 0.25) calc(var(--fade) * 0.333),
+    rgb(0 0 0 / 0.371) calc(var(--fade) * 0.417),
+    rgb(0 0 0 / 0.5) calc(var(--fade) * 0.5),
+    rgb(0 0 0 / 0.629) calc(var(--fade) * 0.583),
+    rgb(0 0 0 / 0.75) calc(var(--fade) * 0.667),
+    rgb(0 0 0 / 0.854) calc(var(--fade) * 0.75),
+    rgb(0 0 0 / 0.933) calc(var(--fade) * 0.833),
+    rgb(0 0 0 / 0.983) calc(var(--fade) * 0.917),
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    rgb(0 0 0 / 0.983) calc(100% - var(--fade) * 0.917),
+    rgb(0 0 0 / 0.933) calc(100% - var(--fade) * 0.833),
+    rgb(0 0 0 / 0.854) calc(100% - var(--fade) * 0.75),
+    rgb(0 0 0 / 0.75) calc(100% - var(--fade) * 0.667),
+    rgb(0 0 0 / 0.629) calc(100% - var(--fade) * 0.583),
+    rgb(0 0 0 / 0.5) calc(100% - var(--fade) * 0.5),
+    rgb(0 0 0 / 0.371) calc(100% - var(--fade) * 0.417),
+    rgb(0 0 0 / 0.25) calc(100% - var(--fade) * 0.333),
+    rgb(0 0 0 / 0.146) calc(100% - var(--fade) * 0.25),
+    rgb(0 0 0 / 0.067) calc(100% - var(--fade) * 0.167),
+    rgb(0 0 0 / 0.017) calc(100% - var(--fade) * 0.083),
+    rgb(0 0 0 / 0) 100%
+  );
 }
 
-[data-roles]:has([data-role-row="1"]:hover, [data-role-row="1"] a:focus-visible)
-  [data-role-preview="1"] {
-  opacity: 1;
-  transform: none;
+/* The hero's fan of sample pages. Each page sits in a slot (-2 to 2) and
+   rises in from the band's bottom edge on load, the middle one first. As the
+   page scrolls away from the hero, --fan runs from 0 to 1 and opens the fan
+   wider and lower. The rise animates `translate` and the fan `transform`, so
+   the two never fight. A browser without scroll timelines keeps the closed
+   fan. */
+@property --fan {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
 }
 
-[data-roles]:has([data-role-row="2"]:hover, [data-role-row="2"] a:focus-visible)
-  [data-role-preview="2"] {
-  opacity: 1;
-  transform: none;
+@keyframes landing-fan {
+  to {
+    --fan: 1;
+  }
 }
 
-[data-roles]:has([data-role-row="3"]:hover, [data-role-row="3"] a:focus-visible)
-  [data-role-preview="3"] {
-  opacity: 1;
-  transform: none;
+@keyframes landing-fan-rise {
+  from {
+    translate: 0 45%;
+  }
 }
 
-[data-roles]:has([data-role-row="4"]:hover, [data-role-row="4"] a:focus-visible)
-  [data-role-preview="4"] {
-  opacity: 1;
-  transform: none;
+.landing-fan-page {
+  --spread: calc(1 + var(--fan) * 0.4);
+  z-index: calc(10 - var(--depth));
+  transform-origin: 50% 100%;
+  transform: translateX(calc(-50% + var(--slot) * 60% * var(--spread)))
+    translateY(calc(var(--depth) * 8% + var(--fan) * 10%))
+    rotate(calc(var(--slot) * 4.5deg * var(--spread)));
 }
 
-[data-roles]:has([data-role-row="5"]:hover, [data-role-row="5"] a:focus-visible)
-  [data-role-preview="5"] {
-  opacity: 1;
-  transform: none;
+.landing-fan-rise {
+  animation: landing-fan-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(160ms + var(--depth) * 80ms);
+}
+
+@supports (animation-timeline: scroll()) {
+  .landing-fan {
+    --landing-fan-timeline: scroll(root);
+    animation-name: landing-fan;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: var(--landing-fan-timeline);
+    animation-range: 0 100svh;
+  }
 }
 
 /* A page of the app rises into place after a move inside the app
@@ -600,9 +790,21 @@ html:not([data-template-open]) [data-template-view="split"] {
    setting. Reduced motion drops movement, so the hero entrance and the
    scroll reveals stay out. */
 :root[data-motion="reduce"] .landing-rise,
-:root[data-motion="reduce"] .landing-marquee-track,
 :root[data-motion="reduce"] .landing-reveal,
-:root[data-motion="reduce"] .landing-rail,
+:root[data-motion="reduce"] .landing-fan,
+:root[data-motion="reduce"] .landing-fan-rise,
+:root[data-motion="reduce"] .landing-form-back,
+:root[data-motion="reduce"] .landing-form-front,
+:root[data-motion="reduce"] .landing-band-open,
+:root[data-motion="reduce"]
+  :is(
+    .landing-cue-rise,
+    .landing-cue-slide,
+    .landing-cue-pop,
+    .landing-cue-fill,
+    .landing-cue-page,
+    .landing-cue-stage
+  ),
 :root[data-motion="reduce"] [data-app-panel] > * {
   animation: none;
 }
@@ -625,10 +827,9 @@ html:not([data-template-open]) [data-template-view="split"] {
   transition-property: var(--reduced-motion-transitions) !important;
 }
 
-/* The landing world ("two readers"). It takes the app's palette, so the site
-   and the editor screenshot share one background, and adds only the landing's
-   own tokens: the ink panel of the read-back sheet, the machine text on it, and
-   the scanner. */
+/* The landing world. It takes the app's palette, so the site and the editor
+   share one background, and adds only its own tokens: the ink of the Local band,
+   and the machine text and scanner blues that the guides' sample gallery uses. */
 [data-world="readers"] {
   --ink: oklch(0.17 0 0);
   --ink-line: oklch(0.3 0 0);
@@ -651,9 +852,11 @@ html:not([data-template-open]) [data-template-view="split"] {
   font-family: var(--font-brand), var(--font-sans), sans-serif;
 }
 
+/* In dark mode the page is already dark, so the band steps up from it, with a
+   trace of the brand blue, to stay a band and not a hole. */
 .dark [data-world="readers"] {
-  --ink: oklch(0.12 0 0);
-  --ink-line: oklch(0.28 0 0);
+  --ink: oklch(0.225 0.018 262);
+  --ink-line: oklch(0.33 0.02 262);
 }
 
 /* The Markdown body of a guide. Astro renders it as plain elements, so the

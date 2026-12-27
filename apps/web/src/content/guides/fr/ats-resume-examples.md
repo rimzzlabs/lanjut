@@ -4,7 +4,7 @@ description: "Un exemple de CV ATS complet dans cinq modèles gratuits, plus le 
 heading: "Exemple de CV ATS, section par section"
 lead: "Voici un CV complet, l'exemple fourni avec Lanjut, dans cinq de ses vingt modèles. Cliquez sur l'un d'eux pour voir toutes ses pages. En dessous se trouve le même CV en texte brut. C'est sur ce texte que travaille un logiciel de recrutement (ATS). S'il se lit dans le bon ordre, le CV fait son travail."
 published: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-27"
 order: 1
 ---
 
@@ -68,7 +68,18 @@ Si vos compétences sont plus fortes que votre expérience, ouvrez le menu **Ord
 
 ## Comment vérifier votre propre CV
 
-Ouvrez votre PDF, sélectionnez tout le texte et collez-le dans un éditeur de texte brut. Si le résultat se lit dans le bon ordre, avec votre nom en premier et chaque titre suivi de ses entrées, un logiciel peut le lire aussi. La page d'accueil de Lanjut fait cette même vérification sur un vrai PDF, sous vos yeux.
+Ouvrez votre PDF, sélectionnez tout le texte et collez-le dans un éditeur de texte brut. Si le résultat se lit dans le bon ordre, avec votre nom en premier et chaque titre suivi de ses entrées, un logiciel peut le lire aussi. La page d'accueil de Lanjut montre l'exemple à côté du texte qu'un ATS en extrait.
+
+## Choisir un modèle selon votre métier
+
+Chaque modèle garde le même ordre de lecture, donc tous fonctionnent avec un ATS. Voici de bons points de départ :
+
+- **Premier emploi ou jeune diplômé** : [Awal](/fr/template?template=awal), une colonne claire, avec de la place pour la formation, les projets, les stages et les associations.
+- **Ingénieur logiciel** : [Kode](/fr/template?template=kode), titres et dates en chasse fixe sur un texte facile à lire, avec des filets pointillés et des icônes de contact.
+- **Portails de recrutement stricts** : [Polos](/fr/template?template=polos), une page sobre façon Harvard, dans une police proche d'Arial. Le choix le plus sûr pour les ATS stricts.
+- **Droit, finance et postes formels** : [Klasik](/fr/template?template=klasik), une page classique tout en serif, avec le nom centré et des titres discrets.
+- **Recherche et enseignement** : [Kertas](/fr/template?template=kertas), une page académique dans une serif proche de Times, avec des titres gras soulignés d'un filet.
+- **Une longue carrière sur une page** : [Ringkas](/fr/template?template=ringkas), la mise en page la plus compacte, avec des espacements serrés pour faire tenir des années d'expérience.
 
 ## Utiliser cet exemple
 

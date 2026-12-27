@@ -7,10 +7,10 @@ import { A, O, pipe } from "@mobily/ts-belt";
 import GuideCta from "@/components/guide/guide-cta.astro";
 import GuideMeta from "@/components/guide/guide-meta.astro";
 import { GuideSampleGallery } from "@/components/guide/guide-sample-gallery";
+import { GUIDE_SAMPLE_TEMPLATES } from "@/components/guide/guide-sample-templates";
 import { GuideToc } from "@/components/guide/guide-toc";
 import { toTocHeadings } from "@/components/guide/guide-toc-headings";
 import GuideTocMobile from "@/components/guide/guide-toc-mobile.astro";
-import { LANDING_SHOWCASE } from "@/components/landing/landing-looks-showcase";
 import LandingProsePage from "@/components/landing/landing-prose-page.astro";
 import { GUIDE_SLUGS, type GuideSlug } from "@/lib/guides";
 import { TEMPLATE_PATHNAME } from "@/lib/routes";
@@ -42,16 +42,16 @@ if (!entry) throw new Error(`Missing guide: ${locale}/${slug}`);
 const { Content, headings } = await render(entry);
 const toc = toTocHeadings(headings);
 
-// The examples guide shows the home page's five showcase templates, the most
-// different looks, and links to the rest.
+// The examples guide shows five of the most different looks, and links to the
+// rest.
 const tTemplates = getTranslator(locale, "platform.templates");
-const sampleTemplates = A.map(LANDING_SHOWCASE, (item) => ({
-  id: item.id,
+const sampleTemplates = A.map(GUIDE_SAMPLE_TEMPLATES, (id) => ({
+  id,
   name: pipe(
-    A.find(TEMPLATES, (template) => template.id === item.id),
-    O.mapWithDefault(item.id, (template) => template.name),
+    A.find(TEMPLATES, (template) => template.id === id),
+    O.mapWithDefault(id, (template) => template.name),
   ),
-  description: tTemplates(`descriptions.${item.id}`),
+  description: tTemplates(`descriptions.${id}`),
 }));
 const guide = entry.data;
 

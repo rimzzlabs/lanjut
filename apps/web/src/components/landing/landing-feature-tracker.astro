@@ -1,0 +1,68 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { A } from "@mobily/ts-belt";
+import { CaretRightIcon, CheckIcon } from "@phosphor-icons/react";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = getTranslator(Astro.props.locale, "landing.free.visual");
+// Tool names read the same in every language.
+const KEYWORDS = [
+  { word: "Excel", found: true },
+  { word: "SQL", found: true },
+  { word: "Power BI", found: true },
+  { word: "Tableau", found: false },
+  { word: "Python", found: true },
+  { word: "Looker", found: false },
+] as const;
+const found = A.length(A.filter(KEYWORDS, (keyword) => keyword.found));
+---
+
+{/* An application moving from one stage to the next, and the keywords of
+    its job ad: the ones the CV has, and the dashed ones it is missing. The
+    stage lights up, then the keywords pop in. */}
+<div aria-hidden="true" class="pointer-events-none select-none flex flex-col gap-4 text-sm">
+  <div class="flex items-center gap-2">
+    <span class="landing-cue-rise rounded-md bg-background px-2.5 py-1.5 font-medium ring-1 ring-border">
+      {t("applied")}
+    </span>
+    <span class="landing-cue-slide flex" style="--cue: 1">
+      <CaretRightIcon className="size-4 text-muted-foreground" />
+    </span>
+    <span
+      class="landing-cue-stage rounded-md bg-primary px-2.5 py-1.5 font-medium text-primary-foreground"
+      style="--cue: 2"
+    >
+      {t("interview")}
+    </span>
+  </div>
+  <div>
+    <p class="font-semibold">
+      {t("match")}{" "}
+      <span class="text-primary-ink tabular-nums">
+        {found}/{A.length(KEYWORDS)}
+      </span>
+    </p>
+    <ul class="mt-2 flex flex-wrap gap-1.5">
+      {
+        KEYWORDS.map((keyword, index) => (
+          <li
+            style={`--cue: ${index + 4}`}
+            class:list={[
+              "landing-cue-pop flex items-center gap-1 rounded-md px-2 py-1",
+              keyword.found
+                ? "bg-background ring-1 ring-border"
+                : "border border-dashed border-foreground/30 text-muted-foreground",
+            ]}
+          >
+            {keyword.found && <CheckIcon weight="bold" className="size-3 text-primary-ink" />}
+            {keyword.word}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

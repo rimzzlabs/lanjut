@@ -189,7 +189,7 @@
         "1_9_0": [
           {
             "title": "Tampilan baru",
-            "description": "Lanjut punya warna biru baru, logo baru, dan halaman depan baru. Perpindahan halaman juga makin halus."
+            "description": "Lanjut punya warna biru baru, logo baru, dan halaman depan baru yang lebih cepat dibuka dan mulus di-scroll, di HP juga. Perpindahan halaman juga makin halus."
           },
           {
             "title": "Template sesuai bidangmu",
@@ -1907,48 +1907,90 @@
     "notDone": "Belum"
   },
   "landing": {
-    "srHeading": "Lanjut, pembuat CV ATS gratis:",
-    "deck": "Pilih template, isi datamu, lalu download sebagai PDF atau Word. Lanjut menjaga urutan CV kamu sesuai cara software rekrutmen membacanya, jadi ATS dapat CV yang sama dengan yang dilihat perekrut. Tanpa akun, dan CV-nya tetap di perangkatmu.",
-    "firstName": "Nama depan",
-    "firstNamePlaceholder": "Nama depanmu",
-    "lastName": "Nama belakang",
-    "lastNamePlaceholder": "Nama belakangmu",
-    "role": "Posisi yang kamu lamar",
-    "rolePlaceholder": "Posisi incaranmu",
-    "look": "Tampilan",
-    "humanLabel": "Yang dilihat perekrut",
-    "machineLabel": "Yang dibaca software rekrutmen",
-    "scannerLabel": "Bandingkan dua cara baca",
-    "scannerValue": "{percent}% halaman tampil dengan gaya",
-    "reading": "Membaca PDF kamu…",
-    "readDone": "Dibaca ulang dari PDF asli · {chars, number} karakter",
-    "readFallback": "Ekspor teks biasa. Pembacaan PDF gagal di browser ini.",
-    "readersFound": "Yang ketemu sama software-nya",
-    "checkName": "Nama terbaca",
-    "checkRole": "Posisi terbaca",
-    "checkEmail": "Email ketemu",
-    "checkOrder": "Urutan bagian terjaga",
-    "sampleNote": "Nama dan posisimu, di atas konten contoh.",
-    "cta": "Lanjut ke editor",
-    "allTemplates": "Lihat semua 20 template",
-    "noAccount": "Tanpa akun. Tanpa unggah.",
-    "marquee": {
-      "heading": "Dua puluh template, semuanya gratis.",
-      "body": "Tiap template punya huruf dan jarak sendiri, dan semuanya tetap memakai urutan atas ke bawah yang dibaca ATS. Pilih sekarang, atau ganti kapan saja di editor.",
-      "pause": "Jeda template yang bergerak"
+    "srHeading": "Lanjut, CV maker dan pembuat resume ATS yang gratis dan open source:",
+    "deck": "Pembuat CV gratis dan open source dengan {count} template ramah ATS. Isi datamu, lalu download PDF atau Word. Tanpa akun, tanpa daftar, tanpa watermark.",
+    "facts": {
+      "label": "Lanjut sekilas",
+      "templates": "template",
+      "languages": "bahasa",
+      "noAccount": "Tanpa akun"
     },
-    "lookAwal": "Polos dan lega",
-    "lookTebal": "Nama besar, judul tebal",
-    "lookKlasik": "Tradisional, rata tengah",
-    "lookKetik": "Gaya mesin tik",
-    "lookTegas": "Judul berbilah tebal",
-    "closeHeading": "Mulai CV barumu sekarang.",
-    "closeBody": "Gratis, tanpa akun, dan nggak perlu install apa-apa. CV kamu siap didownload kapan pun kamu siap.",
+    "marquee": {
+      "heading": "Contoh CV sesuai bidang kerjamu.",
+      "body": "{count} template CV ramah ATS, dikelompokkan per bidang kerja. Buka satu, ganti isi contohnya, dan jadilah CV kamu."
+    },
+    "free": {
+      "heading": "Semuanya gratis. Download juga.",
+      "body": "CV maker gratis tanpa masa coba, tanpa watermark, dan nggak ada bayar di langkah terakhir.",
+      "tiles": {
+        "downloads": {
+          "title": "Download gratis, kapan saja",
+          "body": "PDF untuk situs lowongan, Word kalau perekrut minta, dan teks biasa untuk form online."
+        },
+        "import": {
+          "title": "Pakai CV lamamu",
+          "body": "Masukkan PDF-nya. Lanjut memilahnya ke tiap bagian, dan baris yang nggak bisa ditempatkan disimpan di daftar untukmu."
+        },
+        "checklist": {
+          "title": "Tahu kapan siap dikirim",
+          "body": "Checklist menunjukkan apa yang masih kurang. Yang dihitung cuma kata-katamu sendiri."
+        },
+        "tracker": {
+          "title": "Pantau tiap lamaran",
+          "body": "Simpan tiap lowongan di satu tempat. Tempel iklan lowongannya untuk melihat kata kunci yang belum ada di CV kamu."
+        },
+        "profiles": {
+          "title": "Satu profil untuk tiap jenis pekerjaan",
+          "body": "Tiap profil punya CV, kontak, dan ringkasannya sendiri, jadi CV baru langsung terisi."
+        },
+        "offline": {
+          "title": "Bisa offline",
+          "body": "Setelah kunjungan pertama, situs ini jalan tanpa koneksi. Font sebuah template diunduh saat pertama kali kamu pakai.",
+          "status": "Buka, edit, dan ekspor tanpa koneksi"
+        },
+        "languages": {
+          "title": "Dalam bahasamu",
+          "body": "Aplikasi dan label tetap di CV kamu mengikuti bahasa yang kamu pilih."
+        },
+        "photo": {
+          "title": "Foto, kalau kamu mau",
+          "body": "Tambahkan kalau perusahaan memintanya. Foto nggak pernah mengubah teks yang dibaca software rekrutmen."
+        },
+        "openSource": {
+          "title": "Open source, siapa pun bisa cek",
+          "body": "Semua kode Lanjut terbuka di GitHub dengan lisensi AGPL. Baca kodenya, laporkan bug, atau bikin fitur yang kamu mau."
+        }
+      },
+      "visual": {
+        "oldCv": "cv-lama.pdf",
+        "experience": "Pengalaman",
+        "education": "Pendidikan",
+        "skills": "Keahlian",
+        "ready": "Siap dikirim",
+        "checkSummary": "Ringkasan dengan kata-katamu sendiri",
+        "checkSkills": "Keahlianmu",
+        "match": "Kecocokan kata kunci",
+        "applied": "Dilamar",
+        "interview": "Wawancara",
+        "profileDesign": "Pekerjaan desain",
+        "profileTeaching": "Pekerjaan mengajar",
+        "cvCount": "{count} CV",
+        "pdf": "PDF",
+        "docx": "Word",
+        "txt": "Teks biasa",
+        "stars": "bintang di GitHub",
+        "license": "Lisensi AGPL-3.0"
+      },
+      "openSourceCta": "Lihat kodenya di GitHub"
+    },
+    "closeHeading": "Lanjut?",
+    "closeNote": "Yuk, mulai CV barumu sekarang.",
+    "closeBody": "Pilih bidangmu, ganti isi contohnya, lalu download begitu hasilnya pas.",
     "contributorsBody": "Dibuat oleh orang-orang yang menyumbangkan waktunya. Ikut bergabung: tambahkan terjemahan, perbaiki bug, atau buat fitur yang kamu inginkan.",
     "closeCta": "Buat CV kamu",
     "newTab": "terbuka di tab baru",
     "footer": {
-      "tagline": "Pembuat CV ATS gratis dan open source. Semua kerjaanmu tetap di browser kamu.",
+      "tagline": "Bikin CV yang bisa dibaca software rekrutmen. Tanpa akun, tanpa watermark, dan CV kamu tetap di perangkatmu.",
       "product": "Produk",
       "support": "Dukung Lanjut",
       "editor": "Buat CV",
@@ -1963,12 +2005,8 @@
       "openSource": "Open source",
       "supportNote": "Lanjut gratis. Donasi bantu biar tetap gratis.",
       "allGuides": "Semua panduan",
-      "contribute": "Kontribusi",
-      "badgeFree": "Gratis",
-      "badgeOpenSource": "Open source",
-      "badgeLocal": "Local-first"
+      "contribute": "Kontribusi"
     },
-    "draftTitle": "CV saya",
     "faqHeading": "Pertanyaan umum",
     "faqMissing": "Pertanyaanmu nggak ada di sini?",
     "faqMissingLink": "Tanya di GitHub",
@@ -2007,7 +2045,7 @@
       },
       "ats": {
         "question": "CV aku bakal lolos ATS nggak?",
-        "answer": "Nggak ada alat yang bisa menjanjikan itu, karena tiap perusahaan mengatur sistemnya sendiri. Lanjut mengurus apa yang bisa diatur lewat file-nya: teks asli sesuai urutan baca, judul bagian yang standar, dan kontak yang bisa ditemukan software. Demo di halaman ini menunjukkan teks yang dibaca software dari PDF kamu."
+        "answer": "Nggak ada alat yang bisa menjanjikan itu, karena tiap perusahaan mengatur sistemnya sendiri. Lanjut mengurus apa yang bisa diatur lewat file-nya: teks asli sesuai urutan baca, judul bagian yang standar, dan kontak yang bisa ditemukan software. Checklist di editor menunjukkan apa yang masih kurang di CV kamu."
       },
       "layout": {
         "question": "Kenapa nggak bisa pakai tabel atau dua kolom?",
@@ -2051,193 +2089,64 @@
         "answer": "Bisa, di aplikasi desktop. Kamu bisa menghubungkan asisten AI yang sudah kamu pakai, seperti Claude atau Codex, lalu minta dia meringkas poin atau menyesuaikan ringkasan dengan lowongan. Fitur ini mati sampai kamu menyalakannya, dan versi web nggak punya fitur ini."
       }
     },
-    "heroLead": "Bikin CV ramah ATS,",
-    "heroAccent": "gratis.",
+    "heroLead": "CV barumu,",
+    "heroAccent": "beres malam ini.",
     "heroCta": "Buat CV kamu",
     "heroTemplates": "Lihat template",
     "downloadMac": "Download untuk Mac",
     "downloadWindows": "Download untuk Windows",
     "downloadLinux": "Download untuk Linux",
     "downloadApp": "Download aplikasinya",
-    "mockupLabel": "Editor Lanjut: sidebar di kiri, contoh CV di tengah, dan daftar bagiannya di kanan.",
-    "readersHeading": "Lihat apa yang dibaca ATS.",
-    "readersBody": "Ketik nama dan posisi yang kamu incar. Sisi kiri adalah halaman yang dilihat perekrut. Sisi kanan adalah teks yang diambil software rekrutmen dari PDF yang sama. Geser pegangannya untuk membandingkan keduanya.",
-    "pillars": {
-      "free": {
-        "title": "Gratis",
-        "body": "Nggak ada paket berbayar, masa coba, atau watermark. Download CV sebanyak yang kamu mau."
-      },
-      "openSource": {
-        "title": "Open source",
-        "body": "Kodenya terbuka di GitHub dengan lisensi AGPL-3.0. Siapa pun bisa baca, cek, atau jalankan sendiri."
-      },
-      "local": {
-        "title": "Local-first, privasi terjaga",
-        "body": "CV kamu disimpan di browser, di perangkatmu sendiri. Tanpa akun, tanpa upload, dan nggak ada salinan di server."
-      }
-    },
-    "features": {
-      "heading": "Semua yang CV kamu butuhkan, gratis.",
-      "body": "Tanpa masa coba, tanpa bayar pas download, dan tanpa akun. Semua fitur langsung bisa dipakai dari kunjungan pertama.",
-      "profileExamples": {
-        "one": "Software engineer",
-        "two": "Product manager",
-        "three": "Kerja remote"
-      },
-      "items": {
-        "profiles": {
-          "title": "Banyak profil CV",
-          "body": "Bikin satu profil untuk tiap jenis kerjaan atau pasar kerja. Tiap profil punya CV, kontak, dan ringkasan sendiri, jadi CV baru langsung terisi dari situ."
-        },
-        "templates": {
-          "title": "Template CV ATS",
-          "body": "Ada 20 template dengan font dan jarak yang beda-beda. Semuanya tetap menjaga urutan bagian yang gampang dibaca software rekrutmen."
-        },
-        "import": {
-          "title": "Impor CV dari PDF",
-          "body": "Masukkan CV lamamu, Lanjut langsung memilahnya ke tiap bagian. Baris yang belum ketemu tempatnya disimpan di daftar terpisah."
-        },
-        "export": {
-          "title": "Download PDF dan Word",
-          "body": "Download PDF buat formulir lamaran, file Word (.docx) kalau perekrut minta, atau teks biasa buat ditempel."
-        },
-        "readiness": {
-          "title": "Cek kesiapan CV",
-          "body": "Ada meteran yang kasih tahu apa yang masih kurang di CV kamu. Yang dihitung cuma tulisanmu sendiri, bukan isi contohnya."
-        },
-        "backup": {
-          "title": "Cadangkan ke perangkat lain",
-          "body": "Simpan satu profil beserta semua CV-nya jadi satu file kecil, lalu buka di komputer lain. Tanpa server, tanpa akun."
-        },
-        "languages": {
-          "title": "Bahasa Inggris, Indonesia, dan Prancis",
-          "body": "Pakai aplikasinya dalam bahasa Inggris, Indonesia, atau Prancis, dan tulis tiap CV pakai salah satunya. Judul bagian dan tanggal ikut bahasa CV-nya."
-        },
-        "style": {
-          "title": "Tampilan dan urutan sesukamu",
-          "body": "Atur font, jarak, dan warna, tambah bagian sendiri, geser urutan bagian, dan pasang foto kalau perlu."
-        },
-        "offline": {
-          "title": "Bisa offline, di komputer mana pun",
-          "body": "Setelah kunjungan pertama, Lanjut tetap bisa dibuka, diedit, dan didownload tanpa internet. Aplikasi desktop untuk Mac, Windows, dan Linux juga jalan offline."
-        }
-      }
-    },
-    "proof": {
-      "heading": "CV kamu nggak pernah keluar dari perangkatmu.",
-      "body": "Lanjut itu local-first. Semua yang kamu tulis tetap di browser ini, dan cuma kamu yang menentukan file-nya dikirim ke mana.",
-      "noAccount": {
-        "title": "Tanpa akun",
-        "body": "Nggak perlu daftar. Buka editornya dan langsung mulai nulis."
-      },
-      "noUpload": {
-        "title": "Tanpa upload",
-        "body": "CV kamu disimpan di penyimpanan browser kamu sendiri. Lanjut nggak menyimpan salinan di server."
-      },
-      "backup": {
-        "title": "Cadangan milikmu",
-        "body": "Simpan satu profil beserta semua CV-nya jadi satu file, lalu simpan di mana pun kamu mau."
-      },
-      "privacyLink": "Lihat kapan saja Lanjut terhubung ke server"
-    },
-    "openHeading": "Dibangun secara terbuka",
-    "stats": {
-      "label": "Lanjut dalam angka",
-      "stars": "bintang GitHub",
-      "contributors": "kontributor",
-      "templates": "template",
-      "languages": "bahasa",
-      "paid": "paket berbayar"
-    },
-    "steps": {
-      "heading": "Dari halaman kosong sampai CV siap kirim.",
-      "body": "Empat langkah, tanpa daftar akun. Semuanya jalan di browser kamu.",
-      "start": {
-        "title": "Mulai sesukamu",
-        "body": "Mulai dari halaman kosong, contoh, template, atau PDF CV lamamu."
-      },
-      "write": {
-        "title": "Isi tiap bagian",
-        "body": "Ketik di formulir yang simpel. Lanjut atur judul bagian dan format tanggal sesuai bahasa CV kamu."
-      },
-      "check": {
-        "title": "Cek yang masih kurang",
-        "body": "Meteran kesiapan menunjukkan apa yang masih kurang di CV kamu, dan cuma menghitung tulisanmu sendiri."
-      },
-      "send": {
-        "title": "Unduh dan lamar",
-        "body": "Ambil PDF untuk formulir lamaran, file Word kalau rekruter minta, atau teks biasa buat ditempel."
-      }
-    },
     "ats": {
-      "heading": "Apa yang ATS lakukan dengan CV kamu.",
-      "p1": "Applicant tracking system (ATS) adalah software yang dipakai banyak perusahaan untuk mengumpulkan lamaran kerja. Saat kamu mengunggah CV, ATS mengambil teks dari file lalu memilahnya ke beberapa kolom: nama, kontak, pengalaman kerja, pendidikan, dan keahlian. Rekruter lalu mencari dan menyaring kolom-kolom itu.",
-      "p2": "ATS membaca halaman dari atas ke bawah, satu baris demi satu baris. Dua kolom, tabel, kotak teks, dan teks di dalam gambar bisa merusak urutan itu, jadi jabatan bisa nyasar ke perusahaan yang salah atau satu bagian hilang begitu saja.",
-      "p3": "Lanjut menjaga setiap template dalam satu urutan baca. Kamu bebas ganti font, jarak, dan warna, sementara teks di baliknya tetap dalam urutan yang ATS harapkan. Demo di bawah menunjukkan dua cara baca dari halaman yang sama.",
-      "rulesLabel": "Yang ATS butuhkan",
-      "rules": {
-        "order": {
-          "title": "Satu urutan baca",
-          "body": "Dari atas ke bawah, tanpa kolom atau tabel yang bikin bingung."
-        },
-        "text": {
-          "title": "Teks asli",
-          "body": "Kata-kata yang bisa dipilih dan disalin, bukan teks yang digambar di dalam gambar."
-        },
-        "headings": {
-          "title": "Judul bagian yang lazim",
-          "body": "Pengalaman, Pendidikan, Keahlian: nama yang sudah ATS kenal."
-        }
-      },
-      "guideLink": "Baca panduannya: cara membuat CV ATS"
+      "heading": "Yang dibaca software rekrutmen.",
+      "body": "Sebelum ada orang yang membuka CV kamu, sistem pelacak pelamar (ATS) mengambil teksnya dulu. Lanjut menulis teks asli sesuai urutan baca, jadi yang keluar adalah CV kamu, dari atas ke bawah.",
+      "pageLabel": "CV kamu",
+      "textLabel": "Teks yang diambil ATS",
+      "note": "Yang tampil di sini: ekspor teks biasa dari CV yang sama."
     },
-    "roles": {
-      "heading": "Template untuk pekerjaan yang kamu incar.",
-      "body": "Semua template menjaga urutan yang ramah ATS. Ini titik awal yang pas.",
-      "items": {
-        "graduate": {
-          "title": "Kerja pertama atau fresh graduate",
-          "body": "Satu kolom yang rapi, dengan ruang untuk pendidikan, proyek, magang, dan organisasi."
-        },
-        "engineer": {
-          "title": "Software engineer",
-          "body": "Judul dan tanggal bergaya monospace di atas teks yang nyaman dibaca, dengan garis titik dan ikon kontak."
-        },
-        "strict": {
-          "title": "Portal kerja yang ketat",
-          "body": "Halaman polos ala Harvard dengan font mirip Arial. Pilihan paling aman untuk ATS yang ketat."
-        },
-        "formal": {
-          "title": "Hukum, keuangan, dan posisi formal",
-          "body": "Halaman serif klasik dengan nama di tengah dan judul yang kalem."
-        },
-        "academic": {
-          "title": "Riset dan mengajar",
-          "body": "Halaman akademik dengan serif mirip Times dan judul tebal bergaris."
-        },
-        "senior": {
-          "title": "Karier panjang dalam satu halaman",
-          "body": "Tata letak paling padat, dengan jarak rapat supaya pengalaman bertahun-tahun muat."
-        }
-      }
+    "desktop": {
+      "heading": "Di desktop, bareng asisten AI kamu.",
+      "body": "Aplikasi desktop untuk Mac, Windows, dan Linux jalan sepenuhnya offline dan menyimpan CV di komputermu. Nyalakan satu tombol, dan asisten seperti Claude atau Codex bisa ikut mengedit CV kamu.",
+      "assistantGuide": "Atur asistenmu",
+      "requestLabel": "Kamu minta ke asisten",
+      "request": "Pendekkan tiap poin di Pengalaman jadi satu baris.",
+      "undoNote": "Setiap perubahan bisa dibatalkan satu langkah."
     },
-    "cvResume": {
-      "heading": "Resume atau CV? Lanjut bikin dua-duanya.",
-      "resume": {
-        "title": "Résumé",
-        "body": "Di Amerika Serikat dan Kanada, résumé adalah ringkasan singkat pengalaman kerjamu, biasanya satu atau dua halaman, untuk satu lowongan."
-      },
-      "cv": {
-        "title": "CV",
-        "body": "Di Inggris, Eropa, India, Indonesia, dan banyak negara lain, CV (curriculum vitae) adalah sebutan sehari-hari untuk dokumen yang sama. Di Amerika Serikat, CV biasanya berarti riwayat akademik yang panjang."
-      },
-      "note": "Lanjut membuat dokumen ramah ATS yang sama, apa pun sebutannya. Buat singkat untuk kebanyakan lowongan, dan lebih panjang untuk posisi akademik."
+    "markdown": {
+      "heading": "Suka teks biasa? Tulis pakai Markdown.",
+      "body": "Nyalakan Mode developer, dan editor menampilkan CV kamu sebagai Markdown, YAML, atau JSON di samping halamannya. Ubah teksnya, dan halamannya ikut berubah saat kamu mengetik."
     },
     "guides": {
-      "heading": "Panduan untuk lamaran berikutnya.",
-      "body": "Panduan singkat dan praktis tentang apa yang Lanjut lakukan dan bagaimana software rekrutmen membaca CV kamu.",
-      "all": "Semua panduan"
-    }
+      "heading": "Baca dulu sebelum dikirim.",
+      "body": "Panduan singkat soal apa yang dibaca software rekrutmen, dengan contoh untuk tiap bagian."
+    },
+    "proof": {
+      "heading": "Satu-satunya formulir yang perlu kamu isi adalah CV-mu.",
+      "body": "Tanpa akun dan tanpa daftar. CV kamu tersimpan di browser ini, jadi kontakmu tetap di tanganmu, bukan di server orang lain.",
+      "signup": {
+        "title": "Buat akun",
+        "email": "Email",
+        "password": "Kata sandi",
+        "card": "Nomor kartu",
+        "submit": "Daftar"
+      },
+      "facts": {
+        "saved": {
+          "title": "Tersimpan saat kamu mengetik",
+          "body": "Setiap perubahan tersimpan di penyimpanan browser ini, di perangkat ini."
+        },
+        "backup": {
+          "title": "Pindah lewat satu file",
+          "body": "File cadangan membawa profil dan CV kamu ke perangkat baru. Kamu sendiri yang mengirimnya."
+        },
+        "account": {
+          "title": "Nggak ada akun untuk dihapus",
+          "body": "Nggak ada data kamu di server, jadi nggak ada yang perlu ditutup atau dihapus."
+        }
+      },
+      "privacyLink": "Lihat kapan saja situs ini menghubungi server"
+    },
+    "openHeading": "Dibangun secara terbuka"
   },
   "contributors": {
     "title": "Terima kasih untuk semua yang membangun Lanjut",
@@ -2392,7 +2301,7 @@
     "hubListLabel": "Semua panduan",
     "hubListBody": "Setiap panduan memakai contoh CV dari Lanjut, jadi kamu lihat hasilnya, bukan cuma sarannya.",
     "sampleOpen": "Buka pratinjau besar",
-    "sampleAll": "Lihat semua 20 template",
+    "sampleAll": "Lihat semua template",
     "sampleUse": "Pakai template ini"
   },
   "tracker": {

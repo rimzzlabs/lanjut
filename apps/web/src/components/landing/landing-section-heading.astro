@@ -1,26 +1,30 @@
 ---
+import { cn } from "@lanjut/ui/lib/utils";
 import HeadingText from "@/components/shared/heading-text.astro";
 
 interface Props {
   heading: string;
   body?: string;
   id?: string;
+  /** center: for a section whose content runs the full width under it. */
+  align?: "start" | "center";
 }
 
-const { heading, body, id } = Astro.props;
+const props = Astro.props;
+const center = props.align === "center";
 ---
 
-<div class="landing-reveal flex flex-col gap-5 md:gap-6">
+<div class={cn("landing-reveal flex flex-col gap-5 md:gap-6", center && "items-center text-center")}>
   <h2
-    id={id}
+    id={props.id}
     class="max-w-[18ch] text-[clamp(2.375rem,5.2vw,4.25rem)] leading-[0.96] font-extrabold tracking-[-0.04em] text-balance"
   >
-    <HeadingText text={heading} />
+    <HeadingText text={props.heading} />
   </h2>
   {
-    body && (
+    props.body && (
       <p class="max-w-[56ch] text-base text-pretty text-muted-foreground sm:text-lg">
-        {body}
+        {props.body}
       </p>
     )
   }

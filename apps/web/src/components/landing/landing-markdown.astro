@@ -1,0 +1,96 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { fieldSample } from "@lanjut/resume/field-samples";
+import { resumeToInterchange } from "@lanjut/resume/interchange";
+import { interchangeToMarkdown } from "@lanjut/resume/interchange/resume-md-write";
+import { A, pipe, S } from "@mobily/ts-belt";
+import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
+import { fieldSamplePreview } from "@/components/editor/sample-preview";
+import HeadingText from "@/components/shared/heading-text.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslator(locale, "landing.markdown");
+const tCode = getTranslator(locale, "editor.code");
+// The code mode's own Markdown writer, on one sample person, beside that
+// person's page: the split view of the editor.
+const FIELD = "technology" as const;
+const MARKDOWN_LINES = 30;
+const markdown = pipe(
+  interchangeToMarkdown(resumeToInterchange(fieldSample(FIELD, locale))),
+  S.split("\n"),
+  A.take(MARKDOWN_LINES),
+);
+const FORMATS = ["Markdown", "YAML", "JSON"] as const;
+---
+
+{/* Developer mode's code view, drawn from the editor's parts: the Form/Code
+    switch, the format tabs, the Markdown with line numbers, and the page. */}
+<section class="mx-auto w-11/12 max-w-6xl pb-24 md:pb-36">
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+    <div class="landing-reveal lg:col-span-4 lg:pt-6">
+      <h2
+        class="max-w-[14ch] text-[clamp(2rem,4vw,3.25rem)] leading-[1] font-extrabold tracking-[-0.035em] text-balance"
+      >
+        <HeadingText text={t("heading")} />
+      </h2>
+      <p class="mt-5 max-w-[42ch] text-base text-pretty text-muted-foreground sm:text-lg">
+        {t("body")}
+      </p>
+    </div>
+
+    <div
+      aria-hidden="true"
+      style="--stagger: 1"
+      class="landing-reveal pointer-events-none select-none overflow-clip rounded-xl bg-background ring-1 ring-border shadow-[0_1px_2px_rgb(0_0_0/0.06),0_30px_60px_-36px_rgb(0_0_0/0.4)] lg:col-span-8"
+    >
+      <div class="flex flex-wrap items-center gap-3 border-b border-border px-4 py-2.5 text-sm">
+        <span class="flex rounded-md bg-muted p-0.5 font-medium">
+          <span class="rounded-[5px] px-2.5 py-1 text-muted-foreground">{tCode("modeForm")}</span>
+          <span class="rounded-[5px] bg-background px-2.5 py-1 shadow-xs">{tCode("modeCode")}</span>
+        </span>
+        <span class="flex gap-1 text-muted-foreground">
+          {
+            FORMATS.map((format, index) => (
+              <span
+                class:list={[
+                  "rounded-md px-2.5 py-1",
+                  index === 0 && "bg-primary/10 font-medium text-primary-ink",
+                ]}
+              >
+                {format}
+              </span>
+            ))
+          }
+        </span>
+      </div>
+      <div class="grid h-[22rem] grid-cols-1 sm:h-[26rem] sm:grid-cols-2">
+        <div class="relative overflow-hidden bg-muted/40 py-4">
+          <ol class="font-mono text-[11px] leading-5 sm:text-xs">
+            {
+              markdown.map((line, index) => (
+                <li class="flex gap-4 pr-4">
+                  <span class="w-8 shrink-0 text-right text-muted-foreground/60 tabular-nums">
+                    {index + 1}
+                  </span>
+                  <span class="min-w-0 truncate whitespace-pre text-foreground/85">{line}</span>
+                </li>
+              ))
+            }
+          </ol>
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-background to-transparent"></div>
+        </div>
+        <div class="relative hidden overflow-hidden border-l border-border bg-muted/30 p-5 sm:block">
+          <div class="overflow-hidden rounded-sm bg-white shadow-sm">
+            <ResumeThumbnail resume={fieldSamplePreview(FIELD, locale)} template="ketat" />
+          </div>
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-background to-transparent"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

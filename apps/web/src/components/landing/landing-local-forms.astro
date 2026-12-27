@@ -1,0 +1,65 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { fieldSample } from "@lanjut/resume/field-samples";
+import { plainOf } from "@lanjut/resume/readiness-sample";
+import { CheckCircleIcon } from "@phosphor-icons/react";
+import LandingLocalField from "./landing-local-field.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const tSignup = getTranslator(locale, "landing.proof.signup");
+const tPersonal = getTranslator(locale, "editor.personal");
+const tSave = getTranslator(locale, "editor.saveStatus");
+const person = fieldSample("business", locale).header.fields;
+const SIGNUP = ["email", "password", "card"] as const;
+---
+
+{/* Two forms, one over the other. Behind, the account form other builders ask
+    for first. In front, the form Lanjut asks for instead: the CV's own
+    Personal Information, saved on this device where the other has its sign-up
+    button. As it comes into view, the CV form slides up over the account
+    form. */}
+<div
+  aria-hidden="true"
+  class="landing-scene pointer-events-none select-none relative mx-auto grid w-full max-w-md pt-24 pl-6 sm:pl-14"
+>
+  <div
+    class="landing-form-back col-start-1 row-start-1 flex flex-col gap-4 self-start rounded-xl bg-white/[0.04] p-5 text-white/60 ring-1 ring-white/10"
+  >
+    <span class="text-sm font-semibold">{tSignup("title")}</span>
+    {SIGNUP.map((field) => <LandingLocalField tone="ghost" label={tSignup(field)} />)}
+    <span
+      class="flex h-9 items-center justify-center rounded-md bg-white/10 text-sm font-medium text-white/50"
+    >
+      {tSignup("submit")}
+    </span>
+  </div>
+
+  <div
+    class="landing-form-front relative z-10 col-start-1 row-start-1 flex flex-col self-end overflow-clip rounded-xl bg-background text-foreground shadow-[0_2px_4px_rgb(0_0_0/0.25),0_40px_80px_-24px_rgb(0_0_0/0.9)] ring-1 ring-white/10 dark:ring-white/20"
+  >
+    <span class="border-b px-5 py-3.5 text-sm font-semibold">{tPersonal("personalInfo")}</span>
+    <div class="grid grid-cols-2 gap-x-3 gap-y-4 p-5">
+      <LandingLocalField label={tPersonal("firstName")} value={plainOf(person.firstName)} />
+      <LandingLocalField label={tPersonal("lastName")} value={plainOf(person.lastName)} />
+      <LandingLocalField
+        class="col-span-2"
+        label={tPersonal("jobTitle")}
+        value={plainOf(person.jobTitle)}
+      />
+      <LandingLocalField
+        class="col-span-2"
+        label={tPersonal("cityState")}
+        value={`${plainOf(person.city)}, ${plainOf(person.province)}`}
+      />
+    </div>
+    <span class="flex items-center gap-2 border-t bg-muted/50 px-5 py-3 text-sm font-medium">
+      <CheckCircleIcon weight="fill" className="size-4 text-primary-ink" />
+      {tSave("saved")}
+    </span>
+  </div>
+</div>

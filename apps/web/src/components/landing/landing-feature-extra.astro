@@ -1,0 +1,21 @@
+---
+interface Props {
+  title: string;
+  body: string;
+  /** Orders the row's features as they come into view, 90ms apart. */
+  stagger: number;
+}
+
+const { title, body, stagger } = Astro.props;
+---
+
+{/* A smaller feature, as plain text in a row: no card, a rule between
+    neighbours, and a small picture of it under the line. */}
+<li
+  class="landing-reveal flex flex-col py-8 md:px-8 md:py-2 md:first:pl-0 md:last:pr-0"
+  style={`--stagger: ${stagger}`}
+>
+  <h3 class="text-lg font-extrabold tracking-[-0.02em] md:text-xl">{title}</h3>
+  <p class="mt-2 max-w-[38ch] text-pretty text-muted-foreground">{body}</p>
+  <div class="mt-auto pt-5"><slot /></div>
+</li>

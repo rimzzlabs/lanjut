@@ -1,0 +1,83 @@
+---
+// Carries no markup. It plays the landing reveals and keeps the closing band
+// open once it has opened (globals.css holds the motion itself).
+---
+
+<script>
+  import { A } from "@mobily/ts-belt";
+
+  const REVEAL_SELECTOR = ".landing-reveal, .landing-scene";
+  const BAND_SELECTOR = ".landing-band-open";
+
+  // A block that shows at load stays as it is, so nothing on screen blinks
+  // out and back. Only a block below the fold waits for the visitor.
+  function isBelowFold(element: Element) {
+    return element.getBoundingClientRect().top > window.innerHeight;
+  }
+
+  function reveal(
+    entries: ReadonlyArray<IntersectionObserverEntry>,
+    observer: IntersectionObserver,
+  ) {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.setAttribute("data-reveal", "in");
+      observer.unobserve(entry.target);
+    }
+  }
+
+  function armReveals() {
+    if (document.documentElement.dataset.motion === "reduce") return;
+    if (!("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(reveal, {
+      rootMargin: "0px 0px -12% 0px",
+    });
+    const waiting = A.filter(
+      Array.from(document.querySelectorAll(REVEAL_SELECTOR)),
+      isBelowFold,
+    );
+    for (const element of waiting) {
+      element.setAttribute("data-reveal", "wait");
+      observer.observe(element);
+    }
+  }
+
+  // The band opens with the scroll, so scrolling back up would close it.
+  // Once its motion reaches its end, the band is marked and globals.css drops
+  // its animation.
+  function hasOpened(element: Element) {
+    return A.every(
+      A.filter(
+        element.getAnimations(),
+        (animation) => animation instanceof CSSAnimation,
+      ),
+      (animation) =>
+        (animation.effect?.getComputedTiming().progress ?? 1) >= 0.999,
+    );
+  }
+
+  function watchBand() {
+    const band = document.querySelector(BAND_SELECTOR);
+    if (band === null) return;
+    let queued = false;
+
+    function settle() {
+      queued = false;
+      if (band === null || !hasOpened(band)) return;
+      band.setAttribute("data-landed", "");
+      window.removeEventListener("scroll", schedule);
+    }
+
+    function schedule() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(settle);
+    }
+
+    window.addEventListener("scroll", schedule, { passive: true });
+    schedule();
+  }
+
+  armReveals();
+  watchBand();
+</script>

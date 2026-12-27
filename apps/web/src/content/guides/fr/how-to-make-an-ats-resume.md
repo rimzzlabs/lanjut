@@ -4,7 +4,7 @@ description: "Comment créer un CV qu'un logiciel ATS peut lire : les règles de
 heading: "Comment créer un CV compatible ATS"
 lead: "Un logiciel de recrutement (ATS) lit votre CV avant une personne. Il extrait le texte de votre fichier et le range dans des champs. Ce guide montre comment créer un CV qui passe cette étape en entier, en six étapes."
 published: "2026-11-22"
-updated: "2026-11-22"
+updated: "2026-12-27"
 order: 2
 ---
 
@@ -63,6 +63,15 @@ Cela prend deux minutes. Ouvrez votre PDF, sélectionnez tout le texte, copiez-l
 
 Si le texte collé se lit proprement, un logiciel peut le lire aussi. S'il sort en désordre, le problème vient de la mise en page, pas des mots.
 
+## Resume ou CV ?
+
+Dans la plupart des pays, les deux mots désignent le même document.
+
+- **Résumé** : aux États-Unis et au Canada anglophone, un court bilan de votre parcours, en général une ou deux pages, écrit pour un poste.
+- **CV** (curriculum vitae) : au Royaume-Uni, en Europe, en Inde, en Indonésie et dans une grande partie du monde, le mot courant pour ce même document. Aux États-Unis, un CV désigne plutôt un long parcours académique.
+
+Les règles de ce guide valent quel que soit le nom. Restez court pour la plupart des postes, et allez plus loin pour les postes académiques.
+
 ## Une liste de contrôle rapide
 
 - Une seule colonne, lue de haut en bas
@@ -83,4 +92,4 @@ Lanjut est construit autour de ces règles, pour que vous puissiez vous concentr
 3. Suivez l'indicateur de préparation. Il montre ce qui manque encore et ne compte que vos propres mots.
 4. Téléchargez un fichier PDF, .docx ou .txt.
 
-C'est gratuit, sans compte, et votre CV reste dans votre navigateur. La page d'accueil montre le texte qu'un logiciel relit dans un vrai PDF de l'exemple, pour que vous voyiez la vérification de l'étape 6 en action.
+C'est gratuit, sans compte, et votre CV reste dans votre navigateur. La page d'accueil montre l'exemple à côté du texte qu'un ATS en extrait, le même résultat que la vérification de l'étape 6.

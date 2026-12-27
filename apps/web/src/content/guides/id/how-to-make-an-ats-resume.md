@@ -4,7 +4,7 @@ description: "Cara membuat CV yang bisa dibaca sistem ATS: aturan formatnya, ena
 heading: "Cara membuat CV ATS yang terbaca sistem"
 lead: "Sistem ATS (applicant tracking system) membaca CV kamu sebelum manusia membacanya. Sistem ini mengambil teks dari file kamu, lalu memilahnya ke kolom-kolom data. Panduan ini menunjukkan cara bikin CV yang lolos tahap itu dengan utuh, dalam enam langkah."
 published: "2026-11-01"
-updated: "2026-11-22"
+updated: "2026-12-27"
 order: 2
 ---
 
@@ -63,6 +63,15 @@ Cuma butuh dua menit. Buka PDF CV kamu, pilih semua teks, salin, lalu tempel ke 
 
 Kalau teks yang ditempel terbaca rapi, parser juga bisa membacanya. Kalau hasilnya berantakan, masalahnya ada di layout, bukan di isinya.
 
+## Resume atau CV?
+
+Di sebagian besar dunia, dua kata ini menyebut dokumen yang sama.
+
+- **Résumé**: di Amerika Serikat dan Kanada, ringkasan singkat pengalaman kerjamu, biasanya satu atau dua halaman, untuk satu lowongan.
+- **CV** (curriculum vitae): di Inggris, Eropa, India, Indonesia, dan banyak negara lain, sebutan sehari-hari untuk dokumen yang sama. Di Amerika Serikat, CV biasanya berarti riwayat akademik yang panjang.
+
+Aturan di panduan ini berlaku apa pun sebutannya. Buat singkat untuk kebanyakan lowongan, dan lebih panjang untuk posisi akademik.
+
 ## Daftar cek singkat
 
 - Satu kolom, dibaca dari atas ke bawah
@@ -83,4 +92,4 @@ Lanjut dibuat dengan aturan-aturan ini, jadi kamu bisa fokus ke isinya:
 3. Ikuti penanda kesiapan. Penanda ini menunjukkan apa yang masih kurang, dan cuma menghitung tulisanmu sendiri.
 4. Unduh dalam bentuk PDF, .docx, atau .txt.
 
-Gratis, tanpa akun, dan CV kamu tetap di browser. Halaman utama Lanjut menunjukkan teks yang dibaca parser dari PDF asli contoh CV, jadi kamu bisa lihat langsung cara kerja pengecekan di langkah 6.
+Gratis, tanpa akun, dan CV kamu tetap di browser. Halaman utama Lanjut menunjukkan contoh CV di samping teks yang diambil ATS darinya, hasil yang sama dengan pengecekan di langkah 6.
