@@ -64,3 +64,88 @@ describe("wrapped lines in a German résumé", () => {
     expect(experienceText(text)).not.toContain("services Built");
   });
 });
+
+describe("a Chinese résumé", () => {
+  const options = {
+    title: "Import",
+    language: "zh" as const,
+    templateId: "awal",
+  };
+
+  it("reads the family name first and a Chinese place", () => {
+    const { resume } = parseResumeText(
+      ["林晓雯", "北京, 北京, 中国", "工作经历"].join("\n"),
+      options,
+    );
+    const fields = resume.header.fields;
+    expect([fields.lastName?.value, fields.firstName?.value]).toEqual([
+      "林",
+      "晓雯",
+    ]);
+    expect(fields.city?.value).toBe("北京");
+  });
+
+  it("joins a wrapped Chinese bullet with no space", () => {
+    const text = [
+      "林晓雯",
+      "工作经历",
+      "高级软件工程师 2022年3月 – 至今",
+      "某某科技, 北京",
+      "• 主导支付系统从单体架构迁移到类型化服务，生产故障",
+      "减少 40%。",
+      "• 搭建报表接口。",
+    ].join("\n");
+    const { resume } = parseResumeText(text, options);
+    const section = resume.sections.find((item) => item.type === "experience");
+    const field = section?.entries[0]?.fields.description;
+    const value =
+      field && typeof field.value !== "string" ? field.value : undefined;
+    const lines = value ? richBlocksToText(tiptapToRichBlocks(value)) : [];
+    expect(lines.join("\n")).toContain(
+      "- 主导支付系统从单体架构迁移到类型化服务，生产故障减少 40%。\n- 搭建报表接口。",
+    );
+  });
+
+  it("reads each entry's title, employer, and city, and each skill level", () => {
+    const text = [
+      "林晓雯",
+      "工作经历",
+      "高级软件工程师",
+      "星河支付, 北京 2022年3月 – 至今",
+      "• 主导支付系统迁移。",
+      "软件工程师",
+      "远景数据, 远程 2018年7月 – 2022年2月",
+      "• 搭建报表接口。",
+      "技能",
+      "TypeScript 精通 Go 精通",
+      "Kafka 与事件流 熟练",
+    ].join("\n");
+    const { resume } = parseResumeText(text, options, [], "ketat");
+    const value = (field: unknown) =>
+      (field as { value?: unknown } | undefined)?.value;
+    const experience = resume.sections.find(
+      (item) => item.type === "experience",
+    );
+    expect(
+      experience?.entries.map((entry) => [
+        value(entry.fields.title),
+        value(entry.fields.company),
+        value(entry.fields.location),
+      ]),
+    ).toEqual([
+      ["高级软件工程师", "星河支付", "北京"],
+      ["软件工程师", "远景数据", "远程"],
+    ]);
+    const skills = resume.sections.find((item) => item.type === "skills");
+    expect(
+      skills?.entries.map((entry) => [
+        value(entry.fields.name),
+        value(entry.fields.level),
+      ]),
+    ).toEqual([
+      ["TypeScript", "Expert"],
+      ["Go", "Expert"],
+      ["Kafka 与事件流", "Advanced"],
+    ]);
+  });
+});

@@ -1,3 +1,4 @@
+import type { ResumeLanguage } from "@lanjut/resume";
 import { pdfCreator } from "@lanjut/resume/pdf-source";
 import type { TemplateId } from "@lanjut/resume/templates";
 import { A, F } from "@mobily/ts-belt";
@@ -48,6 +49,7 @@ export function renderResumePdf(
       resumeFontLoaders({
         fontId: preview.font ?? undefined,
         template,
+        language: preview.language,
         readFile,
       }),
     ),
@@ -63,6 +65,7 @@ export function renderResumePdf(
 interface WarmUpParams {
   template: TemplateId;
   fontId: string | undefined;
+  language: ResumeLanguage;
 }
 
 /**

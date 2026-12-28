@@ -6,7 +6,7 @@ import {
   type ResumeBlock,
 } from "../resume-blocks";
 import { resumeColorAttributes } from "../resume-colors";
-import { resumeTypographyStyle } from "../resume-fonts";
+import { resumeScriptAttributes, resumeTypographyStyle } from "../resume-fonts";
 import { groupBlocks } from "../resume-paginate";
 import type { ResumePreview } from "../resume-preview";
 import { TextListMarkersContext } from "../resume-rich-text";
@@ -38,6 +38,7 @@ export function TakumiResumeFlow(props: TakumiResumeFlowProps) {
       className="font-sans text-foreground"
       style={resumeTypographyStyle(preview, template)}
       {...resumeColorAttributes(preview.colors)}
+      {...resumeScriptAttributes(preview.language)}
     >
       <TextListMarkersContext value={true}>
         {groups.map((group, index) => (

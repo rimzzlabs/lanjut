@@ -31,12 +31,32 @@ export interface ParseResult {
  * number and a percent sign that French sets apart ("40 %"), or completes a
  * hyphenated word split. German starts every noun with a capital, so in a
  * German résumé a capitalized line also continues a bullet that did not end
- * a sentence. Merging these
+ * a sentence. Chinese has no lowercase and no space between words, so a
+ * Chinese line goes on after a bullet that did not end a sentence, and two
+ * Chinese characters join with no space. Merging these
  * keeps a wrapped bullet as one item and stops a fragment being read as a header.
  * Nothing joins a section heading, and a line that is all one link's text, such
  * as a project named "pg-jobs", stands alone.
  */
 const WRAPPED_PERCENT_RE = /^\d[\d\s.,]*%/;
+
+// A Chinese character or full-width punctuation.
+const CJK_RE = /[\p{Script=Han}\u3000-\u303f\uff00-\uffef]/u;
+
+function isChineseWrap(prev: string, line: string): boolean {
+  return (
+    CJK_RE.test(S.sliceToEnd(prev, -1)) &&
+    !DATE_RANGE_RE.test(prev) &&
+    BULLET_RE.test(prev) &&
+    detectHeading(line) === null
+  );
+}
+
+function wrapJoin(prev: string, line: string): string {
+  const closed =
+    CJK_RE.test(S.sliceToEnd(prev, -1)) && CJK_RE.test(S.slice(line, 0, 1));
+  return closed ? `${prev}${line}` : `${prev} ${line}`;
+}
 
 // Section headings only a German résumé uses, which mark its text as German.
 const GERMAN_HEADINGS: ReadonlySet<string> = new Set([
@@ -74,8 +94,9 @@ function reassembleLines(
       !isLinkLine(line) &&
       !labels.has(line) &&
       detectHeading(prev) === null &&
-      !/[.!?:]$/.test(prev) &&
+      !/[.!?:。！？：]$/.test(prev) &&
       (/^\p{Ll}/u.test(line) ||
+        isChineseWrap(prev, line) ||
         (capitalWraps &&
           BULLET_RE.test(prev) &&
           detectHeading(line) === null) ||
@@ -95,7 +116,7 @@ function reassembleLines(
     if (/[-–—]$/.test(prev)) {
       return A.replaceAt(result, lastIdx, prev + line);
     }
-    return A.replaceAt(result, lastIdx, `${prev} ${line}`);
+    return A.replaceAt(result, lastIdx, wrapJoin(prev, line));
   });
 }
 

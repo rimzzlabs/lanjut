@@ -6,7 +6,7 @@ import {
 import { A, pipe } from "@mobily/ts-belt";
 import type { CSSProperties } from "react";
 import { useHydrated } from "@/hooks/use-hydrated";
-import { FONTS, resolveFont } from "@/lib/fonts";
+import { FONTS, resolveFont, SCRIPT_FONTS, scriptFamilies } from "@/lib/fonts";
 import { resumeColorVariables } from "./resume-colors";
 import type { ResumePreview } from "./resume-preview";
 
@@ -19,7 +19,15 @@ type TypographySlice = Pick<
   | "titleScale"
   | "bodyScale"
   | "colors"
+  | "language"
 >;
+
+// takumi-pdf places glyphs badly when one line switches fonts, so a language
+// with its own script font draws every letter in it, Latin included. The
+// template's family follows for any character the script font lacks.
+function scriptFirst(family: string | undefined, rest: string): string {
+  return family ? `${family}, ${rest}` : rest;
+}
 
 /**
  * Inline style scoping the résumé's typography to a preview subtree.
@@ -44,12 +52,17 @@ export function resumeTypographyStyle(
   const override = resolveFont(resume.font ?? undefined);
   const lineHeight = resume.lineHeight ?? TEMPLATE_LINE_HEIGHT[template];
   const slots = TEMPLATE_FONT_SLOTS[template];
+  const script = SCRIPT_FONTS[resume.language];
+  const scriptSans = script?.sans.family;
+  const scriptSerif = script?.serif.family;
+  const overrideScript =
+    override?.category === "serif" ? scriptSerif : scriptSans;
   // Per-group font-size multipliers; the resume-<group>-* utilities multiply
   // each element's baseline size by these (default 1 via the class fallback).
   return {
-    "--font-sans": `${override?.family ?? slots.sans}, ui-sans-serif, system-ui, sans-serif`,
-    "--font-serif": `${override?.family ?? slots.serif}, ui-serif, Georgia, serif`,
-    "--font-geist-mono": `${override?.family ?? slots.mono}, ui-monospace, monospace`,
+    "--font-sans": `${scriptFirst(override ? overrideScript : scriptSans, override?.family ?? slots.sans)}, ui-sans-serif, system-ui, sans-serif`,
+    "--font-serif": `${scriptFirst(override ? overrideScript : scriptSerif, override?.family ?? slots.serif)}, ui-serif, Georgia, serif`,
+    "--font-geist-mono": `${scriptFirst(override ? overrideScript : scriptSans, override?.family ?? slots.mono)}, ui-monospace, monospace`,
     lineHeight,
     "--resume-line-height": String(lineHeight),
     ...(resume.letterSpacing !== 0 && {
@@ -64,8 +77,19 @@ export function resumeTypographyStyle(
   } as CSSProperties;
 }
 
+/**
+ * Marks a résumé whose language has its own script font. Its fonts have no
+ * italic, and takumi-pdf slants such glyphs itself and spaces them badly, so
+ * `globals.css` sets italic text upright there.
+ */
+export function resumeScriptAttributes(language: ResumePreview["language"]): {
+  "data-upright"?: "";
+} {
+  return SCRIPT_FONTS[language] ? { "data-upright": "" } : {};
+}
+
 const FONT_FACE_CSS = pipe(
-  FONTS,
+  [...FONTS, ...scriptFamilies("zh")],
   A.flatMap((font) =>
     A.map(
       font.faces,

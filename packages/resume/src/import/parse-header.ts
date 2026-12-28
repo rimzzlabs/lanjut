@@ -41,13 +41,40 @@ function looksLikeLocation(line: string): boolean {
   return (
     S.includes(line, ",") &&
     !/\d/.test(line) &&
-    /^[A-Z]/.test(line) &&
+    /^[A-Z\p{Script=Han}]/u.test(line) &&
     pipe(line, S.splitByRe(/\s+/), A.length) <= 6 &&
     !isContactLine(line)
   );
 }
 
+// Two-character Chinese family names. Every other family name is one character.
+const CHINESE_DOUBLE_SURNAMES: ReadonlySet<string> = new Set([
+  "欧阳",
+  "司马",
+  "上官",
+  "诸葛",
+  "东方",
+  "皇甫",
+  "令狐",
+  "慕容",
+  "尉迟",
+  "长孙",
+  "宇文",
+  "司徒",
+]);
+
+// A Chinese name prints the family name first, with no space: "林晓雯".
+function splitChineseName(name: string): { first: string; last: string } {
+  const surname = CHINESE_DOUBLE_SURNAMES.has(S.slice(name, 0, 2)) ? 2 : 1;
+  return {
+    last: S.slice(name, 0, surname),
+    first: S.sliceToEnd(name, surname),
+  };
+}
+
 function splitName(fullName: string): { first: string; last: string } {
+  const trimmed = S.trim(fullName);
+  if (/^\p{Script=Han}{2,4}$/u.test(trimmed)) return splitChineseName(trimmed);
   const parts = pipe(
     fullName,
     S.trim,

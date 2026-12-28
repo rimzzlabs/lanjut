@@ -58,7 +58,7 @@ export function homeStructuredData(
         name: SITE.name,
         alternateName: ["Lanjut Resume Builder", "lanjut.org"],
         description: t("description"),
-        inLanguage: ["en", "id", "fr", "es", "de", "pt"],
+        inLanguage: ["en", "id", "fr", "es", "de", "pt", "zh"],
         publisher: { "@id": AUTHOR_ID },
       },
       {

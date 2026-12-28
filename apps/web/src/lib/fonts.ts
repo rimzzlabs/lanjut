@@ -1,3 +1,4 @@
+import type { ResumeLanguage } from "@lanjut/resume";
 import { A, O, pipe } from "@mobily/ts-belt";
 
 /**
@@ -186,4 +187,41 @@ export const FONT_LABELS: Record<FontId, string> = {
 export function resolveFont(id: string | undefined): FontSummary | null {
   if (!id) return null;
   return O.toNullable(A.find(FONTS, (font) => font.id === id));
+}
+
+export interface ScriptFamily {
+  family: string;
+  faces: ReadonlyArray<FontFace>;
+}
+
+/**
+ * Families for a résumé language whose characters no catalog font has. Its
+ * Latin text keeps the template's or the chosen font, and the rest falls back
+ * to these: `sans` after the sans and mono slots, `serif` after the serif slot.
+ * They are never offered in the font menu.
+ */
+export const SCRIPT_FONTS: Partial<
+  Record<ResumeLanguage, { sans: ScriptFamily; serif: ScriptFamily }>
+> = {
+  zh: {
+    sans: {
+      family: "NotoSansSC",
+      faces: faceSet("NotoSansSC", { semibold: false, italics: false }),
+    },
+    serif: {
+      family: "NotoSerifSC",
+      faces: faceSet("NotoSerifSC", { semibold: false, italics: false }),
+    },
+  },
+};
+
+/** The script families a résumé in `language` loads, if any. */
+export function scriptFamilies(
+  language: ResumeLanguage,
+): ReadonlyArray<ScriptFamily> {
+  return O.mapWithDefault(
+    O.fromNullable(SCRIPT_FONTS[language]),
+    [],
+    (fonts) => [fonts.sans, fonts.serif],
+  );
 }

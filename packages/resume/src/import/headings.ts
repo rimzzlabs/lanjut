@@ -2,7 +2,7 @@ import { A, pipe, S } from "@mobily/ts-belt";
 import type { SectionType } from "..";
 
 /**
- * English, Indonesian, French, Spanish, German, and Portuguese heading keywords per recognized section type.
+ * English, Indonesian, French, Spanish, German, Portuguese, and Chinese heading keywords per recognized section type.
  * Matching is case-insensitive against short lines only; a document that uses
  * these words as a heading is detected, others fall through to `custom` or body.
  */
@@ -43,6 +43,10 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "perfil profissional",
       "sobre mim",
       "objetivo profissional",
+      "个人简介",
+      "个人总结",
+      "自我评价",
+      "简介",
     ],
   ],
   [
@@ -75,6 +79,9 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "experiências",
       "experiência profissional",
       "histórico profissional",
+      "工作经历",
+      "工作经验",
+      "职业经历",
     ],
   ],
   [
@@ -93,6 +100,8 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "praktikum",
       "estágio",
       "estágios",
+      "实习经历",
+      "实习经验",
     ],
   ],
   [
@@ -115,6 +124,8 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "projetos",
       "projeto",
       "projetos pessoais",
+      "项目经历",
+      "项目经验",
     ],
   ],
   [
@@ -151,6 +162,10 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "atividades",
       "atividades extracurriculares",
       "liderança",
+      "社团经历",
+      "校园经历",
+      "志愿者经历",
+      "社会实践",
     ],
   ],
   [
@@ -178,6 +193,8 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "formação acadêmica",
       "educação",
       "escolaridade",
+      "教育背景",
+      "教育经历",
     ],
   ],
   [
@@ -200,6 +217,8 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "zertifizierungen",
       "weiterbildung",
       "certificações",
+      "证书",
+      "资格证书",
     ],
   ],
   [
@@ -227,6 +246,9 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "it-kenntnisse",
       "competências",
       "conhecimentos",
+      "技能",
+      "专业技能",
+      "技能特长",
     ],
   ],
   [
@@ -241,6 +263,8 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "sprachen",
       "sprachkenntnisse",
       "línguas",
+      "语言能力",
+      "外语能力",
     ],
   ],
 ];
@@ -297,6 +321,9 @@ export function detectHeading(line: string): HeadingMatch | null {
   const trimmed = S.trim(line);
   if (S.isEmpty(trimmed)) return null;
   if (pipe(trimmed, S.splitByRe(/\s+/), A.length) > 5) return null;
+  // Chinese puts no space between words, so a whole sentence counts as one
+  // word above. A Chinese heading is a few characters long.
+  if (/\p{Script=Han}/u.test(trimmed) && S.length(trimmed) > 8) return null;
   const norm = normalizeHeading(trimmed);
   if (S.isEmpty(norm)) return null;
 

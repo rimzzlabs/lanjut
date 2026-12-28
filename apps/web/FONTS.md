@@ -50,6 +50,23 @@ uv run scripts/build-resume-fonts.py
 | Roboto         | Yes      | 3.015   | [googlefonts/roboto-classic](https://github.com/googlefonts/roboto-classic)       |
 | Tinos          | No       | 1.340   | [googlefonts/tinos](https://github.com/googlefonts/tinos)                         |
 
+### Chinese fonts
+
+A résumé in Chinese needs glyphs that no font above has. Its text uses Noto Sans SC after the sans and mono families, and Noto Serif SC after the serif families. A Latin letter keeps the résumé's own font, and a Chinese character comes from the Noto face. `SCRIPT_FONTS` in `src/lib/fonts.ts` lists the files. Only a résumé in Chinese loads them, in the preview and in the PDF export.
+
+| Family        | Styles        | Upstream project                                                                           |
+| ------------- | ------------- | ------------------------------------------------------------------------------------------ |
+| Noto Sans SC  | Regular, Bold | [google/fonts, ofl/notosanssc](https://github.com/google/fonts/tree/main/ofl/notosanssc)   |
+| Noto Serif SC | Regular, Bold | [google/fonts, ofl/notoserifsc](https://github.com/google/fonts/tree/main/ofl/notoserifsc) |
+
+Each family ships upstream as one variable font of about 17 MB. `scripts/build-cjk-fonts.py` sets it to a static Regular (400) and Bold (700), and cuts each face to 2.5 MB (Sans) or 3.4 MB (Serif). A cut face keeps every character of GB 2312, ASCII, Chinese punctuation, full-width forms, and every character of the Chinese copy and samples. A rare character outside this set prints as an empty box. Run the script from `apps/web` after a change to the Chinese copy or samples:
+
+```sh
+uv run scripts/build-cjk-fonts.py
+```
+
+Noto Serif SC has no Reserved Font Name. The copyright line of Noto Sans SC reserves the name "Source", from Source Han Sans, the design that Noto Sans SC shares. The family's name is "Noto Sans SC", and no name in the cut files contains "Source", so a cut copy keeps its name under the OFL.
+
 ### Square Bullet
 
 `SquareBullet.ttf` holds one visible glyph: the bullet "•" (U+2022), drawn as a square. No résumé font has a square glyph, so the PDF export sets square list markers in this font. The marker then stays text that a parser reads as a bullet.

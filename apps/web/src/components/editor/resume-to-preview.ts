@@ -155,12 +155,18 @@ function present(
   return S.isEmpty(value) ? [] : [view(value)];
 }
 
+function headerName(resume: Resume): string {
+  const first = plain(resume.header.fields.firstName);
+  const last = plain(resume.header.fields.lastName);
+  if (RESUME_LABELS[resume.language].familyNameFirst) {
+    return joinPresent([last, first], "");
+  }
+  return joinPresent([first, last], " ");
+}
+
 function toHeaderView(resume: Resume): HeaderView {
   const fields = resume.header.fields;
-  const fullName = joinPresent(
-    [plain(fields.firstName), plain(fields.lastName)],
-    " ",
-  );
+  const fullName = headerName(resume);
 
   const location = joinPresent(
     [plain(fields.city), plain(fields.province), plain(fields.country)],
@@ -253,11 +259,13 @@ export function resumeToPreview(resume: Resume): ResumePreview {
       value: item.startDate,
       months: labels.months,
       present: labels.present,
+      yearFirst: labels.yearFirst,
     }),
     endDate: localizeDateValue({
       value: item.endDate,
       months: labels.months,
       present: labels.present,
+      yearFirst: labels.yearFirst,
     }),
   });
 

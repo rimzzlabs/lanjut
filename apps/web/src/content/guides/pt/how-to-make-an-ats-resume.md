@@ -89,7 +89,7 @@ As regras deste guia valem para qualquer um dos nomes. Mantenha o documento curt
 O Lanjut é feito em torno dessas regras, para você se concentrar no que escreve:
 
 1. Abra o editor e comece por um modelo, pelo exemplo, por uma página em branco ou pelo seu currículo antigo em PDF.
-2. Preencha cada seção. Todo modelo tem uma coluna e títulos padrão, em inglês, indonésio, francês, espanhol, alemão ou português.
+2. Preencha cada seção. Todo modelo tem uma coluna e títulos padrão, em inglês, indonésio, francês, espanhol, alemão, português ou chinês.
 3. Acompanhe a barra de Prontidão. Ela mostra o que ainda falta e conta só as suas próprias palavras.
 4. Baixe um PDF, um arquivo .docx ou um arquivo .txt.
 

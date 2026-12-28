@@ -88,7 +88,7 @@ Aturan di panduan ini berlaku apa pun sebutannya. Buat singkat untuk kebanyakan 
 Lanjut dibuat dengan aturan-aturan ini, jadi kamu bisa fokus ke isinya:
 
 1. Buka editor dan mulai dari template, contoh, halaman kosong, atau CV lama kamu dalam bentuk PDF.
-2. Isi setiap bagian. Semua template satu kolom dengan judul bagian standar, dalam bahasa Indonesia, Inggris, Prancis, Spanyol, Jerman, atau Portugis.
+2. Isi setiap bagian. Semua template satu kolom dengan judul bagian standar, dalam bahasa Indonesia, Inggris, Prancis, Spanyol, Jerman, Portugis, atau Mandarin.
 3. Ikuti penanda kesiapan. Penanda ini menunjukkan apa yang masih kurang, dan cuma menghitung tulisanmu sendiri.
 4. Unduh dalam bentuk PDF, .docx, atau .txt.
 

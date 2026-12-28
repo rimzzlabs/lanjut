@@ -240,6 +240,12 @@
 [data-name-color] .resume-name-ink {
   color: var(--resume-name-color);
 }
+[data-upright] em,
+[data-upright] i,
+[data-upright] .italic {
+  font-style: normal;
+}
+
 [data-heading-color] .resume-heading-ink {
   color: var(--resume-heading-color);
 }

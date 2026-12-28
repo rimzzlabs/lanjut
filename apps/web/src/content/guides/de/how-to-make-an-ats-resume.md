@@ -89,7 +89,7 @@ Die Regeln dieser Anleitung gelten unter jedem Namen. Halte ihn für die meisten
 Lanjut baut auf diesen Regeln auf, damit du dich auf deinen Text konzentrieren kannst:
 
 1. Öffne den Editor und starte mit einer Vorlage, dem Beispiel, einer leeren Seite oder deinem alten Lebenslauf als PDF.
-2. Fülle jeden Abschnitt aus. Jede Vorlage hat eine Spalte mit Standardüberschriften, auf Englisch, Indonesisch, Französisch, Spanisch, Deutsch oder Portugiesisch.
+2. Fülle jeden Abschnitt aus. Jede Vorlage hat eine Spalte mit Standardüberschriften, auf Englisch, Indonesisch, Französisch, Spanisch, Deutsch, Portugiesisch oder Chinesisch.
 3. Folge der Leiste „Bereitschaft“. Sie zeigt, was noch fehlt, und zählt nur deine eigenen Worte.
 4. Lade ein PDF, eine .docx- oder eine .txt-Datei herunter.
 

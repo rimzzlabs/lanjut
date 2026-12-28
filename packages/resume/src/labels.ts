@@ -7,6 +7,7 @@ export const RESUME_LANGUAGES: ResumeLanguage[] = [
   "es",
   "de",
   "pt",
+  "zh",
 ];
 
 interface DocumentLabels {
@@ -23,6 +24,13 @@ interface DocumentLabels {
   present: string;
   /** Twelve month abbreviations, indexed 0 (January) to 11 (December). */
   months: string[];
+  /**
+   * Prints the year before the month, with this text after the year and no
+   * space: Chinese writes "2019年8月" and a year alone as "2019年".
+   */
+  yearFirst?: string;
+  /** Prints the last (family) name before the first, with no space: "林晓雯". */
+  familyNameFirst?: true;
 }
 
 /**
@@ -186,5 +194,33 @@ export const RESUME_LABELS: Record<ResumeLanguage, DocumentLabels> = {
       "Nov",
       "Dez",
     ],
+  },
+  zh: {
+    summary: "个人简介",
+    experience: "工作经历",
+    internship: "实习经历",
+    projects: "项目经历",
+    organizations: "社团经历",
+    education: "教育背景",
+    certificates: "证书",
+    skills: "技能",
+    languages: "语言能力",
+    present: "至今",
+    months: [
+      "1月",
+      "2月",
+      "3月",
+      "4月",
+      "5月",
+      "6月",
+      "7月",
+      "8月",
+      "9月",
+      "10月",
+      "11月",
+      "12月",
+    ],
+    yearFirst: "年",
+    familyNameFirst: true,
   },
 };

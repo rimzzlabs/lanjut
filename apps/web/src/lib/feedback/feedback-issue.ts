@@ -88,6 +88,7 @@ const LANGUAGE_NAMES: Record<WordingLanguage, string> = {
   es: "Spanish",
   de: "German",
   pt: "Portuguese",
+  zh: "Chinese",
 };
 
 const DETAIL_ROWS: ReadonlyArray<[keyof FeedbackDetails, string]> = [

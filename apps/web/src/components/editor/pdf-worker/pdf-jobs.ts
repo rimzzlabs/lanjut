@@ -1,3 +1,4 @@
+import type { ResumeLanguage } from "@lanjut/resume";
 import type { ImportResult, ParseOptions } from "@lanjut/resume/import";
 import type { TemplateId } from "@lanjut/resume/templates";
 import type { ResumePreview } from "../resume-preview";
@@ -16,7 +17,11 @@ export interface PdfJobs {
     output: ImportResult;
   };
   warmUp: {
-    input: { template: TemplateId; fontId: string | undefined };
+    input: {
+      template: TemplateId;
+      fontId: string | undefined;
+      language: ResumeLanguage;
+    };
     output: null;
   };
 }

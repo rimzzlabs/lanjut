@@ -3,7 +3,7 @@
     "title": "Créateur de CV ATS gratuit, sans compte ni inscription | Lanjut",
     "description": "Créez un CV compatible ATS gratuitement. Open source, sans compte ni inscription : votre CV reste dans votre navigateur. Exportez en PDF, Word ou texte brut.",
     "category": "Créateur de CV",
-    "features": "Gratuit et open source ; local d'abord, sans compte ni envoi de fichier ; plusieurs profils de CV ; vingt modèles compatibles ATS ; export PDF, Word (DOCX) et texte brut compatible ATS ; import depuis un PDF, du JSON ou du YAML ; un contrôle de préparation du CV ; des sauvegardes de profil à transférer sur un autre appareil ; anglais, indonésien, français, espagnol, allemand et portugais ; fonctionne hors ligne",
+    "features": "Gratuit et open source ; local d'abord, sans compte ni envoi de fichier ; plusieurs profils de CV ; vingt modèles compatibles ATS ; export PDF, Word (DOCX) et texte brut compatible ATS ; import depuis un PDF, du JSON ou du YAML ; un contrôle de préparation du CV ; des sauvegardes de profil à transférer sur un autre appareil ; anglais, indonésien, français, espagnol, allemand, portugais et chinois ; fonctionne hors ligne",
     "editorTitle": "Créer un CV",
     "editorDescription": "Commencez un CV depuis une page vierge, l'exemple, votre ancien CV ou un modèle. Gratuit, sans compte, et enregistré dans votre navigateur.",
     "templateTitle": "Découvrir les modèles",
@@ -18,7 +18,8 @@
     "fr": "Français",
     "es": "Espagnol",
     "de": "Allemand",
-    "pt": "Portugais"
+    "pt": "Portugais",
+    "zh": "Chinois"
   },
   "nav": {
     "skipToContent": "Aller au contenu principal",
@@ -221,6 +222,10 @@
           {
             "title": "Lanjut en portugais",
             "description": "Lanjut existe maintenant en portugais du Brésil. Choisissez Português dans le menu des langues, ou passez la langue d'un CV en portugais : ses titres de section et ses dates changent avec elle, et chaque domaine a son exemple de CV en portugais."
+          },
+          {
+            "title": "Lanjut en chinois",
+            "description": "Lanjut existe maintenant en chinois simplifié. Choisissez 中文 dans le menu des langues, ou passez la langue d'un CV en chinois : ses titres de section et ses dates changent avec elle, le PDF embarque une police chinoise, et chaque domaine a son exemple de CV en chinois."
           }
         ],
         "1_8_4": [
@@ -1998,8 +2003,8 @@
         "answer": "Oui, vous pouvez importer votre CV. Déposez un PDF, ou un fichier de sauvegarde (JSON ou YAML) enregistré depuis Lanjut. Le PDF doit contenir du vrai texte, donc une page scannée ou un fichier protégé par mot de passe ne peut pas être lu. Toute ligne que Lanjut ne sait pas placer va dans une liste où vous pouvez la copier."
       },
       "language": {
-        "question": "Puis-je écrire mon CV en anglais, en indonésien, en espagnol, en allemand ou en portugais ?",
-        "answer": "Oui, vous pouvez écrire votre CV en anglais, en indonésien, en espagnol, en allemand ou en portugais. Choisissez la langue du document dans l'éditeur : les libellés fixes, comme les titres de section et les dates, changent avec elle. L'application elle-même existe aussi en anglais, en indonésien, en français, en espagnol, en allemand et en portugais."
+        "question": "Puis-je écrire mon CV en anglais, en indonésien, en espagnol, en allemand, en portugais ou en chinois ?",
+        "answer": "Oui, vous pouvez écrire votre CV en anglais, en indonésien, en espagnol, en allemand, en portugais ou en chinois. Choisissez la langue du document dans l'éditeur : les libellés fixes, comme les titres de section et les dates, changent avec elle. L'application elle-même existe aussi en anglais, en indonésien, en français, en espagnol, en allemand, en portugais et en chinois."
       },
       "photo": {
         "question": "Puis-je ajouter une photo ?",
