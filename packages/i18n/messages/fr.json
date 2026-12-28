@@ -15,7 +15,8 @@
     "label": "Langue",
     "en": "Anglais",
     "id": "Indonésien",
-    "fr": "Français"
+    "fr": "Français",
+    "es": "Espagnol"
   },
   "nav": {
     "skipToContent": "Aller au contenu principal",
@@ -206,6 +207,10 @@
           {
             "title": "Des guides plus clairs",
             "description": "La page des guides présente chaque guide avec un aperçu de l’exemple qu’il utilise et son temps de lecture. Dans un guide, le texte se lit plus facilement, et les autres guides sont listés à la fin."
+          },
+          {
+            "title": "Lanjut en espagnol",
+            "description": "Lanjut existe maintenant en espagnol. Choisissez Español dans le menu des langues, ou passez la langue d'un CV en espagnol : ses titres de section et ses dates changent avec elle, et chaque domaine a son exemple de CV en espagnol."
           }
         ],
         "1_8_4": [
@@ -1983,8 +1988,8 @@
         "answer": "Oui, vous pouvez importer votre CV. Déposez un PDF, ou un fichier de sauvegarde (JSON ou YAML) enregistré depuis Lanjut. Le PDF doit contenir du vrai texte, donc une page scannée ou un fichier protégé par mot de passe ne peut pas être lu. Toute ligne que Lanjut ne sait pas placer va dans une liste où vous pouvez la copier."
       },
       "language": {
-        "question": "Puis-je écrire mon CV en indonésien ou en anglais ?",
-        "answer": "Oui, vous pouvez écrire votre CV en anglais ou en indonésien. Choisissez la langue du document dans l'éditeur : les libellés fixes, comme les titres de section et les dates, changent avec elle. L'application elle-même existe aussi en anglais, en indonésien et en français."
+        "question": "Puis-je écrire mon CV en anglais, en indonésien ou en espagnol ?",
+        "answer": "Oui, vous pouvez écrire votre CV en anglais, en indonésien ou en espagnol. Choisissez la langue du document dans l'éditeur : les libellés fixes, comme les titres de section et les dates, changent avec elle. L'application elle-même existe aussi en anglais, en indonésien, en français et en espagnol."
       },
       "photo": {
         "question": "Puis-je ajouter une photo ?",

@@ -3,21 +3,23 @@ import { BULLET_RE, isLinkLine } from "./parse-rich-lines";
 
 // --- sections --------------------------------------------------------------
 
+// A month starts a word, so "mantenedora 2020" holds no "ene 2020".
 const MONTH =
-  "(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|agu|okt|des|januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)[a-z]*|(?:janv(?:ier)?|f[ée]vr(?:ier)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|ao[uû]t|sept(?:embre)?|octobre|novembre|d[ée]c(?:embre)?))\\.?";
+  "(?<!\\p{L})(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|agu|okt|des|januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|ene|abr|ago|dic)[a-z]*|(?:janv(?:ier)?|f[ée]vr(?:ier)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|ao[uû]t|sept(?:embre)?|octobre|novembre|d[ée]c(?:embre)?))\\.?";
 const DATE_TOKEN = `(?:${MONTH}\\s*)?\\d{4}`;
-const DATE_END = `(?:${DATE_TOKEN}|present|sekarang|current|now|kini|présent|aujourd'hui)`;
+const DATE_END = `(?:${DATE_TOKEN}|presente|present|sekarang|current|now|kini|présent|aujourd'hui|actualidad|actual)`;
 export const DATE_RANGE_RE = new RegExp(
   `(${DATE_TOKEN})\\s*[-–—]{1,2}\\s*(${DATE_END})`,
   "iu",
 );
 
 const ONGOING_RE =
-  /^(?:present|sekarang|current|now|kini|présent|aujourd'hui)$/iu;
+  /^(?:present|sekarang|current|now|kini|présent|aujourd'hui|presente|actualidad|actual)$/iu;
 
-// The first three letters of an English, Indonesian, or French month, without
-// accents, to the stored English abbreviation. An Indonesian résumé prints
-// "Agu 2016" and "Sekarang", and a French one "Août 2016" and "Présent".
+// The first three letters of an English, Indonesian, French, or Spanish month,
+// without accents, to the stored English abbreviation. An Indonesian résumé
+// prints "Agu 2016" and "Sekarang", a French one "Août 2016" and "Présent",
+// and a Spanish one "Ago 2016" and "Actualidad".
 const MONTH_ABBR: Record<string, string> = {
   jan: "Jan",
   feb: "Feb",
@@ -39,6 +41,10 @@ const MONTH_ABBR: Record<string, string> = {
   avr: "Apr",
   mai: "May",
   aou: "Aug",
+  ene: "Jan",
+  abr: "Apr",
+  ago: "Aug",
+  dic: "Dec",
 };
 
 /** French "juin" and "juil" share three letters, so they need a fourth. */

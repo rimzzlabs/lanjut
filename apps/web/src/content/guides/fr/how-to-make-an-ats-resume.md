@@ -88,7 +88,7 @@ Les règles de ce guide valent quel que soit le nom. Restez court pour la plupar
 Lanjut est construit autour de ces règles, pour que vous puissiez vous concentrer sur ce que vous écrivez :
 
 1. Ouvrez l'éditeur et partez d'un modèle, de l'exemple, d'une page vierge ou de votre ancien CV en PDF.
-2. Remplissez chaque section. Chaque modèle tient sur une seule colonne avec des titres standard, en anglais, en indonésien ou en français.
+2. Remplissez chaque section. Chaque modèle tient sur une seule colonne avec des titres standard, en anglais, en indonésien, en français ou en espagnol.
 3. Suivez l'indicateur de préparation. Il montre ce qui manque encore et ne compte que vos propres mots.
 4. Téléchargez un fichier PDF, .docx ou .txt.
 

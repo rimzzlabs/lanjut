@@ -2,7 +2,7 @@ import { A, pipe, S } from "@mobily/ts-belt";
 import type { SectionType } from "..";
 
 /**
- * English, Indonesian, and French heading keywords per recognized section type.
+ * English, Indonesian, French, and Spanish heading keywords per recognized section type.
  * Matching is case-insensitive against short lines only; a document that uses
  * these words as a heading is detected, others fall through to `custom` or body.
  */
@@ -29,6 +29,12 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "à propos",
       "objectif",
       "résumé",
+      "resumen",
+      "perfil",
+      "perfil profesional",
+      "sobre mí",
+      "objetivo",
+      "objetivo profesional",
     ],
   ],
   [
@@ -49,6 +55,10 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "expérience professionnelle",
       "expériences professionnelles",
       "parcours professionnel",
+      "experiencia",
+      "experiencia laboral",
+      "experiencia profesional",
+      "trayectoria profesional",
     ],
   ],
   [
@@ -60,6 +70,9 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "pengalaman magang",
       "stage",
       "stages",
+      "prácticas",
+      "prácticas profesionales",
+      "pasantías",
     ],
   ],
   [
@@ -74,6 +87,9 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "projets",
       "projet",
       "projets personnels",
+      "proyectos",
+      "proyecto",
+      "proyectos personales",
     ],
   ],
   [
@@ -97,6 +113,10 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "engagement associatif",
       "bénévolat",
       "activités",
+      "organizaciones",
+      "voluntariado",
+      "actividades",
+      "liderazgo",
     ],
   ],
   [
@@ -113,6 +133,10 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "formations",
       "parcours académique",
       "études",
+      "educación",
+      "formación",
+      "formación académica",
+      "estudios",
     ],
   ],
   [
@@ -128,6 +152,9 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "lisensi",
       "certifications",
       "certificats",
+      "certificaciones",
+      "certificados",
+      "licencias",
     ],
   ],
   [
@@ -144,11 +171,23 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
       "kompetensi",
       "compétences",
       "compétences techniques",
+      "habilidades",
+      "habilidades técnicas",
+      "competencias",
+      "aptitudes",
+      "conocimientos",
     ],
   ],
   [
     "languages",
-    ["languages", "language", "bahasa", "kemampuan bahasa", "langues"],
+    [
+      "languages",
+      "language",
+      "bahasa",
+      "kemampuan bahasa",
+      "langues",
+      "idiomas",
+    ],
   ],
 ];
 

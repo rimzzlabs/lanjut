@@ -11,6 +11,7 @@ body:
         - English
         - Indonesian
         - French
+        - Spanish
     validations:
       required: true
   - type: textarea
