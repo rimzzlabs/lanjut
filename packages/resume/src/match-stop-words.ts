@@ -1,8 +1,8 @@
 // biome-ignore format: a word list reads better in rows
 /**
  * Words a posting uses that say nothing about the job: grammar words in the
- * five app languages, and the filler every posting repeats. A posting's
- * language is not known, so one list covers all five. Written without
+ * six app languages, and the filler every posting repeats. A posting's
+ * language is not known, so one list covers all six. Written without
  * accents, because the match compares text with its accents removed.
  */
 export const MATCH_STOP_WORDS: ReadonlySet<string> = new Set([
@@ -57,4 +57,10 @@ export const MATCH_STOP_WORDS: ReadonlySet<string> = new Set([
   // German posting filler
   "aufgabe", "bewerbung", "erfahrung", "jahr", "kenntnis", "profil", "stelle",
   "team", "unternehmen",
+  // Portuguese
+  "ao", "aos", "as", "com", "da", "das", "do", "dos", "e", "em", "na", "nas",
+  "no", "nos", "o", "os", "ou", "para", "pela", "pelo", "por", "se", "sua",
+  "suas", "seu", "seus", "um", "uma", "voce",
+  // Portuguese posting filler
+  "anos", "area", "conhecimento", "empresa", "equipe", "experiencia", "vaga",
 ]);

@@ -3,7 +3,7 @@
     "title": "Kostenloser ATS-Lebenslauf-Generator, ohne Konto | Lanjut",
     "description": "Erstelle kostenlos einen ATS-freundlichen Lebenslauf. Open Source, ohne Konto und Anmeldung: Dein Lebenslauf bleibt in deinem Browser. Export als PDF, Word oder Text.",
     "category": "Lebenslauf-Generator",
-    "features": "Kostenlos und Open Source; lokal zuerst, ohne Konto und ohne Upload; mehrere Lebenslauf-Profile; zwanzig ATS-freundliche Vorlagen; ATS-freundlicher Export als PDF, Word (DOCX) und Text; Import aus PDF, JSON oder YAML; eine Bereitschaftsprüfung für den Lebenslauf; Profil-Backups für den Umzug auf ein anderes Gerät; Englisch, Indonesisch, Französisch, Spanisch und Deutsch; funktioniert offline",
+    "features": "Kostenlos und Open Source; lokal zuerst, ohne Konto und ohne Upload; mehrere Lebenslauf-Profile; zwanzig ATS-freundliche Vorlagen; ATS-freundlicher Export als PDF, Word (DOCX) und Text; Import aus PDF, JSON oder YAML; eine Bereitschaftsprüfung für den Lebenslauf; Profil-Backups für den Umzug auf ein anderes Gerät; Englisch, Indonesisch, Französisch, Spanisch, Deutsch und Portugiesisch; funktioniert offline",
     "editorTitle": "Lebenslauf erstellen",
     "editorDescription": "Starte einen Lebenslauf mit leerer Seite, Beispiel, altem Lebenslauf oder Vorlage. Kostenlos, ohne Konto und in deinem Browser gespeichert.",
     "templateTitle": "Vorlagen entdecken",
@@ -17,7 +17,8 @@
     "id": "Indonesia",
     "fr": "Français",
     "es": "Español",
-    "de": "Deutsch"
+    "de": "Deutsch",
+    "pt": "Português"
   },
   "nav": {
     "skipToContent": "Zum Hauptinhalt springen",
@@ -216,6 +217,10 @@
           {
             "title": "Lanjut auf Deutsch",
             "description": "Lanjut gibt es jetzt auch auf Deutsch. Wähle Deutsch im Sprachmenü oder stelle die Sprache eines Lebenslaufs auf Deutsch: Abschnittsüberschriften und Datumsangaben ändern sich mit, und jedes Fachgebiet hat einen deutschen Beispiel-Lebenslauf."
+          },
+          {
+            "title": "Lanjut auf Portugiesisch",
+            "description": "Lanjut gibt es jetzt auch auf brasilianischem Portugiesisch. Wähle Português im Sprachmenü oder stelle die Sprache eines Lebenslaufs auf Portugiesisch: Abschnittsüberschriften und Datumsangaben ändern sich mit, und jedes Fachgebiet hat einen portugiesischen Beispiel-Lebenslauf."
           }
         ],
         "1_8_4": [
@@ -1993,8 +1998,8 @@
         "answer": "Ja, du kannst deinen Lebenslauf importieren. Zieh ein PDF hinein oder eine Backup-Datei (JSON oder YAML), die du aus Lanjut gespeichert hast. Das PDF braucht echten Text, daher kann eine gescannte Seite oder eine passwortgeschützte Datei nicht gelesen werden. Jede Zeile, die Lanjut nicht zuordnen kann, landet in einer Liste, aus der du kopieren kannst."
       },
       "language": {
-        "question": "Kann ich meinen Lebenslauf auf Indonesisch, Französisch, Spanisch oder Deutsch schreiben?",
-        "answer": "Ja, du kannst deinen Lebenslauf auf Indonesisch, Französisch, Spanisch oder Deutsch schreiben. Stelle die Dokumentsprache im Editor ein, und die festen Beschriftungen wie Abschnittsüberschriften und Datumsangaben ändern sich mit. Auch die App selbst gibt es auf Englisch, Indonesisch, Französisch, Spanisch und Deutsch."
+        "question": "Kann ich meinen Lebenslauf auf Indonesisch, Französisch, Spanisch, Deutsch oder Portugiesisch schreiben?",
+        "answer": "Ja, du kannst deinen Lebenslauf auf Indonesisch, Französisch, Spanisch, Deutsch oder Portugiesisch schreiben. Stelle die Dokumentsprache im Editor ein, und die festen Beschriftungen wie Abschnittsüberschriften und Datumsangaben ändern sich mit. Auch die App selbst gibt es auf Englisch, Indonesisch, Französisch, Spanisch, Deutsch und Portugiesisch."
       },
       "photo": {
         "question": "Kann ich ein Foto hinzufügen?",

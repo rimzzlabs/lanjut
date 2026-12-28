@@ -14,6 +14,7 @@ const SAMPLE_PREVIEWS: Record<ResumeLanguage, ResumePreview> = {
   fr: resumeToPreview(SAMPLE_RESUMES.fr),
   es: resumeToPreview(SAMPLE_RESUMES.es),
   de: resumeToPreview(SAMPLE_RESUMES.de),
+  pt: resumeToPreview(SAMPLE_RESUMES.pt),
 };
 
 /** The sample résumé's preview in a document language. */

@@ -24,6 +24,24 @@ describe("findDateRange", () => {
     });
   });
 
+  it("reads Portuguese months and an ongoing end", () => {
+    expect(findDateRange(["Engenheira de software Set 2019 – Atual"])).toEqual({
+      start: "Sep 2019",
+      end: "Present",
+    });
+    expect(findDateRange(["Março 2016 – Out 2018"])).toEqual({
+      start: "Mar 2016",
+      end: "Oct 2018",
+    });
+  });
+
+  it("reads an English word that starts like a Portuguese month as text", () => {
+    expect(findDateRange(["Setup lead 2020 – 2023"])).toEqual({
+      start: "2020",
+      end: "2023",
+    });
+  });
+
   it("finds no month inside a longer word", () => {
     expect(findDateRange(["Creadora y mantenedora 2020 – 2023"])).toEqual({
       start: "2020",
@@ -50,5 +68,14 @@ describe("levels in German", () => {
     expect(levelLabel("skills", "de", "Advanced")).toBe("Erfahren");
     expect(levelLabel("languages", "de", "Fluent")).toBe("Fließend");
     expect(levelValue("languages", "verhandlungssicher")).toBe("Professional");
+  });
+});
+
+describe("levels in Portuguese", () => {
+  it("prints a stored level in Portuguese and reads it back", () => {
+    expect(levelLabel("skills", "pt", "Advanced")).toBe("Avançado");
+    expect(levelLabel("languages", "pt", "Conversational")).toBe("Conversação");
+    expect(levelValue("skills", "intermediário")).toBe("Intermediate");
+    expect(levelValue("languages", "Profissional")).toBe("Professional");
   });
 });

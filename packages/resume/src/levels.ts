@@ -52,6 +52,12 @@ const LEVEL_LABELS: Record<
       Advanced: "Erfahren",
       Expert: "Experte",
     },
+    pt: {
+      Beginner: "Iniciante",
+      Intermediate: "Intermediário",
+      Advanced: "Avançado",
+      Expert: "Especialista",
+    },
   },
   languages: {
     en: {},
@@ -82,6 +88,13 @@ const LEVEL_LABELS: Record<
       Professional: "Verhandlungssicher",
       Conversational: "Gut",
       Basic: "Grundlagen",
+    },
+    pt: {
+      Native: "Nativo",
+      Fluent: "Fluente",
+      Professional: "Profissional",
+      Conversational: "Conversação",
+      Basic: "Básico",
     },
   },
 };
