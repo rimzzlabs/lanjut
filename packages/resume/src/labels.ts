@@ -6,6 +6,7 @@ export const RESUME_LANGUAGES: ResumeLanguage[] = [
   "fr",
   "es",
   "de",
+  "pt",
 ];
 
 interface DocumentLabels {
