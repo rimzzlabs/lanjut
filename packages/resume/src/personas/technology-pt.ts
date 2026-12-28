@@ -119,7 +119,7 @@ export const PERSONA_TECHNOLOGY_PT: Resume = {
                   t("Publicação do toolkit open source "),
                   link(
                     "mantiqueira-forecast",
-                    "https://github.com/jweber/isar-forecast",
+                    "https://github.com/rsouza/previsao-demanda",
                   ),
                   t(", adotado por "),
                   b("5"),
@@ -235,7 +235,7 @@ export const PERSONA_TECHNOLOGY_PT: Resume = {
           fields: {
             title: plain("isar-forecast"),
             company: plain("Criador e mantenedor"),
-            website: plain("github.com/jweber/isar-forecast"),
+            website: plain("github.com/rsouza/previsao-demanda"),
             startDate: plain("2022"),
             endDate: plain("Present"),
             description: prose(
@@ -261,7 +261,7 @@ export const PERSONA_TECHNOLOGY_PT: Resume = {
           fields: {
             title: plain("Kaggle Tabular Playground"),
             company: plain("Medalha de ouro, top 1 %"),
-            website: plain("kaggle.com/jweber"),
+            website: plain("kaggle.com/rsouza"),
             startDate: plain("2021"),
             endDate: plain("2021"),
             description: prose(
