@@ -202,6 +202,10 @@
           {
             "title": "Lanjut lives on the web",
             "description": "The desktop app and its AI assistant are retired. Lanjut works in your browser and offline, as before. If you used the desktop app, export your profiles there and restore them on lanjut.org. The Download page shows how."
+          },
+          {
+            "title": "Clearer guides",
+            "description": "The guides page shows each guide with a preview of the sample it uses and its reading time. Inside a guide, the text is easier to read, and the other guides are listed at the end."
           }
         ],
         "1_8_4": [
@@ -2114,7 +2118,6 @@
   "guide": {
     "hubTitle": "Resume and CV guides",
     "hubDescription": "Short, practical guides to an ATS-friendly resume or CV: a real example, the format a parser reads, and how to check yours.",
-    "hubLead": "How an applicant tracking system reads a resume, and how to make one it reads in the right order. Short, practical, and free.",
     "hubLink": "All guides",
     "byline": "By",
     "published": "Published",
@@ -2125,11 +2128,9 @@
     "ctaBuild": "Build your CV",
     "ctaTemplates": "Browse templates",
     "onThisPage": "On this page",
+    "moreGuides": "More guides",
+    "readGuide": "Read the guide",
     "readingTime": "{minutes} min read",
-    "hubHeadingLead": "Guides to a résumé",
-    "hubHeadingAccent": "that reads right.",
-    "hubListLabel": "All guides",
-    "hubListBody": "Each one uses Lanjut's own sample résumé, so you see the result, not only the advice.",
     "sampleOpen": "Open a larger preview",
     "sampleAll": "Browse all templates",
     "sampleUse": "Use this template"

@@ -202,6 +202,10 @@
           {
             "title": "Lanjut sekarang cuma di web",
             "description": "Aplikasi desktop dan asisten AI-nya sudah pensiun. Lanjut tetap jalan di browser dan bisa offline, seperti biasa. Kalau kamu pakai aplikasi desktop, ekspor profilmu di sana lalu pulihkan di lanjut.org. Halaman Download menunjukkan caranya."
+          },
+          {
+            "title": "Panduan yang lebih jelas",
+            "description": "Halaman panduan sekarang menampilkan tiap panduan dengan pratinjau contoh yang dipakai dan waktu bacanya. Di dalam panduan, teksnya lebih enak dibaca, dan panduan lainnya ada di bagian akhir."
           }
         ],
         "1_8_4": [
@@ -2114,7 +2118,6 @@
   "guide": {
     "hubTitle": "Panduan CV ATS",
     "hubDescription": "Panduan singkat untuk bikin CV ATS: contoh nyata, format yang terbaca sistem, dan cara mengecek CV kamu.",
-    "hubLead": "Cara sistem ATS membaca CV, dan cara bikin CV yang terbaca dengan urutan yang benar. Singkat, praktis, dan gratis.",
     "hubLink": "Semua panduan",
     "byline": "Oleh",
     "published": "Terbit",
@@ -2125,11 +2128,9 @@
     "ctaBuild": "Buat CV kamu",
     "ctaTemplates": "Lihat template",
     "onThisPage": "Di halaman ini",
+    "moreGuides": "Panduan lainnya",
+    "readGuide": "Baca panduan",
     "readingTime": "{minutes} menit baca",
-    "hubHeadingLead": "Panduan bikin CV",
-    "hubHeadingAccent": "yang terbaca benar.",
-    "hubListLabel": "Semua panduan",
-    "hubListBody": "Setiap panduan memakai contoh CV dari Lanjut, jadi kamu lihat hasilnya, bukan cuma sarannya.",
     "sampleOpen": "Buka pratinjau besar",
     "sampleAll": "Lihat semua template",
     "sampleUse": "Pakai template ini"

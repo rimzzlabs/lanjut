@@ -20,6 +20,7 @@ const fullWidth = Astro.props.width === "full";
 const pathname = Astro.url.pathname;
 const tNav = getTranslator(locale, "nav");
 const hasRail = Astro.slots.has("rail");
+const hasHeader = Astro.slots.has("header");
 ---
 
 {/* A reading page in the landing world: the privacy page and the guides. */}
@@ -40,15 +41,24 @@ const hasRail = Astro.slots.has("rail");
   <Font slot="head" cssVariable="--font-machine" />
   <LandingNavbar locale={locale} pathname={pathname} />
   {/* The navbar's own container, so the text starts under the logo and a
-      rail ends under the navbar's last button. */}
+      rail ends under the navbar's last button. A guide's header spans the
+      container above the text and its rail. */}
   <main id="main" class="mx-auto w-11/12 max-w-6xl pt-10 pb-24 md:pt-16">
+    <slot name="header" />
     <div
       class:list={[
         "grid grid-cols-1",
-        hasRail && "gap-16 xl:grid-cols-[minmax(0,1fr)_15rem]",
+        hasHeader && "mt-10 md:mt-14",
+        hasRail && "gap-16 lg:grid-cols-[minmax(0,1fr)_14rem]",
       ]}
     >
-      <div class:list={["min-w-0", !fullWidth && "max-w-3xl"]}>
+      <div
+        class:list={[
+          "min-w-0",
+          !fullWidth && !hasRail && "max-w-3xl",
+          hasRail && "max-w-176",
+        ]}
+      >
         <slot />
       </div>
       {hasRail && <slot name="rail" />}

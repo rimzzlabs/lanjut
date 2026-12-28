@@ -202,6 +202,10 @@
           {
             "title": "Lanjut vit sur le web",
             "description": "L'application de bureau et son assistant IA sont retirés. Lanjut fonctionne dans votre navigateur et hors ligne, comme avant. Si vous utilisiez l'application de bureau, exportez-y vos profils et restaurez-les sur lanjut.org. La page Télécharger explique comment."
+          },
+          {
+            "title": "Des guides plus clairs",
+            "description": "La page des guides présente chaque guide avec un aperçu de l’exemple qu’il utilise et son temps de lecture. Dans un guide, le texte se lit plus facilement, et les autres guides sont listés à la fin."
           }
         ],
         "1_8_4": [
@@ -2114,7 +2118,6 @@
   "guide": {
     "hubTitle": "Guides pour un CV ATS",
     "hubDescription": "Des guides courts et pratiques pour un CV compatible ATS : un vrai exemple, le format que lit un analyseur et comment vérifier le vôtre.",
-    "hubLead": "Comment un système de suivi des candidatures lit un CV, et comment en créer un qu'il lit dans le bon ordre. Court, pratique et gratuit.",
     "hubLink": "Tous les guides",
     "byline": "Par",
     "published": "Publié le",
@@ -2125,11 +2128,9 @@
     "ctaBuild": "Créer votre CV",
     "ctaTemplates": "Voir les modèles",
     "onThisPage": "Sur cette page",
+    "moreGuides": "Autres guides",
+    "readGuide": "Lire le guide",
     "readingTime": "{minutes} min de lecture",
-    "hubHeadingLead": "Des guides pour un CV",
-    "hubHeadingAccent": "qui se lit bien.",
-    "hubListLabel": "Tous les guides",
-    "hubListBody": "Chacun utilise le CV d'exemple de Lanjut, pour que vous voyiez le résultat, pas seulement le conseil.",
     "sampleOpen": "Ouvrir un aperçu plus grand",
     "sampleAll": "Voir tous les modèles",
     "sampleUse": "Utiliser ce modèle"

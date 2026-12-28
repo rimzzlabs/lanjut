@@ -11,8 +11,8 @@ interface Props {
 const { label, headings } = Astro.props;
 ---
 
-{/* Below the width of the rail, the table of contents folds under the lead. */}
-<details class="group mt-8 rounded-lg border xl:hidden">
+{/* Below the width of the rail, the table of contents folds above the text. */}
+<details class="group mb-10 rounded-lg border bg-card lg:hidden">
   <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
     {label}
     <CaretDownIcon

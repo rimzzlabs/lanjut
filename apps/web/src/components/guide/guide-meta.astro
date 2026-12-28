@@ -7,22 +7,30 @@ interface Props {
   locale: Locale;
   published: string;
   updated: string;
+  minutes: number;
 }
 
-const { locale, published, updated } = Astro.props;
-const t = getTranslator(locale, "guide");
+const props = Astro.props;
+const t = getTranslator(props.locale, "guide");
+const dateKey = props.published === props.updated ? "published" : "updated";
 ---
 
-<p class="mt-4 text-sm text-muted-foreground">
-  {t("byline")}{" "}
-  <a
-    href="https://rimzzlabs.com"
-    rel="author"
-    class="font-medium text-foreground underline-offset-4 hover:underline"
-  >
-    Rizki Citra
-  </a>
-  {" · "}
-  {published === updated ? t("published") : t("updated")}{" "}
-  <time datetime={updated}>{longDate(locale, updated)}</time>
+<p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+  <span>
+    {t("byline")}{" "}
+    <a
+      href="https://rimzzlabs.com"
+      rel="author"
+      class="font-medium text-foreground underline-offset-4 hover:underline"
+    >
+      Rizki Citra
+    </a>
+  </span>
+  <span aria-hidden="true" class="size-1 rounded-full bg-border"></span>
+  <span>
+    {t(dateKey)}{" "}
+    <time datetime={props.updated}>{longDate(props.locale, props.updated)}</time>
+  </span>
+  <span aria-hidden="true" class="size-1 rounded-full bg-border"></span>
+  <span>{t("readingTime", { minutes: props.minutes })}</span>
 </p>

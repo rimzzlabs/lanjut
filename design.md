@@ -36,16 +36,24 @@ editorial
   button to the editor. It is `noindex`, and nothing in the site links to it.
 - The privacy page (`/privacy`) and the guides (`/guide`, `/guide/<slug>`): the same
   world, navbar, and footer as `/`, with one prose column under them
-  (`landing-prose-page.astro`). A guide opens with a link back to all guides, the
-  heading, a byline with its date, and a lead, and closes with a card that links to
-  the editor and the templates. The examples guide draws the sample in the five
-  showcase templates. A click opens one at full size, every page, in a sheet from the
-  right (a drawer on phones), with a link to pick it on the template page.
-  From `xl`, a guide's table of contents sits in a sticky rail on the right, and the
-  column and the rail share the navbar's container. The `/guide` index uses the
-  landing grids: the hero's headline with one accent phrase and the lead beside it,
-  then a section with a sticky heading on the left and a row per guide on the right
-  (reading time and date in the machine font, the title in the accent on hover).
+  (`landing-prose-page.astro`). A guide opens with a header across the container:
+  a link back to all guides, the heading, the lead, and a byline with its date and
+  reading time, over a rule. Under it, from `lg`, a 44rem text column, and the
+  table of contents in a sticky rail on the right, under the navbar's last button. Below `lg` the contents fold
+  into a disclosure above the text. Each second-level heading of the text opens a
+  section under a rule, and a quote (a line of the sample résumé) sits on a card.
+  The examples guide draws the sample in the five showcase templates. A click opens
+  one at full size, every page, in a sheet from the right (a drawer on phones),
+  with a link to pick it on the template page. A guide closes with a card that links
+  to the editor and the templates, with the sample page peeking in from its right
+  edge, then the other guides as rows. The `/guide` index follows a blog
+  index: the page title and its description, then one post card per guide, the
+  picture on the left and the text on the right (a stack on phones). The picture is
+  the sample the guide works from: the page for the examples guide, the parsed text
+  for the how-to. A chip on it gives the reading time. The text side holds the
+  title, whose link covers the card, the description, the author and date, and a
+  "Read the guide" button that only shows the way. The same closing card follows.
+  A guide's "More guides" rows are the title and the reading time, in one panel.
 - App pages (`/workspace`, `/template`, `/profile`, `/tracker`): **Workbench-minimal**. They load
   client-only, and their first paint is the app's shell as static HTML, around the
   skeleton of the page, so the page reads the same before and after the script runs.
