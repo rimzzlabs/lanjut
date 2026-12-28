@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { type Locale, localizePath } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { type GuideSlug, guidePath } from "@/lib/guides";
+import { readingMinutes } from "./guide-reading-time";
+
+interface Props {
+  locale: Locale;
+  guides: ReadonlyArray<{ slug: GuideSlug; entry: CollectionEntry<"guides"> }>;
+  /** The index lists guides under its h1; a guide lists more under an h2. */
+  level: 2 | 3;
+}
+
+const { locale, guides, level } = Astro.props;
+const t = getTranslator(locale, "guide");
+const Heading = level === 2 ? "h2" : "h3";
+---
+
+{/* A row per guide: the title, whose link covers the row, and its reading
+    time. */}
+<ul class="flex flex-col divide-y divide-border overflow-clip rounded-xl border border-border bg-card shadow-xs">
+  {
+    guides.map((guide) => (
+      <li class="group relative px-5 py-4 transition-colors duration-(--motion-1) hover:bg-muted has-[a:focus-visible]:bg-muted md:px-6 md:py-5">
+        <Heading class="text-base font-bold tracking-tight text-balance transition-colors group-hover:text-primary-ink md:text-lg">
+          <a
+            href={localizePath(guidePath(guide.slug), locale)}
+            class="outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+          >
+            {guide.entry.data.heading}
+          </a>
+        </Heading>
+        <p class="mt-1 font-machine text-xs text-muted-foreground">
+          {t("readingTime", {
+            minutes: readingMinutes(guide.entry.body ?? ""),
+          })}
+        </p>
+      </li>
+    ))
+  }
+</ul>

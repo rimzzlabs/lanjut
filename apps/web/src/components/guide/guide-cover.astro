@@ -1,0 +1,43 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { A, pipe, S } from "@mobily/ts-belt";
+import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
+import { resumeToText } from "@/components/editor/resume-to-text";
+import { samplePreview } from "@/components/editor/sample-preview";
+import type { GuideSlug } from "@/lib/guides";
+
+interface Props {
+  locale: Locale;
+  slug: GuideSlug;
+}
+
+const { locale, slug } = Astro.props;
+const preview = samplePreview(locale);
+const TEXT_LINES = 18;
+const text = pipe(
+  resumeToText(preview),
+  S.split("\n"),
+  A.take(TEXT_LINES),
+  A.join("\n"),
+);
+---
+
+{/* Each guide's picture is the sample it works from: the page for the
+    examples guide, and the text a parser takes from it for the how-to. */}
+{
+  slug === "ats-resume-examples" && (
+    <div class="flex h-full justify-center bg-muted px-8 pt-8">
+      <div class="w-full max-w-xs self-start overflow-hidden rounded-t-md bg-white shadow-[0_1px_2px_rgb(0_0_0/0.06),0_24px_48px_-24px_rgb(0_0_0/0.35)] ring-1 ring-black/10">
+        <ResumeThumbnail resume={preview} template="awal" />
+      </div>
+    </div>
+  )
+}
+{
+  slug === "how-to-make-an-ats-resume" && (
+    <div aria-hidden="true" data-nosnippet class="relative h-full bg-(--ink) px-8 pt-8">
+      <pre class="font-machine text-xs leading-[1.8] whitespace-pre-wrap text-(--machine-muted)">{text}</pre>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-(--ink) to-transparent" />
+    </div>
+  )
+}

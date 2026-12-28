@@ -844,38 +844,49 @@ html:not([data-template-open]) [data-template-view="split"] {
 }
 
 /* The Markdown body of a guide. Astro renders it as plain elements, so the
-   column styles them by tag. */
+   column styles them by tag. Each second-level heading opens a section under
+   a rule, so a long guide reads as parts. */
 @layer components {
   .guide-prose {
-    @apply text-muted-foreground;
+    @apply text-[1.0625rem] leading-[1.75] text-pretty text-foreground/80;
   }
   .guide-prose h2 {
-    @apply mt-12 scroll-mt-24 text-2xl font-bold tracking-tight text-foreground;
+    @apply mt-14 scroll-mt-24 border-t border-border pt-10 text-[1.625rem] leading-[1.15] font-extrabold tracking-tight text-balance text-foreground md:text-3xl;
+  }
+  .guide-prose > h2:first-child {
+    @apply mt-0 border-t-0 pt-0;
   }
   .guide-prose h3 {
-    @apply mt-8 scroll-mt-24 text-lg font-semibold text-foreground;
+    @apply mt-10 scroll-mt-24 text-xl leading-snug font-bold tracking-[-0.015em] text-foreground;
   }
   .guide-prose p {
-    @apply mt-4;
+    @apply mt-5;
   }
   .guide-prose ul,
   .guide-prose ol {
-    @apply mt-4 flex flex-col gap-2 pl-6;
+    @apply mt-5 flex flex-col gap-2.5 pl-6;
   }
   .guide-prose ul {
-    @apply list-disc;
+    @apply list-disc marker:text-muted-foreground;
   }
   .guide-prose ol {
-    @apply list-decimal;
+    @apply list-decimal marker:font-semibold marker:text-muted-foreground;
+  }
+  .guide-prose li {
+    @apply pl-1;
   }
   .guide-prose strong {
     @apply font-semibold text-foreground;
   }
   .guide-prose a {
-    @apply font-medium text-foreground underline underline-offset-4 hover:text-primary-ink;
+    @apply font-medium text-primary-ink underline decoration-primary-ink/30 underline-offset-4 transition-colors hover:decoration-primary-ink;
   }
+  /* A quote in a guide is a line from the sample résumé, so it sits on paper. */
   .guide-prose blockquote {
-    @apply mt-4 border-l-2 border-foreground/20 pl-4 italic;
+    @apply mt-6 rounded-lg bg-card px-5 py-4 text-foreground shadow-xs ring-1 ring-border;
+  }
+  .guide-prose blockquote p {
+    @apply mt-0;
   }
   .guide-prose img {
     @apply mt-6 h-auto w-full rounded-lg border;

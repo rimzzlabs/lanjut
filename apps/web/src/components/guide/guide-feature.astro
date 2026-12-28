@@ -1,0 +1,61 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { type Locale, localizePath } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { buttonVariants } from "@lanjut/ui/components/button";
+import { cn } from "@lanjut/ui/lib/utils";
+import { ArrowRightIcon, ClockIcon } from "@phosphor-icons/react";
+import { type GuideSlug, guidePath } from "@/lib/guides";
+import { longDate } from "@/lib/long-date";
+import GuideCover from "./guide-cover.astro";
+import { readingMinutes } from "./guide-reading-time";
+
+interface Props {
+  locale: Locale;
+  slug: GuideSlug;
+  entry: CollectionEntry<"guides">;
+}
+
+const { locale, slug, entry } = Astro.props;
+const t = getTranslator(locale, "guide");
+const guide = entry.data;
+---
+
+{/* One guide as a post card: its picture on the left, the text on the right.
+    The title's link covers the card, so the button only shows the way. */}
+<li
+  class="group relative grid grid-cols-1 overflow-clip rounded-2xl border border-border bg-card shadow-xs transition-shadow duration-(--motion-2) hover:shadow-md has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]"
+>
+  <div class="relative h-64 overflow-clip border-b border-border md:h-auto md:min-h-96 md:border-r md:border-b-0">
+    <div class="absolute inset-0">
+      <GuideCover locale={locale} slug={slug} />
+    </div>
+    <span class="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-background/90 px-2.5 py-1 text-xs font-medium shadow-xs ring-1 ring-border">
+      <ClockIcon aria-hidden="true" className="size-3.5" />
+      {t("readingTime", { minutes: readingMinutes(entry.body ?? "") })}
+    </span>
+  </div>
+  <div class="flex flex-col justify-center p-6 md:p-10">
+    <h2 class="text-2xl leading-tight font-extrabold tracking-tight text-balance md:text-3xl">
+      <a
+        href={localizePath(guidePath(slug), locale)}
+        class="outline-none after:absolute after:inset-0"
+      >
+        {guide.heading}
+      </a>
+    </h2>
+    <p class="mt-4 text-pretty text-muted-foreground">{guide.description}</p>
+    <p class="mt-6 text-sm text-muted-foreground">
+      <span class="font-medium text-foreground">Rizki Citra</span>
+      {" · "}
+      <time datetime={guide.updated}>{longDate(locale, guide.updated)}</time>
+    </p>
+    <span
+      aria-hidden="true"
+      class={cn(buttonVariants({ variant: "outline" }), "mt-6 w-fit gap-2")}
+    >
+      {t("readGuide")}
+      <ArrowRightIcon className="size-4 transition-transform duration-(--motion-1) group-hover:translate-x-0.5" />
+    </span>
+  </div>
+</li>

@@ -3,6 +3,8 @@ import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
 import { buttonVariants } from "@lanjut/ui/components/button";
 import { cn } from "@lanjut/ui/lib/utils";
+import { ResumeThumbnail } from "@/components/editor/resume-thumbnail";
+import { samplePreview } from "@/components/editor/sample-preview";
 import { TEMPLATE_PATHNAME, WORKSPACE_PATHNAME } from "@/lib/routes";
 
 interface Props {
@@ -13,21 +15,35 @@ const { locale } = Astro.props;
 const t = getTranslator(locale, "guide");
 ---
 
-<aside class="mt-16 rounded-xl bg-card p-6 ring-1 ring-foreground/10 md:p-8">
-  <h2 class="text-2xl font-bold tracking-tight">{t("ctaHeading")}</h2>
-  <p class="mt-2 text-muted-foreground">{t("ctaBody")}</p>
-  <div class="mt-6 flex flex-wrap gap-3">
-    <a
-      href={`${localizePath(WORKSPACE_PATHNAME, locale)}?create=true`}
-      class={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}
+{/* The sample page that the editor opens on peeks in from the right edge. */}
+<aside
+  class="relative mt-16 grid grid-cols-1 overflow-clip rounded-2xl bg-card shadow-xs ring-1 ring-border sm:grid-cols-[minmax(0,1fr)_11rem] md:grid-cols-[minmax(0,1fr)_14rem]"
+>
+  <div class="p-6 md:p-10">
+    <h2 class="text-2xl leading-tight font-extrabold tracking-tight text-balance md:text-3xl">
+      {t("ctaHeading")}
+    </h2>
+    <p class="mt-3 max-w-[46ch] text-pretty text-muted-foreground">{t("ctaBody")}</p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a
+        href={`${localizePath(WORKSPACE_PATHNAME, locale)}?create=true`}
+        class={cn(buttonVariants({ size: "lg" }), "h-11 px-5")}
+      >
+        {t("ctaBuild")}
+      </a>
+      <a
+        href={localizePath(TEMPLATE_PATHNAME, locale)}
+        class={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 px-5")}
+      >
+        {t("ctaTemplates")}
+      </a>
+    </div>
+  </div>
+  <div class="relative hidden sm:block">
+    <div
+      class="absolute top-10 left-0 w-56 rotate-3 overflow-hidden rounded-sm bg-white shadow-[0_1px_2px_rgb(0_0_0/0.08),0_24px_48px_-24px_rgb(0_0_0/0.4)] ring-1 ring-black/10 md:w-64"
     >
-      {t("ctaBuild")}
-    </a>
-    <a
-      href={localizePath(TEMPLATE_PATHNAME, locale)}
-      class={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 px-5")}
-    >
-      {t("ctaTemplates")}
-    </a>
+      <ResumeThumbnail resume={samplePreview(locale)} template="awal" />
+    </div>
   </div>
 </aside>
