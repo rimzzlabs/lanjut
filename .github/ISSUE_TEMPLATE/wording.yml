@@ -13,6 +13,7 @@ body:
         - French
         - Spanish
         - German
+        - Portuguese
     validations:
       required: true
   - type: textarea

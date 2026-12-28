@@ -5,22 +5,22 @@ import { BULLET_RE, isLinkLine } from "./parse-rich-lines";
 
 // A month starts a word, so "mantenedora 2020" holds no "ene 2020".
 const MONTH =
-  "(?<!\\p{L})(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|agu|okt|des|januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|ene|abr|ago|dic|dez)[a-z]*|m[äa]rz|(?:janv(?:ier)?|f[ée]vr(?:ier)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|ao[uû]t|sept(?:embre)?|octobre|novembre|d[ée]c(?:embre)?))\\.?";
+  "(?<!\\p{L})(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|agu|okt|des|januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|ene|abr|ago|dic|dez)[a-z]*|m[äa]rz|fev(?:ereiro)?|mar[çc]o|maio|set(?:embro)?|out(?:ubro)?|(?:janv(?:ier)?|f[ée]vr(?:ier)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|ao[uû]t|sept(?:embre)?|octobre|novembre|d[ée]c(?:embre)?))\\.?";
 const DATE_TOKEN = `(?:${MONTH}\\s*)?\\d{4}`;
-const DATE_END = `(?:${DATE_TOKEN}|presente|present|sekarang|current|now|kini|présent|aujourd'hui|actualidad|actual|heute|aktuell)`;
+const DATE_END = `(?:${DATE_TOKEN}|presente|present|sekarang|current|now|kini|présent|aujourd'hui|actualidad|actual|heute|aktuell|atual|atualmente)`;
 export const DATE_RANGE_RE = new RegExp(
   `(${DATE_TOKEN})\\s*[-–—]{1,2}\\s*(${DATE_END})`,
   "iu",
 );
 
 const ONGOING_RE =
-  /^(?:present|sekarang|current|now|kini|présent|aujourd'hui|presente|actualidad|actual|heute|aktuell)$/iu;
+  /^(?:present|sekarang|current|now|kini|présent|aujourd'hui|presente|actualidad|actual|heute|aktuell|atual|atualmente)$/iu;
 
-// The first three letters of an English, Indonesian, French, Spanish, or German
-// month, without accents, to the stored English abbreviation. An Indonesian
-// résumé prints "Agu 2016" and "Sekarang", a French one "Août 2016" and
-// "Présent", a Spanish one "Ago 2016" and "Actualidad", and a German one
-// "März 2016" and "heute".
+// The first three letters of an English, Indonesian, French, Spanish, German,
+// or Portuguese month, without accents, to the stored English abbreviation. An
+// Indonesian résumé prints "Agu 2016" and "Sekarang", a French one "Août 2016"
+// and "Présent", a Spanish one "Ago 2016" and "Actualidad", a German one
+// "März 2016" and "heute", and a Portuguese one "Set 2016" and "Atual".
 const MONTH_ABBR: Record<string, string> = {
   jan: "Jan",
   feb: "Feb",
@@ -47,6 +47,8 @@ const MONTH_ABBR: Record<string, string> = {
   ago: "Aug",
   dic: "Dec",
   dez: "Dec",
+  set: "Sep",
+  out: "Oct",
 };
 
 /** French "juin" and "juil" share three letters, so they need a fourth. */

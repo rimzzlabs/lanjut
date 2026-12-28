@@ -1,7 +1,7 @@
 import { A, pipe, S } from "@mobily/ts-belt";
 
 export const routing = {
-  locales: ["en", "id", "fr", "es", "de"],
+  locales: ["en", "id", "fr", "es", "de", "pt"],
   defaultLocale: "en",
 } as const;
 
@@ -14,7 +14,7 @@ export function isLocale(value: unknown): value is Locale {
   return A.includes(routing.locales, value as Locale);
 }
 
-const LOCALE_PREFIX = /^\/(id|fr|es|de)(?=\/|$)/;
+const LOCALE_PREFIX = /^\/(id|fr|es|de|pt)(?=\/|$)/;
 
 /**
  * Drops the locale prefix and any trailing slash: `/id/workspace/` becomes
