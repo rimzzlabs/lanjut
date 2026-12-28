@@ -8,12 +8,13 @@ const LEGACY_PLATFORM_PATH =
 
 // /editor was the workspace before it moved to /workspace: the library at
 // /editor, a résumé at /editor/<id>, and before that at /editor?id=<id>.
-const LEGACY_EDITOR_PATH = /^(\/(?:id|fr|es|de|pt))?\/editor(?:\/([^/]+))?\/?$/;
+const LEGACY_EDITOR_PATH =
+  /^(\/(?:id|fr|es|de|pt|zh))?\/editor(?:\/([^/]+))?\/?$/;
 
 // The AI assistant guide went with the desktop app. Its readers land on the
 // guide index instead of a 404.
 const RETIRED_GUIDE_PATH =
-  /^(\/(?:id|fr|es|de|pt))?\/guide\/write-your-resume-with-ai\/?$/;
+  /^(\/(?:id|fr|es|de|pt|zh))?\/guide\/write-your-resume-with-ai\/?$/;
 
 /**
  * Sent by the service worker when it downloads a page to keep offline. The
@@ -23,7 +24,7 @@ export const PRECACHE_HEADER = "x-lanjut-precache";
 
 // /workspace/<id>: no file exists per résumé, so the one workspace page answers.
 const WORKSPACE_DOCUMENT_PATH =
-  /^(\/(?:id|fr|es|de|pt))?\/workspace\/[^/]+\/?$/;
+  /^(\/(?:id|fr|es|de|pt|zh))?\/workspace\/[^/]+\/?$/;
 
 function legacyId(pathId: string | undefined, url: URL) {
   return pathId === undefined

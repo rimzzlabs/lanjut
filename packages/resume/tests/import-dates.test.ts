@@ -35,6 +35,21 @@ describe("findDateRange", () => {
     });
   });
 
+  it("reads Chinese dates, year first, and an ongoing end", () => {
+    expect(findDateRange(["软件工程师 2019年8月 – 至今"])).toEqual({
+      start: "Aug 2019",
+      end: "Present",
+    });
+    expect(findDateRange(["2016.03 – 2018.10"])).toEqual({
+      start: "Mar 2016",
+      end: "Oct 2018",
+    });
+    expect(findDateRange(["2014年 – 2018年"])).toEqual({
+      start: "2014",
+      end: "2018",
+    });
+  });
+
   it("reads an English word that starts like a Portuguese month as text", () => {
     expect(findDateRange(["Setup lead 2020 – 2023"])).toEqual({
       start: "2020",
@@ -77,5 +92,14 @@ describe("levels in Portuguese", () => {
     expect(levelLabel("languages", "pt", "Conversational")).toBe("Conversação");
     expect(levelValue("skills", "intermediário")).toBe("Intermediate");
     expect(levelValue("languages", "Profissional")).toBe("Professional");
+  });
+});
+
+describe("levels in Chinese", () => {
+  it("prints a stored level in Chinese and reads it back", () => {
+    expect(levelLabel("skills", "zh", "Expert")).toBe("精通");
+    expect(levelLabel("languages", "zh", "Native")).toBe("母语");
+    expect(levelValue("skills", "熟练")).toBe("Advanced");
+    expect(levelValue("languages", "日常交流")).toBe("Conversational");
   });
 });

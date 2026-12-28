@@ -19,6 +19,7 @@ describe("alternatesOf", () => {
       { hreflang: "es", href: "https://lanjut.org/es/template" },
       { hreflang: "de", href: "https://lanjut.org/de/template" },
       { hreflang: "pt", href: "https://lanjut.org/pt/template" },
+      { hreflang: "zh", href: "https://lanjut.org/zh/template" },
     ]);
     expect(defaultAlternateOf("/template")).toBe("https://lanjut.org/template");
   });

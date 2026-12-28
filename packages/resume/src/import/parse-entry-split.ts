@@ -6,15 +6,17 @@ import { BULLET_RE, isLinkLine } from "./parse-rich-lines";
 // A month starts a word, so "mantenedora 2020" holds no "ene 2020".
 const MONTH =
   "(?<!\\p{L})(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|agu|okt|des|januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|ene|abr|ago|dic|dez)[a-z]*|m[äa]rz|fev(?:ereiro)?|mar[çc]o|maio|set(?:embro)?|out(?:ubro)?|(?:janv(?:ier)?|f[ée]vr(?:ier)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|ao[uû]t|sept(?:embre)?|octobre|novembre|d[ée]c(?:embre)?))\\.?";
-const DATE_TOKEN = `(?:${MONTH}\\s*)?\\d{4}`;
-const DATE_END = `(?:${DATE_TOKEN}|presente|present|sekarang|current|now|kini|présent|aujourd'hui|actualidad|actual|heute|aktuell|atual|atualmente)`;
+// Chinese writes the year first: "2019年8月", "2019年", or "2019.08".
+const CHINESE_DATE = "\\d{4}(?:年(?:\\d{1,2}月)?|[./]\\d{1,2}(?!\\d))";
+const DATE_TOKEN = `(?:${CHINESE_DATE}|(?:${MONTH}\\s*)?\\d{4})`;
+const DATE_END = `(?:${DATE_TOKEN}|presente|present|sekarang|current|now|kini|présent|aujourd'hui|actualidad|actual|heute|aktuell|atual|atualmente|至今|现在|目前)`;
 export const DATE_RANGE_RE = new RegExp(
   `(${DATE_TOKEN})\\s*[-–—]{1,2}\\s*(${DATE_END})`,
   "iu",
 );
 
 const ONGOING_RE =
-  /^(?:present|sekarang|current|now|kini|présent|aujourd'hui|presente|actualidad|actual|heute|aktuell|atual|atualmente)$/iu;
+  /^(?:present|sekarang|current|now|kini|présent|aujourd'hui|presente|actualidad|actual|heute|aktuell|atual|atualmente|至今|现在|目前)$/iu;
 
 // The first three letters of an English, Indonesian, French, Spanish, German,
 // or Portuguese month, without accents, to the stored English abbreviation. An
@@ -51,6 +53,21 @@ const MONTH_ABBR: Record<string, string> = {
   out: "Oct",
 };
 
+const MONTH_NAMES: ReadonlyArray<string> = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
 /** French "juin" and "juil" share three letters, so they need a fourth. */
 const JUNE_JULY: Record<string, string> = { juin: "Jun", juil: "Jul" };
 
@@ -71,6 +88,13 @@ function storedMonth(name: string): string | undefined {
 /** A printed date in the stored form: "Present", "MMM YYYY", or "YYYY". */
 function storedDate(printed: string): string {
   if (ONGOING_RE.test(printed)) return "Present";
+  const chinese = /^(\d{4})(?:年(?:(\d{1,2})月)?|[./](\d{1,2}))$/u.exec(
+    printed,
+  );
+  if (chinese) {
+    const month = MONTH_NAMES[Number(chinese[2] ?? chinese[3]) - 1];
+    return month ? `${month} ${chinese[1]}` : (chinese[1] ?? printed);
+  }
   const match = /^(\p{L}+)\.?\s*(\d{4})$/iu.exec(printed);
   if (!match) return printed;
   const month = storedMonth(match[1] ?? "");
@@ -154,16 +178,23 @@ function splitDatedEntries(
   return closeEntry(split);
 }
 
+// A Chinese title or employer is short, and Chinese has no spaces to count
+// words by: "软件工程师（实习）".
+const CHINESE_HEADER_LENGTH = 20;
+
 /** A short, capitalized line or one carrying a date range: a plausible entry
  * header (role, employer, dates) rather than a wrapped description sentence,
- * which starts lowercase. */
+ * which starts lowercase. A short line that starts with a Chinese character
+ * counts too. */
 function looksLikeEntryHeader(line: string): boolean {
   const trimmed = S.trim(line);
   if (isLinkLine(trimmed)) return false;
   return (
     DATE_RANGE_RE.test(trimmed) ||
     (/^[A-Z0-9]/.test(trimmed) &&
-      pipe(trimmed, S.splitByRe(/\s+/), A.length) <= 8)
+      pipe(trimmed, S.splitByRe(/\s+/), A.length) <= 8) ||
+    (/^\p{Script=Han}/u.test(trimmed) &&
+      S.length(trimmed) <= CHINESE_HEADER_LENGTH)
   );
 }
 

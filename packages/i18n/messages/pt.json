@@ -3,7 +3,7 @@
     "title": "Criador de currículo grátis para ATS, sem conta nem cadastro | Lanjut",
     "description": "Crie um currículo compatível com ATS de graça. Código aberto, sem conta nem cadastro: seu currículo fica no seu navegador. Exporte em PDF, Word ou texto simples.",
     "category": "Criador de currículo",
-    "features": "Grátis e de código aberto; local primeiro, sem conta e sem envio de dados; vários perfis de currículo; vinte modelos compatíveis com ATS; exportação em PDF, Word (DOCX) e texto simples compatíveis com ATS; importação de PDF, JSON ou YAML; verificação de prontidão do currículo; backups de perfis que passam para outro dispositivo; inglês, indonésio, francês, espanhol, alemão e português; funciona offline",
+    "features": "Grátis e de código aberto; local primeiro, sem conta e sem envio de dados; vários perfis de currículo; vinte modelos compatíveis com ATS; exportação em PDF, Word (DOCX) e texto simples compatíveis com ATS; importação de PDF, JSON ou YAML; verificação de prontidão do currículo; backups de perfis que passam para outro dispositivo; inglês, indonésio, francês, espanhol, alemão, português e chinês; funciona offline",
     "editorTitle": "Crie um currículo",
     "editorDescription": "Comece um currículo em branco, com o exemplo, com seu currículo antigo ou com um modelo. Grátis, sem conta e salvo no seu navegador.",
     "templateTitle": "Explore os modelos",
@@ -18,7 +18,8 @@
     "fr": "Francês",
     "es": "Espanhol",
     "de": "Alemão",
-    "pt": "Português"
+    "pt": "Português",
+    "zh": "Chinês"
   },
   "nav": {
     "skipToContent": "Ir para o conteúdo principal",
@@ -221,6 +222,10 @@
           {
             "title": "Lanjut em português",
             "description": "O Lanjut agora também está em português do Brasil. Escolha Português no menu de idioma, ou defina o idioma de um currículo como português: os títulos das seções e as datas mudam junto, e cada área tem um currículo de exemplo em português."
+          },
+          {
+            "title": "Lanjut em chinês",
+            "description": "O Lanjut agora também está em chinês simplificado. Escolha 中文 no menu de idioma, ou defina o idioma de um currículo como chinês: os títulos das seções e as datas mudam junto, o PDF leva uma fonte chinesa, e cada área tem um currículo de exemplo em chinês."
           }
         ],
         "1_8_4": [
@@ -1998,8 +2003,8 @@
         "answer": "Sim, você pode importar seu currículo. Solte um PDF ou um arquivo de backup (JSON ou YAML) que você salvou no Lanjut. O PDF precisa ter texto de verdade, então uma página escaneada ou um arquivo protegido por senha não pode ser lido. Qualquer linha que o Lanjut não souber encaixar vai para uma lista da qual você pode copiar."
       },
       "language": {
-        "question": "Posso escrever meu currículo em indonésio, francês, espanhol, alemão ou português?",
-        "answer": "Sim, você pode escrever seu currículo em indonésio, francês, espanhol, alemão ou português. Defina o idioma do documento no editor, e os rótulos fixos, como títulos de seção e datas, mudam junto. O próprio app também está em inglês, indonésio, francês, espanhol, alemão e português."
+        "question": "Posso escrever meu currículo em indonésio, francês, espanhol, alemão, português ou chinês?",
+        "answer": "Sim, você pode escrever seu currículo em indonésio, francês, espanhol, alemão, português ou chinês. Defina o idioma do documento no editor, e os rótulos fixos, como títulos de seção e datas, mudam junto. O próprio app também está em inglês, indonésio, francês, espanhol, alemão, português e chinês."
       },
       "photo": {
         "question": "Posso adicionar uma foto?",

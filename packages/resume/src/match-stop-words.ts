@@ -1,8 +1,9 @@
 // biome-ignore format: a word list reads better in rows
 /**
  * Words a posting uses that say nothing about the job: grammar words in the
- * six app languages, and the filler every posting repeats. A posting's
- * language is not known, so one list covers all six. Written without
+ * app languages that put a space between words, and the filler every posting
+ * repeats. A posting's language is not known, so one list covers them all.
+ * Chinese puts no space between words, so it has no entry here. Written without
  * accents, because the match compares text with its accents removed.
  */
 export const MATCH_STOP_WORDS: ReadonlySet<string> = new Set([

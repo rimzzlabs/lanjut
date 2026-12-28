@@ -58,6 +58,12 @@ const LEVEL_LABELS: Record<
       Advanced: "Avançado",
       Expert: "Especialista",
     },
+    zh: {
+      Beginner: "了解",
+      Intermediate: "熟悉",
+      Advanced: "熟练",
+      Expert: "精通",
+    },
   },
   languages: {
     en: {},
@@ -95,6 +101,13 @@ const LEVEL_LABELS: Record<
       Professional: "Profissional",
       Conversational: "Conversação",
       Basic: "Básico",
+    },
+    zh: {
+      Native: "母语",
+      Fluent: "流利",
+      Professional: "工作熟练",
+      Conversational: "日常交流",
+      Basic: "基础",
     },
   },
 };

@@ -88,7 +88,7 @@ The rules in this guide apply under either name. Keep it short for most jobs, an
 Lanjut is built around these rules, so you can focus on what you write:
 
 1. Open the editor and start from a template, the sample, a blank page, or your old résumé as a PDF.
-2. Fill in each section. Every template is one column with standard headings, in English, Indonesian, French, Spanish, German, or Portuguese.
+2. Fill in each section. Every template is one column with standard headings, in English, Indonesian, French, Spanish, German, Portuguese, or Chinese.
 3. Follow the readiness meter. It shows what is still missing and counts only your own words.
 4. Download a PDF, a .docx, or a .txt file.
 

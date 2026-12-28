@@ -188,11 +188,17 @@ const WORKPLACE_WORDS = new Set([
   "híbrido",
   "presencial",
   "vor ort",
+  "远程",
+  "混合办公",
+  "现场办公",
 ]);
+
+// A Chinese place name: "北京", "纽约", "乌鲁木齐".
+const CHINESE_PLACE_RE = /^\p{Script=Han}{2,4}$/u;
 
 function isLocationSegment(segment: string): boolean {
   return (
-    /^[A-Z]/.test(segment) &&
+    /^[A-Z\p{Script=Han}]/u.test(segment) &&
     !/\d/.test(segment) &&
     !S.includes(segment, "&") &&
     pipe(segment, S.splitByRe(/\s+/), A.length) <= 3 &&
@@ -229,7 +235,8 @@ function splitSubtitleLocation(subtitle: string): {
       if (O.isNone(only)) continue;
       const isWorkplaceWord = WORKPLACE_WORDS.has(S.toLowerCase(only));
       const isRegionCode = /^[A-Z]{2,3}$/.test(only);
-      if (!isWorkplaceWord && !isRegionCode) continue;
+      const isChinesePlace = CHINESE_PLACE_RE.test(only);
+      if (!isWorkplaceWord && !isRegionCode && !isChinesePlace) continue;
     }
     return {
       subject: pipe(segments, A.take(A.length(segments) - take), A.join(", ")),

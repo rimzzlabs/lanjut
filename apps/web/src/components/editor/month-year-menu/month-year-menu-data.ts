@@ -75,6 +75,8 @@ interface LocalizeDateValueParams {
   value: string;
   months: string[];
   present: string;
+  /** Text after a year that prints before its month (see `DocumentLabels`). */
+  yearFirst?: string;
 }
 
 /**
@@ -91,6 +93,9 @@ export function localizeDateValue(params: LocalizeDateValueParams): string {
   const index = month ? MONTH_INDEX.get(month) : undefined;
   const localizedMonth =
     index !== undefined ? O.toUndefined(A.get(months, index)) : month;
+  if (params.yearFirst !== undefined && year) {
+    return `${year}${params.yearFirst}${localizedMonth ?? ""}`;
+  }
   return joinPresent([localizedMonth, year], " ");
 }
 

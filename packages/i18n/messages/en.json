@@ -3,7 +3,7 @@
     "title": "Free ATS Resume & CV Builder, No Account or Sign-Up | Lanjut",
     "description": "Build an ATS-friendly resume or CV for free. Open source, no account, no sign-up: your resume stays in your browser. Export PDF, Word, or plain text.",
     "category": "Resume builder",
-    "features": "Free and open source; local-first, with no account and no upload; multiple CV profiles; twenty ATS-friendly templates; ATS-friendly PDF, Word (DOCX), and plain-text export; import from PDF, JSON, or YAML; a CV readiness check; profile backups that move to another device; English, Indonesian, French, Spanish, German, and Portuguese; works offline",
+    "features": "Free and open source; local-first, with no account and no upload; multiple CV profiles; twenty ATS-friendly templates; ATS-friendly PDF, Word (DOCX), and plain-text export; import from PDF, JSON, or YAML; a CV readiness check; profile backups that move to another device; English, Indonesian, French, Spanish, German, Portuguese, and Chinese; works offline",
     "editorTitle": "Build a resume",
     "editorDescription": "Start a resume from a blank page, the sample, your old resume, or a template. Free, no account, and saved in your browser.",
     "templateTitle": "Explore templates",
@@ -18,7 +18,8 @@
     "fr": "Français",
     "es": "Español",
     "de": "Deutsch",
-    "pt": "Português"
+    "pt": "Português",
+    "zh": "中文"
   },
   "nav": {
     "skipToContent": "Skip to main content",
@@ -221,6 +222,10 @@
           {
             "title": "Lanjut in Portuguese",
             "description": "Lanjut is now in Brazilian Portuguese too. Pick Português from the language menu, or set a résumé's language to Portuguese: its section headings and dates change with it, and every field of work has a Portuguese sample résumé."
+          },
+          {
+            "title": "Lanjut in Chinese",
+            "description": "Lanjut is now in Simplified Chinese too. Pick 中文 from the language menu, or set a résumé's language to Chinese: its section headings and dates change with it, the PDF carries a Chinese font, and every field of work has a Chinese sample résumé."
           }
         ],
         "1_8_4": [
@@ -1998,8 +2003,8 @@
         "answer": "Yes, you can import your résumé. Drop in a PDF, or a backup file (JSON or YAML) you saved from Lanjut. The PDF needs real text, so a scanned page or a password-protected file cannot be read. Any line Lanjut cannot place goes to a list you can copy from."
       },
       "language": {
-        "question": "Can I write my résumé in Indonesian, French, Spanish, German, or Portuguese?",
-        "answer": "Yes, you can write your résumé in Indonesian, French, Spanish, German, or Portuguese. Set the document language in the editor, and the fixed labels, such as section headings and dates, change with it. The app itself is in English, Indonesian, French, Spanish, German, and Portuguese too."
+        "question": "Can I write my résumé in Indonesian, French, Spanish, German, Portuguese, or Chinese?",
+        "answer": "Yes, you can write your résumé in Indonesian, French, Spanish, German, Portuguese, or Chinese. Set the document language in the editor, and the fixed labels, such as section headings and dates, change with it. The app itself is in English, Indonesian, French, Spanish, German, Portuguese, and Chinese too."
       },
       "photo": {
         "question": "Can I add a photo?",

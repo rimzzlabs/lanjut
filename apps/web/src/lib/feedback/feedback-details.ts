@@ -20,6 +20,7 @@ export const LANGUAGE_NAMES: Record<WordingLanguage, string> = {
   es: "Spanish",
   de: "German",
   pt: "Portuguese",
+  zh: "Chinese",
 };
 
 /** The page a report was opened from, by name. */

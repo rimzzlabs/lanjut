@@ -1,6 +1,7 @@
+import type { ResumeLanguage } from "@lanjut/resume";
 import type { TemplateId } from "@lanjut/resume/templates";
 import { A, pipe } from "@mobily/ts-belt";
-import { FONTS, resolveFont } from "@/lib/fonts";
+import { FONTS, resolveFont, scriptFamilies } from "@/lib/fonts";
 
 /** Reads one font file from /public/fonts. The browser fetches it. */
 export type ReadFontFile = (file: string) => Promise<Uint8Array>;
@@ -55,6 +56,7 @@ interface FontLoader {
 interface ResumeFontLoadersParams {
   fontId: string | undefined;
   template: TemplateId;
+  language: ResumeLanguage;
   readFile: ReadFontFile;
 }
 
@@ -71,8 +73,11 @@ function resumeFamilies(
 
 /**
  * Lazy font loaders for the families a résumé draws with: its template's
- * faces, or the chosen font. Each face registers under the CSS family name the
- * preview uses, keyed by file so faces of one family stay distinct.
+ * faces, or the chosen font, and the script families of its language. Each
+ * face registers under the CSS family name the preview uses, keyed by file so
+ * faces of one family stay distinct. takumi-pdf takes a glyph that a face
+ * lacks from another loaded face, so a Chinese résumé prints its Latin text in
+ * the template's font and its Chinese text in Noto.
  */
 export function resumeFontLoaders(
   params: ResumeFontLoadersParams,
@@ -82,6 +87,7 @@ export function resumeFontLoaders(
   return pipe(
     FONTS,
     A.filter((font) => A.includes(families, font.family)),
+    A.concat(scriptFamilies(params.language)),
     A.flatMap((font) =>
       A.map(font.faces, (face) => ({
         key: face.file,

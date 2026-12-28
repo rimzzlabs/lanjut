@@ -6,7 +6,11 @@ import { useTranslations } from "use-intl";
 import { ResumeAnimatedBlock } from "./resume-animated-block";
 import { buildResumeBlocks } from "./resume-blocks";
 import { resumeColorAttributes } from "./resume-colors";
-import { ResumeFontFaces, resumeTypographyStyle } from "./resume-fonts";
+import {
+  ResumeFontFaces,
+  resumeScriptAttributes,
+  resumeTypographyStyle,
+} from "./resume-fonts";
 import { A4, CONTENT_HEIGHT_PX, CONTENT_WIDTH_PX } from "./resume-geometry";
 import { ResumePage } from "./resume-page";
 import { paginate } from "./resume-paginate";
@@ -104,6 +108,7 @@ export function ResumeDocument(props: ResumeDocumentProps) {
       className="w-full font-sans"
       style={resumeTypographyStyle(props.resume, props.template)}
       {...resumeColorAttributes(props.resume.colors)}
+      {...resumeScriptAttributes(props.resume.language)}
     >
       <ResumeFontFaces />
       <div

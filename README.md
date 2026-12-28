@@ -35,7 +35,7 @@ Customization applies to how the resume looks. It does not extend to layouts tha
 - Document-level presentation controls: font, font size, section spacing, line height, letter spacing, colors for the name, headings, lines, and links (each at AA contrast or better), contact-icon visibility, and a one-click style reset
 - Links for every field of work: up to five per résumé, each with its platform, from LinkedIn and a portfolio to GitHub, Behance, Dribbble, Medium, YouTube, and Google Scholar. Paste an address and the platform fills in
 - Contact labels: show a short text such as "LinkedIn" in place of a long address. The link still opens the full address, the plain text export prints it, and the readiness meter warns while a label hides an address from applicant tracking systems
-- Available in English, Indonesian, French, Spanish, German, and Brazilian Portuguese (`use-intl`), and each résumé can be written in any of the six
+- Available in English, Indonesian, French, Spanish, German, Brazilian Portuguese, and Simplified Chinese (`use-intl`), and each résumé can be written in any of the seven
 - Theme toggle and one settings menu (language, animation) in the landing and app navbars. The animation setting (System, On, Off) follows the operating system's reduced-motion setting on System
 - Export to PDF (linear reading order preserved) and plain text / .docx
 - Copy, download, and re-import a résumé as JSON or YAML, from a file or as pasted text shown in color
@@ -45,7 +45,7 @@ Customization applies to how the resume looks. It does not extend to layouts tha
 - A readiness meter that shows what your résumé still needs, counting only your own words, never the sample's
 - Guided tours of the library, templates, profiles, and editor
 - A changelog page with the highlights of every release, also published as Markdown at `/changelog.md` for agents
-- Guides in English, Indonesian, French, Spanish, German, and Portuguese at `/guide`: a full ATS résumé example in five templates, each opening at full size, and how to make an ATS-friendly résumé
+- Guides in English, Indonesian, French, Spanish, German, Portuguese, and Chinese at `/guide`: a full ATS résumé example in five templates, each opening at full size, and how to make an ATS-friendly résumé
 - A privacy page at `/privacy` that lists what stays on the device and every time the site talks to a server
 - Send feedback in-app: a guided form for bugs, ideas, and wording fixes that checks for similar issues and shows the technical details it attaches (never the text of your résumé). Without a GitHub account, Lanjut posts it for you and links to the issue; with one, it opens the issue prefilled for you to post
 - Local persistence via IndexedDB, no data leaves the browser. The editor's top bar confirms each save to the device and warns when the browser refuses one
@@ -81,35 +81,35 @@ Every template renders the same linear block sequence, so switching templates ne
 
 ## Tech Stack
 
-| Purpose              | Library                                                                  |
-| -------------------- | ------------------------------------------------------------------------ |
-| Framework            | Astro (static output, React islands)                                     |
-| Hosting              | Cloudflare Workers static assets, plus one Worker for the feedback relay |
-| Email                | Resend and react-email (tells the maintainer about new feedback)         |
-| Internationalization | use-intl (English, Indonesian, French, Spanish, German, Portuguese)      |
-| UI components        | shadcn (base-ui, Vega style)                                             |
-| Icons                | Phosphor (@phosphor-icons/react)                                         |
-| Styling              | Tailwind CSS                                                             |
-| Rich text editor     | TipTap                                                                   |
-| Syntax colors        | Lezer (JSON and YAML parsers, in the paste dialog and the code mode)     |
-| Markdown             | comark (reads the Markdown of the code mode)                             |
-| Forms                | react-hook-form + zod                                                    |
-| Drag and drop        | @dnd-kit                                                                 |
-| Export               | takumi-pdf (PDF from the preview HTML, in a Web Worker), docx            |
-| SEO                  | astro-seo (head tags), @astrojs/sitemap                                  |
-| Images               | sharp (Astro builds the home page screenshot as AVIF and WebP)           |
-| Animation            | motion/react                                                             |
-| State                | zustand                                                                  |
-| Search params state  | nuqs                                                                     |
-| App routing          | wouter                                                                   |
-| Persistence          | IndexedDB (via idb)                                                      |
-| Offline              | Service worker (`apps/web/service-worker/`), web build only              |
-| Utilities            | @mobily/ts-belt                                                          |
-| Dates                | date-fns                                                                 |
-| Lint / format        | Biome (code, JSON, CSS), Prettier (Markdown, YAML)                       |
-| Tests                | Vitest, with one coverage floor for the workspace                        |
-| Git hooks            | lefthook                                                                 |
-| Repository           | pnpm workspace, moon (tasks and cache), proto (tool versions)            |
+| Purpose              | Library                                                                      |
+| -------------------- | ---------------------------------------------------------------------------- |
+| Framework            | Astro (static output, React islands)                                         |
+| Hosting              | Cloudflare Workers static assets, plus one Worker for the feedback relay     |
+| Email                | Resend and react-email (tells the maintainer about new feedback)             |
+| Internationalization | use-intl (English, Indonesian, French, Spanish, German, Portuguese, Chinese) |
+| UI components        | shadcn (base-ui, Vega style)                                                 |
+| Icons                | Phosphor (@phosphor-icons/react)                                             |
+| Styling              | Tailwind CSS                                                                 |
+| Rich text editor     | TipTap                                                                       |
+| Syntax colors        | Lezer (JSON and YAML parsers, in the paste dialog and the code mode)         |
+| Markdown             | comark (reads the Markdown of the code mode)                                 |
+| Forms                | react-hook-form + zod                                                        |
+| Drag and drop        | @dnd-kit                                                                     |
+| Export               | takumi-pdf (PDF from the preview HTML, in a Web Worker), docx                |
+| SEO                  | astro-seo (head tags), @astrojs/sitemap                                      |
+| Images               | sharp (Astro builds the home page screenshot as AVIF and WebP)               |
+| Animation            | motion/react                                                                 |
+| State                | zustand                                                                      |
+| Search params state  | nuqs                                                                         |
+| App routing          | wouter                                                                       |
+| Persistence          | IndexedDB (via idb)                                                          |
+| Offline              | Service worker (`apps/web/service-worker/`), web build only                  |
+| Utilities            | @mobily/ts-belt                                                              |
+| Dates                | date-fns                                                                     |
+| Lint / format        | Biome (code, JSON, CSS), Prettier (Markdown, YAML)                           |
+| Tests                | Vitest, with one coverage floor for the workspace                            |
+| Git hooks            | lefthook                                                                     |
+| Repository           | pnpm workspace, moon (tasks and cache), proto (tool versions)                |
 
 ## Getting Started
 
@@ -127,14 +127,14 @@ Open `http://localhost:4321`.
 
 ### Repository layout
 
-| Workspace           | What it holds                                                                                  |
-| ------------------- | ---------------------------------------------------------------------------------------------- |
-| `apps/web`          | The Astro site, the React app, and the Worker                                                  |
-| `packages/resume`   | The résumé document: model, migrations, import, interchange, storage                           |
-| `packages/i18n`     | The English, Indonesian, French, Spanish, German, and Portuguese copy, and the routing helpers |
-| `packages/ui`       | The shadcn primitives                                                                          |
-| `packages/mailing`  | The emails the Worker sends                                                                    |
-| `packages/tsconfig` | The shared TypeScript base                                                                     |
+| Workspace           | What it holds                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------------------- |
+| `apps/web`          | The Astro site, the React app, and the Worker                                                           |
+| `packages/resume`   | The résumé document: model, migrations, import, interchange, storage                                    |
+| `packages/i18n`     | The English, Indonesian, French, Spanish, German, Portuguese, and Chinese copy, and the routing helpers |
+| `packages/ui`       | The shadcn primitives                                                                                   |
+| `packages/mailing`  | The emails the Worker sends                                                                             |
+| `packages/tsconfig` | The shared TypeScript base                                                                              |
 
 Run every script from the repo root. Each project keeps its tasks in its own `moon.yml`, and the root scripts call `moon run`.
 

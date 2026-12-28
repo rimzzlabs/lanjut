@@ -88,7 +88,7 @@ Las reglas de esta guía valen con cualquiera de los dos nombres. Mantenlo corto
 Lanjut está construido en torno a estas reglas, para que te concentres en lo que escribes:
 
 1. Abre el editor y parte de una plantilla, del ejemplo, de una página en blanco o de tu CV anterior en PDF.
-2. Rellena cada sección. Cada plantilla tiene una sola columna con títulos estándar, en inglés, indonesio, francés, español, alemán o portugués.
+2. Rellena cada sección. Cada plantilla tiene una sola columna con títulos estándar, en inglés, indonesio, francés, español, alemán, portugués o chino.
 3. Sigue el indicador de preparación. Muestra lo que aún falta y cuenta solo tus propias palabras.
 4. Descarga un archivo PDF, .docx o .txt.
 

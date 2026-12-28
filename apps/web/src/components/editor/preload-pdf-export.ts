@@ -9,11 +9,12 @@ import { runPdfJobInWorker } from "./pdf-worker/pdf-worker-client";
  * left for the export itself to report.
  */
 export function preloadPdfExport(
-  resume: Pick<Resume, "templateId" | "font">,
+  resume: Pick<Resume, "templateId" | "font" | "language">,
 ): void {
   void runPdfJobInWorker("warmUp", {
     template: resolveTemplateId(resume.templateId),
     fontId: resume.font,
+    language: resume.language,
   }).catch(() => undefined);
 }
 

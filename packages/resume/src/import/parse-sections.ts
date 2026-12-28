@@ -241,7 +241,7 @@ const PROFICIENCY_WORDS = new Set([
 
 function isProficiency(word: string): boolean {
   return PROFICIENCY_WORDS.has(
-    pipe(foldLevel(word), S.replaceByRe(/[^a-z]/g, "")),
+    pipe(foldLevel(word), S.replaceByRe(/[^\p{L}]/gu, "")),
   );
 }
 
