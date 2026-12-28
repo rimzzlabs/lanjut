@@ -1,6 +1,7 @@
 import { A, D, pipe } from "@mobily/ts-belt";
 import { FIELD_SAMPLES } from "./field-samples";
 import { SEED_RESUME } from "./seed";
+import { SEED_RESUME_ES } from "./seed-es";
 import { SEED_RESUME_FR } from "./seed-fr";
 import { SEED_RESUME_ID } from "./seed-id";
 import type { Resume, ResumeLanguage } from "./types";
@@ -10,6 +11,7 @@ export const SAMPLE_RESUMES: Record<ResumeLanguage, Resume> = {
   en: SEED_RESUME,
   id: SEED_RESUME_ID,
   fr: SEED_RESUME_FR,
+  es: SEED_RESUME_ES,
 };
 
 /** Every sample person of every field, in every language. */

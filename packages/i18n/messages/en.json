@@ -15,7 +15,8 @@
     "label": "Language",
     "en": "English",
     "id": "Indonesia",
-    "fr": "Français"
+    "fr": "Français",
+    "es": "Español"
   },
   "nav": {
     "skipToContent": "Skip to main content",
@@ -206,6 +207,10 @@
           {
             "title": "Clearer guides",
             "description": "The guides page shows each guide with a preview of the sample it uses and its reading time. Inside a guide, the text is easier to read, and the other guides are listed at the end."
+          },
+          {
+            "title": "Lanjut in Spanish",
+            "description": "Lanjut is now in Spanish too. Pick Español from the language menu, or set a résumé's language to Spanish: its section headings and dates change with it, and every field of work has a Spanish sample résumé."
           }
         ],
         "1_8_4": [
@@ -1983,8 +1988,8 @@
         "answer": "Yes, you can import your résumé. Drop in a PDF, or a backup file (JSON or YAML) you saved from Lanjut. The PDF needs real text, so a scanned page or a password-protected file cannot be read. Any line Lanjut cannot place goes to a list you can copy from."
       },
       "language": {
-        "question": "Can I write my résumé in Indonesian or French?",
-        "answer": "Yes, you can write your résumé in Indonesian or French. Set the document language in the editor, and the fixed labels, such as section headings and dates, change with it. The app itself is in English, Indonesian, and French too."
+        "question": "Can I write my résumé in Indonesian, French, or Spanish?",
+        "answer": "Yes, you can write your résumé in Indonesian, French, or Spanish. Set the document language in the editor, and the fixed labels, such as section headings and dates, change with it. The app itself is in English, Indonesian, French, and Spanish too."
       },
       "photo": {
         "question": "Can I add a photo?",

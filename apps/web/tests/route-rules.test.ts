@@ -19,6 +19,7 @@ describe("legacyTarget", () => {
   it("forwards the old /editor addresses in each language", () => {
     expect(targetOf("/editor")).toBe("/workspace");
     expect(targetOf("/fr/editor/a%20b")).toBe("/fr/workspace/a%20b");
+    expect(targetOf("/es/editor/abc")).toBe("/es/workspace/abc");
     expect(targetOf("/editor?id=abc")).toBe("/workspace/abc");
   });
 

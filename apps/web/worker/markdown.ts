@@ -7,6 +7,7 @@ const MARKDOWN_TWINS: Record<string, string> = {
   "/changelog": "/changelog.md",
   "/id/changelog": "/id/changelog.md",
   "/fr/changelog": "/fr/changelog.md",
+  "/es/changelog": "/es/changelog.md",
 };
 
 export function markdownTwin(pathname: string): O.Option<string> {

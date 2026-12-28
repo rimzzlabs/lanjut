@@ -183,6 +183,10 @@ const WORKPLACE_WORDS = new Set([
   "télétravail",
   "hybride",
   "sur site",
+  "remoto",
+  "en remoto",
+  "híbrido",
+  "presencial",
 ]);
 
 function isLocationSegment(segment: string): boolean {

@@ -15,7 +15,8 @@
     "label": "Bahasa",
     "en": "Bahasa Inggris",
     "id": "Bahasa Indonesia",
-    "fr": "Bahasa Prancis"
+    "fr": "Bahasa Prancis",
+    "es": "Bahasa Spanyol"
   },
   "nav": {
     "skipToContent": "Lewati ke konten utama",
@@ -206,6 +207,10 @@
           {
             "title": "Panduan yang lebih jelas",
             "description": "Halaman panduan sekarang menampilkan tiap panduan dengan pratinjau contoh yang dipakai dan waktu bacanya. Di dalam panduan, teksnya lebih enak dibaca, dan panduan lainnya ada di bagian akhir."
+          },
+          {
+            "title": "Lanjut dalam bahasa Spanyol",
+            "description": "Lanjut sekarang juga ada dalam bahasa Spanyol. Pilih Español di menu bahasa, atau ganti bahasa CV ke Spanyol: judul bagian dan tanggalnya ikut berubah, dan tiap bidang kerja punya contoh CV dalam bahasa Spanyol."
           }
         ],
         "1_8_4": [
@@ -1983,8 +1988,8 @@
         "answer": "Iya, CV lama kamu bisa diimpor. Masukkan PDF, atau file cadangan (JSON atau YAML) yang kamu simpan dari Lanjut. PDF-nya harus berisi teks asli, jadi halaman hasil scan atau file yang dikunci kata sandi nggak bisa dibaca. Baris yang nggak bisa ditempatkan Lanjut masuk ke daftar yang bisa kamu salin."
       },
       "language": {
-        "question": "Bisa bikin CV dalam bahasa Inggris atau Prancis?",
-        "answer": "Iya, CV kamu bisa dibuat dalam bahasa Inggris atau Prancis. Atur bahasa dokumennya di editor, dan label tetap seperti judul bagian dan tanggal ikut berubah. Aplikasinya sendiri tersedia dalam bahasa Indonesia, Inggris, dan Prancis."
+        "question": "Bisa bikin CV dalam bahasa Inggris, Prancis, atau Spanyol?",
+        "answer": "Iya, CV kamu bisa dibuat dalam bahasa Inggris, Prancis, atau Spanyol. Atur bahasa dokumennya di editor, dan label tetap seperti judul bagian dan tanggal ikut berubah. Aplikasinya sendiri tersedia dalam bahasa Indonesia, Inggris, Prancis, dan Spanyol."
       },
       "photo": {
         "question": "Bisa pasang foto?",

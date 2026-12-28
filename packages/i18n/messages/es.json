@@ -1,0 +1,2241 @@
+{
+  "meta": {
+    "title": "Creador de CV gratis compatible con ATS, sin cuenta ni registro | Lanjut",
+    "description": "Crea un CV compatible con ATS gratis. Código abierto, sin cuenta ni registro: tu CV se queda en tu navegador. Exporta a PDF, Word o texto sin formato.",
+    "category": "Creador de CV",
+    "features": "Gratis y de código abierto; local primero, sin cuenta y sin subir nada; varios perfiles de CV; veinte plantillas compatibles con ATS; exportación a PDF, Word (DOCX) y texto sin formato compatibles con ATS; importación desde PDF, JSON o YAML; revisión de preparación del CV; copias de seguridad de perfiles que se mueven a otro dispositivo; inglés, indonesio y francés; funciona sin conexión",
+    "editorTitle": "Crea un CV",
+    "editorDescription": "Empieza un CV desde una página en blanco, el ejemplo, tu CV anterior o una plantilla. Gratis, sin cuenta y guardado en tu navegador.",
+    "templateTitle": "Explora las plantillas",
+    "templateDescription": "Veinte plantillas de CV gratuitas que mantienen un orden que los sistemas de seguimiento de candidatos pueden leer. Mira cada una en página completa, con el ejemplo o con tu propio CV.",
+    "changelogTitle": "Novedades",
+    "changelogDescription": "Qué cambió en cada versión de Lanjut: las funciones nuevas y las correcciones del creador de CV gratuito, de código abierto y compatible con ATS."
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "Inglés",
+    "id": "Indonesio",
+    "fr": "Francés",
+    "es": "Español"
+  },
+  "nav": {
+    "skipToContent": "Saltar al contenido principal",
+    "main": "Principal",
+    "toggleTheme": "Cambiar tema",
+    "settings": "Ajustes",
+    "animation": "Animación",
+    "animationSystem": "Sistema",
+    "animationOn": "Sí",
+    "animationOff": "No",
+    "buildResume": "Crea tu CV",
+    "exploreTemplates": "Plantillas",
+    "guides": "Guías",
+    "github": "Lanjut en GitHub",
+    "githubStars": "Lanjut en GitHub, {count} estrellas",
+    "newTab": "se abre en una pestaña nueva",
+    "menu": "Menú"
+  },
+  "tour": {
+    "controls": {
+      "skip": "Omitir",
+      "back": "Atrás",
+      "next": "Siguiente",
+      "done": "Listo"
+    },
+    "library": {
+      "welcome": {
+        "title": "Te damos la bienvenida a Lanjut",
+        "content": "Un creador de CV gratuito y local primero. Todo lo que escribes se queda en este navegador; nunca se envía nada a un servidor."
+      },
+      "create": {
+        "title": "Crea un CV",
+        "content": "Empieza un CV nuevo desde aquí. Puedes tener todos los que quieras."
+      },
+      "nav": {
+        "title": "Muévete por la app",
+        "content": "Cambia desde aquí entre tu espacio de trabajo y las plantillas."
+      },
+      "replay": {
+        "title": "Repítela cuando quieras",
+        "content": "Con este botón vuelves a ver la guía de la página en la que estás."
+      },
+      "navPhone": {
+        "title": "Muévete por la app",
+        "content": "Abre este menú para cambiar entre tu espacio de trabajo y las plantillas."
+      },
+      "replayPhone": {
+        "title": "Repítela cuando quieras",
+        "content": "Pulsa Guía en este menú para repetir el recorrido de la página en la que estás."
+      }
+    },
+    "template": {
+      "browse": {
+        "title": "Plantillas por área",
+        "content": "Cada área muestra el CV de una persona que trabaja en ella. Una plantilla solo cambia las fuentes, el espaciado y los colores, así que los analizadores de ATS siempre pueden leer tu CV."
+      },
+      "preview": {
+        "title": "Abre una",
+        "content": "Abre una plantilla para ver cada página a tamaño completo, con el ejemplo o con uno de tus CV. Después empieza un CV nuevo con ella o aplícala."
+      }
+    },
+    "editor": {
+      "preview": {
+        "title": "Vista previa en vivo",
+        "content": "Esta es tu vista previa en vivo, tal cual se exporta. Se actualiza mientras escribes y se guarda sola en este navegador."
+      },
+      "readiness": {
+        "title": "Preparación",
+        "content": "Esta barra muestra lo listo que está tu CV para enviarse. Ábrela para ver qué falta y elige un elemento para ir directo a ese campo. Solo cuentan tus propias palabras, no las del ejemplo."
+      },
+      "sections": {
+        "title": "Pestaña Contenido",
+        "content": "Completa aquí cada sección. Arrastra para reordenarlas u oculta las que no necesites; la estructura sigue siendo legible para los ATS."
+      },
+      "layout": {
+        "title": "Pestaña Diseño",
+        "content": "Cambia de plantilla desde la pestaña Diseño. Cada una solo cambia la tipografía y el espaciado, así que tu contenido y su orden de lectura nunca cambian."
+      },
+      "styling": {
+        "title": "Pestaña Estilo",
+        "content": "Da estilo a todo el CV aquí: General, Tipografía, Espaciado, Etiquetas de contacto y Colores. La densidad ajusta el espaciado con un clic y General cambia el idioma del CV."
+      },
+      "document": {
+        "title": "Pestaña Documento",
+        "content": "Descarga tu CV para enviarlo, guarda una copia en JSON o YAML, o importa un CV desde un archivo o texto pegado."
+      }
+    },
+    "editor-sheet": {
+      "preview": {
+        "title": "Vista previa en vivo",
+        "content": "Esta es tu vista previa en vivo, tal cual se exporta. Se actualiza mientras escribes y se guarda sola en este navegador."
+      },
+      "readiness": {
+        "title": "Preparación",
+        "content": "Esta barra muestra lo listo que está tu CV para enviarse. Ábrela para ver qué falta y elige un elemento para ir directo a ese campo. Solo cuentan tus propias palabras, no las del ejemplo."
+      },
+      "edit": {
+        "title": "Abre el editor",
+        "content": "Toca Editar cuando quieras para abrir este panel y hacer cambios."
+      },
+      "sections": {
+        "title": "Pestaña Contenido",
+        "content": "Completa aquí cada sección. Arrastra para reordenarlas u oculta las que no necesites; la estructura sigue siendo legible para los ATS."
+      },
+      "layout": {
+        "title": "Pestaña Diseño",
+        "content": "Cambia de plantilla desde la pestaña Diseño. Cada una solo cambia la tipografía y el espaciado, así que tu contenido y su orden de lectura nunca cambian."
+      },
+      "styling": {
+        "title": "Pestaña Estilo",
+        "content": "Da estilo a todo el CV aquí: General, Tipografía, Espaciado, Etiquetas de contacto y Colores. La densidad ajusta el espaciado con un clic y General cambia el idioma del CV."
+      },
+      "document": {
+        "title": "Pestaña Documento",
+        "content": "Descarga tu CV para enviarlo, guarda una copia en JSON o YAML, o importa un CV desde un archivo o texto pegado."
+      }
+    },
+    "profiles": {
+      "intro": {
+        "title": "Tus perfiles",
+        "content": "Ten un perfil para cada tipo de empleo o mercado laboral. Cada perfil guarda sus propios CV, y los CV nuevos empiezan con su información."
+      },
+      "list": {
+        "title": "Elige uno para editar",
+        "content": "Abre un perfil para cambiar su nombre, sus datos de contacto y su resumen. El activo aparece marcado y sus CV son los que muestra tu biblioteca."
+      },
+      "add": {
+        "title": "Añade un perfil",
+        "content": "Crea otro perfil cuando busques otro tipo de empleo o en otro país."
+      },
+      "import": {
+        "title": "Importa un perfil",
+        "content": "¿Vienes de otro dispositivo? Importa aquí su archivo de copia de seguridad. Lanjut muestra lo que añade el archivo antes de cambiar nada y nunca borra nada."
+      },
+      "backup": {
+        "title": "Haz una copia de un perfil",
+        "content": "Descarga este perfil y todos sus CV en un solo archivo, o compártelo directo a tu teléfono. Importa el archivo en otro dispositivo para seguir allí."
+      },
+      "backupNarrow": {
+        "title": "Haz una copia de un perfil",
+        "content": "Abre un perfil y busca Copia de seguridad al final de sus datos. Descarga el perfil y todos sus CV en un solo archivo, o lo comparte con otro dispositivo."
+      },
+      "switch": {
+        "title": "Cambia desde cualquier sitio",
+        "content": "Tu avatar en la barra superior cambia de perfil desde cualquier página."
+      }
+    }
+  },
+  "platform": {
+    "breadcrumb": {
+      "platform": "Espacio de trabajo",
+      "editor": "Editor",
+      "browseTemplates": "Explorar plantillas",
+      "changelog": "Novedades"
+    },
+    "changelog": {
+      "title": "Novedades",
+      "subtitle": "Historial de versiones de Lanjut",
+      "versions": "Versiones",
+      "latest": "Última",
+      "fullChangelog": "Historial completo en GitHub",
+      "entries": {
+        "2_0_0": [
+          {
+            "title": "Un aspecto totalmente nuevo",
+            "description": "Lanjut estrena color azul, logotipo y una página de inicio que carga más rápido y se desplaza con fluidez, incluso en el móvil. Las páginas se mueven con más suavidad mientras trabajas."
+          },
+          {
+            "title": "Plantillas para tu sector",
+            "description": "Explora las plantillas por sector, desde el software hasta la salud. Cada una muestra un CV de ejemplo de ese sector, con sus propios colores y su propia fuente."
+          },
+          {
+            "title": "Espacio de trabajo y Ajustes",
+            "description": "Tus CV ahora están en Espacio de trabajo. Ajustes está al final de la barra lateral, con el tema, el idioma y todas las preferencias en un solo lugar."
+          },
+          {
+            "title": "Copia de seguridad de todos tus perfiles a la vez",
+            "description": "Guarda un perfil, los que elijas o todos en un solo archivo de copia de seguridad. En un dispositivo nuevo, Lanjut te ofrece restaurarla en tu primera visita, así no empiezas de cero."
+          },
+          {
+            "title": "Sigue tus candidaturas",
+            "description": "El nuevo apartado Candidaturas guarda cada empleo al que te presentas con su etapa, los enlaces que necesitas, el CV que enviaste y tus notas. Cada tarjeta muestra hasta dónde llegó la candidatura y hace cuánto, y cada cambio se guarda mientras escribes. Pega la oferta de empleo para ver cuánto encaja tu CV y qué palabras clave le faltan."
+          },
+          {
+            "title": "Lanjut vive en la web",
+            "description": "La app de escritorio y su asistente de IA se retiran. Lanjut funciona en tu navegador y sin conexión, como antes. Si usabas la app de escritorio, exporta tus perfiles desde ella y restáuralos en lanjut.org. La página de descarga te explica cómo."
+          },
+          {
+            "title": "Guías más claras",
+            "description": "La página de guías muestra cada guía con una vista previa del ejemplo que usa y su tiempo de lectura. Dentro de una guía, el texto se lee mejor y las demás guías aparecen al final."
+          },
+          {
+            "title": "Lanjut en español",
+            "description": "Lanjut ya está en español. Elige Español en el menú de idioma, o cambia el idioma de un CV a español: los títulos de sección y las fechas cambian con él, y cada área de trabajo tiene su CV de ejemplo en español."
+          }
+        ],
+        "1_8_4": [
+          {
+            "title": "Corrección de errores",
+            "description": "La guía de la página de novedades ahora explica el historial de versiones. Antes abría la guía del panel."
+          }
+        ],
+        "1_8_3": [
+          {
+            "title": "Corrección de errores",
+            "description": "Los niveles de habilidades e idiomas ahora se muestran en el idioma del CV. Un CV en francés muestra «Avancé» y «Courant», no «Advanced» ni «Fluent»."
+          }
+        ],
+        "1_8_2": [
+          {
+            "title": "Corrección de errores",
+            "description": "La franja de agradecimientos ahora muestra a todas las personas que participaron en un cambio, como la traducción al francés. El enlace de GitHub en la parte superior de la página de inicio ahora muestra una estrella junto al número."
+          }
+        ],
+        "1_8_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "Un enlace al sitio en francés ahora muestra su propia imagen para compartir en francés, no la inglesa. En la app de escritorio, las vistas previas de los CV de tu biblioteca y de la página de plantillas vuelven a mostrar la página entera."
+          }
+        ],
+        "1_8_0": [
+          {
+            "title": "Trabaja con tu asistente de IA",
+            "description": "En la app de escritorio, abre Ajustes, luego Asistente de IA, y activa Trabajar con un asistente de IA. Después conecta el asistente que ya usas: Claude Code, Codex, Cursor, LM Studio, Claude Desktop u otro. Pídele que acorte tus viñetas, adapte tu resumen a una oferta, cambie la plantilla o cree un perfil nuevo, y tu CV cambia en pantalla. Cada cambio en un CV es un solo paso para deshacer, y te pregunta antes de eliminar un CV o guardar un archivo. Permanece desactivado hasta que lo actives, y Lanjut no envía nada a ningún servidor propio."
+          },
+          {
+            "title": "Lanjut en francés",
+            "description": "Lanjut ahora también está en francés. Elige Français en el menú de idioma o cambia el idioma de un CV a francés: los títulos de sus secciones y las fechas cambian con él, y un ejemplo en francés te muestra un CV ya relleno. Gracias a Pierrick29 por las primeras etiquetas en francés."
+          }
+        ],
+        "1_6_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "El número de estrellas de GitHub en la página de inicio ahora se mantiene al día. Antes solo cambiaba con una versión nueva."
+          }
+        ],
+        "1_6_0": [
+          {
+            "title": "Catorce plantillas nuevas",
+            "description": "Polos, Garis, Anggun, Tegas, Segar, Rapi, Lugas, Kertas, Jurnal, Kode, Mesin, Ringkas, Tengah y Elok. Cada una tiene su propia tipografía y espaciado y, como todas las plantillas, mantiene el orden que lee un sistema de seguimiento de candidatos."
+          },
+          {
+            "title": "Colores para tu CV",
+            "description": "Elige un color para tu nombre, los títulos de sección, las líneas y los enlaces en la pestaña Estilo. Todos los colores se leen bien: Lanjut rechaza los que son demasiado claros sobre blanco."
+          },
+          {
+            "title": "Etiquetas de contacto",
+            "description": "Muestra una palabra corta, como LinkedIn, en lugar de una dirección larga. El enlace sigue abriendo la dirección completa, y Lanjut te avisa cuando una etiqueta la oculta a los sistemas de seguimiento de candidatos."
+          },
+          {
+            "title": "Una página de descarga para la app de escritorio",
+            "description": "lanjut.org/download elige el instalador adecuado para tu ordenador y empieza la descarga al instante, con una nota de agradecimiento y un botón para reintentar. También explica qué hacer cuando macOS o Windows te avisan la primera vez que abres la app."
+          },
+          {
+            "title": "Una página de inicio más clara",
+            "description": "La página de inicio ahora muestra el propio editor y reúne todas las funciones en un solo lugar: perfiles de CV, plantillas, importación, exportación, uso sin conexión y más. El menú superior enlaza las plantillas, las guías y la página de descarga."
+          },
+          {
+            "title": "Vistas previas de plantillas a tamaño completo en la guía",
+            "description": "La guía del ejemplo de CV para ATS ahora muestra cinco plantillas. Toca una para ver todas las páginas a tamaño completo y elígela con un clic."
+          }
+        ],
+        "1_5_0": [
+          {
+            "title": "Guías más a mano",
+            "description": "La página de inicio y la de plantillas ahora enlazan con las guías: la pregunta sobre los sistemas de seguimiento de candidatos lleva a la guía práctica, y la página de plantillas lleva a un ejemplo completo en cada plantilla."
+          }
+        ],
+        "1_4_0": [
+          {
+            "title": "Guías",
+            "description": "Dos guías nuevas, en inglés e indonesio: un ejemplo completo de CV para ATS mostrado en las seis plantillas, y cómo hacer un CV compatible con ATS paso a paso. Las encuentras en Guías, al final de la página de inicio."
+          }
+        ],
+        "1_3_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "Cada respuesta de la página de inicio ahora se entiende por sí sola, así que los buscadores y las herramientas de IA la citan bien. La página de privacidad muestra cuándo se actualizó por última vez."
+          }
+        ],
+        "1_3_0": [
+          {
+            "title": "Una página de privacidad",
+            "description": "Una nueva página de privacidad, enlazada al final de la página de inicio, enumera lo que se queda en tu dispositivo y cada vez que Lanjut se comunica con un servidor."
+          },
+          {
+            "title": "Corrección de errores",
+            "description": "En indonesio, la app ahora dice CV en todas partes en lugar de resume. La página de plantillas tiene una breve introducción y varias frases en indonesio ahora suenan más naturales."
+          }
+        ],
+        "1_2_0": [
+          {
+            "title": "Plantillas en el menú",
+            "description": "El menú de la parte superior de la página de inicio ahora tiene un enlace «Explorar plantillas», y su botón principal dice «Crear un CV». Las páginas del editor y de plantillas también tienen nombres más cortos en la pestaña del navegador."
+          }
+        ],
+        "1_1_0": [
+          {
+            "title": "Un CV de ejemplo en indonesio",
+            "description": "En indonesio, el CV de ejemplo ahora también está en indonesio, con títulos y fechas en ese idioma. Lo ves en la página de inicio, en la de plantillas y al empezar un CV nuevo desde el ejemplo."
+          },
+          {
+            "title": "Corrección de errores",
+            "description": "Los lectores de pantalla y los buscadores ahora encuentran un único título principal claro en la página de inicio, la de plantillas y la de comentarios. La página de inicio responde primero a «¿Qué es Lanjut?» entre sus preguntas, y la página de inicio en indonesio ahora dice CV en todo el texto. Al importar un PDF de un CV en indonesio ahora se conservan sus fechas, una lista de idiomas que empieza por «Bahasa» y una dirección que ocupa una segunda línea."
+          }
+        ],
+        "1_0_0": [
+          {
+            "title": "Lanjut 1.0, ahora en Windows y Linux",
+            "description": "La app de escritorio ahora funciona en Windows y Linux, además de en Mac. Es el mismo editor, sigue funcionando sin conexión y tus CV se quedan en tu propio equipo. Descárgala desde la página de inicio. La app ya no es una beta."
+          }
+        ],
+        "0_26_4": [
+          {
+            "title": "Corrección de errores",
+            "description": "En Windows, las páginas ya no muestran dos barras de desplazamiento grises en los bordes. En una pantalla ancha, tu biblioteca y las plantillas ahora usan todo el ancho de la ventana en lugar de una columna estrecha en el centro."
+          }
+        ],
+        "0_26_3": [
+          {
+            "title": "Una página de inicio más rápida",
+            "description": "La página de inicio ahora se abre más rápido, sobre todo en el móvil. El CV de ejemplo aparece al instante y la página sigue fluida mientras Lanjut vuelve a leer el PDF. Descargar o importar un PDF tampoco congela ya la página."
+          },
+          {
+            "title": "Corrección de errores",
+            "description": "Los botones verdes de la página de inicio son un poco más oscuros, así que su texto se lee mejor. Los lectores de pantalla ahora leen cada plantilla con el nombre que ves."
+          }
+        ],
+        "0_26_2": [
+          {
+            "title": "Corrección de errores",
+            "description": "En un móvil o una tableta, las vistas previas de plantillas en los pasos para crear un CV ahora muestran cada plantilla tal como es. Antes el texto aparecía centrado."
+          }
+        ],
+        "0_26_1": [
+          {
+            "title": "Las páginas aparecen al instante",
+            "description": "Al abrir tu biblioteca, las plantillas, tus perfiles o un CV en el navegador, el diseño de la página aparece de inmediato y tu contenido se rellena un momento después. La animación de carga que cubría toda la página ya no aparece ahí."
+          }
+        ],
+        "0_26_0": [
+          {
+            "title": "Modo desarrollador: tu CV como texto",
+            "description": "Activa el Modo desarrollador en Preferencias y el editor añade un selector Formulario y Código. El modo código muestra tu CV como Markdown, YAML o JSON, solo o junto a la página, y la página sigue el texto mientras escribes. Lanjut no aplica un texto que tenga un error, así que tu CV se queda como estaba. El Modo desarrollador está desactivado hasta que lo actives."
+          }
+        ],
+        "0_25_0": [
+          {
+            "title": "Solo una pestaña edita a la vez",
+            "description": "Si abres el mismo CV o perfil en dos pestañas, solo una lo edita. La otra indica que está abierto en otro sitio, y Editar aquí traslada la edición a esa pestaña. Tu biblioteca y tu lista de perfiles ahora también se actualizan entre pestañas."
+          }
+        ],
+        "0_24_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "Si el mismo CV o perfil está abierto en dos pestañas, guardar en una ya no sobrescribe los cambios hechos en la otra. Lanjut te pregunta qué versión conservar y puede guardar la tuya como copia."
+          }
+        ],
+        "0_24_0": [
+          {
+            "title": "Funciona sin conexión",
+            "description": "Tras tu primera visita a la app, Lanjut abre, guarda y exporta sin internet. Un PDF en una plantilla que aún no has usado necesita internet una vez, para obtener sus fuentes."
+          }
+        ],
+        "0_23_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "Si una copia antigua de Lanjut sigue abierta en otra pestaña, ya no guarda encima de un CV que una copia más nueva cambió. Te lo avisa y te pide que actualices la página."
+          }
+        ],
+        "0_23_0": [
+          {
+            "title": "Pega o suelta tu foto",
+            "description": "El campo de foto en Información personal ahora acepta una imagen que pegues o sueltes. Copia una foto, abre Información personal y pulsa Ctrl+V o Cmd+V. O arrastra el archivo de imagen hasta el campo de foto."
+          }
+        ],
+        "0_22_0": [
+          {
+            "title": "Empieza por tus habilidades",
+            "description": "El menú de orden de secciones, junto a deshacer y rehacer sobre la vista previa, ahora ofrece Habilidades primero. Mueve las Habilidades justo debajo de tu resumen, para un CV que empieza por lo que sabes hacer. Experiencia primero recupera el orden estándar. Tus entradas siguen mostrándose de la más reciente a la más antigua."
+          }
+        ],
+        "0_21_3": [
+          {
+            "title": "Corrección de errores",
+            "description": "Al importar un PDF creado por Lanjut ahora se recuperan la línea de contexto de la empresa, los enlaces de empresas y proyectos y el emisor de cada certificado, y se leen bien los diseños Ketat y Luasa. El texto que el PDF imprime en mayúsculas sigue volviendo en mayúsculas."
+          }
+        ],
+        "0_21_2": [
+          {
+            "title": "Corrección de errores",
+            "description": "El ruso y otros textos en cirílico ahora se imprimen en tu PDF con todas las plantillas y fuentes. Con las fuentes predeterminadas antes salían en blanco. Letras como ł, ő y ş de otros idiomas europeos también se imprimen ahora."
+          }
+        ],
+        "0_21_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "En el historial de versiones faltaba la versión 0.21.0. Ya está."
+          }
+        ],
+        "0_21_0": [
+          {
+            "title": "Todas las versiones en un solo lugar",
+            "description": "El historial de versiones ahora tiene su propia página, Novedades, en Otros, dentro de la barra lateral. Enumera cada versión de Lanjut, de la más reciente a la más antigua, con su fecha y lo que cambió, y cada versión enlaza con su publicación en GitHub. El pie de la página de inicio también enlaza con ella."
+          }
+        ],
+        "0_20_3": [
+          {
+            "title": "Corrección de errores",
+            "description": "En móviles y tabletas, la vista previa de una plantilla ahora se abre en un panel que sube desde la parte inferior de la pantalla, y toda la página se ajusta a su ancho."
+          }
+        ],
+        "0_20_2": [
+          {
+            "title": "Corrección de errores",
+            "description": "En los móviles, el icono y la etiqueta de cada mosaico de Crear un CV nuevo ahora quedan alineados."
+          }
+        ],
+        "0_20_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "Corregimos dos errores en el móvil. En iPhone, la hoja de la demostración de la página de inicio ahora se mueve al arrastrarla. Además, la página de inicio ya no se desplaza hacia los lados."
+          }
+        ],
+        "0_20_0": [
+          {
+            "title": "Una vista previa de enlace más clara",
+            "description": "Cuando compartes un enlace a Lanjut en un chat o una publicación, su imagen de vista previa ahora dice qué es Lanjut: un creador de CV gratuito y de código abierto que no necesita cuenta y guarda tu CV en tu dispositivo. Junto al texto aparece una página de CV. Un enlace a la web en indonesio tiene su propia imagen, escrita en indonesio."
+          }
+        ],
+        "0_19_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "Las personas que construyen Lanjut ahora aparecen en la página de inicio en cuanto se abre. Antes, sus caras seguían siendo círculos grises hasta que te desplazabas hasta ellas."
+          }
+        ],
+        "0_19_0": [
+          {
+            "title": "Mira tu CV antes de crearlo",
+            "description": "Crear un CV ahora son tres pasos cortos: por dónde empezar, qué plantilla y un nombre. En una pantalla grande, una vista previa junto a los pasos muestra cada página mientras eliges, incluso con un archivo que importas. En el móvil, desliza para ver las plantillas."
+          },
+          {
+            "title": "Perfiles para cada tipo de trabajo",
+            "description": "Crea un perfil para cada tipo de trabajo o de mercado laboral. Cada perfil guarda sus propios CV, y cada CV nuevo empieza con su nombre, sus datos de contacto y su resumen. Gestiona los perfiles en la nueva página Perfiles y cambia de uno a otro desde tu avatar en la barra superior. Un breve recorrido te guía la primera vez que la abres. El tema, el idioma y la animación ahora están en Preferencias, en el mismo menú."
+          },
+          {
+            "title": "Una biblioteca que empieza donde lo dejaste",
+            "description": "Tu biblioteca ahora se abre con el último CV que editaste, a un clic del editor. Debajo, crea un CV nuevo desde una página en blanco, el ejemplo, un archivo o una plantilla. Cada CV muestra su plantilla, y puedes ordenar por nombre o por última edición y alternar entre cuadrícula y lista."
+          },
+          {
+            "title": "Prueba una plantilla en tu propio CV",
+            "description": "La página de plantillas ahora muestra cada plantilla a tamaño completo, con todas sus páginas. Mírala con el ejemplo o con uno de tus CV y aplícala con un clic. Si cambias de opinión, Deshacer en el editor recupera la plantilla anterior."
+          },
+          {
+            "title": "Una barra lateral que se pliega en iconos",
+            "description": "Si ocultas la barra lateral, ahora se pliega en una fina fila de iconos en lugar de salir de la pantalla. Pasa el cursor sobre un icono para ver su nombre. Abierta, muestra tus cinco CV más recientes."
+          },
+          {
+            "title": "Conoce a las personas detrás de Lanjut",
+            "description": "Tu biblioteca ahora da las gracias a todas las personas que construyen Lanjut, con una forma directa de unirte a ellas: traducirlo, corregir un error o crear una función."
+          },
+          {
+            "title": "Comentarios que se resuelven más rápido",
+            "description": "Enviar comentarios ahora te guía por lo que más ayuda: lo que hiciste, lo que esperabas y lo que pasó en su lugar. Mientras escribes, muestra informes parecidos al tuyo, te dice exactamente qué adjunta y te da el enlace a la incidencia cuando se crea. También puedes señalar una palabra o una traducción incorrectas."
+          },
+          {
+            "title": "Tu PDF ahora coincide con la vista previa",
+            "description": "Las descargas en PDF ahora se dibujan a partir de la misma página que ves en el editor, así que las fuentes, los tamaños y el espaciado del archivo coinciden con la vista previa. El texto sigue siendo seleccionable para los sistemas de seguimiento de candidatos."
+          },
+          {
+            "title": "Desactiva las animaciones",
+            "description": "Un nuevo menú de ajustes en la barra superior reúne tu idioma y un interruptor de animación. Elige Desactivada para detener el movimiento en pantalla, o Sistema para seguir tu dispositivo. El interruptor de tema está justo al lado."
+          },
+          {
+            "title": "Sabe que tu CV está guardado",
+            "description": "La barra superior del editor ahora muestra cuándo se guarda tu CV en este dispositivo. Si el navegador se niega a guardar, te avisa al instante y te explica cómo conservar una copia."
+          },
+          {
+            "title": "Mira lo listo que está tu CV",
+            "description": "Una barra sobre la vista previa de tu CV muestra lo listo que está para enviar, de 0 % a Listo para enviar. Ábrela para ver qué falta y elige un elemento para ir directo a ese campo. Solo cuentan tus propias palabras, no las del ejemplo. La primera tarjeta de la biblioteca muestra la misma puntuación como un anillo."
+          },
+          {
+            "title": "Más espacio para la vista previa en pantallas grandes",
+            "description": "En una pantalla ancha, el panel de edición mantiene un ancho cómodo y la vista previa de la página aprovecha el espacio extra."
+          },
+          {
+            "title": "Un primer PDF más rápido",
+            "description": "Tu primera descarga en PDF ahora empieza antes. El editor prepara el generador de PDF mientras abres la descarga y carga solo las fuentes que usa tu plantilla."
+          },
+          {
+            "title": "Una pestaña Estilo",
+            "description": "La fuente, los tamaños, el espaciado y el idioma del CV ahora tienen su propia pestaña Estilo, agrupados en Tipografía, Espaciado y General. Cada control deslizante muestra su valor, cada grupo tiene su propio restablecimiento y una opción de Densidad (Compacta, Equilibrada, Aireada) ajusta el espaciado con un clic."
+          },
+          {
+            "title": "Una pestaña Documento más clara",
+            "description": "La pestaña Documento ahora se agrupa en Descargar, Copia de seguridad e Importar. Cada formato de descarga indica cuándo usarlo, y una copia en JSON o YAML se puede copiar o descargar en un solo lugar."
+          },
+          {
+            "title": "Formularios que aprovechan un panel más ancho",
+            "description": "Arrastra el panel de edición para hacerlo más ancho y los campos de cada sección se colocan lado a lado en dos columnas."
+          },
+          {
+            "title": "Pega JSON o YAML",
+            "description": "Pega en la pestaña Documento un CV que copiaste como JSON o YAML. El texto se muestra en color y cualquier error aparece antes de importarlo."
+          },
+          {
+            "title": "Haz una copia de seguridad de un perfil",
+            "description": "Descarga un perfil con todos sus CV en un solo archivo pequeño e impórtalo en otro dispositivo para seguir allí. En el móvil, Compartir lo envía por AirDrop, Nearby Share o una app en la nube. Nada va a un servidor, y una importación nunca borra nada: si ambos dispositivos tienen un CV, gana el más reciente."
+          },
+          {
+            "title": "Corrección de errores",
+            "description": "Durante un recorrido guiado, el botón al que apunta un paso ya no reacciona a un clic ni a una tecla, así que el recorrido no puede abrir un menú ni una hoja bajo su propia tarjeta. Al importar un CV en PDF, cada enlace ahora va a su propio campo, como tu sitio web o el enlace de un certificado, en lugar de mostrar la dirección como texto."
+          }
+        ],
+        "0_18_0": [
+          {
+            "title": "Añade contexto sobre una empresa",
+            "description": "Las entradas de experiencia y de prácticas ahora tienen un campo opcional de contexto de la empresa para explicar brevemente un empleador poco conocido. Aparece en todas las vistas previas y exportaciones antes de tus logros."
+          }
+        ],
+        "0_17_2": [
+          {
+            "title": "Corrección de errores",
+            "description": "En el móvil, la demostración de CV de la página de inicio se salía mucho del borde de la pantalla y hacía que toda la página fuera demasiado ancha. Ahora cabe."
+          }
+        ],
+        "0_17_1": [
+          {
+            "title": "La app de Mac puede actualizarse sola",
+            "description": "Cuando sale una versión nueva, la app de Mac ahora te la ofrece. Comprueba como máximo una vez cada pocos días, y no se instala nada hasta que hagas clic."
+          },
+          {
+            "title": "Corrección de errores",
+            "description": "En la app de Mac, la barra lateral tapaba la página al abrir la app y el botón para ocultarla no hacía nada. Ambos problemas están corregidos."
+          }
+        ],
+        "0_17_0": [
+          {
+            "title": "La app de Mac busca actualizaciones",
+            "description": "La app de Mac ahora busca versiones nuevas. Esta versión salió sin los archivos que necesita una actualización, así que las actualizaciones solo empezaron a funcionar en la 0.17.1."
+          }
+        ],
+        "0_16_2": [
+          {
+            "title": "Corrección de errores",
+            "description": "En la app de Mac, la barra lateral se abría encima de la página y su botón para plegarla no hacía nada hasta que cambiabas de idioma. Ahora la ventana se organiza bien al abrirse."
+          }
+        ],
+        "0_16_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "La versión 0.16.0 salió sin la app de Mac adjunta, así que el botón de descarga de la página de inicio llevaba a una versión vacía. Ahora la app está ahí."
+          }
+        ],
+        "0_16_0": [
+          {
+            "title": "Lanjut en tu Mac",
+            "description": "Ya hay una app de Mac. Es el mismo creador que ya usas, pero en tu propio equipo, y sigue funcionando sin conexión. Tus CV se quedan en ese equipo. Descárgala desde el enlace de la página de inicio. Es una versión beta y Apple todavía no la ha firmado, así que macOS te pedirá confirmación la primera vez que la abras."
+          },
+          {
+            "title": "Una página para comentarios",
+            "description": "Los informes de errores y las peticiones de funciones ahora tienen su propia página, así que puedes enviar uno desde cualquier lugar, incluida la app de Mac. Sigues sin necesitar una cuenta de GitHub."
+          }
+        ],
+        "0_15_0": [
+          {
+            "title": "Preparando la app de Mac",
+            "description": "Esta versión construyó la mayor parte de la app de Mac. El logotipo de Lanjut aparece mientras arranca, puedes enviar comentarios desde dentro, los enlaces se abren en tu navegador y al exportar te pregunta dónde guardar el archivo. El enlace de descarga llegó en la versión siguiente."
+          }
+        ],
+        "0_14_0": [
+          {
+            "title": "Añade una foto a tu encabezado",
+            "description": "Ahora puedes poner una foto en tu CV. Es opcional y viene desactivada. Añádela en Información personal y elige el tamaño, el redondeo de las esquinas y la posición. Se incluye en las exportaciones a PDF y Word, y el texto de tu CV sigue siendo totalmente legible para los analizadores."
+          },
+          {
+            "title": "Un aspecto nuevo",
+            "description": "Lanjut tiene un logotipo nuevo y una página de inicio rediseñada. Las vistas previas que ves allí las dibujan las plantillas reales, así que lo que ves es exactamente lo que obtienes."
+          },
+          {
+            "title": "Apoya a Lanjut",
+            "description": "Lanjut es gratuito y siempre lo será. Si te ha ayudado, ahora puedes apoyar el desarrollo a través de Saweria o SociaBuzz, desde la barra lateral o el pie de página."
+          }
+        ],
+        "0_13_0": [
+          {
+            "title": "Un enlace más en tu encabezado",
+            "description": "Un nuevo campo opcional Enlace junto a LinkedIn, en Información personal, para tu portafolio, GitHub o cualquier otra cosa. Se muestra en la vista previa y en todas las exportaciones, y la importación de un PDF también lo detecta."
+          }
+        ],
+        "0_12_0": [
+          {
+            "title": "Deshacer y rehacer",
+            "description": "Cambia de opinión con libertad: ahora puedes deshacer y rehacer cualquier edición, desde escribir y borrar entradas hasta el orden de las secciones y los ajustes de diseño. Usa las flechas junto a las pestañas de la barra lateral o Ctrl/Cmd+Z, y cada campo de texto conserva su propio historial mientras escribes."
+          },
+          {
+            "title": "Una sección a la vez",
+            "description": "La lista del editor ahora mantiene abierta una sola sección, así que el formulario en el que trabajas sigue a la vista en lugar de empujar a los demás fuera de la pantalla."
+          },
+          {
+            "title": "Corrección de errores",
+            "description": "Corregimos tres errores que nos comunicaron: los enlaces de tus exportaciones ahora se pueden pulsar, ya no aparece un guion suelto en la línea de contacto del PDF y las ubicaciones van al campo correcto cuando importas un PDF."
+          }
+        ],
+        "0_11_0": [
+          {
+            "title": "Ubicación de la empresa",
+            "description": "Las entradas de experiencia y de prácticas ahora incluyen una ubicación, que se muestra junto al empleador en la vista previa, el PDF y todas las demás exportaciones. Las ubicaciones de formación también se muestran, en lugar de quedar ocultas."
+          }
+        ],
+        "0_10_2": [
+          {
+            "title": "Corrección de errores",
+            "description": "Una entrada de tu PDF ya no se parte entre dos páginas. Cuando una entrada no cabe al final de una página, pasa entera a la siguiente, como en la vista previa."
+          }
+        ],
+        "0_10_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "Corregimos dos errores. Las palabras con fi o fl de tu PDF ahora salen completas cuando una herramienta extrae el texto. «fintech» antes salía como «fntech», y algunos sistemas de seguimiento de candidatos leen los PDF así. En la sección Proyectos, ahora el enlace es el nombre del proyecto, no tu puesto."
+          }
+        ],
+        "0_10_0": [
+          {
+            "title": "Comentarios sin cuenta de GitHub",
+            "description": "Informa de un error o pide una función desde la propia app; nosotros creamos la incidencia en GitHub por ti con el nombre que indiques, protegida por una verificación rápida."
+          },
+          {
+            "title": "Exportar e importar JSON y YAML",
+            "description": "Copia o descarga tu CV como JSON o YAML, e impórtalo de vuelta sin pérdidas. El texto enriquecido viaja como Markdown sencillo."
+          },
+          {
+            "title": "Oculta secciones",
+            "description": "Cada sección, incluido el Resumen, ahora tiene un interruptor con forma de ojo en la lista del editor. Las secciones ocultas conservan su contenido, pero desaparecen de la vista previa y de todas las exportaciones hasta que las vuelvas a mostrar."
+          },
+          {
+            "title": "Oculta los iconos de contacto",
+            "description": "Un nuevo interruptor en la pestaña Documento oculta los pequeños iconos junto a tus datos de contacto, para un encabezado más sobrio en la vista previa y el PDF. El texto de contacto siempre se mantiene."
+          },
+          {
+            "title": "Espaciado entre secciones",
+            "description": "Un control deslizante en la pestaña Documento ajusta el espacio sobre cada sección, tanto en la vista previa como en el PDF. Ábrelo para un diseño aireado, o redúcelo por debajo del valor de cada plantilla hasta que las secciones queden pegadas."
+          },
+          {
+            "title": "Elige tu fuente",
+            "description": "Elige entre quince fuentes aptas para CV, agrupadas en sans, serif y mono, y todo el documento las sigue en la vista previa y el PDF. Cada plantilla conserva su fuente predeterminada hasta que elijas, y la vista previa ahora usa exactamente los mismos archivos de fuente que incluye el PDF."
+          },
+          {
+            "title": "Interlineado y espaciado entre letras",
+            "description": "Dos controles deslizantes más en la pestaña Documento, que parten de los valores reales de cada plantilla: reduce o aumenta el interlineado y el espaciado entre letras, ambos limitados al rango en que el texto del PDF aún se extrae bien, así tu estilo nunca te cuesta la lectura por los ATS."
+          },
+          {
+            "title": "Control del tamaño de fuente",
+            "description": "Cambia el tamaño de tu nombre, de los títulos de sección y del texto del cuerpo por separado desde la pestaña Documento. Cada control escala su grupo sobre las proporciones de la plantilla, así que un nombre más grande nunca aplasta el resto, y la vista previa y el PDF van a la par."
+          }
+        ],
+        "0_9_3": [
+          {
+            "title": "Corrección de errores",
+            "description": "Un CV eliminado podía volver después de recargar la página. Ahora, al eliminarlo se borra de tu dispositivo al instante, y Deshacer aún lo recupera mientras corre la cuenta atrás. El fondo del recorrido guiado también se distingue mejor en el tema oscuro."
+          }
+        ],
+        "0_9_2": [
+          {
+            "title": "Corrección de errores",
+            "description": "La página de inicio carga más rápido en el móvil, porque sus capturas ahora se descargan al tamaño en que las muestra tu pantalla. El cambio de idioma también funciona mejor con lectores de pantalla."
+          }
+        ],
+        "0_9_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "Un problema impedía que las nuevas versiones de Lanjut salieran: el código de exportación a PDF y Word hacía el sitio demasiado grande para publicarlo. Está corregido y las actualizaciones vuelven a salir."
+          }
+        ],
+        "0_9_0": [
+          {
+            "title": "Importar desde PDF",
+            "description": "Empieza un CV nuevo a partir de un PDF que ya tengas. Lanjut lo lee en tu navegador y rellena las secciones para que las ajustes."
+          },
+          {
+            "title": "Secciones personalizadas",
+            "description": "Añade tus propias secciones además de las incluidas, ya sea como un bloque de texto enriquecido o como una lista de entradas."
+          },
+          {
+            "title": "Reordena las certificaciones",
+            "description": "Arrastra las certificaciones al orden que quieras, igual que ya funcionan las habilidades y los idiomas."
+          },
+          {
+            "title": "Oculta el nivel",
+            "description": "Desactiva el nivel de dominio en habilidades e idiomas cuando prefieras solo enumerarlos, con un interruptor en cada sección."
+          },
+          {
+            "title": "Columnas de idiomas",
+            "description": "Muestra tus idiomas en una columna o en dos, igual que el control de diseño que ya existe en Habilidades."
+          },
+          {
+            "title": "Deshacer una eliminación",
+            "description": "Eliminar un CV ahora espera diez segundos y muestra un botón Deshacer, así es fácil recuperar uno borrado por error."
+          },
+          {
+            "title": "Duplica un CV",
+            "description": "Copia cualquier CV desde su menú para crear una versión nueva sin empezar de cero."
+          }
+        ],
+        "0_8_0": [
+          {
+            "title": "Diseño de habilidades en columnas",
+            "description": "Un interruptor en la sección Habilidades alterna entre una y dos columnas, y tu elección pasa a la vista previa y a todas las exportaciones."
+          },
+          {
+            "title": "Las entradas más recientes primero",
+            "description": "El editor muestra tus entradas de la más reciente a la más antigua, igual que en la vista previa, así los formularios y tu CV siempre coinciden."
+          },
+          {
+            "title": "Nueva barra de navegación en la página de inicio",
+            "description": "La página de inicio tiene una nueva barra de navegación, con un menú que se abre bien en el móvil."
+          },
+          {
+            "title": "Progreso de carga de la página",
+            "description": "Al moverte entre páginas aparece una fina barra de progreso en la parte superior, para que tengas respuesta al instante mientras carga."
+          }
+        ],
+        "0_7_0": [
+          {
+            "title": "Sección de prácticas",
+            "description": "Enumera las prácticas como entradas propias, separadas de los puestos a tiempo completo, con los mismos campos que Experiencia."
+          },
+          {
+            "title": "Sección de proyectos",
+            "description": "Da a los proyectos personales, al trabajo de código abierto y a todo lo que hayas publicado su propio espacio, cada uno con nombre, enlace, fechas y descripción."
+          },
+          {
+            "title": "Vista previa de un CV en blanco",
+            "description": "Un CV en blanco muestra un marcador de vista previa en tu biblioteca en lugar de una tarjeta blanca vacía, así un CV nuevo se ve cuidado hasta que empiezas a escribir."
+          }
+        ],
+        "0_6_0": [
+          {
+            "title": "Bahasa Indonesia",
+            "description": "Cambia toda la interfaz entre inglés e indonesio cuando quieras con el selector de idioma de la barra de navegación."
+          },
+          {
+            "title": "Idioma por CV",
+            "description": "Elige inglés o indonesio para cada documento, y los títulos de sección y las fechas de tus exportaciones a PDF, DOCX y TXT siguen esa elección."
+          },
+          {
+            "title": "Reordena habilidades e idiomas",
+            "description": "Agarra el asa junto a una entrada y arrástrala a su sitio, o usa el teclado para moverla. El nuevo orden pasa directo a la vista previa y a todas las exportaciones."
+          },
+          {
+            "title": "Avisos en secciones vacías",
+            "description": "En lugar de un botón solitario, cada sección sin entradas muestra un breve aviso de qué añadir."
+          },
+          {
+            "title": "Degradado renovado en el título de inicio",
+            "description": "El título principal de la página de inicio tiene un nuevo degradado, ajustado para el modo claro y el oscuro."
+          }
+        ],
+        "0_5_0": [
+          {
+            "title": "Cambia de plantilla en el editor",
+            "description": "La nueva pestaña Diseño muestra tu CV dibujado en cada plantilla, y un clic aplica tu elección."
+          },
+          {
+            "title": "Empieza con un CV en blanco",
+            "description": "Desmarca “Rellenar con contenido de ejemplo” en el cuadro de creación para empezar con un documento en blanco en lugar del CV de ejemplo."
+          },
+          {
+            "title": "Secciones que se pueden vaciar",
+            "description": "Cada entrada tiene un botón para eliminarla, y al quitar la última, la sección desaparece de la vista previa hasta que añadas otra."
+          }
+        ],
+        "0_4_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "En pantallas pequeñas, los botones de la barra superior vuelven a ir en una fila, y el botón de cerrar de los paneles laterales es redondeado como los demás controles."
+          }
+        ],
+        "0_4_0": [
+          {
+            "title": "Sección de organizaciones",
+            "description": "Destaca tus funciones de voluntariado, de estudiante y de comunidad con fechas y logros, igual que la experiencia laboral. Aparece en todas las plantillas y exportaciones, y los CV existentes la reciben automáticamente."
+          },
+          {
+            "title": "Actualizaciones de la app más seguras",
+            "description": "Se guarda una copia de seguridad en tu dispositivo antes de cualquier actualización del formato de datos, y un CV que la app aún no puede leer se marca con un aviso en lugar de desaparecer."
+          },
+          {
+            "title": "Recorrido guiado",
+            "description": "Un recorrido guiado te lleva por el espacio de trabajo, las plantillas y el editor en tu primera visita."
+          },
+          {
+            "title": "Presentación en la página de inicio",
+            "description": "La página de inicio explica cómo funciona Lanjut y termina con una forma de empezar un CV nuevo con un clic."
+          },
+          {
+            "title": "Informa de errores y peticiones",
+            "description": "Informa de un error o pide una función desde la barra lateral; nosotros rellenamos la incidencia de GitHub por ti."
+          },
+          {
+            "title": "Paneles para el móvil",
+            "description": "En el móvil, los cuadros de diálogo se abren como paneles que son más fáciles de alcanzar y de deslizar para cerrarlos."
+          }
+        ],
+        "0_3_1": [
+          {
+            "title": "Corrección de errores",
+            "description": "La imagen que aparece al compartir un enlace a Lanjut hacía el sitio demasiado grande para publicarlo, así que las nuevas versiones no podían salir. Ahora es un archivo de imagen sencillo y las actualizaciones vuelven a salir."
+          }
+        ],
+        "0_3_0": [
+          {
+            "title": "Explorador de plantillas",
+            "description": "Explora las plantillas en su propia página, con búsqueda y ordenación."
+          },
+          {
+            "title": "Cinco plantillas nuevas",
+            "description": "Ketat, Luasa, Tebal, Klasik y Ketik."
+          },
+          {
+            "title": "Miniaturas en vivo",
+            "description": "Las tarjetas de plantillas y de CV muestran una miniatura en vivo de tu documento real."
+          },
+          {
+            "title": "Barra lateral y acciones rápidas",
+            "description": "La barra lateral resalta dónde estás, y cada CV tiene un menú de acciones rápidas."
+          }
+        ],
+        "0_2_0": [
+          {
+            "title": "Exporta tu CV",
+            "description": "Guarda tu CV como PDF, DOCX o texto sin formato."
+          },
+          {
+            "title": "Texto enriquecido en la vista previa",
+            "description": "La negrita, la cursiva, los enlaces y las listas se ven en la vista previa en vivo."
+          },
+          {
+            "title": "Secciones completas en el editor",
+            "description": "El editor cubre el resumen, la experiencia, la formación, las habilidades, las certificaciones y los idiomas."
+          }
+        ]
+      }
+    },
+    "download": {
+      "trigger": "CV",
+      "srDownload": "Descargar",
+      "title": "Descargar CV",
+      "description": "Elige un formato y ponle nombre a tu archivo."
+    },
+    "menu": {
+      "label": "Menú",
+      "downloadResume": "Descargar CV"
+    },
+    "sidebar": {
+      "localFirst": "Local primero",
+      "tagline": "Creador de CV para ATS",
+      "workspace": "Espacio de trabajo",
+      "browseTemplate": "Explorar plantillas",
+      "tracker": "Candidaturas",
+      "other": "Otros",
+      "support": "Ayuda",
+      "guide": "Guía",
+      "reportBug": "Reportar un error",
+      "featureRequest": "Sugerir una función",
+      "myResume": "Mis CV",
+      "pages": "Páginas",
+      "settings": "Ajustes",
+      "createResume": "Crear CV",
+      "itemMenu": "Menú",
+      "modify": "Modificar <b>{title}</b>",
+      "rename": "Renombrar",
+      "duplicate": "Duplicar",
+      "copyOf": "Copia de {title}",
+      "delete": "Eliminar",
+      "label": "Navegación de la app",
+      "feedback": "Enviar comentarios",
+      "version": "Versión {version}",
+      "changelog": "Novedades",
+      "darkTheme": "Tema oscuro",
+      "moreSettings": "Más ajustes"
+    },
+    "toolbar": {
+      "searchResume": "Buscar en tus CV",
+      "newResume": "Nuevo CV",
+      "sortNameAsc": "Nombre (A–Z)"
+    },
+    "emptyState": {
+      "title": "Aún no hay CV",
+      "description": "Todavía no hay nada guardado en este dispositivo. Empieza desde un ejemplo con tu perfil o elige antes una plantilla.",
+      "browseTemplates": "Explorar plantillas",
+      "startSample": "Empezar desde un ejemplo",
+      "profileTitle": "Aún no hay CV en {name}",
+      "profileDescription": "Cada perfil guarda sus propios CV. Empieza uno abajo o cambia de perfil desde tu avatar en la barra superior.",
+      "restoreTitle": "¿Has usado Lanjut en otro dispositivo?",
+      "restoreDrop": "Suelta el archivo de copia de seguridad para restaurarlo.",
+      "restoreButton": "Restaurar una copia"
+    },
+    "library": {
+      "readiness": "Preparación",
+      "templateHint": "Elige primero un estilo y luego empieza.",
+      "all": "Todos los CV",
+      "lastEdited": "Última edición",
+      "sortBy": "Ordenar por",
+      "layout": "Diseño",
+      "sortEdited": "Última edición",
+      "view": "Vista",
+      "viewGrid": "Cuadrícula",
+      "viewList": "Lista"
+    },
+    "unreadable": {
+      "title": "Algunos CV necesitan una versión más reciente de la app",
+      "description": "{count, plural, one {Se guardó # CV} other {Se guardaron # CV}} con una versión de Lanjut más reciente que la de esta pestaña. Siguen guardados de forma segura en este dispositivo.",
+      "refresh": "Actualiza la página para actualizar la app y volver a verlos.",
+      "refreshOffline": "Conéctate a internet y actualiza la página para actualizar la app y volver a verlos."
+    },
+    "grid": {
+      "emptyTitle": "Ningún CV coincide",
+      "create": "Crear «{query}»",
+      "errorTitle": "No se pudieron cargar tus CV",
+      "errorDescription": "No se eliminó nada. La biblioteca no se pudo cargar desde el almacenamiento de este navegador. Actualiza la página para intentarlo de nuevo.",
+      "open": "Abrir {title}",
+      "emptyDocument": "CV en blanco, aún sin contenido",
+      "edited": "Editado",
+      "menu": "Menú",
+      "rename": "Renombrar",
+      "duplicate": "Duplicar",
+      "copyOf": "Copia de {title}",
+      "download": "Descargar",
+      "delete": "Eliminar"
+    },
+    "templates": {
+      "use": "Usar {name}",
+      "useTemplate": "Usar la plantilla {name}",
+      "descriptions": {
+        "awal": "Una plantilla de inicio limpia, de una sola columna y segura para ATS. Orden de lectura lineal, sin columnas ni tablas, con espacio para todas las secciones.",
+        "ketat": "Un clásico compacto con serifa: títulos de sección centrados con línea, columna de contacto alineada a la derecha y fechas en cursiva. Denso sin resultar apretado.",
+        "luasa": "Un diseño minimalista y aireado: títulos con espaciado entre letras, una sola línea de contacto y barras de acento finas. Mucho espacio en blanco.",
+        "tebal": "Un estilo moderno y atrevido: nombre grande, títulos gruesos en mayúsculas sobre líneas anchas y una jerarquía tipográfica marcada.",
+        "klasik": "Un CV tradicional con serifa en todo el texto: nombre y contacto centrados, títulos centrados y discretos, y fechas en cursiva. Atemporal y formal.",
+        "ketik": "Un aire técnico de máquina de escribir: nombre, títulos y fechas en monoespaciada sobre un cuerpo limpio sin serifa. Pensado para desarrolladores.",
+        "polos": "Una página sencilla al estilo Harvard con una sans parecida a Arial: títulos en negrita subrayados y todo alineado a la izquierda. La opción más segura para ATS estrictos.",
+        "garis": "Un diseño limpio sin serifa: cada título se une a una línea fina que cruza la página, con iconos de contacto y fechas grises discretas.",
+        "anggun": "Un aire suave de Garamond: nombre centrado, títulos de sección en cursiva sobre una línea corta y fechas en cursiva. Formal y literario.",
+        "tegas": "Títulos en Merriweather sobre un cuerpo en Source Sans: una barra gruesa marca cada sección, con iconos de contacto. Firme pero legible.",
+        "segar": "Una página compacta y moderna en Open Sans: nombre grande, títulos en negrita subrayados y espaciado ajustado para una página llena de experiencia.",
+        "rapi": "Una página corporativa ordenada con una sans parecida a Calibri: títulos en mayúsculas y negrita sobre una línea gris y una sola línea de contacto. Encaja junto a un CV de Word.",
+        "lugas": "Una página directa en Roboto: nombre grande en negrita, iconos de contacto y una línea sobre cada título. Sencilla y segura.",
+        "kertas": "Una página académica con una serifa parecida a Times: nombre centrado en mayúsculas, títulos en negrita con línea y lugares en cursiva. Hecha para puestos de investigación y docencia.",
+        "jurnal": "Un estilo editorial en Source Serif: nombre grande, un titular en cursiva y una línea gruesa bajo cada título.",
+        "kode": "IBM Plex Mono para el nombre, los títulos, los puestos y las fechas sobre un cuerpo limpio sin serifa, con líneas de puntos en los títulos e iconos de contacto. Pensado para ingenieros.",
+        "mesin": "Tipografía de máquina de escribir Courier Prime para el nombre, los títulos, los puestos y las fechas sobre un cuerpo con serifa Lora, con el nombre centrado en mayúsculas y títulos subrayados.",
+        "ringkas": "El diseño más compacto: títulos pequeños en gris, una sola línea de contacto e interlineado ajustado para que una trayectoria larga quepa en una página.",
+        "tengah": "Nombre y contacto centrados, con cada título centrado entre dos líneas finas. Equilibrado y sereno.",
+        "elok": "Nombre en Lora sobre un cuerpo limpio en Inter: títulos con espaciado entre letras bajo una línea fina e iconos de contacto."
+      },
+      "listLabel": "Plantillas",
+      "previewWith": "Ver con",
+      "previewLabel": "Vista previa de {name}",
+      "applyTo": "Aplicar a {title}",
+      "inUse": "En uso",
+      "heading": "Plantillas de CV para ATS",
+      "allTemplates": "Todas las plantillas",
+      "fields": {
+        "software": {
+          "title": "Ingeniería de software",
+          "body": "Se muestra en el CV de una persona ingeniera de software."
+        },
+        "technology": {
+          "title": "Tecnología",
+          "body": "Se muestra en el CV de una persona científica de datos."
+        },
+        "creative": {
+          "title": "Creatividad y diseño",
+          "body": "Se muestra en el CV de una persona diseñadora de marca."
+        },
+        "academic": {
+          "title": "Academia e investigación",
+          "body": "Se muestra en el CV de una persona investigadora posdoctoral."
+        },
+        "business": {
+          "title": "Empresa y finanzas",
+          "body": "Se muestra en el CV de una persona analista financiera."
+        },
+        "healthcare": {
+          "title": "Salud",
+          "body": "Se muestra en el CV de una persona enfermera titulada."
+        },
+        "education": {
+          "title": "Educación",
+          "body": "Se muestra en el CV de una persona docente de matemáticas."
+        },
+        "marketing": {
+          "title": "Marketing y ventas",
+          "body": "Se muestra en el CV de una persona responsable de marketing digital."
+        }
+      },
+      "back": "Atrás",
+      "fieldLabel": "Ámbito laboral"
+    },
+    "navbar": {
+      "starOnGithub": "Estrella en GitHub"
+    },
+    "database": {
+      "blocked": "Cierra las otras pestañas de Lanjut para terminar la actualización",
+      "blockedDescription": "Otra pestaña sigue usando la versión anterior y tiene tus CV guardados. Esta pestaña continuará sola cuando cierres o actualices la otra. No se pierde nada.",
+      "outdated": "Lanjut se actualizó en otra pestaña",
+      "outdatedDescription": "Actualiza esta pestaña para seguir trabajando. Hasta entonces, no puede guardar cambios.",
+      "refresh": "Actualizar"
+    }
+  },
+  "profile": {
+    "guest": "Invitado",
+    "menuLabel": "Menú del perfil de {name}",
+    "profiles": "Perfiles",
+    "settings": "Ajustes",
+    "addProfile": "Añadir perfil nuevo",
+    "switchTo": "Cambiar a",
+    "editProfile": "Editar perfil",
+    "details": {
+      "noJobTitle": "Sin puesto",
+      "noEmail": "Sin correo",
+      "noPlace": "Sin ubicación"
+    },
+    "newShort": "Perfil nuevo",
+    "profileSection": "Perfil",
+    "profileDescription": "Tu información personal y tu resumen. Los CV nuevos de este perfil empiezan con ellos.",
+    "newTitle": "Perfil nuevo",
+    "newDescription": "Ten un perfil para cada tipo de empleo o mercado laboral. Cada perfil guarda sus propios CV, y los CV nuevos empiezan con su información.",
+    "save": "Guardar cambios",
+    "create": "Añadir perfil",
+    "autoSaving": "Guardando tu perfil…",
+    "autoSaved": "Perfil guardado en este dispositivo",
+    "deleteTitle": "Eliminar perfil",
+    "deleteDescription": "Sus CV pasan a un perfil que elijas. Solo se pierde la información guardada en este perfil.",
+    "prefillNote": "Este CV va al perfil <b>{name}</b> y empieza con su información personal y su resumen.",
+    "theme": "Tema",
+    "themeLight": "Claro",
+    "themeDark": "Oscuro",
+    "themeSystem": "Sistema",
+    "developerMode": "Modo desarrollador",
+    "active": "Activo",
+    "useProfile": "Usar este perfil",
+    "draftHint": "Aún sin guardar",
+    "resumeCount": "{count, plural, =0 {Ningún CV} one {# CV} other {# CV}}",
+    "moveTo": "Mover los CV a",
+    "backupTitle": "Copia de seguridad",
+    "backupDescription": "{count, plural, =0 {Descarga este perfil en un solo archivo.} one {Descarga este perfil y su CV en un solo archivo.} other {Descarga este perfil y sus # CV en un solo archivo.}} Importa el archivo en otro dispositivo para seguir allí.",
+    "backupDownload": "Descargar copia",
+    "backupShare": "Compartir",
+    "backupSaved": "Copia descargada",
+    "backupFailed": "No se pudo crear la copia. Inténtalo de nuevo.",
+    "backupShareFallback": "Este navegador no puede compartir el archivo, así que se descargó. Envíalo desde tus descargas.",
+    "importProfile": "Importar perfil",
+    "importCancel": "Cancelar",
+    "importDone": "{name} importado",
+    "importErrorInvalid": "Este archivo no es una copia de seguridad de un perfil de Lanjut.",
+    "importErrorResume": "Este archivo contiene un CV. Impórtalo desde la pestaña Documento del editor.",
+    "importErrorNewer": "Una versión más reciente de Lanjut creó este archivo. Actualiza Lanjut y vuelve a importarlo.",
+    "importErrorRead": "No se pudo leer este archivo.",
+    "importErrorTooLarge": "Este archivo es demasiado grande para ser una copia de seguridad de un perfil.",
+    "importErrorWrite": "No se pudo guardar la importación. No cambió nada. Inténtalo de nuevo.",
+    "joinNote": "Este CV va al perfil <b>{name}</b>.",
+    "sameName": {
+      "title": "Otro perfil se llama {name}",
+      "description": "Dos perfiles con el mismo nombre son difíciles de distinguir en el selector. Cambia el nombre o déjalo así.",
+      "kept": "Mantuviste este nombre. Los dos perfiles lo muestran.",
+      "keep": "Mantener este nombre",
+      "confirm": "Dos perfiles con el mismo nombre son difíciles de distinguir en el selector. ¿Guardar con este nombre de todos modos?",
+      "change": "Cambiar nombre",
+      "save": "Guardar igualmente"
+    },
+    "delete": {
+      "titleOne": "¿Eliminar {name}?",
+      "titleMany": "¿Eliminar {count} perfiles?",
+      "lost": "{count, plural, one {Se perderán este perfil y la información guardada en él} other {Se perderán estos # perfiles y la información guardada en ellos}}: el nombre, los datos de contacto, los enlaces, la foto y el resumen. No se puede deshacer.",
+      "move": "{count, plural, one {# CV pasa} other {# CV pasan}} aquí, así que no se pierde ningún CV.",
+      "action": "{count, plural, one {Eliminar perfil} other {Eliminar # perfiles}}"
+    },
+    "select": {
+      "one": "Seleccionar {name}",
+      "count": "{count} seleccionados",
+      "clear": "Borrar selección",
+      "delete": "Eliminar",
+      "export": "Exportar"
+    },
+    "export": {
+      "button": "Exportar perfil",
+      "title": "Exportar perfiles",
+      "cancel": "Cancelar",
+      "description": "Elige los perfiles que irán en la copia de seguridad. Obtienes un solo archivo. Impórtalo en otro dispositivo para seguir allí.",
+      "download": "{count, plural, =0 {Descargar} one {Descargar # perfil} other {Descargar # perfiles}}",
+      "all": "Seleccionar todo",
+      "none": "Quitar todo"
+    },
+    "backupAll": "Copia de todos los perfiles",
+    "restore": {
+      "button": "Restaurar una copia",
+      "title": "{count, plural, one {¿Restaurar # perfil?} other {¿Restaurar # perfiles?}}",
+      "description": "Elige los perfiles que quieres restaurar. No se borra nada de este dispositivo y se conserva la copia más reciente de cada CV. Lanjut cambia al primer perfil que elijas.",
+      "nothingNew": "Este dispositivo ya tiene todo lo que hay en este archivo.",
+      "confirm": "{count, plural, =0 {Restaurar} one {Restaurar # perfil} other {Restaurar # perfiles}}",
+      "done": "{count} perfiles restaurados",
+      "statusAdd": "Perfil nuevo",
+      "statusUpdate": "Datos más recientes",
+      "statusHere": "En este dispositivo",
+      "statusSame": "Ya está al día",
+      "countNew": "{count, plural, one {# CV nuevo} other {# CV nuevos}}",
+      "countNewer": "{count} más recientes",
+      "countSame": "{count} al día"
+    },
+    "newCreated": "{name} se guardó en este dispositivo.",
+    "newSwitch": "Cambiar",
+    "preferences": "Preferencias",
+    "preferencesDescription": "Cómo se ve y se mueve Lanjut en este dispositivo.",
+    "animationDescription": "Desactivada detiene el movimiento en pantalla. Sistema sigue a tu dispositivo.",
+    "developerModeDescription": "Añade un interruptor Formulario y Código al editor. Edita un CV como Markdown, YAML o JSON.",
+    "themeDescription": "Claro, oscuro o igual que tu dispositivo.",
+    "languageDescription": "El idioma de la app. Cada CV conserva el suyo."
+  },
+  "forms": {
+    "common": {
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "delete": "Eliminar",
+      "undo": "Deshacer",
+      "download": "Descargar",
+      "openIssue": "Abrir incidencia en GitHub",
+      "back": "Atrás",
+      "next": "Siguiente"
+    },
+    "validation": {
+      "titleMin": "Usa al menos {min} caracteres.",
+      "titleMax": "Usa {max} caracteres como máximo.",
+      "fileNameRequired": "Ponle nombre al archivo antes de descargarlo.",
+      "sectionTitleRequired": "Escribe el nombre de la sección.",
+      "verificationRequired": "Completa antes la verificación rápida.",
+      "profileNameRequired": "Escribe un nombre. Es el nombre de este perfil.",
+      "feedbackRequired": "Completa este campo."
+    },
+    "create": {
+      "title": "Crear un CV nuevo",
+      "description": "Elige primero un aspecto y después con qué se rellena.",
+      "template": "Plantilla",
+      "sourceLabel": "Empezar desde",
+      "sourceSample": "Ejemplo",
+      "sourceEmpty": "En blanco",
+      "sourceImport": "Importar archivo",
+      "submit": "Crear CV",
+      "stepsLabel": "Pasos",
+      "stepTemplate": "Plantilla",
+      "stepOf": "Paso {current} de {total}",
+      "sourceSampleHint": "Un ejemplo ya rellenado que editas hasta hacerlo tuyo.",
+      "sourceEmptyHint": "Todas las secciones, vacías y listas para tus palabras.",
+      "sourceImportHint": "Trae un CV en PDF, JSON o YAML.",
+      "templateHint": "Todas las plantillas muestran tu contenido. Puedes cambiar en cualquier momento desde el editor.",
+      "previewLabel": "Vista previa",
+      "previewImport": "Suelta un archivo para ver tu CV aquí.",
+      "showTemplate": "Mostrar {name}",
+      "stepContent": "Contenido",
+      "contentTitle": "¿Qué lleva?",
+      "contentHint": "Tu CV nuevo se abre como \"{untitled}\". Cámbiale el nombre desde la biblioteca o el editor.",
+      "untitled": "CV sin título",
+      "previewOf": "Vista previa de {name}"
+    },
+    "rename": {
+      "title": "Renombrar",
+      "description": "Puedes poner a la etiqueta de este CV el nombre que quieras. Si el valor es igual que antes, no se guarda.",
+      "label": "Etiqueta del CV",
+      "placeholder": "p. ej.: Ingeniero de software",
+      "fieldDescription": "Mínimo 3 caracteres. Máximo 100 caracteres."
+    },
+    "delete": {
+      "title": "¿Eliminar <b>{title}</b>?",
+      "description": "Se eliminará <b>{title}</b>. Tendrás unos segundos para deshacerlo. ¿Seguro?",
+      "toast": "Eliminando \"{title}\"..."
+    },
+    "download": {
+      "title": "Descargar {title}",
+      "description": "Elige un formato y ponle nombre al archivo. La exportación se genera en tu navegador.",
+      "missing": "No se pudo cargar este CV desde el almacenamiento de este navegador.",
+      "drawerTitle": "Descargar CV",
+      "drawerDescription": "Elige un formato y ponle nombre al archivo.",
+      "format": "Formato",
+      "formatHint": {
+        "pdf": "Conserva tu diseño. Lo mejor para el correo y la mayoría de las webs de empleo.",
+        "docx": "Para webs de empleo y formularios que piden un archivo de Word.",
+        "txt": "Texto sin formato ni diseño, para pegar en formularios de candidatura.",
+        "json": "Datos estructurados, para una copia de seguridad o para otra app.",
+        "yaml": "Texto estructurado, fácil de leer y de editar a mano."
+      },
+      "fileName": "Nombre del archivo",
+      "fileNamePlaceholder": "Ingeniero de software",
+      "downloadAs": "Descargar {format}",
+      "offlineTitle": "Esta exportación necesita internet una vez",
+      "offlineDescription": "Algunos archivos que necesita, como las fuentes de esta plantilla, aún no están en este dispositivo. Conéctate a internet y vuelve a exportar. Después funciona sin conexión."
+    },
+    "import": {
+      "dropPrompt": "Suelta aquí un archivo PDF, JSON o YAML, o haz clic para buscarlo",
+      "hint": "Tu archivo se lee en tu dispositivo y nunca se sube.",
+      "parsing": "Leyendo tu CV…",
+      "parsed": "Listo para importar",
+      "remove": "Quitar archivo",
+      "errorUnsupported": "Solo se admiten archivos PDF, JSON y YAML.",
+      "errorTooLarge": "Ese archivo es demasiado grande. El límite es de 10 MB.",
+      "errorEmpty": "Este PDF no tiene texto legible. Parece escaneado; prueba a exportar un PDF con texto.",
+      "errorEncrypted": "Este PDF está protegido con contraseña. Quítala e inténtalo de nuevo.",
+      "errorGeneric": "No pudimos leer este PDF. Prueba con otro archivo.",
+      "disclaimer": "La importación no es perfecta y puede omitir o colocar mal algunos datos. Si algo sale mal, nos ayudaría mucho que",
+      "reportIssue": "informaras de una incidencia",
+      "errorInvalidData": "Este archivo no es una exportación de CV válida."
+    }
+  },
+  "feedback": {
+    "metaTitle": "Enviar comentarios",
+    "metaDescription": "Informa de un error, comparte una idea o corrige una palabra. Creamos la incidencia en GitHub por ti, así que no necesitas cuenta.",
+    "title": "Enviar comentarios",
+    "description": "Se convierte en una incidencia pública en GitHub, donde se sigue cada error e idea.",
+    "stepsLabel": "Pasos",
+    "steps": {
+      "kind": "Tipo",
+      "details": "Detalles",
+      "review": "Enviar"
+    },
+    "kindLabel": "¿Qué tipo de comentario es?",
+    "detailsTitle": "{kind}",
+    "reviewTitle": "Revísalo y envíalo",
+    "kinds": {
+      "bug": {
+        "title": "Algo no funciona",
+        "description": "Un botón no hace nada, el PDF se ve mal o una importación pierde una sección."
+      },
+      "idea": {
+        "title": "Tengo una idea",
+        "description": "Algo que Lanjut podría hacer, o hacer mejor."
+      },
+      "wording": {
+        "title": "Una palabra o traducción es incorrecta",
+        "description": "Una errata, una frase poco clara o una traducción torpe."
+      }
+    },
+    "accountLabel": "¿Tienes una cuenta de GitHub?",
+    "accounts": {
+      "none": {
+        "title": "No, envíalo por mí",
+        "description": "Lo publicamos por ti, así que no necesitas cuenta. Añade todos los detalles: después no podremos hacerte preguntas."
+      },
+      "github": {
+        "title": "Sí, lo publicaré yo",
+        "description": "Abrimos la incidencia en GitHub, ya rellenada. Tú la publicas y GitHub te avisa de las respuestas."
+      }
+    },
+    "titleHint": "Una línea que diga de qué trata.",
+    "titlePlaceholderBug": "El PDF muestra un guion antes de mi ciudad",
+    "titlePlaceholderIdea": "Guardar una versión de mi CV para cada país",
+    "area": "¿En qué parte de Lanjut?",
+    "where": "¿Dónde aparece el texto?",
+    "areas": {
+      "editor": "Edición de un CV",
+      "preview": "La vista previa",
+      "pdf": "Descarga en PDF",
+      "word": "Descarga en Word",
+      "other-export": "Texto, JSON o YAML",
+      "import": "Importación de un archivo",
+      "templates": "Plantillas",
+      "library": "Biblioteca y perfiles",
+      "home": "Inicio",
+      "other": "Otro lugar"
+    },
+    "stepsField": "¿Qué hiciste?",
+    "stepsHint": "Los pasos, uno por línea, para poder repetirlos.",
+    "stepsPlaceholder": "1. Abrí un CV hecho con Luasa\n2. Añadí mi ciudad\n3. Lo descargué como PDF",
+    "expected": "¿Qué esperabas?",
+    "expectedPlaceholder": "La ciudad sola, como en la vista previa.",
+    "actual": "¿Qué pasó en su lugar?",
+    "actualHint": "Si viste un mensaje de error, cópialo aquí tal cual.",
+    "actualPlaceholder": "El PDF muestra un guion antes de la ciudad.",
+    "frequency": "¿Con qué frecuencia ocurre?",
+    "frequencies": {
+      "always": "Siempre",
+      "sometimes": "A veces",
+      "once": "Solo una vez"
+    },
+    "scopeNote": "Cada CV sigue siendo una sola columna legible para los sistemas de seguimiento de candidatos, así que las tablas, las columnas y los cuadros de texto quedan fuera. El aspecto, el espaciado y las fuentes sí se pueden tocar.",
+    "goal": "¿Qué intentas hacer?",
+    "goalHint": "Cuéntanos la situación, no solo la solución. Nos ayuda a encontrar el mejor arreglo.",
+    "goalPlaceholder": "Me presento a empleos en dos países y guardo una versión de mi CV para cada uno.",
+    "idea": "¿Qué ayudaría?",
+    "ideaPlaceholder": "Una forma de copiar un CV a otro idioma en un solo paso.",
+    "workaround": "¿Cómo lo resuelves hoy?",
+    "workaroundPlaceholder": "Duplico el CV y lo traduzco a mano.",
+    "impact": "¿Cuánto te ayudaría?",
+    "impacts": {
+      "nice": "Estaría bien",
+      "time": "Me ahorra tiempo",
+      "blocker": "No puedo usar Lanjut sin ello"
+    },
+    "language": "¿En qué idioma está el texto?",
+    "current": "El texto como está ahora",
+    "currentHint": "Cópialo tal cual, para que podamos encontrarlo.",
+    "currentPlaceholder": "Simpan perubahaan",
+    "suggested": "¿Qué debería decir?",
+    "suggestedHint": "Déjalo vacío si no estás seguro.",
+    "suggestedPlaceholder": "Simpan perubahan",
+    "note": "¿Algo más?",
+    "notePlaceholder": "Está en el botón bajo el campo Resumen.",
+    "similarTitle": "¿Ya se informó?",
+    "similarHint": "Si alguna coincide, añade un me gusta o un comentario allí en lugar de crear otra.",
+    "similarOpen": "Abierta",
+    "similarClosed": "Cerrada",
+    "previewTitle": "Lo que se envía a GitHub",
+    "contactTitle": "Sobre ti",
+    "name": "Tu nombre",
+    "namePlaceholder": "p. ej., Sinta",
+    "nameHint": "Se muestra en la incidencia pública. Déjalo vacío para quedar en el anonimato.",
+    "includeDetails": "Incluir detalles técnicos",
+    "detailsHint": "Nos ayudan a encontrar el problema. Nunca incluyen el texto de tu CV.",
+    "details": {
+      "app": "App",
+      "platform": "Plataforma",
+      "browser": "Navegador",
+      "os": "Sistema",
+      "language": "Idioma",
+      "page": "Página",
+      "template": "Plantilla",
+      "font": "Fuente",
+      "documentLanguage": "Idioma del CV"
+    },
+    "cancel": "Cancelar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "send": "Enviar",
+    "openGitHub": "Abrir en GitHub",
+    "errorToast": "No se envió. Inténtalo de nuevo en un momento.",
+    "sentTitle": "Gracias, ya está en GitHub",
+    "sentBody": "Guarda el enlace para seguirla: las respuestas y los arreglos aparecen allí. Para añadir una captura de pantalla necesitas una cuenta de GitHub.",
+    "githubTitle": "Termínalo en GitHub",
+    "githubBody": "Abrimos la incidencia con todo rellenado. Revísala y envíala allí.",
+    "viewIssue": "Ver la incidencia",
+    "sendAnother": "Enviar otro",
+    "close": "Cerrar",
+    "titleField": "Título corto"
+  },
+  "editor": {
+    "common": {
+      "add": "Añadir"
+    },
+    "layout": {
+      "documentLanguage": "Idioma del CV",
+      "documentIcons": "Iconos de contacto",
+      "documentFont": "Fuente",
+      "templateDefault": "Por defecto",
+      "fontSans": "Sans",
+      "fontSerif": "Serif",
+      "fontMono": "Mono",
+      "fontSizeName": "Nombre",
+      "fontSizeTitle": "Títulos",
+      "fontSizeBody": "Texto"
+    },
+    "styling": {
+      "typography": "Tipografía",
+      "typographyHint": "La fuente y el tamaño de cada tipo de texto.",
+      "spacing": "Espaciado",
+      "spacingHint": "El espacio entre secciones, líneas y letras. Redúcelo para que quepa más en una página.",
+      "density": "Densidad",
+      "compact": "Compacta",
+      "balanced": "Equilibrada",
+      "airy": "Aireada",
+      "general": "General",
+      "generalHint": "El idioma de los títulos y las fechas, y los iconos de contacto.",
+      "resetTypography": "Restablecer tipografía",
+      "resetSpacing": "Restablecer espaciado",
+      "betweenSections": "Entre secciones",
+      "betweenLines": "Entre líneas",
+      "betweenLetters": "Entre letras",
+      "default": "Por defecto",
+      "colors": "Colores",
+      "colorsHint": "Da color al nombre, los títulos, las líneas y los enlaces. Todos los colores mantienen un contraste AA o mejor sobre blanco.",
+      "resetColors": "Restablecer colores",
+      "colorName": "Nombre",
+      "colorHeading": "Títulos de sección",
+      "colorRule": "Líneas",
+      "colorLink": "Enlaces",
+      "colorTemplate": "Color de plantilla",
+      "colorHex": "Color personalizado",
+      "colorHexPlaceholder": "#rrggbb",
+      "colorInvalid": "Usa un color hexadecimal, como #1d4ed8.",
+      "colorTooLight": "Demasiado claro para leerse: {ratio}:1. Elige un color más oscuro, de {min}:1 o más.",
+      "contrast": "{level} {ratio}:1",
+      "swatches": {
+        "navy": "Marino",
+        "blue": "Azul",
+        "teal": "Turquesa",
+        "green": "Verde",
+        "red": "Rojo",
+        "purple": "Morado",
+        "rust": "Óxido",
+        "slate": "Pizarra"
+      },
+      "contactLabels": "Etiquetas de contacto",
+      "contactLabelsHint": "Muestra una palabra corta en lugar de una dirección larga. El enlace sigue abriendo la dirección completa.",
+      "resetContactLabels": "Restablecer etiquetas",
+      "contactLabelsEmpty": "Primero añade un correo o un enlace en Información personal.",
+      "labelEmail": "Correo",
+      "contactLabelsWarningTitle": "Las etiquetas ocultan la dirección a los ATS",
+      "contactLabelsWarning": "La mayoría de los sistemas de seguimiento de candidatos solo leen el texto de la página, no el enlace que hay detrás. La descarga en texto sin formato siempre muestra la dirección completa.",
+      "contactLabelsEmailWarning": "Los reclutadores también copian tu correo del texto, así que déjalo visible si puedes."
+    },
+    "chrome": {
+      "edit": "Editar",
+      "editorTitle": "Editor",
+      "editorDescription": "Editor de CV",
+      "tabContent": "Contenido",
+      "tabLayout": "Diseño",
+      "tabStyling": "Estilo",
+      "notFound": "CV no encontrado",
+      "didYouMean": "quizá quisiste decir:",
+      "notExist": "Este CV no existe en el almacenamiento de este navegador.",
+      "workspace": "Espacio de trabajo",
+      "browseTemplates": "Explorar plantillas",
+      "showSection": "Mostrar sección",
+      "hideSection": "Ocultar sección",
+      "reorderSection": "Reordenar sección",
+      "sectionOrder": "Orden de secciones",
+      "orderExperienceFirst": "Experiencia primero",
+      "orderSkillsFirst": "Habilidades primero",
+      "sectionsHeading": "Secciones",
+      "addSection": "Otra sección",
+      "tabDocument": "Documento",
+      "undo": "Deshacer",
+      "redo": "Rehacer"
+    },
+    "dateRange": {
+      "startDate": "Inicio",
+      "startPlaceholder": "Fecha de inicio",
+      "endDate": "Fin",
+      "endPlaceholder": "Fecha de fin",
+      "present": "Actualidad"
+    },
+    "personal": {
+      "accordionTitle": "Información personal",
+      "personalInfo": "Información personal",
+      "personalInfoDesc": "Para que RR. HH. pueda identificarte",
+      "firstName": "Nombre",
+      "firstNamePlaceholder": "Juan",
+      "lastName": "Apellidos",
+      "lastNamePlaceholder": "Pérez",
+      "jobTitle": "Puesto",
+      "jobTitlePlaceholder": "UX Engineer",
+      "contactInfo": "Información de contacto",
+      "contactInfoDesc": "Para que RR. HH. pueda contactarte fácilmente",
+      "email": "Correo",
+      "emailPlaceholder": "juan@acme.inc",
+      "phone": "Teléfono",
+      "phonePlaceholder": "+34612345678",
+      "phoneOptional": "Opcional. Muchas candidaturas lo piden en su propio campo.",
+      "links": {
+        "title": "Enlaces",
+        "description": "Añade hasta {max}: LinkedIn, un portafolio o el perfil que mira tu sector, como GitHub, Behance o Google Scholar.",
+        "add": "Añadir enlace",
+        "full": "{max} enlaces añadidos",
+        "remove": "Quitar {name}",
+        "platform": "Plataforma",
+        "urlFor": "Dirección de {name}",
+        "urlPlaceholder": "tunombre.com",
+        "handlePlaceholder": "tunombre",
+        "notAnAddress": "Escribe una dirección completa, como tunombre.com.",
+        "website": "Sitio web o portafolio",
+        "other": "Otro enlace",
+        "groups": {
+          "general": "General",
+          "software": "Software y datos",
+          "creative": "Diseño y creatividad",
+          "media": "Escritura y medios",
+          "research": "Investigación y academia",
+          "other": "Otros"
+        }
+      },
+      "location": "Ubicación",
+      "locationDesc": "¿De dónde eres?",
+      "cityState": "Ciudad / Provincia",
+      "cityStatePlaceholder": "Valencia, Comunidad Valenciana",
+      "country": "País",
+      "countryPlaceholder": "España",
+      "photo": "Foto",
+      "photoAdd": "Añadir foto",
+      "photoReplace": "Reemplazar",
+      "photoRemove": "Quitar",
+      "photoHint": "Opcional. Es habitual en candidaturas de Indonesia; muchos ATS y empleadores de EE. UU. la ignoran o la desaconsejan. El texto de tu CV siempre sigue siendo totalmente legible para los analizadores.",
+      "photoError": "No se pudo leer ese archivo como imagen.",
+      "photoDropHint": "También puedes pegar una imagen o soltarla aquí.",
+      "photoPasted": "Foto añadida desde el portapapeles.",
+      "photoSize": "Tamaño de foto",
+      "photoRadius": "Redondeo",
+      "photoAlign": "Posición",
+      "photoAlignTop": "Arriba",
+      "photoAlignCenter": "Centro",
+      "photoAlignBottom": "Abajo"
+    },
+    "summary": {
+      "accordionTitle": "Resumen profesional",
+      "label": "Resumen profesional",
+      "placeholder": "Soy un apasionado UX engineer. Creo experiencias visualmente atractivas..."
+    },
+    "experience": {
+      "accordionTitle": "Experiencia profesional",
+      "legend": "Experiencia profesional",
+      "legendDesc": "Describe tu experiencia anterior",
+      "add": "Experiencia profesional",
+      "emptyTitle": "Aún no hay experiencia",
+      "emptyDescription": "Añade tus puestos para construir tu trayectoria laboral.",
+      "itemLegend": "Experiencia {index}",
+      "jobTitle": "Puesto",
+      "jobTitlePlaceholder": "UX Engineer",
+      "company": "Empresa",
+      "companyPlaceholder": "Acme Inc.",
+      "location": "Ubicación",
+      "locationPlaceholder": "Madrid, España",
+      "companyContext": "Sobre la empresa",
+      "companyContextPlaceholder": "Plataforma de pagos B2B con 2 M de comercios",
+      "companyWebsite": "Web de la empresa",
+      "companyWebsitePlaceholder": "acme.com",
+      "present": "Trabajo aquí actualmente",
+      "summary": "Resumen",
+      "summaryPlaceholder": "Creación de una aplicación en tiempo real que....",
+      "remove": "Quitar"
+    },
+    "internship": {
+      "accordionTitle": "Prácticas",
+      "legend": "Prácticas",
+      "legendDesc": "Añade las prácticas que has completado",
+      "add": "Prácticas",
+      "emptyTitle": "Aún no hay prácticas",
+      "emptyDescription": "Añade prácticas para mostrar tu primera experiencia real.",
+      "itemLegend": "Prácticas {index}",
+      "role": "Puesto",
+      "rolePlaceholder": "Becario de ingeniería de software",
+      "company": "Empresa",
+      "companyPlaceholder": "Acme Inc.",
+      "location": "Ubicación",
+      "locationPlaceholder": "Madrid, España",
+      "companyContext": "Sobre la empresa",
+      "companyContextPlaceholder": "Plataforma de pagos B2B con 2 M de comercios",
+      "companyWebsite": "Web de la empresa",
+      "companyWebsitePlaceholder": "acme.com",
+      "present": "Hago prácticas aquí actualmente",
+      "summary": "Resumen",
+      "summaryPlaceholder": "Desarrollo de herramientas internas que....",
+      "remove": "Quitar"
+    },
+    "projects": {
+      "accordionTitle": "Proyectos",
+      "legend": "Proyectos",
+      "legendDesc": "Muestra lo que has creado",
+      "add": "Proyecto",
+      "emptyTitle": "Aún no hay proyectos",
+      "emptyDescription": "Añade proyectos personales, trabajo de código abierto o cosas que hayas publicado.",
+      "itemLegend": "Proyecto {index}",
+      "name": "Proyecto",
+      "namePlaceholder": "pg-jobs",
+      "role": "Rol",
+      "rolePlaceholder": "Mantenedor",
+      "url": "URL del proyecto",
+      "urlPlaceholder": "github.com/tu/proyecto",
+      "present": "Sigue en curso",
+      "summary": "Descripción",
+      "summaryPlaceholder": "Qué hace, qué construiste y qué impacto tuvo....",
+      "remove": "Quitar"
+    },
+    "organizations": {
+      "accordionTitle": "Organización",
+      "legend": "Experiencia en organizaciones",
+      "legendDesc": "Describe tus roles de voluntariado, estudiantiles y comunitarios",
+      "add": "Experiencia en organizaciones",
+      "emptyTitle": "Aún no hay organizaciones",
+      "emptyDescription": "Añade aquí roles de voluntariado, estudiantiles o comunitarios.",
+      "itemLegend": "Organización {index}",
+      "role": "Rol",
+      "rolePlaceholder": "Responsable de relaciones públicas",
+      "organization": "Organización",
+      "organizationPlaceholder": "Consejo de estudiantes",
+      "present": "Sigo activo aquí actualmente",
+      "summary": "Resumen",
+      "summaryPlaceholder": "Organización de eventos que....",
+      "remove": "Quitar"
+    },
+    "education": {
+      "accordionTitle": "Educación",
+      "legend": "Educación",
+      "legendDesc": "Dónde estudiaste",
+      "add": "Educación",
+      "emptyTitle": "Aún no hay estudios",
+      "emptyDescription": "Añade tus títulos, centros y cursos.",
+      "itemLegend": "Educación {index}",
+      "institution": "Centro",
+      "institutionPlaceholder": "Universidad Estatal",
+      "degree": "Título",
+      "degreePlaceholder": "Grado en Ingeniería Informática",
+      "location": "Ubicación",
+      "locationPlaceholder": "Madrid, España",
+      "present": "Estudio aquí actualmente",
+      "details": "Detalles",
+      "detailsPlaceholder": "Me gradué con honores. Asignaturas relevantes…",
+      "remove": "Quitar"
+    },
+    "certifications": {
+      "accordionTitle": "Certificaciones",
+      "legend": "Certificaciones",
+      "legendDesc": "Licencias y certificaciones",
+      "add": "Certificación",
+      "emptyTitle": "Aún no hay certificaciones",
+      "emptyDescription": "Añade las licencias y certificaciones que hayas obtenido.",
+      "itemLegend": "Certificación {index}",
+      "name": "Nombre",
+      "namePlaceholder": "AWS Certified Solutions Architect",
+      "issuer": "Emisor",
+      "issuerPlaceholder": "Amazon Web Services",
+      "url": "URL del certificado",
+      "urlPlaceholder": "acme.com/cert",
+      "urlDesc": "Enlace al certificado o al sitio del emisor.",
+      "reorder": "Reordenar certificación",
+      "remove": "Quitar"
+    },
+    "skills": {
+      "accordionTitle": "Habilidades",
+      "legend": "Habilidades",
+      "legendDesc": "Enumera tus habilidades",
+      "add": "Habilidad",
+      "emptyTitle": "Sin habilidades",
+      "emptyDescription": "Añade las herramientas y tecnologías con las que trabajas.",
+      "namePlaceholder": "TypeScript",
+      "proficiency": "Nivel",
+      "reorder": "Reordenar habilidad",
+      "remove": "Quitar habilidad",
+      "columnsLabel": "Columnas",
+      "columnsOne": "1",
+      "columnsOneAria": "Una columna",
+      "columnsTwo": "2",
+      "columnsTwoAria": "Dos columnas",
+      "proficiencyLabel": "Mostrar nivel"
+    },
+    "languages": {
+      "accordionTitle": "Idiomas",
+      "legend": "Idiomas",
+      "legendDesc": "Idiomas que hablas",
+      "add": "Idioma",
+      "emptyTitle": "Aún no hay idiomas",
+      "emptyDescription": "Añade los idiomas que hablas y tu nivel.",
+      "namePlaceholder": "Inglés",
+      "proficiency": "Nivel",
+      "proficiencyLabel": "Mostrar nivel",
+      "columnsLabel": "Columnas",
+      "columnsOne": "1",
+      "columnsOneAria": "Una columna",
+      "columnsTwo": "2",
+      "columnsTwoAria": "Dos columnas",
+      "reorder": "Reordenar idioma",
+      "remove": "Quitar idioma"
+    },
+    "richText": {
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "bold": "Negrita",
+      "italic": "Cursiva",
+      "underline": "Subrayado",
+      "bulletList": "Lista con viñetas",
+      "orderedList": "Lista numerada",
+      "link": "Enlace",
+      "linkPlaceholder": "https://example.com",
+      "apply": "Aplicar",
+      "removeLink": "Quitar enlace"
+    },
+    "custom": {
+      "defaultTitle": "Sección personalizada",
+      "variantLabel": "Diseño",
+      "variantText": "Texto",
+      "variantTextAria": "Un solo bloque de texto",
+      "variantList": "Lista",
+      "variantListAria": "Lista de entradas",
+      "menuLabel": "Opciones de la sección",
+      "rename": "Renombrar",
+      "remove": "Eliminar",
+      "addHeading": "Añadir una sección",
+      "addDescription": "Ponle nombre a tu nueva sección. Podrás cambiarlo después.",
+      "renameHeading": "Renombrar sección",
+      "renameDescription": "Dale un nombre nuevo a esta sección.",
+      "nameLabel": "Nombre de sección",
+      "namePlaceholder": "Nombre de esta sección",
+      "bodyLabel": "Contenido",
+      "bodyPlaceholder": "Escribe el contenido de la sección…",
+      "addEntry": "Añadir entrada",
+      "emptyTitle": "Sin entradas",
+      "emptyDescription": "Añade una entrada para rellenar esta sección.",
+      "itemLegend": "Entrada {index}",
+      "entryTitle": "Título",
+      "entryTitlePlaceholder": "Título de la entrada",
+      "entrySubtitle": "Subtítulo",
+      "entrySubtitlePlaceholder": "Subtítulo de la entrada",
+      "present": "Sigue en curso",
+      "entryDescription": "Descripción",
+      "entryDescriptionPlaceholder": "Añade detalles…",
+      "removeEntry": "Quitar entrada"
+    },
+    "leftovers": {
+      "button": "Texto sin ubicar ({count})",
+      "title": "Texto que no pudimos ubicar",
+      "description": "La importación no pudo colocar esto en ninguna sección. Copia lo que merezca la pena conservar y luego descártalo.",
+      "copy": "Copiar",
+      "close": "Cerrar",
+      "dismiss": "Descartar todo"
+    },
+    "document": {
+      "downloadHeading": "Descargar",
+      "downloadHint": "Obtén un archivo para enviar con tus candidaturas.",
+      "backupHeading": "Copia de seguridad",
+      "backupHint": "Guarda una copia en JSON o YAML, o edítala en otra app.",
+      "backupFormat": "Formato de la copia",
+      "copy": "Copiar",
+      "downloadFile": "Descargar",
+      "importHeading": "Importar CV",
+      "importHint": "Trae un CV en PDF o restaura una copia en JSON o YAML.",
+      "or": "o",
+      "replacePrompt": "Este CV ya tiene contenido. ¿Quieres reemplazarlo o conservarlo y crear uno nuevo?",
+      "replace": "Reemplazar este",
+      "createNew": "Crear nuevo",
+      "copied": "Copiado al portapapeles",
+      "copyFailed": "No se pudo copiar al portapapeles."
+    },
+    "paste": {
+      "open": "Pegar JSON o YAML",
+      "title": "Pegar JSON o YAML",
+      "description": "Pega un CV que Lanjut haya copiado como JSON o YAML. Puedes corregirlo aquí antes de importarlo.",
+      "label": "CV en JSON o YAML",
+      "placeholder": "Pega aquí",
+      "ready": "Listo para importar",
+      "syntaxError": "Este {format} tiene un error de sintaxis",
+      "schemaError": "Este texto no corresponde a un CV de Lanjut",
+      "moreIssues": "{count, plural, one {Y # problema más} other {Y # problemas más}}",
+      "import": "Importar",
+      "replace": "Reemplazar este CV",
+      "createNew": "Crear un CV nuevo",
+      "imported": "CV importado",
+      "pastedTitle": "CV pegado"
+    },
+    "code": {
+      "modeLabel": "Modo del editor",
+      "modeForm": "Formulario",
+      "modeCode": "Código",
+      "viewLabel": "Vista",
+      "viewCode": "Código",
+      "viewSplit": "Dividida",
+      "viewPreview": "Vista previa",
+      "formatLabel": "Formato",
+      "label": "CV en {format}",
+      "keys": "<key>Tab</key> sangra. <key>Esc</key> y luego <key>Tab</key> sale.",
+      "statusValid": "Aplicado",
+      "statusInvalid": "No aplicado",
+      "statusPending": "Comprobando",
+      "moreIssues": "+{count} más",
+      "ignored": "{count, plural, one {Aplicado, pero # bloque no tiene campo en su sección y se omite} other {Aplicado, pero # bloques no tienen campo en su sección y se omiten}}",
+      "discardTitle": "¿Descartar este texto?",
+      "discardDescription": "El texto tiene un error, así que Lanjut no lo aplicó. El CV conserva su última versión válida.",
+      "discardCancel": "Seguir editando",
+      "discardConfirm": "Descartar"
+    },
+    "saveStatus": {
+      "saved": "Guardado localmente",
+      "savedShort": "Guardado",
+      "saving": "Guardando…",
+      "failed": "No guardado",
+      "failedTitle": "Este navegador no guardó tu último cambio",
+      "failedBody": "El almacenamiento puede estar lleno o bloqueado, por ejemplo en una ventana privada. Tus cambios siguen en pantalla. Descarga una copia desde la pestaña Documento antes de cerrar esta página.",
+      "outdatedTitle": "Una versión más reciente de Lanjut cambió este CV",
+      "outdatedBody": "Esta pestaña usa una versión anterior, así que no guardó tu último cambio. Así los cambios más recientes quedan a salvo. Actualiza la página para actualizar la app y seguir editando.",
+      "outdatedBodyOffline": "Esta pestaña usa una versión anterior, así que no guardó tu último cambio. Así los cambios más recientes quedan a salvo. Conéctate a internet y actualiza la página para actualizar la app.",
+      "refresh": "Actualizar"
+    },
+    "readiness": {
+      "percent": "{percent} % listo",
+      "percentShort": "{percent} %",
+      "ready": "Listo para enviar",
+      "title": "Lo que aún le falta a tu CV",
+      "description": "Un elemento cuenta cuando tiene tus propias palabras, no las del ejemplo.",
+      "readyTitle": "Listo para enviar",
+      "readyDescription": "Todos los elementos tienen tus propias palabras. Descarga tu CV desde la pestaña Documento.",
+      "done": "Hecho",
+      "todo": "Pendiente",
+      "sectionDone": "Completa",
+      "sectionTodo": "Por mejorar",
+      "checks": {
+        "name": "Añade tu nombre",
+        "jobTitle": "Añade un puesto",
+        "email": "Añade un correo",
+        "location": "Añade tu ciudad o país",
+        "summary": "Escribe un resumen de {min} palabras o más",
+        "experience": "Añade un puesto con fecha de inicio",
+        "bullets": "Escribe {min} viñetas sobre tu trabajo",
+        "education": "Añade tu educación",
+        "skills": "Enumera {min} habilidades",
+        "contactLabels": "Muestra tus direcciones completas: una etiqueta de contacto las oculta a los ATS"
+      }
+    }
+  },
+  "notFound": {
+    "metaTitle": "Página no encontrada",
+    "title": "Esta página no existe",
+    "body": "El enlace está roto o la página se movió.",
+    "home": "Ir a la página de inicio"
+  },
+  "ui": {
+    "close": "Cerrar",
+    "toggleSidebar": "Alternar barra lateral",
+    "loading": "Cargando",
+    "breadcrumb": "Ruta de navegación",
+    "pageOf": "Página {page} de {total}",
+    "done": "Hecho",
+    "notDone": "Pendiente"
+  },
+  "landing": {
+    "srHeading": "Lanjut, un creador de CV gratuito y de código abierto, compatible con ATS:",
+    "deck": "Un creador de CV gratuito y de código abierto con {count} plantillas compatibles con ATS. Rellena tus datos y descarga un PDF o un archivo de Word. Sin cuenta, sin registro, sin marca de agua.",
+    "facts": {
+      "label": "Lanjut de un vistazo",
+      "templates": "plantillas",
+      "languages": "idiomas",
+      "noAccount": "Sin cuenta"
+    },
+    "marquee": {
+      "heading": "Un CV de ejemplo para tu sector.",
+      "body": "{count} plantillas de CV compatibles con ATS, agrupadas por campo profesional. Abre una, escribe sobre el ejemplo y ya es tu CV."
+    },
+    "free": {
+      "heading": "Todo es gratis. Hasta la descarga.",
+      "body": "Un creador de CV gratuito, sin prueba, sin marca de agua y sin muro de pago en el último paso.",
+      "tiles": {
+        "downloads": {
+          "title": "Descarga gratis, siempre",
+          "body": "Un PDF para las webs de empleo, un archivo de Word cuando un reclutador lo pida y texto sin formato para los formularios en línea."
+        },
+        "import": {
+          "title": "Trae tu CV anterior",
+          "body": "Suelta un PDF. Lanjut lo ordena en secciones y guarda en una lista las líneas que no sabe ubicar."
+        },
+        "checklist": {
+          "title": "Sabe cuándo está listo",
+          "body": "Una lista de comprobación muestra qué le falta a tu CV. Solo cuentan tus propias palabras."
+        },
+        "tracker": {
+          "title": "Sigue cada candidatura",
+          "body": "Guarda cada empleo en un solo sitio. Pega la oferta y mira qué palabras clave de ella le faltan a tu CV."
+        },
+        "profiles": {
+          "title": "Un perfil para cada tipo de empleo",
+          "body": "Cada perfil guarda sus propios CV, datos de contacto y resumen, así que un CV nuevo empieza ya rellenado."
+        },
+        "offline": {
+          "title": "Funciona sin conexión",
+          "body": "Después de tu primera visita, el sitio funciona sin conexión. Las fuentes de una plantilla se descargan la primera vez que la usas.",
+          "status": "Se abre, edita y exporta sin conexión"
+        },
+        "languages": {
+          "title": "En tu idioma",
+          "body": "La app y las etiquetas fijas de tu CV siguen el idioma que elijas."
+        },
+        "photo": {
+          "title": "Una foto, si la quieres",
+          "body": "Añádela donde los empleadores la esperan. Nunca cambia el texto que lee el software de selección."
+        },
+        "openSource": {
+          "title": "Código abierto, para que cualquiera lo revise",
+          "body": "Cada línea de Lanjut es pública en GitHub bajo la licencia AGPL. Lee el código, informa de un error o crea la función que quieras."
+        }
+      },
+      "visual": {
+        "oldCv": "mi-cv-anterior.pdf",
+        "experience": "Experiencia",
+        "education": "Formación",
+        "skills": "Habilidades",
+        "ready": "Listo para enviar",
+        "checkSummary": "Un resumen con tus palabras",
+        "checkSkills": "Tus habilidades",
+        "match": "Palabras clave",
+        "applied": "Enviada",
+        "interview": "Entrevista",
+        "profileDesign": "Puestos de diseño",
+        "profileTeaching": "Puestos de docencia",
+        "cvCount": "{count, plural, one {# CV} other {# CV}}",
+        "pdf": "PDF",
+        "docx": "Word",
+        "txt": "Texto plano",
+        "stars": "estrellas en GitHub",
+        "license": "Licencia AGPL-3.0"
+      },
+      "openSourceCta": "Ver el código en GitHub"
+    },
+    "closeHeading": "¿Lanjut?",
+    "closeNote": "En indonesio, lanjut significa seguir adelante.",
+    "closeBody": "Elige tu campo, escribe sobre el ejemplo y descárgalo en cuanto te convenza.",
+    "contributorsBody": "Lo hacen personas que le dedican su tiempo. Únete: añade una traducción, corrige un error o crea la función que te gustaría tener.",
+    "closeCta": "Crea tu CV",
+    "newTab": "se abre en una pestaña nueva",
+    "footer": {
+      "tagline": "Crea un CV que el software de selección pueda leer. Sin cuenta, sin marca de agua y con tus CV en tu dispositivo.",
+      "product": "Producto",
+      "support": "Apoya a Lanjut",
+      "editor": "Crear un CV",
+      "templates": "Plantillas",
+      "github": "GitHub",
+      "rights": "© {year} Lanjut. Código abierto bajo AGPL-3.0.",
+      "privacy": "Privacidad",
+      "guides": "Guías",
+      "languages": "Idiomas",
+      "resources": "Recursos",
+      "openSource": "Código abierto",
+      "supportNote": "Lanjut es gratis. Una donación ayuda a que siga así.",
+      "allGuides": "Todas las guías",
+      "contribute": "Contribuir"
+    },
+    "faqHeading": "Preguntas frecuentes",
+    "faqMissing": "¿No está aquí?",
+    "faqMissingLink": "Pregunta en GitHub",
+    "faq": {
+      "whatIs": {
+        "question": "¿Qué es Lanjut?",
+        "answer": "Lanjut es un creador de CV gratuito y de código abierto, pensado para los sistemas de seguimiento de candidatos (ATS), el software de selección que muchas empresas usan para leer los CV. Funciona en tu navegador, en lanjut.org. No hay cuenta y tus CV se quedan en tu dispositivo. Veinte plantillas cambian el aspecto, pero nunca el orden de lectura, así que el software lee todas igual. Puedes exportar un PDF, un archivo de Word (.docx) o texto sin formato. Rizki Citra lo desarrolla en abierto en GitHub, con colaboradores."
+      },
+      "free": {
+        "question": "¿Lanjut es de verdad gratis?",
+        "answer": "Sí, Lanjut es gratis. No hay plan de pago ni cuenta. Si quieres apoyar el proyecto, puedes donar a través de Saweria o SociaBuzz. Ambos enlaces están en el pie de página."
+      },
+      "account": {
+        "question": "¿Necesito registrarme o crear una cuenta?",
+        "answer": "No, Lanjut no necesita cuenta. Abre el editor y empieza a escribir. No hay registro, ni inicio de sesión, ni correo que dar, porque tus CV se quedan en este navegador y no en un servidor."
+      },
+      "profiles": {
+        "question": "¿Puedo tener CV distintos para empleos distintos?",
+        "answer": "Sí. Crea un perfil para cada tipo de empleo, por ejemplo puestos de ingeniería y de gestión. Cada perfil guarda sus propios CV, datos de contacto y resumen, y cambias de uno a otro desde el avatar de la app."
+      },
+      "openSource": {
+        "question": "¿Lanjut es de código abierto?",
+        "answer": "Sí, Lanjut es de código abierto. El código está en GitHub bajo la licencia AGPL-3.0. Puedes ver cómo funciona, informar de un error o aportar un arreglo o una traducción."
+      },
+      "storage": {
+        "question": "¿Dónde se guarda mi CV?",
+        "answer": "Tu CV se guarda en este navegador, en este dispositivo. Lanjut guarda tus CV en el almacenamiento propio del navegador y no envía nada a un servidor. Si borras los datos del sitio o cambias de navegador, los CV se quedan atrás, así que haz una copia de seguridad de tu perfil en la página Perfiles. Un solo archivo contiene el perfil y todos sus CV, y se importa en otro dispositivo."
+      },
+      "offline": {
+        "question": "¿Lanjut funciona sin conexión?",
+        "answer": "Sí. Después de tu primera visita, el sitio se abre, edita y exporta sin conexión. Las fuentes PDF de una plantilla se descargan la primera vez que la usas."
+      },
+      "files": {
+        "question": "¿Qué archivo debo enviar?",
+        "answer": "Envía el PDF a la mayoría de los formularios de subida y por correo. Envía el .docx cuando un portal o un reclutador pida Word. Pega el .txt en los formularios que solo aceptan texto sin formato."
+      },
+      "ats": {
+        "question": "¿Mi CV pasará un sistema de seguimiento de candidatos?",
+        "answer": "Ninguna herramienta puede prometerlo, porque cada empresa configura su sistema a su manera. Lanjut se encarga de lo que controla el archivo: texto real en orden de lectura, títulos de sección estándar y datos de contacto que el software pueda encontrar. La lista de comprobación del editor muestra qué le falta aún a tu CV."
+      },
+      "layout": {
+        "question": "¿Por qué no puedo usar tablas ni dos columnas?",
+        "answer": "El software de selección lee una página de arriba abajo. Las tablas, las columnas en paralelo, los cuadros de texto flotantes y las imágenes dentro del texto pueden desordenar esa lectura, así que Lanjut las deja fuera del texto. Aun así, puedes cambiar las fuentes, el espaciado, los colores y el orden de tus secciones. La foto del encabezado es la única excepción: es opcional y nunca cambia el texto que lee el software."
+      },
+      "cv": {
+        "question": "¿Lanjut también es un creador de CV?",
+        "answer": "Sí, Lanjut también es un creador de CV. En muchos países se llama CV a lo que en otros es un résumé, y Lanjut crea el mismo documento con cualquiera de los dos nombres: tu experiencia, tu formación y tus habilidades, en un orden que un sistema de seguimiento de candidatos puede leer."
+      },
+      "import": {
+        "question": "¿Puedo importar el CV que ya tengo?",
+        "answer": "Sí, puedes importar tu CV. Suelta un PDF o un archivo de copia de seguridad (JSON o YAML) que hayas guardado desde Lanjut. El PDF necesita texto real, así que una página escaneada o un archivo protegido con contraseña no se puede leer. Cualquier línea que Lanjut no sepa ubicar va a una lista de la que puedes copiar."
+      },
+      "language": {
+        "question": "¿Puedo escribir mi CV en indonesio, francés o español?",
+        "answer": "Sí, puedes escribir tu CV en indonesio, francés o español. Elige el idioma del documento en el editor y las etiquetas fijas, como los títulos de sección y las fechas, cambian con él. La propia app también está en inglés, indonesio, francés y español."
+      },
+      "photo": {
+        "question": "¿Puedo añadir una foto?",
+        "answer": "Sí, puedes añadir una foto. La foto del encabezado es opcional y viene desactivada. Aparece en el PDF y en el .docx, el .txt la omite y nunca cambia el texto que lee el software."
+      },
+      "guideLink": "Lee la guía completa",
+      "noExperience": {
+        "question": "¿Cómo hago un CV sin experiencia laboral?",
+        "answer": "Empieza con una plantilla que tenga espacio para todas las secciones, como Awal. Sube Formación y usa Proyectos, Prácticas y Organizaciones para trabajos escolares, proyectos personales y voluntariado. Puedes ocultar cualquier sección que no aplique."
+      },
+      "length": {
+        "question": "¿Cuánto debe ocupar mi CV?",
+        "answer": "Una página basta para la mayoría de las personas con menos de diez años de experiencia, y dos páginas es el límite para casi todos los empleos. Los CV académicos pueden ser más largos. La vista previa muestra los saltos de página mientras escribes, y una entrada nunca se parte entre dos páginas."
+      },
+      "phone": {
+        "question": "¿Puedo hacer mi CV desde el móvil?",
+        "answer": "Sí. Lanjut funciona en el navegador de móviles y tabletas, con el mismo editor y las mismas descargas. Una pantalla más grande facilita las ediciones largas."
+      }
+    },
+    "heroLead": "Tu próximo CV,",
+    "heroAccent": "listo esta noche.",
+    "heroCta": "Crea tu CV",
+    "heroTemplates": "Ver plantillas",
+    "ats": {
+      "heading": "Lo que lee el software de selección.",
+      "body": "Antes de que una persona abra tu CV, un sistema de seguimiento de candidatos (ATS) extrae su texto. Lanjut escribe texto real en orden de lectura, así que lo que sale es tu CV, de arriba abajo.",
+      "pageLabel": "Tu CV",
+      "textLabel": "El texto que extrae un ATS",
+      "note": "Aquí se muestra la exportación en texto sin formato del mismo CV."
+    },
+    "markdown": {
+      "heading": "¿Prefieres texto sin formato? Escríbelo en Markdown.",
+      "body": "Activa el modo desarrollador y el editor muestra tu CV como Markdown, YAML o JSON junto a la página. Edita el texto y la página lo sigue mientras escribes."
+    },
+    "guides": {
+      "heading": "Léelo antes de enviarlo.",
+      "body": "Guías breves sobre lo que lee el software de selección, con un ejemplo para cada sección."
+    },
+    "proof": {
+      "heading": "El único formulario de registro es tu CV.",
+      "body": "Sin cuenta y sin registro. Tu CV se guarda en este navegador, así que tus datos de contacto se quedan contigo y no en un servidor.",
+      "signup": {
+        "title": "Crear una cuenta",
+        "email": "Correo",
+        "password": "Contraseña",
+        "card": "Número de tarjeta",
+        "submit": "Registrarse"
+      },
+      "facts": {
+        "saved": {
+          "title": "Se guarda mientras escribes",
+          "body": "Cada cambio se guarda en el almacenamiento propio de este navegador, en este dispositivo."
+        },
+        "backup": {
+          "title": "Viaja en un solo archivo",
+          "body": "Un archivo de copia de seguridad lleva tus perfiles y CV a un dispositivo nuevo. Lo envías tú."
+        },
+        "account": {
+          "title": "Sin cuenta que borrar",
+          "body": "Nada tuyo está en un servidor, así que no hay nada que cerrar ni eliminar."
+        }
+      },
+      "privacyLink": "Ve cada vez que el sitio se comunica con un servidor"
+    },
+    "openHeading": "Hecho en abierto"
+  },
+  "contributors": {
+    "title": "Gracias a todas las personas que construyen Lanjut",
+    "description": "Lanjut es gratis y de código abierto, y crece con cada contribución. Tradúcelo a tu idioma, corrige un error o crea la función que te gustaría que tuviera.",
+    "contribute": "Contribuir en GitHub",
+    "listLabel": "Colaboradores",
+    "profile": "{login} en GitHub",
+    "more": "y {count} más"
+  },
+  "conflict": {
+    "changedTitle": "Otra ventana cambió {item, select, resume {este CV} other {este perfil}}",
+    "changedDescription": "Tus últimos cambios en esta ventana no se guardaron. Conserva la versión de la otra ventana o guarda la tuya como copia.",
+    "keepOther": "Conservar la otra versión",
+    "saveCopy": "Guardar la mía como copia",
+    "deletedTitle": "{item, select, resume {Este CV se eliminó} other {Este perfil se eliminó}} en otra ventana",
+    "deletedDescription": "Tus cambios en esta ventana no se guardaron. Restáuralo con tus cambios o ciérralo.",
+    "restore": "Restaurarlo",
+    "close": "Cerrar",
+    "frozenTitle": "{item, select, resume {Este CV está abierto} other {Este perfil está abierto}} en otra ventana",
+    "frozenDescription": "Solo una ventana lo edita a la vez, así que no se pierde ningún cambio. Lo que ves aquí puede estar desactualizado.",
+    "editHere": "Editar aquí"
+  },
+  "privacy": {
+    "metaTitle": "Privacidad",
+    "metaDescription": "Qué guarda Lanjut y qué envía. Tus CV se quedan en tu navegador, no se sube nada y no hay cuenta, ni analítica, ni anuncios.",
+    "heading": "Privacidad",
+    "lead": "No necesitas cuenta para usar Lanjut, y no tiene analítica ni anuncios. Tus CV se quedan en tu dispositivo. Abajo está cada vez que el sitio se comunica con un servidor, para que puedas comprobarlas una por una.",
+    "storedTitle": "Lo que se queda en tu dispositivo",
+    "storedBody": "Tus CV, tus perfiles, tus candidaturas y tus ajustes se guardan en el almacenamiento propio de tu navegador, en este dispositivo. Nunca se envían a un servidor. Si borras los datos del sitio o cambias de navegador, desaparecen, así que guarda una copia de seguridad desde la página Perfil. La copia de seguridad aún no incluye las candidaturas.",
+    "networkTitle": "Cuándo Lanjut se comunica con un servidor",
+    "items": {
+      "hosting": {
+        "title": "Carga del sitio.",
+        "body": "Cloudflare sirve lanjut.org. Como cualquier alojamiento web, recibe los datos habituales de cada solicitud, como tu dirección IP y tu navegador."
+      },
+      "language": {
+        "title": "Tu idioma.",
+        "body": "Cuando eliges un idioma, una pequeña cookie lo recuerda, para que lanjut.org se abra en ese idioma la próxima vez."
+      },
+      "offline": {
+        "title": "Uso sin conexión.",
+        "body": "El sitio guarda una copia de sus propios archivos en tu navegador, para que se abra incluso sin conexión. Esa copia no contiene ningún CV."
+      },
+      "feedback": {
+        "title": "Comentarios.",
+        "body": "Cuando envías comentarios, lo que escribes se convierte en una incidencia pública en GitHub. Antes de enviarlo, ves los detalles técnicos que lo acompañan, como tu navegador y la página, y puedes omitirlos. El texto de tu CV nunca forma parte de ellos. Una comprobación de Cloudflare (Turnstile) confirma que lo envió una persona. El creador también recibe una copia de la incidencia por correo, a través de Resend, un servicio de envío de correo."
+      },
+      "contributors": {
+        "title": "Colaboradores.",
+        "body": "La página de inicio muestra a las personas que construyen Lanjut. Tu navegador carga sus fotos de perfil desde GitHub."
+      },
+      "companyIcons": {
+        "title": "Iconos de empresa en Candidaturas.",
+        "body": "Cuando añades el sitio web de una empresa a una candidatura, tu navegador carga el icono de ese sitio desde la dirección de la propia empresa, así que la empresa puede ver la solicitud. La app de escritorio no lo carga y muestra la primera letra."
+      },
+      "donations": {
+        "title": "Donaciones.",
+        "body": "Los enlaces de Saweria y SociaBuzz son enlaces normales. Esos sitios solo se abren cuando haces clic en ellos."
+      }
+    },
+    "codeTitle": "Compruébalo tú mismo",
+    "codeBody": "Lanjut es de código abierto bajo AGPL-3.0. El código que hace todo lo descrito en esta página es público en GitHub.",
+    "codeLink": "Leer el código",
+    "updated": "Última actualización"
+  },
+  "guide": {
+    "hubTitle": "Guías de CV",
+    "hubDescription": "Guías breves y prácticas para un CV compatible con ATS: un ejemplo real, el formato que lee un analizador y cómo comprobar el tuyo.",
+    "hubLink": "Todas las guías",
+    "byline": "Por",
+    "published": "Publicado",
+    "updated": "Actualizado",
+    "plainTextLabel": "El mismo CV como texto sin formato, en el orden en que lo lee un sistema de seguimiento de candidatos",
+    "ctaHeading": "Crea el tuyo ahora",
+    "ctaBody": "Es gratis y no necesita cuenta. Empieza desde el ejemplo, una plantilla o tu CV anterior.",
+    "ctaBuild": "Crea tu CV",
+    "ctaTemplates": "Ver plantillas",
+    "onThisPage": "En esta página",
+    "moreGuides": "Más guías",
+    "readGuide": "Leer la guía",
+    "readingTime": "{minutes} min de lectura",
+    "sampleOpen": "Abrir una vista previa más grande",
+    "sampleAll": "Ver todas las plantillas",
+    "sampleUse": "Usar esta plantilla"
+  },
+  "tracker": {
+    "title": "Candidaturas",
+    "newApplication": "Nueva candidatura",
+    "emptyTitle": "Aún no hay candidaturas",
+    "emptyDescription": "Añade un empleo para seguir su etapa y comparar tu CV con la oferta.",
+    "allStages": "Todas",
+    "stages": {
+      "saved": "Guardada",
+      "applied": "Enviada",
+      "interview": "Entrevista",
+      "offer": "Oferta",
+      "rejected": "Rechazada"
+    },
+    "form": {
+      "newTitle": "Nueva candidatura",
+      "editTitle": "Editar candidatura",
+      "company": "Empresa",
+      "companyPlaceholder": "Acme Corp",
+      "role": "Puesto",
+      "rolePlaceholder": "Ingeniero frontend",
+      "stage": "Etapa",
+      "resume": "CV enviado",
+      "resumeNone": "Aún ninguno",
+      "postingUrl": "Oferta de empleo",
+      "postingText": "Descripción del puesto",
+      "postingTextHint": "Pega aquí la oferta para ver cuánto coincide tu CV con ella.",
+      "notes": "Notas",
+      "companyRequired": "Escribe el nombre de la empresa.",
+      "roleRequired": "Escribe el puesto.",
+      "urlInvalid": "Escribe un enlace que empiece por http:// o https://.",
+      "conflict": "Otra ventana cambió esta candidatura. La lista muestra ahora la copia guardada.",
+      "deleted": "{company} eliminada.",
+      "linksSection": "Enlaces",
+      "portalUrl": "Portal de candidatura",
+      "companyUrl": "Web de la empresa",
+      "openLink": "Abrir {label}",
+      "notesPlaceholder": "Con quién hablaste, qué sigue, cualquier cosa que recordar.",
+      "newDescription": "Se guarda mientras escribes, solo en este dispositivo.",
+      "postingUrlPlaceholder": "empresa.com/empleo/123",
+      "portalUrlPlaceholder": "empleo.empresa.com",
+      "companyUrlPlaceholder": "empresa.com",
+      "autoSaving": "Guardando la candidatura…",
+      "autoSaved": "Candidatura guardada en este dispositivo",
+      "notSaved": "No se guardó: añade un puesto y una empresa."
+    },
+    "list": {
+      "noneAtStage": "Todavía no hay nada en esta etapa.",
+      "since": "{stage} · {date}",
+      "open": "Abrir {role} en {company}",
+      "openPosting": "Abrir la oferta de empleo",
+      "openPortal": "Abrir el portal de candidatura",
+      "progress": "Etapa {step} de 4: {stage}"
+    },
+    "match": {
+      "title": "Palabras clave",
+      "description": "El porcentaje de palabras clave de la oferta que contiene tu CV. Las palabras que la oferta repite cuentan más.",
+      "noResume": "Vincula un CV para compararlo con la oferta.",
+      "noPosting": "Pega la descripción del puesto para compararla con tu CV.",
+      "noWords": "La oferta aún no tiene palabras clave que comparar.",
+      "resumeGone": "El CV vinculado se eliminó.",
+      "scoreLabel": "{score}% de afinidad",
+      "missing": "Faltan ({count})",
+      "matched": "Encontradas ({count})",
+      "more": "+{count} más",
+      "allFound": "Tu CV contiene todas las palabras clave de la oferta."
+    },
+    "stageMeanings": {
+      "saved": "Guardada para después. Aún sin enviar.",
+      "applied": "Enviada. Esperando respuesta.",
+      "interview": "En conversaciones: preselección o entrevistas.",
+      "offer": "Te hicieron una oferta.",
+      "rejected": "Cerrada sin oferta."
+    },
+    "tabs": {
+      "details": "Detalles",
+      "match": "Afinidad",
+      "notes": "Notas"
+    },
+    "toolbar": {
+      "search": "Buscar puesto o empresa",
+      "stage": "Etapa",
+      "noMatch": "Ninguna candidatura coincide con “{query}”."
+    }
+  },
+  "download": {
+    "metaTitle": "La app de escritorio se retiró",
+    "metaDescription": "Lanjut ahora funciona solo en tu navegador. Pasa tus CV de la app de escritorio a la web en tres pasos.",
+    "headingLead": "La app de escritorio",
+    "headingAccent": "se retiró.",
+    "lead": "Lanjut ahora funciona solo en tu navegador, en lanjut.org. Tus CV de la app de escritorio siguen en tu ordenador hasta que los muevas.",
+    "stepsHeading": "Pasa tus CV a la web",
+    "steps": {
+      "export": "Abre la app de escritorio, abre el menú del perfil y elige Exportar perfil. Selecciona todos los perfiles y descarga el archivo.",
+      "open": "Abre lanjut.org/workspace en tu navegador.",
+      "restore": "Abre el menú del perfil, elige Restaurar copia de seguridad y selecciona el archivo. No se borra nada de este dispositivo."
+    },
+    "cta": "Abrir el editor"
+  }
+}
