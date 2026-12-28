@@ -3,7 +3,7 @@
     "title": "Buat CV ATS Gratis, Tanpa Daftar & Tanpa Akun | Lanjut",
     "description": "Buat CV dan resume ramah ATS secara gratis. Open source, tanpa akun, tanpa daftar: CV kamu tetap di browser. Ekspor ke PDF, Word, atau teks.",
     "category": "Pembuat CV dan resume",
-    "features": "Gratis dan open source; local-first, tanpa akun dan tanpa upload; banyak profil CV; 20 template CV ramah ATS; download PDF, Word (DOCX), dan teks biasa yang ramah ATS; impor dari PDF, JSON, atau YAML; cek kesiapan CV; cadangan profil yang bisa dipindah ke perangkat lain; bahasa Inggris dan Indonesia; bisa offline",
+    "features": "Gratis dan open source; local-first, tanpa akun dan tanpa upload; banyak profil CV; 20 template CV ramah ATS; download PDF, Word (DOCX), dan teks biasa yang ramah ATS; impor dari PDF, JSON, atau YAML; cek kesiapan CV; cadangan profil yang bisa dipindah ke perangkat lain; bahasa Inggris, Indonesia, Prancis, Spanyol, dan Jerman; bisa offline",
     "editorTitle": "Buat CV",
     "editorDescription": "Mulai CV dari halaman kosong, contoh, CV lamamu, atau template. Gratis, tanpa akun, dan tersimpan di browser kamu.",
     "templateTitle": "Jelajahi template",
@@ -16,7 +16,8 @@
     "en": "Bahasa Inggris",
     "id": "Bahasa Indonesia",
     "fr": "Bahasa Prancis",
-    "es": "Bahasa Spanyol"
+    "es": "Bahasa Spanyol",
+    "de": "Bahasa Jerman"
   },
   "nav": {
     "skipToContent": "Lewati ke konten utama",
@@ -211,6 +212,10 @@
           {
             "title": "Lanjut dalam bahasa Spanyol",
             "description": "Lanjut sekarang juga ada dalam bahasa Spanyol. Pilih Español di menu bahasa, atau ganti bahasa CV ke Spanyol: judul bagian dan tanggalnya ikut berubah, dan tiap bidang kerja punya contoh CV dalam bahasa Spanyol."
+          },
+          {
+            "title": "Lanjut dalam bahasa Jerman",
+            "description": "Lanjut sekarang juga ada dalam bahasa Jerman. Pilih Deutsch di menu bahasa, atau ganti bahasa CV ke Jerman: judul bagian dan tanggalnya ikut berubah, dan tiap bidang kerja punya contoh CV dalam bahasa Jerman."
           }
         ],
         "1_8_4": [
@@ -1988,8 +1993,8 @@
         "answer": "Iya, CV lama kamu bisa diimpor. Masukkan PDF, atau file cadangan (JSON atau YAML) yang kamu simpan dari Lanjut. PDF-nya harus berisi teks asli, jadi halaman hasil scan atau file yang dikunci kata sandi nggak bisa dibaca. Baris yang nggak bisa ditempatkan Lanjut masuk ke daftar yang bisa kamu salin."
       },
       "language": {
-        "question": "Bisa bikin CV dalam bahasa Inggris, Prancis, atau Spanyol?",
-        "answer": "Iya, CV kamu bisa dibuat dalam bahasa Inggris, Prancis, atau Spanyol. Atur bahasa dokumennya di editor, dan label tetap seperti judul bagian dan tanggal ikut berubah. Aplikasinya sendiri tersedia dalam bahasa Indonesia, Inggris, Prancis, dan Spanyol."
+        "question": "Bisa bikin CV dalam bahasa Inggris, Prancis, Spanyol, atau Jerman?",
+        "answer": "Iya, CV kamu bisa dibuat dalam bahasa Inggris, Prancis, Spanyol, atau Jerman. Atur bahasa dokumennya di editor, dan label tetap seperti judul bagian dan tanggal ikut berubah. Aplikasinya sendiri tersedia dalam bahasa Indonesia, Inggris, Prancis, Spanyol, dan Jerman."
       },
       "photo": {
         "question": "Bisa pasang foto?",

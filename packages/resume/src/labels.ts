@@ -1,6 +1,12 @@
 import type { ResumeLanguage } from "./types";
 
-export const RESUME_LANGUAGES: ResumeLanguage[] = ["en", "id", "fr", "es"];
+export const RESUME_LANGUAGES: ResumeLanguage[] = [
+  "en",
+  "id",
+  "fr",
+  "es",
+  "de",
+];
 
 interface DocumentLabels {
   summary: string;
@@ -126,6 +132,32 @@ export const RESUME_LABELS: Record<ResumeLanguage, DocumentLabels> = {
       "Oct",
       "Nov",
       "Dic",
+    ],
+  },
+  de: {
+    summary: "Profil",
+    experience: "Berufserfahrung",
+    internship: "Praktika",
+    projects: "Projekte",
+    organizations: "Engagement",
+    education: "Ausbildung",
+    certificates: "Zertifikate",
+    skills: "Kenntnisse",
+    languages: "Sprachen",
+    present: "heute",
+    months: [
+      "Jan",
+      "Feb",
+      "März",
+      "Apr",
+      "Mai",
+      "Juni",
+      "Juli",
+      "Aug",
+      "Sept",
+      "Okt",
+      "Nov",
+      "Dez",
     ],
   },
 };

@@ -12,6 +12,7 @@ body:
         - Indonesian
         - French
         - Spanish
+        - German
     validations:
       required: true
   - type: textarea

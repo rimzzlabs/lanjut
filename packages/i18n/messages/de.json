@@ -1,0 +1,2246 @@
+{
+  "meta": {
+    "title": "Kostenloser ATS-Lebenslauf-Generator, ohne Konto | Lanjut",
+    "description": "Erstelle kostenlos einen ATS-freundlichen Lebenslauf. Open Source, ohne Konto und Anmeldung: Dein Lebenslauf bleibt in deinem Browser. Export als PDF, Word oder Text.",
+    "category": "Lebenslauf-Generator",
+    "features": "Kostenlos und Open Source; lokal zuerst, ohne Konto und ohne Upload; mehrere Lebenslauf-Profile; zwanzig ATS-freundliche Vorlagen; ATS-freundlicher Export als PDF, Word (DOCX) und Text; Import aus PDF, JSON oder YAML; eine Bereitschaftsprüfung für den Lebenslauf; Profil-Backups für den Umzug auf ein anderes Gerät; Englisch, Indonesisch, Französisch, Spanisch und Deutsch; funktioniert offline",
+    "editorTitle": "Lebenslauf erstellen",
+    "editorDescription": "Starte einen Lebenslauf mit leerer Seite, Beispiel, altem Lebenslauf oder Vorlage. Kostenlos, ohne Konto und in deinem Browser gespeichert.",
+    "templateTitle": "Vorlagen entdecken",
+    "templateDescription": "Zwanzig kostenlose Lebenslauf-Vorlagen mit einer Reihenfolge, die Bewerbersoftware lesen kann. Sieh jede als ganze Seite, mit dem Beispiel oder mit deinem Lebenslauf.",
+    "changelogTitle": "Neuigkeiten",
+    "changelogDescription": "Was sich in jeder Lanjut-Version geändert hat: die neuen Funktionen und Fixes im kostenlosen, quelloffenen ATS-Lebenslauf-Generator."
+  },
+  "language": {
+    "label": "Sprache",
+    "en": "English",
+    "id": "Indonesia",
+    "fr": "Français",
+    "es": "Español",
+    "de": "Deutsch"
+  },
+  "nav": {
+    "skipToContent": "Zum Hauptinhalt springen",
+    "main": "Hauptmenü",
+    "toggleTheme": "Design wechseln",
+    "settings": "Einstellungen",
+    "animation": "Animation",
+    "animationSystem": "System",
+    "animationOn": "An",
+    "animationOff": "Aus",
+    "buildResume": "Lebenslauf erstellen",
+    "exploreTemplates": "Vorlagen",
+    "guides": "Ratgeber",
+    "github": "Lanjut auf GitHub",
+    "githubStars": "Lanjut auf GitHub, {count} Sterne",
+    "newTab": "öffnet in neuem Tab",
+    "menu": "Menü"
+  },
+  "tour": {
+    "controls": {
+      "skip": "Überspringen",
+      "back": "Zurück",
+      "next": "Weiter",
+      "done": "Fertig"
+    },
+    "library": {
+      "welcome": {
+        "title": "Willkommen bei Lanjut",
+        "content": "Ein kostenloser Lebenslauf-Generator, der lokal arbeitet. Alles, was du schreibst, bleibt in diesem Browser. Nichts wird an einen Server gesendet."
+      },
+      "create": {
+        "title": "Lebenslauf erstellen",
+        "content": "Starte hier einen neuen Lebenslauf. Du kannst so viele behalten, wie du willst."
+      },
+      "nav": {
+        "title": "Orientierung",
+        "content": "Wechsle von hier zwischen deinem Arbeitsbereich und den Vorlagen."
+      },
+      "replay": {
+        "title": "Jederzeit wiederholen",
+        "content": "Mit dieser Schaltfläche startest du die Tour für die aktuelle Seite neu."
+      },
+      "navPhone": {
+        "title": "Orientierung",
+        "content": "Öffne dieses Menü, um zwischen deinem Arbeitsbereich und den Vorlagen zu wechseln."
+      },
+      "replayPhone": {
+        "title": "Jederzeit wiederholen",
+        "content": "Tippe in diesem Menü auf Tour, um die Tour für die aktuelle Seite zu wiederholen."
+      }
+    },
+    "template": {
+      "browse": {
+        "title": "Vorlagen nach Berufsfeld",
+        "content": "Jedes Berufsfeld zeigt den Lebenslauf einer Person aus diesem Feld. Eine Vorlage ändert nur Schriften, Abstände und Farben, daher können ATS-Parser deinen Lebenslauf immer lesen."
+      },
+      "preview": {
+        "title": "Eine öffnen",
+        "content": "Öffne eine Vorlage, um jede Seite in voller Größe zu sehen, mit dem Beispiel oder mit einem deiner Lebensläufe. Starte dann einen neuen Lebenslauf damit oder wende sie an."
+      }
+    },
+    "editor": {
+      "preview": {
+        "title": "Live-Vorschau",
+        "content": "Das ist deine Live-Vorschau, genau so wird exportiert. Sie aktualisiert sich beim Tippen und speichert automatisch in diesem Browser."
+      },
+      "readiness": {
+        "title": "Bereitschaft",
+        "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels."
+      },
+      "sections": {
+        "title": "Tab Inhalt",
+        "content": "Fülle hier jeden Abschnitt aus. Ziehe sie, um sie umzusortieren, oder blende nicht benötigte aus. Die Struktur bleibt darunter ATS-lesbar."
+      },
+      "layout": {
+        "title": "Tab Layout",
+        "content": "Wechsle Vorlagen im Tab Layout. Jede ändert nur Schrift und Abstände, daher bleiben Inhalt und Lesereihenfolge immer gleich."
+      },
+      "styling": {
+        "title": "Tab Stil",
+        "content": "Gestalte hier den ganzen Lebenslauf: Allgemein, Schrift, Abstände, Kontaktlabels und Farben. Mit Dichte stellst du die Abstände mit einem Klick ein, und unter Allgemein wechselst du die Sprache des Lebenslaufs."
+      },
+      "document": {
+        "title": "Tab Dokument",
+        "content": "Lade deinen Lebenslauf zum Senden herunter, sichere ein JSON- oder YAML-Backup oder importiere einen Lebenslauf aus einer Datei oder eingefügtem Text."
+      }
+    },
+    "editor-sheet": {
+      "preview": {
+        "title": "Live-Vorschau",
+        "content": "Das ist deine Live-Vorschau, genau so wird exportiert. Sie aktualisiert sich beim Tippen und speichert automatisch in diesem Browser."
+      },
+      "readiness": {
+        "title": "Bereitschaft",
+        "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels."
+      },
+      "edit": {
+        "title": "Editor öffnen",
+        "content": "Tippe jederzeit auf Bearbeiten, um dieses Fenster zu öffnen und Änderungen vorzunehmen."
+      },
+      "sections": {
+        "title": "Tab Inhalt",
+        "content": "Fülle hier jeden Abschnitt aus. Ziehe sie, um sie umzusortieren, oder blende nicht benötigte aus. Die Struktur bleibt darunter ATS-lesbar."
+      },
+      "layout": {
+        "title": "Tab Layout",
+        "content": "Wechsle Vorlagen im Tab Layout. Jede ändert nur Schrift und Abstände, daher bleiben Inhalt und Lesereihenfolge immer gleich."
+      },
+      "styling": {
+        "title": "Tab Stil",
+        "content": "Gestalte hier den ganzen Lebenslauf: Allgemein, Schrift, Abstände, Kontaktlabels und Farben. Mit Dichte stellst du die Abstände mit einem Klick ein, und unter Allgemein wechselst du die Sprache des Lebenslaufs."
+      },
+      "document": {
+        "title": "Tab Dokument",
+        "content": "Lade deinen Lebenslauf zum Senden herunter, sichere ein JSON- oder YAML-Backup oder importiere einen Lebenslauf aus einer Datei oder eingefügtem Text."
+      }
+    },
+    "profiles": {
+      "intro": {
+        "title": "Deine Profile",
+        "content": "Lege für jede Art von Job oder Arbeitsmarkt ein eigenes Profil an. Jedes Profil hat seine eigenen Lebensläufe, und neue Lebensläufe starten mit seinen Angaben."
+      },
+      "list": {
+        "title": "Zum Bearbeiten wählen",
+        "content": "Öffne ein Profil, um Name, Kontaktdaten und Zusammenfassung zu ändern. Das aktive ist markiert, und seine Lebensläufe zeigt deine Bibliothek."
+      },
+      "add": {
+        "title": "Profil hinzufügen",
+        "content": "Lege ein weiteres Profil an, wenn du dich auf eine andere Art von Job bewirbst oder in einem anderen Land."
+      },
+      "import": {
+        "title": "Profil importieren",
+        "content": "Du wechselst das Gerät? Importiere hier die Backup-Datei. Lanjut zeigt, was die Datei hinzufügt, bevor sich etwas ändert, und löscht nie etwas."
+      },
+      "backup": {
+        "title": "Profil sichern",
+        "content": "Lade dieses Profil mit allen Lebensläufen als eine Datei herunter oder teile es direkt auf dein Handy. Importiere die Datei auf einem anderen Gerät, um dort weiterzumachen."
+      },
+      "backupNarrow": {
+        "title": "Profil sichern",
+        "content": "Öffne ein Profil und such am Ende der Details nach Backup. Es lädt das Profil mit allen Lebensläufen als eine Datei herunter oder teilt es auf ein anderes Gerät."
+      },
+      "switch": {
+        "title": "Von überall wechseln",
+        "content": "Mit deinem Avatar in der oberen Leiste wechselst du auf jeder Seite das Profil."
+      }
+    }
+  },
+  "platform": {
+    "breadcrumb": {
+      "platform": "Arbeitsbereich",
+      "editor": "Editor",
+      "browseTemplates": "Vorlagen",
+      "changelog": "Neuigkeiten"
+    },
+    "changelog": {
+      "title": "Neuigkeiten",
+      "subtitle": "Versionsverlauf von Lanjut",
+      "versions": "Versionen",
+      "latest": "Neueste",
+      "fullChangelog": "Alle Neuigkeiten auf GitHub",
+      "entries": {
+        "2_0_0": [
+          {
+            "title": "Ein frischer neuer Look",
+            "description": "Lanjut hat ein neues Blau, ein neues Logo und eine neue Startseite, die schneller lädt und auch auf dem Handy flüssig scrollt. Auch beim Arbeiten bewegen sich die Seiten geschmeidiger."
+          },
+          {
+            "title": "Vorlagen für dein Fachgebiet",
+            "description": "Stöbere in Vorlagen nach Fachgebiet, von Software bis Gesundheitswesen. Jede zeigt einen Beispiel-Lebenslauf aus diesem Bereich, mit eigenen Farben und eigener Schrift."
+          },
+          {
+            "title": "Arbeitsbereich und Einstellungen",
+            "description": "Deine Lebensläufe liegen jetzt im Arbeitsbereich. Die Einstellungen findest du unten in der Seitenleiste, mit Design, Sprache und allen Optionen an einem Ort."
+          },
+          {
+            "title": "Backup für alle Profile auf einmal",
+            "description": "Packe ein Profil, die von dir gewählten oder alle in eine Backup-Datei. Auf einem neuen Gerät bietet Lanjut beim ersten Besuch an, sie wiederherzustellen, damit du nicht bei null anfängst."
+          },
+          {
+            "title": "Behalte deine Bewerbungen im Blick",
+            "description": "Unter Bewerbungen hält Lanjut jede Stelle fest, auf die du dich bewirbst: mit Phase, wichtigen Links, dem gesendeten Lebenslauf und deinen Notizen. Jede Karte zeigt, wie weit die Bewerbung ist und wie lange das her ist, und jede Änderung wird beim Tippen gespeichert. Füge die Stellenanzeige ein, um zu sehen, wie gut dein Lebenslauf passt und welche Stichwörter fehlen."
+          },
+          {
+            "title": "Lanjut lebt im Web",
+            "description": "Die Desktop-App und ihr KI-Assistent sind eingestellt. Lanjut läuft weiter in deinem Browser und offline, wie bisher. Wenn du die Desktop-App genutzt hast, exportiere dort deine Profile und stelle sie auf lanjut.org wieder her. Die Download-Seite zeigt dir, wie."
+          },
+          {
+            "title": "Übersichtlichere Ratgeber",
+            "description": "Die Ratgeber-Seite zeigt jeden Ratgeber mit einer Vorschau des verwendeten Beispiels und seiner Lesezeit. Im Ratgeber ist der Text leichter zu lesen, und die anderen Ratgeber stehen am Ende."
+          },
+          {
+            "title": "Lanjut auf Spanisch",
+            "description": "Lanjut gibt es jetzt auch auf Spanisch. Wähle Español im Sprachmenü oder stelle die Sprache eines Lebenslaufs auf Spanisch: Abschnittsüberschriften und Datumsangaben ändern sich mit, und jedes Fachgebiet hat einen spanischen Beispiel-Lebenslauf."
+          },
+          {
+            "title": "Lanjut auf Deutsch",
+            "description": "Lanjut gibt es jetzt auch auf Deutsch. Wähle Deutsch im Sprachmenü oder stelle die Sprache eines Lebenslaufs auf Deutsch: Abschnittsüberschriften und Datumsangaben ändern sich mit, und jedes Fachgebiet hat einen deutschen Beispiel-Lebenslauf."
+          }
+        ],
+        "1_8_4": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Der Ratgeber auf der Seite „Neuigkeiten“ erklärt jetzt die Neuigkeiten. Vorher öffnete er den Ratgeber der Übersicht."
+          }
+        ],
+        "1_8_3": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Fähigkeits- und Sprachniveaus werden jetzt in der Sprache des Lebenslaufs gedruckt. Ein französischer Lebenslauf zeigt „Avancé“ und „Courant“, nicht „Advanced“ und „Fluent“."
+          }
+        ],
+        "1_8_2": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Das Dankeschön-Band zeigt jetzt alle, die an einer Änderung mitgeschrieben haben, etwa an der französischen Übersetzung. Der GitHub-Link oben auf der Startseite zeigt jetzt einen Stern neben der Zahl."
+          }
+        ],
+        "1_8_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Ein Link zur französischen Seite zeigt jetzt sein eigenes französisches Vorschaubild, nicht das englische. In der Desktop-App zeigen die Lebenslauf-Vorschauen in deiner Bibliothek und auf der Vorlagenseite wieder die ganze Seite."
+          }
+        ],
+        "1_8_0": [
+          {
+            "title": "Arbeite mit deinem KI-Assistenten",
+            "description": "Öffne in der Desktop-App die Einstellungen, dann KI-Assistent, und schalte „Mit einem KI-Assistenten arbeiten“ ein. Verbinde dann den Assistenten, den du schon nutzt: Claude Code, Codex, Cursor, LM Studio, Claude Desktop oder einen anderen. Bitte ihn, deine Stichpunkte zu kürzen, deine Zusammenfassung an eine Stellenanzeige anzupassen, die Vorlage zu wechseln oder ein neues Profil einzurichten, und dein Lebenslauf ändert sich auf dem Bildschirm. Jede Änderung an einem Lebenslauf ist ein Schritt zum Rückgängigmachen, und er fragt dich, bevor er einen Lebenslauf löscht oder eine Datei speichert. Er bleibt aus, bis du ihn einschaltest, und Lanjut sendet nichts an einen eigenen Server."
+          },
+          {
+            "title": "Lanjut auf Französisch",
+            "description": "Lanjut gibt es jetzt auch auf Französisch. Wähle Français im Sprachmenü oder stelle die Sprache eines Lebenslaufs auf Französisch: Abschnittsüberschriften und Datumsangaben ändern sich mit, und ein französisches Beispiel zeigt dir einen ausgefüllten Lebenslauf. Danke an Pierrick29 für die ersten französischen Beschriftungen."
+          }
+        ],
+        "1_6_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Die GitHub-Sterne auf der Startseite sind jetzt immer aktuell. Vorher änderten sie sich nur mit einer neuen Version."
+          }
+        ],
+        "1_6_0": [
+          {
+            "title": "Vierzehn neue Vorlagen",
+            "description": "Polos, Garis, Anggun, Tegas, Segar, Rapi, Lugas, Kertas, Jurnal, Kode, Mesin, Ringkas, Tengah und Elok. Jede hat ihre eigene Schrift und ihren eigenen Abstand und behält, wie jede Vorlage, die Reihenfolge, die Bewerbersoftware liest."
+          },
+          {
+            "title": "Farben für deinen Lebenslauf",
+            "description": "Wähle im Tab Stil eine Farbe für deinen Namen, die Abschnittsüberschriften, Linien und Links. Jede Farbe bleibt gut lesbar: Lanjut lehnt eine ab, die auf Weiß zu hell ist."
+          },
+          {
+            "title": "Kontaktbeschriftungen",
+            "description": "Zeige ein kurzes Wort wie LinkedIn statt einer langen Adresse. Der Link öffnet weiterhin die volle Adresse, und Lanjut sagt dir, wenn eine Beschriftung sie vor Bewerbersoftware versteckt."
+          },
+          {
+            "title": "Eine Download-Seite für die Desktop-App",
+            "description": "lanjut.org/download wählt das passende Installationsprogramm für deinen Computer und startet den Download sofort, mit einem Dankeschön und einer Schaltfläche zum erneuten Versuch. Sie zeigt auch, was zu tun ist, wenn macOS oder Windows beim ersten Öffnen der App warnt."
+          },
+          {
+            "title": "Eine übersichtlichere Startseite",
+            "description": "Die Startseite zeigt jetzt den Editor selbst und listet alle Funktionen an einem Ort: Lebenslauf-Profile, Vorlagen, Import, Export, Offline-Nutzung und mehr. Das Menü oben verlinkt die Vorlagen, die Ratgeber und die Download-Seite."
+          },
+          {
+            "title": "Vorlagen-Vorschau in voller Größe im Ratgeber",
+            "description": "Der Ratgeber mit dem ATS-Lebenslauf-Beispiel zeigt jetzt fünf Vorlagen. Tippe auf eine, um jede Seite in voller Größe zu sehen, und wähle sie mit einem Klick aus."
+          }
+        ],
+        "1_5_0": [
+          {
+            "title": "Ratgeber näher bei dir",
+            "description": "Die Startseite und die Vorlagenseite verlinken jetzt die Ratgeber: Die Frage zu Bewerbersoftware führt zur Anleitung, und die Vorlagenseite führt zu einem vollständigen Beispiel in jeder Vorlage."
+          }
+        ],
+        "1_4_0": [
+          {
+            "title": "Ratgeber",
+            "description": "Zwei neue Ratgeber, auf Englisch und Indonesisch: ein vollständiges ATS-Lebenslauf-Beispiel in allen sechs Vorlagen und eine Schritt-für-Schritt-Anleitung für einen ATS-freundlichen Lebenslauf. Du findest sie unter Ratgeber am Ende der Startseite."
+          }
+        ],
+        "1_3_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Jede Antwort auf der Startseite ergibt jetzt für sich Sinn, damit Suchmaschinen und KI-Tools sie richtig zitieren. Die Datenschutz-Seite zeigt, wann sie zuletzt aktualisiert wurde."
+          }
+        ],
+        "1_3_0": [
+          {
+            "title": "Eine Datenschutz-Seite",
+            "description": "Eine neue Datenschutz-Seite, unten auf der Startseite verlinkt, listet auf, was auf deinem Gerät bleibt und wann immer Lanjut mit einem Server spricht."
+          },
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Auf Indonesisch sagt die App jetzt überall CV statt Resume. Die Vorlagenseite hat eine kurze Einleitung, und mehrere indonesische Sätze lesen sich jetzt natürlicher."
+          }
+        ],
+        "1_2_0": [
+          {
+            "title": "Vorlagen im Menü",
+            "description": "Das Menü oben auf der Startseite hat jetzt einen Link „Vorlagen entdecken“, und seine Hauptschaltfläche heißt „Lebenslauf erstellen“. Auch Editor und Vorlagenseite haben kürzere Namen im Browser-Tab."
+          }
+        ],
+        "1_1_0": [
+          {
+            "title": "Ein indonesischer Beispiel-Lebenslauf",
+            "description": "Auf Indonesisch ist auch der Beispiel-Lebenslauf jetzt indonesisch, mit indonesischen Überschriften und Datumsangaben. Du siehst ihn auf der Startseite, auf der Vorlagenseite und wenn du einen neuen Lebenslauf aus dem Beispiel startest."
+          },
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Screenreader und Suchmaschinen finden jetzt eine klare Hauptüberschrift auf der Startseite, der Vorlagenseite und der Feedback-Seite. Die Startseite beantwortet „Was ist Lanjut?“ zuerst, und die indonesische Startseite sagt jetzt durchgehend CV. Beim Import eines PDFs mit indonesischem Lebenslauf bleiben jetzt die Datumsangaben, eine Sprachenliste, die mit „Bahasa“ beginnt, und eine Adresse, die in eine zweite Zeile umbricht, erhalten."
+          }
+        ],
+        "1_0_0": [
+          {
+            "title": "Lanjut 1.0, jetzt auf Windows und Linux",
+            "description": "Die Desktop-App läuft jetzt auf Windows und Linux, nicht nur auf dem Mac. Es ist derselbe Editor, er funktioniert weiter offline, und deine Lebensläufe bleiben auf deinem eigenen Rechner. Lade sie dir von der Startseite herunter. Die App ist keine Beta mehr."
+          }
+        ],
+        "0_26_4": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Unter Windows zeigen Seiten keine zwei grauen Scrollleisten mehr an ihren Rändern. Auf einem breiten Bildschirm nutzen deine Bibliothek und die Vorlagen jetzt die volle Fensterbreite statt einer schmalen Spalte in der Mitte."
+          }
+        ],
+        "0_26_3": [
+          {
+            "title": "Eine schnellere Startseite",
+            "description": "Die Startseite öffnet sich jetzt schneller, vor allem auf dem Handy. Der Beispiel-Lebenslauf erscheint sofort, und die Seite bleibt flüssig, während Lanjut das PDF zurückliest. Auch beim Herunterladen oder Importieren eines PDFs friert die Seite nicht mehr ein."
+          },
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Die grünen Schaltflächen auf der Startseite sind etwas dunkler, damit ihr Text leichter zu lesen ist. Screenreader lesen jede Vorlagenauswahl jetzt unter dem Namen vor, den du siehst."
+          }
+        ],
+        "0_26_2": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Auf einem Handy oder Tablet zeigen die Vorlagenvorschauen in den Schritten für einen neuen Lebenslauf jetzt jede Vorlage so, wie sie wirklich aussieht. Der Text war vorher zentriert."
+          }
+        ],
+        "0_26_1": [
+          {
+            "title": "Seiten erscheinen sofort",
+            "description": "Wenn du in einem Browser deine Bibliothek, die Vorlagen, deine Profile oder einen Lebenslauf öffnest, erscheint das Seitenlayout jetzt sofort, und deine Inhalte füllen sich einen Moment später. Die Ladeanimation, die die ganze Seite bedeckte, erscheint dort nicht mehr."
+          }
+        ],
+        "0_26_0": [
+          {
+            "title": "Entwicklermodus: dein Lebenslauf als Text",
+            "description": "Schalte den Entwicklermodus in den Einstellungen ein, und der Editor bekommt einen Schalter zwischen Formular und Code. Code zeigt deinen Lebenslauf als Markdown, YAML oder JSON, allein oder neben der Seite, und die Seite folgt dem Text, während du tippst. Lanjut übernimmt keinen Text mit einem Fehler, sodass dein Lebenslauf bleibt, wie er war. Der Entwicklermodus ist aus, bis du ihn einschaltest."
+          }
+        ],
+        "0_25_0": [
+          {
+            "title": "Ein Tab bearbeitet zur Zeit",
+            "description": "Öffne denselben Lebenslauf oder dasselbe Profil in zwei Tabs, und nur ein Tab bearbeitet es. Der andere zeigt, dass es anderswo geöffnet ist, und „Hier bearbeiten“ verschiebt das Bearbeiten in diesen Tab. Auch deine Bibliothek und deine Profilliste aktualisieren sich jetzt über Tabs hinweg."
+          }
+        ],
+        "0_24_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Wenn derselbe Lebenslauf oder dasselbe Profil in zwei Tabs offen ist, überschreibt das Speichern in einem nicht mehr die Änderungen im anderen. Lanjut fragt, welche Version bleiben soll, und kann deine als Kopie speichern."
+          }
+        ],
+        "0_24_0": [
+          {
+            "title": "Funktioniert offline",
+            "description": "Nach deinem ersten Besuch der App öffnet, speichert und exportiert Lanjut ohne Internet. Ein PDF in einer Vorlage, die du noch nicht genutzt hast, braucht einmal Internet, um die Schriften zu laden."
+          }
+        ],
+        "0_23_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Wenn eine ältere Kopie von Lanjut noch in einem anderen Tab offen ist, speichert sie nicht mehr über einen Lebenslauf, den eine neuere Kopie geändert hat. Sie sagt dir das und bittet dich, die Seite neu zu laden."
+          }
+        ],
+        "0_23_0": [
+          {
+            "title": "Foto einfügen oder ablegen",
+            "description": "Das Fotofeld unter Persönliche Angaben nimmt jetzt ein Bild an, das du einfügst oder ablegst. Kopiere ein Foto, öffne Persönliche Angaben und drücke Ctrl+V oder Cmd+V. Oder ziehe die Bilddatei auf das Fotofeld."
+          }
+        ],
+        "0_22_0": [
+          {
+            "title": "Starte mit deinen Fähigkeiten",
+            "description": "Das Menü für die Abschnittsreihenfolge, neben Rückgängig und Wiederholen über der Vorschau, bietet jetzt „Fähigkeiten zuerst“. Es setzt die Fähigkeiten direkt unter deine Zusammenfassung, für einen Lebenslauf, der mit dem beginnt, was du kannst. „Erfahrung zuerst“ bringt die Standardreihenfolge zurück. Deine Einträge stehen weiterhin mit dem neuesten zuerst."
+          }
+        ],
+        "0_21_3": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Beim Import eines PDFs, das Lanjut erstellt hat, kommen jetzt die Zeile zum Firmenkontext, Firmen- und Projektlinks und der Aussteller jedes Zertifikats zurück, und die Layouts Ketat und Luasa werden richtig gelesen. Text, den das PDF in Großbuchstaben druckt, kommt weiterhin in Großbuchstaben zurück."
+          }
+        ],
+        "0_21_2": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Russischer und anderer kyrillischer Text wird jetzt in deinem PDF mit jeder Vorlage und Schrift gedruckt. Mit den Standardschriften kam er früher leer heraus. Auch Buchstaben wie ł, ő und ş aus anderen europäischen Sprachen werden jetzt gedruckt."
+          }
+        ],
+        "0_21_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "In den Neuigkeiten fehlte die Version 0.21.0. Jetzt ist sie da."
+          }
+        ],
+        "0_21_0": [
+          {
+            "title": "Jede Version an einem Ort",
+            "description": "Die Neuigkeiten haben jetzt eine eigene Seite, Neuigkeiten, unter Weitere in der Seitenleiste. Sie listet jede Lanjut-Version, die neueste zuerst, mit Datum und Änderungen, und jede Version verlinkt auf ihre Veröffentlichung auf GitHub. Auch die Fußzeile der Startseite verlinkt sie."
+          }
+        ],
+        "0_20_3": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Auf Handys und Tablets öffnet sich eine Vorlagenvorschau jetzt in einem Panel, das von unten hochgleitet, und die ganze Seite passt in die Breite."
+          }
+        ],
+        "0_20_2": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Auf Handys sind Symbol und Beschriftung jeder Kachel unter „Neuer Lebenslauf“ jetzt ausgerichtet."
+          }
+        ],
+        "0_20_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Zwei Fehler auf dem Handy sind behoben. Auf dem iPhone bewegt sich das Panel in der Demo auf der Startseite jetzt, wenn du es ziehst. Die Startseite scrollt außerdem nicht mehr zur Seite."
+          }
+        ],
+        "0_20_0": [
+          {
+            "title": "Eine klarere Linkvorschau",
+            "description": "Wenn du einen Link zu Lanjut in einem Chat oder Beitrag teilst, sagt das Vorschaubild jetzt, was Lanjut ist: ein kostenloser Open-Source-Lebenslauf-Builder, der kein Konto braucht und deinen Lebenslauf auf deinem Gerät lässt. Neben dem Text steht eine Lebenslaufseite. Ein Link zur indonesischen Seite hat ein eigenes Bild, auf Indonesisch geschrieben."
+          }
+        ],
+        "0_19_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Die Menschen, die Lanjut bauen, erscheinen jetzt sofort auf der Startseite. Vorher blieben ihre Gesichter graue Kreise, bis du zu ihnen gescrollt hast."
+          }
+        ],
+        "0_19_0": [
+          {
+            "title": "Sieh deinen Lebenslauf, bevor du ihn erstellst",
+            "description": "Einen Lebenslauf zu erstellen dauert jetzt drei kurze Schritte: womit du startest, welche Vorlage und ein Name. Auf einem großen Bildschirm zeigt eine Vorschau neben den Schritten bei jeder Wahl alle Seiten, auch bei einer importierten Datei. Auf dem Handy wischst du durch die Vorlagen."
+          },
+          {
+            "title": "Profile für jede Art von Job",
+            "description": "Lege für jede Art von Job oder Arbeitsmarkt ein eigenes Profil an. Jedes Profil hat seine eigenen Lebensläufe, und jeder neue Lebenslauf darin startet mit seinem Namen, den Kontaktdaten und der Zusammenfassung. Verwalte Profile auf der neuen Seite Profile und wechsle über deinen Avatar in der oberen Leiste zwischen ihnen. Eine kurze Tour führt dich beim ersten Öffnen herum. Design, Sprache und Animation findest du jetzt unter Einstellungen im selben Menü."
+          },
+          {
+            "title": "Eine Bibliothek, die dort startet, wo du aufgehört hast",
+            "description": "Deine Bibliothek öffnet sich jetzt mit dem Lebenslauf, den du zuletzt bearbeitet hast, einen Klick vom Editor entfernt. Darunter startest du einen neuen Lebenslauf von einer leeren Seite, vom Beispiel, aus einer Datei oder von einer Vorlage. Jeder Lebenslauf zeigt seine Vorlage, und du kannst nach Name oder letzter Änderung sortieren und zwischen Raster und Liste wechseln."
+          },
+          {
+            "title": "Probiere eine Vorlage an deinem eigenen Lebenslauf aus",
+            "description": "Die Vorlagenseite zeigt jetzt jede Vorlage in voller Größe, mit allen Seiten. Sieh sie dir am Beispiel oder an einem deiner Lebensläufe an und wende sie dann mit einem Klick an. Wenn du es dir anders überlegst, bringt Rückgängig im Editor die alte Vorlage zurück."
+          },
+          {
+            "title": "Eine Seitenleiste, die zu Symbolen einklappt",
+            "description": "Wenn du die Seitenleiste ausblendest, klappt sie jetzt zu einer schmalen Symbolleiste zusammen, statt vom Bildschirm zu verschwinden. Fahre über ein Symbol, um seinen Namen zu sehen. Geöffnet listet sie deine fünf neuesten Lebensläufe."
+          },
+          {
+            "title": "Lerne die Menschen hinter Lanjut kennen",
+            "description": "Deine Bibliothek dankt jetzt allen, die Lanjut bauen, und zeigt dir direkt, wie du mitmachen kannst: es übersetzen, einen Fehler beheben oder eine Funktion bauen."
+          },
+          {
+            "title": "Feedback, das schneller umgesetzt wird",
+            "description": "Feedback senden führt dich jetzt durch das, was am meisten hilft: was du getan hast, was du erwartet hast und was stattdessen passiert ist. Beim Tippen zeigt es ähnliche Meldungen, sagt dir genau, was es anhängt, und verlinkt dich auf das Ticket, sobald es angelegt ist. Du kannst auch ein falsches Wort oder eine falsche Übersetzung melden."
+          },
+          {
+            "title": "Dein PDF passt jetzt zur Vorschau",
+            "description": "PDF-Downloads werden jetzt aus derselben Seite erzeugt, die du im Editor siehst. Schriften, Größen und Abstände in der Datei entsprechen also der Vorschau. Der Text bleibt für Bewerbermanagementsysteme markierbar."
+          },
+          {
+            "title": "Animationen ausschalten",
+            "description": "Ein neues Einstellungsmenü in der oberen Leiste enthält deine Sprache und einen Schalter für Animationen. Wähle Aus, um Bewegung auf dem Bildschirm zu stoppen, oder System, um deinem Gerät zu folgen. Der Design-Schalter sitzt jetzt direkt daneben."
+          },
+          {
+            "title": "Wisse, dass dein Lebenslauf gespeichert ist",
+            "description": "Die obere Leiste des Editors zeigt jetzt, wann dein Lebenslauf auf diesem Gerät gespeichert ist. Wenn der Browser das Speichern einmal verweigert, sagt sie es dir sofort und zeigt, wie du eine Kopie behältst."
+          },
+          {
+            "title": "Sieh, wie bereit dein Lebenslauf ist",
+            "description": "Eine Leiste über der Lebenslaufvorschau zeigt, wie bereit er zum Senden ist, von 0 % bis Bereit zum Senden. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zu diesem Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels. Die erste Karte der Bibliothek zeigt dieselbe Bewertung als Ring."
+          },
+          {
+            "title": "Mehr Platz für die Vorschau auf großen Bildschirmen",
+            "description": "Auf einem breiten Bildschirm behält das Bearbeitungspanel eine angenehme Breite, und die Seitenvorschau bekommt den zusätzlichen Platz."
+          },
+          {
+            "title": "Ein schnelleres erstes PDF",
+            "description": "Dein erster PDF-Download startet jetzt früher. Der Editor macht den PDF-Ersteller bereit, während du den Download öffnest, und lädt nur die Schriften, die deine Vorlage nutzt."
+          },
+          {
+            "title": "Ein Tab Stil",
+            "description": "Schrift, Größen, Abstände und die Sprache des Lebenslaufs haben jetzt einen eigenen Tab Stil, gegliedert in Typografie, Abstände und Allgemein. Jeder Regler zeigt seinen Wert, jede Gruppe hat ihr eigenes Zurücksetzen, und eine Dichte-Auswahl (Kompakt, Ausgewogen, Luftig) stellt die Abstände mit einem Klick ein."
+          },
+          {
+            "title": "Ein klarerer Tab Dokument",
+            "description": "Der Tab Dokument ist jetzt in Download, Backup und Import gegliedert. Jedes Download-Format sagt, wann du es nutzt, und ein JSON- oder YAML-Backup lässt sich an einer Stelle kopieren oder herunterladen."
+          },
+          {
+            "title": "Formulare, die ein breiteres Panel nutzen",
+            "description": "Ziehe das Bearbeitungspanel breiter, und die Felder in jedem Abschnitt stehen in zwei Spalten nebeneinander."
+          },
+          {
+            "title": "JSON oder YAML einfügen",
+            "description": "Füge einen als JSON oder YAML kopierten Lebenslauf in den Tab Dokument ein. Der Text erscheint farbig, und jeder Fehler zeigt sich vor dem Import."
+          },
+          {
+            "title": "Ein Profil sichern",
+            "description": "Lade ein Profil mit all seinen Lebensläufen als eine kleine Datei herunter und importiere sie auf einem anderen Gerät, um dort weiterzumachen. Auf dem Handy sendet Teilen sie über AirDrop, Nearby Share oder eine Cloud-App. Nichts geht an einen Server, und ein Import löscht nie etwas: Wo beide Geräte einen Lebenslauf haben, gewinnt der neuere."
+          },
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Während einer geführten Tour reagiert die Schaltfläche, auf die ein Schritt zeigt, nicht mehr auf Klick oder Taste. So kann die Tour unter ihrer eigenen Karte kein Menü und kein Panel öffnen. Beim Import eines PDF-Lebenslaufs landet jeder Link jetzt in einem eigenen Feld, etwa deine Website oder ein Zertifikatslink, statt die Adresse als Text zu zeigen."
+          }
+        ],
+        "0_18_0": [
+          {
+            "title": "Kontext zu einem Unternehmen ergänzen",
+            "description": "Einträge für Berufserfahrung und Praktika haben jetzt ein optionales Feld für Unternehmenskontext, um einen unbekannten Arbeitgeber kurz zu erklären. Es erscheint in jeder Vorschau und jedem Export vor deinen Erfolgen."
+          }
+        ],
+        "0_17_2": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Auf dem Handy ragte die Lebenslauf-Demo auf der Startseite weit über den Bildschirmrand hinaus und machte die ganze Seite zu breit. Jetzt passt sie."
+          }
+        ],
+        "0_17_1": [
+          {
+            "title": "Die Mac-App aktualisiert sich selbst",
+            "description": "Wenn eine neue Version da ist, bietet die Mac-App sie dir jetzt an. Sie sucht höchstens alle paar Tage, und nichts wird installiert, bis du klickst."
+          },
+          {
+            "title": "Fehlerbehebungen",
+            "description": "In der Mac-App verdeckte die Seitenleiste beim Start die Seite, und die Schaltfläche zum Ausblenden tat nichts. Beides ist behoben."
+          }
+        ],
+        "0_17_0": [
+          {
+            "title": "Die Mac-App sucht nach Updates",
+            "description": "Die Mac-App sucht jetzt nach neuen Versionen. Diese Version erschien ohne die Dateien, die ein Update braucht, deshalb funktionieren Updates erst ab 0.17.1."
+          }
+        ],
+        "0_16_2": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "In der Mac-App öffnete sich die Seitenleiste über der Seite, und ihre Schaltfläche zum Einklappen tat nichts, bis du die Sprache gewechselt hast. Das Fenster ordnet sich jetzt beim Öffnen richtig an."
+          }
+        ],
+        "0_16_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Die Version 0.16.0 erschien ohne angehängte Mac-App, deshalb führte die Download-Schaltfläche auf der Startseite zu einem leeren Release. Die App ist jetzt da."
+          }
+        ],
+        "0_16_0": [
+          {
+            "title": "Lanjut auf deinem Mac",
+            "description": "Es gibt jetzt eine Mac-App. Es ist derselbe Builder, den du schon nutzt, nur auf deinem eigenen Rechner, und er funktioniert auch ohne Netz. Deine Lebensläufe bleiben auf diesem Rechner. Lade sie über den Link auf der Startseite herunter. Sie ist eine Beta und noch nicht von Apple signiert, deshalb bittet macOS dich beim ersten Öffnen um eine Bestätigung."
+          },
+          {
+            "title": "Eine Seite für Feedback",
+            "description": "Fehlermeldungen und Funktionswünsche haben jetzt eine eigene Seite, sodass du sie von überall senden kannst, auch aus der Mac-App. Du brauchst weiterhin kein GitHub-Konto."
+          }
+        ],
+        "0_15_0": [
+          {
+            "title": "Die Mac-App vorbereiten",
+            "description": "Diese Version hat den größten Teil der Mac-App gebaut. Das Lanjut-Logo erscheint beim Start, du kannst Feedback aus der App senden, Links öffnen sich in deinem Browser, und ein Export fragt, wo die Datei gespeichert wird. Der Download-Link kam in der nächsten Version."
+          }
+        ],
+        "0_14_0": [
+          {
+            "title": "Ein Foto in deinem Kopfbereich",
+            "description": "Du kannst jetzt ein Foto auf deinen Lebenslauf setzen. Es ist optional und standardmäßig aus. Füge es unter Persönliche Daten hinzu und wähle dann Größe, Eckenrundung und Position. Es kommt in PDF- und Word-Exporten mit, und der Text deines Lebenslaufs bleibt für Parser voll lesbar."
+          },
+          {
+            "title": "Ein frischer neuer Look",
+            "description": "Lanjut hat ein neues Logo und eine neu gebaute Startseite. Die Vorschauen dort werden von den echten Vorlagen gezeichnet, du siehst also genau das, was du bekommst."
+          },
+          {
+            "title": "Unterstütze Lanjut",
+            "description": "Lanjut ist kostenlos und bleibt es. Wenn es dir geholfen hat, kannst du die Entwicklung jetzt über Saweria oder SociaBuzz unterstützen, direkt in der Seitenleiste oder im Footer."
+          }
+        ],
+        "0_13_0": [
+          {
+            "title": "Ein weiterer Link in deinem Kopfbereich",
+            "description": "Ein neues optionales Feld Link steht in den Persönlichen Daten neben LinkedIn, für dein Portfolio, GitHub oder alles andere. Es erscheint in der Vorschau und in jedem Export, und auch der PDF-Import erkennt es."
+          }
+        ],
+        "0_12_0": [
+          {
+            "title": "Rückgängig und Wiederholen",
+            "description": "Du kannst es dir jederzeit anders überlegen: Jede Änderung lässt sich jetzt rückgängig machen und wiederholen, vom Tippen und gelöschten Einträgen bis zur Abschnittsreihenfolge und den Layout-Einstellungen. Nutze die Pfeile neben den Tabs der Seitenleiste oder Strg/Cmd+Z, und jedes Textfeld behält beim Schreiben seinen eigenen Verlauf."
+          },
+          {
+            "title": "Ein Abschnitt nach dem anderen",
+            "description": "Die Editorliste hält jetzt nur einen Abschnitt offen, sodass das Formular, in dem du arbeitest, im Blick bleibt und die anderen es nicht aus dem Bild schieben."
+          },
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Drei gemeldete Fehler sind behoben: Links in deinen Exporten sind jetzt anklickbar, in der Kontaktzeile des PDFs erscheint kein verirrter Strich mehr, und beim PDF-Import landen Orte im richtigen Feld."
+          }
+        ],
+        "0_11_0": [
+          {
+            "title": "Ort des Unternehmens",
+            "description": "Einträge für Berufserfahrung und Praktika haben jetzt einen Ort, der in der Vorschau, im PDF und in jedem anderen Export neben dem Arbeitgeber steht. Auch Orte bei der Ausbildung werden jetzt angezeigt, statt versteckt zu bleiben."
+          }
+        ],
+        "0_10_2": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Ein Eintrag in deinem PDF wird nicht mehr auf zwei Seiten geteilt. Wenn ein Eintrag unten auf einer Seite nicht passt, rückt der ganze Eintrag auf die nächste, wie in der Vorschau."
+          }
+        ],
+        "0_10_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Zwei Fehler sind behoben. Wörter mit fi oder fl in deinem PDF kommen jetzt vollständig an, wenn ein Tool den Text ausliest. „fintech“ kam früher als „fntech“ zurück, und manche Bewerbermanagementsysteme lesen PDFs so. Im Abschnitt Projekte ist jetzt der Projektname der Link, nicht deine Rolle."
+          }
+        ],
+        "0_10_0": [
+          {
+            "title": "Feedback ohne GitHub-Konto",
+            "description": "Melde einen Fehler oder wünsche dir eine Funktion direkt in der App. Wir legen das GitHub-Ticket unter dem Namen an, den du angibst, geschützt durch eine kurze Überprüfung."
+          },
+          {
+            "title": "JSON- und YAML-Export und -Import",
+            "description": "Kopiere oder lade deinen Lebenslauf als JSON oder YAML herunter und importiere beides verlustfrei zurück. Formatierter Text wird als einfaches Markdown übertragen."
+          },
+          {
+            "title": "Abschnitte ausblenden",
+            "description": "Jeder Abschnitt, auch die Zusammenfassung, hat jetzt in der Editorliste einen Augen-Schalter. Ausgeblendete Abschnitte behalten ihren Inhalt, fehlen aber in der Vorschau und in jedem Export, bis du sie wieder einblendest."
+          },
+          {
+            "title": "Kontaktsymbole ausblenden",
+            "description": "Ein neuer Schalter im Tab Dokument blendet die kleinen Symbole neben deinen Kontaktdaten aus, für einen schlichteren Kopfbereich in Vorschau und PDF. Dein Kontakttext bleibt immer erhalten."
+          },
+          {
+            "title": "Abschnittsabstand",
+            "description": "Ein Regler im Tab Dokument stellt den Platz über jedem Abschnitt ein, in Vorschau und PDF gleichermaßen. Öffne ihn für ein luftiges Layout oder verringere ihn unter den Standard der Vorlage, bis die Abschnitte bündig sitzen."
+          },
+          {
+            "title": "Wähle deine Schrift",
+            "description": "Wähle aus fünfzehn lebenslauftauglichen Schriften, gegliedert in Sans, Serif und Mono, und das ganze Dokument folgt in Vorschau und PDF. Jede Vorlage behält ihren eigenen Standard, bis du wählst, und die Vorschau zeigt jetzt genau die Schriftdateien, die das PDF einbettet."
+          },
+          {
+            "title": "Zeilenhöhe und Buchstabenabstand",
+            "description": "Zwei weitere Regler im Tab Dokument, die auf den echten Werten jeder Vorlage stehen: Verringere oder erhöhe Zeilenhöhe und Buchstabenabstand in beide Richtungen. Beide bleiben in einem Bereich, in dem sich PDF-Text noch sauber auslesen lässt, sodass dein Stil dich nie das ATS-Parsing kostet."
+          },
+          {
+            "title": "Schriftgrößen einstellen",
+            "description": "Ändere die Größe von Name, Abschnittsüberschriften und Fließtext unabhängig voneinander im Tab Dokument. Jeder Regler skaliert seine Gruppe auf Basis der Proportionen der Vorlage, sodass ein größerer Name den Rest nie flachdrückt, und Vorschau und PDF bleiben im Gleichschritt."
+          }
+        ],
+        "0_9_3": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Ein gelöschter Lebenslauf konnte nach dem Neuladen der Seite wiederkommen. Das Löschen entfernt ihn jetzt sofort von deinem Gerät, und Rückgängig holt ihn weiterhin zurück, solange der Countdown läuft. Der Hintergrund der geführten Tour hebt sich im dunklen Design jetzt auch besser ab."
+          }
+        ],
+        "0_9_2": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Die Startseite lädt auf dem Handy schneller, weil ihre Screenshots jetzt in der Größe geladen werden, in der dein Bildschirm sie zeigt. Der Sprachwechsel funktioniert außerdem besser mit Screenreadern."
+          }
+        ],
+        "0_9_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Ein Problem hielt neue Versionen von Lanjut davon ab, online zu gehen: Der PDF- und Word-Exportcode machte die Seite zu groß zum Veröffentlichen. Es ist behoben, und Updates erscheinen wieder."
+          }
+        ],
+        "0_9_0": [
+          {
+            "title": "Import aus PDF",
+            "description": "Starte einen neuen Lebenslauf aus einem vorhandenen PDF. Lanjut liest es in deinem Browser und füllt die Abschnitte, damit du sie nur noch aufräumen musst."
+          },
+          {
+            "title": "Eigene Abschnitte",
+            "description": "Füge eigene Abschnitte über die eingebauten hinaus hinzu, entweder als Textblock mit Formatierung oder als Liste von Einträgen."
+          },
+          {
+            "title": "Zertifikate neu ordnen",
+            "description": "Ziehe Zertifikate in die gewünschte Reihenfolge, genau wie bei Kenntnissen und Sprachen."
+          },
+          {
+            "title": "Niveau ausblenden",
+            "description": "Schalte das Niveau bei Kenntnissen und Sprachen aus, wenn du sie lieber nur auflistest, mit einem Schalter in jedem Abschnitt."
+          },
+          {
+            "title": "Spalten bei Sprachen",
+            "description": "Zeige deine Sprachen in einer oder zwei Spalten, passend zur Layout-Auswahl, die es in Kenntnisse schon gibt."
+          },
+          {
+            "title": "Löschen rückgängig machen",
+            "description": "Beim Löschen eines Lebenslaufs wartet Lanjut jetzt zehn Sekunden und zeigt Rückgängig, sodass du ein versehentliches Löschen leicht zurücknehmen kannst."
+          },
+          {
+            "title": "Lebenslauf duplizieren",
+            "description": "Kopiere jeden Lebenslauf über sein Menü, um eine neue Version abzuzweigen, ohne von vorn zu beginnen."
+          }
+        ],
+        "0_8_0": [
+          {
+            "title": "Spaltenlayout für Kenntnisse",
+            "description": "Ein Schalter im Abschnitt Kenntnisse wechselt zwischen einer und zwei Spalten, und deine Wahl gilt in der Vorschau und in jedem Export."
+          },
+          {
+            "title": "Neueste Einträge zuerst",
+            "description": "Der Editor listet deine Einträge mit den neuesten zuerst, in der Reihenfolge der Vorschau, sodass Formulare und Lebenslauf immer zusammenpassen."
+          },
+          {
+            "title": "Neue Navigationsleiste auf der Startseite",
+            "description": "Die Startseite hat eine neue Navigationsleiste mit einem Menü, das sich auf dem Handy sauber öffnet."
+          },
+          {
+            "title": "Ladefortschritt der Seite",
+            "description": "Beim Wechsel zwischen Seiten zeigt oben ein schmaler Fortschrittsbalken sofort, dass eine Seite lädt."
+          }
+        ],
+        "0_7_0": [
+          {
+            "title": "Abschnitt Praktika",
+            "description": "Liste Praktika als eigene Einträge getrennt von Vollzeitstellen auf, mit denselben Feldern wie bei der Berufserfahrung."
+          },
+          {
+            "title": "Abschnitt Projekte",
+            "description": "Gib Nebenprojekten, Open-Source-Arbeit und allem, was du veröffentlicht hast, einen eigenen Platz, jeweils mit Name, Link, Zeitraum und Beschreibung."
+          },
+          {
+            "title": "Vorschau für einen leeren Lebenslauf",
+            "description": "Ein leerer Lebenslauf zeigt in deiner Bibliothek einen Platzhalter statt einer leeren weißen Karte, sodass ein neuer Lebenslauf gewollt aussieht, bis du zu schreiben beginnst."
+          }
+        ],
+        "0_6_0": [
+          {
+            "title": "Bahasa Indonesia",
+            "description": "Wechsle die ganze Oberfläche jederzeit mit dem Sprachschalter in der Navigationsleiste zwischen Englisch und Indonesisch."
+          },
+          {
+            "title": "Sprache pro Lebenslauf",
+            "description": "Wähle Englisch oder Indonesisch pro Dokument, und die Abschnittsüberschriften und Daten in deinen PDF-, DOCX- und TXT-Exporten folgen dieser Wahl."
+          },
+          {
+            "title": "Kenntnisse und Sprachen neu ordnen",
+            "description": "Greife den Griff neben einem Eintrag und ziehe ihn an seinen Platz, oder verschiebe ihn mit der Tastatur. Die neue Reihenfolge gilt sofort in der Vorschau und in jedem Export."
+          },
+          {
+            "title": "Hinweise für leere Abschnitte",
+            "description": "Statt einer einzelnen Schaltfläche zeigt jeder Abschnitt ohne Einträge einen kurzen Hinweis, was du hinzufügen kannst."
+          },
+          {
+            "title": "Neuer Farbverlauf im Hero-Bereich",
+            "description": "Die Hauptüberschrift der Startseite hat einen neuen Farbverlauf, abgestimmt auf den hellen und den dunklen Modus."
+          }
+        ],
+        "0_5_0": [
+          {
+            "title": "Vorlagen im Editor wechseln",
+            "description": "Der neue Tab Layout zeigt deinen Lebenslauf in jeder Vorlage, und ein Klick wendet deine Wahl an."
+          },
+          {
+            "title": "Mit einem leeren Lebenslauf starten",
+            "description": "Entferne im Dialog zum Erstellen das Häkchen bei „Mit Beispielinhalt füllen“, um mit einem leeren Dokument statt dem Beispiel-Lebenslauf zu beginnen."
+          },
+          {
+            "title": "Abschnitte, die leer sein dürfen",
+            "description": "Jeder Eintrag hat eine Löschen-Schaltfläche, und wenn du den letzten entfernst, verschwindet der Abschnitt aus der Vorschau, bis du einen neuen hinzufügst."
+          }
+        ],
+        "0_4_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Auf kleinen Bildschirmen stehen die Schaltflächen in der oberen Leiste wieder in einer Reihe, und die Schließen-Schaltfläche an Seitenpanels ist wie die anderen Bedienelemente abgerundet."
+          }
+        ],
+        "0_4_0": [
+          {
+            "title": "Abschnitt Engagement",
+            "description": "Zeige ehrenamtliche, studentische und gemeinschaftliche Rollen mit Zeitraum und Highlights, genau wie Berufserfahrung. Er erscheint in jeder Vorlage und jedem Export, und vorhandene Lebensläufe bekommen ihn automatisch."
+          },
+          {
+            "title": "Sicherere App-Updates",
+            "description": "Vor jedem Upgrade des Datenformats bleibt eine Sicherungskopie auf deinem Gerät, und ein Lebenslauf, den die App noch nicht lesen kann, wird mit einem Hinweis markiert, statt zu verschwinden."
+          },
+          {
+            "title": "Geführte Tour",
+            "description": "Bei deinem ersten Besuch führt dich eine geführte Tour durch den Arbeitsbereich, die Vorlagen und den Editor."
+          },
+          {
+            "title": "Rundgang auf der Startseite",
+            "description": "Die Startseite erklärt Schritt für Schritt, wie Lanjut funktioniert, und endet mit einem Klick, um einen neuen Lebenslauf zu starten."
+          },
+          {
+            "title": "Fehler und Wünsche melden",
+            "description": "Melde einen Fehler oder Funktionswunsch aus der Seitenleiste. Wir füllen das GitHub-Ticket für dich vor."
+          },
+          {
+            "title": "Fenster von unten auf dem Handy",
+            "description": "Auf deinem Handy öffnen sich Dialoge als Fenster von unten, die leichter zu erreichen sind und sich wegwischen lassen."
+          }
+        ],
+        "0_3_1": [
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Das Bild, das beim Teilen eines Links zu Lanjut erscheint, machte die Seite zu groß zum Veröffentlichen, sodass neue Versionen nicht online gehen konnten. Es ist jetzt eine einfache Bilddatei, und Updates erscheinen wieder."
+          }
+        ],
+        "0_3_0": [
+          {
+            "title": "Vorlagenübersicht",
+            "description": "Stöbere auf einer eigenen Seite in Vorlagen, mit Suche und Sortierung."
+          },
+          {
+            "title": "Fünf neue Vorlagen",
+            "description": "Ketat, Luasa, Tebal, Klasik und Ketik."
+          },
+          {
+            "title": "Live-Vorschaubilder",
+            "description": "Karten für Vorlagen und Lebensläufe zeigen ein Live-Vorschaubild deines echten Dokuments."
+          },
+          {
+            "title": "Seitenleiste und Schnellaktionen",
+            "description": "Die Seitenleiste hebt hervor, wo du bist, und jeder Lebenslauf hat ein Menü mit Schnellaktionen."
+          }
+        ],
+        "0_2_0": [
+          {
+            "title": "Lebenslauf exportieren",
+            "description": "Speichere deinen Lebenslauf als PDF, DOCX oder reinen Text."
+          },
+          {
+            "title": "Formatierter Text in der Vorschau",
+            "description": "Fett, Kursiv, Links und Listen erscheinen in der Live-Vorschau."
+          },
+          {
+            "title": "Vollständige Editor-Abschnitte",
+            "description": "Der Editor deckt Zusammenfassung, Berufserfahrung, Ausbildung, Kenntnisse, Zertifikate und Sprachen ab."
+          }
+        ]
+      }
+    },
+    "download": {
+      "trigger": "Lebenslauf",
+      "srDownload": "Download",
+      "title": "Lebenslauf herunterladen",
+      "description": "Wähle ein Format und benenne die Datei."
+    },
+    "menu": {
+      "label": "Menü",
+      "downloadResume": "Herunterladen"
+    },
+    "sidebar": {
+      "localFirst": "Lokal zuerst",
+      "tagline": "ATS-Lebenslauf-Generator",
+      "workspace": "Arbeitsbereich",
+      "browseTemplate": "Vorlagen",
+      "tracker": "Bewerbungen",
+      "other": "Weitere",
+      "support": "Support",
+      "guide": "Ratgeber",
+      "reportBug": "Fehler melden",
+      "featureRequest": "Funktionswunsch",
+      "myResume": "Mein Lebenslauf",
+      "pages": "Seiten",
+      "settings": "Einstellungen",
+      "createResume": "Neuer Lebenslauf",
+      "itemMenu": "Menü",
+      "modify": "<b>{title}</b> ändern",
+      "rename": "Umbenennen",
+      "duplicate": "Duplizieren",
+      "copyOf": "Kopie von {title}",
+      "delete": "Löschen",
+      "label": "App-Navigation",
+      "feedback": "Feedback senden",
+      "version": "Version {version}",
+      "changelog": "Neuigkeiten",
+      "darkTheme": "Dunkles Design",
+      "moreSettings": "Mehr Einstellungen"
+    },
+    "toolbar": {
+      "searchResume": "Lebensläufe durchsuchen",
+      "newResume": "Neuer Lebenslauf",
+      "sortNameAsc": "Name (A–Z)"
+    },
+    "emptyState": {
+      "title": "Noch keine Lebensläufe",
+      "description": "Auf diesem Gerät ist noch nichts gespeichert. Starte mit einem Beispiel, das dein Profil enthält, oder wähle zuerst eine Vorlage.",
+      "browseTemplates": "Vorlagen ansehen",
+      "startSample": "Mit Beispiel starten",
+      "profileTitle": "Noch keine Lebensläufe in {name}",
+      "profileDescription": "Jedes Profil hat seine eigenen Lebensläufe. Starte unten einen oder wechsle über deinen Avatar oben das Profil.",
+      "restoreTitle": "Lanjut schon auf einem anderen Gerät genutzt?",
+      "restoreDrop": "Ziehe die Backup-Datei hierher, um sie wiederherzustellen.",
+      "restoreButton": "Aus Backup wiederherstellen"
+    },
+    "library": {
+      "readiness": "Bereitschaft",
+      "templateHint": "Wähle zuerst einen Stil, dann starte.",
+      "all": "Alle Lebensläufe",
+      "lastEdited": "Zuletzt bearbeitet",
+      "sortBy": "Sortieren nach",
+      "layout": "Layout",
+      "sortEdited": "Zuletzt bearbeitet",
+      "view": "Ansicht",
+      "viewGrid": "Raster",
+      "viewList": "Liste"
+    },
+    "unreadable": {
+      "title": "Einige Lebensläufe brauchen eine neuere App-Version",
+      "description": "{count, plural, one {# Lebenslauf wurde} other {# Lebensläufe wurden}} mit einer neueren Version von Lanjut gespeichert, als dieser Tab ausführt. Sie sind weiterhin sicher auf diesem Gerät gespeichert.",
+      "refresh": "Lade die Seite neu, um die App zu aktualisieren und sie wieder zu sehen.",
+      "refreshOffline": "Verbinde dich mit dem Internet und lade die Seite neu, um die App zu aktualisieren und sie wieder zu sehen."
+    },
+    "grid": {
+      "emptyTitle": "Keine passenden Lebensläufe",
+      "create": "„{query}“ erstellen",
+      "errorTitle": "Deine Lebensläufe konnten nicht geladen werden",
+      "errorDescription": "Es wurde nichts gelöscht. Die Bibliothek konnte nur nicht aus dem Speicher dieses Browsers geladen werden. Lade die Seite neu und versuche es erneut.",
+      "open": "{title} öffnen",
+      "emptyDocument": "Leerer Lebenslauf, noch nichts hinzugefügt",
+      "edited": "Bearbeitet",
+      "menu": "Menü",
+      "rename": "Umbenennen",
+      "duplicate": "Duplizieren",
+      "copyOf": "Kopie von {title}",
+      "download": "Download",
+      "delete": "Löschen"
+    },
+    "templates": {
+      "use": "{name} nutzen",
+      "useTemplate": "Vorlage {name} nutzen",
+      "descriptions": {
+        "awal": "Ein schlichter, einspaltiger Start, der für ATS sicher ist. Lineare Lesereihenfolge, keine Spalten oder Tabellen, mit Platz für jeden Abschnitt.",
+        "ketat": "Ein kompakter Serifen-Klassiker: zentrierte Abschnittstitel mit Linie, rechtsbündige Kontaktspalte und kursive Daten. Dicht, aber nicht eng.",
+        "luasa": "Ein luftiges, minimalistisches Layout: weit gesetzte Überschriften, eine einzelne Kontaktzeile und schlanke Akzentbalken. Viel Weißraum.",
+        "tebal": "Ein kräftiger, moderner Auftritt: übergroßer Name, fette Großbuchstaben-Überschriften über dicken Linien und eine klare typografische Hierarchie.",
+        "klasik": "Ein traditioneller Lebenslauf ganz in Serifen: zentrierter Name und Kontakte, ruhige zentrierte Überschriften und kursive Daten. Zeitlos und förmlich.",
+        "ketik": "Ein technischer Look im Schreibmaschinenstil: Name, Überschriften und Daten in Monospace über einem klaren Sans-Text. Gemacht für Entwickler.",
+        "polos": "Eine schlichte Seite im Harvard-Stil mit einer Arial-ähnlichen Sans: fette, unterstrichene Überschriften und alles linksbündig. Die sicherste Wahl für strenge Bewerbersysteme.",
+        "garis": "Ein klares Sans-Layout: Jede Überschrift geht in eine dünne Linie über die Seite über, dazu Kontaktsymbole und dezente graue Daten.",
+        "anggun": "Ein weicher Garamond-Look: zentrierter Name, kursive Abschnittstitel über einer kurzen Linie und kursive Daten. Förmlich und literarisch.",
+        "tegas": "Merriweather-Überschriften über einem Source-Sans-Text: Ein dicker Balken markiert jeden Abschnitt, dazu Kontaktsymbole. Kräftig, aber gut lesbar.",
+        "segar": "Eine kompakte, moderne Open-Sans-Seite: großer Name, unterstrichene fette Überschriften und enger Abstand für eine volle Seite Berufserfahrung.",
+        "rapi": "Eine ordentliche Business-Seite in einer Calibri-ähnlichen Sans: fette Großbuchstaben-Überschriften über einer grauen Linie und eine einzelne Kontaktzeile. Passt gut neben einen Word-Lebenslauf.",
+        "lugas": "Eine direkte Roboto-Seite: großer fetter Name, Kontaktsymbole und eine Linie über jeder Überschrift. Schlicht und selbstbewusst.",
+        "kertas": "Eine akademische Seite in einer Times-ähnlichen Serife: zentrierter Name in Großbuchstaben, fette Überschriften mit Linie und kursive Orte. Gemacht für Forschung und Lehre.",
+        "jurnal": "Ein redaktioneller Source-Serif-Look: großer Name, kursive Kurzzeile und eine dicke Linie unter jeder Überschrift.",
+        "kode": "IBM Plex Mono für Name, Überschriften, Rollen und Daten über einem klaren Sans-Text, mit gepunkteten Überschriftlinien und Kontaktsymbolen. Gemacht für Ingenieure.",
+        "mesin": "Schreibmaschinenschrift Courier Prime für Name, Überschriften, Rollen und Daten über einem Lora-Serifentext, mit zentriertem Namen in Großbuchstaben und unterstrichenen Überschriften.",
+        "ringkas": "Das kompakteste Layout: kleine graue Überschriften, eine einzelne Kontaktzeile und enger Zeilenabstand, damit ein langer Werdegang auf eine Seite passt.",
+        "tengah": "Zentrierter Name und Kontakte, jede Überschrift zentriert zwischen zwei dünnen Linien. Ausgewogen und ruhig.",
+        "elok": "Ein Lora-Name über einem klaren Inter-Text: weit gesetzte Überschriften unter einer dünnen Linie und Kontaktsymbole."
+      },
+      "listLabel": "Vorlagen",
+      "previewWith": "Ansehen mit",
+      "previewLabel": "Vorschau von {name}",
+      "applyTo": "Auf {title} anwenden",
+      "inUse": "In Nutzung",
+      "heading": "ATS-Lebenslauf-Vorlagen",
+      "allTemplates": "Zurück zu allen Vorlagen",
+      "fields": {
+        "software": {
+          "title": "Softwareentwicklung",
+          "body": "Zu sehen im Lebenslauf einer Softwareentwicklerin."
+        },
+        "technology": {
+          "title": "Technologie",
+          "body": "Zu sehen im Lebenslauf eines Data Scientists."
+        },
+        "creative": {
+          "title": "Kreativ und Design",
+          "body": "Zu sehen im Lebenslauf einer Markendesignerin."
+        },
+        "academic": {
+          "title": "Wissenschaft und Forschung",
+          "body": "Zu sehen im Lebenslauf eines Postdoktoranden."
+        },
+        "business": {
+          "title": "Wirtschaft und Finanzen",
+          "body": "Zu sehen im Lebenslauf einer Finanzanalystin."
+        },
+        "healthcare": {
+          "title": "Gesundheitswesen",
+          "body": "Zu sehen im Lebenslauf einer Pflegefachkraft."
+        },
+        "education": {
+          "title": "Bildung",
+          "body": "Zu sehen im Lebenslauf eines Mathematiklehrers."
+        },
+        "marketing": {
+          "title": "Marketing und Vertrieb",
+          "body": "Zu sehen im Lebenslauf einer Digital-Marketing-Managerin."
+        }
+      },
+      "back": "Zurück",
+      "fieldLabel": "Berufsfeld"
+    },
+    "navbar": {
+      "starOnGithub": "Stern auf GitHub"
+    },
+    "database": {
+      "blocked": "Schließe andere Lanjut-Tabs, um das Update abzuschließen",
+      "blockedDescription": "Ein anderer Tab läuft noch mit der älteren Version und hält deine gespeicherten Lebensläufe. Dieser Tab macht von selbst weiter, sobald der andere geschlossen oder neu geladen ist. Nichts geht verloren.",
+      "outdated": "Lanjut wurde in einem anderen Tab aktualisiert",
+      "outdatedDescription": "Lade diesen Tab neu, um weiterzuarbeiten. Bis dahin kann er keine Änderungen speichern.",
+      "refresh": "Neu laden"
+    }
+  },
+  "profile": {
+    "guest": "Gast",
+    "menuLabel": "Profilmenü für {name}",
+    "profiles": "Profile",
+    "settings": "Einstellungen",
+    "addProfile": "Neues Profil",
+    "switchTo": "Wechseln zu",
+    "editProfile": "Profil bearbeiten",
+    "details": {
+      "noJobTitle": "Keine Position",
+      "noEmail": "Keine E-Mail",
+      "noPlace": "Kein Ort"
+    },
+    "newShort": "Neues Profil",
+    "profileSection": "Profil",
+    "profileDescription": "Deine persönlichen Angaben und die Zusammenfassung. Neue Lebensläufe in diesem Profil starten damit.",
+    "newTitle": "Neues Profil",
+    "newDescription": "Lege für jede Art von Job oder Arbeitsmarkt ein eigenes Profil an. Jedes Profil hat seine eigenen Lebensläufe, und neue Lebensläufe starten mit seinen Angaben.",
+    "save": "Speichern",
+    "create": "Profil anlegen",
+    "autoSaving": "Dein Profil wird gespeichert…",
+    "autoSaved": "Profil auf diesem Gerät gespeichert",
+    "deleteTitle": "Profil löschen",
+    "deleteDescription": "Seine Lebensläufe wechseln in ein Profil deiner Wahl. Nur die in diesem Profil gespeicherten Angaben gehen verloren.",
+    "prefillNote": "Dieser Lebenslauf gehört zum Profil <b>{name}</b> und startet mit dessen persönlichen Angaben und Zusammenfassung.",
+    "theme": "Design",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "themeSystem": "System",
+    "developerMode": "Entwicklermodus",
+    "active": "Aktiv",
+    "useProfile": "Profil nutzen",
+    "draftHint": "Noch nicht gespeichert",
+    "resumeCount": "{count, plural, =0 {Keine Lebensläufe} one {# Lebenslauf} other {# Lebensläufe}}",
+    "moveTo": "Lebensläufe verschieben nach",
+    "backupTitle": "Backup",
+    "backupDescription": "{count, plural, =0 {Lade dieses Profil als eine Datei herunter.} one {Lade dieses Profil und seinen Lebenslauf als eine Datei herunter.} other {Lade dieses Profil und seine # Lebensläufe als eine Datei herunter.}} Importiere die Datei auf einem anderen Gerät, um dort weiterzumachen.",
+    "backupDownload": "Backup-Download",
+    "backupShare": "Teilen",
+    "backupSaved": "Backup heruntergeladen",
+    "backupFailed": "Das Backup ging schief. Versuche es noch einmal.",
+    "backupShareFallback": "Dieser Browser kann die Datei nicht teilen, daher wurde sie heruntergeladen. Sende sie aus deinen Downloads.",
+    "importProfile": "Profil importieren",
+    "importCancel": "Abbrechen",
+    "importDone": "{name} importiert",
+    "importErrorInvalid": "Diese Datei ist kein Lanjut-Profil-Backup.",
+    "importErrorResume": "Diese Datei enthält einen Lebenslauf. Importiere ihn im Tab Dokument im Editor.",
+    "importErrorNewer": "Eine neuere Version von Lanjut hat diese Datei erstellt. Aktualisiere Lanjut und importiere sie dann erneut.",
+    "importErrorRead": "Die Datei konnte nicht gelesen werden.",
+    "importErrorTooLarge": "Diese Datei ist zu groß für ein Profil-Backup.",
+    "importErrorWrite": "Der Import konnte nicht gespeichert werden. Nichts hat sich geändert. Versuche es noch einmal.",
+    "joinNote": "Dieser Lebenslauf gehört zum Profil <b>{name}</b>.",
+    "sameName": {
+      "title": "Ein anderes Profil heißt {name}",
+      "description": "Zwei Profile mit demselben Namen sind in der Auswahl schwer zu unterscheiden. Ändere den Namen oder behalte ihn.",
+      "kept": "Du hast diesen Namen behalten. Beide Profile zeigen ihn.",
+      "keep": "Namen behalten",
+      "confirm": "Zwei Profile mit demselben Namen sind in der Auswahl schwer zu unterscheiden. Trotzdem mit diesem Namen speichern?",
+      "change": "Name ändern",
+      "save": "Trotzdem speichern"
+    },
+    "delete": {
+      "titleOne": "{name} löschen?",
+      "titleMany": "{count} Profile löschen?",
+      "lost": "{count, plural, one {Dieses Profil und die darin gespeicherten Angaben gehen verloren} other {Diese # Profile und die darin gespeicherten Angaben gehen verloren}}: Name, Kontaktdaten, Links, Foto und Zusammenfassung. Das lässt sich nicht rückgängig machen.",
+      "move": "{count, plural, one {# Lebenslauf wechselt} other {# Lebensläufe wechseln}} hierher, daher geht kein Lebenslauf verloren.",
+      "action": "{count, plural, one {Profil löschen} other {# Profile löschen}}"
+    },
+    "select": {
+      "one": "{name} auswählen",
+      "count": "{count} ausgewählt",
+      "clear": "Auswahl aufheben",
+      "delete": "Löschen",
+      "export": "Exportieren"
+    },
+    "export": {
+      "button": "Profil exportieren",
+      "title": "Profile exportieren",
+      "cancel": "Abbrechen",
+      "description": "Wähle die Profile für das Backup. Du erhältst eine Datei. Importiere sie auf einem anderen Gerät, um dort weiterzumachen.",
+      "download": "{count, plural, =0 {Download} one {# Profil herunterladen} other {# Profile herunterladen}}",
+      "all": "Alle wählen",
+      "none": "Alle abwählen"
+    },
+    "backupAll": "Alle Profile sichern",
+    "restore": {
+      "button": "Aus Backup wiederherstellen",
+      "title": "{count, plural, one {# Profil wiederherstellen?} other {# Profile wiederherstellen?}}",
+      "description": "Wähle die Profile zur Wiederherstellung. Auf diesem Gerät wird nichts gelöscht, und die neuere Kopie jedes Lebenslaufs bleibt. Lanjut wechselt zum ersten gewählten Profil.",
+      "nothingNew": "Dieses Gerät hat bereits alles aus dieser Datei.",
+      "confirm": "{count, plural, =0 {Wiederherstellen} one {# Profil wiederherstellen} other {# Profile wiederherstellen}}",
+      "done": "{count} Profile wiederhergestellt",
+      "statusAdd": "Neues Profil",
+      "statusUpdate": "Neuere Angaben",
+      "statusHere": "Auf diesem Gerät",
+      "statusSame": "Schon aktuell",
+      "countNew": "{count, plural, one {# neuer Lebenslauf} other {# neue Lebensläufe}}",
+      "countNewer": "{count} neuer",
+      "countSame": "{count} aktuell"
+    },
+    "newCreated": "{name} ist auf diesem Gerät gespeichert.",
+    "newSwitch": "Wechseln",
+    "preferences": "Präferenzen",
+    "preferencesDescription": "Wie Lanjut auf diesem Gerät aussieht und sich bewegt.",
+    "animationDescription": "Aus stoppt Bewegung auf dem Bildschirm. System folgt deinem Gerät.",
+    "developerModeDescription": "Fügt dem Editor einen Schalter für Formular und Code hinzu. Bearbeite einen Lebenslauf als Markdown, YAML oder JSON.",
+    "themeDescription": "Hell, dunkel oder wie dein Gerät.",
+    "languageDescription": "Die Sprache der App. Jeder Lebenslauf behält seine eigene."
+  },
+  "forms": {
+    "common": {
+      "cancel": "Abbrechen",
+      "save": "Speichern",
+      "delete": "Löschen",
+      "undo": "Rückgängig",
+      "download": "Download",
+      "openIssue": "GitHub-Issue öffnen",
+      "back": "Zurück",
+      "next": "Weiter"
+    },
+    "validation": {
+      "titleMin": "Nutze mindestens {min} Zeichen.",
+      "titleMax": "Nutze höchstens {max} Zeichen.",
+      "fileNameRequired": "Gib der Datei vor dem Download einen Namen.",
+      "sectionTitleRequired": "Gib einen Abschnittsnamen ein.",
+      "verificationRequired": "Schließe zuerst die kurze Prüfung ab.",
+      "profileNameRequired": "Gib einen Vornamen ein. Er benennt dieses Profil.",
+      "feedbackRequired": "Bitte ausfüllen."
+    },
+    "create": {
+      "title": "Neuen Lebenslauf erstellen",
+      "description": "Wähle zuerst einen Look, dann den Inhalt.",
+      "template": "Vorlage",
+      "sourceLabel": "Start mit",
+      "sourceSample": "Beispiel",
+      "sourceEmpty": "Leer",
+      "sourceImport": "Datei importieren",
+      "submit": "Lebenslauf erstellen",
+      "stepsLabel": "Schritte",
+      "stepTemplate": "Vorlage",
+      "stepOf": "Schritt {current} von {total}",
+      "sourceSampleHint": "Ein ausgefülltes Beispiel, das du zu deinem eigenen machst.",
+      "sourceEmptyHint": "Jeder Abschnitt leer und bereit für deine Worte.",
+      "sourceImportHint": "Bring einen Lebenslauf als PDF, JSON oder YAML mit.",
+      "templateHint": "Jede Vorlage zeigt deinen Inhalt. Du kannst jederzeit im Editor wechseln.",
+      "previewLabel": "Vorschau",
+      "previewImport": "Ziehe eine Datei hierher, um deinen Lebenslauf zu sehen.",
+      "showTemplate": "{name} zeigen",
+      "stepContent": "Inhalt",
+      "contentTitle": "Was kommt hinein?",
+      "contentHint": "Dein neuer Lebenslauf öffnet sich als \"{untitled}\". Benenne ihn in der Bibliothek oder im Editor um.",
+      "untitled": "Lebenslauf ohne Titel",
+      "previewOf": "Vorschau von {name}"
+    },
+    "rename": {
+      "title": "Umbenennen",
+      "description": "Du kannst die Bezeichnung dieses Lebenslaufs beliebig ändern. Ist sie gleich wie vorher, wird sie nicht gespeichert.",
+      "label": "Bezeichnung",
+      "placeholder": "z. B. Softwareentwickler",
+      "fieldDescription": "Mindestens 3 Zeichen. Höchstens 100 Zeichen."
+    },
+    "delete": {
+      "title": "<b>{title}</b> löschen?",
+      "description": "Dadurch wird <b>{title}</b> gelöscht. Du hast ein paar Sekunden Zeit, es rückgängig zu machen. Bist du sicher?",
+      "toast": "\"{title}\" wird gelöscht..."
+    },
+    "download": {
+      "title": "{title} herunterladen",
+      "description": "Wähle ein Format und benenne deine Datei. Der Export entsteht in deinem Browser.",
+      "missing": "Dieser Lebenslauf konnte nicht aus dem Speicher dieses Browsers geladen werden.",
+      "drawerTitle": "Lebenslauf herunterladen",
+      "drawerDescription": "Wähle ein Format und benenne deine Datei.",
+      "format": "Format",
+      "formatHint": {
+        "pdf": "Behält dein Layout. Am besten für E-Mail und die meisten Jobportale.",
+        "docx": "Für Jobportale und Formulare, die eine Word-Datei verlangen.",
+        "txt": "Reiner Text ohne Layout, zum Einfügen in Bewerbungsformulare.",
+        "json": "Strukturierte Daten, für ein Backup oder eine andere App.",
+        "yaml": "Strukturierter Text, leicht zu lesen und von Hand zu bearbeiten."
+      },
+      "fileName": "Dateiname",
+      "fileNamePlaceholder": "Softwareentwickler",
+      "downloadAs": "{format}-Download",
+      "offlineTitle": "Dieser Export braucht einmal Internet",
+      "offlineDescription": "Einige benötigte Dateien, etwa die Schriften dieser Vorlage, sind noch nicht auf diesem Gerät. Verbinde dich mit dem Internet und exportiere dann erneut. Danach funktioniert es offline."
+    },
+    "import": {
+      "dropPrompt": "Ziehe eine PDF-, JSON- oder YAML-Datei hierher oder klicke zum Auswählen",
+      "hint": "Deine Datei wird auf deinem Gerät gelesen und nie hochgeladen.",
+      "parsing": "Dein Lebenslauf wird gelesen…",
+      "parsed": "Bereit zum Import",
+      "remove": "Datei entfernen",
+      "errorUnsupported": "Nur PDF-, JSON- und YAML-Dateien werden unterstützt.",
+      "errorTooLarge": "Die Datei ist zu groß. Das Limit liegt bei 10 MB.",
+      "errorEmpty": "Dieses PDF hat keinen lesbaren Text. Es sieht gescannt aus. Exportiere ein textbasiertes PDF.",
+      "errorEncrypted": "Dieses PDF ist passwortgeschützt. Entferne das Passwort und versuche es noch einmal.",
+      "errorGeneric": "Wir konnten dieses PDF nicht lesen. Versuche eine andere Datei.",
+      "disclaimer": "Der Import arbeitet nach bestem Können und kann Angaben übersehen oder falsch zuordnen. Wenn etwas falsch ankommt, würde es sehr helfen, wenn du",
+      "reportIssue": "ein Problem meldest",
+      "errorInvalidData": "Diese Datei ist kein gültiger Lebenslauf-Export."
+    }
+  },
+  "feedback": {
+    "metaTitle": "Feedback senden",
+    "metaDescription": "Melde einen Fehler, teile eine Idee oder korrigiere ein Wort. Wir legen das GitHub-Issue für dich an, du brauchst also kein Konto.",
+    "title": "Feedback senden",
+    "description": "Es wird ein öffentliches Issue auf GitHub, wo jeder Fehler und jede Idee verfolgt wird.",
+    "stepsLabel": "Schritte",
+    "steps": {
+      "kind": "Art",
+      "details": "Details",
+      "review": "Senden"
+    },
+    "kindLabel": "Was für ein Feedback ist es?",
+    "detailsTitle": "{kind}",
+    "reviewTitle": "Prüfen und senden",
+    "kinds": {
+      "bug": {
+        "title": "Etwas ist kaputt",
+        "description": "Eine Schaltfläche tut nichts, das PDF sieht falsch aus oder ein Import verliert einen Abschnitt."
+      },
+      "idea": {
+        "title": "Ich habe eine Idee",
+        "description": "Etwas, das Lanjut können oder besser können könnte."
+      },
+      "wording": {
+        "title": "Ein Wort oder eine Übersetzung ist falsch",
+        "description": "Ein Tippfehler, ein unklarer Satz oder eine holprige Übersetzung."
+      }
+    },
+    "accountLabel": "Hast du ein GitHub-Konto?",
+    "accounts": {
+      "none": {
+        "title": "Nein, sendet es für mich",
+        "description": "Wir veröffentlichen es für dich, du brauchst also kein Konto. Nenne jedes Detail: Wir können später nicht nachfragen."
+      },
+      "github": {
+        "title": "Ja, ich veröffentliche es selbst",
+        "description": "Wir öffnen das Issue auf GitHub, schon ausgefüllt. Du veröffentlichst es, und GitHub meldet dir Antworten."
+      }
+    },
+    "titleHint": "Eine Zeile, die sagt, worum es geht.",
+    "titlePlaceholderBug": "PDF zeigt einen Strich vor meiner Stadt",
+    "titlePlaceholderIdea": "Eine Version meines Lebenslaufs für jedes Land behalten",
+    "area": "Wo in Lanjut?",
+    "where": "Wo erscheint der Text?",
+    "areas": {
+      "editor": "Lebenslauf bearbeiten",
+      "preview": "Die Vorschau",
+      "pdf": "PDF-Download",
+      "word": "Word-Download",
+      "other-export": "Text, JSON oder YAML",
+      "import": "Datei importieren",
+      "templates": "Vorlagen",
+      "library": "Bibliothek und Profile",
+      "home": "Startseite",
+      "other": "Woanders"
+    },
+    "stepsField": "Was hast du getan?",
+    "stepsHint": "Die Schritte, einer pro Zeile, damit wir sie nachmachen können.",
+    "stepsPlaceholder": "1. Einen mit Luasa erstellten Lebenslauf geöffnet\n2. Meine Stadt hinzugefügt\n3. Als PDF heruntergeladen",
+    "expected": "Was hast du erwartet?",
+    "expectedPlaceholder": "Die Stadt allein, wie in der Vorschau.",
+    "actual": "Was ist stattdessen passiert?",
+    "actualHint": "Wenn du eine Fehlermeldung gesehen hast, kopiere sie genau hierher.",
+    "actualPlaceholder": "Das PDF zeigt einen Strich vor der Stadt.",
+    "frequency": "Wie oft passiert es?",
+    "frequencies": {
+      "always": "Jedes Mal",
+      "sometimes": "Manchmal",
+      "once": "Nur einmal"
+    },
+    "scopeNote": "Jeder Lebenslauf bleibt für Bewerbersysteme eine lesbare Spalte, daher sind Tabellen, Spalten und Textfelder nicht möglich. Aussehen, Abstände und Schriften sind frei wählbar.",
+    "goal": "Was möchtest du erreichen?",
+    "goalHint": "Beschreibe die Lage, nicht nur die Lösung. So finden wir die beste Lösung.",
+    "goalPlaceholder": "Ich bewerbe mich in zwei Ländern und führe für jedes eine Version meines Lebenslaufs.",
+    "idea": "Was würde helfen?",
+    "ideaPlaceholder": "Eine Möglichkeit, einen Lebenslauf in einem Schritt in die andere Sprache zu kopieren.",
+    "workaround": "Wie machst du es heute?",
+    "workaroundPlaceholder": "Ich dupliziere den Lebenslauf und übersetze ihn von Hand.",
+    "impact": "Wie sehr würde es helfen?",
+    "impacts": {
+      "nice": "Wäre schön",
+      "time": "Spart mir Zeit",
+      "blocker": "Ohne das kann ich Lanjut nicht nutzen"
+    },
+    "language": "In welcher Sprache ist der Text?",
+    "current": "Der Text, wie er jetzt ist",
+    "currentHint": "Kopiere ihn genau, damit wir ihn finden.",
+    "currentPlaceholder": "Simpan perubahaan",
+    "suggested": "Was soll dort stehen?",
+    "suggestedHint": "Lass das Feld leer, wenn du dir nicht sicher bist.",
+    "suggestedPlaceholder": "Simpan perubahan",
+    "note": "Noch etwas?",
+    "notePlaceholder": "Er steht auf der Schaltfläche unter dem Feld Zusammenfassung.",
+    "similarTitle": "Schon gemeldet?",
+    "similarHint": "Wenn eines davon passt, gib dort ein Daumen hoch oder schreibe einen Kommentar.",
+    "similarOpen": "Offen",
+    "similarClosed": "Geschlossen",
+    "previewTitle": "Was an GitHub geht",
+    "contactTitle": "Über dich",
+    "name": "Dein Name",
+    "namePlaceholder": "z. B. Sinta",
+    "nameHint": "Wird im öffentlichen Issue angezeigt. Lass das Feld leer, um anonym zu bleiben.",
+    "includeDetails": "Technische Details beifügen",
+    "detailsHint": "Sie helfen uns, das Problem zu finden. Sie enthalten nie den Text deines Lebenslaufs.",
+    "details": {
+      "app": "App",
+      "platform": "Plattform",
+      "browser": "Browser",
+      "os": "System",
+      "language": "Sprache",
+      "page": "Seite",
+      "template": "Vorlage",
+      "font": "Schrift",
+      "documentLanguage": "Lebenslaufsprache"
+    },
+    "cancel": "Abbrechen",
+    "back": "Zurück",
+    "next": "Weiter",
+    "send": "Senden",
+    "openGitHub": "Auf GitHub öffnen",
+    "errorToast": "Das Senden hat nicht geklappt. Versuche es gleich noch einmal.",
+    "sentTitle": "Danke, es ist auf GitHub",
+    "sentBody": "Behalte den Link, um es zu verfolgen: Antworten und Fixes erscheinen dort. Für einen Screenshot dort brauchst du ein GitHub-Konto.",
+    "githubTitle": "Auf GitHub abschließen",
+    "githubBody": "Wir haben das Issue mit allen Angaben geöffnet. Prüfe es und sende es dort ab.",
+    "viewIssue": "Issue ansehen",
+    "sendAnother": "Noch eins senden",
+    "close": "Schließen",
+    "titleField": "Kurzer Titel"
+  },
+  "editor": {
+    "common": {
+      "add": "Hinzufügen"
+    },
+    "layout": {
+      "documentLanguage": "Dokumentsprache",
+      "documentIcons": "Kontaktsymbole zeigen",
+      "documentFont": "Schrift",
+      "templateDefault": "Standard",
+      "fontSans": "Sans",
+      "fontSerif": "Serif",
+      "fontMono": "Mono",
+      "fontSizeName": "Name",
+      "fontSizeTitle": "Überschriften",
+      "fontSizeBody": "Text"
+    },
+    "styling": {
+      "typography": "Typografie",
+      "typographyHint": "Die Schrift und wie groß jede Textart ist.",
+      "spacing": "Abstände",
+      "spacingHint": "Der Platz zwischen Abschnitten, Zeilen und Buchstaben. Verringere ihn, damit mehr auf eine Seite passt.",
+      "density": "Dichte",
+      "compact": "Kompakt",
+      "balanced": "Ausgewogen",
+      "airy": "Luftig",
+      "general": "Allgemein",
+      "generalHint": "Die Sprache von Überschriften und Daten sowie die Kontaktsymbole.",
+      "resetTypography": "Typografie zurücksetzen",
+      "resetSpacing": "Abstände zurücksetzen",
+      "betweenSections": "Zwischen Abschnitten",
+      "betweenLines": "Zwischen Zeilen",
+      "betweenLetters": "Zwischen Buchstaben",
+      "default": "Standard",
+      "colors": "Farben",
+      "colorsHint": "Färbe Name, Überschriften, Linien und Links. Jede Farbe hält mindestens AA-Kontrast auf Weiß.",
+      "resetColors": "Farben zurücksetzen",
+      "colorName": "Name",
+      "colorHeading": "Abschnittstitel",
+      "colorRule": "Linien",
+      "colorLink": "Links",
+      "colorTemplate": "Vorlagenfarbe",
+      "colorHex": "Eigene Farbe",
+      "colorHexPlaceholder": "#rrggbb",
+      "colorInvalid": "Gib eine Hex-Farbe an, zum Beispiel #1d4ed8.",
+      "colorTooLight": "Zu hell zum Lesen: {ratio}:1. Wähle eine dunklere Farbe mit {min}:1 oder mehr.",
+      "contrast": "{level} {ratio}:1",
+      "swatches": {
+        "navy": "Marine",
+        "blue": "Blau",
+        "teal": "Petrol",
+        "green": "Grün",
+        "red": "Rot",
+        "purple": "Violett",
+        "rust": "Rost",
+        "slate": "Schiefer"
+      },
+      "contactLabels": "Kontakt-Labels",
+      "contactLabelsHint": "Zeige ein kurzes Wort statt einer langen Adresse. Der Link öffnet weiterhin die volle Adresse.",
+      "resetContactLabels": "Kontakt-Labels zurücksetzen",
+      "contactLabelsEmpty": "Füge zuerst unter Persönliche Angaben eine E-Mail oder einen Link hinzu.",
+      "labelEmail": "E-Mail",
+      "contactLabelsWarningTitle": "Labels verbergen die Adresse vor ATS",
+      "contactLabelsWarning": "Die meisten Bewerbersysteme lesen nur den Text auf der Seite, nicht den Link dahinter. Der Download als Text zeigt immer die volle Adresse.",
+      "contactLabelsEmailWarning": "Recruiter kopieren deine E-Mail auch aus dem Text, lass sie also sichtbar, wenn du kannst."
+    },
+    "chrome": {
+      "edit": "Bearbeiten",
+      "editorTitle": "Editor",
+      "editorDescription": "Lebenslauf-Editor",
+      "tabContent": "Inhalt",
+      "tabLayout": "Layout",
+      "tabStyling": "Stil",
+      "notFound": "Lebenslauf nicht gefunden",
+      "didYouMean": "meintest du:",
+      "notExist": "Dieser Lebenslauf existiert nicht im Speicher dieses Browsers.",
+      "workspace": "Arbeitsbereich",
+      "browseTemplates": "Vorlagen",
+      "showSection": "Abschnitt zeigen",
+      "hideSection": "Abschnitt verbergen",
+      "reorderSection": "Abschnitt verschieben",
+      "sectionOrder": "Reihenfolge",
+      "orderExperienceFirst": "Erfahrung zuerst",
+      "orderSkillsFirst": "Kenntnisse zuerst",
+      "sectionsHeading": "Abschnitte",
+      "addSection": "Eigener Abschnitt",
+      "tabDocument": "Dokument",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen"
+    },
+    "dateRange": {
+      "startDate": "Beginn",
+      "startPlaceholder": "Beginn",
+      "endDate": "Ende",
+      "endPlaceholder": "Ende",
+      "present": "heute"
+    },
+    "personal": {
+      "accordionTitle": "Persönliche Angaben",
+      "personalInfo": "Persönliche Angaben",
+      "personalInfoDesc": "Damit Recruiter dich erkennen",
+      "firstName": "Vorname",
+      "firstNamePlaceholder": "Max",
+      "lastName": "Nachname",
+      "lastNamePlaceholder": "Mustermann",
+      "jobTitle": "Position",
+      "jobTitlePlaceholder": "UX-Entwickler",
+      "contactInfo": "Kontaktdaten",
+      "contactInfoDesc": "Damit die Personalabteilung dich leicht erreicht",
+      "email": "E-Mail-Adresse",
+      "emailPlaceholder": "max@acme.de",
+      "phone": "Telefon",
+      "phonePlaceholder": "+49 151 23456789",
+      "phoneOptional": "Optional. Viele Bewerbungen fragen sie in einem eigenen Feld ab.",
+      "links": {
+        "title": "Links",
+        "description": "Füge bis zu {max} hinzu: LinkedIn, ein Portfolio oder das Profil, das dein Fachgebiet ansieht, etwa GitHub, Behance oder Google Scholar.",
+        "add": "Link hinzufügen",
+        "full": "{max} Links hinzugefügt",
+        "remove": "{name} entfernen",
+        "platform": "Plattform",
+        "urlFor": "Adresse für {name}",
+        "urlPlaceholder": "deinname.de",
+        "handlePlaceholder": "deinname",
+        "notAnAddress": "Gib eine vollständige Adresse ein, etwa deinname.de.",
+        "website": "Website oder Portfolio",
+        "other": "Anderer Link",
+        "groups": {
+          "general": "Allgemein",
+          "software": "Software und Daten",
+          "creative": "Design und Kreatives",
+          "media": "Schreiben und Medien",
+          "research": "Forschung und Wissenschaft",
+          "other": "Andere"
+        }
+      },
+      "location": "Wohnort",
+      "locationDesc": "Woher kommst du?",
+      "cityState": "Stadt / Bundesland",
+      "cityStatePlaceholder": "Freiburg, Baden-Württemberg",
+      "country": "Land",
+      "countryPlaceholder": "Deutschland",
+      "photo": "Foto",
+      "photoAdd": "Foto hinzufügen",
+      "photoReplace": "Ersetzen",
+      "photoRemove": "Entfernen",
+      "photoHint": "Optional. In Deutschland, Österreich und der Schweiz üblich; viele ATS und US-Arbeitgeber ignorieren Fotos oder raten davon ab. Der Text deines Lebenslaufs bleibt für Parser immer voll lesbar.",
+      "photoError": "Diese Datei ließ sich nicht als Bild lesen.",
+      "photoDropHint": "Du kannst auch ein Bild einfügen oder hier ablegen.",
+      "photoPasted": "Foto aus der Zwischenablage hinzugefügt.",
+      "photoSize": "Fotogröße",
+      "photoRadius": "Eckenradius",
+      "photoAlign": "Position",
+      "photoAlignTop": "Oben",
+      "photoAlignCenter": "Mitte",
+      "photoAlignBottom": "Unten"
+    },
+    "summary": {
+      "accordionTitle": "Profil",
+      "label": "Profil",
+      "placeholder": "Ich bin ein leidenschaftlicher UX-Entwickler. Ich gestalte visuell ansprechende..."
+    },
+    "experience": {
+      "accordionTitle": "Berufserfahrung",
+      "legend": "Berufserfahrung",
+      "legendDesc": "Beschreibe deine bisherigen Stationen",
+      "add": "Berufserfahrung",
+      "emptyTitle": "Noch keine Berufserfahrung",
+      "emptyDescription": "Füge deine Stationen hinzu, um deinen Werdegang aufzubauen.",
+      "itemLegend": "Station {index}",
+      "jobTitle": "Position",
+      "jobTitlePlaceholder": "UX-Entwickler",
+      "company": "Unternehmen",
+      "companyPlaceholder": "Acme GmbH",
+      "location": "Ort",
+      "locationPlaceholder": "München",
+      "companyContext": "Unternehmensprofil",
+      "companyContextPlaceholder": "B2B-Zahlungsplattform für 2 Mio. Händler",
+      "companyWebsite": "Firmen-Website",
+      "companyWebsitePlaceholder": "acme.de",
+      "present": "Ich arbeite hier aktuell",
+      "summary": "Überblick",
+      "summaryPlaceholder": "Entwicklung einer Echtzeit-Anwendung, die...",
+      "remove": "Entfernen"
+    },
+    "internship": {
+      "accordionTitle": "Praktika",
+      "legend": "Praktikum",
+      "legendDesc": "Füge Praktika hinzu, die du absolviert hast",
+      "add": "Praktikum",
+      "emptyTitle": "Noch keine Praktika",
+      "emptyDescription": "Füge Praktika hinzu, um frühe praktische Erfahrung zu zeigen.",
+      "itemLegend": "Praktikum {index}",
+      "role": "Rolle",
+      "rolePlaceholder": "Praktikant Softwareentwicklung",
+      "company": "Unternehmen",
+      "companyPlaceholder": "Acme GmbH",
+      "location": "Ort",
+      "locationPlaceholder": "München",
+      "companyContext": "Unternehmensprofil",
+      "companyContextPlaceholder": "B2B-Zahlungsplattform für 2 Mio. Händler",
+      "companyWebsite": "Firmen-Website",
+      "companyWebsitePlaceholder": "acme.de",
+      "present": "Ich bin hier aktuell Praktikant",
+      "summary": "Überblick",
+      "summaryPlaceholder": "Interne Tools entwickelt, die...",
+      "remove": "Entfernen"
+    },
+    "projects": {
+      "accordionTitle": "Projekte",
+      "legend": "Projekte",
+      "legendDesc": "Zeige, was du gebaut hast",
+      "add": "Projekt",
+      "emptyTitle": "Noch keine Projekte",
+      "emptyDescription": "Füge Nebenprojekte, Open-Source-Arbeit oder Veröffentlichtes hinzu.",
+      "itemLegend": "Projekt {index}",
+      "name": "Projektname",
+      "namePlaceholder": "pg-jobs",
+      "role": "Rolle",
+      "rolePlaceholder": "Maintainer",
+      "url": "Projekt-URL",
+      "urlPlaceholder": "github.com/du/projekt",
+      "present": "Läuft noch",
+      "summary": "Beschreibung",
+      "summaryPlaceholder": "Was es tut, was du gebaut hast, welche Wirkung...",
+      "remove": "Entfernen"
+    },
+    "organizations": {
+      "accordionTitle": "Engagement",
+      "legend": "Engagement",
+      "legendDesc": "Beschreibe deine ehrenamtlichen, studentischen und gemeinschaftlichen Rollen",
+      "add": "Engagement",
+      "emptyTitle": "Noch kein Engagement",
+      "emptyDescription": "Füge hier ehrenamtliche, studentische oder gemeinschaftliche Rollen hinzu.",
+      "itemLegend": "Engagement {index}",
+      "role": "Rolle",
+      "rolePlaceholder": "Leitung Öffentlichkeitsarbeit",
+      "organization": "Organisation",
+      "organizationPlaceholder": "Fachschaftsrat",
+      "present": "Ich bin hier aktuell aktiv",
+      "summary": "Überblick",
+      "summaryPlaceholder": "Veranstaltungen organisiert, die...",
+      "remove": "Entfernen"
+    },
+    "education": {
+      "accordionTitle": "Ausbildung",
+      "legend": "Ausbildung",
+      "legendDesc": "Wo du gelernt hast",
+      "add": "Ausbildung",
+      "emptyTitle": "Noch keine Ausbildung",
+      "emptyDescription": "Füge Abschlüsse, Schulen und Kurse hinzu.",
+      "itemLegend": "Ausbildung {index}",
+      "institution": "Einrichtung",
+      "institutionPlaceholder": "Universität Heidelberg",
+      "degree": "Abschluss",
+      "degreePlaceholder": "B.Sc. Informatik",
+      "location": "Ort",
+      "locationPlaceholder": "Heidelberg",
+      "present": "Ich studiere hier aktuell",
+      "details": "Details",
+      "detailsPlaceholder": "Mit Auszeichnung abgeschlossen. Relevante Kurse…",
+      "remove": "Entfernen"
+    },
+    "certifications": {
+      "accordionTitle": "Zertifikate",
+      "legend": "Zertifikate",
+      "legendDesc": "Lizenzen und Zertifikate",
+      "add": "Zertifikat",
+      "emptyTitle": "Noch keine Zertifikate",
+      "emptyDescription": "Füge Lizenzen und Zertifikate hinzu, die du erworben hast.",
+      "itemLegend": "Zertifikat {index}",
+      "name": "Name",
+      "namePlaceholder": "AWS Certified Solutions Architect",
+      "issuer": "Aussteller",
+      "issuerPlaceholder": "Amazon Web Services",
+      "url": "Zertifikat-URL",
+      "urlPlaceholder": "acme.de/zertifikat",
+      "urlDesc": "Link zum Zertifikat oder zur Website des Ausstellers.",
+      "reorder": "Zertifikat verschieben",
+      "remove": "Entfernen"
+    },
+    "skills": {
+      "accordionTitle": "Kenntnisse",
+      "legend": "Kenntnisse",
+      "legendDesc": "Liste deine Kenntnisse auf",
+      "add": "Kenntnis",
+      "emptyTitle": "Noch keine Kenntnisse",
+      "emptyDescription": "Füge die Tools und Technologien hinzu, mit denen du arbeitest.",
+      "namePlaceholder": "TypeScript",
+      "proficiency": "Niveau",
+      "reorder": "Kenntnis verschieben",
+      "remove": "Kenntnis entfernen",
+      "columnsLabel": "Spalten",
+      "columnsOne": "1",
+      "columnsOneAria": "Eine Spalte",
+      "columnsTwo": "2",
+      "columnsTwoAria": "Zwei Spalten",
+      "proficiencyLabel": "Niveau zeigen"
+    },
+    "languages": {
+      "accordionTitle": "Sprachen",
+      "legend": "Sprachen",
+      "legendDesc": "Sprachen, die du sprichst",
+      "add": "Sprache",
+      "emptyTitle": "Noch keine Sprachen",
+      "emptyDescription": "Füge die Sprachen hinzu, die du sprichst, und dein Niveau.",
+      "namePlaceholder": "Englisch",
+      "proficiency": "Niveau",
+      "proficiencyLabel": "Niveau zeigen",
+      "columnsLabel": "Spalten",
+      "columnsOne": "1",
+      "columnsOneAria": "Eine Spalte",
+      "columnsTwo": "2",
+      "columnsTwoAria": "Zwei Spalten",
+      "reorder": "Sprache verschieben",
+      "remove": "Sprache entfernen"
+    },
+    "richText": {
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "bold": "Fett",
+      "italic": "Kursiv",
+      "underline": "Unterstrichen",
+      "bulletList": "Aufzählung",
+      "orderedList": "Nummerierte Liste",
+      "link": "Link",
+      "linkPlaceholder": "https://example.com",
+      "apply": "Übernehmen",
+      "removeLink": "Link entfernen"
+    },
+    "custom": {
+      "defaultTitle": "Eigener Abschnitt",
+      "variantLabel": "Layout",
+      "variantText": "Text",
+      "variantTextAria": "Einzelner Textblock",
+      "variantList": "Liste",
+      "variantListAria": "Liste von Einträgen",
+      "menuLabel": "Abschnittsoptionen",
+      "rename": "Umbenennen",
+      "remove": "Löschen",
+      "addHeading": "Abschnitt hinzufügen",
+      "addDescription": "Gib deinem neuen Abschnitt einen Namen. Du kannst ihn später ändern.",
+      "renameHeading": "Abschnitt umbenennen",
+      "renameDescription": "Gib diesem Abschnitt einen neuen Namen.",
+      "nameLabel": "Abschnittsname",
+      "namePlaceholder": "Abschnitt benennen",
+      "bodyLabel": "Inhalt",
+      "bodyPlaceholder": "Schreibe den Inhalt des Abschnitts…",
+      "addEntry": "Eintrag hinzufügen",
+      "emptyTitle": "Noch keine Einträge",
+      "emptyDescription": "Füge einen Eintrag hinzu, um diesen Abschnitt zu füllen.",
+      "itemLegend": "Eintrag {index}",
+      "entryTitle": "Titel",
+      "entryTitlePlaceholder": "Titel des Eintrags",
+      "entrySubtitle": "Untertitel",
+      "entrySubtitlePlaceholder": "Untertitel des Eintrags",
+      "present": "Läuft noch",
+      "entryDescription": "Beschreibung",
+      "entryDescriptionPlaceholder": "Details hinzufügen…",
+      "removeEntry": "Eintrag entfernen"
+    },
+    "leftovers": {
+      "button": "Nicht zugeordnet ({count})",
+      "title": "Text ohne Zuordnung",
+      "description": "Der Import konnte diese Teile keinem Abschnitt zuordnen. Kopiere, was du behalten willst, und verwirf dann den Rest.",
+      "copy": "Kopieren",
+      "close": "Schließen",
+      "dismiss": "Alle verwerfen"
+    },
+    "document": {
+      "downloadHeading": "Download",
+      "downloadHint": "Hol dir eine Datei, die du mit deinen Bewerbungen schicken kannst.",
+      "backupHeading": "Backup",
+      "backupHint": "Behalte eine Kopie als JSON oder YAML oder bearbeite sie in einer anderen App.",
+      "backupFormat": "Backup-Format",
+      "copy": "Kopieren",
+      "downloadFile": "Download",
+      "importHeading": "Lebenslauf importieren",
+      "importHint": "Importiere einen PDF-Lebenslauf oder stelle ein JSON- oder YAML-Backup wieder her.",
+      "or": "oder",
+      "replacePrompt": "Dieser Lebenslauf hat schon Inhalt. Ersetzen oder behalten und einen neuen erstellen?",
+      "replace": "Diesen ersetzen",
+      "createNew": "Neu erstellen",
+      "copied": "In die Zwischenablage kopiert",
+      "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen."
+    },
+    "paste": {
+      "open": "JSON oder YAML einfügen",
+      "title": "JSON oder YAML einfügen",
+      "description": "Füge einen Lebenslauf ein, den Lanjut als JSON oder YAML kopiert hat. Du kannst ihn hier korrigieren, bevor du ihn importierst.",
+      "label": "Lebenslauf als JSON oder YAML",
+      "placeholder": "Hier einfügen",
+      "ready": "Bereit zum Import",
+      "syntaxError": "Dieses {format} hat einen Syntaxfehler",
+      "schemaError": "Dieser Text passt nicht zu einem Lanjut-Lebenslauf",
+      "moreIssues": "{count, plural, one {Und # weiteres Problem} other {Und # weitere Probleme}}",
+      "import": "Importieren",
+      "replace": "Diesen Lebenslauf ersetzen",
+      "createNew": "Neuen Lebenslauf erstellen",
+      "imported": "Lebenslauf importiert",
+      "pastedTitle": "Eingefügter Lebenslauf"
+    },
+    "code": {
+      "modeLabel": "Editor-Modus",
+      "modeForm": "Formular",
+      "modeCode": "Code",
+      "viewLabel": "Ansicht",
+      "viewCode": "Code",
+      "viewSplit": "Geteilt",
+      "viewPreview": "Vorschau",
+      "formatLabel": "Format",
+      "label": "Lebenslauf als {format}",
+      "keys": "<key>Tab</key> rückt ein. <key>Esc</key>, dann <key>Tab</key> verlässt das Feld.",
+      "statusValid": "Übernommen",
+      "statusInvalid": "Nicht übernommen",
+      "statusPending": "Prüfe",
+      "moreIssues": "+{count} weitere",
+      "ignored": "{count, plural, one {Übernommen, aber # Block hat kein Feld in seinem Abschnitt und bleibt außen vor} other {Übernommen, aber # Blöcke haben kein Feld in ihrem Abschnitt und bleiben außen vor}}",
+      "discardTitle": "Diesen Text verwerfen?",
+      "discardDescription": "Der Text hat einen Fehler, deshalb hat Lanjut ihn nicht übernommen. Der Lebenslauf behält seine letzte gültige Version.",
+      "discardCancel": "Weiter bearbeiten",
+      "discardConfirm": "Verwerfen"
+    },
+    "saveStatus": {
+      "saved": "Auf diesem Gerät gespeichert",
+      "savedShort": "Gespeichert",
+      "saving": "Speichere…",
+      "failed": "Nicht gespeichert",
+      "failedTitle": "Dieser Browser hat deine letzte Änderung nicht gespeichert",
+      "failedBody": "Der Speicher kann voll oder gesperrt sein, zum Beispiel in einem privaten Fenster. Deine Änderungen sind noch auf dem Bildschirm. Lade vor dem Schließen dieser Seite eine Kopie im Tab Dokument herunter.",
+      "outdatedTitle": "Eine neuere Version von Lanjut hat diesen Lebenslauf geändert",
+      "outdatedBody": "Dieser Tab läuft mit einer älteren Version und hat deine letzte Änderung deshalb nicht gespeichert. So bleiben die neueren Änderungen sicher. Lade die Seite neu, um die App zu aktualisieren und weiterzubearbeiten.",
+      "outdatedBodyOffline": "Dieser Tab läuft mit einer älteren Version und hat deine letzte Änderung deshalb nicht gespeichert. So bleiben die neueren Änderungen sicher. Verbinde dich mit dem Internet und lade die Seite neu, um die App zu aktualisieren.",
+      "refresh": "Neu laden"
+    },
+    "readiness": {
+      "percent": "{percent} % bereit",
+      "percentShort": "{percent} %",
+      "ready": "Bereit zum Senden",
+      "title": "Was dein Lebenslauf noch braucht",
+      "description": "Ein Punkt zählt, sobald er deine eigenen Worte enthält, nicht die des Beispiels.",
+      "readyTitle": "Bereit zum Senden",
+      "readyDescription": "Jeder Punkt enthält deine eigenen Worte. Lade deinen Lebenslauf im Tab Dokument herunter.",
+      "done": "Erledigt",
+      "todo": "Offen",
+      "sectionDone": "Vollständig",
+      "sectionTodo": "Überarbeiten",
+      "checks": {
+        "name": "Namen angeben",
+        "jobTitle": "Position angeben",
+        "email": "E-Mail angeben",
+        "location": "Ort angeben",
+        "summary": "Schreibe ein Profil mit {min} Wörtern oder mehr",
+        "experience": "Füge eine Stelle mit Startdatum hinzu",
+        "bullets": "Schreibe {min} Stichpunkte zu deiner Arbeit",
+        "education": "Ausbildung angeben",
+        "skills": "{min} Kenntnisse angeben",
+        "contactLabels": "Zeige deine vollen Adressen: Ein Kontakt-Label verbirgt sie vor ATS"
+      }
+    }
+  },
+  "notFound": {
+    "metaTitle": "Seite nicht gefunden",
+    "title": "Diese Seite gibt es nicht",
+    "body": "Der Link ist defekt oder die Seite wurde verschoben.",
+    "home": "Zur Startseite"
+  },
+  "ui": {
+    "close": "Schließen",
+    "toggleSidebar": "Seitenleiste umschalten",
+    "loading": "Lädt",
+    "breadcrumb": "Brotkrumen-Navigation",
+    "pageOf": "Seite {page} von {total}",
+    "done": "Erledigt",
+    "notDone": "Offen"
+  },
+  "landing": {
+    "srHeading": "Lanjut, ein kostenloser Open-Source-Lebenslauf-Generator und CV-Builder mit ATS-Fokus:",
+    "deck": "Ein kostenloser Open-Source-Lebenslauf-Generator mit {count} ATS-freundlichen Vorlagen. Gib deine Daten ein und lade ein PDF oder eine Word-Datei herunter. Kein Konto, keine Anmeldung, kein Wasserzeichen.",
+    "facts": {
+      "label": "Lanjut im Überblick",
+      "templates": "Vorlagen",
+      "languages": "Sprachen",
+      "noAccount": "Kein Konto nötig"
+    },
+    "marquee": {
+      "heading": "Ein Beispiel-Lebenslauf für dein Fach.",
+      "body": "{count} ATS-freundliche Lebenslauf-Vorlagen, nach Fachgebiet gruppiert. Öffne eine, schreibe über das Beispiel, und es wird dein Lebenslauf."
+    },
+    "free": {
+      "heading": "Alles ist kostenlos. Sogar der Download.",
+      "body": "Ein kostenloser Lebenslauf-Generator ohne Testphase, ohne Wasserzeichen und ohne Bezahlschranke im letzten Schritt.",
+      "tiles": {
+        "downloads": {
+          "title": "Immer kostenlos laden",
+          "body": "Ein PDF für Jobportale, eine Word-Datei, wenn ein Recruiter sie will, und reiner Text für Online-Formulare."
+        },
+        "import": {
+          "title": "Bring deinen alten Lebenslauf mit",
+          "body": "Zieh ein PDF hinein. Lanjut sortiert es in Abschnitte und sammelt jede Zeile, die es nicht zuordnen kann, in einer Liste für dich."
+        },
+        "checklist": {
+          "title": "Wissen, wann er fertig ist",
+          "body": "Eine Checkliste zeigt, was dein Lebenslauf noch braucht. Nur deine eigenen Worte zählen."
+        },
+        "tracker": {
+          "title": "Jede Bewerbung im Blick",
+          "body": "Alle Stellen an einem Ort. Füge die Stellenanzeige ein und sieh, welche ihrer Stichwörter in deinem Lebenslauf fehlen."
+        },
+        "profiles": {
+          "title": "Ein Profil für jede Art von Job",
+          "body": "Jedes Profil hat eigene Lebensläufe, Kontaktdaten und eine eigene Zusammenfassung, sodass ein neuer Lebenslauf schon ausgefüllt startet."
+        },
+        "offline": {
+          "title": "Funktioniert offline",
+          "body": "Nach dem ersten Besuch läuft die Seite ohne Verbindung. Die Schriften einer Vorlage werden beim ersten Einsatz geladen.",
+          "status": "Öffnen, bearbeiten und exportieren ohne Verbindung"
+        },
+        "languages": {
+          "title": "In deiner Sprache",
+          "body": "Die App und die festen Beschriftungen in deinem Lebenslauf folgen der gewählten Sprache."
+        },
+        "photo": {
+          "title": "Ein Foto, wenn du willst",
+          "body": "Füge eines hinzu, wo Arbeitgeber es erwarten. Es ändert nie den Text, den Bewerbersoftware liest."
+        },
+        "openSource": {
+          "title": "Open Source, jeder kann es prüfen",
+          "body": "Jede Zeile von Lanjut ist auf GitHub öffentlich, unter der AGPL-Lizenz. Lies den Code, melde einen Fehler oder baue die Funktion, die du willst."
+        }
+      },
+      "visual": {
+        "oldCv": "mein-alter-lebenslauf.pdf",
+        "experience": "Erfahrung",
+        "education": "Ausbildung",
+        "skills": "Kenntnisse",
+        "ready": "Bereit zum Senden",
+        "checkSummary": "Eine Zusammenfassung in deinen Worten",
+        "checkSkills": "Deine Kenntnisse",
+        "match": "Stichwort-Treffer",
+        "applied": "Beworben",
+        "interview": "Gespräch",
+        "profileDesign": "Design-Stellen",
+        "profileTeaching": "Lehr-Stellen",
+        "cvCount": "{count, plural, one {# Lebenslauf} other {# Lebensläufe}}",
+        "pdf": "PDF",
+        "docx": "Word",
+        "txt": "Reiner Text",
+        "stars": "Sterne auf GitHub",
+        "license": "AGPL-3.0-Lizenz"
+      },
+      "openSourceCta": "Code auf GitHub ansehen"
+    },
+    "closeHeading": "Lanjut?",
+    "closeNote": "Auf Indonesisch heißt „lanjut“: weitermachen.",
+    "closeBody": "Wähle dein Fachgebiet, schreibe über das Beispiel und lade ihn herunter, sobald er passt.",
+    "contributorsBody": "Gemacht von Menschen, die ihre Zeit dafür geben. Mach mit: Füge eine Übersetzung hinzu, behebe einen Fehler oder baue die Funktion, die dir fehlt.",
+    "closeCta": "Lebenslauf erstellen",
+    "newTab": "öffnet in einem neuen Tab",
+    "footer": {
+      "tagline": "Erstelle einen Lebenslauf, den Bewerbersoftware lesen kann. Kein Konto, kein Wasserzeichen, und deine Lebensläufe bleiben auf deinem Gerät.",
+      "product": "Produkt",
+      "support": "Lanjut unterstützen",
+      "editor": "Lebenslauf erstellen",
+      "templates": "Vorlagen",
+      "github": "GitHub",
+      "rights": "© {year} Lanjut. Open Source unter AGPL-3.0.",
+      "privacy": "Datenschutz",
+      "guides": "Ratgeber",
+      "languages": "Sprachen",
+      "resources": "Ressourcen",
+      "openSource": "Open Source",
+      "supportNote": "Lanjut ist kostenlos. Eine Spende hilft, dass es so bleibt.",
+      "allGuides": "Alle Ratgeber",
+      "contribute": "Mitmachen"
+    },
+    "faqHeading": "Häufige Fragen",
+    "faqMissing": "Nicht dabei?",
+    "faqMissingLink": "Frag auf GitHub",
+    "faq": {
+      "whatIs": {
+        "question": "Was ist Lanjut?",
+        "answer": "Lanjut ist ein kostenloser, quelloffener Lebenslauf-Builder für Bewerbermanagementsysteme (ATS), die Bewerbersoftware, mit der viele Firmen Lebensläufe lesen. Er läuft in deinem Browser auf lanjut.org. Es gibt kein Konto, und deine Lebensläufe bleiben auf deinem Gerät. Zwanzig Vorlagen ändern das Aussehen, aber nie die Lesereihenfolge, sodass die Software jede Vorlage gleich liest. Du kannst ein PDF, eine Word-Datei (.docx) oder reinen Text exportieren. Rizki Citra baut es offen auf GitHub, zusammen mit Mitwirkenden."
+      },
+      "free": {
+        "question": "Ist Lanjut wirklich kostenlos?",
+        "answer": "Ja, Lanjut ist kostenlos. Es gibt keinen Bezahltarif und kein Konto. Wenn du die Arbeit unterstützen willst, kannst du über Saweria oder SociaBuzz spenden. Beide Links stehen in der Fußzeile."
+      },
+      "account": {
+        "question": "Muss ich mich anmelden oder ein Konto anlegen?",
+        "answer": "Nein, Lanjut braucht kein Konto. Öffne den Editor und fang an zu schreiben. Es gibt keine Anmeldung, kein Login und keine E-Mail-Adresse, denn deine Lebensläufe bleiben in diesem Browser statt auf einem Server."
+      },
+      "profiles": {
+        "question": "Kann ich verschiedene Lebensläufe für verschiedene Jobs führen?",
+        "answer": "Ja. Lege für jede Art von Job ein Profil an, etwa für Technik- und für Führungsrollen. Jedes Profil hat eigene Lebensläufe, Kontaktdaten und eine eigene Zusammenfassung, und du wechselst über den Avatar in der App zwischen ihnen."
+      },
+      "openSource": {
+        "question": "Ist Lanjut Open Source?",
+        "answer": "Ja, Lanjut ist Open Source. Der Code liegt auf GitHub unter der AGPL-3.0-Lizenz. Du kannst nachlesen, wie es funktioniert, einen Fehler melden oder einen Fix oder eine Übersetzung beisteuern."
+      },
+      "storage": {
+        "question": "Wo wird mein Lebenslauf gespeichert?",
+        "answer": "Dein Lebenslauf wird in diesem Browser auf diesem Gerät gespeichert. Lanjut legt deine Lebensläufe im eigenen Speicher des Browsers ab und sendet nichts an einen Server. Wenn du die Seitendaten löschst oder den Browser wechselst, bleiben die Lebensläufe zurück. Sichere dein Profil deshalb auf der Profil-Seite. Eine Datei enthält das Profil und alle seine Lebensläufe, und du kannst sie auf einem anderen Gerät importieren."
+      },
+      "offline": {
+        "question": "Funktioniert Lanjut offline?",
+        "answer": "Ja. Nach dem ersten Besuch öffnet, bearbeitet und exportiert die Seite ohne Verbindung. Die PDF-Schriften einer Vorlage werden beim ersten Einsatz geladen."
+      },
+      "files": {
+        "question": "Welche Datei soll ich senden?",
+        "answer": "Sende das PDF an die meisten Upload-Formulare und per E-Mail. Sende die .docx, wenn ein Portal oder ein Recruiter Word verlangt. Füge die .txt in Formulare ein, die nur reinen Text annehmen."
+      },
+      "ats": {
+        "question": "Kommt mein Lebenslauf durch ein Bewerbermanagementsystem?",
+        "answer": "Das kann kein Werkzeug versprechen, denn jede Firma richtet ihr System anders ein. Lanjut kümmert sich um den Teil, den die Datei bestimmt: echter Text in Lesereihenfolge, übliche Abschnittsüberschriften und Kontaktdaten, die die Software findet. Die Checkliste im Editor zeigt, was deinem Lebenslauf noch fehlt."
+      },
+      "layout": {
+        "question": "Warum kann ich keine Tabellen oder zwei Spalten nutzen?",
+        "answer": "Bewerbersoftware liest eine Seite von oben nach unten. Tabellen, Spalten nebeneinander, schwebende Textfelder und Bilder im Text können diese Reihenfolge durcheinanderbringen, deshalb lässt Lanjut sie im Text weg. Schriften, Abstände, Farben und die Reihenfolge deiner Abschnitte kannst du weiter ändern. Das Kopffoto ist die einzige Ausnahme: Es ist optional und ändert nie den Text, den die Software liest."
+      },
+      "cv": {
+        "question": "Ist Lanjut auch ein CV-Builder?",
+        "answer": "Ja, Lanjut ist auch ein CV-Builder. In vielen Ländern heißt ein Lebenslauf CV, und Lanjut erstellt unter beiden Namen dasselbe Dokument: deine Erfahrung, Ausbildung und Kenntnisse, in einer Reihenfolge, die ein Bewerbermanagementsystem lesen kann."
+      },
+      "import": {
+        "question": "Kann ich meinen vorhandenen Lebenslauf importieren?",
+        "answer": "Ja, du kannst deinen Lebenslauf importieren. Zieh ein PDF hinein oder eine Backup-Datei (JSON oder YAML), die du aus Lanjut gespeichert hast. Das PDF braucht echten Text, daher kann eine gescannte Seite oder eine passwortgeschützte Datei nicht gelesen werden. Jede Zeile, die Lanjut nicht zuordnen kann, landet in einer Liste, aus der du kopieren kannst."
+      },
+      "language": {
+        "question": "Kann ich meinen Lebenslauf auf Indonesisch, Französisch, Spanisch oder Deutsch schreiben?",
+        "answer": "Ja, du kannst deinen Lebenslauf auf Indonesisch, Französisch, Spanisch oder Deutsch schreiben. Stelle die Dokumentsprache im Editor ein, und die festen Beschriftungen wie Abschnittsüberschriften und Datumsangaben ändern sich mit. Auch die App selbst gibt es auf Englisch, Indonesisch, Französisch, Spanisch und Deutsch."
+      },
+      "photo": {
+        "question": "Kann ich ein Foto hinzufügen?",
+        "answer": "Ja, du kannst ein Foto hinzufügen. Das Kopffoto ist optional und standardmäßig aus. Es erscheint im PDF und in der .docx, die .txt lässt es weg, und es ändert nie den Text, den die Software liest."
+      },
+      "guideLink": "Den ganzen Ratgeber lesen",
+      "noExperience": {
+        "question": "Wie erstelle ich einen Lebenslauf ohne Berufserfahrung?",
+        "answer": "Beginne mit einer Vorlage, die Platz für jeden Abschnitt hat, etwa Awal. Zieh Ausbildung nach oben und nutze dann Projekte, Praktikum und Organisationen für Schulisches, eigene Projekte und Ehrenamt. Jeden Abschnitt, der nicht passt, kannst du ausblenden."
+      },
+      "length": {
+        "question": "Wie lang sollte mein Lebenslauf sein?",
+        "answer": "Eine Seite passt für die meisten mit weniger als zehn Jahren Erfahrung, und zwei Seiten sind für die meisten Jobs die Grenze. Akademische Lebensläufe dürfen länger sein. Die Vorschau zeigt die Seitenumbrüche beim Tippen, und ein Eintrag wird nie auf zwei Seiten geteilt."
+      },
+      "phone": {
+        "question": "Kann ich meinen Lebenslauf auf dem Handy erstellen?",
+        "answer": "Ja. Lanjut läuft im Browser auf Handys und Tablets, mit demselben Editor und denselben Downloads. Ein größerer Bildschirm erleichtert lange Änderungen."
+      }
+    },
+    "heroLead": "Dein nächster Lebenslauf,",
+    "heroAccent": "heute Abend fertig.",
+    "heroCta": "Lebenslauf erstellen",
+    "heroTemplates": "Vorlagen ansehen",
+    "ats": {
+      "heading": "Was Bewerbersoftware liest.",
+      "body": "Bevor ein Mensch deinen Lebenslauf öffnet, zieht ein Bewerbermanagementsystem (ATS) den Text heraus. Lanjut schreibt echten Text in Lesereihenfolge, sodass dein Lebenslauf von oben nach unten herauskommt.",
+      "pageLabel": "Dein Lebenslauf",
+      "textLabel": "Der Text, den ein ATS herauszieht",
+      "note": "Hier zu sehen: der Klartext-Export desselben Lebenslaufs."
+    },
+    "markdown": {
+      "heading": "Lieber reiner Text? Schreib in Markdown.",
+      "body": "Schalte den Entwicklermodus ein, und der Editor zeigt deinen Lebenslauf neben der Seite als Markdown, YAML oder JSON. Bearbeite den Text, und die Seite folgt beim Tippen."
+    },
+    "guides": {
+      "heading": "Lesen, bevor du sendest.",
+      "body": "Kurze Ratgeber dazu, was Bewerbersoftware liest, mit einem Beispiel für jeden Abschnitt."
+    },
+    "proof": {
+      "heading": "Das einzige Anmeldeformular ist dein Lebenslauf.",
+      "body": "Kein Konto und keine Anmeldung. Dein Lebenslauf wird in diesem Browser gespeichert, deine Kontaktdaten bleiben also bei dir statt auf einem Server.",
+      "signup": {
+        "title": "Konto erstellen",
+        "email": "E-Mail",
+        "password": "Passwort",
+        "card": "Kartennummer",
+        "submit": "Anmelden"
+      },
+      "facts": {
+        "saved": {
+          "title": "Gespeichert beim Tippen",
+          "body": "Jede Änderung wird im eigenen Speicher dieses Browsers auf diesem Gerät gesichert."
+        },
+        "backup": {
+          "title": "Zieht in einer Datei um",
+          "body": "Eine Backup-Datei bringt deine Profile und Lebensläufe auf ein neues Gerät. Du sendest sie selbst."
+        },
+        "account": {
+          "title": "Kein Konto zu löschen",
+          "body": "Nichts von dir liegt auf einem Server, also gibt es nichts zu schließen oder zu löschen."
+        }
+      },
+      "privacyLink": "Jedes Mal sehen, wenn die Seite einen Server kontaktiert"
+    },
+    "openHeading": "Offen gebaut"
+  },
+  "contributors": {
+    "title": "Danke an alle, die Lanjut mitbauen",
+    "description": "Lanjut ist kostenlos und Open Source und wächst mit jedem Beitrag. Übersetze es in deine Sprache, behebe einen Fehler oder baue die Funktion, die du dir wünschst.",
+    "contribute": "Auf GitHub mitmachen",
+    "listLabel": "Mitwirkende",
+    "profile": "{login} auf GitHub",
+    "more": "und {count} weitere"
+  },
+  "conflict": {
+    "changedTitle": "{item, select, resume {Ein anderes Fenster hat diesen Lebenslauf geändert} other {Ein anderes Fenster hat dieses Profil geändert}}",
+    "changedDescription": "Deine letzten Änderungen in diesem Fenster sind nicht gespeichert. Behalte die Version aus dem anderen Fenster oder speichere deine als Kopie.",
+    "keepOther": "Andere Version behalten",
+    "saveCopy": "Meine als Kopie speichern",
+    "deletedTitle": "{item, select, resume {Dieser Lebenslauf wurde in einem anderen Fenster gelöscht} other {Dieses Profil wurde in einem anderen Fenster gelöscht}}",
+    "deletedDescription": "Deine Änderungen in diesem Fenster sind nicht gespeichert. Stelle es mit deinen Änderungen wieder her oder schließe es.",
+    "restore": "Wiederherstellen",
+    "close": "Schließen",
+    "frozenTitle": "{item, select, resume {Dieser Lebenslauf ist in einem anderen Fenster geöffnet} other {Dieses Profil ist in einem anderen Fenster geöffnet}}",
+    "frozenDescription": "Nur ein Fenster bearbeitet ihn zur selben Zeit, damit keine Änderung verloren geht. Was du hier siehst, kann veraltet sein.",
+    "editHere": "Hier bearbeiten"
+  },
+  "privacy": {
+    "metaTitle": "Datenschutz",
+    "metaDescription": "Was Lanjut speichert und was es sendet. Deine Lebensläufe bleiben in deinem Browser, nichts wird hochgeladen, und es gibt kein Konto, keine Analyse und keine Werbung.",
+    "heading": "Datenschutz",
+    "lead": "Du brauchst kein Konto, um Lanjut zu nutzen, und es hat weder Analyse noch Werbung. Deine Lebensläufe bleiben auf deinem Gerät. Unten steht jedes Mal, wenn die Seite einen Server kontaktiert, damit du jedes prüfen kannst.",
+    "storedTitle": "Was auf deinem Gerät bleibt",
+    "storedBody": "Deine Lebensläufe, deine Profile, deine Bewerbungen und deine Einstellungen werden im eigenen Speicher deines Browsers auf diesem Gerät gesichert. Sie werden nie an einen Server gesendet. Wenn du die Daten der Seite löschst oder den Browser wechselst, sind sie weg. Sichere sie deshalb auf der Profil-Seite. Das Backup enthält noch keine Bewerbungen.",
+    "networkTitle": "Wann Lanjut einen Server kontaktiert",
+    "items": {
+      "hosting": {
+        "title": "Die Seite laden.",
+        "body": "Cloudflare liefert lanjut.org aus. Wie jeder Webhost erhält es die üblichen Angaben zu jeder Anfrage, etwa deine IP-Adresse und deinen Browser."
+      },
+      "language": {
+        "title": "Deine Sprache.",
+        "body": "Wenn du eine Sprache wählst, merkt sich ein kleines Cookie sie, damit lanjut.org beim nächsten Mal in dieser Sprache öffnet."
+      },
+      "offline": {
+        "title": "Offline-Nutzung.",
+        "body": "Die Seite behält eine Kopie ihrer eigenen Dateien in deinem Browser, damit sie auch ohne Verbindung öffnet. Diese Kopie enthält keinen Lebenslauf."
+      },
+      "feedback": {
+        "title": "Feedback.",
+        "body": "Wenn du Feedback sendest, wird das, was du schreibst, ein öffentliches Issue auf GitHub. Vor dem Senden siehst du die technischen Details, die mitgehen, etwa deinen Browser und die Seite, und kannst sie weglassen. Der Text deines Lebenslaufs ist nie dabei. Eine Cloudflare-Prüfung (Turnstile) bestätigt, dass ein Mensch es gesendet hat. Der Entwickler erhält außerdem eine Kopie des Issues per E-Mail, über Resend, einen E-Mail-Zustelldienst."
+      },
+      "contributors": {
+        "title": "Mitwirkende.",
+        "body": "Die Startseite zeigt die Menschen, die Lanjut bauen. Dein Browser lädt ihre Profilbilder von GitHub."
+      },
+      "companyIcons": {
+        "title": "Firmensymbole in den Bewerbungen.",
+        "body": "Wenn du einer Bewerbung eine Firmenwebsite hinzufügst, lädt dein Browser das Symbol dieser Seite von der Adresse der Firma, sodass die Firma die Anfrage sehen kann. Die Desktop-App lädt es nicht und zeigt stattdessen den ersten Buchstaben."
+      },
+      "donations": {
+        "title": "Spenden.",
+        "body": "Die Links zu Saweria und SociaBuzz sind einfache Links. Diese Seiten öffnen sich nur, wenn du sie anklickst."
+      }
+    },
+    "codeTitle": "Prüf es selbst",
+    "codeBody": "Lanjut ist Open Source unter AGPL-3.0. Der Code, der alles auf dieser Seite erledigt, ist auf GitHub öffentlich.",
+    "codeLink": "Code lesen",
+    "updated": "Zuletzt aktualisiert"
+  },
+  "guide": {
+    "hubTitle": "Ratgeber für Lebenslauf und CV",
+    "hubDescription": "Kurze, praktische Ratgeber für einen ATS-freundlichen Lebenslauf: ein echtes Beispiel, das Format, das ein Parser liest, und wie du deinen prüfst.",
+    "hubLink": "Alle Ratgeber",
+    "byline": "Von",
+    "published": "Veröffentlicht",
+    "updated": "Aktualisiert",
+    "plainTextLabel": "Derselbe Lebenslauf als reiner Text, in der Reihenfolge, in der ein Bewerbermanagementsystem ihn liest",
+    "ctaHeading": "Erstelle deinen jetzt",
+    "ctaBody": "Es ist kostenlos und braucht kein Konto. Starte mit dem Beispiel, einer Vorlage oder deinem alten Lebenslauf.",
+    "ctaBuild": "Lebenslauf erstellen",
+    "ctaTemplates": "Vorlagen ansehen",
+    "onThisPage": "Auf dieser Seite",
+    "moreGuides": "Weitere Ratgeber",
+    "readGuide": "Ratgeber lesen",
+    "readingTime": "{minutes} Min. Lesezeit",
+    "sampleOpen": "Größere Vorschau öffnen",
+    "sampleAll": "Alle Vorlagen ansehen",
+    "sampleUse": "Diese Vorlage nutzen"
+  },
+  "tracker": {
+    "title": "Bewerbungen",
+    "newApplication": "Neue Bewerbung",
+    "emptyTitle": "Noch keine Bewerbungen",
+    "emptyDescription": "Füge eine Stelle hinzu, um ihre Phase zu verfolgen und deinen Lebenslauf mit der Stellenanzeige abzugleichen.",
+    "allStages": "Alle",
+    "stages": {
+      "saved": "Gemerkt",
+      "applied": "Beworben",
+      "interview": "Gespräch",
+      "offer": "Angebot",
+      "rejected": "Abgesagt"
+    },
+    "form": {
+      "newTitle": "Neue Bewerbung",
+      "editTitle": "Bewerbung bearbeiten",
+      "company": "Firma",
+      "companyPlaceholder": "Acme Corp",
+      "role": "Stelle",
+      "rolePlaceholder": "Frontend-Entwickler",
+      "stage": "Phase",
+      "resume": "Lebenslauf",
+      "resumeNone": "Noch keiner",
+      "postingUrl": "Stellenanzeige",
+      "postingText": "Stellenbeschreibung",
+      "postingTextHint": "Füge die Anzeige hier ein, um zu sehen, wie gut dein Lebenslauf passt.",
+      "notes": "Notizen",
+      "companyRequired": "Gib den Firmennamen ein.",
+      "roleRequired": "Gib die Stelle ein.",
+      "urlInvalid": "Gib einen Link ein, der mit http:// oder https:// beginnt.",
+      "conflict": "Ein anderes Fenster hat diese Bewerbung geändert. Die Liste zeigt jetzt die gespeicherte Kopie.",
+      "deleted": "{company} gelöscht.",
+      "linksSection": "Links",
+      "portalUrl": "Bewerbungsportal",
+      "companyUrl": "Firmenwebsite",
+      "openLink": "{label} öffnen",
+      "notesPlaceholder": "Mit wem du gesprochen hast, was als Nächstes kommt, alles Merkenswerte.",
+      "newDescription": "Wird beim Tippen gespeichert, nur auf diesem Gerät.",
+      "postingUrlPlaceholder": "firma.de/karriere/123",
+      "portalUrlPlaceholder": "jobs.firma.de",
+      "companyUrlPlaceholder": "firma.de",
+      "autoSaving": "Bewerbung wird gespeichert…",
+      "autoSaved": "Bewerbung auf diesem Gerät gespeichert",
+      "notSaved": "Nicht gespeichert: Gib eine Stelle und eine Firma an."
+    },
+    "list": {
+      "noneAtStage": "In dieser Phase noch nichts.",
+      "since": "{stage} · {date}",
+      "open": "{role} bei {company} öffnen",
+      "openPosting": "Stellenanzeige öffnen",
+      "openPortal": "Bewerbungsportal öffnen",
+      "progress": "Phase {step} von 4: {stage}"
+    },
+    "match": {
+      "title": "Stichwort-Treffer",
+      "description": "Der Anteil der Stichwörter der Anzeige, die dein Lebenslauf enthält. Wörter, die die Anzeige wiederholt, zählen mehr.",
+      "noResume": "Verknüpfe einen Lebenslauf, um ihn mit der Anzeige zu vergleichen.",
+      "noPosting": "Füge die Stellenbeschreibung ein, um sie mit deinem Lebenslauf zu vergleichen.",
+      "noWords": "Die Anzeige hat noch keine Stichwörter zum Vergleichen.",
+      "resumeGone": "Der verknüpfte Lebenslauf wurde gelöscht.",
+      "scoreLabel": "{score} % Treffer",
+      "missing": "Fehlt ({count})",
+      "matched": "Gefunden ({count})",
+      "more": "+{count} weitere",
+      "allFound": "Dein Lebenslauf enthält jedes Stichwort der Anzeige."
+    },
+    "stageMeanings": {
+      "saved": "Gemerkt. Noch nicht gesendet.",
+      "applied": "Gesendet. Warten auf Antwort.",
+      "interview": "Im Gespräch: Vorauswahl oder Vorstellungsgespräche.",
+      "offer": "Du hast ein Angebot bekommen.",
+      "rejected": "Ohne Angebot abgeschlossen."
+    },
+    "tabs": {
+      "details": "Details",
+      "match": "Treffer",
+      "notes": "Notizen"
+    },
+    "toolbar": {
+      "search": "Stelle oder Firma suchen",
+      "stage": "Phase",
+      "noMatch": "Keine Bewerbung passt zu „{query}“."
+    }
+  },
+  "download": {
+    "metaTitle": "Die Desktop-App ist eingestellt",
+    "metaDescription": "Lanjut läuft jetzt nur noch in deinem Browser. Bring deine Lebensläufe in drei Schritten aus der Desktop-App ins Web.",
+    "headingLead": "Die Desktop-App",
+    "headingAccent": "ist eingestellt.",
+    "lead": "Lanjut läuft jetzt nur noch in deinem Browser, auf lanjut.org. Deine Lebensläufe in der Desktop-App bleiben auf deinem Computer, bis du sie umziehst.",
+    "stepsHeading": "Lebensläufe ins Web umziehen",
+    "steps": {
+      "export": "Öffne die Desktop-App, öffne das Profilmenü und wähle Profil exportieren. Wähle alle Profile und lade die Datei herunter.",
+      "open": "Öffne lanjut.org/workspace in deinem Browser.",
+      "restore": "Öffne das Profilmenü, wähle Aus Backup wiederherstellen und wähle die Datei. Auf diesem Gerät wird nichts gelöscht."
+    },
+    "cta": "Editor öffnen"
+  }
+}

@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 // label names), and BASE_REF (the base branch).
 
 const CHANGELOG_FILE = "apps/web/src/lib/changelog.ts";
-const LOCALES = ["en", "id", "fr", "es"];
+const LOCALES = ["en", "id", "fr", "es", "de"];
 const SKIP_LABEL = "no-changelog";
 
 function git(...args) {
