@@ -46,6 +46,12 @@ const LEVEL_LABELS: Record<
       Advanced: "Avanzado",
       Expert: "Experto",
     },
+    de: {
+      Beginner: "Anfänger",
+      Intermediate: "Fortgeschritten",
+      Advanced: "Erfahren",
+      Expert: "Experte",
+    },
   },
   languages: {
     en: {},
@@ -69,6 +75,13 @@ const LEVEL_LABELS: Record<
       Professional: "Profesional",
       Conversational: "Conversacional",
       Basic: "Básico",
+    },
+    de: {
+      Native: "Muttersprache",
+      Fluent: "Fließend",
+      Professional: "Verhandlungssicher",
+      Conversational: "Gut",
+      Basic: "Grundlagen",
     },
   },
 };

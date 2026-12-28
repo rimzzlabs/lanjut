@@ -11,7 +11,7 @@ import type { LinkPlatform } from "./header-links";
 export const CURRENT_SCHEMA_VERSION = 28;
 
 /** The language the rendered document's fixed labels (headings, dates) use. */
-export type ResumeLanguage = "en" | "id" | "fr" | "es";
+export type ResumeLanguage = "en" | "id" | "fr" | "es" | "de";
 
 /**
  * Presentation-only column count for grid-rendered sections (skills, languages).

@@ -29,18 +29,39 @@ export interface ParseResult {
  * dated header, or contact, the previous line did not end a sentence, and it
  * either starts lowercase (an accented letter too, as in French), starts with a
  * number and a percent sign that French sets apart ("40 %"), or completes a
- * hyphenated word split. Merging these
+ * hyphenated word split. German starts every noun with a capital, so in a
+ * German résumé a capitalized line also continues a bullet that did not end
+ * a sentence. Merging these
  * keeps a wrapped bullet as one item and stops a fragment being read as a header.
  * Nothing joins a section heading, and a line that is all one link's text, such
  * as a project named "pg-jobs", stands alone.
  */
 const WRAPPED_PERCENT_RE = /^\d[\d\s.,]*%/;
 
+// Section headings only a German résumé uses, which mark its text as German.
+const GERMAN_HEADINGS: ReadonlySet<string> = new Set([
+  "berufserfahrung",
+  "beruflicher werdegang",
+  "ausbildung",
+  "kenntnisse",
+  "sprachen",
+  "sprachkenntnisse",
+  "praktika",
+  "zertifikate",
+]);
+
+function isGermanText(lines: ReadonlyArray<string>): boolean {
+  return A.some(lines, (line) =>
+    GERMAN_HEADINGS.has(pipe(line, S.trim, S.toLowerCase)),
+  );
+}
+
 function reassembleLines(
   rawLines: ReadonlyArray<string>,
   labels: ReadonlySet<string>,
 ): ReadonlyArray<string> {
   const initial: ReadonlyArray<string> = [];
+  const capitalWraps = isGermanText(rawLines);
   return A.reduce(rawLines, initial, (result, raw) => {
     const line = S.trim(raw);
     if (S.isEmpty(line)) return result;
@@ -55,16 +76,24 @@ function reassembleLines(
       detectHeading(prev) === null &&
       !/[.!?:]$/.test(prev) &&
       (/^\p{Ll}/u.test(line) ||
+        (capitalWraps &&
+          BULLET_RE.test(prev) &&
+          detectHeading(line) === null) ||
         WRAPPED_PERCENT_RE.test(line) ||
         /[-–—]$/.test(prev));
     if (!isContinuation) return A.append(result, line);
     const lastIdx = A.length(result) - 1;
-    if (/[-–—]$/.test(prev)) {
+    // A word split by hyphenation goes on in lowercase. A capital after the
+    // hyphen means the hyphen is part of the text, as in "Bereitschafts-Handbuch".
+    if (/[-–—]$/.test(prev) && !/^\p{Lu}/u.test(line)) {
       return A.replaceAt(
         result,
         lastIdx,
         S.replaceByRe(prev, /[-–—]$/, "") + line,
       );
+    }
+    if (/[-–—]$/.test(prev)) {
+      return A.replaceAt(result, lastIdx, prev + line);
     }
     return A.replaceAt(result, lastIdx, `${prev} ${line}`);
   });

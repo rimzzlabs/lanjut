@@ -3,7 +3,7 @@
     "title": "Free ATS Resume & CV Builder, No Account or Sign-Up | Lanjut",
     "description": "Build an ATS-friendly resume or CV for free. Open source, no account, no sign-up: your resume stays in your browser. Export PDF, Word, or plain text.",
     "category": "Resume builder",
-    "features": "Free and open source; local-first, with no account and no upload; multiple CV profiles; twenty ATS-friendly templates; ATS-friendly PDF, Word (DOCX), and plain-text export; import from PDF, JSON, or YAML; a CV readiness check; profile backups that move to another device; English and Indonesian; works offline",
+    "features": "Free and open source; local-first, with no account and no upload; multiple CV profiles; twenty ATS-friendly templates; ATS-friendly PDF, Word (DOCX), and plain-text export; import from PDF, JSON, or YAML; a CV readiness check; profile backups that move to another device; English, Indonesian, French, Spanish, and German; works offline",
     "editorTitle": "Build a resume",
     "editorDescription": "Start a resume from a blank page, the sample, your old resume, or a template. Free, no account, and saved in your browser.",
     "templateTitle": "Explore templates",
@@ -16,7 +16,8 @@
     "en": "English",
     "id": "Indonesia",
     "fr": "Français",
-    "es": "Español"
+    "es": "Español",
+    "de": "Deutsch"
   },
   "nav": {
     "skipToContent": "Skip to main content",
@@ -211,6 +212,10 @@
           {
             "title": "Lanjut in Spanish",
             "description": "Lanjut is now in Spanish too. Pick Español from the language menu, or set a résumé's language to Spanish: its section headings and dates change with it, and every field of work has a Spanish sample résumé."
+          },
+          {
+            "title": "Lanjut in German",
+            "description": "Lanjut is now in German too. Pick Deutsch from the language menu, or set a résumé's language to German: its section headings and dates change with it, and every field of work has a German sample résumé."
           }
         ],
         "1_8_4": [
@@ -1988,8 +1993,8 @@
         "answer": "Yes, you can import your résumé. Drop in a PDF, or a backup file (JSON or YAML) you saved from Lanjut. The PDF needs real text, so a scanned page or a password-protected file cannot be read. Any line Lanjut cannot place goes to a list you can copy from."
       },
       "language": {
-        "question": "Can I write my résumé in Indonesian, French, or Spanish?",
-        "answer": "Yes, you can write your résumé in Indonesian, French, or Spanish. Set the document language in the editor, and the fixed labels, such as section headings and dates, change with it. The app itself is in English, Indonesian, French, and Spanish too."
+        "question": "Can I write my résumé in Indonesian, French, Spanish, or German?",
+        "answer": "Yes, you can write your résumé in Indonesian, French, Spanish, or German. Set the document language in the editor, and the fixed labels, such as section headings and dates, change with it. The app itself is in English, Indonesian, French, Spanish, and German too."
       },
       "photo": {
         "question": "Can I add a photo?",

@@ -20,6 +20,7 @@ describe("legacyTarget", () => {
     expect(targetOf("/editor")).toBe("/workspace");
     expect(targetOf("/fr/editor/a%20b")).toBe("/fr/workspace/a%20b");
     expect(targetOf("/es/editor/abc")).toBe("/es/workspace/abc");
+    expect(targetOf("/de/editor/abc")).toBe("/de/workspace/abc");
     expect(targetOf("/editor?id=abc")).toBe("/workspace/abc");
   });
 

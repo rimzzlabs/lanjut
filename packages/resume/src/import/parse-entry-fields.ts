@@ -187,6 +187,7 @@ const WORKPLACE_WORDS = new Set([
   "en remoto",
   "híbrido",
   "presencial",
+  "vor ort",
 ]);
 
 function isLocationSegment(segment: string): boolean {

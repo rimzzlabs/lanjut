@@ -13,6 +13,17 @@ describe("findDateRange", () => {
     });
   });
 
+  it("reads German months and an ongoing end", () => {
+    expect(findDateRange(["Softwareentwicklerin März 2019 – heute"])).toEqual({
+      start: "Mar 2019",
+      end: "Present",
+    });
+    expect(findDateRange(["Okt 2016 – Dez 2018"])).toEqual({
+      start: "Oct 2016",
+      end: "Dec 2018",
+    });
+  });
+
   it("finds no month inside a longer word", () => {
     expect(findDateRange(["Creadora y mantenedora 2020 – 2023"])).toEqual({
       start: "2020",
@@ -31,5 +42,13 @@ describe("levels in Spanish", () => {
     expect(levelLabel("languages", "es", "Native")).toBe("Nativo");
     expect(levelValue("skills", "avanzado")).toBe("Advanced");
     expect(levelValue("languages", "Básico")).toBe("Basic");
+  });
+});
+
+describe("levels in German", () => {
+  it("prints a stored level in German and reads it back", () => {
+    expect(levelLabel("skills", "de", "Advanced")).toBe("Erfahren");
+    expect(levelLabel("languages", "de", "Fluent")).toBe("Fließend");
+    expect(levelValue("languages", "verhandlungssicher")).toBe("Professional");
   });
 });

@@ -66,7 +66,7 @@ export default defineConfig({
       filter: (page) => A.includes(INDEXED_PATHS, stripLocale(pathOf(page))),
       i18n: {
         defaultLocale: "en",
-        locales: { en: "en", id: "id", fr: "fr", es: "es" },
+        locales: { en: "en", id: "id", fr: "fr", es: "es", de: "de" },
       },
       // Every entry names the English page as x-default. No lastmod:
       // a build time on every page tells a crawler nothing.

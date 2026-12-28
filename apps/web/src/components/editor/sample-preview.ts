@@ -13,6 +13,7 @@ const SAMPLE_PREVIEWS: Record<ResumeLanguage, ResumePreview> = {
   id: resumeToPreview(SAMPLE_RESUMES.id),
   fr: resumeToPreview(SAMPLE_RESUMES.fr),
   es: resumeToPreview(SAMPLE_RESUMES.es),
+  de: resumeToPreview(SAMPLE_RESUMES.de),
 };
 
 /** The sample résumé's preview in a document language. */
