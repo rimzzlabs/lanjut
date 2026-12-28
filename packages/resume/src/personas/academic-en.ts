@@ -29,7 +29,7 @@ export const PERSONA_ACADEMIC_EN: Resume = {
       {
         id: "persona-academic-en-link-scholar",
         platform: "scholar",
-        url: "scholar.google.com/citations?user=mwhitfield",
+        url: "scholar.google.com/citations?user=gwhitfield",
       },
       {
         id: "persona-academic-en-link-orcid",
@@ -112,7 +112,7 @@ export const PERSONA_ACADEMIC_EN: Resume = {
                   t("Wrote an open "),
                   link(
                     "R package for stream data cleaning",
-                    "https://github.com/mwhitfield/streamtidy",
+                    "https://github.com/gwhitfield/streamtidy",
                   ),
                   t(", now used by "),
                   b("9 research groups"),

@@ -29,12 +29,12 @@ export const PERSONA_TECHNOLOGY_EN: Resume = {
       {
         id: "persona-technology-en-link-github",
         platform: "github",
-        url: "github.com/mwhitfield",
+        url: "github.com/mreyes",
       },
       {
         id: "persona-technology-en-link-kaggle",
         platform: "kaggle",
-        url: "kaggle.com/mwhitfield",
+        url: "kaggle.com/mreyes",
       },
       {
         id: "persona-technology-en-link-linkedin",
@@ -119,7 +119,7 @@ export const PERSONA_TECHNOLOGY_EN: Resume = {
                   t("Published the open source "),
                   link(
                     "northwind-forecast",
-                    "https://github.com/mwhitfield/northwind-forecast",
+                    "https://github.com/mreyes/northwind-forecast",
                   ),
                   t(" toolkit, adopted by "),
                   b("5"),
@@ -231,7 +231,7 @@ export const PERSONA_TECHNOLOGY_EN: Resume = {
           fields: {
             title: plain("northwind-forecast"),
             company: plain("Creator and maintainer"),
-            website: plain("github.com/mwhitfield/northwind-forecast"),
+            website: plain("github.com/mreyes/northwind-forecast"),
             startDate: plain("2022"),
             endDate: plain("Present"),
             description: prose(
@@ -257,7 +257,7 @@ export const PERSONA_TECHNOLOGY_EN: Resume = {
           fields: {
             title: plain("Kaggle Tabular Playground"),
             company: plain("Gold medal, top 1%"),
-            website: plain("kaggle.com/mwhitfield"),
+            website: plain("kaggle.com/mreyes"),
             startDate: plain("2021"),
             endDate: plain("2021"),
             description: prose(

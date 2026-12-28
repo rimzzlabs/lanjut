@@ -297,7 +297,7 @@ export const PERSONA_CREATIVE_PT: Resume = {
                   t("Série completa em "),
                   link(
                     "beatrizalmeida.example.com",
-                    "https://miahoffmann.example.com/offene-ateliers",
+                    "https://beatrizalmeida.example.com/ateliers-abertos",
                   ),
                   t("."),
                 ),
