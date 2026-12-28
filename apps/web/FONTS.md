@@ -73,8 +73,6 @@ uv run scripts/build-square-bullet-font.py
 | Martian Mono      | `--font-machine`    | [evilmartians/mono](https://github.com/evilmartians/mono)               |
 | Fraunces          | `--font-display`    | [undercasetype/Fraunces](https://github.com/undercasetype/Fraunces)     |
 
-`public/brand/plus-jakarta-sans-700.woff2` is a Latin subset of Plus Jakarta Sans Bold, version 2.071. The desktop splash window (`public/splashscreen.html`) uses it.
-
 ## Add a résumé font
 
 1. Put the static TTF files in `public/fonts/`. Name them `<Prefix>-<Variant>.ttf`, the names that `faceSet` in `src/lib/fonts.ts` expects.

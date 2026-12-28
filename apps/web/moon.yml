@@ -1,0 +1,127 @@
+# yaml-language-server: $schema=https://moonrepo.dev/schemas/project.json
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+# The Astro site, the React app, the service worker, and the Worker.
+language: "typescript"
+layer: "application"
+tags: ["app"]
+
+fileGroups:
+  # The app reads every package from its source. A change there must not
+  # reuse a cached build or check of the app.
+  workspacePackages:
+    - "/packages/i18n/src/**/*"
+    - "/packages/i18n/messages/**/*"
+    - "/packages/mailing/src/**/*"
+    - "/packages/resume/src/**/*"
+    - "/packages/ui/src/**/*"
+  sources:
+    - "src/**/*"
+    - "public/**/*"
+    - "service-worker/**/*"
+    - "astro.config.ts"
+    - "components.json"
+  worker:
+    - "worker/**/*"
+    - "wrangler.jsonc"
+  scripts:
+    - "scripts/**/*"
+
+tasks:
+  # The Astro dev server and the feedback Worker, side by side.
+  dev:
+    preset: "server"
+    deps: ["~:dev-astro", "~:dev-api"]
+
+  dev-astro:
+    command: "astro dev"
+    preset: "server"
+
+  dev-api:
+    command: "wrangler dev --port 8787 --assets public"
+    preset: "server"
+
+  # The Turnstile site key is inlined, so it is an input. GITHUB_TOKEN is not:
+  # moon writes the value of each input variable to its hash files.
+  build:
+    command: "astro build"
+    toolchains: ["typescript", "node"]
+    options:
+      runInCI: "always"
+    inputs:
+      - "@group(sources)"
+      - "@group(configs)"
+      - "@group(workspacePackages)"
+      - "$PUBLIC_TURNSTILE_SITE_KEY"
+    outputs:
+      - "dist"
+
+  # Astro checks the pages and the islands. The service worker has its own
+  # config with the WebWorker library.
+  typecheck:
+    script: "astro check && tsc -p service-worker"
+    inputs:
+      - "@group(worker)"
+      - "@group(scripts)"
+      - "@group(workspacePackages)"
+
+  # The tests of the pure modules in `src/lib`, appended to the inherited inputs.
+  test:
+    inputs:
+      - "@group(workspacePackages)"
+
+  # Exports each sample from each template and reads the files back.
+  # docs/export-validation.md lists the checks.
+  validate-exports:
+    command: "tsx scripts/validate-exports.ts"
+    toolchains: ["typescript", "node"]
+    options:
+      runInCI: "always"
+    inputs:
+      - "@group(sources)"
+      - "@group(scripts)"
+      - "@group(configs)"
+      - "@group(workspacePackages)"
+
+  # Bundles the Worker without a deploy, to prove that it builds.
+  check-worker:
+    command: "wrangler deploy --dry-run --outdir .wrangler/dry-run"
+    toolchains: ["node"]
+    deps: ["~:build"]
+    options:
+      runInCI: "always"
+    inputs:
+      - "@group(worker)"
+      - "@group(workspacePackages)"
+      - "src/lib/**/*"
+    outputs:
+      - ".wrangler/dry-run"
+
+  # The built site through the Worker, on this machine.
+  preview:
+    command: "wrangler dev"
+    preset: "server"
+    deps: ["~:build"]
+
+  # A deploy builds again and never takes a cached build, because the build
+  # reads the contributors and the stars from GitHub.
+  ship:
+    script: "astro build && wrangler deploy"
+    toolchains: ["node"]
+    options:
+      cache: false
+      runInCI: false
+
+  upload:
+    script: "astro build && wrangler versions upload"
+    toolchains: ["node"]
+    options:
+      cache: false
+      runInCI: false
+
+  cf-typegen:
+    command: "wrangler types --env-interface CloudflareEnv worker/cloudflare-env.d.ts"
+    toolchains: ["node"]
+    options:
+      cache: false
+      runInCI: false

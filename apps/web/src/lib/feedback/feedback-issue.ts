@@ -54,7 +54,6 @@ export const AREA_NAMES: Record<FeedbackArea, string> = {
   import: "Import",
   templates: "Templates",
   library: "Library and profiles",
-  desktop: "Desktop app",
   home: "Home page",
   other: "Other",
 };
@@ -68,7 +67,6 @@ const AREA_LABELS: Partial<Record<FeedbackArea, string>> = {
   "other-export": "area: export",
   import: "area: import",
   templates: "area: templates",
-  desktop: "area: desktop",
 };
 
 const FREQUENCY_NAMES: Record<BugFrequency, string> = {

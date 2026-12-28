@@ -9,11 +9,7 @@ import { GithubMarkIcon } from "@/components/shared/brand-icons";
 import { formatStars } from "@/lib/github-stars";
 import { starsAtBuild } from "@/lib/github-stars-build";
 import { GUIDE_PATHNAME } from "@/lib/guides";
-import {
-  DOWNLOAD_PATHNAME,
-  TEMPLATE_PATHNAME,
-  WORKSPACE_PATHNAME,
-} from "@/lib/routes";
+import { TEMPLATE_PATHNAME, WORKSPACE_PATHNAME } from "@/lib/routes";
 import { REPO_URL } from "@/lib/site";
 import LandingGithubStars from "./landing-github-stars.astro";
 import { LandingMobileMenu } from "./landing-mobile-menu";
@@ -39,7 +35,6 @@ const LINKS = [
     href: localizePath(TEMPLATE_PATHNAME, locale),
     label: t("exploreTemplates"),
   },
-  { href: localizePath(DOWNLOAD_PATHNAME, locale), label: t("download") },
 ];
 
 const stars = await starsAtBuild();

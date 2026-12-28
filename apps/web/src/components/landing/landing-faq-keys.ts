@@ -20,8 +20,6 @@ export const FAQ_KEYS = [
   "language",
   "photo",
   "phone",
-  "desktop",
-  "ai",
   "offline",
   "openSource",
 ] as const;
@@ -32,5 +30,4 @@ export type FaqKey = (typeof FAQ_KEYS)[number];
 export const FAQ_GUIDES: Partial<Record<FaqKey, GuideSlug>> = {
   ats: "how-to-make-an-ats-resume",
   noExperience: "ats-resume-examples",
-  ai: "write-your-resume-with-ai",
 };

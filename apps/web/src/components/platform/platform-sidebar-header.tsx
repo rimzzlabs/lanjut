@@ -2,7 +2,6 @@ import { Separator } from "@lanjut/ui/components/separator";
 import { SidebarHeader, SidebarTrigger } from "@lanjut/ui/components/sidebar";
 import { useTranslations } from "use-intl";
 import { Link } from "@/i18n/navigation";
-import { homeHref } from "@/lib/routes";
 
 export function PlatformSidebarHeader() {
   const t = useTranslations("platform.sidebar");
@@ -18,7 +17,7 @@ export function PlatformSidebarHeader() {
         />
 
         <Link
-          href={homeHref()}
+          href="/"
           className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:p-0.5"
         >
           <img

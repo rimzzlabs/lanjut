@@ -16,14 +16,11 @@ import { StaticShellContext } from "@/components/platform/platform-static-shell"
 import { PlatformTemplatesSkeleton } from "@/components/platform/platform-templates-skeleton";
 import { PlatformWorkspaceSkeleton } from "@/components/platform/platform-workspace-skeleton";
 import { AppProviders } from "@/components/shared/app-providers";
-import { DesktopAssistantBridge } from "@/components/shared/desktop-assistant-bridge";
 import type { IslandProps } from "@/components/shared/providers";
 import { TrackerSkeleton } from "@/components/tracker/tracker-skeleton";
 import { useEditorId } from "@/hooks/use-editor-id";
 import type { WorkspaceView } from "@/hooks/use-workspace-view";
-import { IS_DESKTOP } from "@/lib/build-target";
 import {
-  editorHref,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
@@ -80,10 +77,6 @@ const PAGE_SKELETONS: Record<AppPage, ReactNode> = {
   tracker: <TrackerSkeleton />,
 };
 
-// The desktop app has no Worker to forward an old address, and a webview can
-// still reload one from before the move to /workspace.
-const LEGACY_DOCUMENT_ROUTE = "/editor/:id";
-
 /** Marks the static shells that a page ships beside the app (`platform-app-page.astro`). */
 export const STATIC_SHELL_ATTRIBUTE = "data-static-shell";
 
@@ -98,7 +91,6 @@ function PlatformAppFrame(props: PlatformAppFrameProps) {
   return (
     <AppProviders locale={props.locale} pathname={props.pathname}>
       <PlatformAppRouter>
-        {IS_DESKTOP && <DesktopAssistantBridge />}
         <PlatformShell>
           <Switch>
             <Route path={TEMPLATE_PATHNAME}>
@@ -115,9 +107,6 @@ function PlatformAppFrame(props: PlatformAppFrameProps) {
             </Route>
             <Route path={WORKSPACE_PATHNAME}>
               <Page page="library" />
-            </Route>
-            <Route path={LEGACY_DOCUMENT_ROUTE}>
-              {(params) => <Redirect to={editorHref(params.id)} replace />}
             </Route>
             <Route>
               <Redirect to={WORKSPACE_PATHNAME} replace />

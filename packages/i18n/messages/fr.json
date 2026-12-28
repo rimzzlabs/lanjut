@@ -3,7 +3,7 @@
     "title": "Créateur de CV ATS gratuit, sans compte ni inscription | Lanjut",
     "description": "Créez un CV compatible ATS gratuitement. Open source, sans compte ni inscription : votre CV reste dans votre navigateur. Exportez en PDF, Word ou texte brut.",
     "category": "Créateur de CV",
-    "features": "Gratuit et open source ; local d'abord, sans compte ni envoi de fichier ; plusieurs profils de CV ; vingt modèles compatibles ATS ; export PDF, Word (DOCX) et texte brut compatible ATS ; import depuis un PDF, du JSON ou du YAML ; un contrôle de préparation du CV ; des sauvegardes de profil à transférer sur un autre appareil ; anglais et indonésien ; fonctionne hors ligne, avec une application de bureau pour macOS, Windows et Linux",
+    "features": "Gratuit et open source ; local d'abord, sans compte ni envoi de fichier ; plusieurs profils de CV ; vingt modèles compatibles ATS ; export PDF, Word (DOCX) et texte brut compatible ATS ; import depuis un PDF, du JSON ou du YAML ; un contrôle de préparation du CV ; des sauvegardes de profil à transférer sur un autre appareil ; anglais et indonésien ; fonctionne hors ligne",
     "editorTitle": "Créer un CV",
     "editorDescription": "Commencez un CV depuis une page vierge, l'exemple, votre ancien CV ou un modèle. Gratuit, sans compte, et enregistré dans votre navigateur.",
     "templateTitle": "Découvrir les modèles",
@@ -17,13 +17,6 @@
     "id": "Indonésien",
     "fr": "Français"
   },
-  "updater": {
-    "title": "Lanjut {version} est disponible",
-    "description": "Sinon, vous êtes à jour. L'installation prend un instant et rouvre l'application.",
-    "install": "Installer",
-    "later": "Plus tard",
-    "installing": "Téléchargement de la mise à jour"
-  },
   "nav": {
     "skipToContent": "Aller au contenu principal",
     "main": "Principal",
@@ -36,7 +29,6 @@
     "buildResume": "Créer votre CV",
     "exploreTemplates": "Modèles",
     "guides": "Guides",
-    "download": "Télécharger",
     "github": "Lanjut sur GitHub",
     "githubStars": "Lanjut sur GitHub, {count} étoiles",
     "newTab": "s'ouvre dans un nouvel onglet",
@@ -186,7 +178,7 @@
       "latest": "Dernière",
       "fullChangelog": "Historique complet sur GitHub",
       "entries": {
-        "1_9_0": [
+        "2_0_0": [
           {
             "title": "Un nouveau look",
             "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil, plus rapide à charger et fluide au défilement, même sur téléphone. Les pages changent plus en douceur pendant que vous travaillez."
@@ -206,6 +198,10 @@
           {
             "title": "Suivez vos candidatures",
             "description": "Le nouveau suivi des candidatures garde chaque offre avec son étape, les liens utiles, le CV envoyé et vos notes. Chaque carte montre où en est la candidature et depuis quand, et chaque modification est enregistrée pendant la saisie. Collez la description du poste pour voir à quel point votre CV y correspond et quels mots-clés lui manquent."
+          },
+          {
+            "title": "Lanjut vit sur le web",
+            "description": "L'application de bureau et son assistant IA sont retirés. Lanjut fonctionne dans votre navigateur et hors ligne, comme avant. Si vous utilisiez l'application de bureau, exportez-y vos profils et restaurez-les sur lanjut.org. La page Télécharger explique comment."
           }
         ],
         "1_8_4": [
@@ -889,9 +885,7 @@
       "delete": "Supprimer",
       "label": "Navigation de l'application",
       "feedback": "Envoyer un retour",
-      "assistantConnected": "Assistant IA connecté",
       "version": "Version {version}",
-      "latest": "Dernière",
       "changelog": "Nouveautés",
       "darkTheme": "Thème sombre",
       "moreSettings": "Plus de paramètres"
@@ -1023,10 +1017,6 @@
       "outdated": "Lanjut a été mis à jour dans un autre onglet",
       "outdatedDescription": "Actualisez cet onglet pour continuer. D'ici là, il ne peut pas enregistrer les modifications.",
       "refresh": "Actualiser"
-    },
-    "assistant": {
-      "changed": "Votre assistant IA a modifié « {title} ».",
-      "undo": "Annuler"
     }
   },
   "profile": {
@@ -1081,70 +1071,6 @@
     "importErrorTooLarge": "Ce fichier est trop volumineux pour être une sauvegarde de profil.",
     "importErrorWrite": "Impossible d'enregistrer l'import. Rien n'a changé. Réessayez.",
     "joinNote": "Ce CV va dans le profil <b>{name}</b>.",
-    "assistant": {
-      "nav": "Assistant IA",
-      "navShort": "IA",
-      "title": "Travailler avec un assistant IA",
-      "description": "Connectez l'assistant IA que vous utilisez déjà, pour qu'il puisse lire et modifier vos CV et vos profils. Uniquement dans l'app de bureau.",
-      "switch": "Travailler avec un assistant IA",
-      "switchDescription": "Désactivé tant que vous ne l'activez pas. Seules les apps de cet appareil, sous votre compte, peuvent se connecter.",
-      "changeFailed": "Lanjut n'a pas pu modifier ce réglage. Réessayez.",
-      "confirmTitle": "Activer Travailler avec un assistant IA ?",
-      "confirmDescription": "Lisez ce que l'assistant reçoit avant de l'activer.",
-      "factReads": "Un assistant connecté peut lire et modifier vos CV et vos profils. Il vous demande avant de supprimer un CV ou d'enregistrer un fichier.",
-      "factCloud": "Lanjut n'envoie rien à un serveur à lui. Si votre assistant tourne dans le cloud, l'entreprise qui le fournit reçoit le texte qu'il lit. Pour garder le texte sur cet appareil, utilisez un modèle qui tourne ici, par exemple dans LM Studio.",
-      "factPhoto": "Votre photo n'est jamais envoyée à l'assistant.",
-      "factUndo": "Chaque modification d'un CV compte comme une seule étape d'annulation, et Lanjut vous la signale.",
-      "factOff": "Désactivez ce réglage à tout moment pour fermer toutes les connexions.",
-      "confirm": "Activer",
-      "cancel": "Annuler",
-      "waiting": "Activé. Aucun assistant n'est connecté.",
-      "connected": "{count, plural, =1 {1 assistant est connecté.} other {# assistants sont connectés.}}",
-      "startInUse": "Une autre copie de Lanjut est ouverte et sert l'assistant. Fermez-la, puis désactivez et réactivez ce réglage.",
-      "startFailed": "Lanjut n'a pas pu lancer la connexion. Désactivez et réactivez ce réglage.",
-      "missingTitle": "L'outil de l'assistant est introuvable",
-      "missingDescription": "Lanjut ne trouve pas lanjut-mcp, l'outil que lance un assistant. Réinstallez Lanjut.",
-      "quarantineTitle": "macOS bloque l'outil de l'assistant",
-      "quarantineDescription": "macOS marque Lanjut comme téléchargé depuis Internet et empêche un assistant de lancer l'outil de Lanjut. Exécutez cette commande une fois dans le Terminal, puis rouvrez cette page.",
-      "copyCommand": "Copier la commande",
-      "copied": "Copié",
-      "copyFailed": "Lanjut n'a pas pu copier. Sélectionnez le texte et copiez-le.",
-      "openFailed": "L'app ne s'est pas ouverte. Vérifiez qu'elle est installée.",
-      "connectTitle": "Connecter votre assistant",
-      "connectDescription": "Gardez Lanjut ouvert pendant que vous travaillez. Si l'assistant tournait avant l'ouverture de Lanjut, reconnectez-le depuis l'assistant.",
-      "clients": {
-        "claudeCode": {
-          "name": "Claude Code",
-          "description": "Copiez la commande, puis exécutez-la dans un terminal.",
-          "action": "Copier la commande"
-        },
-        "codex": {
-          "name": "Codex",
-          "description": "Copiez la commande, puis exécutez-la dans un terminal.",
-          "action": "Copier la commande"
-        },
-        "cursor": {
-          "name": "Cursor",
-          "description": "Ouvre Cursor et ajoute Lanjut à ses outils.",
-          "action": "Ouvrir dans Cursor"
-        },
-        "lmStudio": {
-          "name": "LM Studio",
-          "description": "Ouvre LM Studio et ajoute Lanjut. Un modèle dans LM Studio tourne sur cet appareil.",
-          "action": "Ouvrir dans LM Studio"
-        },
-        "claudeDesktop": {
-          "name": "Claude Desktop",
-          "description": "Copiez l'entrée. Dans Claude, ouvrez Settings, puis Developer, puis Edit Config, et ajoutez l'entrée lanjut sous mcpServers. Redémarrez ensuite Claude.",
-          "action": "Copier l'entrée"
-        },
-        "other": {
-          "name": "Un autre assistant",
-          "description": "Copiez l'entrée pour un assistant qui lit un fichier mcpServers.",
-          "action": "Copier l'entrée"
-        }
-      }
-    },
     "sameName": {
       "title": "Un autre profil s'appelle {name}",
       "description": "Deux profils du même nom sont difficiles à distinguer dans la liste. Changez le nom, ou gardez-le.",
@@ -1348,7 +1274,6 @@
       "import": "Import d'un fichier",
       "templates": "Modèles",
       "library": "Bibliothèque et profils",
-      "desktop": "L'application de bureau",
       "home": "Page d'accueil",
       "other": "Ailleurs"
     },
@@ -1424,7 +1349,6 @@
     "viewIssue": "Voir le ticket",
     "sendAnother": "Envoyer un autre avis",
     "close": "Fermer",
-    "offlineToast": "Vous devez être en ligne pour envoyer un avis. Vérifiez votre connexion et réessayez.",
     "titleField": "Titre court"
   },
   "editor": {
@@ -1885,10 +1809,6 @@
         "skills": "Listez {min} compétences",
         "contactLabels": "Affichez vos adresses complètes : un libellé de contact les cache aux ATS"
       }
-    },
-    "assistant": {
-      "working": "Un assistant IA travaille sur ce CV",
-      "workingNamed": "{name} travaille sur ce CV"
     }
   },
   "notFound": {
@@ -1995,7 +1915,6 @@
       "support": "Soutenir Lanjut",
       "editor": "Créer un CV",
       "templates": "Modèles",
-      "download": "Télécharger l'application",
       "github": "GitHub",
       "rights": "© {year} Lanjut. Open source sous licence AGPL-3.0.",
       "privacy": "Confidentialité",
@@ -2013,7 +1932,7 @@
     "faq": {
       "whatIs": {
         "question": "Qu'est-ce que Lanjut ?",
-        "answer": "Lanjut est un outil gratuit et open source pour créer un CV adapté aux systèmes de suivi des candidatures (ATS), les logiciels de recrutement que beaucoup d'entreprises utilisent pour lire les CV. Il fonctionne dans votre navigateur sur lanjut.org, et comme application de bureau pour macOS, Windows et Linux. Il n'y a pas de compte, et vos CV restent sur votre appareil. Vingt modèles changent le style mais jamais l'ordre de lecture, donc le logiciel lit chaque modèle de la même façon. Vous pouvez exporter un PDF, un fichier Word (.docx) ou du texte brut. Rizki Citra le développe en public sur GitHub, avec des contributeurs."
+        "answer": "Lanjut est un outil gratuit et open source pour créer un CV adapté aux systèmes de suivi des candidatures (ATS), les logiciels de recrutement que beaucoup d'entreprises utilisent pour lire les CV. Il fonctionne dans votre navigateur sur lanjut.org. Il n'y a pas de compte, et vos CV restent sur votre appareil. Vingt modèles changent le style mais jamais l'ordre de lecture, donc le logiciel lit chaque modèle de la même façon. Vous pouvez exporter un PDF, un fichier Word (.docx) ou du texte brut. Rizki Citra le développe en public sur GitHub, avec des contributeurs."
       },
       "free": {
         "question": "Lanjut est-il vraiment gratuit ?",
@@ -2037,7 +1956,7 @@
       },
       "offline": {
         "question": "Lanjut fonctionne-t-il hors ligne ?",
-        "answer": "Oui. Après votre première visite, le site s'ouvre, modifie et exporte sans connexion. Les polices PDF d'un modèle se téléchargent la première fois que vous l'utilisez. L'application de bureau pour macOS, Windows et Linux fonctionne aussi hors ligne."
+        "answer": "Oui. Après votre première visite, le site s'ouvre, modifie et exporte sans connexion. Les polices PDF d'un modèle se téléchargent la première fois que vous l'utilisez."
       },
       "files": {
         "question": "Quel fichier envoyer ?",
@@ -2079,38 +1998,18 @@
       "phone": {
         "question": "Puis-je faire mon CV sur mon téléphone ?",
         "answer": "Oui. Lanjut fonctionne dans le navigateur des téléphones et des tablettes, avec le même éditeur et les mêmes téléchargements. Un écran plus grand rend les longues modifications plus faciles."
-      },
-      "desktop": {
-        "question": "Existe-t-il une application de bureau ?",
-        "answer": "Oui. L'application de bureau Lanjut est gratuite pour Mac, Windows et Linux. Elle fonctionne entièrement hors ligne et garde vos CV sur votre ordinateur. Elle demande macOS 13 ou plus récent, ou Windows 10 ou plus récent."
-      },
-      "ai": {
-        "question": "Un assistant IA peut-il m'aider à écrire mon CV ?",
-        "answer": "Oui, dans l'application de bureau. Vous pouvez connecter l'assistant IA que vous utilisez déjà, comme Claude ou Codex, et lui demander de raccourcir vos puces ou d'adapter votre résumé à une offre. La fonction reste désactivée tant que vous ne l'activez pas, et l'application web ne l'a pas."
       }
     },
     "heroLead": "Votre prochain CV,",
     "heroAccent": "prêt ce soir.",
     "heroCta": "Créer votre CV",
     "heroTemplates": "Voir les modèles",
-    "downloadMac": "Télécharger pour Mac",
-    "downloadWindows": "Télécharger pour Windows",
-    "downloadLinux": "Télécharger pour Linux",
-    "downloadApp": "Obtenir l'application de bureau",
     "ats": {
       "heading": "Ce que lit le logiciel de recrutement.",
       "body": "Avant qu'une personne n'ouvre votre CV, un logiciel de suivi des candidatures (ATS) en extrait le texte. Lanjut écrit du vrai texte dans l'ordre de lecture : ce qui en sort, c'est votre CV, de haut en bas.",
       "pageLabel": "Votre CV",
       "textLabel": "Le texte qu'un ATS extrait",
       "note": "Ici : l'export en texte brut du même CV."
-    },
-    "desktop": {
-      "heading": "Sur votre ordinateur, avec votre assistant IA.",
-      "body": "L'application de bureau pour Mac, Windows et Linux fonctionne entièrement hors ligne et garde vos CV sur votre ordinateur. Activez un seul interrupteur, et un assistant comme Claude ou Codex peut modifier votre CV avec vous.",
-      "assistantGuide": "Configurer votre assistant",
-      "requestLabel": "Vous demandez à votre assistant",
-      "request": "Raccourcissez chaque puce de l'expérience à une ligne.",
-      "undoNote": "Chaque modification s'annule en une étape."
     },
     "markdown": {
       "heading": "Vous préférez le texte brut ? Écrivez en Markdown.",
@@ -2175,7 +2074,7 @@
     "heading": "Confidentialité",
     "lead": "Vous n'avez besoin d'aucun compte pour utiliser Lanjut, et il n'a ni statistiques d'audience ni publicité. Vos CV restent sur votre appareil. Voici chaque fois que le site échange avec un serveur, pour que vous puissiez vérifier chacun de ces échanges.",
     "storedTitle": "Ce qui reste sur votre appareil",
-    "storedBody": "Vos CV, vos profils, vos candidatures et vos réglages sont enregistrés dans le stockage propre à votre navigateur, sur cet appareil. Ils ne sont jamais envoyés à un serveur, sauf si vous connectez un assistant IA dans l'application de bureau (voir ci-dessous). Si vous effacez les données du site ou changez de navigateur, ils disparaissent, alors gardez une sauvegarde depuis la page Profil. La sauvegarde ne contient pas encore les candidatures.",
+    "storedBody": "Vos CV, vos profils, vos candidatures et vos réglages sont enregistrés dans le stockage propre à votre navigateur, sur cet appareil. Ils ne sont jamais envoyés à un serveur. Si vous effacez les données du site ou changez de navigateur, ils disparaissent, alors gardez une sauvegarde depuis la page Profil. La sauvegarde ne contient pas encore les candidatures.",
     "networkTitle": "Quand Lanjut échange avec un serveur",
     "items": {
       "hosting": {
@@ -2202,18 +2101,6 @@
         "title": "Icônes des entreprises dans le suivi des candidatures.",
         "body": "Quand vous ajoutez le site d’une entreprise à une candidature, votre navigateur charge l’icône de ce site depuis l’adresse de l’entreprise, qui peut donc voir la requête. L’application de bureau ne la charge pas et affiche la première lettre à la place."
       },
-      "updates": {
-        "title": "Mises à jour de l'application de bureau.",
-        "body": "L'application de bureau cherche une nouvelle version sur GitHub au plus une fois tous les trois jours. Rien ne s'installe avant que vous cliquiez."
-      },
-      "assistant": {
-        "title": "Assistant IA (application de bureau uniquement).",
-        "body": "Le travail avec un assistant IA est désactivé tant que vous ne l'activez pas dans les Réglages. Quand il est activé, l'application n'ouvre aucun port réseau. Elle écoute sur un socket local de votre appareil (un canal nommé sous Windows), donc seules les applications de votre compte sur cet appareil peuvent s'y connecter. L'assistant que vous connectez reçoit le texte des CV et des profils qu'il lit, mais jamais votre photo. Quand il définit une photo, l'application lit le fichier image sur votre appareil, et l'image ne retourne pas à l'assistant. Un fichier qu'il enregistre va uniquement là où vous le choisissez dans la fenêtre d'enregistrement. Si cet assistant fonctionne dans le cloud, l'entreprise qui le fournit peut traiter ce texte là-bas. Pour garder le texte sur votre appareil, utilisez un modèle qui fonctionne dessus, par exemple dans LM Studio. Lanjut n'envoie rien à un serveur qui lui appartient."
-      },
-      "downloads": {
-        "title": "Téléchargements de l'application de bureau.",
-        "body": "Les boutons de téléchargement récupèrent l'application sur GitHub, où Lanjut publie chaque version. Comme tout hébergeur, GitHub reçoit les informations habituelles de cette requête."
-      },
       "donations": {
         "title": "Dons.",
         "body": "Les liens Saweria et SociaBuzz sont de simples liens. Ces sites s'ouvrent uniquement quand vous cliquez dessus."
@@ -2223,63 +2110,6 @@
     "codeBody": "Lanjut est open source sous licence AGPL-3.0. Le code qui fait tout ce que décrit cette page est public sur GitHub.",
     "codeLink": "Lire le code",
     "updated": "Dernière mise à jour"
-  },
-  "download": {
-    "metaTitle": "Télécharger Lanjut pour Mac, Windows et Linux",
-    "metaDescription": "Téléchargez Lanjut, un outil gratuit pour créer un CV ATS, en application de bureau pour macOS, Windows et Linux. Il fonctionne hors ligne, sans inscription, et garde vos CV sur votre ordinateur.",
-    "headingLead": "Téléchargez",
-    "headingAccent": "Lanjut.",
-    "lead": "Le même outil de création de CV que le site, en application sur votre ordinateur. Il fonctionne hors ligne, sans compte, et il est gratuit.",
-    "version": "Version {version}",
-    "whatsNew": "Nouveautés",
-    "recommended": "Pour cet ordinateur",
-    "macCta": "Télécharger pour Mac",
-    "macNote": "Pour les Mac avec puce Apple (M1 ou plus récent).",
-    "macIntel": "Mac Intel",
-    "windowsCta": "Télécharger pour Windows",
-    "windowsNote": "Pour la plupart des PC Windows (x64).",
-    "windowsArm": "PC ARM64",
-    "linuxCta": "Télécharger l'AppImage",
-    "linuxNote": "Fonctionne sur la plupart des distributions. Les paquets .deb et .rpm sont dans la liste ci-dessous.",
-    "linuxArm": "ARM64",
-    "webTitle": "Pas d'application pour cet appareil",
-    "webBody": "L'application de bureau est faite pour les ordinateurs Mac, Windows et Linux. Sur cet appareil, Lanjut fonctionne dans votre navigateur, avec les mêmes modèles et les mêmes exports.",
-    "webCta": "Ouvrir l'éditeur",
-    "allHeading": "Tous les téléchargements",
-    "requires": {
-      "mac": "macOS 13 ou plus récent",
-      "windows": "Windows 10 ou plus récent",
-      "linux": "Ubuntu 22.04 ou plus récent, ou une distribution de la même époque"
-    },
-    "formats": {
-      "dmg": "Image disque (.dmg)",
-      "exe": "Programme d'installation (.exe)",
-      "msi": "Programme d'installation pour les équipes informatiques (.msi)",
-      "appimage": "AppImage, pour toute distribution",
-      "deb": "Ubuntu et Debian (.deb)",
-      "rpm": "Fedora et openSUSE (.rpm)"
-    },
-    "arch": {
-      "appleSilicon": "Puce Apple",
-      "intel": "Intel",
-      "x64": "x64",
-      "arm64": "ARM64"
-    },
-    "downloadFile": "Télécharger {format}, {arch}",
-    "whichMac": "Quel Mac avez-vous ? Ouvrez le menu Pomme et choisissez À propos de ce Mac. Si vous voyez Puce, choisissez Puce Apple. Si vous voyez Processeur, choisissez Intel.",
-    "helpHeading": "Ouvrir l'application pour la première fois",
-    "helpMacBody": "Apple n'a pas encore signé Lanjut, donc macOS le bloque la première fois. Essayez d'ouvrir Lanjut une fois. Ouvrez ensuite Réglages Système, allez dans Confidentialité et sécurité, puis cliquez sur Ouvrir quand même.",
-    "helpMacDamaged": "Si macOS indique que l'application est endommagée, lancez cette commande dans Terminal, puis ouvrez à nouveau Lanjut :",
-    "helpWindowsBody": "Lanjut n'est pas encore signé pour Windows, donc SmartScreen affiche un avertissement la première fois. Cliquez sur Informations complémentaires, puis sur Exécuter quand même.",
-    "helpUpdates": "Une fois installé, Lanjut cherche une nouvelle version au plus une fois tous les trois jours. Rien ne s'installe avant que vous cliquiez.",
-    "older": "Vous cherchez une version plus ancienne ?",
-    "olderLink": "Toutes les versions sur GitHub",
-    "thanks": {
-      "title": "Merci d'avoir téléchargé Lanjut !",
-      "body": "Votre téléchargement devrait commencer dans quelques secondes. Sinon, réessayez.",
-      "retry": "Réessayer",
-      "steps": "Étapes du premier lancement"
-    }
   },
   "guide": {
     "hubTitle": "Guides pour un CV ATS",
@@ -2387,5 +2217,19 @@
       "stage": "Étape",
       "noMatch": "Aucune candidature ne correspond à « {query} »."
     }
+  },
+  "download": {
+    "metaTitle": "L'application de bureau est retirée",
+    "metaDescription": "Lanjut fonctionne désormais seulement dans votre navigateur. Déplacez vos CV de l'application de bureau vers le web en trois étapes.",
+    "headingLead": "L'application de bureau",
+    "headingAccent": "est retirée.",
+    "lead": "Lanjut fonctionne désormais seulement dans votre navigateur, sur lanjut.org. Vos CV dans l'application de bureau restent sur votre ordinateur jusqu'à ce que vous les déplaciez.",
+    "stepsHeading": "Déplacez vos CV vers le web",
+    "steps": {
+      "export": "Ouvrez l'application de bureau, ouvrez le menu du profil et choisissez Exporter le profil. Sélectionnez tous les profils et téléchargez le fichier.",
+      "open": "Ouvrez lanjut.org/workspace dans votre navigateur.",
+      "restore": "Ouvrez le menu du profil, choisissez Restaurer une sauvegarde et choisissez le fichier. Rien n'est supprimé sur cet appareil."
+    },
+    "cta": "Ouvrir l'éditeur"
   }
 }

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://moonrepo.dev/schemas/project.json
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+# The emails that the Worker sends, as react-email components.
+language: "typescript"
+layer: "library"
+tags: ["library"]
+
+# No tests yet. Add a `vitest.config.ts` and drop this exclude with the first one.
+workspace:
+  inheritedTasks:
+    exclude: ["test"]

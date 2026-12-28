@@ -3,7 +3,4 @@ CHANGELOG.md
 pnpm-lock.yaml
 .agents/
 **/dist/
-**/dist-desktop/
 **/.astro/
-apps/desktop/src-tauri/target/
-apps/desktop/src-tauri/gen/

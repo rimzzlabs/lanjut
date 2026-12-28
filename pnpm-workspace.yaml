@@ -19,6 +19,8 @@ catalog:
   "typescript": ^5
   "unpdf": ^1.6.2
   "use-intl": ^4.14.9
+  "vitest": ^5.1.2
+  "@vitest/coverage-v8": ^5.1.2
   "zod": ^4.4.3
 
 ignoredBuiltDependencies:

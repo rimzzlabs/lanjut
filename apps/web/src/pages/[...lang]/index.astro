@@ -3,7 +3,6 @@ import { type Locale, localeStaticPaths } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
 import LandingAtsRead from "@/components/landing/landing-ats-read.astro";
 import LandingClosure from "@/components/landing/landing-closure.astro";
-import LandingDesktop from "@/components/landing/landing-desktop.astro";
 import LandingFaq from "@/components/landing/landing-faq.astro";
 import LandingFeatures from "@/components/landing/landing-features.astro";
 import LandingFooter from "@/components/landing/landing-footer.astro";
@@ -15,7 +14,6 @@ import LandingMarquee from "@/components/landing/landing-marquee.astro";
 import LandingMotion from "@/components/landing/landing-motion.astro";
 import LandingNavbar from "@/components/landing/landing-navbar.astro";
 import RootLayout from "@/components/shared/root-layout.astro";
-import { IS_DESKTOP } from "@/lib/build-target";
 import { contributorsAtBuild } from "@/lib/contributors-build";
 import { publicPath } from "@/lib/seo";
 import { homeStructuredData } from "@/lib/structured-data";
@@ -32,14 +30,6 @@ const locale = Astro.props.locale;
 const pathname = Astro.url.pathname;
 const tNav = getTranslator(locale, "nav");
 
-// Imported only in the desktop build: a static import would put the desktop
-// loader's stylesheet in front of the web page's first paint.
-const PlatformDesktopRoot =
-  import.meta.env.PUBLIC_LANJUT_TARGET === "desktop"
-    ? (await import("@/components/platform/platform-desktop-root.astro"))
-        .default
-    : null;
-
 const structuredData = homeStructuredData(
   locale,
   publicPath(pathname),
@@ -47,38 +37,31 @@ const structuredData = homeStructuredData(
 );
 ---
 
-{/* The desktop window never shows the landing page. Tauri falls back to
-    this root file for a path without one (/workspace/<id> on a reload), so
-    the desktop build boots the app here. */}
-{PlatformDesktopRoot && <PlatformDesktopRoot locale={locale} />}
-{!IS_DESKTOP && (
-  <RootLayout locale={locale} world="readers">
-    <script
-      slot="head"
-      is:inline
-      type="application/ld+json"
-      set:html={JSON.stringify(structuredData)}
-    />
-    <a
-      href="#main"
-      class="fixed top-4 left-4 -translate-y-40 focus:translate-0 z-50 rounded-md border bg-background px-4 py-2 text-sm font-medium shadow-lg outline-none ring-2 ring-ring transition"
-    >
-      {tNav("skipToContent")}
-    </a>
-      <LandingNavbar locale={locale} pathname={pathname} onBrand />
-      <main id="main">
-        <LandingHero locale={locale} />
-        <LandingMarquee locale={locale} />
-        <LandingAtsRead locale={locale} />
-        <LandingFeatures locale={locale} pathname={pathname} />
-        <LandingLocal locale={locale} />
-        <LandingDesktop locale={locale} />
-        <LandingMarkdown locale={locale} />
-        <LandingGuides locale={locale} />
-        <LandingFaq locale={locale} />
-        <LandingClosure locale={locale} />
-      </main>
-      <LandingFooter locale={locale} />
-      <LandingMotion />
-  </RootLayout>
-)}
+<RootLayout locale={locale} world="readers">
+  <script
+    slot="head"
+    is:inline
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+  />
+  <a
+    href="#main"
+    class="fixed top-4 left-4 -translate-y-40 focus:translate-0 z-50 rounded-md border bg-background px-4 py-2 text-sm font-medium shadow-lg outline-none ring-2 ring-ring transition"
+  >
+    {tNav("skipToContent")}
+  </a>
+  <LandingNavbar locale={locale} pathname={pathname} onBrand />
+  <main id="main">
+    <LandingHero locale={locale} />
+    <LandingMarquee locale={locale} />
+    <LandingAtsRead locale={locale} />
+    <LandingFeatures locale={locale} pathname={pathname} />
+    <LandingLocal locale={locale} />
+    <LandingMarkdown locale={locale} />
+    <LandingGuides locale={locale} />
+    <LandingFaq locale={locale} />
+    <LandingClosure locale={locale} />
+  </main>
+  <LandingFooter locale={locale} />
+  <LandingMotion />
+</RootLayout>

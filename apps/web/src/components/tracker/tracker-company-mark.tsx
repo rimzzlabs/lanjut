@@ -1,7 +1,6 @@
 import { cn } from "@lanjut/ui/lib/utils";
 import { O, pipe, S } from "@mobily/ts-belt";
 import { useState } from "react";
-import { IS_DESKTOP } from "@/lib/build-target";
 
 /** The host of a company website, None when it is empty or not a web address. */
 function hostOf(url: string | undefined): O.Option<string> {
@@ -18,10 +17,9 @@ function initialOf(company: string): string {
 }
 
 /**
- * The company's own icon, loaded from its website, or its first letter. The
- * web app asks the company's address only, never a third-party icon service,
- * and sends no referrer. The desktop app's policy allows no outside image, so
- * it always shows the letter.
+ * The company's own icon, loaded from its website, or its first letter. It
+ * asks the company's address only, never a third-party icon service, and
+ * sends no referrer.
  */
 export function TrackerCompanyMark(props: {
   company: string;
@@ -29,7 +27,7 @@ export function TrackerCompanyMark(props: {
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
-  const host = IS_DESKTOP ? O.None : hostOf(props.companyUrl);
+  const host = hostOf(props.companyUrl);
   const src = O.mapWithDefault(
     host,
     "",

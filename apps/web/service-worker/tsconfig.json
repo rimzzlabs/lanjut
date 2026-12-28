@@ -12,5 +12,5 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["sw.ts", "env.d.ts"]
+  "include": ["sw.ts"]
 }

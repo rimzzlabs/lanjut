@@ -18,21 +18,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v6
         with:
-          node-version: 24
-          cache: pnpm
+          # moon reads the git history to hash its inputs.
+          fetch-depth: 0
 
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/install
 
       - run: pnpm lint
 
-      - run: pnpm typecheck
+      # moon runs both checks in parallel.
+      - run: moon run :typecheck web:validate-exports
 
-      - run: pnpm validate:exports
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/install
+
+      # One run of every project, with the coverage floor of vitest.config.ts.
+      - run: pnpm test
 
   build:
     # The static build and the Worker bundle take seconds, so every PR proves
@@ -40,20 +45,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v6
         with:
-          node-version: 24
-          cache: pnpm
+          # moon reads the git history to hash its inputs.
+          fetch-depth: 0
 
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/install
 
       # The landing page lists the contributors at build time. The token keeps
       # that request clear of the anonymous rate limit that runners share.
-      - run: pnpm build
+      # check-worker builds the site first, then bundles the Worker.
+      - run: moon run web:check-worker
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - run: pnpm --filter @lanjut/web exec wrangler deploy --dry-run --outdir .wrangler/dry-run

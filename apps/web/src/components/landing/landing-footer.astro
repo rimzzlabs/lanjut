@@ -5,7 +5,6 @@ import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import { GUIDE_PATHNAME } from "@/lib/guides";
 import {
   CHANGELOG_PATHNAME,
-  DOWNLOAD_PATHNAME,
   PRIVACY_PATHNAME,
   TEMPLATE_PATHNAME,
   WORKSPACE_PATHNAME,
@@ -53,7 +52,6 @@ const GROUPS: ReadonlyArray<FooterGroup> = [
     links: [
       { label: t("editor"), href: localizePath(WORKSPACE_PATHNAME, locale) },
       { label: t("templates"), href: localizePath(TEMPLATE_PATHNAME, locale) },
-      { label: t("download"), href: localizePath(DOWNLOAD_PATHNAME, locale) },
       {
         label: tSidebar("changelog"),
         href: localizePath(CHANGELOG_PATHNAME, locale),

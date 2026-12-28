@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://moonrepo.dev/schemas/tasks.json
+$schema: "https://moonrepo.dev/schemas/tasks.json"
+
+# Every project that uses the typescript toolchain inherits these tasks. A
+# project that checks its types in another way redefines `typecheck`, and a
+# project with no tests excludes `test`.
+inheritedBy:
+  toolchains: ["typescript"]
+
+fileGroups:
+  sources: ["src/**/*"]
+  tests: ["tests/**/*"]
+  configs: ["package.json", "tsconfig*.json"]
+
+# In CI, moon v2 runs a task only when a file of its inputs changed. A check
+# runs on each pull request, so each check here sets `runInCI: "always"`.
+tasks:
+  typecheck:
+    command: "tsc --noEmit"
+    # Without `node`, moon does not add node_modules/.bin to the lookup paths.
+    toolchains: ["typescript", "node"]
+    options:
+      runInCI: "always"
+    inputs:
+      - "@group(sources)"
+      - "@group(tests)"
+      - "@group(configs)"
+      - "/packages/tsconfig/base.json"
+
+  test:
+    command: "vitest run"
+    toolchains: ["typescript", "node"]
+    options:
+      runInCI: "always"
+    inputs:
+      - "@group(sources)"
+      - "@group(tests)"
+      - "@group(configs)"
+      - "vitest.config.ts"

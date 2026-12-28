@@ -12,6 +12,7 @@ interface Props {
   description: string;
   /** A reading page keeps its line length; the guide index uses the full width. */
   width?: "prose" | "full";
+  noindex?: boolean;
 }
 
 const { locale, title, description } = Astro.props;
@@ -26,6 +27,7 @@ const hasRail = Astro.slots.has("rail");
   locale={locale}
   title={title}
   description={description}
+  noindex={Astro.props.noindex}
   world="readers"
 >
   <slot name="head" slot="head" />

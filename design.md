@@ -31,17 +31,9 @@ editorial
   job) live in the guides, not on the page. Sections rise into place as they come
   into view (`landing-reveal`, see Motion), and without the script they show at
   rest. No kickers or eyebrows.
-- The download page (`/download`): the same frame as the privacy page, at full width,
-  with the `/guide` header: the headline with one accent word and the lead beside it.
-  A head script marks the visitor's system on `<html>` (`data-os`), and CSS shows one
-  card with the installer for that system, or a card that sends phones and tablets to
-  the editor. Every installer follows in a list by system, then the first-launch steps.
-  Each link points at a stable file name on the latest release (`desktop-files.json`).
-  A plain click on any installer link (`data-download`) also opens a thank-you dialog
-  (`download-thanks.tsx`): a confetti burst unless motion is reduced, the file name, a
-  Try again link to the same file, and a link to the first-launch steps. The link
-  itself starts the download, so the dialog only listens, and a click that opens a
-  new tab or window opens no dialog.
+- The download page (`/download`): the same frame as the privacy page. The desktop
+  app is retired, so it says how to move résumés to the web in three steps, with a
+  button to the editor. It is `noindex`, and nothing in the site links to it.
 - The privacy page (`/privacy`) and the guides (`/guide`, `/guide/<slug>`): the same
   world, navbar, and footer as `/`, with one prose column under them
   (`landing-prose-page.astro`). A guide opens with a link back to all guides, the
@@ -65,8 +57,7 @@ editorial
   The library loads on the block it had on the last visit, the résumé collection or
   the empty state, and the empty state shows its message only after the app reads the
   résumés.
-  Only the desktop app's root file still opens on the full-page
-  loader (see Motion). Moving
+  Moving
   between them keeps the shell. While a page's code loads, the content area shows a
   skeleton of that page: the library, the template tiles beside a blank sheet, the
   profiles, or the editor's blank sheet and side panel. Each skeleton is the loading
@@ -112,18 +103,12 @@ editorial
   large `SidebarMenuButton` with a primary gear tile, "Settings", the version under
   it, and a vertical dots icon. It opens a popover to its right (above it in the
   phone sheet), built like the profile menu (`w-80`, no padding, groups parted by a
-  `Separator`). The head repeats the block, with a Latest badge in the desktop app
-  when its last update check found nothing newer. Then come a Dark theme switch,
+  `Separator`). The head repeats the block. Then come a Dark theme switch,
   Language, More settings, and Changelog (it opens the public page in a new tab,
-  with an arrow up-right icon after its text, and the website's page in the desktop app),
+  with an arrow up-right icon after its text),
   then Support with the donation links. More settings opens the settings sheet on
   Preferences, which holds every setting: Theme (the three theme cards),
-  Language, Animation, Developer mode, and in the desktop app the AI assistant.
-- In the desktop app, the sidebar footer shows "AI assistant connected" while an
-  assistant is connected: a `SidebarMenuButton` with the plugs icon and a primary
-  dot at its right end. On the icon rail, the dot sits at the icon's top right.
-  It opens the AI assistant settings. With no assistant connected, the footer is
-  empty, and the web app has no footer.
+  Language, Animation, and Developer mode.
 - Guide starts the tour of the page on screen: the library, the templates, the
   profiles, or the editor. Each tour also starts by itself the first time its page
   opens. A tour only points. The spotlight blocks clicks on its target, and the page
@@ -192,23 +177,9 @@ editorial
   profile") and a toast says it is saved and kept on this device. It is a Sheet from `lg` (44rem wide) and a
   Drawer below `lg`, and each section draws its own heading. The Preferences
   section holds every setting: Theme (three mockups of the app drawn with the real
-  tokens of each theme, System split diagonally), Language, Animation, Developer
-  mode, and in the desktop app the AI assistant. The Settings popover of the
+  tokens of each theme, System split diagonally), Language, Animation, and Developer
+  mode. The Settings popover of the
   sidebar repeats Dark theme and Language as shortcuts.
-- The same surface holds the AI assistant settings in the desktop app only.
-  It is a heading, then one `Switch` row, "Work with an AI assistant", off by
-  default. Turning it on opens a `ResponsiveDialog` first, with what the assistant
-  gets (it reads and changes the résumés of the active profile, its provider can
-  receive the text, the photo never goes, each change is one undo step, and the
-  switch closes every connection) and Cancel and Turn on. With the switch on, a
-  status line with a dot (muted while it waits, primary while an assistant is
-  connected) says how many are connected. Under it, "Connect your assistant" lists
-  one row for each assistant: Claude Code, Codex, Cursor, LM Studio, Claude
-  Desktop, and Another assistant. A row is the name, one line on what to do, and
-  the action: a copy block (the command or the `mcpServers` entry, with a Copy
-  button) or an outline button that opens the assistant. When the helper is
-  missing, a destructive `Alert` takes the place of the rows. When macOS
-  quarantines it, an `Alert` with the `xattr` command to copy takes their place.
 - The job tracker (`/tracker`) has no visible page header, as the library has none:
   its `h1` is for screen readers. One toolbar row heads it: search (role or
   company, the `q` param) on the left, then a Stage dropdown (one group, each
@@ -248,7 +219,7 @@ editorial
   more than one profile exists, and its confirmation picks where the résumés move.
 - Under a profile's header, above its form, a Backup box (muted, no ring) says
   what the file holds and offers Download backup, plus Share where the system can
-  share files (not in the desktop app). It sits high so a person finds it without
+  share files. It sits high so a person finds it without
   scrolling past the form, and so the tour can point at it with room for its card.
   If a browser refuses the share, the backup downloads instead, with a toast that
   says so. The page header holds Import profile (outline) beside Add new profile.
@@ -349,7 +320,7 @@ editorial
   because it stands for a sheet of paper. A picture card whose width changes a
   lot (the theme picker) sets its radii in container units of its own width, so a
   narrow card is less round than a wide one and the nested corners stay concentric.
-- The editor is `/workspace/<id>` on web and desktop, served by the same page as the
+- The editor is `/workspace/<id>`, served by the same page as the
   library. It shows the **Workbench-minimal** editor surface inside the platform
   shell. When the résumé does not exist, the not-found message takes the whole
   panel, with no side panel, edit sheet, or undo keys. From `xl`, the side panel
@@ -376,24 +347,6 @@ editorial
   text at once and keeps the last valid version while the text has an error. A
   format change or the switch back to Form asks first when it drops a text with an
   error. Layout, Styling, and Document stay in Form.
-- In the desktop app, the editor shows when an AI assistant works on the open
-  résumé, while a call runs and for 30 seconds after the last one. A chip sits
-  centered at the top of the preview, sticky, and takes no room: a `rounded-full`
-  pill, 28px tall, with the assistant's mark (the Claude mark in its orange, the
-  OpenAI logo for Codex, or a robot for any other), "<name> is working on this
-  resume" (or "An AI assistant is working on this resume" when it gives no name),
-  and a primary dot.
-  Each page shows a glow inside its edge, a 2px primary ring and a soft inner
-  shadow, over the page and never in the PDF. The dot and the glow pulse while a
-  call runs. After a write, the changed blocks keep a primary tint for 3 seconds,
-  drawn as a background and a shadow so the page keeps its size, and the first of
-  them scrolls into view. A toast says what changed, with Undo, for 8 seconds, and
-  leaves as soon as the résumé changes again. Reduced motion stops the pulse and
-  the smooth scroll.
-- An assistant that asks to delete a résumé gets the library's own delete dialog,
-  the same `AlertDialog` (a `Drawer` on a phone) with Cancel and a destructive
-  Delete. An assistant that asks to save a file gets the system save dialog. It
-  has no Lanjut surface of its own, and both wait for the person.
 - The Styling and Document tabs group their controls by intent. Each group is an
   `EditorPanelSection`: an icon in a muted square, a title, one line on what the
   group is for, an optional action beside the title, then the controls.
@@ -484,9 +437,8 @@ editorial
 - Feedback is one guided flow in three steps (Kind, Details, Send), on two
   surfaces: in the app, a sheet from `lg` and a drawer below it, opened from
   "Send feedback" in the sidebar; and the `/feedback` page (**Workbench-minimal**,
-  single column, capped at `max-w-2xl`), which the desktop app opens in a window
-  with `kind`, `area`, `app`, `os`, `template`, `font`, and `doclang` as search
-  params (older builds still send `client`, and the page reads it).
+  single column, capped at `max-w-2xl`), which a link can open with `kind` and
+  `area` as search params.
   - Kind: three radio cards, each with an icon and an example: something is
     broken, an idea, a wrong word or translation. Under them, "Do you have a
     GitHub account?" decides the delivery. "No, send it for me": Lanjut posts it
@@ -560,8 +512,7 @@ The mark is a slanted L that holds a sheet of paper with one clipped corner. The
 between the two is the winding lane of the earlier road mark. The corners are
 smoothed after the slant, so each one is a true curve. `favicon.svg` is the cobalt
 tile with the white mark (the small-size cut, with crisper page corners), and every
-place that shows the logo uses it beside "Lanjut" set in Plus Jakarta Sans bold. The
-desktop app icon is the same tile on the macOS icon grid.
+place that shows the logo uses it beside "Lanjut" set in Plus Jakarta Sans bold.
 
 ## Typography
 
@@ -600,13 +551,12 @@ column is `w-11/12 max-w-5xl` centered.
 - A `.landing-reveal` block fades up 24px over `--motion-4`. `--stagger` delays
   siblings by 90ms: the section headings, the "free" tiles and the smaller features
   under them, the open-source strip, the Local facts, the ATS panel, the Markdown
-  pane, the desktop picture, and the FAQ list.
+  pane, and the FAQ list.
 - The pictures inside a revealed block play after it: `--cue` orders their parts
   80ms apart (`landing-cue-rise`, `-slide`, `-pop`, `-fill`, `-page`, `-stage`). The
   download tile's page swings in and its three files slide in. The import tile
   sorts its sections in one by one. The readiness bar fills, then its check pops in.
-  The tracker's stage lights up, then the keywords pop in. The profiles slide in. In
-  the desktop picture, the switch, the request, and the toast rise in that order.
+  The tracker's stage lights up, then the keywords pop in. The profiles slide in.
 - In the Local band the CV form slides up over the account form, which tilts back,
   when the picture comes into view (`.landing-scene`).
   A scene stays visible while it waits, so its parts hide until it plays.
@@ -616,11 +566,6 @@ column is `w-11/12 max-w-5xl` centered.
   and would jump halfway. A browser without view timelines shows it open.
 - Reduced motion turns all of them off, and a block that waits shows at once.
 - Inside React islands and the app, `motion/react` carries the motion.
-- The desktop app's full-page loader (`platform-loading.astro`), which its root file
-  shows, is SVG and CSS, so it plays before any JavaScript. A sheet writes its lines, a scan beam reads them and turns
-  them blue, and the Lanjut mark stamps the corner while its page drops into place. The loop is 3.2s. Every element
-  rests on the finished sheet, so reduced motion shows that sheet and only fades
-  the lines.
 - The animation setting (System, On, Off) lives in the navbar settings menu on the
   landing page (`SiteSettingsMenu`) and under More settings in the app. The head
   script and `useMotionStore` write it to `data-motion` on `<html>`. System follows
@@ -700,7 +645,7 @@ sample gallery uses.
   `text-[clamp(2.75rem,7vw,5.75rem)]`, the close at `8vw`, leading 0.95, tracking
   -0.04em. Section headings at `clamp(2.375rem,5.2vw,4.25rem)`.
 - The landing page loads no mono face. **Martian Mono** (`--font-machine`) stays on
-  the guide and download pages, for commands and file metadata.
+  the guide pages, for commands and file metadata.
 - The wordmark keeps Plus Jakarta Sans bold (`font-brand`).
 
 ### Signature: the paper
@@ -773,7 +718,7 @@ it at `56ch`.
   parts, never a skeleton. Below `lg` the tiles stack in two columns, the lead tile
   across both. Under the tiles, the smaller features as one row of plain text with
   rules between them, no cards (`landing-feature-extras.astro`): offline (a no-connection mark and what
-  still works, with no download: the Desktop section sells the app), languages (each by its own name, the page's first in
+  still works, with no download), languages (each by its own name, the page's first in
   `primary-ink`), and the photo. Last, the open-source strip
   (`landing-open-source.astro`): on the left the claim, a filled GitHub button, the
   star count, and the license, each fact with its icon (a star, the scales); on the right "Built in the open" with the
@@ -792,11 +737,6 @@ it at `56ch`.
   has its sign-up button. Under both, across the band, three facts in the ruled row
   of the smaller features (`landing-local-facts.astro`): saved as you type, moves in
   one file, no account to delete. It is static HTML, with no island.
-- Desktop (`landing-desktop.astro`): the picture on the left this time, so it does not
-  mirror the band above, and the text first in the HTML, so a phone reads the heading
-  first. The picture is three parts of the app: the "Work with an AI assistant"
-  switch, a request to the assistant, and the toast the editor shows after the change,
-  with its Undo. The buttons are the download and the AI assistant guide.
 - Markdown (`landing-markdown.astro`): the code mode's split view, drawn from its parts:
   the Form/Code switch, the format tabs, Markdown with line numbers from the code
   mode's own writer (`interchangeToMarkdown`), and the same person's page beside it.

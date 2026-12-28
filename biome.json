@@ -12,9 +12,7 @@
       "!**/node_modules",
       "!**/.astro",
       "!**/dist",
-      "!**/dist-desktop",
-      "!**/build",
-      "!apps/desktop/src-tauri"
+      "!**/build"
     ]
   },
   "formatter": {

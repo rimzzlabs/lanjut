@@ -14,12 +14,8 @@ function visibleOnServer() {
 }
 
 /**
- * Whether the document is actually on screen.
- *
- * The desktop app keeps its window hidden behind the splash until the page has
- * loaded, and a hidden webview does not report a usable viewport. Anything that
- * measures the window at startup, such as choosing between the wide and narrow
- * layouts, reads the wrong value while that is true.
+ * Whether the document is on screen. A tab that opens in the background has
+ * no usable viewport, so anything that measures the window at startup waits.
  */
 export function useDocumentVisible() {
   return useSyncExternalStore(subscribe, isVisible, visibleOnServer);

@@ -21,7 +21,6 @@ body:
         - Import
         - Templates
         - Library and profiles
-        - Desktop app
         - Home page
         - Other
     validations:

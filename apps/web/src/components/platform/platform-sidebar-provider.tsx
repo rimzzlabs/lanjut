@@ -9,10 +9,6 @@ export function PlatformSidebarProvider(props: { children: ReactNode }) {
   const open = useSidebarStore((state) => state.open);
   const setOpen = useSidebarStore((state) => state.setOpen);
 
-  useEffect(() => {
-    void useSidebarStore.persist.rehydrate();
-  }, []);
-
   return (
     <SidebarProvider open={open} onOpenChange={setOpen} style={SIDEBAR_STYLE}>
       <SidebarMobileBridge />

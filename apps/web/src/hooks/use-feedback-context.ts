@@ -1,4 +1,3 @@
-import { A, O, pipe, S } from "@mobily/ts-belt";
 import { useMemo } from "react";
 import { useLocale } from "use-intl";
 import { useWorkspaceView } from "@/hooks/use-workspace-view";
@@ -15,7 +14,7 @@ import type {
 } from "@/lib/feedback/feedback-schema";
 import { areaForPathname } from "@/lib/github-issue";
 import { useResumeStore } from "@/lib/store";
-import { type FeedbackLaunch, useFeedbackLaunch } from "./use-feedback-params";
+import { useFeedbackLaunch } from "./use-feedback-params";
 
 export interface FeedbackContext {
   area: FeedbackArea;
@@ -46,11 +45,7 @@ export function useAppFeedbackContext(): FeedbackContext {
   );
 }
 
-/**
- * What the /feedback page knows: its own browser, plus whatever its opener
- * named in the address. The desktop app names its build, its system, and the
- * open résumé's look, since this page runs in a separate window.
- */
+/** What the /feedback page knows: its own browser and the area it was opened with. */
 export function usePageFeedbackContext(): FeedbackContext {
   const launch = useFeedbackLaunch();
   const locale = useLocale() as WordingLanguage;
@@ -58,31 +53,8 @@ export function usePageFeedbackContext(): FeedbackContext {
   return useMemo(
     () => ({
       area: launch.area ?? "other",
-      details: {
-        ...webDetails(locale),
-        ...desktopBrowser(launch),
-        ...launch.details,
-      },
+      details: webDetails(locale),
     }),
-    [launch, locale],
+    [launch.area, locale],
   );
-}
-
-/** The tauri-plugin-os platform names, as the webview each system ships. */
-const WEBVIEWS: Record<string, string> = {
-  macos: "WebKit",
-  windows: "WebView2",
-  linux: "WebKitGTK",
-};
-
-/** The desktop window's webview, from the system it named, such as "windows 10.0.19045". */
-function desktopBrowser(launch: FeedbackLaunch): FeedbackDetails {
-  if (!launch.fromDesktop) return {};
-  const webview = pipe(
-    O.fromNullable(launch.details.os),
-    O.flatMap((value) => A.head(S.split(value, " "))),
-    O.flatMap((platform) => O.fromNullable(WEBVIEWS[platform])),
-    O.getWithDefault("System webview"),
-  );
-  return { browser: `${webview} (desktop app window)` };
 }

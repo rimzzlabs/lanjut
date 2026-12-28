@@ -31,8 +31,8 @@ export interface Env extends NotifyEnv {
   TURNSTILE_SECRET_KEY?: string;
 }
 
-// English used to answer under /en as well. Desktop builds up to 0.18 still
-// open /en/feedback, so the prefix forwards instead of reading a 404.
+// English used to answer under /en as well. Old links still open /en/feedback,
+// so the prefix forwards instead of reading a 404.
 const LEGACY_DEFAULT_PREFIX = /^\/en(?=\/|$)/;
 
 async function relayFeedback(

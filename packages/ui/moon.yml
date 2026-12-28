@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://moonrepo.dev/schemas/project.json
+$schema: "https://moonrepo.dev/schemas/project.json"
+
+# The shadcn primitives, the custom primitives, `cn`, and `use-mobile`.
+language: "typescript"
+layer: "library"
+tags: ["library"]
+
+# No tests yet. Add a `vitest.config.ts` and drop this exclude with the first one.
+workspace:
+  inheritedTasks:
+    exclude: ["test"]
+
+tasks:
+  # Adds a shadcn primitive: `moon run ui:add -- <name>`. Read the list of
+  # local edits in AGENTS.md before you add one again.
+  add:
+    command: "shadcn add"
+    toolchains: ["node"]
+    options:
+      cache: false
+      interactive: true
+      runInCI: false

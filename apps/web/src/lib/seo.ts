@@ -35,11 +35,9 @@ export const INDEXED_PATHS: ReadonlyArray<string> = [
   "/changelog",
   "/feedback",
   "/privacy",
-  "/download",
   "/guide",
   "/guide/ats-resume-examples",
   "/guide/how-to-make-an-ats-resume",
-  "/guide/write-your-resume-with-ai",
 ];
 
 /** A page's address in every language, for hreflang and the sitemap. */

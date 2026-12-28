@@ -5,10 +5,6 @@
   "keep_names": false,
   "compatibility_date": "2026-07-01",
   "compatibility_flags": ["global_fetch_strictly_public"],
-  // Shared modules read the build target the way Astro inlines it.
-  "define": {
-    "import.meta.env.PUBLIC_LANJUT_TARGET": "\"\""
-  },
   "routes": [
     {
       "pattern": "lanjut.org",

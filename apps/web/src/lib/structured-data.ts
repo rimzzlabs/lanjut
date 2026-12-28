@@ -4,7 +4,6 @@ import { A, O, pipe } from "@mobily/ts-belt";
 import { FAQ_KEYS } from "@/components/landing/landing-faq-keys";
 import { CHANGELOG, type ChangelogEntry } from "./changelog";
 import type { Contributor } from "./contributors";
-import { DOWNLOAD_PATHNAME } from "./routes";
 import { absoluteUrl } from "./seo";
 import { LISTING_URLS, REPO_URL, SITE } from "./site";
 
@@ -71,14 +70,13 @@ export function homeStructuredData(
         description: t("description"),
         applicationCategory: "BusinessApplication",
         applicationSubCategory: t("category"),
-        operatingSystem: "Web, macOS 13 or later, Windows 10 or later, Linux",
+        operatingSystem: "Web",
         browserRequirements: "A current browser with JavaScript",
         featureList: t("features"),
         inLanguage: locale,
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         license: "https://www.gnu.org/licenses/agpl-3.0.html",
-        downloadUrl: absoluteUrl(localizePath(DOWNLOAD_PATHNAME, locale)),
         releaseNotes: absoluteUrl(localizePath("/changelog", locale)),
         ...LATEST_RELEASE,
         screenshot: absoluteUrl(`/og/${locale}.png`),

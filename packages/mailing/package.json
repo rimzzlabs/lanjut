@@ -6,9 +6,6 @@
     "./theme": "./src/theme.ts",
     "./*": "./src/*.tsx"
   },
-  "scripts": {
-    "typecheck": "tsc --noEmit"
-  },
   "dependencies": {
     "react-email": "^6.11.11"
   },

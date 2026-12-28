@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://moonrepo.dev/schemas/workspace.json
+$schema: "https://moonrepo.dev/schemas/workspace.json"
+
+# One app and five packages. A project ID is its folder name: `web`, `resume`,
+# `i18n`, `ui`, `mailing`, and `tsconfig`.
+projects:
+  globs:
+    - "apps/*"
+    - "packages/*"
+
+vcs:
+  client: "git"
+  provider: "github"
+  defaultBranch: "main"

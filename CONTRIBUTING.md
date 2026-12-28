@@ -6,12 +6,12 @@ Thanks for helping build a free, open-source, local-first résumé builder. This
 
 Prerequisites:
 
-- Node.js 24 or newer
-- pnpm 10 (the repo pins `pnpm@10.30.1` via the `packageManager` field, so `corepack enable` gives you the right version automatically)
+- [proto](https://moonrepo.dev/proto). `proto install` installs the versions of moon, Node (24), and pnpm (10.30.1) that `.prototools` pins.
 
 ```sh
 git clone git@github.com:rimzzlabs/lanjut.git
 cd lanjut
+proto install
 pnpm install
 pnpm dev
 ```
@@ -24,11 +24,14 @@ Useful scripts:
 | ----------------------- | ------------------------------------------------------ |
 | `pnpm dev`              | Start the dev server                                   |
 | `pnpm lint`             | Biome and Prettier lint and format check               |
+| `pnpm test`             | Unit tests, with the coverage floor                    |
 | `pnpm format`           | Apply Biome and Prettier formatting                    |
 | `pnpm validate:exports` | Validate the export pipeline                           |
 | `pnpm build`            | Astro production build                                 |
 | `pnpm preview`          | Build the site and serve it through the Worker locally |
 | `pnpm commit`           | Guided Commitizen commit prompt                        |
+
+Each root script calls moon, and each project keeps its tasks in its own `moon.yml`. moon caches a task by the hash of its inputs, so a second run with no change finishes in seconds. Run a task of one project with `moon run <project>:<task>`, such as `moon run web:check-worker`.
 
 `apps/web/scripts/` holds these files:
 
@@ -77,6 +80,7 @@ lefthook installs the git hooks on `pnpm install`. Before a commit it runs Biome
 There is no automated test suite yet, so the required bar is:
 
 - `pnpm lint` passes
+- `pnpm test` passes, and a change to a tested module updates its tests
 - `pnpm validate:exports` passes
 - `pnpm build` succeeds
 
