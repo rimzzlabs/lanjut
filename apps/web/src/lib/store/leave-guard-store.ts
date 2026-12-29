@@ -1,24 +1,70 @@
+import { A } from "@mobily/ts-belt";
 import { create } from "zustand";
 import { isItemShown } from "../edit-lock";
+import type { DocumentRef } from "../routes";
 import { leaveStep, type OpenWork } from "../unsaved-work";
 import {
   codeReadSettled,
   hasUnappliedCode,
   useEditorCodeStore,
 } from "./editor-code-store";
+import { useLetterStore } from "./letter-store";
+import { discardOpenLetter } from "./letter-store-windows";
 import {
+  letterPersistence,
   pauseOpenResumePersist,
   resumeOpenResumePersist,
   settleOpenResumePersist,
 } from "./persistence";
 import { useResumeStore } from "./resume-store";
 import { discardOpenResume } from "./resume-store-windows";
-import { useSaveStatusStore } from "./save-status-store";
+import {
+  type SaveStatus,
+  useLetterSaveStatusStore,
+  useSaveStatusStore,
+} from "./save-status-store";
+
+type DocumentKind = DocumentRef["kind"];
+
+/** What the guard needs to know of the open document of one kind. */
+interface GuardedDocument {
+  open: () => { id: string; title: string } | null;
+  status: () => SaveStatus;
+  hasUnappliedCode: () => boolean;
+  /** Saves the open work as far as it can be saved. */
+  settle: () => Promise<void>;
+  /** Drops what is not saved. */
+  discard: () => Promise<void>;
+}
+
+const DOCUMENTS: Record<DocumentKind, GuardedDocument> = {
+  resume: {
+    open: () => useResumeStore.getState().open,
+    status: () => useSaveStatusStore.getState().status,
+    hasUnappliedCode,
+    async settle() {
+      await codeReadSettled();
+      await settleOpenResumePersist();
+    },
+    discard() {
+      useEditorCodeStore.getState().setDraft(null);
+      return discardOpenResume();
+    },
+  },
+  letter: {
+    open: () => useLetterStore.getState().open,
+    status: () => useLetterSaveStatusStore.getState().status,
+    hasUnappliedCode: () => false,
+    settle: letterPersistence.settle,
+    discard: discardOpenLetter,
+  },
+};
 
 /** What the person was about to do when unsaved work stopped them. */
 export interface LeaveRequest {
-  /** `close` closes the tab of the open résumé. `switch` opens another one. */
+  /** `close` closes the tab of the open résumé. `switch` opens another document. */
   kind: "close" | "switch";
+  item: DocumentKind;
   title: string;
   /** Goes on with the close or the switch. */
   proceed: () => unknown;
@@ -45,60 +91,64 @@ export const useLeaveGuardStore = create<LeaveGuardState>()(
   () => NOTHING_ASKED,
 );
 
-/** Where the open résumé stands now. With none open, nothing can be lost. */
-export function readOpenWork(): OpenWork {
-  const open = useResumeStore.getState().open;
+/** Where the open document stands now. With none open, nothing can be lost. */
+export function readOpenWork(kind: DocumentKind): OpenWork {
+  const document = DOCUMENTS[kind];
+  const open = document.open();
   if (!open) return { status: "saved", unappliedCode: false, shown: false };
   return {
-    status: useSaveStatusStore.getState().status,
-    unappliedCode: hasUnappliedCode(),
-    shown: isItemShown("resume", open.id),
+    status: document.status(),
+    unappliedCode: document.hasUnappliedCode(),
+    shown: isItemShown(kind, open.id),
   };
 }
 
 /** Saves the open work as far as it can be saved, and says where that leaves it. */
-async function settleOpenWork() {
-  await codeReadSettled();
-  await settleOpenResumePersist();
-  return leaveStep(readOpenWork());
+async function settleOpenWork(kind: DocumentKind) {
+  await DOCUMENTS[kind].settle();
+  return leaveStep(readOpenWork(kind));
 }
 
-function ask(kind: LeaveRequest["kind"], proceed: LeaveRequest["proceed"]) {
-  const title = useResumeStore.getState().open?.title ?? "";
+function ask(request: Omit<LeaveRequest, "title">) {
+  const title = DOCUMENTS[request.item].open()?.title ?? "";
   useLeaveGuardStore.setState({
     ...NOTHING_ASKED,
-    request: { kind, title, proceed },
+    request: { ...request, title },
   });
 }
 
-/**
- * Whether Back or Forward to this page must wait: it puts another résumé in
- * the place of unsaved work, or the person has a question to answer first.
- */
-export function mustHoldMove(id: string | undefined): boolean {
-  if (useLeaveGuardStore.getState().request !== null) return true;
-  const open = useResumeStore.getState().open;
-  if (!open || id === undefined || id === open.id) return false;
-  return leaveStep(readOpenWork()) !== "go";
+/** Whether a move puts another document in the place of the open one of its kind. */
+function replacesOpen(to: DocumentRef | undefined): to is DocumentRef {
+  if (!to) return false;
+  const open = DOCUMENTS[to.kind].open();
+  return open !== null && open.id !== to.id;
 }
 
 /**
- * Runs before another résumé takes the place of the open one. The open work
+ * Whether Back or Forward to this page must wait: it puts another document
+ * in the place of unsaved work, or the person has a question to answer first.
+ */
+export function mustHoldMove(to: DocumentRef | undefined): boolean {
+  if (useLeaveGuardStore.getState().request !== null) return true;
+  return replacesOpen(to) && leaveStep(readOpenWork(to.kind)) !== "go";
+}
+
+/**
+ * Runs before another document takes the place of the open one. The open work
  * is saved first. If that does not work, the person decides, and `proceed`
  * waits for their choice.
  */
 export async function guardSwitch(
-  id: string | undefined,
+  to: DocumentRef | undefined,
   proceed: LeaveRequest["proceed"],
 ): Promise<void> {
-  const open = useResumeStore.getState().open;
-  if (!open || id === undefined || id === open.id) {
+  if (!replacesOpen(to)) {
     await proceed();
     return;
   }
-  const step = await settleOpenWork();
+  const step = await settleOpenWork(to.kind);
   if (step === "go") await proceed();
-  if (step === "ask") ask("switch", proceed);
+  if (step === "ask") ask({ kind: "switch", item: to.kind, proceed });
 }
 
 /**
@@ -109,11 +159,11 @@ export async function guardClose(
   proceed: LeaveRequest["proceed"],
 ): Promise<void> {
   await codeReadSettled();
-  const step = leaveStep(readOpenWork());
+  const step = leaveStep(readOpenWork("resume"));
   if (step === "go") await proceed();
   if (step !== "ask") return;
   pauseOpenResumePersist();
-  ask("close", proceed);
+  ask({ kind: "close", item: "resume", proceed });
 }
 
 /** The person stays, and the work is saved as before. */
@@ -132,7 +182,7 @@ export async function saveAndLeave(): Promise<void> {
   const { request, saving } = useLeaveGuardStore.getState();
   if (!request || saving) return;
   useLeaveGuardStore.setState({ saving: true, saveFailed: false });
-  const step = await settleOpenWork();
+  const step = await settleOpenWork(request.item);
   if (useLeaveGuardStore.getState().request !== request) return;
   if (step === "ask") {
     useLeaveGuardStore.setState({ saving: false, saveFailed: true });
@@ -146,16 +196,20 @@ export async function saveAndLeave(): Promise<void> {
 export async function dropAndLeave(): Promise<void> {
   const request = useLeaveGuardStore.getState().request;
   if (!request) return;
-  useEditorCodeStore.getState().setDraft(null);
-  const dropped = discardOpenResume();
+  const dropped = DOCUMENTS[request.item].discard();
   cancelLeave();
   await leave(request);
   await dropped;
 }
 
-// The conflict dialog asks about a résumé that another window changed or
+// The conflict dialog asks about a document that another window changed or
 // deleted. It takes over from this question, so the two never stack.
-useSaveStatusStore.subscribe(() => {
-  if (useLeaveGuardStore.getState().request === null) return;
-  if (leaveStep(readOpenWork()) === "conflict") cancelLeave();
+function yieldToConflict(): void {
+  const { request } = useLeaveGuardStore.getState();
+  if (request === null) return;
+  if (leaveStep(readOpenWork(request.item)) === "conflict") cancelLeave();
+}
+
+A.forEach([useSaveStatusStore, useLetterSaveStatusStore], (store) => {
+  store.subscribe(yieldToConflict);
 });

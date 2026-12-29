@@ -25,6 +25,8 @@ import { deleteResumeWithUndo } from "./platform-resume-delete-undo";
 interface PlatformResumeActionDeleteProps {
   open: boolean;
   onOpenChange: (next: boolean) => void;
+  /** Deletes, and offers an undo. The default deletes a résumé. */
+  deleteWithUndo?: typeof deleteResumeWithUndo;
   /** Runs the delete itself, when more must happen around it. */
   onConfirm?: (remove: () => Promise<void>) => void;
   resume: { id: string; title: string };
@@ -39,8 +41,9 @@ export function PlatformResumeActionDelete(
 
   function handleDelete() {
     const { id, title } = props.resume;
+    const deleteWithUndo = props.deleteWithUndo ?? deleteResumeWithUndo;
     const remove = () =>
-      deleteResumeWithUndo(id, {
+      deleteWithUndo(id, {
         deleted: t("toast", { title }),
         undo: tc("undo"),
       });

@@ -8,9 +8,9 @@ const guard = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/store/leave-guard-store", () => ({
-  mustHoldMove: (id: string | undefined) =>
-    guard.asked !== null || (guard.hold && id !== undefined),
-  guardSwitch: async (_id: string, proceed: () => unknown) => {
+  mustHoldMove: (to: object | undefined) =>
+    guard.asked !== null || (guard.hold && to !== undefined),
+  guardSwitch: async (_to: object, proceed: () => unknown) => {
     guard.asked = proceed;
   },
 }));

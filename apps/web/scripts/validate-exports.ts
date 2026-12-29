@@ -20,6 +20,7 @@ import {
 } from "./extract-text";
 import { runImportChecks } from "./import-checks";
 import { runLetterChecks } from "./letter-checks";
+import { runLetterPageChecks } from "./letter-page-checks";
 import { runMarkdownChecks } from "./markdown-checks";
 import { runMatchChecks } from "./match-checks";
 import { runTakumiChecks } from "./takumi-checks";
@@ -252,6 +253,7 @@ async function main(): Promise<void> {
   });
   errors.push(...takumiErrors);
   errors.push(...(await runLetterChecks()));
+  errors.push(...runLetterPageChecks());
   errors.push(...(await runImportChecks()));
   errors.push(...(await runMarkdownChecks()));
   errors.push(...runBackupChecks());

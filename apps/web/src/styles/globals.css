@@ -375,6 +375,44 @@
   content: attr(data-placeholder);
   color: var(--color-neutral-500);
 }
+/* An empty rich text shows what each paragraph is for, one under the other, so
+   nothing after it moves up under the placeholder. */
+div.page-text-empty {
+  white-space: pre-line;
+}
+.ProseMirror.page-text[data-placeholder]:not(.inline):has(
+    > p:only-child > br.ProseMirror-trailingBreak:only-child
+  ) {
+  display: grid;
+}
+.ProseMirror.page-text[data-placeholder]:not(.inline):has(
+    > p:only-child > br.ProseMirror-trailingBreak:only-child
+  )::before {
+  content: attr(data-placeholder);
+  grid-area: 1 / 1;
+  white-space: pre-line;
+  color: var(--color-neutral-500);
+  pointer-events: none;
+}
+.ProseMirror.page-text[data-placeholder]:not(.inline)
+  > p:only-child:has(> br.ProseMirror-trailingBreak:only-child) {
+  grid-area: 1 / 1;
+}
+/* A line that a letter can do without. Its placeholder shows while the person
+   is at that part of the letter. */
+[data-letter-optional] .page-text-empty {
+  opacity: 0;
+}
+[data-letter-block]:is(:hover, :focus-within)
+  [data-letter-optional]
+  .page-text-empty {
+  opacity: 1;
+}
+@media (hover: none) {
+  [data-letter-optional] .page-text-empty {
+    opacity: 1;
+  }
+}
 .page-text a {
   text-decoration-line: underline;
 }
@@ -529,6 +567,12 @@ html:not([data-recent]) [data-library-loading="some"] {
   display: none;
 }
 
+/* The list of cover letters does the same with a mark of its own. */
+html[data-recent-letters] [data-letters-loading="empty"],
+html:not([data-recent-letters]) [data-letters-loading="some"] {
+  display: none;
+}
+
 /* The static shell holds the loading résumés as a grid and as a list. The head
    script marks a saved list on <html>, and with no mark the grid shows. The
    mark is as old as the page load, so it counts only inside the static shell. */
@@ -545,7 +589,8 @@ html:not([data-developer-mode]) [data-static-shell] [data-editor-mode-switch] {
   display: none;
 }
 
-/* /workspace and /workspace/<id> are one file with a static shell for each route.
+/* /workspace and /workspace/<id> are one file with a static shell for each route,
+   and so are /letter and /letter/<id>.
    The head script names the route on <html>, and the other shell stays out.
    With no script, the library shows. */
 html[data-workspace="editor"] [data-workspace-view="library"],

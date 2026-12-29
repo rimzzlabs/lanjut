@@ -1214,9 +1214,9 @@
     },
     "rename": {
       "title": "Renomear",
-      "description": "Você pode dar a este currículo o rótulo que quiser. Se o rótulo for igual ao anterior, ele não será salvo.",
-      "label": "Rótulo do currículo",
-      "placeholder": "ex.: Engenheiro de Software",
+      "description": "{item, select, letter {O nome é só para você. Ele não aparece na carta.} other {Você pode dar a este currículo o rótulo que quiser. Se o rótulo for igual ao anterior, ele não será salvo.}}",
+      "label": "{item, select, letter {Nome da carta} other {Rótulo do currículo}}",
+      "placeholder": "{item, select, letter {Por exemplo, Frontend Engineer, Northwind} other {ex.: Engenheiro de Software}}",
       "fieldDescription": "No mínimo 3 caracteres. No máximo 100."
     },
     "delete": {
@@ -1838,7 +1838,7 @@
       "failed": "Não salvo",
       "failedTitle": "Este navegador não salvou sua última alteração",
       "failedBody": "O armazenamento pode estar cheio ou bloqueado, por exemplo em uma janela privada. Suas alterações continuam na tela. Baixe uma cópia na aba Documento antes de fechar esta página.",
-      "outdatedTitle": "Uma versão mais nova do Lanjut alterou este currículo",
+      "outdatedTitle": "{item, select, letter {Uma versão mais nova do Lanjut alterou esta carta} other {Uma versão mais nova do Lanjut alterou este currículo}}",
       "outdatedBody": "Esta aba usa uma versão mais antiga, então não salvou sua última alteração. Isso protege as mudanças mais novas. Atualize a página para atualizar o app e continuar editando.",
       "outdatedBodyOffline": "Esta aba usa uma versão mais antiga, então não salvou sua última alteração. Isso protege as mudanças mais novas. Conecte-se à internet e atualize a página para atualizar o app.",
       "refresh": "Atualizar"
@@ -1878,13 +1878,13 @@
         "saving": "Suas últimas alterações ainda não foram salvas.",
         "failed": "Este navegador não salvou suas últimas alterações. O armazenamento pode estar cheio ou bloqueado.",
         "outdated": "Esta aba usa uma versão antiga do Lanjut e não consegue salvar suas últimas alterações.",
-        "changed": "Outra janela alterou este currículo, então esta não consegue salvar as últimas alterações.",
-        "deleted": "Outra janela excluiu este currículo, então esta não consegue salvar as últimas alterações.",
+        "changed": "{item, select, letter {Outra janela alterou esta carta, então esta não consegue salvar as últimas alterações.} other {Outra janela alterou este currículo, então esta não consegue salvar as últimas alterações.}}",
+        "deleted": "{item, select, letter {Outra janela excluiu esta carta, então esta não consegue salvar as últimas alterações.} other {Outra janela excluiu este currículo, então esta não consegue salvar as últimas alterações.}}",
         "code": "O código tem um texto que o Lanjut não aplicou porque contém um erro.",
         "saved": "Suas alterações já estão salvas."
       },
       "dropNote": "Se você seguir sem salvar, elas serão perdidas. O que já foi salvo continua salvo.",
-      "saveFailed": "Não foi possível salvar, então o currículo continua aberto."
+      "saveFailed": "{item, select, letter {Não foi possível salvar, então a carta continua aberta.} other {Não foi possível salvar, então o currículo continua aberto.}}"
     },
     "readiness": {
       "percent": "{percent}% pronto",
@@ -2197,15 +2197,15 @@
     "more": "e mais {count}"
   },
   "conflict": {
-    "changedTitle": "Outra janela mudou {item, select, resume {este currículo} other {este perfil}}",
+    "changedTitle": "Outra janela mudou {item, select, resume {este currículo} letter {esta carta} other {este perfil}}",
     "changedDescription": "Suas últimas mudanças nesta janela não foram salvas. Mantenha a versão da outra janela ou salve a sua como cópia.",
     "keepOther": "Manter a outra versão",
     "saveCopy": "Salvar a minha como cópia",
-    "deletedTitle": "{item, select, resume {Este currículo foi excluído} other {Este perfil foi excluído}} em outra janela",
+    "deletedTitle": "{item, select, resume {Este currículo foi excluído} letter {Esta carta foi excluída} other {Este perfil foi excluído}} em outra janela",
     "deletedDescription": "Suas mudanças nesta janela não foram salvas. Restaure com as suas mudanças ou feche.",
     "restore": "Restaurar",
     "close": "Fechar",
-    "frozenTitle": "{item, select, resume {Este currículo está aberto} other {Este perfil está aberto}} em outra janela",
+    "frozenTitle": "{item, select, resume {Este currículo está aberto} letter {Esta carta está aberta} other {Este perfil está aberto}} em outra janela",
     "frozenDescription": "Só uma janela edita por vez, para que nenhuma mudança se perca. O que você vê aqui pode estar desatualizado.",
     "editHere": "Editar aqui"
   },
@@ -2382,6 +2382,73 @@
       "body": "Texto da carta",
       "closing": "Despedida",
       "signature": "Nome no fim da carta"
+    },
+    "views": {
+      "label": "Visões do espaço de trabalho",
+      "resumes": "Currículos",
+      "letters": "Cartas de apresentação"
+    },
+    "library": {
+      "title": "Cartas de apresentação",
+      "all": "Todas as cartas de apresentação",
+      "search": "Buscar cartas",
+      "new": "Nova carta",
+      "noMatch": "Nenhuma carta corresponde a “{query}”.",
+      "emptyTitle": "Nenhuma carta ainda",
+      "emptyDescription": "Uma carta de apresentação conta a uma empresa por que você quer esta vaga e o que mostra que você dá conta dela. É opcional. Escreva uma quando a vaga pedir, ou quando seu currículo precisar de contexto.",
+      "emptyAction": "Escrever uma carta",
+      "errorTitle": "Não foi possível carregar suas cartas",
+      "errorDescription": "Este navegador não deu acesso ao armazenamento. Atualize a página para tentar de novo.",
+      "unreadableTitle": "Algumas cartas não puderam ser lidas",
+      "unreadableDescription": "{count, plural, one {# carta continua} other {# cartas continuam}} neste dispositivo, mas esta versão do Lanjut não consegue {count, plural, one {abri-la} other {abri-las}}. Atualize a página para atualizar o app."
+    },
+    "create": {
+      "title": "Nova carta de apresentação",
+      "description": "Ela começa com seus contatos, uma saudação e uma despedida. O resto é você que escreve.",
+      "resume": "Combinar com este currículo",
+      "resumeHint": "Copia os contatos, o modelo, a fonte e as cores.",
+      "resumeNone": "Nenhum, usar meu perfil",
+      "application": "Vaga do seu acompanhamento",
+      "applicationHint": "Preenche a empresa e o assunto.",
+      "applicationNone": "Nenhuma ainda",
+      "applicationItem": "{role}, {company}",
+      "submit": "Criar carta",
+      "untitled": "Carta sem título",
+      "failed": "Não foi possível salvar a carta. O armazenamento pode estar cheio ou bloqueado."
+    },
+    "editor": {
+      "title": "Editor de cartas",
+      "description": "Edite o texto e o visual da sua carta e baixe o arquivo.",
+      "back": "Todas as cartas",
+      "rename": "Renomear carta",
+      "match": "Combinar com meu currículo",
+      "matchHint": "Pega de novo os contatos, o modelo, a fonte e as cores de um currículo. Seu texto fica. Desfazer traz o visual antigo de volta.",
+      "matchDone": "A carta agora combina com “{title}”.",
+      "matchFailed": "Não foi possível ler esse currículo, então a carta não mudou.",
+      "pages": "{count} páginas. Uma só é mais fácil de ler.",
+      "pagesShort": "{count} páginas",
+      "notFound": "Esta carta não está neste dispositivo",
+      "notFoundHint": "Ela foi excluída ou está salva em outro navegador.",
+      "today": "Hoje",
+      "clearDate": "Remover data",
+      "quickDates": "Datas rápidas",
+      "noDate": "Sem data"
+    },
+    "panel": {
+      "to": "Destinatário",
+      "toHint": "Quem lê a carta. Deixe em branco o que você não souber.",
+      "letter": "Carta",
+      "letterHint": "Três ou quatro parágrafos curtos bastam.",
+      "from": "Seus dados",
+      "fromHint": "Uma cópia para esta carta. Seu currículo não muda.",
+      "optional": "Opcional",
+      "ideas": "O que cada parágrafo pode dizer",
+      "downloadHint": "O arquivo é criado neste dispositivo. Envie um PDF, a não ser que a empresa peça outro formato.",
+      "downloadFailed": "Não foi possível criar o arquivo. Tente de novo.",
+      "match": "Currículo",
+      "matchWith": "Currículo para combinar",
+      "matchNone": "Salve um currículo primeiro. Depois a carta pode usar o visual dele.",
+      "matchPick": "Escolher um currículo"
     }
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { documentStage } from "@/lib/document-stage";
-import { isPageMove } from "@/lib/routes";
+import { documentOf, isPageMove } from "@/lib/routes";
 
 const switching = {
   id: "b",
@@ -59,5 +59,34 @@ describe("isPageMove", () => {
 
   it("is false for a link to the page on screen", () => {
     expect(isPageMove("/tracker", "/tracker")).toBe(false);
+  });
+
+  it("does not leave the page between two letters", () => {
+    expect(isPageMove("/letter/a", "/letter/b")).toBe(false);
+  });
+
+  it("leaves the page from a résumé to a letter with the same id", () => {
+    expect(isPageMove("/workspace/a", "/letter/a")).toBe(true);
+    expect(isPageMove("/letter", "/workspace")).toBe(true);
+  });
+});
+
+describe("documentOf", () => {
+  it("names the document of an address", () => {
+    expect(documentOf("/workspace/a%20b")).toEqual({
+      kind: "resume",
+      id: "a b",
+    });
+    expect(documentOf("/letter/a")).toEqual({ kind: "letter", id: "a" });
+  });
+
+  it("names none for a list or another page", () => {
+    expect(documentOf("/letter")).toBeUndefined();
+    expect(documentOf("/workspace")).toBeUndefined();
+    expect(documentOf("/tracker")).toBeUndefined();
+  });
+
+  it("keeps an id that is not well encoded", () => {
+    expect(documentOf("/letter/%E0%A4%A")?.id).toBe("%E0%A4%A");
   });
 });

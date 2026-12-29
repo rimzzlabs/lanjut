@@ -1,4 +1,5 @@
 import { emptyRichTextValue } from "@lanjut/resume";
+import type { CoverLetter } from "@lanjut/resume/letter/letter";
 import { A, O, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import type { PageDocument } from "./page-document";
@@ -143,4 +144,18 @@ export function withHeldLines<T extends PageDocument>(
       return withPageText(document, address, { ...value, content: [...held] });
     },
   );
+}
+
+/**
+ * `withHeldLines` for a letter. An empty body needs no held line: its
+ * placeholder keeps the room of what it says about each paragraph, also while
+ * the person has it open.
+ */
+export function withHeldLetter(
+  letter: CoverLetter,
+  address: PageTextAddress,
+): CoverLetter {
+  const isBody = address.kind === "letter" && address.field === "body";
+  if (isBody && isTextEmpty(letter.body)) return letter;
+  return withHeldLines(letter, address);
 }

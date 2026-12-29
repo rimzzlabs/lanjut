@@ -1,11 +1,17 @@
 import type { ResumeLanguage } from "@lanjut/resume";
-import { resolveTemplateId, SORTED_TEMPLATES } from "@lanjut/resume/templates";
+import {
+  resolveTemplateId,
+  SORTED_TEMPLATES,
+  type TemplateId,
+} from "@lanjut/resume/templates";
 import { RadioGroup } from "@lanjut/ui/components/radio-group";
 import { Skeleton } from "@lanjut/ui/components/skeleton";
 import { A } from "@mobily/ts-belt";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
+import { useOpenDocument, useOpenState } from "@/hooks/use-open-document";
 import { useResumeStore } from "@/lib/store";
 import { buildResumeBlocks } from "../resume-blocks";
+import { ResumeThumbnail } from "../resume-thumbnail";
 import { resumeToPreview } from "../resume-to-preview";
 import { samplePreview } from "../sample-preview";
 import { EditorLayoutTemplateItem } from "./ed-layout-template-item";
@@ -37,7 +43,6 @@ export function EditorLayoutTemplateSkeleton() {
 
 export function EditorLayoutTemplateList() {
   const open = useResumeStore((state) => state.open);
-  const updateOpen = useResumeStore((state) => state.updateOpen);
 
   const preview = useMemo(
     () => (open ? toTilePreview(resumeToPreview(open), open.language) : null),
@@ -47,14 +52,27 @@ export function EditorLayoutTemplateList() {
   if (!open || !preview) return <EditorLayoutTemplateSkeleton />;
 
   return (
+    <EditorTemplateGrid
+      thumbnail={(template) => (
+        <ResumeThumbnail resume={preview} template={template} />
+      )}
+    />
+  );
+}
+
+/** Every template, drawn with the open document. A click takes it. */
+export function EditorTemplateGrid(props: {
+  thumbnail: (template: TemplateId) => ReactNode;
+}) {
+  const templateId = useOpenState((state) => state.open?.templateId ?? "");
+  const { update } = useOpenDocument();
+
+  return (
     <div className="py-4 lg:pb-6">
       <RadioGroup
-        value={resolveTemplateId(open.templateId)}
+        value={resolveTemplateId(templateId)}
         onValueChange={(value) => {
-          updateOpen((resume) => ({
-            ...resume,
-            templateId: value as string,
-          }));
+          update((document) => ({ ...document, templateId: value as string }));
         }}
         className="grid grid-cols-2 gap-3 px-4"
       >
@@ -62,7 +80,7 @@ export function EditorLayoutTemplateList() {
           <EditorLayoutTemplateItem
             key={template.id}
             template={template}
-            preview={preview}
+            thumbnail={props.thumbnail(template.id)}
           />
         ))}
       </RadioGroup>

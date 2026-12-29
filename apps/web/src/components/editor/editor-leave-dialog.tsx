@@ -15,6 +15,7 @@ import { type RefObject, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import {
   useEditorCodeStore,
+  useLetterStore,
   useResumeStore,
   useSaveStatusStore,
 } from "@/lib/store";
@@ -26,14 +27,17 @@ import {
   saveAndLeave,
   useLeaveGuardStore,
 } from "@/lib/store/leave-guard-store";
+import { useLetterSaveStatusStore } from "@/lib/store/save-status-store";
 import { canSaveWork, type OpenWork, unsavedReason } from "@/lib/unsaved-work";
 
-/** Where the open résumé stands, live while the dialog asks. */
-function useOpenWork(): OpenWork {
+/** Where the open document stands, live while the dialog asks. */
+function useOpenWork(item: LeaveRequest["item"]): OpenWork {
   useSaveStatusStore((state) => state.status);
+  useLetterSaveStatusStore((state) => state.status);
   useEditorCodeStore((state) => state.draft);
   useResumeStore((state) => state.open);
-  return readOpenWork();
+  useLetterStore((state) => state.open);
+  return readOpenWork(item);
 }
 
 /** After a close, the tab that takes over gets the focus, not the one that is gone. */
@@ -43,7 +47,7 @@ function returnsFocus(): boolean {
 
 /**
  * Asks before unsaved work leaves the screen: when its tab closes, or when
- * another résumé would take its place and the save did not land.
+ * another document would take its place and the save did not land.
  */
 export function EditorLeaveDialog() {
   const request = useLeaveGuardStore((state) => state.request);
@@ -76,7 +80,7 @@ function LeaveQuestion(props: LeaveQuestionProps) {
   const t = useTranslations("editor.leave");
   const saving = useLeaveGuardStore((state) => state.saving);
   const saveFailed = useLeaveGuardStore((state) => state.saveFailed);
-  const work = useOpenWork();
+  const work = useOpenWork(request.item);
   const reason = unsavedReason(work);
   const saved = reason === null;
 
@@ -87,14 +91,17 @@ function LeaveQuestion(props: LeaveQuestionProps) {
           {t(`${request.kind}.title`, { title: request.title })}
         </AlertDialogTitle>
         <AlertDialogDescription>
-          {t(`reason.${reason ?? "saved"}`)} {!saved && t("dropNote")}
+          {t(`reason.${reason ?? "saved"}`, { item: request.item })}{" "}
+          {!saved && t("dropNote")}
         </AlertDialogDescription>
       </AlertDialogHeader>
 
       {saveFailed && !saved && (
         <Alert variant="destructive">
           <WarningIcon />
-          <AlertDescription>{t("saveFailed")}</AlertDescription>
+          <AlertDescription>
+            {t("saveFailed", { item: request.item })}
+          </AlertDescription>
         </Alert>
       )}
 

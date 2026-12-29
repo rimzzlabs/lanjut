@@ -59,6 +59,9 @@
   const recent = read("lanjut:recent-rows") ?? "";
   if (/^[0-6]$/.test(recent)) root.dataset.recent = recent;
 
+  // Cover letters: the same for their list, 1 when it had one.
+  if (read("lanjut:recent-letters") === "1") root.dataset.recentLetters = "";
+
   // Library view: the static shell holds the grid and the list, and globals.css
   // shows the grid without this mark.
   if (readState("lanjut:library-view").view === "list") {
@@ -71,9 +74,12 @@
     root.dataset.developerMode = "";
   }
 
-  // One file answers /workspace and /workspace/<id> and holds a static shell for
-  // each. globals.css shows the one for this address.
-  const inEditor = /\/workspace\/[^/]+\/?$/.test(window.location.pathname);
+  // One file answers /workspace and /workspace/<id>, and one /letter and
+  // /letter/<id>. Each holds a static shell for its two routes, and globals.css
+  // shows the one for this address.
+  const inEditor = /\/(?:workspace|letter)\/[^/]+\/?$/.test(
+    window.location.pathname,
+  );
   root.dataset.workspace = inEditor ? "editor" : "library";
 
   // The template page opens on the gallery, and on a preview once a preset is

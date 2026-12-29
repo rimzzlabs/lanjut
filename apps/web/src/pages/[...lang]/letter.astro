@@ -1,0 +1,38 @@
+---
+import {
+  type Locale,
+  localeStaticPaths,
+  localizePath,
+} from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import PlatformAppPage from "@/components/platform/platform-app-page.astro";
+import RootLayout from "@/components/shared/root-layout.astro";
+import { letterHref } from "@/lib/routes";
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+interface Props {
+  locale: Locale;
+}
+
+const locale = Astro.props.locale;
+const pathname = Astro.url.pathname;
+const t = getTranslator(locale, "letter.library");
+
+// This file answers the cover letters and every `/letter/<id>`, so it holds a
+// static shell for each. Any id gives the editor's shell.
+const documentPathname = localizePath(letterHref("_"), locale);
+---
+
+<RootLayout locale={locale} title={t("title")} noindex>
+  <PlatformAppPage
+    locale={locale}
+    pathname={pathname}
+    shells={[
+      { pathname, view: "library" },
+      { pathname: documentPathname, view: "editor" },
+    ]}
+  />
+</RootLayout>

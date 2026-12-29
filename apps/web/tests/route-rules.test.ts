@@ -44,8 +44,15 @@ describe("appPageFor", () => {
     expect(appPageFor("/id/workspace/abc/")).toBe("/id/workspace");
   });
 
+  it("serves /letter/<id> with the letter page of its language", () => {
+    expect(appPageFor("/letter/abc")).toBe("/letter");
+    expect(appPageFor("/zh/letter/abc")).toBe("/zh/letter");
+  });
+
   it("gives null for an address with its own file", () => {
     expect(appPageFor("/workspace")).toBeNull();
+    expect(appPageFor("/letter")).toBeNull();
+    expect(appPageFor("/de/letter/")).toBeNull();
     expect(appPageFor("/template")).toBeNull();
   });
 });

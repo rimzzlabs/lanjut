@@ -16,8 +16,9 @@ import {
 } from "@/i18n/navigation";
 import { scrollPageToTop } from "@/lib/page-scroll";
 import {
-  editorIdOf,
+  documentOf,
   isPageMove,
+  LETTER_PATHNAME,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
@@ -25,7 +26,7 @@ import {
 } from "@/lib/routes";
 import { guardSwitch } from "@/lib/store/leave-guard-store";
 
-/** Fired after each move inside the app, one to another résumé included. */
+/** Fired after each move inside the app, one to another document included. */
 export const APP_NAVIGATE_EVENT = "lanjut:navigate";
 
 /** Fired after a move that puts another page in the panel. */
@@ -37,7 +38,9 @@ function isAppPathname(pathname: string) {
     pathname === TEMPLATE_PATHNAME ||
     pathname === PROFILE_PATHNAME ||
     pathname === TRACKER_PATHNAME ||
-    S.startsWith(pathname, `${WORKSPACE_PATHNAME}/`)
+    pathname === LETTER_PATHNAME ||
+    S.startsWith(pathname, `${WORKSPACE_PATHNAME}/`) ||
+    S.startsWith(pathname, `${LETTER_PATHNAME}/`)
   );
 }
 
@@ -53,11 +56,11 @@ function createAppRouter(locale: Locale, navigate: Navigate): AppRouter {
         isAppPathname(stripLocale(url.pathname))
       );
     },
-    // A move to another résumé waits until the open one is saved.
+    // A move to another document waits until the open one is saved.
     go(href, replace) {
       const url = new URL(href, window.location.href);
       const pathname = stripLocale(url.pathname);
-      return guardSwitch(editorIdOf(pathname), () => {
+      return guardSwitch(documentOf(pathname), () => {
         const from = stripLocale(window.location.pathname);
         navigate(`${pathname}${url.search}`, { replace });
         if (!replace) scrollPageToTop();

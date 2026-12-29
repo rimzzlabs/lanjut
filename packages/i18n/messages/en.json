@@ -1214,9 +1214,9 @@
     },
     "rename": {
       "title": "Rename",
-      "description": "You can rename this resume label to whatever you want. If the value of the label is same as before, it won't be saved.",
-      "label": "Resume label",
-      "placeholder": "e.g: Software Engineer",
+      "description": "{item, select, letter {The name is for you only. It does not print on the letter.} other {You can rename this resume label to whatever you want. If the value of the label is same as before, it won't be saved.}}",
+      "label": "{item, select, letter {Cover letter name} other {Resume label}}",
+      "placeholder": "{item, select, letter {For example, Frontend Engineer, Northwind} other {e.g: Software Engineer}}",
       "fieldDescription": "At least 3 characters or up. Max 100 characters."
     },
     "delete": {
@@ -1838,7 +1838,7 @@
       "failed": "Not saved",
       "failedTitle": "This browser did not save your last change",
       "failedBody": "Storage can be full or blocked, for example in a private window. Your changes are still on screen. Download a copy from the Document tab before you close this page.",
-      "outdatedTitle": "A newer version of Lanjut changed this resume",
+      "outdatedTitle": "{item, select, letter {A newer version of Lanjut changed this cover letter} other {A newer version of Lanjut changed this resume}}",
       "outdatedBody": "This tab runs an older version, so it did not save your last change. That keeps the newer changes safe. Refresh the page to update the app and keep editing.",
       "outdatedBodyOffline": "This tab runs an older version, so it did not save your last change. That keeps the newer changes safe. Connect to the internet, then refresh the page to update the app.",
       "refresh": "Refresh"
@@ -1878,13 +1878,13 @@
         "saving": "Your last changes are not saved yet.",
         "failed": "This browser did not save your last changes. Storage can be full or blocked.",
         "outdated": "This tab runs an older version of Lanjut, so it cannot save your last changes.",
-        "changed": "Another window changed this resume, so this one cannot save its last changes.",
-        "deleted": "Another window deleted this resume, so this one cannot save its last changes.",
+        "changed": "{item, select, letter {Another window changed this cover letter, so this one cannot save its last changes.} other {Another window changed this resume, so this one cannot save its last changes.}}",
+        "deleted": "{item, select, letter {Another window deleted this cover letter, so this one cannot save its last changes.} other {Another window deleted this resume, so this one cannot save its last changes.}}",
         "code": "The code holds a text that Lanjut did not apply, because it has an error.",
         "saved": "Your changes are saved now."
       },
       "dropNote": "If you go on without saving, you lose them. What is already saved stays.",
-      "saveFailed": "The save did not work, so the resume stays open."
+      "saveFailed": "{item, select, letter {The save did not work, so the cover letter stays open.} other {The save did not work, so the resume stays open.}}"
     },
     "readiness": {
       "percent": "{percent}% ready",
@@ -2197,15 +2197,15 @@
     "more": "and {count} more"
   },
   "conflict": {
-    "changedTitle": "Another window changed this {item, select, resume {resume} other {profile}}",
+    "changedTitle": "Another window changed this {item, select, resume {resume} letter {cover letter} other {profile}}",
     "changedDescription": "Your last changes in this window are not saved. Keep the version from the other window, or save yours as a copy.",
     "keepOther": "Keep the other version",
     "saveCopy": "Save mine as a copy",
-    "deletedTitle": "This {item, select, resume {resume} other {profile}} was deleted in another window",
+    "deletedTitle": "This {item, select, resume {resume} letter {cover letter} other {profile}} was deleted in another window",
     "deletedDescription": "Your changes in this window are not saved. Restore it with your changes, or close it.",
     "restore": "Restore it",
     "close": "Close",
-    "frozenTitle": "This {item, select, resume {resume} other {profile}} is open in another window",
+    "frozenTitle": "This {item, select, resume {resume} letter {cover letter} other {profile}} is open in another window",
     "frozenDescription": "Only one window edits it at a time, so no change is lost. What you see here can be out of date.",
     "editHere": "Edit here"
   },
@@ -2382,6 +2382,73 @@
       "body": "Letter text",
       "closing": "Closing",
       "signature": "Name under the letter"
+    },
+    "views": {
+      "label": "Workspace views",
+      "resumes": "Resumes",
+      "letters": "Cover letters"
+    },
+    "library": {
+      "title": "Cover letters",
+      "all": "All cover letters",
+      "search": "Search cover letters",
+      "new": "New cover letter",
+      "noMatch": "No cover letter matches “{query}”.",
+      "emptyTitle": "No cover letters yet",
+      "emptyDescription": "A cover letter tells one employer why you want this job and what shows you can do it. It is optional. Write one when the posting asks for it, or when your resume needs a word of context.",
+      "emptyAction": "Write a cover letter",
+      "errorTitle": "Your cover letters could not be loaded",
+      "errorDescription": "This browser did not give access to its storage. Refresh the page to try again.",
+      "unreadableTitle": "Some cover letters could not be read",
+      "unreadableDescription": "{count, plural, one {# cover letter is} other {# cover letters are}} still on this device, but this version of Lanjut cannot open {count, plural, one {it} other {them}}. Refresh the page to update the app."
+    },
+    "create": {
+      "title": "New cover letter",
+      "description": "It starts with your contact details, a greeting, and a closing. You write the rest.",
+      "resume": "Match this resume",
+      "resumeHint": "Copies its contact details, template, font, and colors.",
+      "resumeNone": "None, use my profile",
+      "application": "Job from your tracker",
+      "applicationHint": "Fills in the company and the subject line.",
+      "applicationNone": "None yet",
+      "applicationItem": "{role}, {company}",
+      "submit": "Create cover letter",
+      "untitled": "Untitled cover letter",
+      "failed": "The cover letter could not be saved. Storage can be full or blocked."
+    },
+    "editor": {
+      "title": "Cover letter editor",
+      "description": "Edit the text and the look of your cover letter, and download it.",
+      "back": "All cover letters",
+      "rename": "Rename cover letter",
+      "match": "Match my resume",
+      "matchHint": "Takes the contact details, template, font, and colors of a resume again. Your text stays. Undo brings the old look back.",
+      "matchDone": "The letter now matches “{title}”.",
+      "matchFailed": "That resume could not be read, so the letter did not change.",
+      "pages": "{count} pages. One page is easier to read.",
+      "pagesShort": "{count} pages",
+      "notFound": "This cover letter is not on this device",
+      "notFoundHint": "It was deleted, or it is saved in another browser.",
+      "today": "Today",
+      "clearDate": "Remove date",
+      "quickDates": "Quick dates",
+      "noDate": "No date"
+    },
+    "panel": {
+      "to": "Recipient",
+      "toHint": "Who reads the letter. Leave out what you do not know.",
+      "letter": "Letter",
+      "letterHint": "Three or four short paragraphs are enough.",
+      "from": "Your details",
+      "fromHint": "A copy for this letter. Your resume does not change.",
+      "optional": "Optional",
+      "ideas": "What each paragraph can say",
+      "downloadHint": "The file is made on this device. Send a PDF unless the employer asks for another format.",
+      "downloadFailed": "The file could not be made. Try again.",
+      "match": "Resume",
+      "matchWith": "Resume to match",
+      "matchNone": "Save a resume first. Then the letter can take its look.",
+      "matchPick": "Pick a resume"
     }
   }
 }

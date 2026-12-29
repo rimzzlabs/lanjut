@@ -10,7 +10,7 @@ import { useFormatter, useTranslations } from "use-intl";
 
 interface PlatformResumeMetaProps {
   resume: ResumeIndexEntry;
-  document: Resume | null;
+  document: Pick<Resume, "templateId"> | null;
   className?: string;
 }
 

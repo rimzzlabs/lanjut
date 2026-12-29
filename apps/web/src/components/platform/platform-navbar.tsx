@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl";
 import { useWorkspaceView } from "@/hooks/use-workspace-view";
 import { REPO_URL } from "@/lib/site";
 import { EditorSaveStatus } from "../editor/editor-save-status";
+import { LetterSaveStatus } from "../letter/editor/letter-save-status";
 import { ProfileMenu } from "../profile/profile-menu";
 import { GithubMarkIcon } from "../shared/brand-icons";
 import { ExternalLink } from "../shared/external-link";
@@ -26,6 +27,7 @@ export function PlatformNavbar() {
 
         <div className="inline-flex items-center gap-2 ml-auto">
           {view === "editor" && <EditorSaveStatus />}
+          {view === "letter" && <LetterSaveStatus />}
           <ExternalLink
             href={REPO_URL}
             className={cn(

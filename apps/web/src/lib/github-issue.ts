@@ -2,6 +2,8 @@ import { pipe, S } from "@mobily/ts-belt";
 import type { FeedbackIssue } from "./feedback/feedback-issue";
 import type { FeedbackArea, FeedbackPayload } from "./feedback/feedback-schema";
 import {
+  documentOf,
+  LETTER_PATHNAME,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
@@ -23,6 +25,8 @@ export function areaForPathname(
   if (editing) return "editor";
   if (S.startsWith(pathname, TEMPLATE_PATHNAME)) return "templates";
   if (S.startsWith(pathname, WORKSPACE_PATHNAME)) return "library";
+  if (documentOf(pathname)) return "editor";
+  if (S.startsWith(pathname, LETTER_PATHNAME)) return "library";
   if (S.startsWith(pathname, PROFILE_PATHNAME)) return "library";
   if (S.startsWith(pathname, TRACKER_PATHNAME)) return "library";
   if (pathname === "/") return "home";

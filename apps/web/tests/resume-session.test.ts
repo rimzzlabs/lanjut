@@ -184,7 +184,7 @@ describe("switching between tabs", () => {
     retitle("a2");
     disk.failing = true;
     const proceed = vi.fn();
-    await guard.guardSwitch("b", proceed);
+    await guard.guardSwitch({ kind: "resume", id: "b" }, proceed);
     expect(proceed).not.toHaveBeenCalled();
     expect(request()?.kind).toBe("switch");
     disk.failing = false;
@@ -457,7 +457,7 @@ describe("waiting for a double click to open its résumé", () => {
     retitle("a2");
     disk.failing = true;
     const shows = changes.whenResumeShows("b");
-    await guard.guardSwitch("b", vi.fn());
+    await guard.guardSwitch({ kind: "resume", id: "b" }, vi.fn());
     expect(await shows).toBe(false);
   });
 });

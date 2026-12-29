@@ -6,6 +6,7 @@ import {
 } from "@lanjut/ui/components/sidebar";
 import { type PropsWithChildren, useEffect, useRef } from "react";
 import { EditorLeaveDialog } from "@/components/editor/editor-leave-dialog";
+import { LetterLibraryMemory } from "@/components/letter/library/letter-library-memory";
 import { APP_PAGE_EVENT } from "@/components/platform/platform-app-router";
 import { PlatformDatabaseNotice } from "@/components/platform/platform-database-notice";
 import { PlatformFeedbackSheet } from "@/components/platform/platform-feedback-sheet";
@@ -63,6 +64,7 @@ export function PlatformShell(props: PropsWithChildren) {
         <ProfileSettings />
         <PlatformDatabaseNotice />
         <PlatformLibraryMemory />
+        <LetterLibraryMemory />
         <PlatformOfflineCache />
         <PlatformWindowSync />
         <ProfileConflictNotice />

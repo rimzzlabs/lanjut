@@ -30,7 +30,10 @@ export function PlatformSidebarOther() {
   const baseTour = tourForPathname(pathname, view === "editor");
   const tour =
     baseTour === EDITOR_TOUR && !isDesktop ? EDITOR_SHEET_TOUR : baseTour;
-  const guideDisabled = baseTour === EDITOR_TOUR && openStatus !== "ready";
+  // The tours are about résumés.
+  const onLetters = view === "letters" || view === "letter";
+  const guideDisabled =
+    onLetters || (baseTour === EDITOR_TOUR && openStatus !== "ready");
 
   return (
     <SidebarGroup>

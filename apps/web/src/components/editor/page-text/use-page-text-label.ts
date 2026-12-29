@@ -81,7 +81,7 @@ const HEADER_LABELS = {
   city: "personal.location",
 } as const;
 
-const RECIPIENT_LABELS = {
+export const RECIPIENT_LABELS = {
   name: "recipientName",
   role: "recipientRole",
   company: "recipientCompany",

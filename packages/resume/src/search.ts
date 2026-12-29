@@ -41,10 +41,11 @@ export function nearestResumeById(
  * and ordered by ascending distance (exact substring hits first), preserving the
  * incoming newest-first order for ties.
  */
-export function filterResumeIndex(
-  index: readonly ResumeIndexEntry[],
+export function filterResumeIndex<T extends ResumeIndexEntry>(
+  index: readonly T[],
   rawQuery: string,
-): readonly ResumeIndexEntry[] {
+  textOf: (entry: T) => string = (entry) => entry.title,
+): readonly T[] {
   const query = pipe(rawQuery, S.trim, S.toLowerCase);
   if (S.isEmpty(query)) return index;
 
@@ -54,7 +55,7 @@ export function filterResumeIndex(
     index,
     A.map((entry) => ({
       entry,
-      distance: levenshteinSubstring(query, S.toLowerCase(entry.title)),
+      distance: levenshteinSubstring(query, S.toLowerCase(textOf(entry))),
     })),
     A.filter((scored) => scored.distance <= threshold),
     A.sortBy((scored) => scored.distance),

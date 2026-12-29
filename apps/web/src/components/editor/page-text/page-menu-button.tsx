@@ -9,6 +9,7 @@ import { PlusIcon } from "@phosphor-icons/react";
 import { type ComponentProps, use } from "react";
 import { useTranslations } from "use-intl";
 import {
+  type PagePart,
   type PageTextPlace,
   pageTextAddress,
   readPageLine,
@@ -19,6 +20,12 @@ import {
   PageTextStopContext,
   type PageTextTarget,
 } from "./page-text-context";
+
+/** What each part opens, for a screen reader. A date of a résumé opens a menu. */
+const POPUPS: Partial<Record<PagePart, "listbox" | "dialog">> = {
+  level: "listbox",
+  letterDate: "dialog",
+};
 
 interface PageMenuButtonProps {
   page: PageTextPage;
@@ -53,7 +60,7 @@ function useMenuButton(props: PageMenuButtonProps, shown: string) {
     "aria-describedby": PAGE_TEXT_HINT_ID,
     "data-page-text": target.id,
     "data-quiet": page.quietId === target.id || undefined,
-    "aria-haspopup": target.place.part === "level" ? "listbox" : "menu",
+    "aria-haspopup": POPUPS[target.place.part] ?? "menu",
     "aria-expanded": page.fieldId === target.id,
     "aria-label": t("value", { label: target.label, value: shown }),
     // A screen reader clicks with no pointer, and that has no detail.
@@ -79,6 +86,19 @@ export function PageMenuButton(props: PageMenuButtonProps) {
       )}
     >
       {props.value}
+    </span>
+  );
+}
+
+/** Stands in the line of a letter that has no date, on screen only. */
+export function PageDayAdd(props: PageMenuButtonProps) {
+  const t = useTranslations("editor.pageText");
+  const label = t("addDate");
+  const button = useMenuButton(props, label);
+
+  return (
+    <span {...button} className="page-field text-neutral-500">
+      {label}
     </span>
   );
 }

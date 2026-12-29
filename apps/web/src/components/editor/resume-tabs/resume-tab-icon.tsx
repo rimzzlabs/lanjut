@@ -1,6 +1,11 @@
 import { Spinner } from "@lanjut/ui/components/spinner";
 import { CheckIcon, FileTextIcon, WarningIcon } from "@phosphor-icons/react";
-import { useResumeStore, useSaveStatusStore } from "@/lib/store";
+import type { ReactNode } from "react";
+import {
+  type SaveStatus,
+  useResumeStore,
+  useSaveStatusStore,
+} from "@/lib/store";
 
 const SIZE = "size-4 shrink-0";
 
@@ -15,7 +20,28 @@ export function ResumeTabIcon(props: { id: string }) {
   const status = useSaveStatusStore((state) => state.status);
   const justSaved = useSaveStatusStore((state) => state.justSaved);
 
-  if (isOpen && justSaved) {
+  return (
+    <SaveStateIcon
+      status={isOpen ? status : "saved"}
+      justSaved={isOpen && justSaved}
+    >
+      <FileTextIcon aria-hidden className={SIZE} />
+    </SaveStateIcon>
+  );
+}
+
+interface SaveStateIconProps {
+  status: SaveStatus;
+  justSaved: boolean;
+  /** The icon at rest. */
+  children: ReactNode;
+}
+
+/** The icon of an open document, and the state of its last save. */
+export function SaveStateIcon(props: SaveStateIconProps) {
+  const { status, justSaved } = props;
+
+  if (justSaved) {
     return (
       <CheckIcon
         aria-hidden
@@ -24,9 +50,7 @@ export function ResumeTabIcon(props: { id: string }) {
       />
     );
   }
-  if (!isOpen || status === "saved") {
-    return <FileTextIcon aria-hidden className={SIZE} />;
-  }
+  if (status === "saved") return props.children;
   if (status === "saving") return <Spinner aria-hidden className={SIZE} />;
   return (
     <WarningIcon

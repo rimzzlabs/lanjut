@@ -11,6 +11,7 @@ import { useTranslations } from "use-intl";
 import { useWorkspaceView } from "@/hooks/use-workspace-view";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
+  LETTER_PATHNAME,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
@@ -23,11 +24,12 @@ export function PlatformNavbarBreadcrumb() {
   const t = useTranslations("platform.breadcrumb");
   const tp = useTranslations("profile");
   const tt = useTranslations("tracker");
+  const tl = useTranslations("letter.library");
   const atTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
   const atProfiles = S.startsWith(pathname, PROFILE_PATHNAME);
   const atTracker = S.startsWith(pathname, TRACKER_PATHNAME);
   const atLibrary =
-    !atTemplates && !atProfiles && !atTracker && view !== "editor";
+    !atTemplates && !atProfiles && !atTracker && view === "library";
 
   return (
     <Breadcrumb>
@@ -40,6 +42,34 @@ export function PlatformNavbarBreadcrumb() {
             </BreadcrumbLink>
           )}
         </BreadcrumbItem>
+
+        {view === "letters" && (
+          <>
+            <BreadcrumbSeparator />
+
+            <BreadcrumbItem>
+              <BreadcrumbPage>{tl("title")}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </>
+        )}
+
+        {view === "letter" && (
+          <>
+            <BreadcrumbSeparator />
+
+            <BreadcrumbItem>
+              <BreadcrumbLink render={<Link href={LETTER_PATHNAME} />}>
+                {tl("title")}
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+
+            <BreadcrumbSeparator />
+
+            <BreadcrumbItem>
+              <BreadcrumbPage>{t("editor")}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </>
+        )}
 
         {view === "editor" && !atTemplates && (
           <>

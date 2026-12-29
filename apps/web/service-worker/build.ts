@@ -35,6 +35,7 @@ const REQUIRED_PAGES = pipe(
       [
         "/",
         "/workspace",
+        "/letter",
         "/template",
         "/profile",
         "/tracker",

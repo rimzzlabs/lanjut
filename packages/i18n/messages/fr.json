@@ -1214,9 +1214,9 @@
     },
     "rename": {
       "title": "Renommer",
-      "description": "Vous pouvez renommer ce CV comme vous le souhaitez. Si le nom est identique, il ne sera pas enregistré.",
-      "label": "Nom du CV",
-      "placeholder": "ex. : Ingénieur logiciel",
+      "description": "{item, select, letter {Ce nom est pour vous seulement. Il n’apparaît pas sur la lettre.} other {Vous pouvez renommer ce CV comme vous le souhaitez. Si le nom est identique, il ne sera pas enregistré.}}",
+      "label": "{item, select, letter {Nom de la lettre} other {Nom du CV}}",
+      "placeholder": "{item, select, letter {Par exemple, Frontend Engineer, Northwind} other {ex. : Ingénieur logiciel}}",
       "fieldDescription": "Au moins 3 caractères. 100 caractères maximum."
     },
     "delete": {
@@ -1838,7 +1838,7 @@
       "failed": "Non enregistré",
       "failedTitle": "Ce navigateur n'a pas enregistré votre dernière modification",
       "failedBody": "Le stockage est peut-être plein ou bloqué, par exemple en navigation privée. Vos modifications sont toujours à l'écran. Téléchargez une copie depuis l'onglet Document avant de fermer cette page.",
-      "outdatedTitle": "Une version plus récente de Lanjut a modifié ce CV",
+      "outdatedTitle": "{item, select, letter {Une version plus récente de Lanjut a modifié cette lettre} other {Une version plus récente de Lanjut a modifié ce CV}}",
       "outdatedBody": "Cet onglet utilise une ancienne version, donc il n'a pas enregistré votre dernière modification. Cela protège les modifications plus récentes. Actualisez la page pour mettre l'app à jour et continuer.",
       "outdatedBodyOffline": "Cet onglet utilise une ancienne version, donc il n'a pas enregistré votre dernière modification. Cela protège les modifications plus récentes. Connectez-vous à Internet, puis actualisez la page pour mettre l'app à jour.",
       "refresh": "Actualiser"
@@ -1878,13 +1878,13 @@
         "saving": "Vos dernières modifications ne sont pas encore enregistrées.",
         "failed": "Ce navigateur n'a pas enregistré vos dernières modifications. Le stockage est peut-être plein ou bloqué.",
         "outdated": "Cet onglet utilise une ancienne version de Lanjut et ne peut pas enregistrer vos dernières modifications.",
-        "changed": "Une autre fenêtre a modifié ce CV. Celle-ci ne peut donc pas enregistrer ses dernières modifications.",
-        "deleted": "Une autre fenêtre a supprimé ce CV. Celle-ci ne peut donc pas enregistrer ses dernières modifications.",
+        "changed": "{item, select, letter {Une autre fenêtre a modifié cette lettre. Celle-ci ne peut donc pas enregistrer ses dernières modifications.} other {Une autre fenêtre a modifié ce CV. Celle-ci ne peut donc pas enregistrer ses dernières modifications.}}",
+        "deleted": "{item, select, letter {Une autre fenêtre a supprimé cette lettre. Celle-ci ne peut donc pas enregistrer ses dernières modifications.} other {Une autre fenêtre a supprimé ce CV. Celle-ci ne peut donc pas enregistrer ses dernières modifications.}}",
         "code": "Le code contient un texte que Lanjut n'a pas appliqué, car il comporte une erreur.",
         "saved": "Vos modifications sont maintenant enregistrées."
       },
       "dropNote": "Si vous poursuivez sans enregistrer, vous les perdez. Ce qui est déjà enregistré reste.",
-      "saveFailed": "L'enregistrement a échoué. Le CV reste donc ouvert."
+      "saveFailed": "{item, select, letter {L’enregistrement a échoué. La lettre reste donc ouverte.} other {L'enregistrement a échoué. Le CV reste donc ouvert.}}"
     },
     "readiness": {
       "percent": "Prêt à {percent} %",
@@ -2197,15 +2197,15 @@
     "more": "et {count} de plus"
   },
   "conflict": {
-    "changedTitle": "Une autre fenêtre a modifié {item, select, resume {ce CV} other {ce profil}}",
+    "changedTitle": "Une autre fenêtre a modifié {item, select, resume {ce CV} letter {cette lettre} other {ce profil}}",
     "changedDescription": "Vos dernières modifications dans cette fenêtre ne sont pas enregistrées. Gardez la version de l'autre fenêtre, ou enregistrez la vôtre comme copie.",
     "keepOther": "Garder l'autre version",
     "saveCopy": "Enregistrer en copie",
-    "deletedTitle": "{item, select, resume {Ce CV a été supprimé} other {Ce profil a été supprimé}} dans une autre fenêtre",
+    "deletedTitle": "{item, select, resume {Ce CV a été supprimé} letter {Cette lettre a été supprimée} other {Ce profil a été supprimé}} dans une autre fenêtre",
     "deletedDescription": "Vos modifications dans cette fenêtre ne sont pas enregistrées. Restaurez-le avec vos modifications, ou fermez-le.",
     "restore": "Le restaurer",
     "close": "Fermer",
-    "frozenTitle": "{item, select, resume {Ce CV est ouvert} other {Ce profil est ouvert}} dans une autre fenêtre",
+    "frozenTitle": "{item, select, resume {Ce CV est ouvert} letter {Cette lettre est ouverte} other {Ce profil est ouvert}} dans une autre fenêtre",
     "frozenDescription": "Une seule fenêtre le modifie à la fois, pour qu'aucun changement ne soit perdu. Ce que vous voyez ici peut ne pas être à jour.",
     "editHere": "Modifier ici"
   },
@@ -2382,6 +2382,73 @@
       "body": "Texte de la lettre",
       "closing": "Formule de politesse",
       "signature": "Nom sous la lettre"
+    },
+    "views": {
+      "label": "Vues de l’espace de travail",
+      "resumes": "CV",
+      "letters": "Lettres de motivation"
+    },
+    "library": {
+      "title": "Lettres de motivation",
+      "all": "Toutes les lettres de motivation",
+      "search": "Rechercher une lettre",
+      "new": "Nouvelle lettre",
+      "noMatch": "Aucune lettre ne correspond à « {query} ».",
+      "emptyTitle": "Aucune lettre pour l’instant",
+      "emptyDescription": "Une lettre de motivation explique à un employeur pourquoi vous voulez ce poste et ce qui montre que vous en êtes capable. Elle est facultative. Écrivez-en une si l’annonce la demande, ou si votre CV a besoin d’un mot de contexte.",
+      "emptyAction": "Écrire une lettre",
+      "errorTitle": "Vos lettres n’ont pas pu être chargées",
+      "errorDescription": "Ce navigateur n’a pas donné accès à son stockage. Actualisez la page pour réessayer.",
+      "unreadableTitle": "Certaines lettres n’ont pas pu être lues",
+      "unreadableDescription": "{count, plural, one {# lettre est toujours} other {# lettres sont toujours}} sur cet appareil, mais cette version de Lanjut ne peut pas {count, plural, one {l’ouvrir} other {les ouvrir}}. Actualisez la page pour mettre l’app à jour."
+    },
+    "create": {
+      "title": "Nouvelle lettre de motivation",
+      "description": "Elle commence avec vos coordonnées, une formule d’appel et une formule de politesse. Vous écrivez le reste.",
+      "resume": "Assortir à ce CV",
+      "resumeHint": "Reprend ses coordonnées, son modèle, sa police et ses couleurs.",
+      "resumeNone": "Aucun, utiliser mon profil",
+      "application": "Poste de votre suivi",
+      "applicationHint": "Remplit l’entreprise et l’objet.",
+      "applicationNone": "Aucun pour l’instant",
+      "applicationItem": "{role}, {company}",
+      "submit": "Créer la lettre",
+      "untitled": "Lettre sans titre",
+      "failed": "La lettre n’a pas pu être enregistrée. Le stockage est peut-être plein ou bloqué."
+    },
+    "editor": {
+      "title": "Éditeur de lettre",
+      "description": "Modifiez le texte et l’apparence de votre lettre, puis téléchargez-la.",
+      "back": "Toutes les lettres",
+      "rename": "Renommer la lettre",
+      "match": "Assortir à mon CV",
+      "matchHint": "Reprend les coordonnées, le modèle, la police et les couleurs d’un CV. Votre texte reste. Annuler rétablit l’ancienne apparence.",
+      "matchDone": "La lettre est maintenant assortie à « {title} ».",
+      "matchFailed": "Ce CV n’a pas pu être lu. La lettre n’a pas changé.",
+      "pages": "{count} pages. Une seule page se lit mieux.",
+      "pagesShort": "{count} pages",
+      "notFound": "Cette lettre n’est pas sur cet appareil",
+      "notFoundHint": "Elle a été supprimée, ou elle est enregistrée dans un autre navigateur.",
+      "today": "Aujourd’hui",
+      "clearDate": "Retirer la date",
+      "quickDates": "Dates rapides",
+      "noDate": "Aucune date"
+    },
+    "panel": {
+      "to": "Destinataire",
+      "toHint": "Qui lit la lettre. Laissez vide ce que vous ignorez.",
+      "letter": "Lettre",
+      "letterHint": "Trois ou quatre courts paragraphes suffisent.",
+      "from": "Vos coordonnées",
+      "fromHint": "Une copie pour cette lettre. Votre CV ne change pas.",
+      "optional": "Facultatif",
+      "ideas": "Ce que chaque paragraphe peut dire",
+      "downloadHint": "Le fichier est créé sur cet appareil. Envoyez un PDF, sauf si l’employeur demande un autre format.",
+      "downloadFailed": "Le fichier n’a pas pu être créé. Réessayez.",
+      "match": "CV",
+      "matchWith": "CV à reprendre",
+      "matchNone": "Enregistrez d’abord un CV. La lettre pourra ensuite reprendre son apparence.",
+      "matchPick": "Choisir un CV"
     }
   }
 }

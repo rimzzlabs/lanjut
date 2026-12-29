@@ -12,7 +12,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "use-intl";
 import { SegmentedControl } from "@/components/shared/segmented-control";
-import { useResumeStore } from "@/lib/store";
+import { useOpenDocument, useOpenState } from "@/hooks/use-open-document";
 import { processPhotoFile } from "./photo-process";
 
 const PHOTO_SIZE_MIN = 40;
@@ -44,19 +44,19 @@ function isTyping(target: EventTarget | null): boolean {
 
 /**
  * Opt-in portrait control. Lives outside react-hook-form on purpose: the photo
- * is not a text field, so it reads from the store and writes through
- * updateOpen, which also makes every change undoable. Besides the file picker,
+ * is not a text field, so it reads and writes the open document, a résumé or a
+ * letter, which also makes every change undoable. Besides the file picker,
  * it takes an image dropped on it, or pasted while the section is open and no
  * text field has focus.
  */
 export function EditorSectionPersonalPhoto() {
-  const photo = useResumeStore((state) => state.open?.header.photo);
-  const photoSize = useResumeStore(
+  const photo = useOpenState((state) => state.open?.header.photo);
+  const photoSize = useOpenState(
     (state) => state.open?.photoSize ?? PHOTO_SIZE_DEFAULT,
   );
-  const photoRadius = useResumeStore((state) => state.open?.photoRadius ?? 0);
-  const photoAlign = useResumeStore((state) => state.open?.photoAlign ?? "top");
-  const updateOpen = useResumeStore((state) => state.updateOpen);
+  const photoRadius = useOpenState((state) => state.open?.photoRadius ?? 0);
+  const photoAlign = useOpenState((state) => state.open?.photoAlign ?? "top");
+  const { update: updateOpen } = useOpenDocument();
   const t = useTranslations("editor.personal");
   const inputRef = useRef<HTMLInputElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -69,9 +69,9 @@ export function EditorSectionPersonalPhoto() {
       toast.error(t("photoError"));
       return false;
     }
-    updateOpen((resume) => ({
-      ...resume,
-      header: { ...resume.header, photo: processed },
+    updateOpen((document) => ({
+      ...document,
+      header: { ...document.header, photo: processed },
     }));
     return true;
   }
@@ -161,9 +161,9 @@ export function EditorSectionPersonalPhoto() {
             variant="ghost"
             size="sm"
             onClick={() =>
-              updateOpen((resume) => ({
-                ...resume,
-                header: { ...resume.header, photo: undefined },
+              updateOpen((document) => ({
+                ...document,
+                header: { ...document.header, photo: undefined },
               }))
             }
           >
@@ -186,8 +186,8 @@ export function EditorSectionPersonalPhoto() {
               className="max-w-36"
               value={photoSize}
               onValueChange={(value) =>
-                updateOpen((resume) => ({
-                  ...resume,
+                updateOpen((document) => ({
+                  ...document,
                   photoSize: toSingle(value),
                 }))
               }
@@ -208,8 +208,8 @@ export function EditorSectionPersonalPhoto() {
               className="max-w-36"
               value={photoRadius}
               onValueChange={(value) =>
-                updateOpen((resume) => ({
-                  ...resume,
+                updateOpen((document) => ({
+                  ...document,
                   photoRadius: toSingle(value),
                 }))
               }
@@ -229,8 +229,8 @@ export function EditorSectionPersonalPhoto() {
               aria-label={t("photoAlign")}
               value={photoAlign}
               onValueChange={(value) =>
-                updateOpen((resume) => ({
-                  ...resume,
+                updateOpen((document) => ({
+                  ...document,
                   photoAlign: value as "top" | "center" | "bottom",
                 }))
               }

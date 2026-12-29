@@ -1,18 +1,17 @@
-import { letterFileName } from "@lanjut/resume/letter/create-letter";
 import type { CoverLetter } from "@lanjut/resume/letter/letter";
 import { resolveTemplateId, type TemplateId } from "@lanjut/resume/templates";
 import { safeFileName, triggerDownload } from "../editor/download-file";
 import { runPdfJobInWorker } from "../editor/pdf-worker/pdf-worker-client";
+import type { LetterFormat } from "./letter-format";
 import type { LetterPreview } from "./letter-preview";
 import { letterToPreview } from "./letter-to-preview";
 
-export type LetterFormat = "pdf" | "docx" | "txt";
-
-export const LETTER_FORMATS: ReadonlyArray<LetterFormat> = [
-  "pdf",
-  "docx",
-  "txt",
-];
+export interface LetterExportRequest {
+  letter: CoverLetter;
+  format: LetterFormat;
+  /** Without the file extension. */
+  fileName: string;
+}
 
 interface LetterFile {
   preview: LetterPreview;
@@ -44,9 +43,9 @@ const WRITERS: Record<LetterFormat, (file: LetterFile) => Promise<Blob>> = {
  * Resolves false when the file could not be made.
  */
 export async function downloadLetter(
-  letter: CoverLetter,
-  format: LetterFormat,
+  request: LetterExportRequest,
 ): Promise<boolean> {
+  const { letter, format } = request;
   const file = {
     preview: letterToPreview(letter),
     template: resolveTemplateId(letter.templateId),
@@ -56,8 +55,5 @@ export async function downloadLetter(
     return null;
   });
   if (!blob) return false;
-  return triggerDownload(
-    blob,
-    `${safeFileName(letterFileName(letter))}.${format}`,
-  );
+  return triggerDownload(blob, `${safeFileName(request.fileName)}.${format}`);
 }

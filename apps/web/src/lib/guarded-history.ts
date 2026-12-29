@@ -1,6 +1,6 @@
 import { stripLocale } from "@lanjut/i18n/routing";
 import { A } from "@mobily/ts-belt";
-import { editorIdOf } from "./routes";
+import { documentOf } from "./routes";
 import { guardSwitch, mustHoldMove } from "./store/leave-guard-store";
 
 // Back and Forward change the address before any code can stop them. The app
@@ -71,19 +71,19 @@ async function hold(place: Place): Promise<void> {
   restoring = false;
   // A question is already on screen. It comes first.
   if (mustHoldMove(undefined)) return;
-  await guardSwitch(editorIdOf(stripLocale(target.path)), () => goTo(target));
+  await guardSwitch(documentOf(stripLocale(target.path)), () => goTo(target));
 }
 
 function onLocationEvent(event: Event): void {
   const { pathname } = window.location;
   const stays = pathname === accepted?.path;
-  const id = editorIdOf(stripLocale(pathname));
+  const to = documentOf(stripLocale(pathname));
   if (stays || event.type !== "popstate" || !accepted) {
     accept();
     return;
   }
   if (restoring) return;
-  if (!mustHoldMove(id)) {
+  if (!mustHoldMove(to)) {
     accept();
     return;
   }

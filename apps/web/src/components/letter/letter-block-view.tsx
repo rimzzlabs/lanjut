@@ -1,6 +1,6 @@
 import type { TemplateId } from "@lanjut/resume/templates";
 import { cn } from "@lanjut/ui/lib/utils";
-import { S } from "@mobily/ts-belt";
+import { A, S } from "@mobily/ts-belt";
 import { type ReactNode, use } from "react";
 import type { LetterPart } from "@/lib/page-text";
 import { HEADER_BLOCK_ID } from "@/lib/page-text";
@@ -11,7 +11,8 @@ import {
 } from "../editor/resume-rich-text";
 import { TEMPLATE_BLOCK_VIEWS } from "../editor/templates/template-block-view";
 import type { LetterBlock } from "./letter-blocks";
-import { isHeldLine } from "./letter-held";
+import { HELD_LINE, isHeldLine, recipientRows } from "./letter-held";
+import type { RecipientLine } from "./letter-preview";
 import { LETTER_TEXT } from "./letter-type";
 
 /** The face that each template sets its own summary in. The others use sans. */
@@ -63,16 +64,28 @@ export function LetterBlockView(props: LetterBlockViewProps) {
     );
   }
   if (block.kind === "recipient") {
-    return block.lines.map((line) => (
-      <LetterLine
-        key={line.field}
-        part="recipient"
-        itemId={line.field}
-        className={face}
-      >
-        {line.text}
-      </LetterLine>
-    ));
+    const { shown, missing } = recipientRows(block.lines);
+    return (
+      <>
+        {shown.map((line) => (
+          <LetterLine
+            key={line.field}
+            part="recipient"
+            itemId={line.field}
+            className={face}
+          >
+            {line.text}
+          </LetterLine>
+        ))}
+        {props.hints !== undefined && !A.isEmpty(missing) && (
+          <MissingRecipient
+            lines={missing}
+            isOptional={!A.isEmpty(shown)}
+            className={face}
+          />
+        )}
+      </>
+    );
   }
   if (block.kind === "signOff") {
     return (
@@ -110,6 +123,34 @@ export function LetterBlockView(props: LetterBlockViewProps) {
   );
 }
 
+interface MissingRecipientProps {
+  lines: ReadonlyArray<RecipientLine>;
+  /** The letter names someone, so the row shows only while the person is here. */
+  isOptional: boolean;
+  className?: string;
+}
+
+/**
+ * One row for every line that the recipient does not have, so an emptied line
+ * has a way back and the letter does not fill with placeholders.
+ */
+function MissingRecipient(props: MissingRecipientProps) {
+  return (
+    <p
+      className={cn(LETTER_TEXT, props.className)}
+      data-letter-blank
+      data-letter-optional={props.isOptional || undefined}
+    >
+      {HELD_LINE}
+      {props.lines.map((line) => (
+        <span key={line.field} className="mr-5 inline-block">
+          <ResumeField part="recipient" itemId={line.field} />
+        </span>
+      ))}
+    </p>
+  );
+}
+
 interface LetterLineProps {
   part: LetterPart;
   itemId?: string;
@@ -123,6 +164,9 @@ function LetterLine(props: LetterLineProps): ReactNode {
     <p
       className={cn(LETTER_TEXT, props.className)}
       data-letter-blank={isHeldLine(props.children) || undefined}
+      data-letter-optional={
+        (props.part === "subject" && isHeldLine(props.children)) || undefined
+      }
     >
       <ResumeField part={props.part} itemId={props.itemId}>
         {props.children}

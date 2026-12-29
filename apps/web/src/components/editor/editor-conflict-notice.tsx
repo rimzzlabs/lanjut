@@ -13,7 +13,8 @@ import {
 } from "@/lib/store/resume-store-windows";
 import type { SaveStatus } from "@/lib/store/save-status-store";
 
-function conflictOf(status: SaveStatus): RevisionError | null {
+/** The conflict that a refused save reports, if it is one. */
+export function conflictOf(status: SaveStatus): RevisionError | null {
   if (status === "changed" || status === "deleted") return status;
   return null;
 }

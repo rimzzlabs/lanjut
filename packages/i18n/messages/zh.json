@@ -1214,9 +1214,9 @@
     },
     "rename": {
       "title": "重命名",
-      "description": "你可以把这份简历的标签改成任何名称。如果新名称和原来一样，就不会保存。",
-      "label": "简历标签",
-      "placeholder": "例如：软件工程师",
+      "description": "{item, select, letter {这个名称只给你自己看，不会出现在信里。} other {你可以把这份简历的标签改成任何名称。如果新名称和原来一样，就不会保存。}}",
+      "label": "{item, select, letter {求职信名称} other {简历标签}}",
+      "placeholder": "{item, select, letter {例如：前端工程师，Northwind} other {例如：软件工程师}}",
       "fieldDescription": "至少 3 个字符，最多 100 个字符。"
     },
     "delete": {
@@ -1838,7 +1838,7 @@
       "failed": "未保存",
       "failedTitle": "这个浏览器没有保存你的最近一次更改",
       "failedBody": "存储空间可能已满或被阻止，例如在无痕窗口中。你的更改仍显示在屏幕上。关闭页面前，请在“文档”标签页下载一份副本。",
-      "outdatedTitle": "更新版本的 Lanjut 修改了这份简历",
+      "outdatedTitle": "{item, select, letter {更新版本的 Lanjut 修改了这封求职信} other {更新版本的 Lanjut 修改了这份简历}}",
       "outdatedBody": "这个标签页运行的是旧版本，所以没有保存你的最近一次更改。这样可以保护较新的更改不被覆盖。刷新页面以更新应用，然后继续编辑。",
       "outdatedBodyOffline": "这个标签页运行的是旧版本，所以没有保存你的最近一次更改。这样可以保护较新的更改不被覆盖。连接网络后刷新页面以更新应用。",
       "refresh": "刷新"
@@ -1878,13 +1878,13 @@
         "saving": "你最近的更改还没有保存。",
         "failed": "浏览器没能保存你最近的更改。存储空间可能已满或被禁用。",
         "outdated": "这个标签页运行的是旧版 Lanjut，无法保存你最近的更改。",
-        "changed": "另一个窗口修改了这份简历，所以这里无法保存最近的更改。",
-        "deleted": "另一个窗口删除了这份简历，所以这里无法保存最近的更改。",
+        "changed": "{item, select, letter {另一个窗口修改了这封求职信，所以这里无法保存最近的更改。} other {另一个窗口修改了这份简历，所以这里无法保存最近的更改。}}",
+        "deleted": "{item, select, letter {另一个窗口删除了这封求职信，所以这里无法保存最近的更改。} other {另一个窗口删除了这份简历，所以这里无法保存最近的更改。}}",
         "code": "代码里有一段文本存在错误，Lanjut 没有应用它。",
         "saved": "你的更改现在已保存。"
       },
       "dropNote": "如果不保存就继续，这些更改会丢失。已经保存的内容不受影响。",
-      "saveFailed": "保存没有成功，所以这份简历仍然打开着。"
+      "saveFailed": "{item, select, letter {保存没有成功，所以这封求职信仍然打开着。} other {保存没有成功，所以这份简历仍然打开着。}}"
     },
     "readiness": {
       "percent": "已就绪 {percent}%",
@@ -2197,15 +2197,15 @@
     "more": "以及另外 {count} 位"
   },
   "conflict": {
-    "changedTitle": "另一个窗口修改了这份{item, select, resume {简历} other {档案}}",
+    "changedTitle": "另一个窗口修改了{item, select, resume {这份简历} letter {这封求职信} other {这份档案}}",
     "changedDescription": "你在这个窗口里的最新修改没有保存。可以保留另一个窗口的版本，或者把你的版本另存为副本。",
     "keepOther": "保留另一个版本",
     "saveCopy": "把我的另存为副本",
-    "deletedTitle": "这份{item, select, resume {简历} other {档案}}已在另一个窗口中被删除",
+    "deletedTitle": "{item, select, resume {这份简历} letter {这封求职信} other {这份档案}}已在另一个窗口中被删除",
     "deletedDescription": "你在这个窗口里的修改没有保存。可以带着你的修改恢复它，或者关闭。",
     "restore": "恢复",
     "close": "关闭",
-    "frozenTitle": "这份{item, select, resume {简历} other {档案}}已在另一个窗口中打开",
+    "frozenTitle": "{item, select, resume {这份简历} letter {这封求职信} other {这份档案}}已在另一个窗口中打开",
     "frozenDescription": "同一时间只有一个窗口可以编辑，这样不会丢失任何修改。你在这里看到的内容可能已经过时。",
     "editHere": "在这里编辑"
   },
@@ -2382,6 +2382,73 @@
       "body": "正文",
       "closing": "结尾敬语",
       "signature": "落款姓名"
+    },
+    "views": {
+      "label": "工作区视图",
+      "resumes": "简历",
+      "letters": "求职信"
+    },
+    "library": {
+      "title": "求职信",
+      "all": "所有求职信",
+      "search": "搜索求职信",
+      "new": "新建求职信",
+      "noMatch": "没有与“{query}”匹配的求职信。",
+      "emptyTitle": "还没有求职信",
+      "emptyDescription": "求职信向一家公司说明你为什么想要这份工作，以及什么能证明你可以胜任。它不是必需的。职位要求时再写，或者在简历需要补充说明时写一封。",
+      "emptyAction": "写一封求职信",
+      "errorTitle": "无法加载你的求职信",
+      "errorDescription": "浏览器没有允许访问存储空间。刷新页面再试一次。",
+      "unreadableTitle": "部分求职信无法读取",
+      "unreadableDescription": "有 {count} 封求职信仍在这台设备上，但当前版本的 Lanjut 无法打开。刷新页面以更新应用。"
+    },
+    "create": {
+      "title": "新建求职信",
+      "description": "它会带上你的联系方式、称呼和结尾敬语。其余由你来写。",
+      "resume": "与这份简历一致",
+      "resumeHint": "复制它的联系方式、模板、字体和颜色。",
+      "resumeNone": "不选，使用我的档案",
+      "application": "来自跟踪器的职位",
+      "applicationHint": "自动填写公司和主题。",
+      "applicationNone": "暂无",
+      "applicationItem": "{company}，{role}",
+      "submit": "创建求职信",
+      "untitled": "未命名求职信",
+      "failed": "无法保存求职信。存储空间可能已满或被禁用。"
+    },
+    "editor": {
+      "title": "求职信编辑器",
+      "description": "编辑求职信的内容和外观，然后下载。",
+      "back": "所有求职信",
+      "rename": "重命名求职信",
+      "match": "与我的简历一致",
+      "matchHint": "重新采用简历的联系方式、模板、字体和颜色。你的文字保持不变，撤销可恢复原来的外观。",
+      "matchDone": "求职信现在与“{title}”一致。",
+      "matchFailed": "无法读取那份简历，求职信没有改变。",
+      "pages": "共 {count} 页。一页更容易阅读。",
+      "pagesShort": "{count} 页",
+      "notFound": "这台设备上没有这封求职信",
+      "notFoundHint": "它可能已被删除，或保存在另一个浏览器中。",
+      "today": "今天",
+      "clearDate": "移除日期",
+      "quickDates": "快捷日期",
+      "noDate": "无日期"
+    },
+    "panel": {
+      "to": "收件人",
+      "toHint": "谁会读这封信。不清楚的可以留空。",
+      "letter": "信件",
+      "letterHint": "三四个短段落就够了。",
+      "from": "你的信息",
+      "fromHint": "仅用于这封信的副本，你的简历不会改变。",
+      "optional": "可选",
+      "ideas": "每一段可以写什么",
+      "downloadHint": "文件在这台设备上生成。除非对方要求其他格式，否则发送 PDF。",
+      "downloadFailed": "无法生成文件，请重试。",
+      "match": "简历",
+      "matchWith": "要匹配的简历",
+      "matchNone": "请先保存一份简历，然后求职信才能采用它的外观。",
+      "matchPick": "选择一份简历"
     }
   }
 }

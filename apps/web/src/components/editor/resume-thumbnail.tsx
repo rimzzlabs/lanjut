@@ -1,5 +1,5 @@
 import type { TemplateId } from "@lanjut/resume/templates";
-import { type CSSProperties, useMemo } from "react";
+import { type CSSProperties, type ReactNode, useMemo } from "react";
 import { buildResumeBlocks } from "./resume-blocks";
 import { resumeColorAttributes } from "./resume-colors";
 import {
@@ -10,7 +10,7 @@ import {
 import { A4 } from "./resume-geometry";
 import { ResumeHeadingsContext } from "./resume-heading";
 import { ResumePage } from "./resume-page";
-import type { ResumePreview } from "./resume-preview";
+import type { ResumePreview, TypographySlice } from "./resume-preview";
 import { TEMPLATE_BLOCK_VIEWS } from "./templates/template-block-view";
 
 interface ResumeThumbnailProps {
@@ -50,6 +50,33 @@ export function ResumeThumbnail(props: ResumeThumbnailProps) {
   const blocks = useMemo(() => buildResumeBlocks(props.resume), [props.resume]);
   const BlockView = TEMPLATE_BLOCK_VIEWS[props.template];
 
+  return (
+    <PageThumbnail
+      look={props.resume}
+      template={props.template}
+      style={resumeTypographyStyle(props.resume, props.template)}
+    >
+      {blocks.map((block, index) => (
+        <div
+          key={block.id}
+          style={{ marginTop: index === 0 ? 0 : block.gapBefore }}
+        >
+          <BlockView block={block} />
+        </div>
+      ))}
+    </PageThumbnail>
+  );
+}
+
+interface PageThumbnailProps {
+  look: Pick<TypographySlice, "colors" | "language">;
+  template: TemplateId;
+  style: CSSProperties;
+  children: ReactNode;
+}
+
+/** The first page of a document, small and inert. */
+export function PageThumbnail(props: PageThumbnailProps) {
   // The page keeps its full A4 layout width under the scale transform. The
   // size container's inline-size containment stops that width from sizing an
   // auto track around the thumbnail. `data-nosnippet` keeps the sample text
@@ -61,23 +88,16 @@ export function ResumeThumbnail(props: ResumeThumbnailProps) {
       data-nosnippet
       data-template={props.template}
       className="pointer-events-none w-full select-none font-sans @container"
-      style={resumeTypographyStyle(props.resume, props.template)}
-      {...resumeColorAttributes(props.resume.colors)}
-      {...resumeScriptAttributes(props.resume.language)}
+      style={props.style}
+      {...resumeColorAttributes(props.look.colors)}
+      {...resumeScriptAttributes(props.look.language)}
     >
       <ResumeFontFaces />
       <ResumeHeadingsContext value={false}>
         <div style={FRAME_STYLE}>
           <div style={PAGE_STYLE}>
             <ResumePage page={1} total={1}>
-              {blocks.map((block, index) => (
-                <div
-                  key={block.id}
-                  style={{ marginTop: index === 0 ? 0 : block.gapBefore }}
-                >
-                  <BlockView block={block} />
-                </div>
-              ))}
+              {props.children}
             </ResumePage>
           </div>
         </div>
