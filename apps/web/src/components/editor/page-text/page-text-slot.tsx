@@ -21,11 +21,8 @@ import {
   type PageTextTarget,
   type PageTextView,
 } from "./page-text-context";
-import { pointedRange, selectedRange } from "./page-text-range";
+import { isDragged, pointedRange, selectedRange } from "./page-text-range";
 import { usePageTextWords } from "./use-page-text-label";
-
-/** A hand moves a little during a click. More than this is a drag. */
-const CLICK_SLOP_PX = 4;
 
 export const REST_RING =
   "rounded-xs outline-none not-data-quiet:focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2";
@@ -141,10 +138,7 @@ function PageTextBox(props: PageTextProps) {
     // selection, so there the pointer tells the place.
     const onLink =
       event.target instanceof Element && event.target.closest("a") !== null;
-    const isDrag =
-      Math.hypot(at.x - pressedAt.current.x, at.y - pressedAt.current.y) >
-      CLICK_SLOP_PX;
-    if (onLink && !isDrag && !event.shiftKey) {
+    if (onLink && !isDragged(pressedAt.current, at) && !event.shiftKey) {
       open(pointedRange(box, at), true);
       return;
     }
@@ -194,7 +188,8 @@ function PageTextBox(props: PageTextProps) {
       onAuxClick={(event) => event.preventDefault()}
       onKeyDown={onKeyDown}
       onFocus={() => {
-        if (page.opensOnFocus.current) open(null);
+        const arrival = page.opensOnFocus.current;
+        if (arrival) open(arrival.range, arrival.byPointer);
       }}
       onBlur={page.endRest}
     >

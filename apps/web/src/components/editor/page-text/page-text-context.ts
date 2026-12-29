@@ -43,6 +43,9 @@ export interface PageTextView {
   placed: () => void;
 }
 
+/** How a key or a click beside the texts brings the person into a text. */
+export type PageTextArrival = Pick<PageTextRequest, "range" | "byPointer">;
+
 export interface PageTextMove {
   from: HTMLElement;
   direction: 1 | -1;
@@ -58,8 +61,8 @@ export interface PageTextPage {
   restingId: string | null;
   /** The text that takes the focus back with no ring, after a mouse opened it. */
   quietId: string | null;
-  /** Set while a key moves on from a text in use: the next one opens there. */
-  opensOnFocus: RefObject<boolean>;
+  /** Set while a key or a click moves the focus to a text that must open. */
+  opensOnFocus: RefObject<PageTextArrival | null>;
   /** Goes on to the next text, also from a date that Tab came to. */
   step: (move: PageTextMove) => boolean;
   /** The date or contact that Tab came to from an open text. */

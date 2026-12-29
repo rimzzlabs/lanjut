@@ -454,7 +454,8 @@ editorial
 - From `xl`, every text of the person on the preview is editable in place. The
   headings of the core sections are not: they stay plain headings.
   - Texts (names, titles, companies, locations, descriptions) show the text cursor,
-    and a click puts the caret at that place. A text in use shows the caret only: no
+    and a click puts the caret at that place. The text cursor covers the whole page,
+    and a click beside the texts goes to the nearest one. A text in use shows the caret only: no
     border, no ring, no background, and no change of its line breaks or height.
   - The caret is drawn: 2.5px wide at every page scale, 1.2 times the letter size, in
     `--primary`. It blinks, and stays solid with reduced motion.

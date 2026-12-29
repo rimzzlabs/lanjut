@@ -1,5 +1,6 @@
 import { A, S } from "@mobily/ts-belt";
 import type { TextPoint, TextRange } from "@/lib/page-text-document";
+import type { PagePoint } from "@/lib/page-text-nearest";
 
 /** The printed lines of a text, in the order that `textLines` reads the document. */
 function printedLines(box: Element): ReadonlyArray<Element> {
@@ -24,9 +25,11 @@ function pointIn(
   return { line: index, offset: before.toString().length };
 }
 
-interface PagePoint {
-  x: number;
-  y: number;
+/** A hand moves a little during a click. More than this is a drag. */
+const CLICK_SLOP_PX = 4;
+
+export function isDragged(from: PagePoint, to: PagePoint): boolean {
+  return Math.hypot(to.x - from.x, to.y - from.y) > CLICK_SLOP_PX;
 }
 
 /** The place in a printed text under the pointer. Older Safari has its own call. */

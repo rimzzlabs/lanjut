@@ -13,6 +13,7 @@ import { isEntryBlank, isPrintedEmpty } from "@/lib/page-text-print";
 import { useResumeStore } from "@/lib/store";
 import type { PageFieldPanelProps } from "./page-field-panel";
 import type {
+  PageTextArrival,
   PageTextMove,
   PageTextPage,
   PageTextRequest,
@@ -21,6 +22,7 @@ import type {
   PageTextView,
 } from "./page-text-context";
 import type { PageTextEditorProps } from "./page-text-editor";
+import { usePageTextPress } from "./use-page-text-press";
 
 // TipTap and the popovers load when the pointer or the focus comes to the
 // page, never on the editor's first paint.
@@ -72,7 +74,7 @@ export function usePageText(params: UsePageTextParams) {
   const paperRef = useRef<HTMLDivElement>(null);
   // Never used twice, so a late call for a closed text finds no other one.
   const lastId = useRef(0);
-  const opensOnFocus = useRef(false);
+  const opensOnFocus = useRef<PageTextArrival | null>(null);
   const tabbedId = useRef<string | null>(null);
   const [blanked, setBlanked] = useState<ReadonlyArray<PageTextAddress>>([]);
   const [parts, setParts] = useState<PageParts | null>(null);
@@ -106,9 +108,9 @@ export function usePageText(params: UsePageTextParams) {
           );
     return O.mapWithDefault(next, false, (element) => {
       tabbedId.current = element.dataset.pageText ?? null;
-      opensOnFocus.current = true;
+      opensOnFocus.current = { range: null, byPointer: false };
       element.focus();
-      opensOnFocus.current = false;
+      opensOnFocus.current = null;
       return true;
     });
   }, []);
@@ -145,6 +147,12 @@ export function usePageText(params: UsePageTextParams) {
     };
   }, [editable, resume, session, view, field, restingId, quietId, step]);
 
+  const press = usePageTextPress({
+    editable,
+    isPicking: field !== null,
+    opensOnFocus,
+  });
+
   /** Closes the text. A late call for a text that is closed already does nothing. */
   const end = (ended: PageTextSession, reason: "leave" | "escape") => {
     setCurrent((current) =>
@@ -175,6 +183,7 @@ export function usePageText(params: UsePageTextParams) {
     field,
     parts,
     paperRef,
+    press,
     setView,
     end,
     step,

@@ -1,5 +1,6 @@
 import type { Resume } from "@lanjut/resume";
 import { resolveTemplateId } from "@lanjut/resume/templates";
+import { cn } from "@lanjut/ui/lib/utils";
 import { A } from "@mobily/ts-belt";
 import { useMemo } from "react";
 import { useTranslations } from "use-intl";
@@ -65,7 +66,11 @@ export function EditorPaper(props: { resume: Resume }) {
       ref={text.paperRef}
       tabIndex={editable ? -1 : undefined}
       data-template={template}
-      className="relative outline-none"
+      className={cn(
+        "relative outline-none",
+        editable && "**:data-[slot=resume-page]:cursor-text",
+      )}
+      {...text.press}
       onPointerEnter={editable ? text.prepare : undefined}
       onFocusCapture={editable ? text.prepare : undefined}
     >
