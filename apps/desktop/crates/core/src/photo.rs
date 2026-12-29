@@ -27,6 +27,35 @@ pub fn square(data_url: &str) -> Option<image::RgbaImage> {
     Some(photo.crop_imm(x, y, side, side).to_rgba8())
 }
 
+const SIDE: u32 = 256;
+const QUALITY: u8 = 85;
+
+/// An image file as the photo of a résumé: a square of 256px on white, as a
+/// JPEG data URL. Nothing for a file that is no image.
+pub fn from_file(bytes: &[u8]) -> Option<String> {
+    let photo = image::load_from_memory(bytes).ok()?;
+    let side = photo.width().min(photo.height());
+    let x = (photo.width() - side) / 2;
+    let y = (photo.height() - side) / 2;
+    let photo = photo
+        .crop_imm(x, y, side, side)
+        .resize_exact(SIDE, SIDE, image::imageops::FilterType::Triangle)
+        .to_rgba8();
+    let flat = image::RgbImage::from_fn(SIDE, SIDE, |x, y| {
+        let [red, green, blue, alpha] = photo.get_pixel(x, y).0;
+        let on_white = |channel: u8| {
+            let alpha = u16::from(alpha);
+            ((u16::from(channel) * alpha + 255 * (255 - alpha)) / 255) as u8
+        };
+        image::Rgb([red, green, blue].map(on_white))
+    });
+    let mut file = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut file, QUALITY)
+        .encode_image(&flat)
+        .ok()?;
+    Some(format!("data:image/jpeg;base64,{}", STANDARD.encode(file)))
+}
+
 fn bytes_of(data_url: &str) -> Option<(PhotoKind, Vec<u8>)> {
     let kinds = [
         ("data:image/jpeg;base64,", PhotoKind::Jpeg),

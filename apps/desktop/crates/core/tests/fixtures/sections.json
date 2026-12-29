@@ -1,0 +1,343 @@
+{
+  "orders": {
+    "experience-first": [
+      "summary",
+      "experience",
+      "internship",
+      "projects",
+      "organizations",
+      "education",
+      "certifications",
+      "skills",
+      "languages",
+      "custom"
+    ],
+    "skills-first": [
+      "summary",
+      "skills",
+      "experience",
+      "internship",
+      "projects",
+      "organizations",
+      "education",
+      "certifications",
+      "languages",
+      "custom"
+    ]
+  },
+  "custom": [
+    {
+      "section": {
+        "id": "s-custom-list",
+        "type": "custom",
+        "title": "Awards",
+        "variant": "list",
+        "entries": [
+          {
+            "id": "award-1",
+            "fields": {
+              "title": {
+                "kind": "plain",
+                "value": "Best paper"
+              },
+              "subtitle": {
+                "kind": "plain",
+                "value": "ICML"
+              },
+              "startDate": {
+                "kind": "plain",
+                "value": "Aug 2024"
+              },
+              "endDate": {
+                "kind": "plain",
+                "value": ""
+              },
+              "description": {
+                "kind": "richtext",
+                "value": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "orderedList",
+                      "content": [
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "First"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "listItem",
+                          "content": [
+                            {
+                              "type": "paragraph",
+                              "content": [
+                                {
+                                  "type": "text",
+                                  "text": "Second",
+                                  "marks": [
+                                    {
+                                      "type": "bold"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "text",
+                                  "text": " item"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "list": [
+        {
+          "title": {
+            "kind": "plain",
+            "value": "Best paper"
+          },
+          "subtitle": {
+            "kind": "plain",
+            "value": "ICML"
+          },
+          "startDate": {
+            "kind": "plain",
+            "value": "Aug 2024"
+          },
+          "endDate": {
+            "kind": "plain",
+            "value": ""
+          },
+          "description": {
+            "kind": "richtext",
+            "value": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "orderedList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "First"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Second",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " item"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "rich": [
+        {
+          "body": {
+            "kind": "richtext",
+            "value": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Best paper",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": " ICML, Aug 2024"
+                    }
+                  ]
+                },
+                {
+                  "type": "orderedList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "First"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Second",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                }
+                              ]
+                            },
+                            {
+                              "type": "text",
+                              "text": " item"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "section": {
+        "id": "s-custom-rich",
+        "type": "custom",
+        "title": "Hobbies",
+        "variant": "rich",
+        "entries": [
+          {
+            "id": "hobby",
+            "fields": {
+              "body": {
+                "kind": "richtext",
+                "value": {
+                  "type": "doc",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "content": [
+                        {
+                          "type": "text",
+                          "text": "Climbing 🧗 and 山登り"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      },
+      "list": [
+        {
+          "title": {
+            "kind": "plain",
+            "value": ""
+          },
+          "subtitle": {
+            "kind": "plain",
+            "value": ""
+          },
+          "startDate": {
+            "kind": "plain",
+            "value": ""
+          },
+          "endDate": {
+            "kind": "plain",
+            "value": ""
+          },
+          "description": {
+            "kind": "richtext",
+            "value": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Climbing 🧗 and 山登り"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "rich": [
+        {
+          "body": {
+            "kind": "richtext",
+            "value": {
+              "type": "doc",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Climbing 🧗 and 山登り"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

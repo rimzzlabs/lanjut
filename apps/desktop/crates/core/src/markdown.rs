@@ -291,7 +291,7 @@ fn text_node(run: &Run) -> Value {
     json!({ "type": "text", "text": run.text, "marks": marks })
 }
 
-fn paragraph_node(runs: &[Run]) -> Value {
+pub(crate) fn paragraph_node(runs: &[Run]) -> Value {
     let content: Vec<_> = runs.iter().map(text_node).collect();
     json!({ "type": "paragraph", "content": content })
 }
@@ -335,28 +335,28 @@ pub fn edit_markdown(current: Option<&Value>, text: &str) -> Value {
     else {
         return next;
     };
-    let old: Vec<_> = old
-        .iter()
-        .filter_map(|node| Some((block_markdown(&block_of(node)?), node)))
-        .collect();
-    let Some(content) = next.get_mut("content").and_then(Value::as_array_mut) else {
-        return next;
-    };
-    let new: Vec<_> = content
-        .iter()
-        .map(|node| block_of(node).as_ref().map(block_markdown))
-        .collect();
-    let same = |a: usize, b: usize| new[a].as_deref() == Some(old[b].0.as_str());
-    let shortest = new.len().min(old.len());
-    let head = (0..shortest).take_while(|i| same(*i, *i)).count();
-    let tail = (0..shortest - head)
-        .take_while(|i| same(new.len() - 1 - i, old.len() - 1 - i))
-        .count();
-    for i in 0..head {
-        content[i] = old[i].1.clone();
-    }
-    for i in 0..tail {
-        content[new.len() - 1 - i] = old[old.len() - 1 - i].1.clone();
+    let old: Vec<_> = old.iter().filter(|node| block_of(node).is_some()).collect();
+    if let Some(content) = next.get_mut("content").and_then(Value::as_array_mut) {
+        keep_unchanged(&old, content);
     }
     next
+}
+
+/// Puts the old node back for each block at the start and at the end that
+/// reads the same.
+pub(crate) fn keep_unchanged(old: &[&Value], content: &mut [Value]) {
+    let read = |node: &Value| block_of(node).as_ref().map(block_markdown);
+    let before: Vec<_> = old.iter().map(|node| read(node)).collect();
+    let new: Vec<_> = content.iter().map(read).collect();
+    let shortest = new.len().min(old.len());
+    let head = (0..shortest).take_while(|i| new[*i] == before[*i]).count();
+    let tail = (0..shortest - head)
+        .take_while(|i| new[new.len() - 1 - i] == before[old.len() - 1 - i])
+        .count();
+    for i in 0..head {
+        content[i] = old[i].clone();
+    }
+    for i in 0..tail {
+        content[new.len() - 1 - i] = old[old.len() - 1 - i].clone();
+    }
 }

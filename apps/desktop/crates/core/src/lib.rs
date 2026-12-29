@@ -3,7 +3,7 @@
 
 pub mod backup;
 pub mod colors;
-mod dates;
+pub mod dates;
 pub mod edit;
 pub mod export_text;
 pub mod fonts;
@@ -21,8 +21,11 @@ pub mod photo;
 pub mod readiness;
 pub mod registry;
 pub mod rich;
+pub mod rich_edit;
 pub mod scene;
+pub mod sections;
 pub mod session;
 pub mod store;
+pub mod styling;
 mod text;
 pub mod view;

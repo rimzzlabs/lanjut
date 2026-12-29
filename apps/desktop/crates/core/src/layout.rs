@@ -60,6 +60,14 @@ impl Template {
     }
 
     /// The template that draws a résumé. Awal stands in for the others.
+    /// The line height of the body text when the résumé sets none.
+    pub const fn line_height(self) -> f64 {
+        match self {
+            Self::Awal | Self::Ketat => 1.4,
+            Self::Klasik => 1.45,
+        }
+    }
+
     pub fn of(resume: &Resume) -> Self {
         Self::parse(&resume.template_id).unwrap_or(Self::Awal)
     }
@@ -758,15 +766,10 @@ fn families(page: &Page) -> (&'static str, &'static str) {
 pub fn pages(resume: &Resume, template: Template) -> Vec<Scene> {
     let page = page_of(resume);
     let (sans, serif) = families(&page);
-    let base = if template == Template::Klasik {
-        1.45
-    } else {
-        1.4
-    };
     let painter = Painter {
         page: &page,
         template,
-        line_height: page.line_height.unwrap_or(base),
+        line_height: page.line_height.unwrap_or(template.line_height() as f32),
         sans,
         serif,
     };

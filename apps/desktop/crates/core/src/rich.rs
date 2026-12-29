@@ -65,7 +65,7 @@ fn collect_runs(node: &Value, runs: &mut Vec<Run>) {
     }
 }
 
-fn runs_of(node: &Value) -> Vec<Run> {
+pub(crate) fn runs_of(node: &Value) -> Vec<Run> {
     let mut runs = Vec::new();
     collect_runs(node, &mut runs);
     runs

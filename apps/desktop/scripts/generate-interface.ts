@@ -20,7 +20,13 @@ const REGULAR =
   "ArrowCounterClockwise ArrowLeft ArrowRight ArrowSquareOut ArrowUUpLeft ArrowUUpRight ArrowUpRight ArrowsDownUp ArrowsLeftRight ArrowsOutLineVertical Backpack Briefcase CaretDown CaretLeft CaretRight CaretUp Certificate ChatCircleText Check CheckCircle CircleDashed CircleHalf ClipboardText Copy DotsSixVertical DotsThree DownloadSimple EnvelopeSimple Eye EyeClosed FileArrowUp FileDashed FilePlus FileText FloppyDisk FolderSimple FunnelSimple GearSix Globe GraduationCap Image Info Kanban Laptop Layout Link ListBullets ListNumbers MagnifyingGlass MapPin Moon Newspaper Palette PencilSimple Plus Question Scroll ShareNetwork SidebarSimple SlidersHorizontal Sparkle SquaresFour Stack Sun Tag TextAa TextB TextItalic Translate Trash TrayArrowDown TrayArrowUp UploadSimple User UserCircle UserPlus Users Warning WarningCircle X".split(
     " ",
   );
-const BOLD = ["Check", "DotsThreeVertical", "ArrowsLeftRight", "PencilSimple", "GearSix"];
+const BOLD = [
+  "Check",
+  "DotsThreeVertical",
+  "ArrowsLeftRight",
+  "PencilSimple",
+  "GearSix",
+];
 
 const fileName = (name: string) =>
   name.replace(/(?<!^)([A-Z])/g, "-$1").toLowerCase();

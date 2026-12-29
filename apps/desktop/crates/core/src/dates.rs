@@ -26,6 +26,16 @@ fn month_index(month: &str) -> Option<usize> {
     MONTHS.iter().position(|known| *known == month)
 }
 
+/// The month and the year of a stored date, each when it has one.
+pub fn month_and_year(value: &str) -> (Option<&str>, Option<&str>) {
+    parts(value)
+}
+
+/// A stored date from its parts, such as `Jan 2020` or `2020`.
+pub fn from_parts(month: Option<&str>, year: Option<&str>) -> String {
+    join_present(&[month.unwrap_or(""), year.unwrap_or("")], " ")
+}
+
 /// A stored date in the words of the document's language.
 pub fn localize(value: &str, labels: &Labels) -> String {
     let value = js_trim(value);

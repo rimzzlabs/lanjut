@@ -9,7 +9,17 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { createApplication } from "../../../packages/resume/src/application";
 import { profileBackupToJson } from "../../../packages/resume/src/backup/profile-backup";
+import { convertCustomSection } from "../../../packages/resume/src/custom-section";
 import { FIELD_SAMPLES } from "../../../packages/resume/src/field-samples";
+import {
+  isLinkUnusable,
+  isOffPrefix,
+  LINK_PLATFORMS,
+  linkFromHandle,
+  linkHandle,
+  linkPrefix,
+  switchLinkPlatform,
+} from "../../../packages/resume/src/header-links";
 import { resumeToJson } from "../../../packages/resume/src/interchange/json";
 import {
   markdownToTiptap,
@@ -19,6 +29,7 @@ import { validateInterchange } from "../../../packages/resume/src/interchange/va
 import { createProfile } from "../../../packages/resume/src/profile";
 import { measureReadiness } from "../../../packages/resume/src/readiness";
 import { SAMPLE_RESUMES } from "../../../packages/resume/src/samples";
+import { SECTION_ORDER_PRESETS } from "../../../packages/resume/src/schema-registry";
 import type { Resume } from "../../../packages/resume/src/types";
 import { resumeToPreview } from "../../web/src/components/editor/resume-to-preview";
 import { resumeToText } from "../../web/src/components/editor/resume-to-text";
@@ -163,6 +174,60 @@ writeJson(
     return { markdown, doc, back: tiptapToMarkdown(doc) };
   }),
 );
+
+const ADDRESSES = [
+  "",
+  "jane",
+  "jane.dev",
+  "https://www.github.com/jane",
+  "linkedin.com/in/jane",
+  "https://linkedin.com/company/acme",
+  "http://localhost:3000",
+  "youtu.be/abc",
+  "Medium.com/@jane",
+  "not an address",
+];
+const PLATFORM_IDS = LINK_PLATFORMS.map((platform) => platform.id);
+writeJson(join(FIXTURES, "links.json"), {
+  prefixes: Object.fromEntries(
+    PLATFORM_IDS.map((id) => [id, linkPrefix(id) ?? null]),
+  ),
+  cases: PLATFORM_IDS.flatMap((platform) =>
+    ADDRESSES.map((url) => {
+      const link = { id: "x", platform, url };
+      return {
+        platform,
+        url,
+        handle: linkHandle(platform, url),
+        offPrefix: isOffPrefix(platform, url),
+        fromHandle: linkFromHandle(platform, url),
+        unusable: isLinkUnusable(link),
+        switched: Object.fromEntries(
+          ["website", "github", "medium", "substack"].map((next) => [
+            next,
+            switchLinkPlatform(
+              link,
+              next as (typeof PLATFORM_IDS)[number],
+              undefined,
+            ).url,
+          ]),
+        ),
+      };
+    }),
+  ),
+});
+
+const CUSTOM = HARD_RESUME.sections.filter(
+  (section) => section.type === "custom",
+);
+writeJson(join(FIXTURES, "sections.json"), {
+  orders: SECTION_ORDER_PRESETS,
+  custom: CUSTOM.map((section) => ({
+    section,
+    list: convertCustomSection(section, "list").entries.map((e) => e.fields),
+    rich: convertCustomSection(section, "rich").entries.map((e) => e.fields),
+  })),
+});
 
 const base = { format: "lanjut-resume", version: 1 };
 const INVALID: ReadonlyArray<unknown> = [
