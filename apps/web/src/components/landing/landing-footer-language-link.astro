@@ -1,0 +1,22 @@
+---
+import { type Locale, localizePath } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+
+interface Props {
+  language: Locale;
+  current: boolean;
+  linkClass: string;
+}
+
+const { language, current, linkClass } = Astro.props;
+---
+
+<a
+  href={localizePath("/", language)}
+  hreflang={language}
+  lang={language}
+  aria-current={current ? "true" : undefined}
+  class:list={[linkClass, "text-white/55 sm:w-auto", current && "font-medium text-white"]}
+>
+  {getTranslator(language, "language")(language)}
+</a>

@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Ein frischer neuer Look",
-            "description": "Lanjut hat ein neues Blau, ein neues Logo und eine neue Startseite, die schneller lädt und auch auf dem Handy flüssig scrollt. Auch beim Arbeiten bewegen sich die Seiten geschmeidiger. Die Startseite zeigt außerdem, wie sich Lanjut von typischen Bezahl-Tools unterscheidet."
+            "description": "Lanjut hat ein neues Blau, ein neues Logo und eine neue Startseite, die schneller lädt und auch auf dem Handy flüssig scrollt. Auch beim Arbeiten bewegen sich die Seiten geschmeidiger. Die Startseite zeigt außerdem, wie sich Lanjut von typischen Bezahl-Tools unterscheidet. Die Sprachlisten sind dort kürzer: Du siehst ein paar Sprachen, der Rest ist einen Fingertipp entfernt."
           },
           {
             "title": "Vorlagen für dein Fachgebiet",
@@ -2038,6 +2038,7 @@
       "languages": "Sprachen",
       "resources": "Ressourcen",
       "openSource": "Open Source",
+      "moreLanguages": "{count, plural, one {weitere Sprache} other {weitere Sprachen}}",
       "supportNote": "Lanjut ist kostenlos. Eine Spende hilft, dass es so bleibt.",
       "allGuides": "Alle Ratgeber",
       "contribute": "Mitmachen"

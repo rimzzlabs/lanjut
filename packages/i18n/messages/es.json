@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Un aspecto totalmente nuevo",
-            "description": "Lanjut estrena color azul, logotipo y una página de inicio que carga más rápido y se desplaza con fluidez, incluso en el móvil. Las páginas se mueven con más suavidad mientras trabajas. La página de inicio también muestra cómo se compara Lanjut con los creadores de pago típicos."
+            "description": "Lanjut estrena color azul, logotipo y una página de inicio que carga más rápido y se desplaza con fluidez, incluso en el móvil. Las páginas se mueven con más suavidad mientras trabajas. La página de inicio también muestra cómo se compara Lanjut con los creadores de pago típicos. Sus listas de idiomas son más cortas: muestran algunos, y el resto está a un toque."
           },
           {
             "title": "Plantillas para tu sector",
@@ -2038,6 +2038,7 @@
       "languages": "Idiomas",
       "resources": "Recursos",
       "openSource": "Código abierto",
+      "moreLanguages": "{count, plural, one {idioma más} other {idiomas más}}",
       "supportNote": "Lanjut es gratis. Una donación ayuda a que siga así.",
       "allGuides": "Todas las guías",
       "contribute": "Contribuir"

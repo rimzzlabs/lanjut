@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Tampilan baru",
-            "description": "Lanjut punya warna biru baru, logo baru, dan halaman depan baru yang lebih cepat dibuka dan mulus di-scroll, di HP juga. Perpindahan halaman juga makin halus. Halaman utama juga menunjukkan perbandingan Lanjut dengan pembuat CV berbayar pada umumnya."
+            "description": "Lanjut punya warna biru baru, logo baru, dan halaman depan baru yang lebih cepat dibuka dan mulus di-scroll, di HP juga. Perpindahan halaman juga makin halus. Halaman utama juga menunjukkan perbandingan Lanjut dengan pembuat CV berbayar pada umumnya. Daftar bahasanya juga lebih ringkas: beberapa bahasa langsung kelihatan, sisanya tinggal sekali ketuk."
           },
           {
             "title": "Template sesuai bidangmu",
@@ -2038,6 +2038,7 @@
       "languages": "Bahasa",
       "resources": "Info & panduan",
       "openSource": "Open source",
+      "moreLanguages": "bahasa lainnya",
       "supportNote": "Lanjut gratis. Donasi bantu biar tetap gratis.",
       "allGuides": "Semua panduan",
       "contribute": "Kontribusi"

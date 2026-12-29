@@ -8,6 +8,9 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@lanjut/ui/components/dropdown-menu";
 import {
@@ -92,16 +95,27 @@ function SiteSettingsLanguage() {
   const { locale, switchLocale } = useLocaleSwitch();
 
   return (
-    <DropdownMenuGroup>
-      <DropdownMenuLabel>{t("label")}</DropdownMenuLabel>
-      <DropdownMenuRadioGroup value={locale} onValueChange={switchLocale}>
-        {routing.locales.map((item) => (
-          <DropdownMenuRadioItem key={item} value={item}>
-            <TranslateIcon /> {t(item)}
-          </DropdownMenuRadioItem>
-        ))}
-      </DropdownMenuRadioGroup>
-    </DropdownMenuGroup>
+    <DropdownMenuSub>
+      <DropdownMenuSubTrigger className="[&>svg:last-child]:rotate-180">
+        <TranslateIcon />
+        {t("label")}
+        <span className="ml-auto pl-4 text-muted-foreground">{t(locale)}</span>
+      </DropdownMenuSubTrigger>
+      {/* With no room at either side, as on a phone, it opens above the row. */}
+      <DropdownMenuSubContent side="left" sideOffset={6}>
+        <DropdownMenuRadioGroup
+          aria-label={t("label")}
+          value={locale}
+          onValueChange={switchLocale}
+        >
+          {routing.locales.map((item) => (
+            <DropdownMenuRadioItem key={item} value={item}>
+              {t(item)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuSubContent>
+    </DropdownMenuSub>
   );
 }
 

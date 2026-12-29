@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "A fresh new look",
-            "description": "Lanjut has a new blue color, a new logo, and a new home page that loads faster and scrolls smoothly, even on a phone. Pages move more smoothly as you work. The home page also shows how Lanjut compares with typical paid builders."
+            "description": "Lanjut has a new blue color, a new logo, and a new home page that loads faster and scrolls smoothly, even on a phone. Pages move more smoothly as you work. The home page also shows how Lanjut compares with typical paid builders. Its language lists are shorter: they show a few languages, and the rest are one tap away."
           },
           {
             "title": "Templates for your field",
@@ -2038,6 +2038,7 @@
       "languages": "Languages",
       "resources": "Resources",
       "openSource": "Open source",
+      "moreLanguages": "{count, plural, one {more language} other {more languages}}",
       "supportNote": "Lanjut is free. A donation helps keep it that way.",
       "allGuides": "All guides",
       "contribute": "Contribute"

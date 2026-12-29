@@ -3,8 +3,9 @@ import { type Locale, routing } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
 import { fieldSample } from "@lanjut/resume/field-samples";
 import { plainOf } from "@lanjut/resume/readiness-sample";
-import { A, pipe } from "@mobily/ts-belt";
+import { A } from "@mobily/ts-belt";
 import { UserIcon, WifiSlashIcon } from "@phosphor-icons/react";
+import { splitLanguages } from "@/lib/language-list";
 import LandingFeatureExtra from "./landing-feature-extra.astro";
 
 interface Props {
@@ -14,12 +15,13 @@ interface Props {
 const { locale } = Astro.props;
 const t = getTranslator(locale, "landing.free");
 const nurse = fieldSample("healthcare", locale).header.fields;
-// Each language by its own name, the page's language first.
-const languages = pipe(
-  routing.locales,
-  A.sort((a, b) => Number(b === locale) - Number(a === locale)),
-  A.map((code) => ({ code, name: getTranslator(code, "language")(code) })),
-);
+const { shown, rest } = splitLanguages(routing.locales, locale);
+// Each language by its own name.
+const languages = A.map(shown, (code) => ({
+  code,
+  name: getTranslator(code, "language")(code),
+}));
+const restCount = A.length(rest);
 ---
 
 {/* The three smaller features in one row of plain text, so they read as the
@@ -61,6 +63,16 @@ const languages = pipe(
             {language.name}
           </li>
         ))
+      }
+      {
+        restCount > 0 && (
+          <li
+            style={`--cue: ${A.length(languages)}`}
+            class="landing-cue-rise text-muted-foreground"
+          >
+            +{restCount}
+          </li>
+        )
       }
     </ul>
   </LandingFeatureExtra>
