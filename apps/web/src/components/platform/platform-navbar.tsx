@@ -23,13 +23,9 @@ export function PlatformNavbar() {
         <div className="max-md:hidden">
           <PlatformNavbarBreadcrumb />
         </div>
-        {view === "editor" && (
-          <div className="ml-2 inline-flex">
-            <EditorSaveStatus />
-          </div>
-        )}
 
         <div className="inline-flex items-center gap-2 ml-auto">
+          {view === "editor" && <EditorSaveStatus />}
           <ExternalLink
             href={REPO_URL}
             className={cn(

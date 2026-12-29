@@ -201,7 +201,7 @@
           },
           {
             "title": "Travaillez sur plusieurs CV à la fois",
-            "description": "L'éditeur a maintenant des onglets, comme votre navigateur. Chaque CV s'ouvre dans son onglet, et le bouton + à côté ouvre un CV enregistré ou en crée un nouveau. Lanjut enregistre avant de changer d'onglet et vous demande votre avis avant de fermer un onglet non enregistré. Vos onglets reviennent après un rechargement de la page. Faites glisser un onglet pour le déplacer, double-cliquez dessus pour le renommer, ou faites un clic droit pour dupliquer ou supprimer le CV."
+            "description": "L'éditeur a maintenant des onglets, comme votre navigateur. Chaque CV s'ouvre dans son onglet, et le bouton + à côté ouvre un CV enregistré ou en crée un nouveau. Lanjut enregistre avant de changer d'onglet et vous demande votre avis avant de fermer un onglet non enregistré. L'icône de l'onglet tourne pendant l'enregistrement, puis devient une coche quand c'est enregistré. Vos onglets reviennent après un rechargement de la page. Faites glisser un onglet pour le déplacer, double-cliquez dessus pour le renommer, ou faites un clic droit pour dupliquer ou supprimer le CV."
           },
           {
             "title": "Espace de travail et Paramètres",
@@ -1809,8 +1809,6 @@
     },
     "saveStatus": {
       "saved": "Enregistré en local",
-      "savedShort": "Enregistré",
-      "saving": "Enregistrement…",
       "failed": "Non enregistré",
       "failedTitle": "Ce navigateur n'a pas enregistré votre dernière modification",
       "failedBody": "Le stockage est peut-être plein ou bloqué, par exemple en navigation privée. Vos modifications sont toujours à l'écran. Téléchargez une copie depuis l'onglet Document avant de fermer cette page.",
