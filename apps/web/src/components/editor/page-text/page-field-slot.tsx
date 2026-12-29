@@ -4,6 +4,7 @@ import { O, S } from "@mobily/ts-belt";
 import { type ReactNode, use } from "react";
 import { useTranslations } from "use-intl";
 import {
+  isMenuPart,
   type PagePart,
   type PageTextPlace,
   pageTextAddress,
@@ -11,6 +12,7 @@ import {
   plainText,
 } from "@/lib/page-text";
 import { PrintedField, type ResumeFieldProps } from "../resume-field";
+import { PageMenuAdd, PageMenuButton } from "./page-menu-button";
 import {
   PageTextBlockContext,
   type PageTextPage,
@@ -48,11 +50,17 @@ export function PageFieldSlot(props: ResumeFieldProps) {
   if (!page || O.isNone(address)) return <PrintedField {...props} />;
 
   const id = pageTextId(place);
-  if (page.open?.id !== id && isBlank(props.children)) {
+  const isMenu = isMenuPart(props.part);
+  if (!isMenu && page.open?.id !== id && isBlank(props.children)) {
     return <PrintedField {...props} />;
   }
   const { label } = words(page.resume, place, address);
   const target = { id, place, address, label };
+  if (isMenu) {
+    const value = String(props.children ?? "");
+    const Button = isBlank(value) ? PageMenuAdd : PageMenuButton;
+    return <Button page={page} target={target} value={value} />;
+  }
   // A link on this page is text to edit, so it keeps only its look.
   const className = cn(props.href && ["resume-link", props.className]);
 

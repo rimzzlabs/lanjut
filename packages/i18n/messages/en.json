@@ -1729,7 +1729,11 @@
       "of": "{label}, {subject}",
       "value": "{label}: {value}",
       "shownText": "Text on the page",
-      "addLink": "Add link"
+      "addLink": "Add link",
+      "addLevel": "Add level",
+      "addDate": "Add date",
+      "addStartDate": "Add start date",
+      "addEndDate": "Add end date"
     },
     "custom": {
       "defaultTitle": "Custom section",

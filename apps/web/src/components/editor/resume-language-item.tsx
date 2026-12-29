@@ -1,4 +1,4 @@
-import { ResumeField } from "./resume-field";
+import { ResumeField, ResumeLevelSlot } from "./resume-field";
 import type { LanguageItemView } from "./resume-preview";
 
 export function ResumeLanguageItem(props: LanguageItemView) {
@@ -8,9 +8,14 @@ export function ResumeLanguageItem(props: LanguageItemView) {
         <ResumeField part="itemName" itemId={props.id}>
           {props.name}
         </ResumeField>
+        {!props.proficiency && <ResumeLevelSlot itemId={props.id} />}
       </span>
       {props.proficiency && (
-        <span className="text-muted-foreground">{props.proficiency}</span>
+        <span className="text-muted-foreground">
+          <ResumeField part="level" itemId={props.id}>
+            {props.proficiency}
+          </ResumeField>
+        </span>
       )}
     </li>
   );

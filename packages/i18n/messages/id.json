@@ -1729,7 +1729,11 @@
       "of": "{label}, {subject}",
       "value": "{label}: {value}",
       "shownText": "Teks di halaman",
-      "addLink": "Tambah tautan"
+      "addLink": "Tambah tautan",
+      "addLevel": "Tambah tingkat",
+      "addDate": "Tambah tanggal",
+      "addStartDate": "Tambah tanggal mulai",
+      "addEndDate": "Tambah tanggal selesai"
     },
     "custom": {
       "defaultTitle": "Bagian khusus",

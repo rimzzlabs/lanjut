@@ -8,6 +8,7 @@ import { O } from "@mobily/ts-belt";
 import { useRef, useState } from "react";
 import { type PageTextAddress, readPageLink } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
+import { buildAnchor } from "./page-anchor";
 import { PageFieldInputs } from "./page-field-inputs";
 import type { PageTextTarget } from "./page-text-context";
 
@@ -16,18 +17,6 @@ export interface PageFieldPanelProps {
   /** The printed value now. Null while the page does not show it. */
   find: () => HTMLElement | null;
   onEnd: () => void;
-}
-
-/** Follows the printed value, and stays at its last place when it is gone. */
-function buildAnchor(find: () => HTMLElement | null) {
-  const last = { rect: new DOMRect() };
-  return {
-    getBoundingClientRect: () => {
-      const element = find();
-      if (element) last.rect = element.getBoundingClientRect();
-      return last.rect;
-    },
-  };
 }
 
 /** The first input that a person types in. A select brings a hidden one. */

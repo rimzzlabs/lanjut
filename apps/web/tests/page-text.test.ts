@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   customBodyBlockId,
   entryIndex,
+  isMenuPart,
   type PagePart,
   type PageTextAddress,
   pageLinkAddress,
@@ -115,6 +116,14 @@ const RESUME: Resume = {
 
 const addressOf = (blockId: string): PageTextAddress =>
   O.getExn(pageTextAddress(RESUME, { blockId, part: "body" }));
+
+describe("isMenuPart", () => {
+  it("is true for a date and a level only", () => {
+    expect(isMenuPart("endDate")).toBe(true);
+    expect(isMenuPart("level")).toBe(true);
+    expect(isMenuPart("title")).toBe(false);
+  });
+});
 
 describe("pageTextAddress", () => {
   it("finds the text that each kind of block draws", () => {

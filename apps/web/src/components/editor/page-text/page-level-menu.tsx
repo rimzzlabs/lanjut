@@ -1,0 +1,70 @@
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+} from "@lanjut/ui/components/select";
+import { O } from "@mobily/ts-belt";
+import { useState } from "react";
+import { type EntryAddress, entryPlace, readPageLine } from "@/lib/page-text";
+import { useResumeStore } from "@/lib/store";
+import { writePageText } from "@/lib/store/page-text-store";
+import { useLevelItems } from "../editor-sections/use-level-items";
+import { buildAnchor } from "./page-anchor";
+import type { PageFieldPanelProps } from "./page-field-panel";
+
+interface PageLevelMenuProps extends PageFieldPanelProps {
+  address: EntryAddress;
+}
+
+/** The levels of the side panel in a list at the printed level. */
+export function PageLevelMenu(props: PageLevelMenuProps) {
+  const { address } = props;
+  const [open, setOpen] = useState(true);
+  const [anchor] = useState(() => buildAnchor(props.find));
+  const isLanguage = useResumeStore((state) => {
+    if (!state.open) return false;
+    return O.mapWithDefault(
+      entryPlace(state.open, address),
+      false,
+      (found) => found.section.type === "languages",
+    );
+  });
+  const levels = useLevelItems(isLanguage ? "languages" : "skills");
+  const value = useResumeStore((state) => {
+    if (!state.open) return "";
+    return O.getWithDefault(readPageLine(state.open, address), "");
+  });
+
+  return (
+    <Select
+      items={levels}
+      modal={false}
+      open={open}
+      value={value || null}
+      onOpenChange={setOpen}
+      onOpenChangeComplete={(isOpen) => {
+        if (!isOpen) props.onEnd();
+      }}
+      onValueChange={(level) => {
+        if (level) writePageText({ address, value: level });
+      }}
+    >
+      <SelectContent
+        anchor={anchor}
+        align="start"
+        alignItemWithTrigger={false}
+        aria-label={props.target.label}
+        finalFocus={() => props.find() ?? true}
+      >
+        <SelectGroup>
+          {levels.map((level) => (
+            <SelectItem key={level.value} value={level.value}>
+              {level.label}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
+  );
+}

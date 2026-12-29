@@ -1,3 +1,4 @@
+import { ResumeDates } from "../../resume-dates";
 import { ResumeField } from "../../resume-field";
 import { ResumeArticle, ResumeHeading } from "../../resume-heading";
 import { ResumeLocation } from "../../resume-location";
@@ -14,7 +15,7 @@ export function RingkasExperienceItem(props: ExperienceItemView) {
           </ResumeField>
         </ResumeHeading>
         <span className="shrink-0 resume-body-xs text-muted-foreground">
-          {props.startDate} – {props.endDate}
+          <ResumeDates startDate={props.startDate} endDate={props.endDate} />
         </span>
       </div>
       <p className="resume-body-xs text-muted-foreground">

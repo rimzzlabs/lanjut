@@ -30,6 +30,11 @@ export type PagePart =
   | "itemName"
   | "level";
 
+/** The parts that open a list: a date and a level. */
+export function isMenuPart(part: PagePart): boolean {
+  return part === "startDate" || part === "endDate" || part === "level";
+}
+
 /** Where a text is on the page. */
 export interface PageTextPlace {
   blockId: string;

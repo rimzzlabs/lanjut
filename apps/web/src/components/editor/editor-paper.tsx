@@ -5,6 +5,7 @@ import { useDocumentStage } from "@/hooks/use-document-stage";
 import { useIsEditFrozen } from "@/hooks/use-edit-lock";
 import { useEditorMode } from "@/hooks/use-editor-mode";
 import { MEDIA_XL, useMediaQuery } from "@/hooks/use-media-query";
+import { isMenuPart } from "@/lib/page-text";
 import { withHeldLines } from "@/lib/page-text-print";
 import { PageTextPageContext } from "./page-text/page-text-context";
 import { PageTextFrame } from "./page-text/page-text-frame";
@@ -31,7 +32,10 @@ export function EditorPaper(props: { resume: Resume }) {
   const editable = usePageEditable(resume.id);
   const text = usePageText({ resume, editable });
   const { session, field, parts } = text;
-  const address = session?.address ?? field?.address;
+  // A list needs no held line: its empty value has a control of its own.
+  const held =
+    session ?? (field && !isMenuPart(field.place.part) ? field : null);
+  const address = held?.address;
   const preview = useMemo(
     () => resumeToPreview(address ? withHeldLines(resume, address) : resume),
     [resume, address],

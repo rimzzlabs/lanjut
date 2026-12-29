@@ -1,3 +1,4 @@
+import { ResumeDates } from "../../resume-dates";
 import { ResumeField } from "../../resume-field";
 import { ResumeArticle, ResumeHeading } from "../../resume-heading";
 import { ResumeLocation } from "../../resume-location";
@@ -12,7 +13,7 @@ export function GarisEducationItem(props: EducationItemView) {
           <ResumeField part="title">{props.degree}</ResumeField>
         </ResumeHeading>
         <span className="shrink-0 resume-body-xs tabular-nums text-muted-foreground">
-          {props.startDate} – {props.endDate}
+          <ResumeDates startDate={props.startDate} endDate={props.endDate} />
         </span>
       </div>
       <p className="resume-body-xs text-muted-foreground">

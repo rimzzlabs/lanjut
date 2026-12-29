@@ -1729,7 +1729,11 @@
       "of": "{label}, {subject}",
       "value": "{label}: {value}",
       "shownText": "Text auf der Seite",
-      "addLink": "Link hinzufügen"
+      "addLink": "Link hinzufügen",
+      "addLevel": "Niveau hinzufügen",
+      "addDate": "Datum hinzufügen",
+      "addStartDate": "Startdatum hinzufügen",
+      "addEndDate": "Enddatum hinzufügen"
     },
     "custom": {
       "defaultTitle": "Eigener Abschnitt",

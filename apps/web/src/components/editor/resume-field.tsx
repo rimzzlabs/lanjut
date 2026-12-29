@@ -39,3 +39,9 @@ export function ResumeField(props: ResumeFieldProps) {
   const Field = use(ResumeFieldSlotContext) ?? PrintedField;
   return <Field {...props} />;
 }
+
+/** The place to add a level to an item with none. A printed page has nothing here. */
+export function ResumeLevelSlot(props: { itemId: string }) {
+  const Field = use(ResumeFieldSlotContext);
+  return Field && <Field part="level" itemId={props.itemId} />;
+}

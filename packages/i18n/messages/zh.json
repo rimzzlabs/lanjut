@@ -1729,7 +1729,11 @@
       "of": "{label}，{subject}",
       "value": "{label}：{value}",
       "shownText": "页面上显示的文字",
-      "addLink": "添加链接"
+      "addLink": "添加链接",
+      "addLevel": "添加熟练程度",
+      "addDate": "添加日期",
+      "addStartDate": "添加开始日期",
+      "addEndDate": "添加结束日期"
     },
     "custom": {
       "defaultTitle": "自定义部分",
