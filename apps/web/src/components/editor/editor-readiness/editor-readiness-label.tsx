@@ -6,8 +6,8 @@ import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preferenc
 const ENTER = { opacity: 0, y: 4 };
 
 /**
- * "60% ready", and "Ready to send" once every check passes. A phone shows
- * the percent alone to save room; the full label stays for screen readers.
+ * "60% ready", and "Ready to send" once every check passes. A narrow
+ * preview shows the percent alone to save room; the full label stays for screen readers.
  */
 export function EditorReadinessLabel(props: { percent: number }) {
   const t = useTranslations("editor.readiness");
@@ -22,10 +22,10 @@ export function EditorReadinessLabel(props: { percent: number }) {
       className="inline-flex items-center gap-1.5"
     >
       {ready && <SealCheckIcon weight="fill" className="text-primary-ink" />}
-      <span className="max-sm:sr-only">
+      <span className="@max-xl/dock:sr-only">
         {ready ? t("ready") : t("percent", { percent: props.percent })}
       </span>
-      <span aria-hidden="true" className="sm:hidden">
+      <span aria-hidden="true" className="@xl/dock:hidden">
         {t("percentShort", { percent: props.percent })}
       </span>
     </motion.span>

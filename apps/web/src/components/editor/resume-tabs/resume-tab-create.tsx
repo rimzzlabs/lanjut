@@ -22,7 +22,7 @@ export function ResumeTabCreate() {
             <Button
               size="icon-sm"
               variant="ghost"
-              className="shrink-0"
+              className="mb-0.5 shrink-0 text-muted-foreground"
               onClick={() => setOpen(true)}
             />
           }

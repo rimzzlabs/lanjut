@@ -92,7 +92,7 @@
       },
       "readiness": {
         "title": "Readiness",
-        "content": "This bar shows how ready your resume is to send. Open it to see what is still missing, and pick an item to go straight to that field. Only your own words count, not the sample's."
+        "content": "This bar shows how ready your resume is to send. Open it to see what is still missing, and pick an item to go straight to that field. Only your own words count, not the sample's. Undo, redo, and the section order sit beside it."
       },
       "sections": {
         "title": "Content tab",
@@ -122,7 +122,7 @@
       },
       "readiness": {
         "title": "Readiness",
-        "content": "This bar shows how ready your resume is to send. Open it to see what is still missing, and pick an item to go straight to that field. Only your own words count, not the sample's."
+        "content": "This bar shows how ready your resume is to send. Open it to see what is still missing, and pick an item to go straight to that field. Only your own words count, not the sample's. Undo, redo, and the section order sit beside it."
       },
       "edit": {
         "title": "Open the editor",
@@ -179,6 +179,7 @@
   "platform": {
     "breadcrumb": {
       "platform": "Workspace",
+      "editor": "Editor",
       "browseTemplates": "Browse Templates",
       "changelog": "Changelog"
     },

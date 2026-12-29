@@ -85,7 +85,7 @@ editorial
 - The app shell: from `md` the sidebar and the page fill the window edge to edge,
   with no outer padding, border, or rounding. The sidebar is on `--sidebar`, and
   a 1px border line, the resize handle, parts it from the page column. It stays a neutral grey and lightens a little on hover, drag, or keyboard focus. The navbar heads the page column
-  with a bottom border and holds the sidebar toggle. Its height follows the viewport, from 3rem up to 4rem on a 2560px screen. In the editor the résumé tabs take the navbar's place at the same height. Below `md` the page fills the
+  with a bottom border and holds the sidebar toggle. Its height follows the viewport, from 3rem up to 4rem on a 2560px screen. Below `md` the page fills the
   screen, and the toggle opens the sidebar sheet. The page scrolls
   inside the panel (`PlatformPageScroll`), not the window. After a move inside the
   app, the new page rises 6px and fades in over `--motion-3` (`app-page-enter`, on
@@ -120,7 +120,7 @@ editorial
   opens. A tour only points. The spotlight blocks clicks on its target, and the page
   under the card is inert, sheets included, so no step can open a sheet or a menu.
   Focus moves to the card's primary button on each step. The editor tour walks the
-  preview, the résumé tabs, the readiness bar, then the four tabs of the side panel; below `xl` it shows the Edit
+  preview, the résumé tabs, the floating bar with the readiness, then the four tabs of the side panel; below `xl` it shows the Edit
   button before the tabs. Below `md`, where the
   sidebar is a sheet, the library tour's two sidebar steps point at the menu
   button in the navbar and leave the sheet closed. The profiles tour walks the
@@ -129,7 +129,7 @@ editorial
   the list and says where Backup is (a step's `narrow` form, beside its `phone`
   form below `md`). Below `sm` the two header buttons split the row, so every
   card stays on screen.
-- The navbar holds the sidebar trigger and the breadcrumb on the
+- The navbar holds the sidebar trigger, the breadcrumb, and in the editor the save state on the
   left; below `md` the breadcrumb hides. On the right it holds two 36px controls only: the GitHub link, a ghost
   button in muted text (icon only below `md`), and the profile menu. The profile menu is the active profile's avatar
   (photo or initials) with a small round switch badge (two arrows) at its lower
@@ -328,33 +328,41 @@ editorial
   narrow card is less round than a wide one and the nested corners stay concentric.
 - The editor is `/workspace/<id>`, served by the same page as the
   library. It shows the **Workbench-minimal** editor surface inside the platform
-  shell. When the résumé does not exist, the not-found message takes the whole
-  panel, with no side panel, edit sheet, or undo keys. From `xl`, the side panel
+  shell. When the résumé does not exist, the not-found message sits under
+  the tabs, with no side panel, edit sheet, or undo keys. From `xl`, the side panel
   holds a width in rem, so a wide screen gives its extra room to the page preview.
   It opens at 29% of the window, from 22rem to 28rem, and drags from 22rem to 40rem.
   It keeps its width when the window resizes. The tabs are Content, Layout,
   Styling, and Document, and fill the panel's width.
-- The bar of the editor (`ResumeTabBar`) holds the sidebar toggle, one tab per open
-  résumé, a "+" that opens the create sheet, and at its right edge the save state
-  and the profile menu. It has no breadcrumb and no GitHub link. A tab is a link in
-  a labeled `nav`, with `aria-current` on the one on screen, because each résumé has
-  an address. Its close button sits beside the link, never inside it. The tab on
-  screen has the `accent` fill, and the others are muted text. A tab is 12rem wide (10rem
-  below `sm`) and shrinks to 7rem, then the row scrolls sideways and the tab on
-  screen scrolls into view, at once under reduced motion. A middle click closes a
-  tab. After a close the focus goes to the neighbor, right first, then left, and to
-  the page after the last tab. The static shell and the loading state show one blank
-  tab. Below `sm` the padding is 0.5rem, so a 360px screen fits the whole bar.
+- The résumé tabs (`ResumeTabStrip`) are a 44px strip above the document. In the forms
+  from `xl` it is as wide as the preview, and the side panel stands beside it at full
+  height. In the code mode it spans the editor. The strip is the darker surface
+  (`border` in light, `background` in dark). The tab on screen has the exact color of
+  the surface under it (`muted` for the desk, `card` for the code toolbar) and joins it
+  with no line: round top corners, and a small concave curve at each bottom corner
+  (`.resume-tab-joined`). A band of the desk's color stays under the strip, so the paper
+  never scrolls up against the tab. Under the scrim of a frozen résumé the tab takes
+  the scrim's mix. The other tabs have no box: muted text, with a soft fill on hover.
+- A tab is a document icon and the title, as wide as the title up to 14rem (10rem below
+  `sm`), then the title truncates. It is a link in a labeled `nav`, with `aria-current`
+  on the one on screen, because each résumé has an address. Its close button sits
+  beside the link, never inside it. It shows on the active tab. On another tab it shows
+  on hover and on keyboard focus, in space that is always kept, and a touch screen
+  shows none until the tab is active. A middle click closes a tab. The row scrolls
+  sideways with no scroll bar (a plain mouse wheel moves it too), and the active tab
+  scrolls into view, at once under reduced motion. A plain "+" follows the last tab
+  and stays visible. After a close the focus goes to the neighbor, right first, then
+  left, and to the page after the last tab. The static shell and the loading state
+  show one blank tab.
 - Unsaved work opens an `AlertDialog` (`EditorLeaveDialog`): when its tab closes, or
   when another résumé would replace it and the save failed. The first button keeps
   the work and has the focus, then a destructive one drops the edits, then the
   primary one saves and goes on. The save button stays out where a save cannot work.
   One line says why the work is not saved, and a failed save says so in the dialog.
 - With Developer mode on, the editor has a code mode. A Form/Code `SegmentedControl`
-  is the first item of the bar at the top left of the editor: the preview bar in the
-  forms, and the code toolbar in the code mode. It is never in the bar of the résumé tabs, and
-  nothing that changes width comes before it, so it does not move. The code toolbar
-  spans the editor. After the Form/Code switch it holds the view switch, three icon
+  is the first item of the tab strip, before the tabs, in both modes. Nothing comes
+  before it, so it does not move. The code toolbar lies under the strip, on `card`, and
+  spans the editor. It holds the view switch, three icon
   segments with a tooltip each (code, split, preview), and at its right edge the
   format `Select` (Markdown, YAML, JSON). In a split the code is the main panel on
   the left and the page is on the right, each from 30% of the width. Below `xl` a
@@ -440,16 +448,18 @@ editorial
   import", the parser's syntax error, or the first three fields that do not match.
   On a blank résumé it offers Import. Otherwise it offers Replace this resume and
   Create a new resume, as a file import does.
-- A bar above the page preview holds the readiness meter: a label ("60%
-  ready", then "Ready to send"; "60%" alone on a phone) beside a thin `Progress`
-  bar that fills the preview's width. At its right edge, on every screen, sit undo,
-  redo, a rule, and the Section order menu (Experience first, Skills first). The
-  undo and redo tooltips show their keys in `Kbd` (⌘Z and ⇧⌘Z on Apple systems,
-  Ctrl+Z and Ctrl+Shift+Z elsewhere, from `shortcutKeys`). The
+- A floating bar over the preview, at its bottom center, holds the readiness: a label
+  ("60% ready", then "Ready to send"; "60%" alone where the preview is narrow) beside a short
+  `Progress` bar, then undo, redo, a rule, and the Section order menu (Experience first,
+  Skills first). It is a raised pill on `card` (`EditorFloatingBar`), and its popovers
+  open upward. The undo and redo tooltips show their keys in `Kbd` (⌘Z and ⇧⌘Z on Apple
+  systems, Ctrl+Z and Ctrl+Shift+Z elsewhere, from `shortcutKeys`). The
   menu marks the order the sections follow, and none after a manual drag. They
-  live only there; in the edit sheet
-  below `xl`, the tabs start under the close button, with a gap. The bar stays in
-  place, and only the page scrolls under it. The four tabs (Content, Layout,
+  live only there. The bar stays in place while the pages scroll, and 6rem of desk under
+  the last page keep it clear of the résumé. It follows the width of the preview, not of the window: the meter and the long
+  label go below 36rem. Below `xl` the Edit button shares its row, and the bar moves
+  left where the two would meet. Dialogs, sheets, and the scrim of a frozen résumé lie
+  over it. In the edit sheet, the tabs start under the close button, with a gap. The four tabs (Content, Layout,
   Styling, Document) use the `slide` tab list: the active tab's background is a
   `TabsIndicator` that slides to the next tab, and reduced motion moves it at once.
   The label opens a popover with ten checks. Each check opens its section on the
@@ -601,11 +611,9 @@ column is `w-11/12 max-w-5xl` centered.
 - Silent success over celebratory toasts. A toast is for something the person must
   act on: Undo after a delete, closing another tab so a database upgrade can run,
   or refreshing a tab that a newer build took over.
-- The bar of the editor carries the save state of the open résumé: "Saved on this device"
-  ("Saved" below `xl`), "Saving…", or a destructive "Not saved" button whose popover
-  names the recovery. The two labels share one width, so the tabs do not move with a
-  save. Below `sm` an icon carries the state (a check, or a drive while it saves), and
-  the words stay for screen readers. No toast, no animation beyond a 150ms fade.
+- The editor navbar carries the save state of the open résumé: "Saved on this device",
+  "Saving…", or a destructive "Not saved" button whose popover names the recovery.
+  No toast, no animation beyond a 150ms fade.
 - Focus is a first-class state: visible ring, shown instantly, never animated.
 - Hover tooltips delay ~800ms; focus tooltips 0ms.
 

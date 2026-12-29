@@ -89,7 +89,12 @@ export function EditorSectionOrderMenu() {
         <TooltipContent>{t("sectionOrder")}</TooltipContent>
       </Tooltip>
 
-      <DropdownMenuContent align="end" className="min-w-44">
+      <DropdownMenuContent
+        side="top"
+        sideOffset={10}
+        align="end"
+        className="min-w-44"
+      >
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t("sectionOrder")}</DropdownMenuLabel>
           <DropdownMenuRadioGroup

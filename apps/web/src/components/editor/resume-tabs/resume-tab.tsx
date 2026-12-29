@@ -1,6 +1,6 @@
 import { Button } from "@lanjut/ui/components/button";
 import { cn } from "@lanjut/ui/lib/utils";
-import { XIcon } from "@phosphor-icons/react";
+import { FileTextIcon, XIcon } from "@phosphor-icons/react";
 import { type MouseEvent, useEffect, useRef } from "react";
 import { useTranslations } from "use-intl";
 import { TruncatedLabel } from "@/components/shared/truncated-label";
@@ -9,8 +9,17 @@ import { Link } from "@/i18n/navigation";
 import { editorHref } from "@/lib/routes";
 import { useResumeTitle } from "./use-resume-tabs";
 
-/** The box of a tab. Tabs shrink to the smallest width first, then the row scrolls. */
-export const TAB_BOX = "h-9 w-48 min-w-28 max-sm:w-40";
+/** The box of a tab: as wide as its title, up to a limit. Then the row scrolls. */
+export const TAB_BOX =
+  "relative flex h-9 max-w-56 shrink-0 items-center max-sm:max-w-40";
+
+const INACTIVE =
+  "text-muted-foreground hover:text-foreground before:absolute before:inset-x-0 before:top-0 before:bottom-1 before:rounded-sm before:transition-colors hover:before:bg-foreground/6";
+
+// A finger has no hover, so an inactive tab shows its close button only to a
+// mouse or to the keyboard. The space for it is in the link's padding.
+const INACTIVE_CLOSE =
+  "opacity-0 group-hover/tab:opacity-100 group-has-focus-visible/tab:opacity-100 pointer-coarse:hidden";
 
 const MIDDLE_BUTTON = 1;
 
@@ -56,10 +65,11 @@ export function ResumeTab(props: ResumeTabProps) {
       onMouseDown={onMouseDown}
       onAuxClick={onAuxClick}
       className={cn(
-        "relative flex items-center rounded-md text-muted-foreground transition-colors",
+        // The margin brings the curves into view with the active tab.
+        "group/tab scroll-mx-2.5 transition-[color]",
         TAB_BOX,
-        active && "bg-accent text-foreground",
-        !active && "hover:bg-accent/50 hover:text-foreground",
+        active && "resume-tab-joined z-10 text-foreground",
+        !active && INACTIVE,
       )}
     >
       <Link
@@ -67,14 +77,18 @@ export function ResumeTab(props: ResumeTabProps) {
         data-resume-tab={id}
         aria-current={active ? "page" : undefined}
         draggable={false}
-        className="flex h-full min-w-0 flex-1 items-center rounded-md pr-8 pl-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        className="relative flex h-full min-w-0 flex-1 items-center gap-2 rounded-t-sm pr-8 pl-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       >
+        <FileTextIcon
+          aria-hidden
+          className={cn("size-4 shrink-0", active && "text-primary-ink")}
+        />
         <TruncatedLabel text={title} className="min-w-0" />
       </Link>
       <Button
         size="icon-xs"
         variant="ghost"
-        className="absolute right-1.5"
+        className={cn("absolute right-1.5", !active && INACTIVE_CLOSE)}
         onClick={() => onClose(id)}
       >
         <XIcon />

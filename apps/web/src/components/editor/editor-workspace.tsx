@@ -1,4 +1,3 @@
-import { EditLockFrame } from "@/components/shared/edit-lock-frame";
 import { useEditLock } from "@/hooks/use-edit-lock";
 import { useEditorId } from "@/hooks/use-editor-id";
 import type { EditLockHooks } from "@/lib/edit-lock";
@@ -23,24 +22,19 @@ export function EditorWorkspace() {
   return <EditorLockedWorkspace id={id} />;
 }
 
-/** One window edits a résumé at a time: another window that opens it is frozen. */
+/**
+ * One window edits a résumé at a time: another window that opens it is frozen.
+ * `EditorPanels` freezes the document and the side panel, never the tabs, so
+ * the person can always go to another résumé.
+ */
 function EditorLockedWorkspace(props: { id: string }) {
   const lock = useEditLock("resume", props.id, RESUME_LOCK);
 
   return (
     <>
-      <EditLockFrame
-        item="resume"
-        frozen={lock.frozen}
-        taking={lock.taking}
-        onTakeOver={lock.takeOver}
-        centered
-        className="h-full min-h-0"
-      >
-        <EditorPanels>
-          <EditorPageContent />
-        </EditorPanels>
-      </EditLockFrame>
+      <EditorPanels lock={lock}>
+        <EditorPageContent />
+      </EditorPanels>
       <EditorConflictNotice />
     </>
   );

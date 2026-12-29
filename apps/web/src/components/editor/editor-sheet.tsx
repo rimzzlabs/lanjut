@@ -25,11 +25,12 @@ export function EditorSheet() {
           <Button
             id="tour-editor-edit"
             size="lg"
-            className="fixed right-4 bottom-4 z-40 shadow-lg"
+            className="pointer-events-auto col-start-3 justify-self-end shadow-lg"
           />
         }
       >
-        <PencilSimpleLineIcon /> {t("edit")}
+        <PencilSimpleLineIcon />
+        <span className="max-[22rem]:sr-only">{t("edit")}</span>
       </SheetTrigger>
 
       <SheetContent

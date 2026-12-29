@@ -92,7 +92,7 @@
       },
       "readiness": {
         "title": "Préparation",
-        "content": "Cette barre montre si votre CV est prêt à être envoyé. Ouvrez-la pour voir ce qui manque encore, et choisissez un point pour aller droit au champ. Seuls vos propres mots comptent, pas ceux de l'exemple."
+        "content": "Cette barre montre si votre CV est prêt à être envoyé. Ouvrez-la pour voir ce qui manque encore, et choisissez un point pour aller droit au champ. Seuls vos propres mots comptent, pas ceux de l'exemple. Annuler, rétablir et l'ordre des sections sont juste à côté."
       },
       "sections": {
         "title": "Onglet Contenu",
@@ -122,7 +122,7 @@
       },
       "readiness": {
         "title": "Préparation",
-        "content": "Cette barre montre si votre CV est prêt à être envoyé. Ouvrez-la pour voir ce qui manque encore, et choisissez un point pour aller droit au champ. Seuls vos propres mots comptent, pas ceux de l'exemple."
+        "content": "Cette barre montre si votre CV est prêt à être envoyé. Ouvrez-la pour voir ce qui manque encore, et choisissez un point pour aller droit au champ. Seuls vos propres mots comptent, pas ceux de l'exemple. Annuler, rétablir et l'ordre des sections sont juste à côté."
       },
       "edit": {
         "title": "Ouvrir l'éditeur",
@@ -179,6 +179,7 @@
   "platform": {
     "breadcrumb": {
       "platform": "Espace de travail",
+      "editor": "Éditeur",
       "browseTemplates": "Voir les modèles",
       "changelog": "Nouveautés"
     },

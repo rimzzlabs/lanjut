@@ -92,7 +92,7 @@
       },
       "readiness": {
         "title": "Bereitschaft",
-        "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels."
+        "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels. Rückgängig, Wiederholen und die Reihenfolge der Abschnitte findest du daneben."
       },
       "sections": {
         "title": "Tab Inhalt",
@@ -122,7 +122,7 @@
       },
       "readiness": {
         "title": "Bereitschaft",
-        "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels."
+        "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels. Rückgängig, Wiederholen und die Reihenfolge der Abschnitte findest du daneben."
       },
       "edit": {
         "title": "Editor öffnen",
@@ -179,6 +179,7 @@
   "platform": {
     "breadcrumb": {
       "platform": "Arbeitsbereich",
+      "editor": "Editor",
       "browseTemplates": "Vorlagen",
       "changelog": "Neuigkeiten"
     },

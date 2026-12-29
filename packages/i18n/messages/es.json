@@ -92,7 +92,7 @@
       },
       "readiness": {
         "title": "Preparación",
-        "content": "Esta barra muestra lo listo que está tu CV para enviarse. Ábrela para ver qué falta y elige un elemento para ir directo a ese campo. Solo cuentan tus propias palabras, no las del ejemplo."
+        "content": "Esta barra muestra lo listo que está tu CV para enviarse. Ábrela para ver qué falta y elige un elemento para ir directo a ese campo. Solo cuentan tus propias palabras, no las del ejemplo. Deshacer, rehacer y el orden de las secciones están al lado."
       },
       "sections": {
         "title": "Pestaña Contenido",
@@ -122,7 +122,7 @@
       },
       "readiness": {
         "title": "Preparación",
-        "content": "Esta barra muestra lo listo que está tu CV para enviarse. Ábrela para ver qué falta y elige un elemento para ir directo a ese campo. Solo cuentan tus propias palabras, no las del ejemplo."
+        "content": "Esta barra muestra lo listo que está tu CV para enviarse. Ábrela para ver qué falta y elige un elemento para ir directo a ese campo. Solo cuentan tus propias palabras, no las del ejemplo. Deshacer, rehacer y el orden de las secciones están al lado."
       },
       "edit": {
         "title": "Abre el editor",
@@ -179,6 +179,7 @@
   "platform": {
     "breadcrumb": {
       "platform": "Espacio de trabajo",
+      "editor": "Editor",
       "browseTemplates": "Explorar plantillas",
       "changelog": "Novedades"
     },

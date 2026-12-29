@@ -92,7 +92,7 @@
       },
       "readiness": {
         "title": "Kesiapan",
-        "content": "Bilah ini nunjukin seberapa siap CV kamu untuk dikirim. Buka buat lihat yang masih kurang, lalu pilih satu poin buat langsung ke kolomnya. Cuma tulisan kamu sendiri yang dihitung, bukan isi contoh."
+        "content": "Bilah ini nunjukin seberapa siap CV kamu untuk dikirim. Buka buat lihat yang masih kurang, lalu pilih satu poin buat langsung ke kolomnya. Cuma tulisan kamu sendiri yang dihitung, bukan isi contoh. Urungkan, ulangi, dan urutan bagian ada di sebelahnya."
       },
       "sections": {
         "title": "Tab Konten",
@@ -122,7 +122,7 @@
       },
       "readiness": {
         "title": "Kesiapan",
-        "content": "Bilah ini nunjukin seberapa siap CV kamu untuk dikirim. Buka buat lihat yang masih kurang, lalu pilih satu poin buat langsung ke kolomnya. Cuma tulisan kamu sendiri yang dihitung, bukan isi contoh."
+        "content": "Bilah ini nunjukin seberapa siap CV kamu untuk dikirim. Buka buat lihat yang masih kurang, lalu pilih satu poin buat langsung ke kolomnya. Cuma tulisan kamu sendiri yang dihitung, bukan isi contoh. Urungkan, ulangi, dan urutan bagian ada di sebelahnya."
       },
       "edit": {
         "title": "Buka editor",
@@ -179,6 +179,7 @@
   "platform": {
     "breadcrumb": {
       "platform": "Ruang kerja",
+      "editor": "Editor",
       "browseTemplates": "Jelajahi Template",
       "changelog": "Catatan rilis"
     },

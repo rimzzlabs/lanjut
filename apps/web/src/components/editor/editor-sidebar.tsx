@@ -1,5 +1,6 @@
 import { ResizablePanel } from "@lanjut/ui/components/resizable";
 import { useState } from "react";
+import { EditLockCover } from "@/components/shared/edit-lock-frame";
 import { EditorSidebarContent } from "./editor-sidebar-content";
 
 const MIN_REM = 22;
@@ -15,18 +16,21 @@ function startWidth(): string {
   return `${Math.min(START_MAX_REM, Math.max(MIN_REM, rem)).toFixed(1)}rem`;
 }
 
-export function EditorSidebar() {
+export function EditorSidebar(props: { frozen: boolean }) {
   const [defaultSize] = useState(startWidth);
 
   return (
     <ResizablePanel
+      id="editor-tools"
       defaultSize={defaultSize}
       minSize={`${MIN_REM}rem`}
       maxSize="40rem"
       groupResizeBehavior="preserve-pixel-size"
       style={{ overflow: "clip" }}
     >
-      <EditorSidebarContent />
+      <EditLockCover frozen={props.frozen} className="h-full">
+        <EditorSidebarContent />
+      </EditLockCover>
     </ResizablePanel>
   );
 }

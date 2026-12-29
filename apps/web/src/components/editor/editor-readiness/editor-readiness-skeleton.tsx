@@ -4,8 +4,8 @@ import { Skeleton } from "@lanjut/ui/components/skeleton";
 export function EditorReadinessSkeleton() {
   return (
     <>
-      <Skeleton className="h-4 w-10 sm:w-24" />
-      <Skeleton className="h-1.5 flex-1 rounded-full" />
+      <Skeleton className="mx-2.5 h-4 w-10 @xl/dock:w-20" />
+      <Skeleton className="mr-2 h-1.5 w-20 rounded-full @max-xl/dock:hidden" />
     </>
   );
 }

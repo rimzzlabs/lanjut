@@ -262,7 +262,7 @@ export const TOUR_STEPS: AppTourMeta[] = [
         ...BASE_STEP,
         id: "readiness",
         selector: "#tour-editor-readiness",
-        side: "bottom",
+        side: "top",
       },
       {
         ...BASE_STEP,
@@ -319,7 +319,7 @@ export const TOUR_STEPS: AppTourMeta[] = [
         id: "readiness",
         sheet: "closed",
         selector: "#tour-editor-readiness",
-        side: "bottom",
+        side: "top",
       },
       {
         ...BASE_STEP,

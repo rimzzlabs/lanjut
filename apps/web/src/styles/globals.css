@@ -714,6 +714,40 @@ html:not([data-template-open]) [data-template-view="split"] {
 
 /* A page of the app rises into place after a move inside the app
    (`data-navigated`, set by the shell). A document load never sets it. */
+/* The active résumé tab joins the surface under the strip: the same color, round
+   top corners, and a concave curve at each bottom corner. Each curve reaches 1px
+   under the tab, so no hairline shows between them at a fractional width. */
+.resume-tab-joined {
+  --tab-curve: calc(var(--radius) * 0.6);
+  border-radius: var(--tab-curve) var(--tab-curve) 0 0;
+  background-color: var(--tab-surface);
+}
+.resume-tab-joined::before,
+.resume-tab-joined::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--tab-curve) + 1px);
+  height: var(--tab-curve);
+  pointer-events: none;
+}
+.resume-tab-joined::before {
+  right: calc(100% - 1px);
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--tab-curve) - 0.5px),
+    var(--tab-surface) calc(var(--tab-curve) + 0.5px)
+  );
+}
+.resume-tab-joined::after {
+  left: calc(100% - 1px);
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--tab-curve) - 0.5px),
+    var(--tab-surface) calc(var(--tab-curve) + 0.5px)
+  );
+}
+
 /* The editor's preview sets each page on a desk: a hairline edge and a soft
    lift in place of the border, so the paper reads as a sheet. The border stays
    transparent, not removed, so the page keeps its exact measured width. */

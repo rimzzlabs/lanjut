@@ -8,6 +8,7 @@ import {
 } from "@lanjut/ui/components/breadcrumb";
 import { S } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
+import { useWorkspaceView } from "@/hooks/use-workspace-view";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
   PROFILE_PATHNAME,
@@ -18,13 +19,15 @@ import {
 
 export function PlatformNavbarBreadcrumb() {
   const pathname = usePathname();
+  const view = useWorkspaceView();
   const t = useTranslations("platform.breadcrumb");
   const tp = useTranslations("profile");
   const tt = useTranslations("tracker");
   const atTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
   const atProfiles = S.startsWith(pathname, PROFILE_PATHNAME);
   const atTracker = S.startsWith(pathname, TRACKER_PATHNAME);
-  const atLibrary = !atTemplates && !atProfiles && !atTracker;
+  const atLibrary =
+    !atTemplates && !atProfiles && !atTracker && view !== "editor";
 
   return (
     <Breadcrumb>
@@ -37,6 +40,16 @@ export function PlatformNavbarBreadcrumb() {
             </BreadcrumbLink>
           )}
         </BreadcrumbItem>
+
+        {view === "editor" && !atTemplates && (
+          <>
+            <BreadcrumbSeparator />
+
+            <BreadcrumbItem>
+              <BreadcrumbPage>{t("editor")}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </>
+        )}
 
         {atProfiles && (
           <>

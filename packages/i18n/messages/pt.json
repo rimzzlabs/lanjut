@@ -92,7 +92,7 @@
       },
       "readiness": {
         "title": "Prontidão",
-        "content": "Esta barra mostra o quanto seu currículo está pronto para enviar. Abra-a para ver o que ainda falta e escolha um item para ir direto ao campo. Só contam as suas palavras, não as do exemplo."
+        "content": "Esta barra mostra o quanto seu currículo está pronto para enviar. Abra-a para ver o que ainda falta e escolha um item para ir direto ao campo. Só contam as suas palavras, não as do exemplo. Desfazer, refazer e a ordem das seções ficam ao lado."
       },
       "sections": {
         "title": "Aba Conteúdo",
@@ -122,7 +122,7 @@
       },
       "readiness": {
         "title": "Prontidão",
-        "content": "Esta barra mostra o quanto seu currículo está pronto para enviar. Abra-a para ver o que ainda falta e escolha um item para ir direto ao campo. Só contam as suas palavras, não as do exemplo."
+        "content": "Esta barra mostra o quanto seu currículo está pronto para enviar. Abra-a para ver o que ainda falta e escolha um item para ir direto ao campo. Só contam as suas palavras, não as do exemplo. Desfazer, refazer e a ordem das seções ficam ao lado."
       },
       "edit": {
         "title": "Abra o editor",
@@ -179,6 +179,7 @@
   "platform": {
     "breadcrumb": {
       "platform": "Espaço de trabalho",
+      "editor": "Editor",
       "browseTemplates": "Modelos",
       "changelog": "Novidades"
     },

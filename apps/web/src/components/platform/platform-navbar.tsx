@@ -2,30 +2,32 @@ import { buttonVariants } from "@lanjut/ui/components/button";
 import { SidebarTrigger } from "@lanjut/ui/components/sidebar";
 import { cn } from "@lanjut/ui/lib/utils";
 import { useTranslations } from "use-intl";
+import { useWorkspaceView } from "@/hooks/use-workspace-view";
 import { REPO_URL } from "@/lib/site";
+import { EditorSaveStatus } from "../editor/editor-save-status";
 import { ProfileMenu } from "../profile/profile-menu";
 import { GithubMarkIcon } from "../shared/brand-icons";
 import { ExternalLink } from "../shared/external-link";
 import { PlatformNavbarBreadcrumb } from "./platform-navbar-breadcrumb";
 
-/**
- * The box of the bar at the top of the page column: the navbar, or the résumé
- * tabs in the editor. From md it follows the viewport like the sidebar: about
- * 52px tall at 1440px and 64px at 2560px.
- */
-export const TOP_BAR =
-  "flex h-12 items-center md:h-[clamp(3rem,2.3rem+1.07vw,4rem)] md:px-[clamp(1rem,0.65rem+0.54vw,1.5rem)]";
-
 export function PlatformNavbar() {
+  const view = useWorkspaceView();
   const t = useTranslations("platform.navbar");
 
   return (
+    // From md the bar follows the viewport like the sidebar: about 52px tall
+    // at 1440px and 64px at 2560px.
     <header className="border-b bg-background">
-      <div className={cn(TOP_BAR, "gap-2 px-4")}>
+      <div className="flex h-12 items-center gap-2 px-4 md:h-[clamp(3rem,2.3rem+1.07vw,4rem)] md:px-[clamp(1rem,0.65rem+0.54vw,1.5rem)]">
         <SidebarTrigger id="tour-menu-button" />
         <div className="max-md:hidden">
           <PlatformNavbarBreadcrumb />
         </div>
+        {view === "editor" && (
+          <div className="ml-2 inline-flex">
+            <EditorSaveStatus />
+          </div>
+        )}
 
         <div className="inline-flex items-center gap-2 ml-auto">
           <ExternalLink

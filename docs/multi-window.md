@@ -24,7 +24,7 @@ The résumé editor and the profile form use the same parts. A view gives a kind
 
 - A view that opens an item requests the Web Lock `lanjut:<kind>:<id>` with `ifAvailable`.
 - If the window gets the lock, it edits the item. It keeps the lock until the view closes. The browser releases the lock when the page unloads.
-- If the lock is taken, the window is frozen: `EditLockFrame` keeps the content as it was, inert, under a notice with "Edit here". The sidebar and the lists stay usable.
+- If the lock is taken, the window is frozen: `EditLockFrame` keeps the content as it was, inert, under a notice with "Edit here". The sidebar, the lists, and the résumé tabs stay usable.
 - The notice is a card on a wide screen and a drawer on a phone (below 768 px). The drawer is not modal and has no way to close. The scrim sits above the editor's floating Edit button, so that button never shows through.
 - A frozen window does not write the item. The store drops an edit, an undo, and a redo of a frozen résumé, so a keyboard shortcut cannot write either.
 - Two views of one item in one window share one lock.
