@@ -1,4 +1,12 @@
 import { A, pipe, S } from "@mobily/ts-belt";
+import { cleanLine, safeInline, safeTitle } from "./feedback-safe-inline";
+import {
+  linesToMarkdown,
+  linesToText,
+  readAnswer,
+  readPlainText,
+  type SafeLine,
+} from "./feedback-safe-text";
 import type {
   BugFrequency,
   FeedbackArea,
@@ -27,10 +35,13 @@ export interface FeedbackFact {
   value: string;
 }
 
-/** One answer of a report: its English heading and the reporter's text. */
+/** One answer of a report: its English heading and what the reporter wrote. */
 export interface FeedbackAnswer {
   heading: string;
+  /** Without formatting, for the email. */
   text: string;
+  /** What the issue and the preview show. */
+  lines: ReadonlyArray<SafeLine>;
   /** The text quotes the app's copy, so it shows as a quotation. */
   quoted?: boolean;
 }
@@ -105,31 +116,17 @@ const DETAIL_ROWS: ReadonlyArray<[keyof FeedbackDetails, string]> = [
 
 const TITLE_EXCERPT = 60;
 
-/** Markdown characters in a name or table cell, made literal. */
-function escapeInline(text: string): string {
-  return pipe(
-    text,
-    S.replaceByRe(/[\\`*_[\]<>#|~]/g, "\\$&"),
-    S.replaceByRe(/\s+/g, " "),
-    S.trim,
-  );
-}
-
-function section(heading: string, text: string): string {
-  return `### ${heading}\n\n${S.trim(text)}`;
-}
-
 function quote(text: string): string {
   return pipe(
-    S.split(S.trim(text), "\n"),
-    A.map((line) => `> ${line}`),
+    S.split(text, "\n"),
+    A.map((line) => S.trimEnd(`> ${line}`)),
     A.join("\n"),
   );
 }
 
 /** A quoted excerpt for a title, cut at a word when it is long. */
 function excerpt(text: string): string {
-  const line = pipe(text, S.replaceByRe(/\s+/g, " "), S.trim);
+  const line = cleanLine(text);
   if (S.length(line) <= TITLE_EXCERPT) return line;
   const cut = S.slice(line, 0, TITLE_EXCERPT);
   const lastSpace = cut.lastIndexOf(" ");
@@ -143,8 +140,9 @@ function detailRows(
   return A.filterMap(DETAIL_ROWS, (row) => {
     const [key, label] = row;
     const value = details[key];
-    if (value === undefined || S.isEmpty(S.trim(value))) return undefined;
-    return { label, value: S.trim(value) };
+    const line = cleanLine(value ?? "");
+    if (S.isEmpty(line)) return undefined;
+    return { label, value: line };
   });
 }
 
@@ -157,10 +155,7 @@ function detailsBlock(details: ReadonlyArray<FeedbackFact>): string {
       "",
       "| | |",
       "| --- | --- |",
-      ...A.map(
-        details,
-        (row) => `| ${row.label} | ${escapeInline(row.value)} |`,
-      ),
+      ...A.map(details, (row) => `| ${row.label} | ${safeInline(row.value)} |`),
       "",
       "</details>",
     ],
@@ -172,9 +167,7 @@ function footer(sender: string, delivery: FeedbackDelivery): string {
   if (delivery === "github") {
     return "---\n\n_Written with the feedback form in the app._";
   }
-  const by = S.isEmpty(sender)
-    ? "anonymously"
-    : `by **${escapeInline(sender)}**`;
+  const by = S.isEmpty(sender) ? "anonymously" : `by **${safeInline(sender)}**`;
   return `---\n\n_Sent ${by} from the feedback form in the app, and filed on their behalf._`;
 }
 
@@ -187,8 +180,8 @@ function summaryLine(facts: ReadonlyArray<FeedbackFact>): string {
 }
 
 function answerBlock(answer: FeedbackAnswer): string {
-  if (answer.quoted) return `### ${answer.heading}\n\n${quote(answer.text)}`;
-  return section(answer.heading, answer.text);
+  const text = linesToMarkdown(answer.lines);
+  return `### ${answer.heading}\n\n${answer.quoted ? quote(text) : text}`;
 }
 
 function factsOf(report: FeedbackReport): ReadonlyArray<FeedbackFact> {
@@ -214,32 +207,42 @@ function factsOf(report: FeedbackReport): ReadonlyArray<FeedbackFact> {
   }
 }
 
+function answer(heading: string, markdown: string): FeedbackAnswer {
+  const lines = readAnswer(markdown);
+  return { heading, lines, text: linesToText(lines) };
+}
+
+function quotation(heading: string, text: string): FeedbackAnswer {
+  const lines = readPlainText(text);
+  return { heading, lines, text: linesToText(lines), quoted: true };
+}
+
 function answersOf(report: FeedbackReport): ReadonlyArray<FeedbackAnswer> {
   switch (report.kind) {
     case "bug":
       return [
-        { heading: "What I did", text: report.steps },
-        { heading: "What I expected", text: report.expected },
-        { heading: "What happened instead", text: report.actual },
+        answer("What I did", report.steps),
+        answer("What I expected", report.expected),
+        answer("What happened instead", report.actual),
       ];
     case "idea":
       return [
-        { heading: "What I am trying to do", text: report.goal },
-        { heading: "What would help", text: report.idea },
-        { heading: "How I manage today", text: report.workaround },
+        answer("What I am trying to do", report.goal),
+        answer("What would help", report.idea),
+        answer("How I manage today", report.workaround),
       ];
     case "wording":
       return [
-        { heading: "The text now", text: report.current, quoted: true },
-        { heading: "Better wording", text: report.suggested, quoted: true },
-        { heading: "Note", text: report.note },
+        quotation("The text now", report.current),
+        quotation("Better wording", report.suggested),
+        answer("Note", report.note),
       ];
   }
 }
 
 /**
- * The report in parts, before any Markdown. The issue body and the email to
- * the maintainer both come from it. An answer left empty is not in it.
+ * The report in parts. The issue body, the preview in the form, and the email
+ * to the maintainer all come from it. An answer left empty is not in it.
  */
 export function buildFeedbackOutline(
   report: FeedbackReport,
@@ -249,22 +252,21 @@ export function buildFeedbackOutline(
     facts: factsOf(report),
     answers: pipe(
       answersOf(report),
-      A.map((answer) => ({ ...answer, text: S.trim(answer.text) })),
       A.filter((answer) => S.isNotEmpty(answer.text)),
     ),
     details: detailRows(details),
-    sender: S.trim(report.name),
+    sender: cleanLine(report.name),
   };
 }
 
 function titleOf(report: FeedbackReport): string {
   switch (report.kind) {
     case "bug":
-      return `bug: ${S.trim(report.title)}`;
+      return `bug: ${safeTitle(report.title)}`;
     case "idea":
-      return `feat: ${S.trim(report.title)}`;
+      return `feat: ${safeTitle(report.title)}`;
     case "wording":
-      return `wording: "${excerpt(report.current)}"`;
+      return `wording: "${safeTitle(excerpt(report.current))}"`;
   }
 }
 
@@ -287,7 +289,8 @@ function labelsOf(report: FeedbackReport): string[] {
  * The issue for a report: a plain prefixed title, the report in sections
  * with English headings, the technical details folded away, and who sent it.
  * The Worker files it, and the app shows it before sending and uses it for
- * the GitHub fallback, so the three never differ.
+ * the GitHub fallback, so the three never differ. It takes the report as
+ * hostile, because the Worker calls it with whatever a request holds.
  */
 export function buildFeedbackIssue(
   report: FeedbackReport,

@@ -65,9 +65,11 @@ tasks:
       - "@group(scripts)"
       - "@group(workspacePackages)"
 
-  # The tests of the pure modules in `src/lib`, appended to the inherited inputs.
+  # The tests of the pure modules in `src/lib` and of the Worker's feedback
+  # endpoints, appended to the inherited inputs.
   test:
     inputs:
+      - "@group(worker)"
       - "@group(workspacePackages)"
 
   # Exports each sample from each template and reads the files back.
