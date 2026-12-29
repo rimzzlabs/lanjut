@@ -41,7 +41,7 @@ Customization applies to how the resume looks. It does not extend to layouts tha
 - Copy, download, and re-import a résumé as JSON or YAML, from a file or as pasted text shown in color
 - Developer mode (off by default, in Settings): a Form/Code switch in the editor shows the résumé as Markdown, YAML, or JSON in three views (code, split, preview). The page follows the text as you type, and a text with an error never reaches the résumé
 - Job tracker: keep each job you apply to with its stage, the résumé you sent, links to the posting, the application portal, and the company, and notes. Paste the job description to see a keyword match score and the terms your résumé is missing. It runs on the device, and nothing is sent anywhere. Applications are not in the backup file yet
-- Back up one profile, the profiles you pick, or all of them as one small file, and restore it on another device. A new device offers the restore on its first visit. Nothing goes to a server, a restore never deletes anything, and where both devices have a résumé the newer one wins
+- Back up one profile, the profiles you pick, or all of them, with their résumés and job applications, as one small file, and restore it on another device. A new device offers the restore on its first visit. Nothing goes to a server, a restore never deletes anything, and where both devices have a résumé or an application, the newer one wins
 - A readiness meter that shows what your résumé still needs, counting only your own words, never the sample's
 - Guided tours of the library, templates, profiles, and editor
 - A changelog page with the highlights of every release, also published as Markdown at `/changelog.md` for agents

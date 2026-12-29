@@ -160,7 +160,7 @@
       },
       "backupNarrow": {
         "title": "Back up a profile",
-        "content": "Open a profile and find Backup at the end of its details. It downloads the profile and all its resumes as one file, or shares it to another device."
+        "content": "Open a profile and find Backup at the end of its details. It downloads the profile with its resumes and job applications as one file, or shares it to another device."
       },
       "switch": {
         "title": "Switch from anywhere",
@@ -197,7 +197,7 @@
           },
           {
             "title": "Back up all your profiles at once",
-            "description": "Put one profile, the ones you pick, or all of them in one backup file. On a new device, Lanjut offers to restore it on your first visit, so you do not start from scratch."
+            "description": "Put one profile, the ones you pick, or all of them in one backup file. The file holds their résumés and job applications. On a new device, Lanjut offers to restore it on your first visit, so you do not start from scratch."
           },
           {
             "title": "Track your job applications",
@@ -1083,7 +1083,7 @@
     "resumeCount": "{count, plural, =0 {No resumes} one {# resume} other {# resumes}}",
     "moveTo": "Move resumes to",
     "backupTitle": "Backup",
-    "backupDescription": "{count, plural, =0 {Download this profile as one file.} one {Download this profile and its resume as one file.} other {Download this profile and its # resumes as one file.}} Import the file on another device to carry on there.",
+    "backupDescription": "{count, plural, =0 {Download this profile as one file.} one {Download this profile and its resume as one file.} other {Download this profile and its # resumes as one file.}} Your job applications come along. Import the file on another device to carry on there.",
     "backupDownload": "Download backup",
     "backupShare": "Share",
     "backupSaved": "Backup downloaded",
@@ -1145,7 +1145,8 @@
       "statusSame": "Already up to date",
       "countNew": "{count, plural, one {# new resume} other {# new resumes}}",
       "countNewer": "{count} newer",
-      "countSame": "{count} up to date"
+      "countSame": "{count} up to date",
+      "countApplications": "{count, plural, one {# application} other {# applications}}"
     },
     "newCreated": "{name} is saved on this device.",
     "newSwitch": "Switch",

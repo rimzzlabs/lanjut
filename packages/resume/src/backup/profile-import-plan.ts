@@ -1,4 +1,5 @@
 import { A, D, O, pipe } from "@mobily/ts-belt";
+import type { Application } from "../application";
 import { headerToInterchange } from "../interchange/codec";
 import { tiptapToMarkdown } from "../interchange/markdown";
 import { isProfileEmpty, type Profile } from "../profile";
@@ -9,7 +10,15 @@ import type { ProfileBackup } from "./profile-backup";
 export interface LocalLibrary {
   profiles: ReadonlyArray<Profile>;
   /** Every résumé on the device, from any profile. */
-  resumes: ReadonlyArray<{ id: string; updatedAt: string }>;
+  resumes: ReadonlyArray<Stamp>;
+  /** Every job application on the device, from any profile. */
+  applications: ReadonlyArray<Stamp>;
+}
+
+/** An item's id and its last edit, which decide how it merges. */
+export interface Stamp {
+  id: string;
+  updatedAt: string;
 }
 
 /**
@@ -29,6 +38,8 @@ export interface ProfileImportPlan {
   update: ReadonlyArray<Resume>;
   /** Résumés this device already has, as new as the file's or newer. */
   keep: number;
+  /** Applications this device does not have, or whose file copy is newer. */
+  applications: ReadonlyArray<Application>;
 }
 
 function isNewer(candidate: string, current: string): boolean {
@@ -64,31 +75,51 @@ function profileActionOf(
   );
 }
 
+interface Merge<T extends Stamp> {
+  add: ReadonlyArray<T>;
+  update: ReadonlyArray<T>;
+}
+
+/** Splits the file's items into the ones the device lacks and the newer ones. */
+function mergeByStamp<T extends Stamp>(
+  incoming: ReadonlyArray<T>,
+  local: ReadonlyArray<Stamp>,
+): Merge<T> {
+  const updatedAt = D.fromPairs(
+    A.map(local, (entry) => [entry.id, entry.updatedAt] as const),
+  );
+  return {
+    add: A.filter(incoming, (item) => O.isNone(D.get(updatedAt, item.id))),
+    update: A.filter(incoming, (item) =>
+      pipe(
+        D.get(updatedAt, item.id),
+        O.mapWithDefault(false, (current) => isNewer(item.updatedAt, current)),
+      ),
+    ),
+  };
+}
+
 /**
  * How a backup merges into this device. Nothing here is ever deleted: a
- * résumé the file lacks stays, and where both have one, the newer edit wins.
+ * résumé or application the file lacks stays, and where both have one, the
+ * newer edit wins.
  */
 export function planProfileImport(
   backup: ProfileBackup,
   local: LocalLibrary,
 ): ProfileImportPlan {
-  const updatedAt = D.fromPairs(
-    A.map(local.resumes, (entry) => [entry.id, entry.updatedAt] as const),
-  );
-  const isNew = (resume: Resume) => O.isNone(D.get(updatedAt, resume.id));
-  const isNewerInFile = (resume: Resume) =>
-    pipe(
-      D.get(updatedAt, resume.id),
-      O.mapWithDefault(false, (current) => isNewer(resume.updatedAt, current)),
-    );
-  const add = A.filter(backup.resumes, isNew);
-  const update = A.filter(backup.resumes, isNewerInFile);
+  const resumes = mergeByStamp<Resume>(backup.resumes, local.resumes);
+  const applications = mergeByStamp(backup.applications, local.applications);
   return {
     profile: backup.profile,
     profileAction: profileActionOf(backup.profile, local.profiles),
-    add,
-    update,
-    keep: A.length(backup.resumes) - A.length(add) - A.length(update),
+    add: resumes.add,
+    update: resumes.update,
+    keep:
+      A.length(backup.resumes) -
+      A.length(resumes.add) -
+      A.length(resumes.update),
+    applications: A.concat(applications.add, applications.update),
   };
 }
 
@@ -106,6 +137,7 @@ export function planChangesDevice(plan: ProfileImportPlan): boolean {
     plan.profileAction === "add" ||
     plan.profileAction === "update" ||
     !A.isEmpty(plan.add) ||
-    !A.isEmpty(plan.update)
+    !A.isEmpty(plan.update) ||
+    !A.isEmpty(plan.applications)
   );
 }

@@ -21,6 +21,18 @@ export async function listApplications(
   return A.sort(applications, (a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
+/** The id and last edit of every application, of every profile. */
+export async function listApplicationStamps(): Promise<
+  ReadonlyArray<Pick<Application, "id" | "updatedAt">>
+> {
+  const db = await getDb();
+  const applications = await db.getAll("applications");
+  return A.map(applications, (application) => ({
+    id: application.id,
+    updatedAt: application.updatedAt,
+  }));
+}
+
 export async function getApplication(
   id: string,
 ): Promise<Application | undefined> {

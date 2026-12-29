@@ -160,7 +160,7 @@
       },
       "backupNarrow": {
         "title": "Profil sichern",
-        "content": "Öffne ein Profil und such am Ende der Details nach Backup. Es lädt das Profil mit allen Lebensläufen als eine Datei herunter oder teilt es auf ein anderes Gerät."
+        "content": "Öffne ein Profil und such am Ende der Details nach Backup. Es lädt das Profil mit allen Lebensläufen und Bewerbungen als eine Datei herunter oder teilt es auf ein anderes Gerät."
       },
       "switch": {
         "title": "Von überall wechseln",
@@ -197,7 +197,7 @@
           },
           {
             "title": "Backup für alle Profile auf einmal",
-            "description": "Packe ein Profil, die von dir gewählten oder alle in eine Backup-Datei. Auf einem neuen Gerät bietet Lanjut beim ersten Besuch an, sie wiederherzustellen, damit du nicht bei null anfängst."
+            "description": "Packe ein Profil, die von dir gewählten oder alle in eine Backup-Datei. Die Datei enthält ihre Lebensläufe und deine Bewerbungen. Auf einem neuen Gerät bietet Lanjut beim ersten Besuch an, sie wiederherzustellen, damit du nicht bei null anfängst."
           },
           {
             "title": "Behalte deine Bewerbungen im Blick",
@@ -1083,7 +1083,7 @@
     "resumeCount": "{count, plural, =0 {Keine Lebensläufe} one {# Lebenslauf} other {# Lebensläufe}}",
     "moveTo": "Lebensläufe verschieben nach",
     "backupTitle": "Backup",
-    "backupDescription": "{count, plural, =0 {Lade dieses Profil als eine Datei herunter.} one {Lade dieses Profil und seinen Lebenslauf als eine Datei herunter.} other {Lade dieses Profil und seine # Lebensläufe als eine Datei herunter.}} Importiere die Datei auf einem anderen Gerät, um dort weiterzumachen.",
+    "backupDescription": "{count, plural, =0 {Lade dieses Profil als eine Datei herunter.} one {Lade dieses Profil und seinen Lebenslauf als eine Datei herunter.} other {Lade dieses Profil und seine # Lebensläufe als eine Datei herunter.}} Deine Bewerbungen sind dabei. Importiere die Datei auf einem anderen Gerät, um dort weiterzumachen.",
     "backupDownload": "Backup-Download",
     "backupShare": "Teilen",
     "backupSaved": "Backup heruntergeladen",
@@ -1145,7 +1145,8 @@
       "statusSame": "Schon aktuell",
       "countNew": "{count, plural, one {# neuer Lebenslauf} other {# neue Lebensläufe}}",
       "countNewer": "{count} neuer",
-      "countSame": "{count} aktuell"
+      "countSame": "{count} aktuell",
+      "countApplications": "{count, plural, one {# Bewerbung} other {# Bewerbungen}}"
     },
     "newCreated": "{name} ist auf diesem Gerät gespeichert.",
     "newSwitch": "Wechseln",

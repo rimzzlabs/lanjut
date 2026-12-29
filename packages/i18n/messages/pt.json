@@ -160,7 +160,7 @@
       },
       "backupNarrow": {
         "title": "Faça backup de um perfil",
-        "content": "Abra um perfil e procure Backup no fim dos detalhes. Ele baixa o perfil e todos os currículos dele em um só arquivo, ou compartilha com outro dispositivo."
+        "content": "Abra um perfil e procure Backup no fim dos detalhes. Ele baixa o perfil com os currículos e candidaturas dele em um só arquivo, ou compartilha com outro dispositivo."
       },
       "switch": {
         "title": "Troque de qualquer lugar",
@@ -197,7 +197,7 @@
           },
           {
             "title": "Backup de todos os perfis de uma vez",
-            "description": "Coloque um perfil, os que você escolher ou todos em um só arquivo de backup. Em um dispositivo novo, o Lanjut oferece restaurar o arquivo na sua primeira visita, para você não começar do zero."
+            "description": "Coloque um perfil, os que você escolher ou todos em um só arquivo de backup. O arquivo inclui os currículos e as suas candidaturas. Em um dispositivo novo, o Lanjut oferece restaurar o arquivo na sua primeira visita, para você não começar do zero."
           },
           {
             "title": "Acompanhe suas candidaturas",
@@ -1083,7 +1083,7 @@
     "resumeCount": "{count, plural, =0 {Nenhum currículo} one {# currículo} other {# currículos}}",
     "moveTo": "Mover currículos para",
     "backupTitle": "Backup",
-    "backupDescription": "{count, plural, =0 {Baixe este perfil em um só arquivo.} one {Baixe este perfil e o currículo dele em um só arquivo.} other {Baixe este perfil e os # currículos dele em um só arquivo.}} Importe o arquivo em outro dispositivo para continuar lá.",
+    "backupDescription": "{count, plural, =0 {Baixe este perfil em um só arquivo.} one {Baixe este perfil e o currículo dele em um só arquivo.} other {Baixe este perfil e os # currículos dele em um só arquivo.}} Suas candidaturas vão junto. Importe o arquivo em outro dispositivo para continuar lá.",
     "backupDownload": "Baixar backup",
     "backupShare": "Compartilhar",
     "backupSaved": "Backup baixado",
@@ -1145,7 +1145,8 @@
       "statusSame": "Já atualizado",
       "countNew": "{count, plural, one {# currículo novo} other {# currículos novos}}",
       "countNewer": "{count} mais novos",
-      "countSame": "{count} atualizados"
+      "countSame": "{count} atualizados",
+      "countApplications": "{count, plural, one {# candidatura} other {# candidaturas}}"
     },
     "newCreated": "{name} foi salvo neste dispositivo.",
     "newSwitch": "Trocar",

@@ -160,7 +160,7 @@
       },
       "backupNarrow": {
         "title": "备份档案",
-        "content": "打开一个档案，在详情末尾找到“备份”。它会把档案和所有简历下载为一个文件，或者分享到另一台设备。"
+        "content": "打开一个档案，在详情末尾找到“备份”。它会把档案、所有简历和求职投递下载为一个文件，或者分享到另一台设备。"
       },
       "switch": {
         "title": "随处切换",
@@ -197,7 +197,7 @@
           },
           {
             "title": "一次备份所有档案",
-            "description": "可以把一个档案、你选的几个档案或全部档案放进一个备份文件。在新设备上首次打开时，Lanjut 会提示你恢复备份，不用从头开始。"
+            "description": "可以把一个档案、你选的几个档案或全部档案放进一个备份文件。文件里包含简历和求职投递。在新设备上首次打开时，Lanjut 会提示你恢复备份，不用从头开始。"
           },
           {
             "title": "追踪你的求职申请",
@@ -1083,7 +1083,7 @@
     "resumeCount": "{count, plural, =0 {没有简历} one {# 份简历} other {# 份简历}}",
     "moveTo": "将简历移到",
     "backupTitle": "备份",
-    "backupDescription": "{count, plural, =0 {把这个档案下载为一个文件。} one {把这个档案和它的简历下载为一个文件。} other {把这个档案和它的 # 份简历下载为一个文件。}}在另一台设备上导入这个文件，就能接着用。",
+    "backupDescription": "{count, plural, =0 {把这个档案下载为一个文件。} one {把这个档案和它的简历下载为一个文件。} other {把这个档案和它的 # 份简历下载为一个文件。}}求职投递也会一起保存。在另一台设备上导入这个文件，就能接着用。",
     "backupDownload": "下载备份",
     "backupShare": "分享",
     "backupSaved": "备份已下载",
@@ -1145,7 +1145,8 @@
       "statusSame": "已是最新",
       "countNew": "{count, plural, one {# 份新简历} other {# 份新简历}}",
       "countNewer": "{count} 份较新",
-      "countSame": "{count} 份已是最新"
+      "countSame": "{count} 份已是最新",
+      "countApplications": "{count, plural, other {# 条投递}}"
     },
     "newCreated": "{name} 已保存在这台设备上。",
     "newSwitch": "切换",
