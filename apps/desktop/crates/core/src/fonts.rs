@@ -148,6 +148,22 @@ impl FaceId {
         })
     }
 
+    /// The family name inside the file, which the operating system finds it by.
+    pub fn system_family(self) -> String {
+        const FAMILY: u16 = 1;
+        const TYPOGRAPHIC_FAMILY: u16 = 16;
+        let name = |id: u16| {
+            self.face()
+                .names()
+                .into_iter()
+                .filter(|name| name.name_id == id && name.is_unicode())
+                .find_map(|name| name.to_string())
+        };
+        name(TYPOGRAPHIC_FAMILY)
+            .or_else(|| name(FAMILY))
+            .unwrap_or_else(|| self.file().family.into())
+    }
+
     pub fn has(self, c: char) -> bool {
         self.face().glyph_index(c).is_some()
     }

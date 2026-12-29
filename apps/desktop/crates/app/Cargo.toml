@@ -11,6 +11,10 @@ publish.workspace = true
 name = "lanjut"
 path = "src/main.rs"
 
+[features]
+# Lets the smoke test write what it drew to PNG files. For development only.
+screenshots = ["gpui_platform/test-support"]
+
 [lints]
 workspace = true
 
@@ -21,7 +25,9 @@ gpui-component.workspace = true
 gpui-kit-assets.workspace = true
 image.workspace = true
 lanjut-core.workspace = true
-serde_json.workspace = true
+raw-window-handle.workspace = true
+jiff.workspace = true
+windows.workspace = true
 
 [build-dependencies]
 winresource = "0.1"
