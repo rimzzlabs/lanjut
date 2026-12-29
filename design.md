@@ -352,7 +352,11 @@ editorial
   shows none until the tab is active. A middle click closes a tab. The row scrolls
   sideways with no scroll bar (a plain mouse wheel moves it too), and the active tab
   scrolls into view, at once under reduced motion. A plain "+" follows the last tab,
-  about 11px from its edge (from the end of the row once it scrolls), and stays visible. The Form/Code switch, the icons, the titles, the close buttons, and the "+"
+  about 11px from its edge in every state, and stays visible. The active tab always shows whole, with both curves
+  (`useTabRowScroll`): after a move, and after each change of a width (the strip, a title, a
+  new or closed tab). A scroll by hand stays where the person leaves it. Where the row goes
+  on, it fades out over 16px (`.resume-tab-row`), and at the end it stops before the "+". On
+  a strip with less room than a tab, the tab gets narrower. The Form/Code switch, the icons, the titles, the close buttons, and the "+"
   share one center line. After a close the focus goes to the neighbor, right first, then
   left, and to the page after the last tab. The static shell and the loading state
   show one blank tab.

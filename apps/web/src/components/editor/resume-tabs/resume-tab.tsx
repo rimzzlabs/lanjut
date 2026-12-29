@@ -3,9 +3,8 @@ import { ContextMenuTrigger } from "@lanjut/ui/components/context-menu";
 import { cn } from "@lanjut/ui/lib/utils";
 import { O } from "@mobily/ts-belt";
 import { XIcon } from "@phosphor-icons/react";
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { type MouseEvent, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
-import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { lostFocus, tabFocusTarget } from "@/lib/resume-tab-actions";
 import { whenResumeShows } from "@/lib/store/resume-tab-changes";
 import { ResumeTabLink } from "./resume-tab-link";
@@ -13,9 +12,13 @@ import { ResumeTabMenu } from "./resume-tab-menu";
 import { ResumeTabRename } from "./resume-tab-rename";
 import { useResumeTitle } from "./use-resume-tabs";
 
-/** The box of a tab: as wide as its title, up to a limit. Then the row scrolls. */
+/**
+ * The box of a tab: as wide as its title, up to a limit. Then the row scrolls.
+ * On a strip with less room than that, a tab leaves 5.5rem of it for the "+",
+ * its curves, and the fades, so the active one always fits whole.
+ */
 export const TAB_BOX =
-  "relative flex h-9 max-w-56 shrink-0 items-center max-sm:max-w-40";
+  "relative flex h-9 max-w-[min(14rem,calc(100cqw-5.5rem))] shrink-0 items-center max-sm:max-w-[min(10rem,calc(100cqw-5.5rem))]";
 
 const INACTIVE =
   "text-muted-foreground hover:text-foreground before:absolute before:inset-x-0 before:inset-y-0.5 before:rounded-sm before:transition-colors hover:before:bg-foreground/6 data-popup-open:before:bg-foreground/6";
@@ -44,21 +47,8 @@ export function ResumeTab(props: ResumeTabProps) {
   const { id, active, onClose } = props;
   const t = useTranslations("editor.resumeTabs");
   const title = useResumeTitle(id);
-  const reduceMotion = useReducedMotionPreference();
-  const item = useRef<HTMLLIElement>(null);
   const menuOpen = useRef(false);
   const [renaming, setRenaming] = useState(false);
-
-  // The active tab can sit outside the part of the row that shows. The scroll
-  // position belongs to the browser.
-  useEffect(() => {
-    if (!active) return;
-    item.current?.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-      behavior: reduceMotion ? "instant" : "smooth",
-    });
-  }, [active, reduceMotion]);
 
   // A middle click closes the tab. The browser keeps its own use of that
   // button, the scroll cursor and a link in a new tab, out of the way.
@@ -98,12 +88,12 @@ export function ResumeTab(props: ResumeTabProps) {
       onDelete={() => props.onDelete(id, title)}
     >
       <ContextMenuTrigger
-        render={<li ref={item} />}
+        render={<li />}
+        data-active-tab={active ? "" : undefined}
         onMouseDown={onMouseDown}
         onAuxClick={onAuxClick}
         className={cn(
-          // The margin brings the curves into view with the active tab.
-          "group/tab scroll-mx-2.5 transition-[color]",
+          "group/tab transition-[color]",
           TAB_BOX,
           active && "resume-tab-joined z-10 text-foreground",
           !active && INACTIVE,

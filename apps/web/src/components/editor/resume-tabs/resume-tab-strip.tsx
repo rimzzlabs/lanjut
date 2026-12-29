@@ -30,7 +30,7 @@ export function ResumeTabStrip(props: ResumeTabStripProps) {
   return (
     <div
       className={cn(
-        "group/strip flex h-10 min-w-0 items-end bg-border pr-2 dark:bg-background",
+        "flex h-10 min-w-0 items-end bg-border pr-2 dark:bg-background",
         UNDER[surface],
         !frozen && "[--tab-surface:var(--tab-under)]",
         // The same mix as the scrim of EditLockFrame, bg-background/70.
@@ -39,8 +39,11 @@ export function ResumeTabStrip(props: ResumeTabStripProps) {
       )}
     >
       <EditorModeSwitch frozen={frozen} />
-      <ResumeTabList />
-      <ResumeTabCreate />
+      {/* The container of the tabs, which size on it. */}
+      <div className="@container flex min-w-0 flex-1 items-end">
+        <ResumeTabList />
+        <ResumeTabCreate />
+      </div>
     </div>
   );
 }

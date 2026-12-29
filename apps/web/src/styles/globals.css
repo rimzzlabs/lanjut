@@ -748,6 +748,25 @@ html:not([data-template-open]) [data-template-view="split"] {
   );
 }
 
+/* The row of the résumé tabs fades out over 16px where it goes on. At the end it
+   also leaves the 10px under the "+" empty. `useTabRowScroll` sets the two
+   widths, so a fade shrinks to nothing with what is left to scroll, and it keeps
+   the active tab clear of both. The sizes match `lib/tab-row-scroll.ts`. The
+   padding does the same for a tab that takes the keyboard focus. */
+.resume-tab-row > [data-slot="scroll-area-viewport"] {
+  --fade-before: min(1rem, var(--row-before, 0px));
+  --fade-after: min(1rem, var(--row-after, 0px));
+  --under-plus: min(0.625rem, var(--row-after, 0px));
+  scroll-padding-inline: 1.625rem 2.25rem;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-before),
+    #000 calc(100% - var(--under-plus) - var(--fade-after)),
+    transparent calc(100% - var(--under-plus))
+  );
+}
+
 /* The editor's preview sets each page on a desk: a hairline edge and a soft
    lift in place of the border, so the paper reads as a sheet. The border stays
    transparent, not removed, so the page keeps its exact measured width. */

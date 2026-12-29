@@ -12,6 +12,7 @@ import { ResumeTab, TAB_BOX } from "./resume-tab";
 import { useCloseResumeTab } from "./use-close-resume-tab";
 import { useDeleteResumeTab } from "./use-delete-resume-tab";
 import { useResumeTabs } from "./use-resume-tabs";
+import { useTabRowScroll } from "./use-tab-row-scroll";
 
 /** The row has no scroll bar, so a plain mouse wheel moves it sideways. */
 function scrollSideways(event: WheelEvent<HTMLElement>) {
@@ -28,6 +29,7 @@ function scrollSideways(event: WheelEvent<HTMLElement>) {
 export function ResumeTabList() {
   const t = useTranslations("editor.resumeTabs");
   const { ready, ids, activeId } = useResumeTabs();
+  const row = useTabRowScroll(activeId);
   const tg = useTranslations("platform.grid");
   const router = useRouter();
   const close = useCloseResumeTab();
@@ -55,10 +57,10 @@ export function ResumeTabList() {
       onWheel={scrollSideways}
       className="flex min-w-0"
     >
-      <ScrollArea className="min-w-0">
+      <ScrollArea className="resume-tab-row min-w-0">
         {/* The padding keeps the curves of the first and the last tab inside
             the scroll box. */}
-        <ul className="isolate flex w-max gap-1 px-2.5">
+        <ul ref={row} className="isolate flex w-max gap-1 px-2.5">
           {!ready && <ResumeTabSkeleton />}
           {ready &&
             ids.map((id) => (
