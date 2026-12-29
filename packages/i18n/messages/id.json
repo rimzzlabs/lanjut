@@ -1729,7 +1729,8 @@
       "sectionTitle": "Judul bagian kustom",
       "of": "{label}, {subject}",
       "value": "{label}: {value}",
-      "shownText": "Teks di halaman"
+      "shownText": "Teks di halaman",
+      "addLink": "Tambah tautan"
     },
     "custom": {
       "defaultTitle": "Bagian khusus",

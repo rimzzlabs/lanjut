@@ -145,7 +145,7 @@ function LabelInput(props: { labelKey: string }) {
   );
 }
 
-interface StoredValue {
+export interface StoredValue {
   id: string;
   value: string;
   onChange: (value: string) => void;
@@ -159,7 +159,7 @@ interface StoredInputProps {
 }
 
 /** One stored field with its label. */
-function StoredInput(props: StoredInputProps) {
+export function StoredInput(props: StoredInputProps) {
   const { address } = props;
   const id = useId();
   const value = useResumeStore((state) => {

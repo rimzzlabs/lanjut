@@ -14,7 +14,9 @@ import {
 } from "react";
 import { SECTION_TITLE_MAX_LENGTH } from "@/lib/forms/section";
 import {
+  type EntryAddress,
   type PageTextAddress,
+  pageLinkAddress,
   readPageLine,
   readPageText,
 } from "@/lib/page-text";
@@ -24,6 +26,7 @@ import { useResumeStore } from "@/lib/store";
 import { writePageText } from "@/lib/store/page-text-store";
 import { undoKey } from "@/lib/undo-keys";
 import { RichTextBubbleMenu } from "../rich-text/rich-text-bubble-menu";
+import { PageLineLink } from "./page-line-link";
 import type { PageTextSession, PageTextView } from "./page-text-context";
 import {
   buildPageLineExtensions,
@@ -75,6 +78,12 @@ function initialEditor(session: PageTextSession) {
   };
 }
 
+function storedLink(session: PageTextSession): EntryAddress | null {
+  const { open } = useResumeStore.getState();
+  if (!open || !session.isLine) return null;
+  return O.toNullable(pageLinkAddress(open, session.place));
+}
+
 /** The most characters a plain text takes, as in the side panel. */
 function lineLimit(address: PageTextAddress): number {
   if (address.kind === "sectionTitle") return SECTION_TITLE_MAX_LENGTH;
@@ -112,8 +121,12 @@ export function PageTextEditor(props: PageTextEditorProps) {
 
   const leave = useEffectEvent(() => props.onEnd(session, "leave"));
 
+  // The link behind a plain text, such as the website of a company.
+  const [lineLink] = useState(() => storedLink(session));
+
   const openLink = (editor: Editor) => {
-    if (!selectLinkTarget(editor)) return;
+    if (session.isLine && !lineLink) return;
+    if (!session.isLine && !selectLinkTarget(editor)) return;
     linkWaits.current = true;
     const { view } = editor;
     // The menu hides while its text is out of view.
@@ -138,7 +151,7 @@ export function PageTextEditor(props: PageTextEditorProps) {
     }
     const isLinkKey = (event.metaKey || event.ctrlKey) && event.key === "k";
     if (isLinkKey && editor) {
-      if (!session.isLine) openLink(editor);
+      openLink(editor);
       return true;
     }
     return false;
@@ -215,6 +228,7 @@ export function PageTextEditor(props: PageTextEditorProps) {
 
   const [menuOptions] = useState(() => ({
     strategy: "fixed" as const,
+    ...(session.isLine && { placement: "bottom-start" as const }),
     hide: true,
     scrollTarget: session.viewport ?? undefined,
     onUpdate: () => {
@@ -224,6 +238,18 @@ export function PageTextEditor(props: PageTextEditorProps) {
     },
   }));
 
+  if (lineLink) {
+    return (
+      <PageLineLink
+        editor={editor}
+        address={lineLink}
+        pluginKey={MENU_KEY}
+        options={menuOptions}
+        open={linkOpen}
+        onOpenChange={setLinkOpen}
+      />
+    );
+  }
   if (session.isLine) return null;
   return (
     <RichTextBubbleMenu

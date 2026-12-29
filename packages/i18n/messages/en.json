@@ -1729,7 +1729,8 @@
       "sectionTitle": "Title of custom section",
       "of": "{label}, {subject}",
       "value": "{label}: {value}",
-      "shownText": "Text on the page"
+      "shownText": "Text on the page",
+      "addLink": "Add link"
     },
     "custom": {
       "defaultTitle": "Custom section",

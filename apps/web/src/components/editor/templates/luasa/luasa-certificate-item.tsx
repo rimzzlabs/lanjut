@@ -1,5 +1,5 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeArticle, ResumeHeading } from "../../resume-heading";
-import { ResumeOptionalLink } from "../../resume-optional-link";
 
 import type { CertificateItemView } from "../../resume-preview";
 
@@ -11,9 +11,9 @@ export function LuasaCertificateItem(props: CertificateItemView) {
           level={3}
           className="resume-body-xs uppercase tracking-wide"
         >
-          <ResumeOptionalLink href={props.href} className="underline">
+          <ResumeField part="title" href={props.href} className="underline">
             {props.title}
-          </ResumeOptionalLink>
+          </ResumeField>
         </ResumeHeading>
         {(props.startDate || props.endDate) && (
           <span className="shrink-0 resume-body-xs text-muted-foreground">
@@ -22,7 +22,7 @@ export function LuasaCertificateItem(props: CertificateItemView) {
         )}
       </div>
       <p className="resume-body-xs italic text-muted-foreground">
-        {props.issuer}
+        <ResumeField part="subtitle">{props.issuer}</ResumeField>
       </p>
     </ResumeArticle>
   );

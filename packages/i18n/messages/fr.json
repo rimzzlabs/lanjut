@@ -1729,7 +1729,8 @@
       "sectionTitle": "Titre de la section personnalisée",
       "of": "{label}, {subject}",
       "value": "{label} : {value}",
-      "shownText": "Texte sur la page"
+      "shownText": "Texte sur la page",
+      "addLink": "Ajouter un lien"
     },
     "custom": {
       "defaultTitle": "Section personnalisée",

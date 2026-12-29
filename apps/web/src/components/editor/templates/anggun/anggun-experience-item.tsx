@@ -1,6 +1,6 @@
-import { locationSuffix } from "../../resume-entry-location";
+import { ResumeField } from "../../resume-field";
 import { ResumeArticle, ResumeHeading } from "../../resume-heading";
-import { ResumeOptionalLink } from "../../resume-optional-link";
+import { ResumeLocation } from "../../resume-location";
 import type { ExperienceItemView } from "../../resume-preview";
 import { ResumeRichText } from "../../resume-rich-text";
 
@@ -9,24 +9,28 @@ export function AnggunExperienceItem(props: ExperienceItemView) {
     <ResumeArticle className="font-serif [font-kerning:none]">
       <div className="flex items-baseline justify-between gap-4">
         <ResumeHeading level={3} className="resume-body-sm font-semibold">
-          <ResumeOptionalLink href={props.roleHref} className="underline">
+          <ResumeField part="title" href={props.roleHref} className="underline">
             {props.role}
-          </ResumeOptionalLink>
+          </ResumeField>
         </ResumeHeading>
         <span className="shrink-0 resume-body-xs italic text-muted-foreground">
           {props.startDate} – {props.endDate}
         </span>
       </div>
       <p className="resume-body-xs italic text-muted-foreground">
-        <ResumeOptionalLink href={props.companyHref} className="underline">
+        <ResumeField
+          part="subtitle"
+          href={props.companyHref}
+          className="underline"
+        >
           {props.company}
-        </ResumeOptionalLink>
-        {locationSuffix(props.company, props.location)}
+        </ResumeField>
+        <ResumeLocation subject={props.company} location={props.location} />
       </p>
 
       {Boolean(props.companyContext) && (
         <p className="resume-body-xs text-muted-foreground">
-          {props.companyContext}
+          <ResumeField part="context">{props.companyContext}</ResumeField>
         </p>
       )}
 

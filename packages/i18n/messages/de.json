@@ -1729,7 +1729,8 @@
       "sectionTitle": "Titel des eigenen Abschnitts",
       "of": "{label}, {subject}",
       "value": "{label}: {value}",
-      "shownText": "Text auf der Seite"
+      "shownText": "Text auf der Seite",
+      "addLink": "Link hinzufügen"
     },
     "custom": {
       "defaultTitle": "Eigener Abschnitt",

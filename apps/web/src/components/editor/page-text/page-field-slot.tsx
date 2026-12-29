@@ -1,6 +1,6 @@
 import { cn } from "@lanjut/ui/lib/utils";
-import { O } from "@mobily/ts-belt";
-import { use } from "react";
+import { O, S } from "@mobily/ts-belt";
+import { type ReactNode, use } from "react";
 import { useTranslations } from "use-intl";
 import {
   type PagePart,
@@ -24,6 +24,12 @@ import { usePageTextWords } from "./use-page-text-label";
  */
 const POPOVER_PARTS: ReadonlySet<PagePart> = new Set(["name", "contact"]);
 
+/** Whether the page prints nothing. A held line counts as nothing too. */
+function isBlank(children: ReactNode): boolean {
+  const printed = S.replaceByRe(String(children ?? ""), /\u200b/g, "");
+  return S.isEmpty(S.trim(printed));
+}
+
 /** A plain text of the page, or a value that opens a popover. */
 export function PageFieldSlot(props: ResumeFieldProps) {
   const page = use(PageTextPageContext);
@@ -38,8 +44,12 @@ export function PageFieldSlot(props: ResumeFieldProps) {
 
   if (!page || O.isNone(address)) return <PrintedField {...props} />;
 
+  const id = pageTextId(place);
+  if (page.open?.id !== id && isBlank(props.children)) {
+    return <PrintedField {...props} />;
+  }
   const { label } = words(page.resume, place, address);
-  const target = { id: pageTextId(place), place, address, label };
+  const target = { id, place, address, label };
   // A link on this page is text to edit, so it keeps only its look.
   const className = cn(props.href && ["resume-link", props.className]);
 
@@ -61,7 +71,7 @@ interface PageFieldButtonProps {
   page: PageTextPage;
   target: PageTextTarget;
   className: string;
-  children?: ResumeFieldProps["children"];
+  children?: ReactNode;
 }
 
 /** A printed value as a button. It stays in the line, so no text moves. */

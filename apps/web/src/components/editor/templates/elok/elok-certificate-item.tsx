@@ -1,5 +1,5 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeArticle, ResumeHeading } from "../../resume-heading";
-import { ResumeOptionalLink } from "../../resume-optional-link";
 import type { CertificateItemView } from "../../resume-preview";
 
 export function ElokCertificateItem(props: CertificateItemView) {
@@ -7,9 +7,9 @@ export function ElokCertificateItem(props: CertificateItemView) {
     <ResumeArticle>
       <div className="flex items-baseline justify-between gap-4">
         <ResumeHeading level={3} className="resume-body-sm font-semibold">
-          <ResumeOptionalLink href={props.href} className="underline">
+          <ResumeField part="title" href={props.href} className="underline">
             {props.title}
-          </ResumeOptionalLink>
+          </ResumeField>
         </ResumeHeading>
         {(props.startDate || props.endDate) && (
           <span className="shrink-0 resume-body-xs text-muted-foreground">
@@ -17,7 +17,9 @@ export function ElokCertificateItem(props: CertificateItemView) {
           </span>
         )}
       </div>
-      <p className="resume-body-xs text-muted-foreground">{props.issuer}</p>
+      <p className="resume-body-xs text-muted-foreground">
+        <ResumeField part="subtitle">{props.issuer}</ResumeField>
+      </p>
     </ResumeArticle>
   );
 }

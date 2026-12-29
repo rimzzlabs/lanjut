@@ -1,6 +1,6 @@
-import { locationSuffix } from "./resume-entry-location";
+import { ResumeField } from "./resume-field";
 import { ResumeArticle, ResumeHeading } from "./resume-heading";
-import { ResumeOptionalLink } from "./resume-optional-link";
+import { ResumeLocation } from "./resume-location";
 import type { ExperienceItemView } from "./resume-preview";
 import { ResumeRichText } from "./resume-rich-text";
 
@@ -9,7 +9,7 @@ export function ResumeExperienceItem(props: ExperienceItemView) {
     <ResumeArticle>
       <div className="flex items-baseline justify-between gap-4">
         <ResumeHeading level={3} className="resume-body-xs font-semibold">
-          {props.role}
+          <ResumeField part="title">{props.role}</ResumeField>
         </ResumeHeading>
         <span className="shrink-0 resume-body-xs text-muted-foreground">
           {props.startDate} - {props.endDate}
@@ -17,15 +17,19 @@ export function ResumeExperienceItem(props: ExperienceItemView) {
       </div>
 
       <p className="resume-body-xs text-muted-foreground">
-        <ResumeOptionalLink href={props.companyHref} className="underline">
+        <ResumeField
+          part="subtitle"
+          href={props.companyHref}
+          className="underline"
+        >
           {props.company}
-        </ResumeOptionalLink>
-        {locationSuffix(props.company, props.location)}
+        </ResumeField>
+        <ResumeLocation subject={props.company} location={props.location} />
       </p>
 
       {Boolean(props.companyContext) && (
         <p className="resume-body-xs text-muted-foreground">
-          {props.companyContext}
+          <ResumeField part="context">{props.companyContext}</ResumeField>
         </p>
       )}
 
