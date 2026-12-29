@@ -1,0 +1,244 @@
+import { type Resume, SEED_RESUME } from "@lanjut/resume";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// The stored résumés, in place of IndexedDB. A write follows the revision
+// rule of `writeRevised`, and can be made to fail or to wait.
+const disk = vi.hoisted(() => ({
+  resumes: new Map<string, unknown>(),
+  failing: false,
+  gate: Promise.resolve() as Promise<void>,
+  writes: [] as string[],
+}));
+
+vi.mock("@lanjut/resume/db", async () => {
+  const { writeRevised, revisionOf } = await import(
+    "@lanjut/resume/db/revision"
+  );
+  return {
+    revisionOf,
+    getResume: async (id: string) => disk.resumes.get(id),
+    listResumeIndex: async () => ({
+      entries: [...disk.resumes.values()],
+      unreadableCount: 0,
+    }),
+    putResume: async (value: Resume, expected: number | "new" | "replace") => {
+      await disk.gate;
+      if (disk.failing) throw new Error("full");
+      disk.writes.push(value.title);
+      return writeRevised({
+        store: {
+          get: async (key: string) => disk.resumes.get(key) as Resume,
+          put: async (next: Resume) => disk.resumes.set(next.id, next),
+        },
+        done: Promise.resolve(),
+        value,
+        expected,
+      });
+    },
+    deleteResume: async (id: string) => disk.resumes.delete(id),
+    getActiveProfileId: async () => null,
+    setLastOpenedResumeId: async () => undefined,
+    putLeftovers: async () => undefined,
+  };
+});
+
+const { useResumeStore } = await import("@/lib/store/resume-store");
+const { useResumeTabsStore } = await import("@/lib/store/resume-tabs-store");
+const { useSaveStatusStore } = await import("@/lib/store/save-status-store");
+const { flushOpenResumePersist } = await import("@/lib/store/persistence");
+const windows = await import("@/lib/store/resume-store-windows");
+const guard = await import("@/lib/store/leave-guard-store");
+
+const stored = (id: string): Resume => ({
+  ...SEED_RESUME,
+  id,
+  title: id,
+  revision: 1,
+});
+const diskTitle = (id: string) => (disk.resumes.get(id) as Resume).title;
+const store = () => useResumeStore.getState();
+const status = () => useSaveStatusStore.getState().status;
+const request = () => guard.useLeaveGuardStore.getState().request;
+const indexTitle = (id: string) =>
+  store().index.find((entry) => entry.id === id)?.title;
+
+function retitle(title: string) {
+  store().updateOpen((resume) => ({ ...resume, title }));
+}
+
+beforeEach(async () => {
+  guard.cancelLeave();
+  windows.releaseOpenResume();
+  vi.useRealTimers();
+  disk.resumes = new Map(["a", "b"].map((id) => [id, stored(id)]));
+  disk.failing = false;
+  disk.gate = Promise.resolve();
+  disk.writes = [];
+  windows.forgetTab("a");
+  windows.forgetTab("b");
+  await store().hydrateIndex();
+  await store().openResume("a");
+});
+
+describe("switching between tabs", () => {
+  it("saves the open résumé first and opens one tab each", async () => {
+    retitle("a2");
+    expect(await store().openResume("b")).toBe("ready");
+    expect(diskTitle("a")).toBe("a2");
+    await store().openResume("a");
+    expect(useResumeTabsStore.getState().ids).toEqual(["a", "b"]);
+  });
+
+  it("does not replace a résumé whose save fails", async () => {
+    retitle("a2");
+    disk.failing = true;
+    expect(await store().openResume("b")).toBe("blocked");
+    expect(store().open?.title).toBe("a2");
+    expect(status()).toBe("failed");
+  });
+
+  it("brings the undo steps back with the tab", async () => {
+    retitle("a2");
+    await store().openResume("b");
+    expect(store().canUndo).toBe(false);
+    await store().openResume("a");
+    store().undo();
+    expect(store().open?.title).toBe("a");
+  });
+
+  it("drops the undo steps after another window wrote the résumé", async () => {
+    retitle("a2");
+    await store().openResume("b");
+    disk.resumes.set("a", { ...stored("a"), title: "other", revision: 9 });
+    await store().openResume("a");
+    expect(store().open?.title).toBe("other");
+    expect(store().canUndo).toBe(false);
+  });
+
+  it("opens the résumé asked for last, not the slower one", async () => {
+    const first = store().openResume("b");
+    const second = store().openResume("a");
+    expect(await first).toBe("superseded");
+    expect(await second).toBe("ready");
+    expect(store().open?.id).toBe("a");
+    expect(store().openStatus).toBe("ready");
+  });
+
+  it("asks when the save does not land, and stays", async () => {
+    retitle("a2");
+    disk.failing = true;
+    const proceed = vi.fn();
+    await guard.guardSwitch("b", proceed);
+    expect(proceed).not.toHaveBeenCalled();
+    expect(request()?.kind).toBe("switch");
+    disk.failing = false;
+    await guard.saveAndLeave();
+    expect(proceed).toHaveBeenCalledOnce();
+    expect(diskTitle("a")).toBe("a2");
+  });
+});
+
+describe("closing a tab with unsaved work", () => {
+  it("closes a saved one at once", async () => {
+    const proceed = vi.fn();
+    await guard.guardClose(proceed);
+    expect(proceed).toHaveBeenCalledOnce();
+    expect(request()).toBeNull();
+  });
+
+  it("asks, and holds the pending write back", async () => {
+    vi.useFakeTimers();
+    retitle("a2");
+    const proceed = vi.fn();
+    await guard.guardClose(proceed);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(proceed).not.toHaveBeenCalled();
+    expect(disk.writes).toEqual([]);
+    guard.cancelLeave();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(disk.writes).toEqual(["a2"]);
+  });
+
+  it("drops the edits for good, in the library too", async () => {
+    retitle("a2");
+    expect(indexTitle("a")).toBe("a2");
+    await guard.guardClose(vi.fn());
+    await guard.dropAndLeave();
+    await flushOpenResumePersist();
+    expect(disk.writes).toEqual([]);
+    expect(indexTitle("a")).toBe("a");
+    await store().openResume("a");
+    expect(store().open?.title).toBe("a");
+    expect(store().canUndo).toBe(false);
+  });
+
+  it("shows what a write under way put on disk before the drop", async () => {
+    let release = () => {};
+    disk.gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    retitle("a2");
+    const write = flushOpenResumePersist();
+    await Promise.resolve();
+    retitle("a3");
+    await guard.guardClose(vi.fn());
+    const dropped = guard.dropAndLeave();
+    release();
+    await Promise.all([write, dropped]);
+    expect(diskTitle("a")).toBe("a2");
+    expect(indexTitle("a")).toBe("a2");
+  });
+
+  it("stays open when the save fails, and closes when it lands", async () => {
+    retitle("a2");
+    disk.failing = true;
+    const proceed = vi.fn();
+    await guard.guardClose(proceed);
+    await guard.saveAndLeave();
+    expect(proceed).not.toHaveBeenCalled();
+    expect(guard.useLeaveGuardStore.getState().saveFailed).toBe(true);
+    disk.failing = false;
+    await guard.saveAndLeave();
+    expect(proceed).toHaveBeenCalledOnce();
+    expect(diskTitle("a")).toBe("a2");
+  });
+});
+
+describe("the save status", () => {
+  it("stays on saving while a later edit waits for its write", async () => {
+    let release = () => {};
+    disk.gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    retitle("a2");
+    const write = flushOpenResumePersist();
+    await Promise.resolve();
+    retitle("a3");
+    release();
+    await write;
+    expect(status()).toBe("saving");
+    await flushOpenResumePersist();
+    expect(status()).toBe("saved");
+  });
+});
+
+describe("a résumé that goes away", () => {
+  it("loses its tab when this window deletes it", async () => {
+    await store().openResume("b");
+    await store().removeResume("a");
+    expect(useResumeTabsStore.getState().ids).toEqual(["b"]);
+  });
+
+  it("loses its background tab when another window deletes it", async () => {
+    await store().openResume("b");
+    windows.forgetDeletedResume("a");
+    expect(useResumeTabsStore.getState().ids).toEqual(["b"]);
+  });
+
+  it("loses its tab when it is gone after a reload", async () => {
+    await store().openResume("b");
+    disk.resumes.delete("a");
+    await store().hydrateIndex();
+    expect(useResumeTabsStore.getState().ids).toEqual(["b"]);
+  });
+});

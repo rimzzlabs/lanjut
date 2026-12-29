@@ -49,15 +49,46 @@ export function liveDraft(params: LiveDraftParams): CodeDraft | null {
   return draft;
 }
 
-/** Whether the code shows a text with an error, which never reached the résumé. */
-export function hasInvalidDraft(): boolean {
-  if (!isCodeModeOn()) return false;
-  const draft = liveDraft({
+/** The draft that the code shows now, read outside React. */
+function shownDraft(): CodeDraft | null {
+  if (!isCodeModeOn()) return null;
+  return liveDraft({
     draft: useEditorCodeStore.getState().draft,
     open: useResumeStore.getState().open,
     format: useDeveloperModeStore.getState().format,
   });
-  return draft?.parsed?.ok === false;
+}
+
+/** Whether the code shows a text with an error, which never reached the résumé. */
+export function hasInvalidDraft(): boolean {
+  return shownDraft()?.parsed?.ok === false;
+}
+
+// The read of the latest text. A text is read asynchronously, so for a moment
+// it is on screen and not in the résumé. A read that fails leaves it there.
+let latestRead: Promise<void> = Promise.resolve();
+let readPending = false;
+
+/** Follows the read of the latest text of the code. */
+export function trackCodeRead(read: Promise<void>): void {
+  readPending = true;
+  const settled = read.then(
+    () => {
+      if (latestRead === settled) readPending = false;
+    },
+    () => undefined,
+  );
+  latestRead = settled;
+}
+
+export function codeReadSettled(): Promise<void> {
+  return latestRead;
+}
+
+/** Whether the code shows a text that the résumé does not hold. */
+export function hasUnappliedCode(): boolean {
+  if (shownDraft() === null) return false;
+  return readPending || hasInvalidDraft();
 }
 
 /** True while the code mode shows, read outside React. */

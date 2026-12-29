@@ -86,6 +86,10 @@
         "title": "Pratinjau langsung",
         "content": "Ini pratinjau langsung kamu, persis seperti yang bakal diekspor. Update otomatis pas kamu ngetik dan langsung tersimpan di browser ini."
       },
+      "tabs": {
+        "title": "CV yang terbuka",
+        "content": "Setiap CV yang terbuka punya tab. Pindah antar tab, tutup dengan tombol x, atau tekan + untuk membuat yang baru. Menutup tab nggak pernah menghapus CV."
+      },
       "readiness": {
         "title": "Kesiapan",
         "content": "Bilah ini nunjukin seberapa siap CV kamu untuk dikirim. Buka buat lihat yang masih kurang, lalu pilih satu poin buat langsung ke kolomnya. Cuma tulisan kamu sendiri yang dihitung, bukan isi contoh."
@@ -111,6 +115,10 @@
       "preview": {
         "title": "Pratinjau langsung",
         "content": "Ini pratinjau langsung kamu, persis seperti yang bakal diekspor. Update otomatis pas kamu ngetik dan langsung tersimpan di browser ini."
+      },
+      "tabs": {
+        "title": "CV yang terbuka",
+        "content": "Setiap CV yang terbuka punya tab. Pindah antar tab, tutup dengan tombol x, atau tekan + untuk membuat yang baru. Menutup tab nggak pernah menghapus CV."
       },
       "readiness": {
         "title": "Kesiapan",
@@ -171,7 +179,6 @@
   "platform": {
     "breadcrumb": {
       "platform": "Ruang kerja",
-      "editor": "Editor",
       "browseTemplates": "Jelajahi Template",
       "changelog": "Catatan rilis"
     },
@@ -190,6 +197,10 @@
           {
             "title": "Template sesuai bidangmu",
             "description": "Cari template berdasarkan bidang kerja, dari software sampai kesehatan. Tiap template nunjukin contoh résumé dari bidang itu, lengkap dengan warna dan font-nya."
+          },
+          {
+            "title": "Kerjakan beberapa CV sekaligus",
+            "description": "Editor sekarang punya tab, seperti browser. Setiap CV terbuka di tabnya sendiri, dan tombol + di sampingnya membuat CV baru. Lanjut menyimpan sebelum kamu pindah tab dan bertanya dulu sebelum menutup tab yang belum tersimpan. Tab kamu tetap ada setelah halaman dimuat ulang."
           },
           {
             "title": "Workspace dan Pengaturan",
@@ -894,6 +905,7 @@
       "localFirst": "Local-First",
       "tagline": "Pembuat CV ATS",
       "workspace": "Ruang kerja",
+      "backToWorkspace": "Balik ke ruang kerja",
       "browseTemplate": "Jelajahi Template",
       "tracker": "Pelacak lamaran",
       "other": "Lainnya",
@@ -1813,6 +1825,38 @@
       "outdatedBody": "Tab ini masih jalan di versi lama, jadi perubahan terakhirmu nggak disimpan. Dengan begitu, perubahan dari versi baru tetap aman. Segarin halaman buat update aplikasinya dan lanjut edit.",
       "outdatedBodyOffline": "Tab ini masih jalan di versi lama, jadi perubahan terakhirmu nggak disimpan. Dengan begitu, perubahan dari versi baru tetap aman. Nyalain internet dulu, terus segarin halaman buat update aplikasinya.",
       "refresh": "Segarkan"
+    },
+    "resumeTabs": {
+      "label": "CV yang terbuka",
+      "close": "Tutup {title}",
+      "create": "Buat CV"
+    },
+    "leave": {
+      "close": {
+        "title": "Tutup “{title}”?",
+        "stay": "Biarkan tab terbuka",
+        "drop": "Tutup tanpa menyimpan",
+        "save": "Simpan dan tutup",
+        "leave": "Tutup tab"
+      },
+      "switch": {
+        "title": "Tinggalkan “{title}”?",
+        "stay": "Lanjut mengedit",
+        "drop": "Pindah tanpa menyimpan",
+        "save": "Simpan dan lanjut",
+        "leave": "Lanjut"
+      },
+      "reason": {
+        "saving": "Perubahan terakhirmu belum tersimpan.",
+        "failed": "Browser ini gagal menyimpan perubahan terakhirmu. Penyimpanan bisa jadi penuh atau diblokir.",
+        "outdated": "Tab ini memakai versi Lanjut yang lama, jadi perubahan terakhirmu nggak bisa disimpan.",
+        "changed": "Jendela lain mengubah CV ini, jadi perubahan terakhir di sini nggak bisa disimpan.",
+        "deleted": "Jendela lain menghapus CV ini, jadi perubahan terakhir di sini nggak bisa disimpan.",
+        "code": "Ada teks di kode yang belum diterapkan Lanjut karena ada kesalahan di dalamnya.",
+        "saved": "Perubahanmu sekarang sudah tersimpan."
+      },
+      "dropNote": "Kalau kamu lanjut tanpa menyimpan, perubahan itu hilang. Yang sudah tersimpan tetap aman.",
+      "saveFailed": "Gagal menyimpan, jadi CV ini tetap terbuka."
     },
     "readiness": {
       "percent": "{percent}% siap",

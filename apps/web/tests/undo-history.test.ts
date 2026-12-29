@@ -1,0 +1,89 @@
+import { SEED_RESUME } from "@lanjut/resume";
+import { O } from "@mobily/ts-belt";
+import { describe, expect, it } from "vitest";
+import {
+  EMPTY_HISTORY,
+  followBackgroundMove,
+  historyFor,
+  parkHistory,
+  recordBackgroundEdit,
+  recordEdit,
+  redoStep,
+  undoStep,
+} from "@/lib/undo-history";
+
+const titled = (title: string, revision = 1) => ({
+  ...SEED_RESUME,
+  id: "a",
+  title,
+  revision,
+});
+
+describe("undo and redo", () => {
+  it("joins edits that land close together into one step", () => {
+    const first = recordEdit(EMPTY_HISTORY, titled("one"), 1000);
+    const second = recordEdit(first, titled("two"), 1200);
+    const third = recordEdit(second, titled("three"), 5000);
+    expect(second.past).toHaveLength(1);
+    expect(third.past.map((item) => item.title)).toEqual(["one", "three"]);
+  });
+
+  it("goes back a step and forward again", () => {
+    const history = recordEdit(EMPTY_HISTORY, titled("one"), 1000);
+    const back = O.getExn(undoStep(history, titled("two")));
+    expect(back.resume.title).toBe("one");
+    const forward = O.getExn(redoStep(back.history, back.resume));
+    expect(forward.resume.title).toBe("two");
+    expect(O.isNone(undoStep(back.history, back.resume))).toBe(true);
+  });
+
+  it("keeps the last 100 steps", () => {
+    const steps = Array.from({ length: 120 }, (_, index) => index);
+    const history = steps.reduce(
+      (acc, step) => recordEdit(acc, titled(String(step)), (step + 1) * 1000),
+      EMPTY_HISTORY,
+    );
+    expect(history.past).toHaveLength(100);
+    expect(history.past[0]?.title).toBe("20");
+  });
+});
+
+describe("the history of a background tab", () => {
+  const history = recordEdit(EMPTY_HISTORY, titled("one"), 1000);
+  const parked = parkHistory({}, "a", { history, revision: 4 });
+
+  it("comes back at the revision this window last saw", () => {
+    expect(historyFor(parked, "a", 4).past).toHaveLength(1);
+  });
+
+  it("is dropped after another window wrote the résumé", () => {
+    expect(historyFor(parked, "a", 5)).toBe(EMPTY_HISTORY);
+    expect(historyFor(parked, "b", 4)).toBe(EMPTY_HISTORY);
+  });
+
+  it("takes a rename from the sidebar as one more step", () => {
+    const next = recordBackgroundEdit(parked, {
+      before: titled("two", 4),
+      written: titled("renamed", 5),
+    });
+    const restored = historyFor(next, "a", 5);
+    expect(restored.past.map((item) => item.title)).toEqual(["one", "two"]);
+  });
+
+  it("follows the résumé to its new profile", () => {
+    const next = followBackgroundMove(parked, {
+      before: titled("two", 4),
+      written: { ...titled("two", 5), profileId: "p2" },
+    });
+    const restored = historyFor(next, "a", 5);
+    expect(restored.past.map((item) => item.profileId)).toEqual(["p2"]);
+  });
+
+  it("stays dropped when a move follows another window's write", () => {
+    const next = followBackgroundMove(parked, {
+      before: titled("two", 7),
+      written: { ...titled("two", 8), profileId: "p2" },
+    });
+    expect(historyFor(next, "a", 8)).toBe(EMPTY_HISTORY);
+  });
+});

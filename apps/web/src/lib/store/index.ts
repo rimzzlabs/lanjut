@@ -13,6 +13,7 @@ export {
   isCodeModeOn,
   liveDraft,
   runAfterCodeGuard,
+  trackCodeRead,
   useEditorCodeStore,
 } from "./editor-code-store";
 export {
@@ -40,6 +41,7 @@ export {
   useProfileStore,
 } from "./profile-store";
 export { useResumeStore } from "./resume-store";
+export { useResumeTabsStore } from "./resume-tabs-store";
 export { type SaveStatus, useSaveStatusStore } from "./save-status-store";
 export { useSidebarStore } from "./sidebar-store";
 export { useTourStore } from "./tour-store";

@@ -86,6 +86,10 @@
         "title": "Aperçu en direct",
         "content": "Voici votre aperçu en direct, exactement ce qui sera exporté. Il se met à jour pendant la saisie et s'enregistre automatiquement dans ce navigateur."
       },
+      "tabs": {
+        "title": "Vos CV ouverts",
+        "content": "Chaque CV ouvert a son onglet. Passez de l'un à l'autre, fermez-en un avec la croix ou appuyez sur + pour en créer un autre. Fermer un onglet ne supprime jamais un CV."
+      },
       "readiness": {
         "title": "Préparation",
         "content": "Cette barre montre si votre CV est prêt à être envoyé. Ouvrez-la pour voir ce qui manque encore, et choisissez un point pour aller droit au champ. Seuls vos propres mots comptent, pas ceux de l'exemple."
@@ -111,6 +115,10 @@
       "preview": {
         "title": "Aperçu en direct",
         "content": "Voici votre aperçu en direct, exactement ce qui sera exporté. Il se met à jour pendant la saisie et s'enregistre automatiquement dans ce navigateur."
+      },
+      "tabs": {
+        "title": "Vos CV ouverts",
+        "content": "Chaque CV ouvert a son onglet. Passez de l'un à l'autre, fermez-en un avec la croix ou appuyez sur + pour en créer un autre. Fermer un onglet ne supprime jamais un CV."
       },
       "readiness": {
         "title": "Préparation",
@@ -171,7 +179,6 @@
   "platform": {
     "breadcrumb": {
       "platform": "Espace de travail",
-      "editor": "Éditeur",
       "browseTemplates": "Voir les modèles",
       "changelog": "Nouveautés"
     },
@@ -190,6 +197,10 @@
           {
             "title": "Des modèles pour votre métier",
             "description": "Parcourez les modèles par domaine, du logiciel à la santé. Chacun montre un CV d’exemple de ce domaine, avec ses couleurs et sa police."
+          },
+          {
+            "title": "Travaillez sur plusieurs CV à la fois",
+            "description": "L'éditeur a maintenant des onglets, comme votre navigateur. Chaque CV s'ouvre dans son onglet, et le bouton + à côté en crée un nouveau. Lanjut enregistre avant de changer d'onglet et vous demande votre avis avant de fermer un onglet non enregistré. Vos onglets reviennent après un rechargement de la page."
           },
           {
             "title": "Espace de travail et Paramètres",
@@ -894,6 +905,7 @@
       "localFirst": "Local d'abord",
       "tagline": "Créateur de CV ATS",
       "workspace": "Espace de travail",
+      "backToWorkspace": "Retour à l'espace de travail",
       "browseTemplate": "Voir les modèles",
       "tracker": "Candidatures",
       "other": "Autre",
@@ -1813,6 +1825,38 @@
       "outdatedBody": "Cet onglet utilise une ancienne version, donc il n'a pas enregistré votre dernière modification. Cela protège les modifications plus récentes. Actualisez la page pour mettre l'app à jour et continuer.",
       "outdatedBodyOffline": "Cet onglet utilise une ancienne version, donc il n'a pas enregistré votre dernière modification. Cela protège les modifications plus récentes. Connectez-vous à Internet, puis actualisez la page pour mettre l'app à jour.",
       "refresh": "Actualiser"
+    },
+    "resumeTabs": {
+      "label": "CV ouverts",
+      "close": "Fermer {title}",
+      "create": "Créer un CV"
+    },
+    "leave": {
+      "close": {
+        "title": "Fermer « {title} » ?",
+        "stay": "Garder l'onglet",
+        "drop": "Fermer sans enregistrer",
+        "save": "Enregistrer et fermer",
+        "leave": "Fermer l'onglet"
+      },
+      "switch": {
+        "title": "Quitter « {title} » ?",
+        "stay": "Continuer l'édition",
+        "drop": "Quitter sans enregistrer",
+        "save": "Enregistrer et continuer",
+        "leave": "Continuer"
+      },
+      "reason": {
+        "saving": "Vos dernières modifications ne sont pas encore enregistrées.",
+        "failed": "Ce navigateur n'a pas enregistré vos dernières modifications. Le stockage est peut-être plein ou bloqué.",
+        "outdated": "Cet onglet utilise une ancienne version de Lanjut et ne peut pas enregistrer vos dernières modifications.",
+        "changed": "Une autre fenêtre a modifié ce CV. Celle-ci ne peut donc pas enregistrer ses dernières modifications.",
+        "deleted": "Une autre fenêtre a supprimé ce CV. Celle-ci ne peut donc pas enregistrer ses dernières modifications.",
+        "code": "Le code contient un texte que Lanjut n'a pas appliqué, car il comporte une erreur.",
+        "saved": "Vos modifications sont maintenant enregistrées."
+      },
+      "dropNote": "Si vous poursuivez sans enregistrer, vous les perdez. Ce qui est déjà enregistré reste.",
+      "saveFailed": "L'enregistrement a échoué. Le CV reste donc ouvert."
     },
     "readiness": {
       "percent": "Prêt à {percent} %",

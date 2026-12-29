@@ -86,6 +86,10 @@
         "title": "Vista previa en vivo",
         "content": "Esta es tu vista previa en vivo, tal cual se exporta. Se actualiza mientras escribes y se guarda sola en este navegador."
       },
+      "tabs": {
+        "title": "Tus CV abiertos",
+        "content": "Cada CV abierto tiene su pestaña. Cambia de una a otra, cierra una con la x o pulsa + para crear otro. Cerrar una pestaña nunca elimina un CV."
+      },
       "readiness": {
         "title": "Preparación",
         "content": "Esta barra muestra lo listo que está tu CV para enviarse. Ábrela para ver qué falta y elige un elemento para ir directo a ese campo. Solo cuentan tus propias palabras, no las del ejemplo."
@@ -111,6 +115,10 @@
       "preview": {
         "title": "Vista previa en vivo",
         "content": "Esta es tu vista previa en vivo, tal cual se exporta. Se actualiza mientras escribes y se guarda sola en este navegador."
+      },
+      "tabs": {
+        "title": "Tus CV abiertos",
+        "content": "Cada CV abierto tiene su pestaña. Cambia de una a otra, cierra una con la x o pulsa + para crear otro. Cerrar una pestaña nunca elimina un CV."
       },
       "readiness": {
         "title": "Preparación",
@@ -171,7 +179,6 @@
   "platform": {
     "breadcrumb": {
       "platform": "Espacio de trabajo",
-      "editor": "Editor",
       "browseTemplates": "Explorar plantillas",
       "changelog": "Novedades"
     },
@@ -190,6 +197,10 @@
           {
             "title": "Plantillas para tu sector",
             "description": "Explora las plantillas por sector, desde el software hasta la salud. Cada una muestra un CV de ejemplo de ese sector, con sus propios colores y su propia fuente."
+          },
+          {
+            "title": "Trabaja en varios CV a la vez",
+            "description": "El editor ahora tiene pestañas, como tu navegador. Cada CV se abre en la suya, y el botón + de al lado crea uno nuevo. Lanjut guarda antes de cambiar de pestaña y te pregunta antes de cerrar una con cambios sin guardar. Tus pestañas vuelven al recargar la página."
           },
           {
             "title": "Espacio de trabajo y Ajustes",
@@ -894,6 +905,7 @@
       "localFirst": "Local primero",
       "tagline": "Creador de CV para ATS",
       "workspace": "Espacio de trabajo",
+      "backToWorkspace": "Volver al espacio de trabajo",
       "browseTemplate": "Explorar plantillas",
       "tracker": "Candidaturas",
       "other": "Otros",
@@ -1813,6 +1825,38 @@
       "outdatedBody": "Esta pestaña usa una versión anterior, así que no guardó tu último cambio. Así los cambios más recientes quedan a salvo. Actualiza la página para actualizar la app y seguir editando.",
       "outdatedBodyOffline": "Esta pestaña usa una versión anterior, así que no guardó tu último cambio. Así los cambios más recientes quedan a salvo. Conéctate a internet y actualiza la página para actualizar la app.",
       "refresh": "Actualizar"
+    },
+    "resumeTabs": {
+      "label": "CV abiertos",
+      "close": "Cerrar {title}",
+      "create": "Crear CV"
+    },
+    "leave": {
+      "close": {
+        "title": "¿Cerrar «{title}»?",
+        "stay": "Dejar la pestaña",
+        "drop": "Cerrar sin guardar",
+        "save": "Guardar y cerrar",
+        "leave": "Cerrar pestaña"
+      },
+      "switch": {
+        "title": "¿Salir de «{title}»?",
+        "stay": "Seguir editando",
+        "drop": "Salir sin guardar",
+        "save": "Guardar y continuar",
+        "leave": "Continuar"
+      },
+      "reason": {
+        "saving": "Tus últimos cambios aún no están guardados.",
+        "failed": "Este navegador no guardó tus últimos cambios. El almacenamiento puede estar lleno o bloqueado.",
+        "outdated": "Esta pestaña usa una versión anterior de Lanjut y no puede guardar tus últimos cambios.",
+        "changed": "Otra ventana cambió este CV, así que esta no puede guardar sus últimos cambios.",
+        "deleted": "Otra ventana eliminó este CV, así que esta no puede guardar sus últimos cambios.",
+        "code": "El código tiene un texto que Lanjut no aplicó porque contiene un error.",
+        "saved": "Tus cambios ya están guardados."
+      },
+      "dropNote": "Si sigues sin guardar, los pierdes. Lo que ya está guardado se queda.",
+      "saveFailed": "No se pudo guardar, así que el CV sigue abierto."
     },
     "readiness": {
       "percent": "{percent} % listo",

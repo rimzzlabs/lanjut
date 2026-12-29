@@ -1,0 +1,179 @@
+import type { Resume } from "@lanjut/resume";
+import { revisionOf } from "@lanjut/resume/db/revision";
+import { A, D, O, pipe } from "@mobily/ts-belt";
+
+const UNDO_LIMIT = 100;
+/**
+ * Edits landing within this window join the previous undo step. Form writes
+ * arrive once per keystroke and slider drags once per tick, so without
+ * coalescing a single word would cost a dozen undo presses.
+ */
+const UNDO_GROUP_MS = 600;
+
+/**
+ * The undo and redo steps of one résumé. A step holds an earlier document by
+ * reference: updates are pure, so a snapshot never changes after it is taken.
+ */
+export interface UndoHistory {
+  past: ReadonlyArray<Resume>;
+  future: ReadonlyArray<Resume>;
+  groupUntil: number;
+}
+
+export const EMPTY_HISTORY: UndoHistory = {
+  past: [],
+  future: [],
+  groupUntil: 0,
+};
+
+/** Records an edit of `current`, which joins the last step inside the window. */
+export function recordEdit(
+  history: UndoHistory,
+  current: Resume,
+  now: number,
+): UndoHistory {
+  const past =
+    now > history.groupUntil
+      ? A.sliceToEnd(A.append(history.past, current), -UNDO_LIMIT)
+      : history.past;
+  return { past, future: [], groupUntil: now + UNDO_GROUP_MS };
+}
+
+interface HistoryStep {
+  resume: Resume;
+  history: UndoHistory;
+}
+
+export function undoStep(
+  history: UndoHistory,
+  current: Resume,
+): O.Option<HistoryStep> {
+  return O.map(A.last(history.past), (resume) => ({
+    resume,
+    history: {
+      past: A.initOrEmpty(history.past),
+      future: A.append(history.future, current),
+      groupUntil: 0,
+    },
+  }));
+}
+
+export function redoStep(
+  history: UndoHistory,
+  current: Resume,
+): O.Option<HistoryStep> {
+  return O.map(A.last(history.future), (resume) => ({
+    resume,
+    history: {
+      past: A.append(history.past, current),
+      future: A.initOrEmpty(history.future),
+      groupUntil: 0,
+    },
+  }));
+}
+
+export function mapHistory(
+  history: UndoHistory,
+  change: (resume: Resume) => Resume,
+): UndoHistory {
+  return {
+    ...history,
+    past: A.map(history.past, change),
+    future: A.map(history.future, change),
+  };
+}
+
+/** The history of a résumé in a background tab, at the revision it was left on. */
+interface ParkedHistory {
+  history: UndoHistory;
+  revision: number;
+}
+
+/** By résumé id. */
+export type ParkedHistories = Readonly<Record<string, ParkedHistory>>;
+
+export function forgetHistory(
+  parked: ParkedHistories,
+  id: string,
+): ParkedHistories {
+  return D.deleteKey(parked, id);
+}
+
+export function parkHistory(
+  parked: ParkedHistories,
+  id: string,
+  entry: ParkedHistory,
+): ParkedHistories {
+  const { past, future } = entry.history;
+  if (A.isEmpty(past) && A.isEmpty(future)) return forgetHistory(parked, id);
+  return D.set(parked, id, {
+    ...entry,
+    history: { ...entry.history, groupUntil: 0 },
+  });
+}
+
+/**
+ * The history to go on with when the résumé opens again. Another revision
+ * means another window wrote it, and its steps no longer lead to what is
+ * stored, so the history starts empty.
+ */
+export function historyFor(
+  parked: ParkedHistories,
+  id: string,
+  revision: number,
+): UndoHistory {
+  return pipe(
+    D.get(parked, id),
+    O.filter((entry) => entry.revision === revision),
+    O.mapWithDefault(EMPTY_HISTORY, (entry) => entry.history),
+  );
+}
+
+/** What this window wrote to a résumé that it does not have open. */
+interface BackgroundWrite {
+  before: Resume;
+  written: Resume;
+}
+
+function followWrite(
+  parked: ParkedHistories,
+  write: BackgroundWrite,
+  change: (history: UndoHistory) => UndoHistory,
+): ParkedHistories {
+  const { before, written } = write;
+  return pipe(
+    D.get(parked, written.id),
+    O.filter((entry) => entry.revision === revisionOf(before)),
+    O.mapWithDefault(parked, (entry) =>
+      D.set(parked, written.id, {
+        history: change(entry.history),
+        revision: revisionOf(written),
+      }),
+    ),
+  );
+}
+
+/** A rename from a list is one more undo step, as it is for the open résumé. */
+export function recordBackgroundEdit(
+  parked: ParkedHistories,
+  write: BackgroundWrite,
+): ParkedHistories {
+  return followWrite(parked, write, (history) => ({
+    ...recordEdit({ ...history, groupUntil: 0 }, write.before, 1),
+    groupUntil: 0,
+  }));
+}
+
+/**
+ * A move to another profile is not an undo step. The snapshots follow the
+ * résumé, so an undo never carries it back to the old profile.
+ */
+export function followBackgroundMove(
+  parked: ParkedHistories,
+  write: BackgroundWrite,
+): ParkedHistories {
+  const profileId = write.written.profileId;
+  return followWrite(parked, write, (history) =>
+    mapHistory(history, (resume) => ({ ...resume, profileId })),
+  );
+}

@@ -24,7 +24,8 @@ interface NavigateOptions {
 export interface AppRouter {
   /** Whether the app can show `href` in place. */
   owns(href: string): boolean;
-  go(href: string, replace: boolean): void;
+  /** Resolves once the move happened, or once unsaved work holds it back. */
+  go(href: string, replace: boolean): Promise<void>;
 }
 
 /**
@@ -46,7 +47,7 @@ async function navigate(
 ) {
   await flushOpenResumePersist();
   if (router?.owns(href)) {
-    router.go(href, replace);
+    await router.go(href, replace);
     return;
   }
   if (replace) window.location.replace(href);

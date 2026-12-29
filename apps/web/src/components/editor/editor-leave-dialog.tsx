@@ -1,0 +1,127 @@
+import { Alert, AlertDescription } from "@lanjut/ui/components/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@lanjut/ui/components/alert-dialog";
+import { Spinner } from "@lanjut/ui/components/spinner";
+import { WarningIcon } from "@phosphor-icons/react";
+import { type RefObject, useRef, useState } from "react";
+import { useTranslations } from "use-intl";
+import {
+  useEditorCodeStore,
+  useResumeStore,
+  useSaveStatusStore,
+} from "@/lib/store";
+import {
+  cancelLeave,
+  dropAndLeave,
+  type LeaveRequest,
+  readOpenWork,
+  saveAndLeave,
+  useLeaveGuardStore,
+} from "@/lib/store/leave-guard-store";
+import { canSaveWork, type OpenWork, unsavedReason } from "@/lib/unsaved-work";
+
+/** Where the open résumé stands, live while the dialog asks. */
+function useOpenWork(): OpenWork {
+  useSaveStatusStore((state) => state.status);
+  useEditorCodeStore((state) => state.draft);
+  useResumeStore((state) => state.open);
+  return readOpenWork();
+}
+
+/** After a close, the tab that takes over gets the focus, not the one that is gone. */
+function returnsFocus(): boolean {
+  return !useLeaveGuardStore.getState().closed;
+}
+
+/**
+ * Asks before unsaved work leaves the screen: when its tab closes, or when
+ * another résumé would take its place and the save did not land.
+ */
+export function EditorLeaveDialog() {
+  const request = useLeaveGuardStore((state) => state.request);
+  // The last request keeps its words on screen while the dialog fades out.
+  const [last, setLast] = useState<LeaveRequest | null>(request);
+  if (request && request !== last) setLast(request);
+  const cancel = useRef<HTMLButtonElement>(null);
+
+  return (
+    <AlertDialog
+      open={request !== null}
+      onOpenChange={(open) => {
+        if (!open) cancelLeave();
+      }}
+    >
+      <AlertDialogContent initialFocus={cancel} finalFocus={returnsFocus}>
+        {last && <LeaveQuestion request={last} cancel={cancel} />}
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
+
+interface LeaveQuestionProps {
+  request: LeaveRequest;
+  cancel: RefObject<HTMLButtonElement | null>;
+}
+
+function LeaveQuestion(props: LeaveQuestionProps) {
+  const { request, cancel } = props;
+  const t = useTranslations("editor.leave");
+  const saving = useLeaveGuardStore((state) => state.saving);
+  const saveFailed = useLeaveGuardStore((state) => state.saveFailed);
+  const work = useOpenWork();
+  const reason = unsavedReason(work);
+  const saved = reason === null;
+
+  return (
+    <>
+      <AlertDialogHeader>
+        <AlertDialogTitle>
+          {t(`${request.kind}.title`, { title: request.title })}
+        </AlertDialogTitle>
+        <AlertDialogDescription>
+          {t(`reason.${reason ?? "saved"}`)} {!saved && t("dropNote")}
+        </AlertDialogDescription>
+      </AlertDialogHeader>
+
+      {saveFailed && !saved && (
+        <Alert variant="destructive">
+          <WarningIcon />
+          <AlertDescription>{t("saveFailed")}</AlertDescription>
+        </Alert>
+      )}
+
+      <AlertDialogFooter className="sm:flex-wrap">
+        <AlertDialogCancel ref={cancel}>
+          {t(`${request.kind}.stay`)}
+        </AlertDialogCancel>
+        {!saved && (
+          <AlertDialogAction
+            variant="destructive"
+            disabled={saving}
+            onClick={() => void dropAndLeave()}
+          >
+            {t(`${request.kind}.drop`)}
+          </AlertDialogAction>
+        )}
+        {(saved || canSaveWork(work)) && (
+          <AlertDialogAction
+            disabled={saving}
+            focusableWhenDisabled
+            onClick={() => void saveAndLeave()}
+          >
+            {saving && <Spinner data-icon="inline-start" />}
+            {t(`${request.kind}.${saved ? "leave" : "save"}`)}
+          </AlertDialogAction>
+        )}
+      </AlertDialogFooter>
+    </>
+  );
+}

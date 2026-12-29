@@ -86,6 +86,10 @@
         "title": "Live-Vorschau",
         "content": "Das ist deine Live-Vorschau, genau so wird exportiert. Sie aktualisiert sich beim Tippen und speichert automatisch in diesem Browser."
       },
+      "tabs": {
+        "title": "Deine offenen Lebensläufe",
+        "content": "Jeder offene Lebenslauf hat einen Tab. Wechsle zwischen ihnen, schließe einen mit dem x oder erstelle mit + einen neuen. Wenn du einen Tab schließt, wird nie ein Lebenslauf gelöscht."
+      },
       "readiness": {
         "title": "Bereitschaft",
         "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels."
@@ -111,6 +115,10 @@
       "preview": {
         "title": "Live-Vorschau",
         "content": "Das ist deine Live-Vorschau, genau so wird exportiert. Sie aktualisiert sich beim Tippen und speichert automatisch in diesem Browser."
+      },
+      "tabs": {
+        "title": "Deine offenen Lebensläufe",
+        "content": "Jeder offene Lebenslauf hat einen Tab. Wechsle zwischen ihnen, schließe einen mit dem x oder erstelle mit + einen neuen. Wenn du einen Tab schließt, wird nie ein Lebenslauf gelöscht."
       },
       "readiness": {
         "title": "Bereitschaft",
@@ -171,7 +179,6 @@
   "platform": {
     "breadcrumb": {
       "platform": "Arbeitsbereich",
-      "editor": "Editor",
       "browseTemplates": "Vorlagen",
       "changelog": "Neuigkeiten"
     },
@@ -190,6 +197,10 @@
           {
             "title": "Vorlagen für dein Fachgebiet",
             "description": "Stöbere in Vorlagen nach Fachgebiet, von Software bis Gesundheitswesen. Jede zeigt einen Beispiel-Lebenslauf aus diesem Bereich, mit eigenen Farben und eigener Schrift."
+          },
+          {
+            "title": "Arbeite an mehreren Lebensläufen gleichzeitig",
+            "description": "Der Editor hat jetzt Tabs, wie dein Browser. Jeder Lebenslauf öffnet sich in seinem eigenen Tab, und das + daneben erstellt einen neuen. Lanjut speichert, bevor du wechselst, und fragt nach, bevor du einen Tab mit ungespeicherten Änderungen schließt. Nach dem Neuladen sind deine Tabs wieder da."
           },
           {
             "title": "Arbeitsbereich und Einstellungen",
@@ -894,6 +905,7 @@
       "localFirst": "Lokal zuerst",
       "tagline": "ATS-Lebenslauf-Generator",
       "workspace": "Arbeitsbereich",
+      "backToWorkspace": "Zurück zum Arbeitsbereich",
       "browseTemplate": "Vorlagen",
       "tracker": "Bewerbungen",
       "other": "Weitere",
@@ -1813,6 +1825,38 @@
       "outdatedBody": "Dieser Tab läuft mit einer älteren Version und hat deine letzte Änderung deshalb nicht gespeichert. So bleiben die neueren Änderungen sicher. Lade die Seite neu, um die App zu aktualisieren und weiterzubearbeiten.",
       "outdatedBodyOffline": "Dieser Tab läuft mit einer älteren Version und hat deine letzte Änderung deshalb nicht gespeichert. So bleiben die neueren Änderungen sicher. Verbinde dich mit dem Internet und lade die Seite neu, um die App zu aktualisieren.",
       "refresh": "Neu laden"
+    },
+    "resumeTabs": {
+      "label": "Offene Lebensläufe",
+      "close": "{title} schließen",
+      "create": "Neuer Lebenslauf"
+    },
+    "leave": {
+      "close": {
+        "title": "„{title}“ schließen?",
+        "stay": "Tab offen lassen",
+        "drop": "Ohne Speichern schließen",
+        "save": "Speichern und schließen",
+        "leave": "Tab schließen"
+      },
+      "switch": {
+        "title": "„{title}“ verlassen?",
+        "stay": "Weiter bearbeiten",
+        "drop": "Ohne Speichern verlassen",
+        "save": "Speichern und weiter",
+        "leave": "Weiter"
+      },
+      "reason": {
+        "saving": "Deine letzten Änderungen sind noch nicht gespeichert.",
+        "failed": "Dieser Browser hat deine letzten Änderungen nicht gespeichert. Der Speicher ist vielleicht voll oder gesperrt.",
+        "outdated": "In diesem Tab läuft eine ältere Version von Lanjut, die deine letzten Änderungen nicht speichern kann.",
+        "changed": "Ein anderes Fenster hat diesen Lebenslauf geändert. Dieses hier kann seine letzten Änderungen deshalb nicht speichern.",
+        "deleted": "Ein anderes Fenster hat diesen Lebenslauf gelöscht. Dieses hier kann seine letzten Änderungen deshalb nicht speichern.",
+        "code": "Im Code steht ein Text, den Lanjut wegen eines Fehlers nicht übernommen hat.",
+        "saved": "Deine Änderungen sind jetzt gespeichert."
+      },
+      "dropNote": "Wenn du ohne Speichern weitermachst, gehen sie verloren. Was schon gespeichert ist, bleibt.",
+      "saveFailed": "Das Speichern hat nicht geklappt, der Lebenslauf bleibt also offen."
     },
     "readiness": {
       "percent": "{percent} % bereit",

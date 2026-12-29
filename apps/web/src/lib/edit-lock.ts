@@ -52,6 +52,11 @@ export function isEditingHere(kind: EditKind, id: string): boolean {
   return D.get(statuses, editLockKey(kind, id)) === "editing";
 }
 
+/** Whether a view of this item is on screen in this window, frozen or not. */
+export function isItemShown(kind: EditKind, id: string): boolean {
+  return O.isSome(D.get(entries, editLockKey(kind, id)));
+}
+
 function supported(): boolean {
   return typeof navigator !== "undefined" && "locks" in navigator;
 }

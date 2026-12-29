@@ -22,7 +22,7 @@ import { useIsMobile } from "@lanjut/ui/hooks/use-mobile";
 import { useTranslations } from "use-intl";
 import { useEditorId } from "@/hooks/use-editor-id";
 import { useRouter } from "@/i18n/navigation";
-import { WORKSPACE_PATHNAME } from "@/lib/routes";
+import { hrefAfterLeaving } from "@/lib/resume-tab-actions";
 import { deleteResumeWithUndo } from "./platform-resume-delete-undo";
 
 interface PlatformResumeActionDeleteProps {
@@ -42,16 +42,19 @@ export function PlatformResumeActionDelete(
   const t = useTranslations("forms.delete");
   const tc = useTranslations("forms.common");
 
-  // The open résumé leaves the editor first, so the editor never shows a
-  // document that is gone. Undo brings it back to the library.
+  // Its tab goes with the résumé, so the editor moves to the next tab, or to
+  // the library after the last one. Undo brings the résumé back to the library.
   async function handleDelete() {
+    const { id, title } = props.resume;
+    const next = hrefAfterLeaving(id);
     props.onDeleted?.();
     props.onOpenChange(false);
-    if (editorId === props.resume.id) await router.push(WORKSPACE_PATHNAME);
-    void deleteResumeWithUndo(props.resume.id, {
-      deleted: t("toast", { title: props.resume.title }),
+    const deleted = deleteResumeWithUndo(id, {
+      deleted: t("toast", { title }),
       undo: tc("undo"),
     });
+    if (editorId === id) await router.replace(next);
+    await deleted;
   }
 
   const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;

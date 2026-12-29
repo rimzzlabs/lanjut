@@ -86,6 +86,10 @@
         "title": "Prévia ao vivo",
         "content": "Esta é a sua prévia ao vivo, exatamente o que será exportado. Ela muda enquanto você digita e salva neste navegador automaticamente."
       },
+      "tabs": {
+        "title": "Seus currículos abertos",
+        "content": "Cada currículo aberto tem uma aba. Alterne entre elas, feche uma no x ou clique em + para criar outro. Fechar uma aba nunca exclui um currículo."
+      },
       "readiness": {
         "title": "Prontidão",
         "content": "Esta barra mostra o quanto seu currículo está pronto para enviar. Abra-a para ver o que ainda falta e escolha um item para ir direto ao campo. Só contam as suas palavras, não as do exemplo."
@@ -111,6 +115,10 @@
       "preview": {
         "title": "Prévia ao vivo",
         "content": "Esta é a sua prévia ao vivo, exatamente o que será exportado. Ela muda enquanto você digita e salva neste navegador automaticamente."
+      },
+      "tabs": {
+        "title": "Seus currículos abertos",
+        "content": "Cada currículo aberto tem uma aba. Alterne entre elas, feche uma no x ou clique em + para criar outro. Fechar uma aba nunca exclui um currículo."
       },
       "readiness": {
         "title": "Prontidão",
@@ -171,7 +179,6 @@
   "platform": {
     "breadcrumb": {
       "platform": "Espaço de trabalho",
-      "editor": "Editor",
       "browseTemplates": "Modelos",
       "changelog": "Novidades"
     },
@@ -190,6 +197,10 @@
           {
             "title": "Modelos para a sua área",
             "description": "Explore os modelos por área de atuação, de software a saúde. Cada um mostra um currículo de exemplo da área, com cores e fonte próprias."
+          },
+          {
+            "title": "Trabalhe em vários currículos ao mesmo tempo",
+            "description": "O editor agora tem abas, como o seu navegador. Cada currículo abre na própria aba, e o + ao lado cria um novo. O Lanjut salva antes de você trocar de aba e pergunta antes de fechar uma com alterações não salvas. Suas abas voltam depois de recarregar a página."
           },
           {
             "title": "Espaço de trabalho e Ajustes",
@@ -894,6 +905,7 @@
       "localFirst": "Local primeiro",
       "tagline": "Criador de currículo ATS",
       "workspace": "Espaço de trabalho",
+      "backToWorkspace": "Voltar ao espaço de trabalho",
       "browseTemplate": "Modelos",
       "tracker": "Candidaturas",
       "other": "Outros",
@@ -1813,6 +1825,38 @@
       "outdatedBody": "Esta aba usa uma versão mais antiga, então não salvou sua última alteração. Isso protege as mudanças mais novas. Atualize a página para atualizar o app e continuar editando.",
       "outdatedBodyOffline": "Esta aba usa uma versão mais antiga, então não salvou sua última alteração. Isso protege as mudanças mais novas. Conecte-se à internet e atualize a página para atualizar o app.",
       "refresh": "Atualizar"
+    },
+    "resumeTabs": {
+      "label": "Currículos abertos",
+      "close": "Fechar {title}",
+      "create": "Criar currículo"
+    },
+    "leave": {
+      "close": {
+        "title": "Fechar “{title}”?",
+        "stay": "Manter a aba aberta",
+        "drop": "Fechar sem salvar",
+        "save": "Salvar e fechar",
+        "leave": "Fechar aba"
+      },
+      "switch": {
+        "title": "Sair de “{title}”?",
+        "stay": "Continuar editando",
+        "drop": "Sair sem salvar",
+        "save": "Salvar e continuar",
+        "leave": "Continuar"
+      },
+      "reason": {
+        "saving": "Suas últimas alterações ainda não foram salvas.",
+        "failed": "Este navegador não salvou suas últimas alterações. O armazenamento pode estar cheio ou bloqueado.",
+        "outdated": "Esta aba usa uma versão antiga do Lanjut e não consegue salvar suas últimas alterações.",
+        "changed": "Outra janela alterou este currículo, então esta não consegue salvar as últimas alterações.",
+        "deleted": "Outra janela excluiu este currículo, então esta não consegue salvar as últimas alterações.",
+        "code": "O código tem um texto que o Lanjut não aplicou porque contém um erro.",
+        "saved": "Suas alterações já estão salvas."
+      },
+      "dropNote": "Se você seguir sem salvar, elas serão perdidas. O que já foi salvo continua salvo.",
+      "saveFailed": "Não foi possível salvar, então o currículo continua aberto."
     },
     "readiness": {
       "percent": "{percent}% pronto",

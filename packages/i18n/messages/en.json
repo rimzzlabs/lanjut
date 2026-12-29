@@ -86,6 +86,10 @@
         "title": "Live preview",
         "content": "This is your live preview, exactly what gets exported. It updates as you type and saves to this browser automatically."
       },
+      "tabs": {
+        "title": "Your open resumes",
+        "content": "Each open resume has a tab. Switch between them, close one with the x, or press + to create another. Closing a tab never deletes a resume."
+      },
       "readiness": {
         "title": "Readiness",
         "content": "This bar shows how ready your resume is to send. Open it to see what is still missing, and pick an item to go straight to that field. Only your own words count, not the sample's."
@@ -111,6 +115,10 @@
       "preview": {
         "title": "Live preview",
         "content": "This is your live preview, exactly what gets exported. It updates as you type and saves to this browser automatically."
+      },
+      "tabs": {
+        "title": "Your open resumes",
+        "content": "Each open resume has a tab. Switch between them, close one with the x, or press + to create another. Closing a tab never deletes a resume."
       },
       "readiness": {
         "title": "Readiness",
@@ -171,7 +179,6 @@
   "platform": {
     "breadcrumb": {
       "platform": "Workspace",
-      "editor": "Editor",
       "browseTemplates": "Browse Templates",
       "changelog": "Changelog"
     },
@@ -190,6 +197,10 @@
           {
             "title": "Templates for your field",
             "description": "Browse templates by field of work, from software to healthcare. Each one shows a sample résumé from that field, with its own colors and font."
+          },
+          {
+            "title": "Work on several résumés at once",
+            "description": "The editor now has tabs, like your browser. Each résumé opens in its own tab, and the + beside them creates a new one. Lanjut saves before you switch and asks before you close a tab with unsaved changes. Your tabs come back after a reload."
           },
           {
             "title": "Workspace and Settings",
@@ -894,6 +905,7 @@
       "localFirst": "Local-First",
       "tagline": "ATS Resume Builder",
       "workspace": "Workspace",
+      "backToWorkspace": "Back to workspace",
       "browseTemplate": "Browse Template",
       "tracker": "Job tracker",
       "other": "Other",
@@ -1813,6 +1825,38 @@
       "outdatedBody": "This tab runs an older version, so it did not save your last change. That keeps the newer changes safe. Refresh the page to update the app and keep editing.",
       "outdatedBodyOffline": "This tab runs an older version, so it did not save your last change. That keeps the newer changes safe. Connect to the internet, then refresh the page to update the app.",
       "refresh": "Refresh"
+    },
+    "resumeTabs": {
+      "label": "Open resumes",
+      "close": "Close {title}",
+      "create": "Create Resume"
+    },
+    "leave": {
+      "close": {
+        "title": "Close “{title}”?",
+        "stay": "Keep the tab open",
+        "drop": "Close without saving",
+        "save": "Save and close",
+        "leave": "Close tab"
+      },
+      "switch": {
+        "title": "Leave “{title}”?",
+        "stay": "Keep editing",
+        "drop": "Leave without saving",
+        "save": "Save and continue",
+        "leave": "Continue"
+      },
+      "reason": {
+        "saving": "Your last changes are not saved yet.",
+        "failed": "This browser did not save your last changes. Storage can be full or blocked.",
+        "outdated": "This tab runs an older version of Lanjut, so it cannot save your last changes.",
+        "changed": "Another window changed this resume, so this one cannot save its last changes.",
+        "deleted": "Another window deleted this resume, so this one cannot save its last changes.",
+        "code": "The code holds a text that Lanjut did not apply, because it has an error.",
+        "saved": "Your changes are saved now."
+      },
+      "dropNote": "If you go on without saving, you lose them. What is already saved stays.",
+      "saveFailed": "The save did not work, so the resume stays open."
     },
     "readiness": {
       "percent": "{percent}% ready",

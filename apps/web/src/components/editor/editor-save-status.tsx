@@ -7,8 +7,10 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@lanjut/ui/components/popover";
+import { cn } from "@lanjut/ui/lib/utils";
 import {
   ArrowClockwiseIcon,
+  CheckCircleIcon,
   HardDriveIcon,
   WarningIcon,
 } from "@phosphor-icons/react";
@@ -30,19 +32,38 @@ export function EditorSaveStatus() {
   return <EditorSaveProgress saving={status === "saving"} />;
 }
 
+/**
+ * Both labels lie on one spot, so the width stays the same and the tabs beside
+ * it do not move with each save. Below sm there is no room for words beside a
+ * tab, so the icon carries the state and the words stay for screen readers.
+ */
 function EditorSaveProgress(props: { saving: boolean }) {
   const t = useTranslations("editor.saveStatus");
+  const Icon = props.saving ? HardDriveIcon : CheckCircleIcon;
 
   return (
     <p className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-      <HardDriveIcon aria-hidden className="size-3.5 shrink-0" />
-      <span
-        key={String(props.saving)}
-        className="animate-in fade-in-0 duration-150"
-      >
-        {props.saving ? t("saving") : <EditorSavedLabel />}
+      <Icon aria-hidden className="size-4 shrink-0 sm:size-3.5" />
+      <span className="grid max-sm:sr-only">
+        <EditorSaveLabel shown={props.saving}>{t("saving")}</EditorSaveLabel>
+        <EditorSaveLabel shown={!props.saving}>
+          <EditorSavedLabel />
+        </EditorSaveLabel>
       </span>
     </p>
+  );
+}
+
+function EditorSaveLabel(props: PropsWithChildren<{ shown: boolean }>) {
+  return (
+    <span
+      className={cn(
+        "col-start-1 row-start-1 whitespace-nowrap transition-opacity duration-150",
+        !props.shown && "invisible opacity-0",
+      )}
+    >
+      {props.children}
+    </span>
   );
 }
 
@@ -51,8 +72,8 @@ function EditorSavedLabel() {
 
   return (
     <>
-      <span className="sm:hidden">{t("savedShort")}</span>
-      <span className="max-sm:hidden">{t("saved")}</span>
+      <span className="xl:hidden">{t("savedShort")}</span>
+      <span className="max-xl:hidden">{t("saved")}</span>
     </>
   );
 }

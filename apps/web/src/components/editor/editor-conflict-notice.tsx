@@ -2,10 +2,12 @@ import type { RevisionError } from "@lanjut/resume/db";
 import { useTranslations } from "use-intl";
 import { ConflictDialog } from "@/components/shared/conflict-dialog";
 import { useRouter } from "@/i18n/navigation";
-import { editorHref, WORKSPACE_PATHNAME } from "@/lib/routes";
+import { hrefAfterLeaving } from "@/lib/resume-tab-actions";
+import { editorHref } from "@/lib/routes";
 import { useResumeStore, useSaveStatusStore } from "@/lib/store";
 import {
   closeOpenResume,
+  discardOpenResume,
   reloadOpenResume,
   restoreOpenResume,
 } from "@/lib/store/resume-store-windows";
@@ -28,12 +30,21 @@ export function EditorConflictNotice() {
     if (!open) return;
     const title = t("copyOf", { title: open.title });
     const copy = await duplicateResume(open.id, title);
-    if (copy) await router.push(editorHref(copy.id));
+    if (!copy) return;
+    // The copy holds this window's edits. The tab of the résumé stays, with
+    // the version of the other window.
+    const dropped = discardOpenResume();
+    await router.push(editorHref(copy.id));
+    await dropped;
   }
 
+  // Another window deleted it, so its tab goes too.
   async function close() {
-    await router.push(WORKSPACE_PATHNAME);
+    const open = useResumeStore.getState().open;
+    if (!open) return;
+    const next = hrefAfterLeaving(open.id);
     closeOpenResume();
+    await router.replace(next);
   }
 
   return (

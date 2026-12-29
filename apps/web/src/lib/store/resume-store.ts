@@ -1,13 +1,10 @@
 import {
-  type CustomVariant,
   cloneResumeAsNew,
   convertCustomSection,
   createCustomSection,
   isReorderableSection,
   presetSectionIndex,
   type Resume,
-  type ResumeIndexEntry,
-  type SectionOrderPreset,
   updateSectionById,
   updateSections,
 } from "@lanjut/resume";
@@ -23,136 +20,60 @@ import {
 import { A, O, pipe, R, S } from "@mobily/ts-belt";
 import { create } from "zustand";
 import { isEditFrozen } from "../edit-lock";
-import { deleteResumeAnnounced, putResumeAnnounced } from "./announced-writes";
-import { buildNewResume, type CreateResumeOptions } from "./new-resume";
+import { keepTabs } from "../resume-tabs";
 import {
+  EMPTY_HISTORY,
+  followBackgroundMove,
+  forgetHistory,
+  historyFor,
+  mapHistory,
+  type ParkedHistories,
+  parkHistory,
+  recordBackgroundEdit,
+  recordEdit,
+  redoStep,
+  type UndoHistory,
+  undoStep,
+} from "../undo-history";
+import { deleteResumeAnnounced, putResumeAnnounced } from "./announced-writes";
+import { buildNewResume } from "./new-resume";
+import {
+  cancelOpenResumePersist,
   flushOpenResumePersist,
   queueOpenWrite,
   scheduleOpenResumePersist,
   setOpenPersistTarget,
+  settleOpenResumePersist,
 } from "./persistence";
 import { syncIndexEntry, withProfileId } from "./resume-store-index";
+import type { ResumeStoreState } from "./resume-store-state";
+import { useResumeTabsStore } from "./resume-tabs-store";
 import { useSaveStatusStore } from "./save-status-store";
 
-type IndexStatus = "idle" | "loading" | "ready" | "error";
-type OpenStatus = "idle" | "loading" | "ready" | "missing";
-
-interface ResumeStoreState {
-  /** The lightweight Library list, newest first. Not the full document bodies. */
-  index: readonly ResumeIndexEntry[];
-  indexStatus: IndexStatus;
-  /** Documents that failed migration (see ResumeIndexResult). Still on disk. */
-  unreadableCount: number;
-  /** The single fully-hydrated open document, or null when none is open. */
-  open: Resume | null;
-  /**
-   * The stored revision of the open document that this window read or last
-   * wrote. Every write of it expects this number, so a save never lands over
-   * another window's.
-   */
-  openRevision: number;
-  openStatus: OpenStatus;
-  /** Bumped whenever a document's import leftovers change, so views re-read them. */
-  leftoversVersion: number;
-  /**
-   * Bumped on every undo and redo. The section forms own their values (RHF
-   * writes into the store, never the reverse), so a rewind only reaches a
-   * mounted form by remounting it: the accordion keys on this counter the same
-   * way it already keys on the open document's id.
-   */
-  undoEpoch: number;
-  canUndo: boolean;
-  canRedo: boolean;
-
-  hydrateIndex: () => Promise<void>;
-  createResume: (
-    title: string,
-    options?: CreateResumeOptions,
-  ) => Promise<Resume>;
-  renameResume: (id: string, title: string) => Promise<void>;
-  duplicateResume: (id: string, title: string) => Promise<Resume | undefined>;
-  /** Delete a résumé from disk and index; returns the removed document for undo. */
-  removeResume: (id: string) => Promise<Resume | undefined>;
-  /** Re-insert a removed document (undo), writing it back to disk. */
-  restoreResume: (resume: Resume) => Promise<void>;
-  /**
-   * Write imported documents as they are (ids and edit times included) and
-   * add them to the index. A pending save of the open document lands first,
-   * and an open document the import replaces reloads, so neither overwrites
-   * the other.
-   */
-  importResumes: (resumes: ReadonlyArray<Resume>) => Promise<void>;
-  /**
-   * Move résumés to another profile. Organization only: the edit time stays,
-   * so the library order does not change.
-   */
-  moveToProfile: (
-    ids: ReadonlyArray<string>,
-    profileId: string,
-  ) => Promise<void>;
-  openResume: (id: string) => Promise<void>;
-  /** Apply an edit to the open document; schedules a debounced persist. */
-  updateOpen: (update: (resume: Resume) => Resume) => void;
-  /** Rewind the open document one undo step; no-op when the history is empty. */
-  undo: () => void;
-  /** Reapply the last undone step; no-op when nothing was undone. */
-  redo: () => void;
-  /**
-   * Move a reorderable section from one position to another. Indices are into the
-   * reorderable subset (Summary and the Header are pinned and excluded); pinned
-   * sections keep their slots.
-   */
-  reorderSections: (from: number, to: number) => void;
-  /** Restore sections to the canonical reading order (the default). */
-  applySectionOrder: (preset: SectionOrderPreset) => void;
-  /** Append a new custom section (rich variant) with the given title; returns its id. */
-  addCustomSection: (title: string) => string;
-  /** Rename a custom section by id; no-op for a core or missing section. */
-  renameCustomSection: (id: string, title: string) => void;
-  /** Remove a custom section by id; no-op for a core or missing section. */
-  removeCustomSection: (id: string) => void;
-  /** Switch a custom section's variant, converting its content across. */
-  setCustomVariant: (id: string, variant: CustomVariant) => void;
-  /**
-   * Toggle a section's presentation-only visibility. Hidden sections keep
-   * their content and slot in the list; they are only omitted from the
-   * preview and exports.
-   */
-  toggleSectionVisibility: (id: string) => void;
-  /**
-   * Overwrite the open document's content (header + sections) with a parsed PDF
-   * import, keeping its id, title, template, and language, and store the import's
-   * leftovers against it. For importing into an existing document in place.
-   */
-  replaceOpenWithImport: (imported: {
-    resume: Resume;
-    leftovers: string[];
-  }) => void;
-  /** Force any pending write to commit now (e.g. before navigating away). */
-  flush: () => Promise<void>;
-}
-
-const UNDO_LIMIT = 100;
-/**
- * Edits landing within this window join the previous undo step. Form writes
- * arrive once per keystroke and slider drags once per tick, so without
- * coalescing a single word would cost a dozen undo presses.
- */
-const UNDO_GROUP_MS = 600;
-
-// The stacks hold previous `open` snapshots by reference. Updates are pure and
-// return a new document, so a snapshot never changes after it is taken. Kept at
-// module level so a new step does not re-render subscribers; `canUndo` and
-// `canRedo` mirror the stack heads into reactive state.
-let undoPast: ReadonlyArray<Resume> = [];
-let undoFuture: ReadonlyArray<Resume> = [];
-let undoGroupUntil = 0;
+// The history of the open document, and those of the résumés in background
+// tabs. Kept at module level so a new step does not re-render subscribers;
+// `canUndo` and `canRedo` mirror the open one into reactive state.
+let undoHistory: UndoHistory = EMPTY_HISTORY;
+let parkedHistories: ParkedHistories = {};
 
 export function resetUndoHistory(): void {
-  undoPast = [];
-  undoFuture = [];
-  undoGroupUntil = 0;
+  undoHistory = EMPTY_HISTORY;
 }
+
+/** Drops the history of a résumé in a background tab, when that tab closes. */
+export function forgetParkedHistory(id: string): void {
+  parkedHistories = forgetHistory(parkedHistories, id);
+}
+
+function undoFlags(history: UndoHistory) {
+  return {
+    canUndo: A.isNotEmpty(history.past),
+    canRedo: A.isNotEmpty(history.future),
+  };
+}
+
+// The last résumé asked for. A slower load of an earlier one must not win.
+let openRequest = 0;
 
 export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
   index: [],
@@ -175,6 +96,10 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
         unreadableCount: result.unreadableCount,
         indexStatus: "ready",
       });
+      const saved = A.map(result.entries, (entry) => entry.id);
+      const openId = get().open?.id;
+      const existing = openId ? A.append(saved, openId) : saved;
+      useResumeTabsStore.getState().change((ids) => keepTabs(ids, existing));
     } catch {
       set({ indexStatus: "error" });
     }
@@ -188,24 +113,12 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
       ...buildNewResume(S.trim(title), options),
       profileId,
     };
-    const written = R.getWithDefault(
-      await putResumeAnnounced(resume, "new"),
-      resume,
-    );
+    await putResumeAnnounced(resume, "new");
     if (options?.source === "import" && options.imported) {
       await putLeftovers(resume.id, options.imported.leftovers);
       set((state) => ({ leftoversVersion: state.leftoversVersion + 1 }));
     }
-    await setLastOpenedResumeId(resume.id);
-    resetUndoHistory();
-    set((state) => ({
-      index: syncIndexEntry(state.index, resume),
-      open: resume,
-      openRevision: revisionOf(written),
-      openStatus: "ready",
-      canUndo: false,
-      canRedo: false,
-    }));
+    set((state) => ({ index: syncIndexEntry(state.index, resume) }));
     return resume;
   },
 
@@ -224,6 +137,10 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
     };
     const saved = await putResumeAnnounced(next, revisionOf(source));
     if (R.isError(saved)) return;
+    parkedHistories = recordBackgroundEdit(parkedHistories, {
+      before: source,
+      written: R.getWithDefault(saved, next),
+    });
     set((state) => ({ index: syncIndexEntry(state.index, next) }));
   },
 
@@ -240,6 +157,8 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
     const current = get().open;
     const removed = editableOpen(id) ?? (await getResume(id));
     if (current?.id === id) resetUndoHistory();
+    forgetParkedHistory(id);
+    useResumeTabsStore.getState().close(id);
     set((state) => {
       const isOpen = state.open?.id === id;
       return {
@@ -250,6 +169,10 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
         canRedo: isOpen ? false : state.canRedo,
       };
     });
+    if (current?.id === id) {
+      cancelOpenResumePersist();
+      useSaveStatusStore.getState().setStatus("saved");
+    }
     await deleteResumeAnnounced(id);
     return removed;
   },
@@ -288,9 +211,19 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
         A.map(ids, async (id) => {
           const open = editableOpen(id);
           if (open) return putResumeAnnounced(move(open), get().openRevision);
-          const source = await getResume(id);
-          if (!source) return R.makeError<Resume, PutResumeError>("deleted");
-          return putResumeAnnounced(move(source), revisionOf(source));
+          const before = await getResume(id);
+          if (!before) return R.makeError<Resume, PutResumeError>("deleted");
+          const saved = await putResumeAnnounced(
+            move(before),
+            revisionOf(before),
+          );
+          R.tap(saved, (written) => {
+            parkedHistories = followBackgroundMove(parkedHistories, {
+              before,
+              written,
+            });
+          });
+          return saved;
         }),
       ),
     );
@@ -300,8 +233,7 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
     const reopened = A.find(written, (resume) => resume.id === get().open?.id);
     // Undo snapshots of the open document follow it, so a rewind never
     // carries it back to the old profile.
-    undoPast = A.map(undoPast, moved);
-    undoFuture = A.map(undoFuture, moved);
+    undoHistory = mapHistory(undoHistory, moved);
     set((state) => ({
       index: A.map(state.index, withProfileId(movedIds, profileId)),
       open: state.open ? moved(state.open) : state.open,
@@ -310,26 +242,50 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
   },
 
   async openResume(id) {
-    if (get().open?.id === id) return;
-    await flushOpenResumePersist();
+    const tabs = useResumeTabsStore.getState();
+    openRequest += 1;
+    const request = openRequest;
+    if (get().open?.id === id) {
+      tabs.open(id);
+      set({ openStatus: "ready" });
+      return "ready";
+    }
+    if (!(await settleOpenDocument())) return "blocked";
+    if (request !== openRequest) return "superseded";
     set({ openStatus: "loading" });
     // A document that fails migration reads as missing rather than leaving the
     // editor stuck on "loading"; the raw document stays untouched on disk.
     const resume = await getResume(id).catch(() => undefined);
-    if (!resume) {
-      set({ open: null, openStatus: "missing" });
-      return;
+    if (request !== openRequest) return "superseded";
+    // An edit can land while the next résumé loads.
+    if (!(await settleOpenDocument())) {
+      set({ openStatus: "ready" });
+      return "blocked";
     }
-    await setLastOpenedResumeId(id);
-    resetUndoHistory();
-    set({
+    if (request !== openRequest) return "superseded";
+    parkOpenHistory();
+    if (!resume) {
+      set({
+        open: null,
+        openStatus: "missing",
+        canUndo: false,
+        canRedo: false,
+      });
+      return "missing";
+    }
+    undoHistory = historyFor(parkedHistories, id, revisionOf(resume));
+    forgetParkedHistory(id);
+    set((state) => ({
       open: resume,
       openRevision: revisionOf(resume),
       openStatus: "ready",
-      canUndo: false,
-      canRedo: false,
-    });
+      index: syncIndexEntry(state.index, resume),
+      ...undoFlags(undoHistory),
+    }));
+    tabs.open(id);
     useSaveStatusStore.getState().setStatus("saved");
+    await setLastOpenedResumeId(id);
+    return "ready";
   },
 
   updateOpen(update) {
@@ -338,57 +294,21 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
     const updated = update(current);
     if (updated === current) return;
     const next = { ...updated, updatedAt: new Date().toISOString() };
-    const now = Date.now();
-    if (now > undoGroupUntil) {
-      undoPast = A.sliceToEnd(A.append(undoPast, current), -UNDO_LIMIT);
-    }
-    undoGroupUntil = now + UNDO_GROUP_MS;
-    undoFuture = [];
+    undoHistory = recordEdit(undoHistory, current, Date.now());
     set((state) => ({
       open: next,
       index: syncIndexEntry(state.index, next),
-      canUndo: true,
-      canRedo: false,
+      ...undoFlags(undoHistory),
     }));
     scheduleOpenResumePersist();
   },
 
   undo() {
-    const current = get().open;
-    const previous = A.last(undoPast);
-    if (!current || O.isNone(previous)) return;
-    if (isEditFrozen("resume", current.id)) return;
-    undoPast = A.initOrEmpty(undoPast);
-    undoFuture = A.append(undoFuture, current);
-    undoGroupUntil = 0;
-    const restored = { ...previous, updatedAt: new Date().toISOString() };
-    set((state) => ({
-      open: restored,
-      index: syncIndexEntry(state.index, restored),
-      undoEpoch: state.undoEpoch + 1,
-      canUndo: A.isNotEmpty(undoPast),
-      canRedo: true,
-    }));
-    scheduleOpenResumePersist();
+    rewindOpen(undoStep);
   },
 
   redo() {
-    const current = get().open;
-    const next = A.last(undoFuture);
-    if (!current || O.isNone(next)) return;
-    if (isEditFrozen("resume", current.id)) return;
-    undoFuture = A.initOrEmpty(undoFuture);
-    undoPast = A.append(undoPast, current);
-    undoGroupUntil = 0;
-    const restored = { ...next, updatedAt: new Date().toISOString() };
-    set((state) => ({
-      open: restored,
-      index: syncIndexEntry(state.index, restored),
-      undoEpoch: state.undoEpoch + 1,
-      canUndo: true,
-      canRedo: A.isNotEmpty(undoFuture),
-    }));
-    scheduleOpenResumePersist();
+    rewindOpen(redoStep);
   },
 
   reorderSections(from, to) {
@@ -523,6 +443,42 @@ function editableOpen(id: string): Resume | null {
   const open = useResumeStore.getState().open;
   if (open?.id !== id || isEditFrozen("resume", id)) return null;
   return open;
+}
+
+/** Saves the open document. False when that save does not land. */
+async function settleOpenDocument(): Promise<boolean> {
+  if (!useResumeStore.getState().open) return true;
+  await settleOpenResumePersist();
+  return useSaveStatusStore.getState().status === "saved";
+}
+
+/** Keeps the undo steps of the open document for the return to its tab. */
+function parkOpenHistory(): void {
+  const { open, openRevision } = useResumeStore.getState();
+  if (open) {
+    parkedHistories = parkHistory(parkedHistories, open.id, {
+      history: undoHistory,
+      revision: openRevision,
+    });
+  }
+  resetUndoHistory();
+}
+
+/** Moves the open document one step along its history. */
+function rewindOpen(step: typeof undoStep): void {
+  const current = useResumeStore.getState().open;
+  if (!current || isEditFrozen("resume", current.id)) return;
+  const taken = step(undoHistory, current);
+  if (O.isNone(taken)) return;
+  undoHistory = taken.history;
+  const restored = { ...taken.resume, updatedAt: new Date().toISOString() };
+  useResumeStore.setState((state) => ({
+    open: restored,
+    index: syncIndexEntry(state.index, restored),
+    undoEpoch: state.undoEpoch + 1,
+    ...undoFlags(undoHistory),
+  }));
+  scheduleOpenResumePersist();
 }
 
 function readOpenCopy() {
