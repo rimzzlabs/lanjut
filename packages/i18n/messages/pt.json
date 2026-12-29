@@ -244,6 +244,10 @@
             "description": "Em uma tela larga, clique em qualquer texto seu na página do currículo e escreva ali mesmo: nome, cargos, empresas e descrições. Um clique ao lado de um texto leva ao mais próximo. Clique em uma data, um nível ou um contato para mudar. Selecione texto em uma descrição para usar negrito, itálico, listas e links. O painel lateral acompanha, e desfazer vale para os dois."
           },
           {
+            "title": "Escreva uma carta de apresentação",
+            "description": "O espaço de trabalho agora tem uma lista de cartas de apresentação. Uma carta nova usa os contatos, o modelo, a fonte e as cores de um currículo, e começa com uma saudação e uma despedida. Você escreve o resto, na página ou no painel lateral, e baixa em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
+          },
+          {
             "title": "Correções",
             "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. No modo código, o texto em negrito ou itálico logo antes de um caractere chinês agora é lido de volta em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo."
           }
@@ -2215,7 +2219,7 @@
     "heading": "Privacidade",
     "lead": "Você não precisa de conta para usar o Lanjut, e ele não tem análise de uso nem anúncios. Seus currículos ficam no seu dispositivo. Abaixo está cada vez que o site fala com um servidor, para você conferir uma por uma.",
     "storedTitle": "O que fica no seu dispositivo",
-    "storedBody": "Seus currículos, seus perfis, suas candidaturas e seus ajustes são salvos no armazenamento do seu navegador, neste dispositivo. Eles nunca são enviados a um servidor. Se você limpar os dados do site ou trocar de navegador, eles se perdem, então faça um backup na página Perfil. O backup ainda não inclui candidaturas.",
+    "storedBody": "Seus currículos, suas cartas de apresentação, seus perfis, suas candidaturas e seus ajustes são salvos no armazenamento do seu navegador, neste dispositivo. Eles nunca são enviados a um servidor. Se você limpar os dados do site ou trocar de navegador, eles se perdem, então faça um backup na página Perfil.",
     "networkTitle": "Quando o Lanjut fala com um servidor",
     "items": {
       "hosting": {
@@ -2295,6 +2299,10 @@
       "stage": "Etapa",
       "resume": "Currículo enviado",
       "resumeNone": "Nenhum ainda",
+      "letter": "Carta de apresentação",
+      "letterNone": "Nenhuma",
+      "letterOpen": "Abrir",
+      "letterWrite": "Escrever",
       "postingUrl": "Anúncio da vaga",
       "postingText": "Descrição da vaga",
       "postingTextHint": "Cole o anúncio aqui para ver o quanto seu currículo combina com ele.",

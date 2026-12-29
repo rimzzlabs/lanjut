@@ -1,5 +1,10 @@
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { type Application, createApplication, withStage } from "@lanjut/resume";
+import {
+  type Application,
+  createApplication,
+  type ResumeLanguage,
+  withStage,
+} from "@lanjut/resume";
 import { revisionOf } from "@lanjut/resume/db";
 import { Button } from "@lanjut/ui/components/button";
 import { SheetFooter } from "@lanjut/ui/components/sheet";
@@ -8,20 +13,24 @@ import { TrashIcon } from "@phosphor-icons/react";
 import { type SubmitEvent, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 import { useFormAutoSave } from "@/hooks/use-form-auto-save";
+import { useRouter } from "@/i18n/navigation";
 import {
   type ApplicationForm,
   createApplicationSchema,
   withHttps,
   withoutScheme,
 } from "@/lib/forms/application";
+import { letterHref } from "@/lib/routes";
 import {
   selectActiveProfile,
   useApplicationStore,
   useProfileStore,
 } from "@/lib/store";
+import { startLetter } from "@/lib/store/new-letter";
 import { TrackerFormTabs, type TrackerTab } from "./tracker-form-tabs";
+import { NO_LETTER } from "./tracker-letter-field";
 import { NO_RESUME } from "./tracker-resume-field";
 import { TrackerStageStepper } from "./tracker-stage-stepper";
 import { useApplicationMatch } from "./use-application-match";
@@ -34,6 +43,7 @@ function formValues(application: Application): ApplicationForm {
     role: application.role,
     stage: application.stage,
     resumeId: application.resumeId ?? NO_RESUME,
+    letterId: application.letterId ?? NO_LETTER,
     postingUrl: withoutScheme(application.postingUrl ?? ""),
     portalUrl: withoutScheme(application.portalUrl ?? ""),
     companyUrl: withoutScheme(application.companyUrl ?? ""),
@@ -53,6 +63,7 @@ function fromForm(base: Application, values: ApplicationForm): Application {
     company: values.company,
     role: values.role,
     resumeId: values.resumeId === NO_RESUME ? undefined : values.resumeId,
+    letterId: values.letterId === NO_LETTER ? undefined : values.letterId,
     postingUrl: optionalText(withHttps(values.postingUrl)),
     portalUrl: optionalText(withHttps(values.portalUrl)),
     companyUrl: optionalText(withHttps(values.companyUrl)),
@@ -82,6 +93,9 @@ interface TrackerFormProps {
 export function TrackerForm(props: TrackerFormProps) {
   const t = useTranslations("tracker.form");
   const tc = useTranslations("forms.common");
+  const tl = useTranslations("letter.create");
+  const locale = useLocale();
+  const router = useRouter();
   const profileId = useProfileStore((state) => selectActiveProfile(state).id);
   const save = useApplicationStore((state) => state.save);
   const remove = useApplicationStore((state) => state.remove);
@@ -138,6 +152,25 @@ export function TrackerForm(props: TrackerFormProps) {
     },
   });
 
+  /** The letter starts from what the form says now, saved or not. */
+  async function onWriteLetter() {
+    if (!(await form.trigger())) return;
+    const job = fromForm(written.current ?? draft, form.getValues());
+    const letter = await startLetter({
+      untitled: tl("untitled"),
+      language: locale as ResumeLanguage,
+      resumeId: job.resumeId,
+      application: job,
+    });
+    if (!letter) {
+      toast.error(tl("failed"));
+      return;
+    }
+    form.setValue("letterId", letter.id, { shouldDirty: true });
+    await autoSave.saveNow();
+    router.push(letterHref(letter.id));
+  }
+
   async function onDelete() {
     const removed = written.current ?? draft;
     autoSave.markSaved();
@@ -154,7 +187,7 @@ export function TrackerForm(props: TrackerFormProps) {
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    autoSave.saveNow();
+    void autoSave.saveNow();
   }
 
   return (
@@ -170,6 +203,7 @@ export function TrackerForm(props: TrackerFormProps) {
         tab={tab}
         onTabChange={setTab}
         match={match}
+        onWriteLetter={onWriteLetter}
       />
       {saved && (
         <SheetFooter className="flex-row border-t">

@@ -2,6 +2,7 @@ import { FieldGroup, FieldSet } from "@lanjut/ui/components/field";
 import type { Control } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import type { ApplicationForm } from "@/lib/forms/application";
+import { TrackerLetterField } from "./tracker-letter-field";
 import { TrackerLinkField } from "./tracker-link-field";
 import { TrackerResumeField } from "./tracker-resume-field";
 import { TrackerSectionLegend } from "./tracker-section-legend";
@@ -10,6 +11,7 @@ import { TrackerTextField } from "./tracker-text-field";
 /** What the job is and where to find it. Every required field sits here. */
 export function TrackerDetailsTab(props: {
   control: Control<ApplicationForm>;
+  onWriteLetter: () => Promise<void>;
 }) {
   const t = useTranslations("tracker.form");
 
@@ -30,6 +32,12 @@ export function TrackerDetailsTab(props: {
         />
         <div className="@md/field-group:col-span-2">
           <TrackerResumeField control={props.control} />
+        </div>
+        <div className="@md/field-group:col-span-2">
+          <TrackerLetterField
+            control={props.control}
+            onWriteLetter={props.onWriteLetter}
+          />
         </div>
       </FieldGroup>
       <FieldSet className="gap-3">

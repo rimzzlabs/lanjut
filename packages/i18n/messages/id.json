@@ -244,6 +244,10 @@
             "description": "Klik teks apa pun milikmu di halaman CV, lalu langsung ketik di situ, di layar lebar: nama, posisi, perusahaan, dan deskripsi. Klik di samping teks langsung menuju teks terdekat. Klik tanggal, tingkat, atau kontak untuk mengubahnya. Pilih teks di deskripsi untuk tebal, miring, daftar, dan tautan. Panel samping ikut berubah, dan urungkan berlaku untuk keduanya."
           },
           {
+            "title": "Tulis surat lamaran",
+            "description": "Ruang kerja sekarang punya daftar Surat lamaran. Surat baru mengambil kontak, templat, font, dan warna dari CV-mu, lalu mulai dengan salam pembuka dan penutup. Sisanya kamu yang tulis, langsung di halaman atau di panel samping, lalu unduh sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
+          },
+          {
             "title": "Perbaikan bug",
             "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Di mode kode, teks tebal dan miring tepat sebelum huruf Mandarin sekarang terbaca lagi sebagai tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya."
           }
@@ -2215,7 +2219,7 @@
     "heading": "Privasi",
     "lead": "Di Lanjut, kamu nggak perlu bikin akun, dan nggak ada analitik atau iklan. CV kamu tetap ada di perangkatmu. Di bawah ini ada daftar semua momen saat Lanjut terhubung ke server, jadi kamu bisa cek sendiri satu per satu.",
     "storedTitle": "Yang tetap ada di perangkatmu",
-    "storedBody": "CV, profil, lamaran kerja, dan pengaturanmu disimpan di browser pada perangkat ini, dan nggak pernah dikirim ke server. Kalau data situs dihapus atau kamu pindah browser, semuanya ikut hilang. Jadi, simpan cadangannya lewat halaman Profil. Cadangan itu belum memuat lamaran kerja.",
+    "storedBody": "CV, surat lamaran, profil, lamaran kerja, dan pengaturanmu disimpan di browser pada perangkat ini, dan nggak pernah dikirim ke server. Kalau data situs dihapus atau kamu pindah browser, semuanya ikut hilang. Jadi, simpan cadangannya lewat halaman Profil.",
     "networkTitle": "Kapan Lanjut terhubung ke server",
     "items": {
       "hosting": {
@@ -2295,6 +2299,10 @@
       "stage": "Tahap",
       "resume": "CV yang dikirim",
       "resumeNone": "Belum ada",
+      "letter": "Surat lamaran",
+      "letterNone": "Nggak ada",
+      "letterOpen": "Buka",
+      "letterWrite": "Tulis",
       "postingUrl": "Iklan lowongan",
       "postingText": "Deskripsi pekerjaan",
       "postingTextHint": "Tempel iklan lowongannya di sini buat lihat seberapa cocok CV kamu.",

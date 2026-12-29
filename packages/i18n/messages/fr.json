@@ -244,6 +244,10 @@
             "description": "Sur un grand écran, cliquez sur n’importe lequel de vos textes dans la page du CV et écrivez directement dessus : nom, postes, entreprises et descriptions. Un clic à côté d’un texte mène au plus proche. Cliquez sur une date, un niveau ou un contact pour le modifier. Sélectionnez du texte dans une description pour le gras, l’italique, les listes et les liens. Le panneau latéral suit, et l’annulation couvre les deux."
           },
           {
+            "title": "Écrivez une lettre de motivation",
+            "description": "L’espace de travail a maintenant une liste de lettres de motivation. Une nouvelle lettre reprend les coordonnées, le modèle, la police et les couleurs d’un CV, avec une formule d’appel et une formule de politesse. Vous écrivez le reste, sur la page ou dans le panneau latéral, puis vous la téléchargez en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
+          },
+          {
             "title": "Corrections de bugs",
             "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Dans le mode code, le texte en gras ou en italique juste avant un caractère chinois se relit maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place."
           }
@@ -2215,7 +2219,7 @@
     "heading": "Confidentialité",
     "lead": "Vous n'avez besoin d'aucun compte pour utiliser Lanjut, et il n'a ni statistiques d'audience ni publicité. Vos CV restent sur votre appareil. Voici chaque fois que le site échange avec un serveur, pour que vous puissiez vérifier chacun de ces échanges.",
     "storedTitle": "Ce qui reste sur votre appareil",
-    "storedBody": "Vos CV, vos profils, vos candidatures et vos réglages sont enregistrés dans le stockage propre à votre navigateur, sur cet appareil. Ils ne sont jamais envoyés à un serveur. Si vous effacez les données du site ou changez de navigateur, ils disparaissent, alors gardez une sauvegarde depuis la page Profil. La sauvegarde ne contient pas encore les candidatures.",
+    "storedBody": "Vos CV, vos lettres de motivation, vos profils, vos candidatures et vos réglages sont enregistrés dans le stockage propre à votre navigateur, sur cet appareil. Ils ne sont jamais envoyés à un serveur. Si vous effacez les données du site ou changez de navigateur, ils disparaissent, alors gardez une sauvegarde depuis la page Profil.",
     "networkTitle": "Quand Lanjut échange avec un serveur",
     "items": {
       "hosting": {
@@ -2295,6 +2299,10 @@
       "stage": "Étape",
       "resume": "CV envoyé",
       "resumeNone": "Aucun pour l’instant",
+      "letter": "Lettre de motivation",
+      "letterNone": "Aucune",
+      "letterOpen": "Ouvrir",
+      "letterWrite": "Écrire",
       "postingUrl": "Annonce",
       "postingText": "Description du poste",
       "postingTextHint": "Collez l’annonce ici pour voir à quel point votre CV y correspond.",

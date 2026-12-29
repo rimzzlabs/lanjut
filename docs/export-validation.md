@@ -30,6 +30,18 @@ Languages` appears in that order in every format.
 - **Contact labels**: with a label on every email and link, the `.txt` must still
   print every full address, and every link must keep its target.
 
+`apps/web/scripts/letter-checks.ts` checks the cover letters. The reading order is header,
+date, recipient, subject, greeting, body, closing, and name. It checks:
+
+- **Every template**: the PDF text of a letter in that order, at three letter spacings, and
+  a letter of about 300 words that must fit one page.
+- **Long letters**: a letter of two pages and a paragraph longer than a page keep all their text.
+- **Every language**: the PDF, the `.docx`, and the `.txt`, Chinese included.
+- **An empty letter**: no placeholder and no held line goes into a file.
+
+`apps/web/scripts/letter-page-checks.tsx` draws a letter as the editor does, in every template.
+Each text must have exactly one place to click, also in a letter with nothing in it.
+
 `apps/web/scripts/markdown-checks.ts` checks the Markdown of the code mode
 (`docs/markdown-dialect.md`). The Markdown of the sample and of a hard case must read
 back as the same résumé, with no text left out. It also fails when more than one

@@ -244,6 +244,10 @@
             "description": "En una pantalla ancha, haz clic en cualquiera de tus textos en la página del CV y escribe ahí mismo: tu nombre, tus puestos, las empresas y las descripciones. Un clic al lado de un texto te lleva al más cercano. Haz clic en una fecha, un nivel o un contacto para cambiarlo. Selecciona texto en una descripción para usar negrita, cursiva, listas y enlaces. El panel lateral cambia a la vez, y deshacer sirve para los dos."
           },
           {
+            "title": "Escribe una carta de presentación",
+            "description": "El espacio de trabajo ahora tiene una lista de cartas de presentación. Una carta nueva toma los datos de contacto, la plantilla, la fuente y los colores de un CV, y empieza con un saludo y una despedida. Tú escribes el resto, en la página o en el panel lateral, y la descargas en PDF, Word o texto sin formato. También puedes empezar desde una de tus candidaturas, y tu copia de seguridad incluye tus cartas."
+          },
+          {
             "title": "Corrección de errores",
             "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. En el modo código, el texto en negrita o cursiva justo antes de un carácter chino ahora se vuelve a leer en negrita o cursiva. Si ves tu biblioteca como lista, ahora se abre directamente como lista, sin mostrar antes la cuadrícula. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio."
           }
@@ -2215,7 +2219,7 @@
     "heading": "Privacidad",
     "lead": "No necesitas cuenta para usar Lanjut, y no tiene analítica ni anuncios. Tus CV se quedan en tu dispositivo. Abajo está cada vez que el sitio se comunica con un servidor, para que puedas comprobarlas una por una.",
     "storedTitle": "Lo que se queda en tu dispositivo",
-    "storedBody": "Tus CV, tus perfiles, tus candidaturas y tus ajustes se guardan en el almacenamiento propio de tu navegador, en este dispositivo. Nunca se envían a un servidor. Si borras los datos del sitio o cambias de navegador, desaparecen, así que guarda una copia de seguridad desde la página Perfil. La copia de seguridad aún no incluye las candidaturas.",
+    "storedBody": "Tus CV, tus cartas de presentación, tus perfiles, tus candidaturas y tus ajustes se guardan en el almacenamiento propio de tu navegador, en este dispositivo. Nunca se envían a un servidor. Si borras los datos del sitio o cambias de navegador, desaparecen, así que guarda una copia de seguridad desde la página Perfil.",
     "networkTitle": "Cuándo Lanjut se comunica con un servidor",
     "items": {
       "hosting": {
@@ -2295,6 +2299,10 @@
       "stage": "Etapa",
       "resume": "CV enviado",
       "resumeNone": "Aún ninguno",
+      "letter": "Carta de presentación",
+      "letterNone": "Ninguna",
+      "letterOpen": "Abrir",
+      "letterWrite": "Escribir",
       "postingUrl": "Oferta de empleo",
       "postingText": "Descripción del puesto",
       "postingTextHint": "Pega aquí la oferta para ver cuánto coincide tu CV con ella.",

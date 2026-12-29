@@ -244,6 +244,10 @@
             "description": "Klicke auf einem breiten Bildschirm auf einen beliebigen Text von dir im Lebenslauf und schreib direkt dort: Name, Positionen, Unternehmen und Beschreibungen. Ein Klick neben einen Text führt zum nächstgelegenen. Klicke auf ein Datum, ein Niveau oder einen Kontakt, um es zu ändern. Markiere Text in einer Beschreibung für Fett, Kursiv, Listen und Links. Das Seitenpanel zieht mit, und Rückgängig gilt für beides."
           },
           {
+            "title": "Schreib ein Anschreiben",
+            "description": "Im Arbeitsbereich gibt es jetzt eine Liste für Anschreiben. Ein neues Anschreiben übernimmt Kontaktdaten, Vorlage, Schrift und Farben eines Lebenslaufs und beginnt mit Anrede und Grußformel. Den Rest schreibst du, direkt auf der Seite oder im Seitenbereich, und lädst es als PDF, Word oder reinen Text herunter. Du kannst auch mit einer deiner Bewerbungen beginnen, und dein Backup enthält auch deine Anschreiben."
+          },
+          {
             "title": "Fehlerbehebungen",
             "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Im Code-Modus wird fetter oder kursiver Text direkt vor einem chinesischen Zeichen jetzt wieder fett oder kursiv gelesen. Wenn du deine Bibliothek als Liste anzeigst, öffnet sie sich jetzt sofort als Liste, ohne vorher das Raster zu zeigen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz."
           }
@@ -2215,7 +2219,7 @@
     "heading": "Datenschutz",
     "lead": "Du brauchst kein Konto, um Lanjut zu nutzen, und es hat weder Analyse noch Werbung. Deine Lebensläufe bleiben auf deinem Gerät. Unten steht jedes Mal, wenn die Seite einen Server kontaktiert, damit du jedes prüfen kannst.",
     "storedTitle": "Was auf deinem Gerät bleibt",
-    "storedBody": "Deine Lebensläufe, deine Profile, deine Bewerbungen und deine Einstellungen werden im eigenen Speicher deines Browsers auf diesem Gerät gesichert. Sie werden nie an einen Server gesendet. Wenn du die Daten der Seite löschst oder den Browser wechselst, sind sie weg. Sichere sie deshalb auf der Profil-Seite. Das Backup enthält noch keine Bewerbungen.",
+    "storedBody": "Deine Lebensläufe, deine Anschreiben, deine Profile, deine Bewerbungen und deine Einstellungen werden im eigenen Speicher deines Browsers auf diesem Gerät gesichert. Sie werden nie an einen Server gesendet. Wenn du die Daten der Seite löschst oder den Browser wechselst, sind sie weg. Sichere sie deshalb auf der Profil-Seite.",
     "networkTitle": "Wann Lanjut einen Server kontaktiert",
     "items": {
       "hosting": {
@@ -2295,6 +2299,10 @@
       "stage": "Phase",
       "resume": "Lebenslauf",
       "resumeNone": "Noch keiner",
+      "letter": "Anschreiben",
+      "letterNone": "Keins",
+      "letterOpen": "Öffnen",
+      "letterWrite": "Verfassen",
       "postingUrl": "Stellenanzeige",
       "postingText": "Stellenbeschreibung",
       "postingTextHint": "Füge die Anzeige hier ein, um zu sehen, wie gut dein Lebenslauf passt.",

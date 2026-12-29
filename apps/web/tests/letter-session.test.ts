@@ -1,4 +1,4 @@
-import { createProfile, SEED_RESUME } from "@lanjut/resume";
+import { createApplication, createProfile, SEED_RESUME } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
 import type { CoverLetter } from "@lanjut/resume/letter/letter";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -49,6 +49,8 @@ const windows = await import("@/lib/store/letter-store-windows");
 const { useLetterSaveStatusStore, useSaveStatusStore } = await import(
   "@/lib/store/save-status-store"
 );
+const { linkLetter } = await import("@/lib/store/new-letter");
+const { useApplicationStore } = await import("@/lib/store/application-store");
 const { editLockKey } = await import("@/lib/edit-lock");
 const { useEditLockStore } = await import("@/lib/store/edit-lock-store");
 
@@ -209,5 +211,33 @@ describe("the library of letters", () => {
     expect(disk.letters.has("c")).toBe(true);
     disk.failing = true;
     await expect(store().importLetters([stored("d")])).rejects.toThrow();
+  });
+});
+
+describe("the letter of a job", () => {
+  const job = { ...createApplication("p-1"), company: "Northwind" };
+
+  it("links the first letter, and keeps it when a second one comes", async () => {
+    const save = vi.fn(async () => undefined as never);
+    useApplicationStore.setState({ save });
+    disk.letters.set("a", stored("a"));
+    await useLetterStore.getState().hydrateIndex();
+
+    await linkLetter(job, "a");
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ letterId: "a" }),
+      0,
+    );
+    await linkLetter({ ...job, letterId: "a" }, "b");
+    expect(save).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes a new letter when the linked one was deleted", async () => {
+    const save = vi.fn(async () => undefined as never);
+    useApplicationStore.setState({ save });
+    await useLetterStore.getState().hydrateIndex();
+
+    await linkLetter({ ...job, letterId: "gone" }, "b");
+    expect(save).toHaveBeenCalledTimes(1);
   });
 });

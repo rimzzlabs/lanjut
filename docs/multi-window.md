@@ -1,24 +1,24 @@
 # One editing window
 
-Two windows of one browser share one IndexedDB. Lanjut lets one window edit a résumé or a profile at a time, and checks each write against the copy that the window read. No server is involved.
+Two windows of one browser share one IndexedDB. Lanjut lets one window edit a résumé, a cover letter, or a profile at a time, and checks each write against the copy that the window read. No server is involved.
 
 RFC: [#230](https://github.com/rimzzlabs/lanjut/issues/230).
 
 ## Files
 
-| Part                               | Path                                                  |
-| ---------------------------------- | ----------------------------------------------------- |
-| Lock, handover, steal              | `apps/web/src/lib/edit-lock.ts`                       |
-| Messages between windows           | `apps/web/src/lib/window-channel.ts`                  |
-| Writes that tell the other windows | `apps/web/src/lib/store/announced-writes.ts`          |
-| Lock in a view                     | `useEditLock`, `EditLockFrame`                        |
-| Message handler                    | `PlatformWindowSync`                                  |
-| What a window does after a message | `resume-store-windows.ts`, `syncProfilesFromDisk`     |
-| Revision check                     | `packages/resume/src/db/revision.ts` (`writeRevised`) |
-| Dialog after a refused write       | `ConflictDialog`                                      |
-| Résumé tabs of a window            | `resume-tabs-store.ts`                                |
+| Part                               | Path                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| Lock, handover, steal              | `apps/web/src/lib/edit-lock.ts`                                              |
+| Messages between windows           | `apps/web/src/lib/window-channel.ts`                                         |
+| Writes that tell the other windows | `apps/web/src/lib/store/announced-writes.ts`                                 |
+| Lock in a view                     | `useEditLock`, `EditLockFrame`                                               |
+| Message handler                    | `PlatformWindowSync`                                                         |
+| What a window does after a message | `resume-store-windows.ts`, `letter-store-windows.ts`, `syncProfilesFromDisk` |
+| Revision check                     | `packages/resume/src/db/revision.ts` (`writeRevised`)                        |
+| Dialog after a refused write       | `ConflictDialog`                                                             |
+| Résumé tabs of a window            | `resume-tabs-store.ts`                                                       |
 
-The résumé editor and the profile form use the same parts. A view gives a kind (`resume` or `profile`), an id, and two optional hooks.
+The résumé editor, the letter editor, and the profile form use the same parts. A view gives a kind (`resume`, `letter`, or `profile`), an id, and two optional hooks.
 
 ## Lock
 

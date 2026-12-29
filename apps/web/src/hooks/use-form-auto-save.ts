@@ -65,9 +65,10 @@ export function useFormAutoSave<T extends FieldValues>(
   }, [form, autoSave]);
 
   return {
-    /** Save now, as the pause after a change would. */
+    /** Save now, as the pause after a change would. Resolves after the save. */
     saveNow: () => {
       queue.current = queue.current.then(() => latest.current.submit());
+      return queue.current;
     },
     markSaved: () => {
       changed.current = false;

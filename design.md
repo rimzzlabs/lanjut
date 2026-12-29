@@ -54,7 +54,7 @@ editorial
   title, whose link covers the card, the description, the author and date, and a
   "Read the guide" button that only shows the way. The same closing card follows.
   A guide's "More guides" rows are the title and the reading time, in one panel.
-- App pages (`/workspace`, `/template`, `/profile`, `/tracker`): **Workbench-minimal**. They load
+- App pages (`/workspace`, `/letter`, `/template`, `/profile`, `/tracker`): **Workbench-minimal**. They load
   client-only, and their first paint is the app's shell as static HTML, around the
   skeleton of the page, so the page reads the same before and after the script runs.
   `/workspace` and
@@ -187,6 +187,25 @@ editorial
   tokens of each theme, System split diagonally), Language, Animation, and Developer
   mode. The Settings popover of the
   sidebar repeats Dark theme and Language as shortcuts.
+- The workspace has two lists: Résumés (`/workspace`) and Cover letters (`/letter`). Two links
+  in the shape of the segmented control switch between them (`PlatformWorkspaceViews`). The
+  letter list has the grid of the résumé library, the newest first, with search by name or
+  company and New cover letter. It has no list layout and no sort. Its empty state says what a
+  letter is for, that it is optional, and has one action. The create dialog asks for a résumé
+  to match and a job of the tracker, and both can stay empty.
+- The letter editor (`/letter/<id>`) is the résumé editor with other content: the same desk,
+  floating bar (undo and redo only), side panel tabs, and Edit button below `xl`. A 40px bar
+  stands where a résumé has its tabs. It holds the name, whose icon shows the save state and which
+  opens the rename dialog, a quiet note when the letter goes past one page, and Match my
+  résumé.
+  - Letter text is 11pt at a line height of 1.5 in full ink (`letter-text`), in all templates.
+    The header block comes from the template. The date is muted, and the subject is semibold.
+  - The date opens a `Calendar` in an end-aligned popover, over Today and Remove date. A
+    missing date shows as "Add date".
+  - The empty lines of the recipient share one row of placeholders. That row, and the
+    placeholder of an empty subject, show while the pointer or the focus is at that part, and
+    always on a touch screen. With no recipient at all, the row always shows.
+  - An empty body shows what each paragraph is for, in neutral-500, in the room that it takes.
 - The job tracker (`/tracker`) has no visible page header, as the library has none:
   its `h1` is for screen readers. One toolbar row heads it: search (role or
   company, the `q` param) on the left, then a Stage dropdown (one group, each
@@ -204,7 +223,7 @@ editorial
   slim row of five steps on a muted track: the raised mark slides to the chosen
   step (a shared `layoutId`), and one line under it says what the stage means.
   Then three `line` tabs, one concern at a time: Details (role, company, the
-  résumé, and the three links, each opening its page once valid), Match (the job
+  résumé, the cover letter with a button that opens it or writes one, and the three links, each opening its page once valid), Match (the job
   description, then a `ProgressRing` score that counts up, Missing terms as
   outline badges, Found terms as secondary badges; the tab label carries the
   score), and Notes. The sheet has no Save button: like the profile page, it
