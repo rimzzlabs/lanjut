@@ -76,6 +76,20 @@ const EMPTY_LETTER: CoverLetter = {
   signature: "",
 };
 
+/** The texts that a person can leave as one space print nothing. */
+const SPACED_LETTER: CoverLetter = {
+  ...EMPTY_LETTER,
+  recipient: { name: " ", role: " ", company: " ", address: " " },
+  subject: " ",
+  greeting: " ",
+  body: {
+    type: "doc",
+    content: [{ type: "paragraph", content: [{ type: "text", text: " " }] }],
+  },
+  closing: " ",
+  signature: " ",
+};
+
 const NAMED_LETTER: CoverLetter = {
   ...EMPTY_LETTER,
   recipient: { ...EMPTY_LETTER.recipient, company: "Northwind" },
@@ -97,10 +111,15 @@ function checkTemplate(template: TemplateId): ReadonlyArray<string> {
   const errors = pipe(
     [
       ["empty", EMPTY_LETTER],
+      ["spaced", SPACED_LETTER],
       ["named", NAMED_LETTER],
     ] as const,
     A.map(([name, letter]) => {
-      const ids = textIds(drawEditable(letter, template));
+      const html = drawEditable(letter, template);
+      if (name === "spaced" && html !== drawEditable(EMPTY_LETTER, template)) {
+        return [`LETTER PAGE ${template}: a text of one space has no way back`];
+      }
+      const ids = textIds(html);
       return A.map(EVERY_TEXT, (id) => {
         const count = A.length(A.filter(ids, (found) => found === id));
         if (count === 1) return "";

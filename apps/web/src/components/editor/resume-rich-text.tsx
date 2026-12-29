@@ -7,6 +7,8 @@ export interface ResumeTextSlotProps {
   className: string;
   /** Shows on the screen in place of the text while there is none. */
   placeholder?: string;
+  /** There is no text now, so the placeholder shows. */
+  isEmpty?: boolean;
   children?: ReactNode;
 }
 
@@ -109,7 +111,6 @@ interface ResumeRichTextProps {
  * (summary, experience, education) so formatting is consistent.
  */
 export function ResumeRichText(props: ResumeRichTextProps) {
-  const textMarkers = use(TextListMarkersContext);
   const Slot = use(ResumeTextSlotContext);
   if (A.isEmpty(props.blocks)) return null;
   const Box = Slot ?? "div";
@@ -117,37 +118,44 @@ export function ResumeRichText(props: ResumeRichTextProps) {
     <Box
       className={cn("space-y-1", props.look ?? RESUME_TEXT, props.className)}
     >
-      {props.blocks.map((block, index) => {
-        if (block.type === "list") {
-          const ListTag = block.ordered ? "ol" : "ul";
-          const markerClass = block.ordered ? "list-decimal" : "list-disc";
-          const listClass = cn(
-            "space-y-1",
-            textMarkers ? "list-none" : `pl-5 ${markerClass}`,
-          );
-          return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
-            <ListTag key={index} className={listClass}>
-              {block.items.map((runs, itemIndex) => {
-                return (
-                  <RichListItem
-                    // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
-                    key={itemIndex}
-                    runs={runs}
-                    marker={block.ordered ? `${itemIndex + 1}.` : "•"}
-                  />
-                );
-              })}
-            </ListTag>
-          );
-        }
-        return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
-          <p key={index}>
-            <RichRuns runs={block.runs} />
-          </p>
-        );
-      })}
+      <RichBlocks blocks={props.blocks} />
     </Box>
   );
+}
+
+/** The paragraphs and lists of a rich text, without the box around them. */
+export function RichBlocks(props: { blocks: ReadonlyArray<RichBlock> }) {
+  const textMarkers = use(TextListMarkersContext);
+
+  return props.blocks.map((block, index) => {
+    if (block.type === "list") {
+      const ListTag = block.ordered ? "ol" : "ul";
+      const markerClass = block.ordered ? "list-decimal" : "list-disc";
+      const listClass = cn(
+        "space-y-1",
+        textMarkers ? "list-none" : `pl-5 ${markerClass}`,
+      );
+      return (
+        // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
+        <ListTag key={index} className={listClass}>
+          {block.items.map((runs, itemIndex) => {
+            return (
+              <RichListItem
+                // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
+                key={itemIndex}
+                runs={runs}
+                marker={block.ordered ? `${itemIndex + 1}.` : "•"}
+              />
+            );
+          })}
+        </ListTag>
+      );
+    }
+    return (
+      // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
+      <p key={index}>
+        <RichRuns runs={block.runs} />
+      </p>
+    );
+  });
 }

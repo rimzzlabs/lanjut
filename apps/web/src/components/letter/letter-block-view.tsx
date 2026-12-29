@@ -1,3 +1,4 @@
+import { isRichEmpty } from "@lanjut/resume/rich-content";
 import type { TemplateId } from "@lanjut/resume/templates";
 import { cn } from "@lanjut/ui/lib/utils";
 import { A, S } from "@mobily/ts-belt";
@@ -8,6 +9,8 @@ import { ResumeField } from "../editor/resume-field";
 import {
   ResumeRichText,
   ResumeTextSlotContext,
+  type ResumeTextSlotProps,
+  RichBlocks,
 } from "../editor/resume-rich-text";
 import { TEMPLATE_BLOCK_VIEWS } from "../editor/templates/template-block-view";
 import type { LetterBlock } from "./letter-blocks";
@@ -138,7 +141,6 @@ function MissingRecipient(props: MissingRecipientProps) {
   return (
     <p
       className={cn(LETTER_TEXT, props.className)}
-      data-letter-blank
       data-letter-optional={props.isOptional || undefined}
     >
       {HELD_LINE}
@@ -163,7 +165,6 @@ function LetterLine(props: LetterLineProps): ReactNode {
   return (
     <p
       className={cn(LETTER_TEXT, props.className)}
-      data-letter-blank={isHeldLine(props.children) || undefined}
       data-letter-optional={
         (props.part === "subject" && isHeldLine(props.children)) || undefined
       }
@@ -183,7 +184,7 @@ type LetterBodyProps = Pick<Extract<LetterBlock, { kind: "body" }>, "body"> & {
 function LetterBody(props: LetterBodyProps) {
   const { body, hints } = props;
   const Slot = use(ResumeTextSlotContext);
-  if (body.length > 0 || hints === undefined) {
+  if (hints === undefined) {
     return (
       <ResumeRichText
         blocks={body}
@@ -192,13 +193,27 @@ function LetterBody(props: LetterBodyProps) {
       />
     );
   }
-  const className = cn(LETTER_TEXT, props.className);
+  // One tree for an empty and a filled body: an editor that moves in the page
+  // while an input method composes the first character loses the composition.
+  const Box = Slot ?? HintedBox;
+  const isEmpty = isRichEmpty(body);
   return (
-    <div data-letter-blank>
-      {Slot && <Slot className={className} placeholder={hints} />}
-      {!Slot && (
-        <div className={cn(className, "whitespace-pre-line")}>{hints}</div>
-      )}
+    <Box
+      className={cn(LETTER_TEXT, props.className)}
+      placeholder={hints}
+      isEmpty={isEmpty}
+    >
+      {!isEmpty && <RichBlocks blocks={body} />}
+    </Box>
+  );
+}
+
+/** The measure layer: an empty body takes the room of its hints. */
+function HintedBox(props: ResumeTextSlotProps) {
+  const { isEmpty, placeholder } = props;
+  return (
+    <div className={cn(props.className, isEmpty && "whitespace-pre-line")}>
+      {isEmpty ? placeholder : props.children}
     </div>
   );
 }

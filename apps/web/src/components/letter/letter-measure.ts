@@ -12,12 +12,6 @@ export interface MeasuredUnit extends LetterUnit {
   target: { block: string } | { body: BodyPath };
 }
 
-export interface MeasuredLetter {
-  units: ReadonlyArray<MeasuredUnit>;
-  /** The height of the lines that only hold a placeholder. */
-  blank: number;
-}
-
 function childIndex(element: Element): number {
   return Array.from(element.parentElement?.children ?? []).indexOf(element);
 }
@@ -34,7 +28,7 @@ function lineHeightOf(element: Element): number {
 }
 
 /** Measures the hidden copy of the letter, in which no page ends. */
-export function measureLetter(layer: HTMLElement): MeasuredLetter {
+export function measureLetter(layer: HTMLElement): ReadonlyArray<MeasuredUnit> {
   const origin = layer.getBoundingClientRect().top;
   const measured = (
     element: Element,
@@ -51,17 +45,11 @@ export function measureLetter(layer: HTMLElement): MeasuredLetter {
   const blocks = Array.from(
     layer.querySelectorAll<HTMLElement>("[data-letter-block]"),
   );
-  const units = A.flatMap(blocks, (block) => {
+  return A.flatMap(blocks, (block) => {
     const parts = Array.from(block.querySelectorAll(BODY_UNITS));
     if (A.isEmpty(parts)) {
       return [measured(block, { block: block.dataset.letterBlock ?? "" })];
     }
     return A.map(parts, (part) => measured(part, { body: bodyPath(part) }));
   });
-  const blank = A.reduce(
-    Array.from(layer.querySelectorAll("[data-letter-blank]")),
-    0,
-    (sum, line) => sum + line.getBoundingClientRect().height,
-  );
-  return { units, blank };
 }

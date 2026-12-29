@@ -2,6 +2,8 @@ import type { TemplateId } from "@lanjut/resume/templates";
 import { A, D, pipe } from "@mobily/ts-belt";
 import {
   type CSSProperties,
+  type ReactNode,
+  type Ref,
   useId,
   useLayoutEffect,
   useMemo,
@@ -25,7 +27,6 @@ import { allLetterBlocks, buildLetterBlocks } from "./letter-blocks";
 import { withHeldPlaces } from "./letter-held";
 import {
   type BodyPath,
-  type MeasuredLetter,
   type MeasuredUnit,
   measureLetter,
 } from "./letter-measure";
@@ -36,6 +37,8 @@ import { letterTypographyStyle } from "./letter-type";
 
 interface LetterDocumentProps {
   letter: LetterPreview;
+  /** The letter with no held line, as the PDF prints it. It gives `onPages`. */
+  printed: LetterPreview;
   template: TemplateId;
   /** The placeholder of an empty body. With it, every empty part shows. */
   hints?: string;
@@ -51,7 +54,7 @@ const JUMP_PX = A4.marginPx * 2 + PAGE_GAP_PX;
 
 const PAGE_STRIDE_PX = A4.heightPx + PAGE_GAP_PX;
 
-const UNMEASURED: MeasuredLetter = { units: [], blank: 0 };
+const UNMEASURED: ReadonlyArray<MeasuredUnit> = [];
 
 /** The letter lies over its pages, in the ink that `ResumePage` pins. */
 const FLOW_STYLE: CSSProperties = {
@@ -129,6 +132,55 @@ function placePushes(
   };
 }
 
+/** Holds a copy of the letter that nobody sees, to measure it. */
+function LetterMeasureLayer(props: {
+  ref: Ref<HTMLDivElement>;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      ref={props.ref}
+      aria-hidden
+      className="pointer-events-none invisible fixed top-0 left-0 -z-10"
+      style={{ width: CONTENT_WIDTH_PX }}
+    >
+      {props.children}
+    </div>
+  );
+}
+
+interface LetterPageCountProps {
+  letter: LetterPreview;
+  template: TemplateId;
+  onPages: (pages: number) => void;
+}
+
+/**
+ * Counts the pages of the PDF. It measures the parts that print, because the
+ * placeholders on the screen take room that no export has.
+ */
+function LetterPageCount(props: LetterPageCountProps) {
+  const { letter, template, onPages } = props;
+  const blocks = useMemo(() => buildLetterBlocks(letter), [letter]);
+  const { ref, measured } = useMeasuredLetter(blocks, template);
+  const { pages } = useMemo(
+    () =>
+      flowLetter({
+        units: measured,
+        budget: CONTENT_HEIGHT_PX,
+        jump: JUMP_PX,
+      }),
+    [measured],
+  );
+  useLayoutEffect(() => onPages(pages), [onPages, pages]);
+
+  return (
+    <LetterMeasureLayer ref={ref}>
+      <LetterParts blocks={blocks} template={template} />
+    </LetterMeasureLayer>
+  );
+}
+
 /**
  * A letter on exact A4 pages. The text is one flow that lies over the pages,
  * so a paragraph can go on to the next page and its editor never leaves the
@@ -150,15 +202,12 @@ export function LetterDocument(props: LetterDocumentProps) {
   const { ref: containerRef, width } = useAvailableWidth();
   const { flow, pushes } = useMemo(() => {
     const next = flowLetter({
-      units: measured.units,
+      units: measured,
       budget: CONTENT_HEIGHT_PX,
       jump: JUMP_PX,
     });
-    return { flow: next, pushes: placePushes(measured.units, next) };
+    return { flow: next, pushes: placePushes(measured, next) };
   }, [measured]);
-  const printed = printedPages(measured, flow);
-  const { onPages } = props;
-  useLayoutEffect(() => onPages?.(printed), [onPages, printed]);
 
   const scale = width > 0 ? Math.min(1, width / A4.widthPx) : 1;
   const height = flow.pages * PAGE_STRIDE_PX - PAGE_GAP_PX;
@@ -172,14 +221,16 @@ export function LetterDocument(props: LetterDocumentProps) {
       {...resumeScriptAttributes(letter.language)}
     >
       <ResumeFontFaces />
-      <div
-        ref={measureRef}
-        aria-hidden
-        className="pointer-events-none invisible fixed top-0 left-0 -z-10"
-        style={{ width: CONTENT_WIDTH_PX }}
-      >
+      <LetterMeasureLayer ref={measureRef}>
         <LetterParts blocks={blocks} template={template} hints={hints} />
-      </div>
+      </LetterMeasureLayer>
+      {props.onPages && (
+        <LetterPageCount
+          letter={props.printed}
+          template={template}
+          onPages={props.onPages}
+        />
+      )}
       <div
         className="mx-auto"
         style={{ width: A4.widthPx * scale, height: height * scale }}
@@ -224,14 +275,4 @@ export function LetterDocument(props: LetterDocumentProps) {
       </div>
     </div>
   );
-}
-
-/** The pages without the lines that hold only a placeholder. */
-function printedPages(measured: MeasuredLetter, flow: LetterFlow): number {
-  if (flow.pages === 1 || measured.blank === 0) return flow.pages;
-  const height = A.reduce(measured.units, 0, (last, unit) =>
-    Math.max(last, unit.top + unit.height),
-  );
-  const isOnePage = height - measured.blank <= CONTENT_HEIGHT_PX;
-  return isOnePage ? 1 : flow.pages;
 }

@@ -29,6 +29,7 @@ export function LetterPaper(props: {
     () => letterToPreview(address ? withHeldLetter(letter, address) : letter),
     [letter, address],
   );
+  const printed = useMemo(() => letterToPreview(letter), [letter]);
   const template = resolveTemplateId(letter.templateId);
   const hints = A.join(LETTER_LABELS[letter.language].hints, "\n\n");
 
@@ -36,6 +37,7 @@ export function LetterPaper(props: {
     <PagePaper text={text} editable={editable} template={template}>
       <LetterDocument
         letter={preview}
+        printed={printed}
         template={template}
         hints={editable ? hints : undefined}
         Frame={PageTextFrame}

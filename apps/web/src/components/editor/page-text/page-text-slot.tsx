@@ -39,14 +39,14 @@ export function PageTextSlot(props: ResumeTextSlotProps) {
     return <div className={props.className}>{props.children}</div>;
   }
   const { label } = words(page.document, place, address);
-  const { placeholder } = props;
+  const { placeholder, isEmpty } = props;
   return (
     <PageText
       page={page}
       target={{ id: pageTextId(place), place, address, label, placeholder }}
       className={props.className}
       isLine={false}
-      ghost={placeholder}
+      ghost={isEmpty ? placeholder : undefined}
     >
       {props.children}
     </PageText>
