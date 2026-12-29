@@ -12,9 +12,11 @@ import { PlatformResumeCollectionHeader } from "./platform-resume-collection-hea
 import { RESUME_GRID } from "./platform-resume-grid/platform-resume-grid";
 import { PlatformResumePaper } from "./platform-resume-paper";
 import { PlatformResumeReadinessLineSkeleton } from "./platform-resume-readiness";
+import { useIsStaticShell } from "./platform-static-shell";
 
 const MAX_CARDS = 8;
 const UNCOUNTED_CARDS = 4;
+const LIBRARY_VIEWS: ReadonlyArray<LibraryView> = ["grid", "list"];
 
 /**
  * The library while it loads. Everything that needs no data is real: the
@@ -64,9 +66,15 @@ function PlatformLibraryUncountedSkeleton() {
   );
 }
 
+/**
+ * The static shell cannot read the saved view, so it holds the grid and the
+ * list, and globals.css shows the one that the head script found. Inside the
+ * app the view is known, so only that one renders.
+ */
 function PlatformResumeCollectionSkeleton(props: { count: number }) {
   const t = useTranslations("platform.library");
   const headingId = useId();
+  const isStatic = useIsStaticShell();
   const view = useLibraryViewStore((state) => state.view);
   const keys = A.makeWithIndex(props.count, F.identity);
 
@@ -76,7 +84,15 @@ function PlatformResumeCollectionSkeleton(props: { count: number }) {
         headingId={headingId}
         heading={t("all")}
       />
-      <PlatformResumeCollectionSkeletonItems view={view} keys={keys} />
+      {!isStatic && (
+        <PlatformResumeCollectionSkeletonItems view={view} keys={keys} />
+      )}
+      {isStatic &&
+        LIBRARY_VIEWS.map((item) => (
+          <div key={item} className="contents" data-library-items={item}>
+            <PlatformResumeCollectionSkeletonItems view={item} keys={keys} />
+          </div>
+        ))}
     </section>
   );
 }

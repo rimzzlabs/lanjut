@@ -14,6 +14,7 @@ interface DeveloperModeState {
   setView: (view: CodeView) => void;
 }
 
+/** The head script in src/scripts/preferences.js reads the persisted `enabled`. */
 export const useDeveloperModeStore = create<DeveloperModeState>()(
   persist(
     (set) => ({

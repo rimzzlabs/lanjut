@@ -241,7 +241,7 @@
           },
           {
             "title": "Bug fixes",
-            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. In the code mode, bold and italic text right before a Chinese character now reads back as bold or italic. PDF import reads more résumés correctly: custom sections such as publications or awards keep their entries, and links, places, and long titles come back where they belong."
+            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. In the code mode, bold and italic text right before a Chinese character now reads back as bold or italic. A library that you keep as a list now opens as a list right away, without showing the grid first. PDF import reads more résumés correctly: custom sections such as publications or awards keep their entries, and links, places, and long titles come back where they belong."
           }
         ],
         "1_8_4": [

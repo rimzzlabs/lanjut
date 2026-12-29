@@ -8,6 +8,7 @@ interface LibraryViewStoreState {
   setView: (view: LibraryView) => void;
 }
 
+/** The head script in src/scripts/preferences.js reads the persisted view. */
 export const useLibraryViewStore = create<LibraryViewStoreState>()(
   persist(
     (set) => ({
