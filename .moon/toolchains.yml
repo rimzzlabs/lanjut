@@ -1,14 +1,21 @@
 # yaml-language-server: $schema=https://moonrepo.dev/schemas/toolchains.json
 $schema: "https://moonrepo.dev/schemas/toolchains.json"
 
+# ghcr.io refuses moon's plugins since 2026-12-29, so each toolchain loads its
+# plugin from the GitHub release. These are the versions moon 2.6.5 asks for.
+# Update them together with moon.
+
 # The same versions as `.prototools`. moon installs them through proto.
 node:
+  plugin: "https://github.com/moonrepo/plugins/releases/download/node_toolchain-v1.0.5/node_toolchain.wasm"
   version: "24"
 
 pnpm:
+  plugin: "https://github.com/moonrepo/plugins/releases/download/node_depman_toolchain-v1.1.1/node_depman_toolchain.wasm"
   version: "10.30.1"
 
 javascript:
+  plugin: "https://github.com/moonrepo/plugins/releases/download/javascript_toolchain-v1.3.2/javascript_toolchain.wasm"
   packageManager: "pnpm"
   # The tasks live in moon.yml files, not in package.json scripts.
   inferTasksFromScripts: false
@@ -17,5 +24,6 @@ javascript:
 # The packages export their TypeScript source, so no project references and
 # no build output in the moon cache.
 typescript:
+  plugin: "https://github.com/moonrepo/plugins/releases/download/typescript_toolchain-v1.1.6/typescript_toolchain.wasm"
   syncProjectReferences: false
   routeOutDirToCache: false
