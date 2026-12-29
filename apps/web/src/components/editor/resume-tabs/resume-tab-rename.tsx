@@ -1,5 +1,4 @@
 import { cn } from "@lanjut/ui/lib/utils";
-import { FileTextIcon } from "@phosphor-icons/react";
 import {
   type FocusEvent,
   type KeyboardEvent,
@@ -16,6 +15,7 @@ import {
 } from "@/lib/forms/resume";
 import { renameStep } from "@/lib/rename-title";
 import { renameTab } from "@/lib/store/resume-tab-changes";
+import { ResumeTabIcon } from "./resume-tab-icon";
 
 /** Safari ends a composition before the Enter that ended it, with this code. */
 const IME_KEY_CODE = 229;
@@ -101,7 +101,7 @@ export function ResumeTabRename(props: ResumeTabRenameProps) {
 
   return (
     <div className="relative flex h-full min-w-0 flex-1 items-center gap-2 pr-8 pl-3 text-sm font-medium">
-      <FileTextIcon aria-hidden className="size-4 shrink-0" />
+      <ResumeTabIcon id={id} />
       <span className="relative grid min-w-0">
         <ResumeTabRenameSizer text={title} />
         <ResumeTabRenameSizer text={text} />

@@ -130,8 +130,8 @@ editorial
   the list and says where Backup is (a step's `narrow` form, beside its `phone`
   form below `md`). Below `sm` the two header buttons split the row, so every
   card stays on screen.
-- The navbar holds the sidebar trigger, the breadcrumb, and in the editor the save state on the
-  left; below `md` the breadcrumb hides. On the right it holds two 36px controls only: the GitHub link, a ghost
+- The navbar holds the sidebar trigger and the breadcrumb on the left; below `md` the
+  breadcrumb hides. On the right it holds two 36px controls only: the GitHub link, a ghost
   button in muted text (icon only below `md`), and the profile menu. The profile menu is the active profile's avatar
   (photo or initials) with a small round switch badge (two arrows) at its lower
   right; its name, "Guest" until the person saves a profile, is for screen
@@ -666,9 +666,11 @@ column is `w-11/12 max-w-5xl` centered.
 - Silent success over celebratory toasts. A toast is for something the person must
   act on: Undo after a delete, closing another tab so a database upgrade can run,
   or refreshing a tab that a newer build took over.
-- The editor navbar carries the save state of the open résumé: "Saved on this device",
-  "Saving…", or a destructive "Not saved" button whose popover names the recovery.
-  No toast, no animation beyond a 150ms fade.
+- The editor saves by itself, so a save that lands gets no text and no toast. The tab of the
+  open résumé carries the state in its icon (`ResumeTabIcon`): the document icon at rest, a
+  spinner from an edit until its write lands, then a check for 2 seconds. A write that does
+  not land gives a destructive warning. Only then does the navbar show a destructive
+  "Not saved" button, before the GitHub link, whose popover names the recovery.
 - Focus is a first-class state: visible ring, shown instantly, never animated.
 - Hover tooltips delay ~800ms; focus tooltips 0ms.
 

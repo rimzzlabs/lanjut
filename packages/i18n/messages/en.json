@@ -201,7 +201,7 @@
           },
           {
             "title": "Work on several résumés at once",
-            "description": "The editor now has tabs, like your browser. Each résumé opens in its own tab, and the + beside them opens a saved one or creates a new one. Lanjut saves before you switch and asks before you close a tab with unsaved changes. Your tabs come back after a reload. Drag a tab to move it, double-click it to rename it, or right-click it to duplicate or delete the résumé."
+            "description": "The editor now has tabs, like your browser. Each résumé opens in its own tab, and the + beside them opens a saved one or creates a new one. Lanjut saves before you switch and asks before you close a tab with unsaved changes. The icon on the tab turns while Lanjut saves and becomes a check when your work is saved. Your tabs come back after a reload. Drag a tab to move it, double-click it to rename it, or right-click it to duplicate or delete the résumé."
           },
           {
             "title": "Workspace and Settings",
@@ -1809,8 +1809,6 @@
     },
     "saveStatus": {
       "saved": "Saved on this device",
-      "savedShort": "Saved",
-      "saving": "Saving…",
       "failed": "Not saved",
       "failedTitle": "This browser did not save your last change",
       "failedBody": "Storage can be full or blocked, for example in a private window. Your changes are still on screen. Download a copy from the Document tab before you close this page.",

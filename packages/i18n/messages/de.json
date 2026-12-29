@@ -201,7 +201,7 @@
           },
           {
             "title": "Arbeite an mehreren Lebensläufen gleichzeitig",
-            "description": "Der Editor hat jetzt Tabs, wie dein Browser. Jeder Lebenslauf öffnet sich in seinem eigenen Tab, und das + daneben öffnet einen gespeicherten oder erstellt einen neuen. Lanjut speichert, bevor du wechselst, und fragt nach, bevor du einen Tab mit ungespeicherten Änderungen schließt. Nach dem Neuladen sind deine Tabs wieder da. Zieh einen Tab an eine andere Stelle, wenn du die Reihenfolge ändern willst. Mit einem Doppelklick benennst du einen Tab um, mit einem Rechtsklick duplizierst oder löschst du den Lebenslauf."
+            "description": "Der Editor hat jetzt Tabs, wie dein Browser. Jeder Lebenslauf öffnet sich in seinem eigenen Tab, und das + daneben öffnet einen gespeicherten oder erstellt einen neuen. Lanjut speichert, bevor du wechselst, und fragt nach, bevor du einen Tab mit ungespeicherten Änderungen schließt. Das Symbol im Tab dreht sich, während Lanjut speichert, und wird zum Häkchen, sobald alles gespeichert ist. Nach dem Neuladen sind deine Tabs wieder da. Zieh einen Tab an eine andere Stelle, wenn du die Reihenfolge ändern willst. Mit einem Doppelklick benennst du einen Tab um, mit einem Rechtsklick duplizierst oder löschst du den Lebenslauf."
           },
           {
             "title": "Arbeitsbereich und Einstellungen",
@@ -1809,8 +1809,6 @@
     },
     "saveStatus": {
       "saved": "Auf diesem Gerät gespeichert",
-      "savedShort": "Gespeichert",
-      "saving": "Speichere…",
       "failed": "Nicht gespeichert",
       "failedTitle": "Dieser Browser hat deine letzte Änderung nicht gespeichert",
       "failedBody": "Der Speicher kann voll oder gesperrt sein, zum Beispiel in einem privaten Fenster. Deine Änderungen sind noch auf dem Bildschirm. Lade vor dem Schließen dieser Seite eine Kopie im Tab Dokument herunter.",

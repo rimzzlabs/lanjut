@@ -201,7 +201,7 @@
           },
           {
             "title": "Trabalhe em vários currículos ao mesmo tempo",
-            "description": "O editor agora tem abas, como o seu navegador. Cada currículo abre na própria aba, e o + ao lado abre um salvo ou cria um novo. O Lanjut salva antes de você trocar de aba e pergunta antes de fechar uma com alterações não salvas. Suas abas voltam depois de recarregar a página. Arraste uma aba para mudar a ordem, clique duas vezes para renomear, ou clique com o botão direito para duplicar ou excluir o currículo."
+            "description": "O editor agora tem abas, como o seu navegador. Cada currículo abre na própria aba, e o + ao lado abre um salvo ou cria um novo. O Lanjut salva antes de você trocar de aba e pergunta antes de fechar uma com alterações não salvas. O ícone da aba gira enquanto o Lanjut salva e vira um sinal de visto quando tudo está salvo. Suas abas voltam depois de recarregar a página. Arraste uma aba para mudar a ordem, clique duas vezes para renomear, ou clique com o botão direito para duplicar ou excluir o currículo."
           },
           {
             "title": "Espaço de trabalho e Ajustes",
@@ -1809,8 +1809,6 @@
     },
     "saveStatus": {
       "saved": "Salvo neste dispositivo",
-      "savedShort": "Salvo",
-      "saving": "Salvando…",
       "failed": "Não salvo",
       "failedTitle": "Este navegador não salvou sua última alteração",
       "failedBody": "O armazenamento pode estar cheio ou bloqueado, por exemplo em uma janela privada. Suas alterações continuam na tela. Baixe uma cópia na aba Documento antes de fechar esta página.",

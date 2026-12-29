@@ -1,10 +1,10 @@
-import { FileTextIcon } from "@phosphor-icons/react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { TruncatedLabel } from "@/components/shared/truncated-label";
 import { Link } from "@/i18n/navigation";
 import type { TabStep } from "@/lib/resume-tabs";
 import { editorHref } from "@/lib/routes";
 import { isApplePlatform } from "@/lib/shortcut-keys";
+import { ResumeTabIcon } from "./resume-tab-icon";
 
 const MOVE_KEYS: Partial<Record<string, TabStep>> = {
   ArrowLeft: -1,
@@ -82,7 +82,7 @@ export function ResumeTabLink(props: ResumeTabLinkProps) {
       onKeyDown={onKeyDown}
       className="relative flex h-full min-w-0 flex-1 items-center gap-2 rounded-t-sm pr-8 pl-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
-      <FileTextIcon aria-hidden className="size-4 shrink-0" />
+      <ResumeTabIcon id={id} />
       <TruncatedLabel text={title} className="min-w-0" />
     </Link>
   );

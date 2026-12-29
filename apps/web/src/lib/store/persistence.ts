@@ -63,8 +63,8 @@ export function queueOpenWrite<T>(task: () => Promise<T>): Promise<T> {
 let writes = 0;
 
 /** A write that lands is the last word only if no later edit waits for its own. */
-function landedStatus(): SaveStatus {
-  return isPersistPending() || writes > 1 ? "saving" : "saved";
+function isLastWrite(): boolean {
+  return !isPersistPending() && writes <= 1;
 }
 
 function writeOpen(): Promise<void> {
@@ -72,9 +72,13 @@ function writeOpen(): Promise<void> {
   if (!open) return Promise.resolve();
   // The person can leave the résumé while its write is under way. The status
   // then belongs to the next one.
+  const isStillOpen = () => target.read()?.resume.id === open.resume.id;
   const setStatus = (status: SaveStatus) => {
-    if (target.read()?.resume.id !== open.resume.id) return;
-    useSaveStatusStore.getState().setStatus(status);
+    if (isStillOpen()) useSaveStatusStore.getState().setStatus(status);
+  };
+  const landed = () => {
+    if (!isLastWrite()) setStatus("saving");
+    else if (isStillOpen()) useSaveStatusStore.getState().confirmSaved();
   };
   return putResumeAnnounced(open.resume, open.revision).then(
     (result) =>
@@ -82,7 +86,7 @@ function writeOpen(): Promise<void> {
         result,
         (written) => {
           target.wrote(written);
-          setStatus(landedStatus());
+          landed();
         },
         (error) => setStatus(refusedStatus(error)),
       ),

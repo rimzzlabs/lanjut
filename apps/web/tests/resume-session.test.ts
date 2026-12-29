@@ -88,6 +88,44 @@ beforeEach(async () => {
   await store().openResume("a");
 });
 
+describe("the confirmation of a save", () => {
+  const justSaved = () => useSaveStatusStore.getState().justSaved;
+
+  it("shows after an edit is written, then goes away", async () => {
+    vi.useFakeTimers();
+    retitle("a2");
+    expect([status(), justSaved()]).toEqual(["saving", false]);
+    await flushOpenResumePersist();
+    expect([status(), justSaved()]).toEqual(["saved", true]);
+    vi.advanceTimersByTime(2000);
+    expect([status(), justSaved()]).toEqual(["saved", false]);
+  });
+
+  it("gives way to the next edit", async () => {
+    retitle("a2");
+    await flushOpenResumePersist();
+    retitle("a3");
+    expect([status(), justSaved()]).toEqual(["saving", false]);
+  });
+
+  it("does not show for a résumé that only opens, or a save that fails", async () => {
+    expect([status(), justSaved()]).toEqual(["saved", false]);
+    retitle("a2");
+    await store().openResume("b");
+    expect([status(), justSaved()]).toEqual(["saved", false]);
+    disk.failing = true;
+    retitle("b2");
+    await flushOpenResumePersist();
+    expect([status(), justSaved()]).toEqual(["failed", false]);
+  });
+
+  it("does not show when unsaved work is dropped", async () => {
+    retitle("a2");
+    await windows.discardOpenResume();
+    expect([status(), justSaved()]).toEqual(["saved", false]);
+  });
+});
+
 describe("switching between tabs", () => {
   it("saves the open résumé first and opens one tab each", async () => {
     retitle("a2");

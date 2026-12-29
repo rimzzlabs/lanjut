@@ -201,7 +201,7 @@
           },
           {
             "title": "Trabaja en varios CV a la vez",
-            "description": "El editor ahora tiene pestañas, como tu navegador. Cada CV se abre en la suya, y el botón + de al lado abre uno guardado o crea uno nuevo. Lanjut guarda antes de cambiar de pestaña y te pregunta antes de cerrar una con cambios sin guardar. Tus pestañas vuelven al recargar la página. Arrastra una pestaña para moverla, haz doble clic para cambiarle el nombre, o clic derecho para duplicar o eliminar el CV."
+            "description": "El editor ahora tiene pestañas, como tu navegador. Cada CV se abre en la suya, y el botón + de al lado abre uno guardado o crea uno nuevo. Lanjut guarda antes de cambiar de pestaña y te pregunta antes de cerrar una con cambios sin guardar. El icono de la pestaña gira mientras Lanjut guarda y se convierte en una marca de verificación cuando tu trabajo está guardado. Tus pestañas vuelven al recargar la página. Arrastra una pestaña para moverla, haz doble clic para cambiarle el nombre, o clic derecho para duplicar o eliminar el CV."
           },
           {
             "title": "Espacio de trabajo y Ajustes",
@@ -1809,8 +1809,6 @@
     },
     "saveStatus": {
       "saved": "Guardado localmente",
-      "savedShort": "Guardado",
-      "saving": "Guardando…",
       "failed": "No guardado",
       "failedTitle": "Este navegador no guardó tu último cambio",
       "failedBody": "El almacenamiento puede estar lleno o bloqueado, por ejemplo en una ventana privada. Tus cambios siguen en pantalla. Descarga una copia desde la pestaña Documento antes de cerrar esta página.",

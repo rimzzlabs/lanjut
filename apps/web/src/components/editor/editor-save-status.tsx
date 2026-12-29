@@ -7,20 +7,17 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@lanjut/ui/components/popover";
-import {
-  ArrowClockwiseIcon,
-  HardDriveIcon,
-  WarningIcon,
-} from "@phosphor-icons/react";
+import { ArrowClockwiseIcon, WarningIcon } from "@phosphor-icons/react";
 import type { PropsWithChildren } from "react";
 import { useTranslations } from "use-intl";
 import { useOnline } from "@/hooks/use-online";
 import { useResumeStore, useSaveStatusStore } from "@/lib/store";
 
-/** Confirms each write of the open résumé to this device, and says so plainly when one fails. */
+/**
+ * Says plainly when the open résumé is not saved, and how to recover. The icon
+ * of the résumé tab shows a save under way and one that landed (`ResumeTabIcon`).
+ */
 export function EditorSaveStatus() {
-  // The résumé before the next one is saved, so its status stays through a
-  // switch and the navbar does not change.
   const shows = useResumeStore(
     (state) => state.open !== null && state.openStatus !== "missing",
   );
@@ -31,34 +28,7 @@ export function EditorSaveStatus() {
   if (status === "outdated") return <EditorSaveOutdated />;
   if (status === "changed") return <EditorSaveConflict kind="changed" />;
   if (status === "deleted") return <EditorSaveConflict kind="deleted" />;
-  return <EditorSaveProgress saving={status === "saving"} />;
-}
-
-function EditorSaveProgress(props: { saving: boolean }) {
-  const t = useTranslations("editor.saveStatus");
-
-  return (
-    <p className="inline-flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-      <HardDriveIcon aria-hidden className="size-3.5 shrink-0" />
-      <span
-        key={String(props.saving)}
-        className="animate-in fade-in-0 duration-150"
-      >
-        {props.saving ? t("saving") : <EditorSavedLabel />}
-      </span>
-    </p>
-  );
-}
-
-function EditorSavedLabel() {
-  const t = useTranslations("editor.saveStatus");
-
-  return (
-    <>
-      <span className="sm:hidden">{t("savedShort")}</span>
-      <span className="max-sm:hidden">{t("saved")}</span>
-    </>
-  );
+  return null;
 }
 
 function EditorSaveFailed() {
@@ -120,7 +90,7 @@ function EditorSaveProblem(
           <WarningIcon weight="fill" />
           <span className="max-sm:sr-only">{t("failed")}</span>
         </PopoverTrigger>
-        <PopoverContent align="start" className="w-80">
+        <PopoverContent align="end" className="w-80">
           <PopoverHeader>
             <PopoverTitle>{title}</PopoverTitle>
             <PopoverDescription>{body}</PopoverDescription>
