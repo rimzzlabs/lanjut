@@ -1,18 +1,28 @@
 import { Skeleton } from "@lanjut/ui/components/skeleton";
+import { cn } from "@lanjut/ui/lib/utils";
 import { EditorSectionListSkeleton } from "./editor-sections/ed-section-list-skeleton";
+
+const TAB_LABELS = [
+  { id: "content", width: "w-14" },
+  { id: "layout", width: "w-12" },
+  { id: "styling", width: "w-12" },
+  { id: "document", width: "w-17" },
+];
 
 /** The side panel's tabs and section rows, as `EditorSidebarContent` lays them out. */
 export function EditorSidebarSkeleton() {
   return (
-    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-2 py-6">
-      <div className="px-4">
-        <Skeleton className="h-9 w-full rounded-lg" />
+    <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
+      <div className="flex h-10 items-center border-b">
+        {TAB_LABELS.map((tab) => (
+          <div key={tab.id} className="flex-1 pl-4">
+            <Skeleton className={cn("h-4", tab.width)} />
+          </div>
+        ))}
       </div>
 
       <div className="min-h-0 overflow-clip">
-        <div className="pt-2">
-          <EditorSectionListSkeleton />
-        </div>
+        <EditorSectionListSkeleton />
       </div>
     </div>
   );

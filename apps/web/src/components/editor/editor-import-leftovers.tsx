@@ -36,7 +36,7 @@ export function EditorImportLeftovers() {
   };
 
   return (
-    <div className="px-4 pb-3">
+    <div className="border-b px-4 py-3">
       <Button
         type="button"
         variant="outline"

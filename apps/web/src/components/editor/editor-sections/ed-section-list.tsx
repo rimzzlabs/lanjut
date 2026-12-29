@@ -96,7 +96,7 @@ export function EditorSectionList() {
         onValueChange={setOpenSections}
         onPointerEnter={() => void preloadRichTextEditor()}
         onFocus={() => void preloadRichTextEditor()}
-        className="border-none"
+        className="rounded-none border-none"
       >
         <div className={cn("not-last:border-b", SECTION_ROW)}>
           <EditorSectionPersonal />

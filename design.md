@@ -426,6 +426,9 @@ editorial
   as the row opens. A row does not underline on hover. The open section's icon
   takes `primary-ink`. A section hidden from the résumé greys its title. A
   dragged row lifts on a shadow and a hairline ring and folds to its header.
+  The first tab's label, the section icons, and the Custom Section button share one 1rem
+  inset. The drag grip sits inside that inset. It shows on hover and on keyboard focus,
+  and always on a touch screen.
 - The Content tab's forms follow the panel's width, not the window's. When a
   form is 28rem wide or more (the panel at about 30rem), paired fields sit side
   by side: company and location, context and website, and issuer and
@@ -475,9 +478,14 @@ editorial
   the last page keep it clear of the résumé. It follows the width of the preview, not of the window: the meter and the long
   label go below 36rem. Below `xl` the Edit button shares its row, and the bar moves
   left where the two would meet. Dialogs, sheets, and the scrim of a frozen résumé lie
-  over it. In the edit sheet, the tabs start under the close button, with a gap. The four tabs (Content, Layout,
-  Styling, Document) use the `slide` tab list: the active tab's background is a
-  `TabsIndicator` that slides to the next tab, and reduced motion moves it at once.
+  over it. The four tabs of the side panel (Content, Layout, Styling, Document) use the `slide`
+  tab list: a 40px bar from edge to edge, directly under the navbar, with a hairline
+  whose lower edge meets the lower edge of the résumé tabs. The tabs share the width, and a long
+  label takes more than its share before it is cut. The active tab has the normal text
+  color and a 2px `foreground` line (`TabsIndicator`) that slides to the next tab, and
+  reduced motion moves it at once. These tabs change the tools, so they never take the
+  joined look of the résumé tabs. In the edit sheet, the bar starts 8px under the close
+  button. An import notice shows above the bar and pushes it down.
   The label opens a popover with ten checks. Each check opens its section on the
   Content tab and focuses its field. Below `xl`, it opens the edit sheet first. Personal
   Information, Summary, Experience, Education, and Skills carry a mark beside

@@ -27,6 +27,13 @@ const TABS = [
   { value: "document", labelKey: "tabDocument", id: "tour-document-tab" },
 ];
 
+/**
+ * The tabs share the width. Each label starts at the panel's 1rem inset, and a
+ * long one takes more room than its share before it is cut.
+ */
+const PANEL_TAB =
+  "min-w-fit flex-1 justify-start pr-0 pl-4 last:pr-1 @max-xs/tools:pl-2";
+
 export function EditorSidebarContent(props: { className?: string }) {
   const t = useTranslations("editor.chrome");
   const tab = useEditorChromeStore((state) => state.activeTab);
@@ -45,7 +52,7 @@ export function EditorSidebarContent(props: { className?: string }) {
     // the tour, which drags the tabs out of sight.
     <div
       className={cn(
-        "grid h-full grid-rows-[auto_minmax(0,1fr)] pt-6",
+        "@container/tools grid h-full grid-rows-[auto_minmax(0,1fr)]",
         props.className,
       )}
     >
@@ -56,25 +63,26 @@ export function EditorSidebarContent(props: { className?: string }) {
       <Tabs
         value={tab}
         onValueChange={onTabChange}
-        className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)]"
+        className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-0"
       >
-        <div className="shrink-0 px-4">
-          <TabsList id="tour-editor-tabs" variant="slide" className="w-full">
-            {TABS.map((item) => (
-              <TabsTrigger key={item.value} value={item.value} id={item.id}>
-                {t(item.labelKey)}
-              </TabsTrigger>
-            ))}
-            <TabsIndicator />
-          </TabsList>
-        </div>
+        <TabsList id="tour-editor-tabs" variant="slide">
+          {TABS.map((item) => (
+            <TabsTrigger
+              key={item.value}
+              value={item.value}
+              id={item.id}
+              className={PANEL_TAB}
+            >
+              {t(item.labelKey)}
+            </TabsTrigger>
+          ))}
+          <TabsIndicator />
+        </TabsList>
 
         <TabsContent value="content">
           <ScrollArea id="tour-editor-sections" className="h-full">
             <h3 className="sr-only">{t("sectionsHeading")}</h3>
-            <div className="pt-2">
-              <EditorSectionList />
-            </div>
+            <EditorSectionList />
           </ScrollArea>
         </TabsContent>
 

@@ -42,10 +42,10 @@ export function EditorSheet() {
           <SheetTitle>{t("editorTitle")}</SheetTitle>
           <SheetDescription>{t("editorDescription")}</SheetDescription>
         </SheetHeader>
-        {/* The tabs start below the close button, with a gap: beside it, a
-            narrow phone has no room for all four. */}
+        {/* The tabs start 8px below the close button: beside it, a narrow
+            phone has no room for all four. */}
         <div className="min-h-0 flex-1">
-          <EditorSidebarContent className="pt-16" />
+          <EditorSidebarContent className="pt-14" />
         </div>
       </SheetContent>
     </Sheet>
