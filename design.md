@@ -491,7 +491,8 @@ editorial
   color and a 2px `foreground` line (`TabsIndicator`) that slides to the next tab, and
   reduced motion moves it at once. These tabs change the tools, so they never take the
   joined look of the résumé tabs. In the edit sheet, the bar starts 8px under the close
-  button. An import notice shows above the bar and pushes it down.
+  button. The bar is always the first row of the panel. An
+  import notice shows under it on every tab, and only the content below makes room.
   The label opens a popover with ten checks. Each check opens its section on the
   Content tab and focuses its field. Below `xl`, it opens the edit sheet first. Personal
   Information, Summary, Experience, Education, and Skills carry a mark beside

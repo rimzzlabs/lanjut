@@ -51,73 +51,72 @@ export function EditorSidebarContent(props: { className?: string }) {
 
   return (
     // A grid, so each tab's ScrollArea takes its height from a track: the space
-    // left under the tabs, whatever the window, the sheet, or the import notice
-    // above leave it. A panel taller than the window gets scrolled into view by
-    // the tour, which drags the tabs out of sight.
-    <div
+    // left under the tabs and the import notice, whatever the window or the
+    // sheet leave it. A panel taller than the window gets scrolled into view by
+    // the tour, which drags the tabs out of sight. The tabs are the first row,
+    // so they line up with the résumé tabs with and without the notice.
+    <Tabs
+      value={tab}
+      onValueChange={onTabChange}
       className={cn(
-        "grid h-full grid-rows-[auto_minmax(0,1fr)]",
+        "grid h-full grid-rows-[auto_auto_minmax(0,1fr)] gap-0",
         props.className,
       )}
     >
+      <TabsList id="tour-editor-tabs" variant="slide">
+        {TABS.map((item) => (
+          <TabsTrigger
+            key={item.value}
+            value={item.value}
+            id={item.id}
+            className={PANEL_TAB}
+          >
+            {t(item.labelKey)}
+          </TabsTrigger>
+        ))}
+        <TabsIndicator />
+      </TabsList>
+
+      {/* It belongs to every tab. The row stays when the notice is empty, so
+          the content keeps the last one. */}
       <div>
         <EditorPanelBody>
           <EditorImportLeftovers />
         </EditorPanelBody>
       </div>
 
-      <Tabs
-        value={tab}
-        onValueChange={onTabChange}
-        className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-0"
-      >
-        <TabsList id="tour-editor-tabs" variant="slide">
-          {TABS.map((item) => (
-            <TabsTrigger
-              key={item.value}
-              value={item.value}
-              id={item.id}
-              className={PANEL_TAB}
-            >
-              {t(item.labelKey)}
-            </TabsTrigger>
-          ))}
-          <TabsIndicator />
-        </TabsList>
+      <TabsContent value="content">
+        <ScrollArea id="tour-editor-sections" className="h-full">
+          <h3 className="sr-only">{t("sectionsHeading")}</h3>
+          <EditorPanelBody skeleton={<EditorSectionListSkeleton />}>
+            <EditorSectionList />
+          </EditorPanelBody>
+        </ScrollArea>
+      </TabsContent>
 
-        <TabsContent value="content">
-          <ScrollArea id="tour-editor-sections" className="h-full">
-            <h3 className="sr-only">{t("sectionsHeading")}</h3>
-            <EditorPanelBody skeleton={<EditorSectionListSkeleton />}>
-              <EditorSectionList />
-            </EditorPanelBody>
-          </ScrollArea>
-        </TabsContent>
+      <TabsContent value="layout">
+        <ScrollArea id="tour-editor-layout" className="h-full">
+          <EditorPanelBody skeleton={<EditorLayoutTemplateSkeleton />}>
+            <EditorLayoutTemplateList />
+          </EditorPanelBody>
+        </ScrollArea>
+      </TabsContent>
 
-        <TabsContent value="layout">
-          <ScrollArea id="tour-editor-layout" className="h-full">
-            <EditorPanelBody skeleton={<EditorLayoutTemplateSkeleton />}>
-              <EditorLayoutTemplateList />
-            </EditorPanelBody>
-          </ScrollArea>
-        </TabsContent>
+      <TabsContent value="styling">
+        <ScrollArea id="tour-editor-styling" className="h-full">
+          <EditorPanelBody>
+            <EditorStylingPanel />
+          </EditorPanelBody>
+        </ScrollArea>
+      </TabsContent>
 
-        <TabsContent value="styling">
-          <ScrollArea id="tour-editor-styling" className="h-full">
-            <EditorPanelBody>
-              <EditorStylingPanel />
-            </EditorPanelBody>
-          </ScrollArea>
-        </TabsContent>
-
-        <TabsContent value="document">
-          <ScrollArea id="tour-editor-document" className="h-full">
-            <EditorPanelBody>
-              <EditorDocumentPanel />
-            </EditorPanelBody>
-          </ScrollArea>
-        </TabsContent>
-      </Tabs>
-    </div>
+      <TabsContent value="document">
+        <ScrollArea id="tour-editor-document" className="h-full">
+          <EditorPanelBody>
+            <EditorDocumentPanel />
+          </EditorPanelBody>
+        </ScrollArea>
+      </TabsContent>
+    </Tabs>
   );
 }
