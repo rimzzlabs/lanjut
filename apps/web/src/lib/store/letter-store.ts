@@ -347,6 +347,7 @@ function rewind(step: typeof undoStep<CoverLetter>): void {
 /** Renames the open letter and saves it. A name that does not land goes back. */
 async function renameOpen(title: string): Promise<boolean> {
   const store = useLetterStore.getState();
+  const { status, setStatus } = useLetterSaveStatusStore.getState();
   const before = store.open;
   const steps = history;
   store.updateOpen((letter) => ({ ...letter, title }));
@@ -361,6 +362,10 @@ async function renameOpen(title: string): Promise<boolean> {
   const kept = open === renamed ? before : { ...open, title: before.title };
   useLetterStore.setState({ open: kept, ...undoFlags() });
   addToIndex(kept);
+  // Nothing is unsaved once the name is back.
+  if (open === renamed && status === "saved" && after === "failed") {
+    setStatus("saved");
+  }
   return false;
 }
 

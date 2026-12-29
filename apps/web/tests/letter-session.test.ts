@@ -193,6 +193,8 @@ describe("the library of letters", () => {
     disk.failing = true;
     expect(await store().renameLetter("a", "New name")).toBe(false);
     expect(store().open?.title).toBe("a");
+    // Nothing is unsaved, so nothing may say so.
+    expect(status()).toBe("saved");
     expect(await store().renameLetter("b", "New name")).toBe(false);
   });
 
