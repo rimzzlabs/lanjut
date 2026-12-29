@@ -451,16 +451,30 @@ editorial
   edge and a soft lift replace the page border, in light and dark. The border
   stays transparent, so the page keeps its measured width. While the résumé
   loads, the preview shows `PlatformPaperSkeleton` in the same sheet.
-- From `xl`, the rich texts of the preview are editable in place: the summary, the
-  descriptions, the education details, and the body of a custom section. The
-  pointer is the text cursor over them, and a click puts the caret at that place.
-  A text in use shows the caret only: no border, no ring, no background, and no
-  change of its line breaks or height. The caret takes the ink of the paper, so
-  it is dark in both themes. Selecting text opens the bubble menu of the side
-  panel, on `body`, so the scale and the clip of the page do not reach it. Escape
-  closes the text and keeps focus on it, with a focus ring, and Enter opens it
-  again. Each text is a named text box, such as "Description, Senior Software
-  Engineer, Acme". A text that the page does not print is edited in the panel.
+- From `xl`, every text of the person on the preview is editable in place. The
+  headings of the core sections are not: they stay plain headings.
+  - Texts (names, titles, companies, locations, descriptions) show the text cursor,
+    and a click puts the caret at that place. A text in use shows the caret only: no
+    border, no ring, no background, and no change of its line breaks or height.
+  - The caret is drawn: 2.5px wide at every page scale, 1.2 times the letter size, in
+    `--primary`. It blinks, and stays solid with reduced motion.
+  - Dates and levels print as before. Under the pointer or the keyboard focus they
+    take a quiet fill and a small chevron, outside the line, so no text moves. The
+    chevron of a start date stands before it and leaves the dash free. Their lists are
+    end-aligned and hold the paper still.
+  - Contacts show the hand and the quiet fill, and open a popover with the fields of the
+    side panel. A company, project, or certificate name shows a small link button
+    under it while it is open.
+  - Placeholders (`neutral-500`) stand in for an empty name, job title, or title. "Add
+    date" and "Add level" show while the person is at the entry.
+  - Selecting rich text opens the bubble menu of the side panel, on `body`, so the
+    scale and the clip of the page do not reach it.
+  - Each block is one Tab stop, and the arrow keys move inside it. Enter opens a text,
+    and Escape closes it and keeps the focus on it. The focus ring shows for keyboard
+    users only.
+  - Each text is a named text box, such as "Company, Senior Software Engineer", and
+    each value is a button that names its value, such as "Proficiency, English:
+    Native". A text that the page does not print is edited in the panel.
 - The Content tab lists the sections as accordion rows (`SECTION_ROW`): an icon,
   the title, the readiness mark, the eye toggle, and one caret that turns 180°
   as the row opens. A row does not underline on hover. The open section's icon
