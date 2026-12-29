@@ -210,7 +210,11 @@ impl Editor {
             .w_full()
             .pt(px(8.0))
             .bg(cx.theme().muted)
-            .child(self.preview.clone())
+            .child(
+                self.preview
+                    .clone()
+                    .cached(gpui::StyleRefinement::default().size_full()),
+            )
             .child(
                 h_flex()
                     .absolute()

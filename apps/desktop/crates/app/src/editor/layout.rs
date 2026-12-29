@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use gpui::{
-    Context, InteractiveElement as _, IntoElement, ParentElement as _,
+    AppContext as _, Context, Corners, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
@@ -12,7 +12,8 @@ use lanjut_core::model::{Resume, sample};
 use lanjut_core::templates::Template;
 
 use super::Editor;
-use crate::{copy, faces, icons, page, ui};
+use crate::sheet::sheet;
+use crate::{copy, icons, page, ui};
 
 /// A résumé without content makes every tile look the same, so the sample
 /// stands in for it.
@@ -25,19 +26,31 @@ fn shown(resume: &Resume) -> Resume {
 }
 
 impl Editor {
+    /// Lays the tiles out one after the other, away from the window's thread.
     fn draw_looks(&mut self, cx: &mut Context<Self>) {
-        if !self.looks.is_empty() {
+        if !std::mem::take(&mut self.looks_old) {
             return;
         }
-        let resume = shown(self.session.resume());
-        self.looks = Template::ALL
-            .into_iter()
-            .map(|template| {
-                let first = thumbnail(&resume, template);
-                faces::load([&first], cx);
-                Arc::new(first)
-            })
-            .collect();
+        let resume = Arc::new(shown(self.session.resume()));
+        self.looks.resize(Template::ALL.len(), None);
+        self.looks_task = Some(cx.spawn(async move |this, cx| {
+            for (index, template) in Template::ALL.into_iter().enumerate() {
+                let resume = resume.clone();
+                let first = cx
+                    .background_spawn(async move { thumbnail(&resume, template) })
+                    .await;
+                let shown = this.update(cx, |this, cx| {
+                    if let Some(look) = this.looks.get_mut(index) {
+                        *look = Some(Arc::new(first));
+                    }
+                    cx.notify();
+                });
+                if shown.is_err() {
+                    return;
+                }
+            }
+            this.update(cx, |this, _| this.looks_task = None).ok();
+        }));
     }
 
     pub(super) fn layout_tab(&mut self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -45,6 +58,11 @@ impl Editor {
         let current = Template::parse(&self.resume().template_id);
         let looks = self.looks.clone();
         let blue = cx.theme().primary;
+        let top = Corners {
+            top_left: px(ui::RADIUS_LG),
+            top_right: px(ui::RADIUS_LG),
+            ..Corners::default()
+        };
         let cards = Template::ALL
             .into_iter()
             .zip(looks)
@@ -76,7 +94,7 @@ impl Editor {
                             .border_color(cx.theme().border)
                             .bg(cx.theme().muted.opacity(0.5))
                             .child(
-                                ui::paper(page::page(look, cx).rounded_t(px(ui::RADIUS_LG)))
+                                ui::paper(sheet(look, top, cx))
                                     .rounded_t(px(ui::RADIUS_LG))
                                     .rounded_b(px(0.0)),
                             ),

@@ -4,6 +4,7 @@
 mod split;
 
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
@@ -42,7 +43,7 @@ pub struct TemplatesView {
     library: Entity<LibraryView>,
     open: Option<Preset>,
     /// The saved résumé that the pages show. Without one they show the sample.
-    source: Option<Resume>,
+    source: Option<Rc<Resume>>,
     tiles: HashMap<Key, Arc<Scene>>,
     pages: Vec<Arc<Scene>>,
     gallery_scroll: ScrollHandle,
@@ -50,6 +51,7 @@ pub struct TemplatesView {
     page_scroll: ScrollHandle,
     list_focus: FocusHandle,
     drawing: Option<Task<()>>,
+    paging: Option<Task<()>>,
     room: f32,
     _library: Subscription,
 }
@@ -68,6 +70,7 @@ impl TemplatesView {
             page_scroll: ScrollHandle::new(),
             list_focus: cx.focus_handle(),
             drawing: None,
+            paging: None,
             room: 0.0,
             _library: cx.observe(&library, |this: &mut Self, _, cx| this.follow(cx)),
             library,
@@ -81,7 +84,7 @@ impl TemplatesView {
     }
 
     pub fn is_drawn(&self) -> bool {
-        self.drawing.is_none()
+        self.drawing.is_none() && self.paging.is_none()
     }
 
     /// Keeps the chosen résumé as it is saved now, and lets go of one that is
@@ -97,7 +100,7 @@ impl TemplatesView {
         }
     }
 
-    pub fn show(&mut self, source: Option<Resume>, cx: &mut Context<Self>) {
+    pub fn show(&mut self, source: Option<Rc<Resume>>, cx: &mut Context<Self>) {
         self.tiles.retain(|(of, _), _| of.is_none());
         self.source = source;
         self.draw(cx);
@@ -108,17 +111,29 @@ impl TemplatesView {
             self.list_scroll.set_offset(gpui::Point::default());
         }
         self.open = preset;
-        self.page_scroll.set_offset(gpui::Point::default());
         self.draw(cx);
     }
 
     fn draw(&mut self, cx: &mut Context<Self>) {
-        self.pages = self.open.map_or_else(Vec::new, |preset| {
+        self.paging = None;
+        if let Some(preset) = self.open {
             let resume = self.worn(preset, false);
-            let scenes = pages_on_screen(&resume, preset.layout);
-            faces::load(&scenes, cx);
-            scenes.into_iter().map(Arc::new).collect()
-        });
+            self.paging = Some(cx.spawn(async move |this, cx| {
+                let scenes = cx
+                    .background_spawn(async move { pages_on_screen(&resume, preset.layout) })
+                    .await;
+                this.update(cx, |this, cx| {
+                    faces::load(&scenes, cx);
+                    this.pages = scenes.into_iter().map(Arc::new).collect();
+                    this.page_scroll.set_offset(gpui::Point::default());
+                    this.paging = None;
+                    cx.notify();
+                })
+                .ok();
+            }));
+        } else {
+            self.pages.clear();
+        }
         self.draw_tiles(cx);
         cx.notify();
     }
@@ -128,7 +143,7 @@ impl TemplatesView {
     fn worn(&self, preset: Preset, tile: bool) -> Resume {
         match &self.source {
             Some(resume) if !tile || page::has_content(resume) => {
-                let mut resume = resume.clone();
+                let mut resume = Resume::clone(resume);
                 preset.apply(&mut resume);
                 resume
             }
@@ -166,7 +181,6 @@ impl TemplatesView {
                     .background_spawn(async move { thumbnail(&resume, preset.layout) })
                     .await;
                 let shown = this.update(cx, |this, cx| {
-                    faces::load([&first], cx);
                     this.tiles.insert(key, Arc::new(first));
                     cx.notify();
                 });

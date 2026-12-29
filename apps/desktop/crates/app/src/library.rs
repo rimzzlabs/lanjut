@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use gpui::{
     AppContext as _, Context, Entity, EventEmitter, ParentElement as _, PathPromptOptions,
-    Styled as _, Subscription, Window, px,
+    ScrollHandle, Styled as _, Subscription, Window, px,
 };
 use gpui_component::{
     WindowExt as _,
@@ -28,7 +28,7 @@ use lanjut_core::templates::Template;
 
 use crate::copy::{self, library as text};
 use crate::ui::{self, Look};
-use crate::{download, faces, files, problems, theme};
+use crate::{download, files, problems, theme};
 
 const ACTIVE: &str = "activeProfile";
 const LAYOUT: &str = "libraryView";
@@ -50,7 +50,7 @@ pub enum LibraryEvent {
 #[derive(Clone)]
 pub struct Card {
     edited: String,
-    pub first: Arc<Scene>,
+    pub first: Option<Arc<Scene>>,
     pub ready: u32,
 }
 
@@ -59,10 +59,13 @@ pub struct LibraryView {
     library: Library,
     pub(crate) error: Option<String>,
     cards: HashMap<String, Card>,
+    /// The résumés of the active profile, the one edited last first.
+    rows: Vec<Rc<Resume>>,
     active: Option<String>,
     pub(crate) search: Entity<InputState>,
     pub(crate) list: bool,
     pub(crate) by_name: bool,
+    pub(crate) scroll: ScrollHandle,
     /// The width that the page has.
     pub(crate) room: f32,
     importing: bool,
@@ -97,6 +100,7 @@ impl LibraryView {
             library: Library::default(),
             error: None,
             cards: HashMap::new(),
+            rows: Vec::new(),
             _search: cx.subscribe(&search, |_, _, event: &InputEvent, cx| {
                 if matches!(event, InputEvent::Change) {
                     cx.notify();
@@ -104,6 +108,7 @@ impl LibraryView {
             }),
             search,
             room: 0.0,
+            scroll: ScrollHandle::new(),
             importing: false,
             store,
         };
@@ -148,8 +153,20 @@ impl LibraryView {
     }
 
     /// The résumés of the active profile, the one edited last first.
-    pub fn resumes(&self) -> Vec<Resume> {
-        self.of(self.active()).cloned().collect()
+    pub fn resumes(&self) -> Vec<Rc<Resume>> {
+        self.rows.clone()
+    }
+
+    fn list_rows(&mut self) {
+        self.rows = self
+            .of(self.active())
+            .map(|resume| Rc::new(resume.clone()))
+            .collect();
+    }
+
+    /// Whether the page of every card is laid out.
+    pub fn is_drawn(&self) -> bool {
+        self.cards.values().all(|card| card.first.is_some())
     }
 
     pub fn count_of(&self, profile: &Profile) -> usize {
@@ -158,6 +175,7 @@ impl LibraryView {
 
     pub fn switch_to(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.active = Some(id.into());
+        self.list_rows();
         self.remember(ACTIVE, id, window, cx);
         cx.notify();
     }
@@ -189,26 +207,40 @@ impl LibraryView {
             Err(error) => self.error = Some(error.to_string()),
         }
         let resumes = &self.library.resumes;
-        self.cards.retain(|id, card| {
-            resumes
-                .iter()
-                .any(|resume| resume.id == *id && resume.updated_at == card.edited)
-        });
+        self.cards
+            .retain(|id, _| resumes.iter().any(|resume| resume.id == *id));
+        self.list_rows();
         cx.notify();
     }
 
-    pub(crate) fn card(&mut self, resume: &Resume, cx: &mut Context<Self>) -> Card {
-        if let Some(card) = self.cards.get(&resume.id) {
+    /// What a card shows. The page of a résumé that changed comes a moment
+    /// later, and the old one stays until then.
+    pub(crate) fn card(&mut self, resume: &Rc<Resume>, cx: &mut Context<Self>) -> Card {
+        let old = self.cards.get(&resume.id);
+        if let Some(card) = old.filter(|card| card.edited == resume.updated_at) {
             return card.clone();
         }
-        let first = thumbnail(resume, Template::of(resume));
-        faces::load([&first], cx);
         let card = Card {
             edited: resume.updated_at.clone(),
-            first: Arc::new(first),
+            first: old.and_then(|card| card.first.clone()),
             ready: readiness::measure(resume).percent,
         };
         self.cards.insert(resume.id.clone(), card.clone());
+        let copy = Resume::clone(resume);
+        let (id, edited) = (resume.id.clone(), resume.updated_at.clone());
+        let drawn = cx.background_spawn(async move { thumbnail(&copy, Template::of(&copy)) });
+        cx.spawn(async move |this, cx| {
+            let first = Arc::new(drawn.await);
+            this.update(cx, |this, cx| {
+                let card = this.cards.get_mut(&id);
+                if let Some(card) = card.filter(|card| card.edited == edited) {
+                    card.first = Some(first);
+                    cx.notify();
+                }
+            })
+            .ok();
+        })
+        .detach();
         card
     }
 

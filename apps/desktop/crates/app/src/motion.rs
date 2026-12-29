@@ -70,6 +70,8 @@ pub fn apply(choice: Choice, cx: &mut App) {
     cx.set_reduce_motion(still);
 }
 
+/// Hover, press, and a page that comes in.
+pub const TOUCH: Duration = Duration::from_millis(120);
 /// Menus, popovers, and dialogs, as `duration-100` of the web app.
 pub const POP: Duration = Duration::from_millis(100);
 /// How far a menu slides as it comes in.

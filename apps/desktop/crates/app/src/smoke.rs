@@ -105,8 +105,34 @@ impl Smoke {
                 .timer(Duration::from_millis(30))
                 .await;
         }
+        self.settled(cx).await?;
         println!("drew {name}");
         self.picture(name, cx)
+    }
+
+    /// Waits for the pages that other threads lay out and draw.
+    async fn settled(&self, cx: &mut AsyncApp) -> Check {
+        for _ in 0..500 {
+            let done = self.update(cx, |workspace, window, cx| {
+                window.refresh();
+                window.draw(cx).clear(cx);
+                workspace.read(cx).is_drawn(cx) && crate::sheet::is_idle(cx)
+            })?;
+            if done {
+                // The fade of the sheets that came last.
+                cx.background_executor()
+                    .timer(Duration::from_millis(130))
+                    .await;
+                return self.update(cx, |_, window, cx| {
+                    window.refresh();
+                    window.draw(cx).clear(cx);
+                });
+            }
+            cx.background_executor()
+                .timer(Duration::from_millis(10))
+                .await;
+        }
+        Err("the pages were not drawn in time".into())
     }
 
     #[cfg(feature = "screenshots")]

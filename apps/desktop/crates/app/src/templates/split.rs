@@ -1,6 +1,8 @@
 //! One preset at full size, the others of its field beside it, and the bar
 //! that says what the pages show and what to do with the look.
 
+use std::rc::Rc;
+
 use gpui::{
     Context, FontWeight, InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement as _,
     SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
@@ -95,7 +97,10 @@ impl TemplatesView {
         let view = cx.entity();
         let resumes = self.library.read(cx).resumes();
         let current = self.source.as_ref().map(|resume| resume.id.clone());
-        let shown = self.source.as_ref().map_or(text::SAMPLE, shown_title);
+        let shown = self
+            .source
+            .as_ref()
+            .map_or(text::SAMPLE, |resume| shown_title(resume));
         let shown = div()
             .min_w_0()
             .truncate()
@@ -105,7 +110,7 @@ impl TemplatesView {
             });
         let button = ui::select("source", text::WITH, shown, cx).max_w(px(224.0));
         Menu::new("sources", button, move |_| {
-            let item = |label: &str, resume: Option<lanjut_core::model::Resume>| {
+            let item = |label: &str, resume: Option<Rc<lanjut_core::model::Resume>>| {
                 let view = view.clone();
                 let on = current == resume.as_ref().map(|resume| resume.id.clone());
                 menu::item(label.to_owned(), move |_, cx| {

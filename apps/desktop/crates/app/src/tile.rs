@@ -10,7 +10,8 @@ use gpui::{
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::scene::Scene;
 
-use crate::{icons, page, theme, ui};
+use crate::sheet::sheet;
+use crate::{icons, theme, ui};
 
 const GROUP: &str = "tile";
 const CORNER: f32 = 9.6;
@@ -24,7 +25,7 @@ fn waiting(cx: &App) -> Div {
             .rounded_full()
             .bg(gpui::black().opacity(0.06))
     };
-    page::page(Arc::default(), cx).child(
+    sheet(None, px(CORNER).into(), cx).child(
         v_flex()
             .absolute()
             .inset_0()
@@ -46,7 +47,10 @@ pub fn tile(
     let on = chosen == Some(true);
     let dark = theme::extra(cx).dark;
     let edge = if dark { gpui::white() } else { gpui::black() };
-    let sheet = scene.map_or_else(|| waiting(cx).relative(), |scene| page::page(scene, cx));
+    let sheet = scene.map_or_else(
+        || waiting(cx).relative(),
+        |scene| sheet(Some(scene), px(CORNER).into(), cx),
+    );
     let ring = div()
         .absolute()
         .top(px(-6.0))

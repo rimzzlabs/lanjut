@@ -212,7 +212,7 @@ impl Smoke {
             let first = editor.read(cx).resume().id.clone();
             let all = workspace.read(cx).library.read(cx).resumes();
             let other = all.into_iter().find(|resume| resume.id != first);
-            other.map(|other| (first, other.id))
+            other.map(|other| (first, other.id.clone()))
         })?;
         let (first, second) = ids.ok_or("there is no second résumé")?;
         let show = |id: String| {

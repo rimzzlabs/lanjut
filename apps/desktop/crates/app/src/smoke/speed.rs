@@ -67,7 +67,6 @@ impl Smoke {
             let took = self.update(cx, |workspace, window, cx| {
                 let start = Instant::now();
                 step(frame, workspace, window, cx);
-                window.refresh();
                 window.draw(cx).clear(cx);
                 start.elapsed().as_secs_f32() * 1000.0
             })?;
@@ -192,7 +191,10 @@ impl Smoke {
         self.drag("panel drag", edge, -120.0, cx).await?;
         let ids: Vec<String> = self.update(cx, |workspace, _, cx| {
             let all = workspace.read(cx).library.read(cx).resumes();
-            all.into_iter().take(3).map(|resume| resume.id).collect()
+            all.into_iter()
+                .take(3)
+                .map(|resume| resume.id.clone())
+                .collect()
         })?;
         self.gesture(
             "résumé tab switch",

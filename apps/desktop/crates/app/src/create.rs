@@ -7,9 +7,10 @@ use std::path::Path;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, Context, Div, EventEmitter, ExternalPaths, FontWeight,
+    AnyElement, App, AppContext as _, Context, Div, EventEmitter, ExternalPaths, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement as _, PathPromptOptions, Render,
-    StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    StatefulInteractiveElement as _, Styled as _, Task, Window, div, prelude::FluentBuilder as _,
+    px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable as _, alert::Alert, h_flex, scroll::ScrollableElement as _,
@@ -58,7 +59,9 @@ pub struct CreateSheet {
     /// The pages of the chosen template. Empty while a file is missing.
     pages: Vec<Arc<Scene>>,
     /// The first page in each template.
-    tiles: Vec<Arc<Scene>>,
+    tiles: Vec<Option<Arc<Scene>>>,
+    tiling: Option<Task<()>>,
+    paging: Option<Task<()>>,
 }
 
 impl EventEmitter<CreateEvent> for CreateSheet {}
@@ -83,6 +86,8 @@ impl CreateSheet {
             error: None,
             pages: Vec::new(),
             tiles: Vec::new(),
+            tiling: None,
+            paging: None,
         };
         sheet.draw_tiles(cx);
         sheet.draw(cx);
@@ -125,16 +130,30 @@ impl CreateSheet {
         let shown = self
             .resume()
             .unwrap_or_else(|| self.sample(copy::library::UNTITLED));
-        self.tiles = Template::ALL
+        let worn: Vec<_> = Template::ALL
             .into_iter()
             .map(|template| {
                 let mut resume = shown.clone();
                 self.wear(&mut resume, template);
-                let first = thumbnail(&resume, template);
-                faces::load([&first], cx);
-                Arc::new(first)
+                (template, resume)
             })
             .collect();
+        self.tiles.resize(Template::ALL.len(), None);
+        self.tiling = Some(cx.spawn(async move |this, cx| {
+            for (index, (template, resume)) in worn.into_iter().enumerate() {
+                let first = cx
+                    .background_spawn(async move { thumbnail(&resume, template) })
+                    .await;
+                let shown = this.update(cx, |this, cx| {
+                    this.tiles[index] = Some(Arc::new(first));
+                    cx.notify();
+                });
+                if shown.is_err() {
+                    return;
+                }
+            }
+            this.update(cx, |this, _| this.tiling = None).ok();
+        }));
     }
 
     fn draw(&mut self, cx: &mut Context<Self>) {
@@ -143,10 +162,29 @@ impl CreateSheet {
         let resume = self
             .resume()
             .or_else(|| (!self.on_content).then(|| self.sample(copy::library::UNTITLED)));
-        let scenes = resume.map_or_else(Vec::new, |resume| pages_on_screen(&resume, self.template));
-        faces::load(&scenes, cx);
-        self.pages = scenes.into_iter().map(Arc::new).collect();
+        let template = self.template;
+        self.paging = resume.map(|resume| {
+            cx.spawn(async move |this, cx| {
+                let scenes = cx
+                    .background_spawn(async move { pages_on_screen(&resume, template) })
+                    .await;
+                this.update(cx, |this, cx| {
+                    faces::load(&scenes, cx);
+                    this.pages = scenes.into_iter().map(Arc::new).collect();
+                    this.paging = None;
+                    cx.notify();
+                })
+                .ok();
+            })
+        });
+        if self.paging.is_none() {
+            self.pages.clear();
+        }
         cx.notify();
+    }
+
+    pub const fn is_drawn(&self) -> bool {
+        self.paging.is_none() && self.tiling.is_none()
     }
 
     pub fn go(&mut self, on_content: bool, cx: &mut Context<Self>) {
@@ -312,7 +350,7 @@ impl CreateSheet {
         let tiles: Vec<_> = tiles
             .map(|(template, scene)| {
                 let on = Some(template == self.template);
-                tile::tile(template.id(), template.name(), Some(scene), on, cx)
+                tile::tile(template.id(), template.name(), scene, on, cx)
                     .tab_index(0)
                     .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
                     .on_click(cx.listener(move |this, _, _, cx| {

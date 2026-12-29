@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use gpui::{
-    App, Context, Div, InteractiveElement as _, IntoElement, ParentElement as _, Render,
-    ScrollHandle, StatefulInteractiveElement as _, Styled as _, Window, div, px,
+    App, AppContext as _, Context, Div, InteractiveElement as _, IntoElement, ParentElement as _,
+    Render, ScrollHandle, StatefulInteractiveElement as _, Styled as _, Task, Window, div, px,
 };
 use gpui_component::{
     ActiveTheme as _,
@@ -24,6 +24,9 @@ pub struct Preview {
     /// The template of the résumé when this app cannot draw it.
     other_template: Option<String>,
     scroll: ScrollHandle,
+    /// The résumé to lay out next, and whether the desk goes to its top then.
+    next: Option<(Resume, bool)>,
+    drawing: Option<Task<()>>,
 }
 
 impl Preview {
@@ -32,19 +35,60 @@ impl Preview {
             pages: Vec::new(),
             other_template: None,
             scroll: ScrollHandle::new(),
+            next: None,
+            drawing: None,
         };
-        preview.show(resume, cx);
+        preview.show(resume, true, cx);
         preview
     }
 
-    pub fn show(&mut self, resume: &Resume, cx: &mut Context<Self>) {
-        let scenes = pages_on_screen(resume, Template::of(resume));
-        faces::load(&scenes, cx);
-        self.pages = scenes.into_iter().map(Arc::new).collect();
-        self.other_template = Template::parse(&resume.template_id)
-            .is_none()
-            .then(|| resume.template_id.clone());
-        cx.notify();
+    /// Lays the résumé out away from the window's thread. The pages from
+    /// before stay until then. Of the edits that come meanwhile only the last
+    /// one is laid out.
+    pub fn show(&mut self, resume: &Resume, to_top: bool, cx: &mut Context<Self>) {
+        let to_top = to_top || self.next.as_ref().is_some_and(|(_, to_top)| *to_top);
+        self.next = Some((resume.clone(), to_top));
+        if self.drawing.is_some() {
+            return;
+        }
+        self.drawing = Some(cx.spawn(async move |this, cx| {
+            loop {
+                let next = this.update(cx, |this, _| {
+                    let next = this.next.take();
+                    if next.is_none() {
+                        this.drawing = None;
+                    }
+                    next
+                });
+                let Ok(Some((resume, to_top))) = next else {
+                    return;
+                };
+                let other = Template::parse(&resume.template_id)
+                    .is_none()
+                    .then(|| resume.template_id.clone());
+                let scenes = cx
+                    .background_spawn(
+                        async move { pages_on_screen(&resume, Template::of(&resume)) },
+                    )
+                    .await;
+                let shown = this.update(cx, |this, cx| {
+                    faces::load(&scenes, cx);
+                    this.pages = scenes.into_iter().map(Arc::new).collect();
+                    this.other_template = other;
+                    if to_top {
+                        this.scroll_to_top();
+                    }
+                    cx.notify();
+                });
+                if shown.is_err() {
+                    return;
+                }
+            }
+        }));
+    }
+
+    pub const fn is_drawn(&self) -> bool {
+        self.drawing.is_none()
     }
 
     pub fn scroll_to_top(&self) {

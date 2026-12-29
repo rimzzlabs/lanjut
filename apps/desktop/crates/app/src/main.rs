@@ -22,6 +22,7 @@ mod preferences;
 mod preview;
 mod problems;
 mod rich;
+mod sheet;
 mod shell;
 mod slider;
 mod smoke;

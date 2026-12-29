@@ -54,9 +54,9 @@ impl Workspace {
         let mut saved: Vec<_> = library.resumes();
         saved.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
         let saved = saved.into_iter().map(|resume| SavedResume {
-            id: resume.id,
-            title: resume.title,
-            edited: resume.updated_at,
+            id: resume.id.clone(),
+            title: resume.title.clone(),
+            edited: resume.updated_at.clone(),
         });
         let saved = saved.collect();
         editor.update(cx, |editor, cx| editor.set_tabs(tabs, saved, cx));

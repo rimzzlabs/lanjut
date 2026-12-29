@@ -106,7 +106,10 @@ pub struct Editor {
     preview: Entity<Preview>,
     readiness: Readiness,
     /// The first page in each template, for the Layout tab.
-    looks: Vec<Arc<Scene>>,
+    looks: Vec<Option<Arc<Scene>>>,
+    /// Whether they still show the résumé before its last edit.
+    looks_old: bool,
+    looks_task: Option<Task<()>>,
     state: SaveState,
     waiting_since: Option<Instant>,
     timer: Option<Task<()>>,
@@ -150,6 +153,8 @@ impl Editor {
             part: None,
             preview,
             looks: Vec::new(),
+            looks_old: true,
+            looks_task: None,
             state: SaveState::Rest,
             waiting_since: None,
             timer: None,
@@ -170,6 +175,10 @@ impl Editor {
 
     pub fn resume(&self) -> &Resume {
         self.session.resume()
+    }
+
+    pub fn is_drawn(&self, cx: &gpui::App) -> bool {
+        self.looks_task.is_none() && self.preview.read(cx).is_drawn()
     }
 
     pub fn preview(&self) -> &Entity<Preview> {
@@ -205,9 +214,9 @@ impl Editor {
     fn changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let resume = self.session.resume();
         self.preview
-            .update(cx, |preview, cx| preview.show(resume, cx));
+            .update(cx, |preview, cx| preview.show(resume, false, cx));
         self.readiness = readiness::measure(resume);
-        self.looks.clear();
+        self.looks_old = true;
         self.show_history(window, cx);
         self.schedule_save(cx);
         cx.notify();
@@ -411,6 +420,7 @@ impl Editor {
         let before = std::mem::replace(&mut self.session, session);
         self.inputs.clear();
         self.looks.clear();
+        self.looks_old = true;
         self.part = None;
         self.date_open = None;
         self.readiness_open = false;
@@ -423,8 +433,7 @@ impl Editor {
         let resume = self.session.resume();
         self.readiness = readiness::measure(resume);
         self.preview.update(cx, |preview, cx| {
-            preview.show(resume, cx);
-            preview.scroll_to_top();
+            preview.show(resume, true, cx);
         });
         cx.notify();
         before

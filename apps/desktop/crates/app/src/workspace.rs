@@ -333,6 +333,22 @@ impl Workspace {
     }
 }
 
+impl Workspace {
+    /// Whether nothing on the page waits for another thread.
+    pub fn is_drawn(&self, cx: &gpui::App) -> bool {
+        let sheet = match &self.sheet {
+            Some(Sheet::Create(sheet)) => sheet.read(cx).is_drawn(),
+            _ => true,
+        };
+        let page = match (self.page, &self.editor, &self.templates) {
+            (Page::Editor, Some(editor), _) => editor.read(cx).is_drawn(cx),
+            (Page::Templates, _, Some(templates)) => templates.read(cx).is_drawn(),
+            _ => self.library.read(cx).is_drawn(),
+        };
+        sheet && page
+    }
+}
+
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let room = f32::from(window.viewport_size().width) - self.sidebar_space(window) - 1.0;
@@ -347,7 +363,8 @@ impl Render for Workspace {
             }
             _ => {
                 self.library.update(cx, |library, _| library.set_room(room));
-                self.library.clone().into_any_element()
+                let whole = gpui::StyleRefinement::default().size_full();
+                self.library.clone().cached(whole).into_any_element()
             }
         };
         h_flex()

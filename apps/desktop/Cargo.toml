@@ -37,7 +37,12 @@ unsafe_code = "deny"
 opt-level = 2
 debug = false
 
+# The layout and the drawing of the pages run on each edit.
+[profile.dev.package.lanjut-core]
+opt-level = 2
+
 [profile.dev]
+opt-level = 1
 debug = "line-tables-only"
 
 [profile.release]

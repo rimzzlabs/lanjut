@@ -1,15 +1,21 @@
 //! How the library looks: the search and the views, the résumés as a grid or a
 //! list, and the page with no résumé.
 
+use std::rc::Rc;
+
 use gpui::{
     Anchor, AnyElement, App, Context, Div, ExternalPaths, FontWeight, InteractiveElement as _,
     IntoElement, ParentElement as _, Render, SharedString, StatefulInteractiveElement as _,
     Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _, Disableable as _, alert::Alert, h_flex, scroll::ScrollableElement as _,
+    ActiveTheme as _, Disableable as _,
+    alert::Alert,
+    h_flex,
+    scroll::{ScrollableElement as _, ScrollbarAxis},
     v_flex,
 };
+use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
 use lanjut_core::model::Resume;
 use lanjut_core::store::BadFile;
 use lanjut_core::templates::Template;
@@ -17,10 +23,13 @@ use lanjut_core::templates::Template;
 use crate::copy::library as text;
 use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
 use crate::menu::{self, Menu, Row};
+use crate::sheet::sheet;
 use crate::ui::{self, Look};
-use crate::{copy, icons, links, page, problems, theme, when};
+use crate::{copy, icons, links, problems, theme, when};
 
 const GAP: f32 = 24.0;
+/// The height of the name, the facts, and the readiness under a page.
+const FACTS: f32 = 60.0;
 
 /// As in the web app: the columns follow the width that the list has.
 fn columns(width: f32) -> u16 {
@@ -189,7 +198,7 @@ impl LibraryView {
             )
     }
 
-    fn menu(&self, resume: &Resume, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn menu(&self, resume: &Rc<Resume>, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         type Act = fn(&mut LibraryView, &Resume, &mut Window, &mut Context<LibraryView>);
         let (view, resume) = (cx.entity(), resume.clone());
         let button = ui::icon_button(
@@ -225,24 +234,21 @@ impl LibraryView {
     /// the keyboard too.
     fn sheet(
         &self,
-        resume: &Resume,
+        resume: &Rc<Resume>,
         card: &Card,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let id = resume.id.clone();
-        ui::paper(page::page(card.first.clone(), cx))
+        ui::paper(sheet(card.first.clone(), px(3.0).into(), cx))
             .id(SharedString::from(format!("open-{id}")))
             .relative()
             .cursor_pointer()
-            .when(theme::extra(cx).dark, |this| {
-                this.child(div().absolute().inset_0().bg(gpui::black().opacity(0.1)))
-            })
             .on_click(cx.listener(move |_, _, _, cx| {
                 cx.emit(LibraryEvent::Open(id.clone()));
             }))
     }
 
-    fn name_line(&self, resume: &Resume, latest: bool, cx: &mut Context<Self>) -> Div {
+    fn name_line(&self, resume: &Rc<Resume>, latest: bool, cx: &mut Context<Self>) -> Div {
         let id = resume.id.clone();
         let title = shown_title(resume).to_owned();
         let name = ui::button(SharedString::from(format!("name-{id}")), Look::Link, cx)
@@ -267,7 +273,7 @@ impl LibraryView {
             .when(latest, |this| this.child(latest_mark(cx)))
     }
 
-    fn facts(resume: &Resume, cx: &App) -> Div {
+    fn facts(resume: &Rc<Resume>, cx: &App) -> Div {
         let template = Template::name_of(&resume.template_id);
         ui::muted(
             text::facts(&template, &when::since(&resume.updated_at)),
@@ -279,7 +285,7 @@ impl LibraryView {
 
     fn grid_item(
         &mut self,
-        resume: &Resume,
+        resume: &Rc<Resume>,
         latest: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
@@ -290,6 +296,7 @@ impl LibraryView {
             .child(self.sheet(resume, &card, cx))
             .child(
                 h_flex()
+                    .h(px(FACTS))
                     .items_start()
                     .gap(px(4.0))
                     .child(
@@ -307,7 +314,7 @@ impl LibraryView {
 
     fn list_item(
         &mut self,
-        resume: &Resume,
+        resume: &Rc<Resume>,
         latest: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
@@ -341,7 +348,12 @@ impl LibraryView {
             .child(self.menu(resume, cx))
     }
 
-    fn collection(&mut self, resumes: &[Resume], cx: &mut Context<Self>) -> AnyElement {
+    fn collection(
+        &mut self,
+        resumes: &[Rc<Resume>],
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let query = self.search.read(cx).value().trim().to_string();
         let needle = query.to_lowercase();
         let latest = resumes.first().map(|resume| resume.id.clone());
@@ -370,8 +382,21 @@ impl LibraryView {
             .grid_cols(columns(width))
             .gap_x(px(GAP))
             .gap_y(px(40.0));
-        for resume in &found {
-            grid = grid.child(self.grid_item(resume, is_latest(resume), cx));
+        let count = usize::from(columns(width));
+        let card = (width - GAP * (count - 1) as f32) / count as f32;
+        let row = card * PAGE_HEIGHT / PAGE_WIDTH + 16.0 + FACTS + 40.0;
+        let view = f32::from(window.viewport_size().height);
+        let top = -f32::from(self.scroll.offset().y);
+        for (index, resume) in found.iter().enumerate() {
+            // A card far from the screen only keeps its place.
+            let at = (index / count) as f32 * row;
+            let near = at + row > top - view && at < top + view * 2.0;
+            grid = grid.child(if near {
+                self.grid_item(resume, is_latest(resume), cx)
+                    .into_any_element()
+            } else {
+                div().h(px(row - 40.0)).into_any_element()
+            });
         }
         grid.into_any_element()
     }
@@ -533,7 +558,7 @@ impl LibraryView {
 }
 
 impl Render for LibraryView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let resumes = self.resumes();
         let body = if let Some(error) = self.error.clone() {
             v_flex()
@@ -551,7 +576,7 @@ impl Render for LibraryView {
             v_flex()
                 .gap(px(GAP))
                 .child(self.toolbar(cx))
-                .child(self.collection(&resumes, cx))
+                .child(self.collection(&resumes, window, cx))
                 .into_any_element()
         };
         let content = v_flex()
@@ -569,6 +594,15 @@ impl Render for LibraryView {
             .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
                 this.import(paths.paths(), window, cx);
             }))
-            .child(div().size_full().child(content).overflow_y_scrollbar())
+            .relative()
+            .child(
+                div()
+                    .id("library-scroll")
+                    .size_full()
+                    .overflow_y_scroll()
+                    .track_scroll(&self.scroll)
+                    .child(content),
+            )
+            .scrollbar(&self.scroll, ScrollbarAxis::Vertical)
     }
 }
