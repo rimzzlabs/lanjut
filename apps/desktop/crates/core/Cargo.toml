@@ -11,8 +11,11 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+base64 = "0.22"
+image.workspace = true
 jiff.workspace = true
 krilla.workspace = true
+kurbo = "0.13"
 nanoid.workspace = true
 rustybuzz.workspace = true
 serde.workspace = true

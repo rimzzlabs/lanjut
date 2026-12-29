@@ -11,9 +11,9 @@ import {
 } from "../../../packages/resume/src/seed-runs";
 import type { Resume } from "../../../packages/resume/src/types";
 
-/** A 1x1 PNG. */
+/** A 2x3 PNG. */
 const PHOTO =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgWPDwPwAEnQJ/ueNW1wAAAABJRU5ErkJggg==";
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAGElEQVR42mNgiDoBQnJRJ4CIwSbqBBABAEeRB4HFfUVAAAAAAElFTkSuQmCC";
 
 const bothMarks = {
   type: "text",

@@ -41,7 +41,7 @@
       }
     ]
   },
-  "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgWPDwPwAEnQJ/ueNW1wAAAABJRU5ErkJggg==",
+  "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAGElEQVR42mNgiDoBQnJRJ4CIwSbqBBABAEeRB4HFfUVAAAAAAElFTkSuQmCC",
   "photoSize": 72,
   "photoRadius": 50,
   "photoAlign": "center",

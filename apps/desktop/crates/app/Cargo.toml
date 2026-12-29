@@ -19,7 +19,7 @@ gpui.workspace = true
 gpui_platform.workspace = true
 gpui-component.workspace = true
 gpui-kit-assets.workspace = true
-image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+image.workspace = true
 lanjut-core.workspace = true
 serde_json.workspace = true
 

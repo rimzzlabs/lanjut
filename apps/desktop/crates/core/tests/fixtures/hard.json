@@ -30,7 +30,7 @@
   "createdAt": "2026-01-02T03:04:05.678Z",
   "updatedAt": "2026-02-03T04:05:06.789Z",
   "header": {
-    "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgWPDwPwAEnQJ/ueNW1wAAAABJRU5ErkJggg==",
+    "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAGElEQVR42mNgiDoBQnJRJ4CIwSbqBBABAEeRB4HFfUVAAAAAAElFTkSuQmCC",
     "fields": {
       "firstName": {
         "kind": "plain",

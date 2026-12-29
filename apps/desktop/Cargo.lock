@@ -3207,8 +3207,11 @@ dependencies = [
 name = "lanjut-core"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
+ "image",
  "jiff 1.1.1",
  "krilla",
+ "kurbo",
  "lopdf 0.48.0",
  "nanoid",
  "pdf-extract",
