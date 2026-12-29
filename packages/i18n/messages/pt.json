@@ -88,7 +88,7 @@
       },
       "tabs": {
         "title": "Seus currículos abertos",
-        "content": "Cada currículo aberto tem uma aba. Alterne entre elas, feche uma no x ou clique em + para abrir ou criar outro. Fechar uma aba nunca exclui um currículo."
+        "content": "Cada currículo aberto tem uma aba. Alterne entre elas, arraste uma para mudar a ordem, feche uma no x ou clique em + para abrir ou criar outro. Fechar uma aba nunca exclui um currículo."
       },
       "readiness": {
         "title": "Prontidão",
@@ -118,7 +118,7 @@
       },
       "tabs": {
         "title": "Seus currículos abertos",
-        "content": "Cada currículo aberto tem uma aba. Alterne entre elas, feche uma no x ou clique em + para abrir ou criar outro. Fechar uma aba nunca exclui um currículo."
+        "content": "Cada currículo aberto tem uma aba. Alterne entre elas, arraste uma para mudar a ordem, feche uma no x ou clique em + para abrir ou criar outro. Fechar uma aba nunca exclui um currículo."
       },
       "readiness": {
         "title": "Prontidão",
@@ -201,7 +201,7 @@
           },
           {
             "title": "Trabalhe em vários currículos ao mesmo tempo",
-            "description": "O editor agora tem abas, como o seu navegador. Cada currículo abre na própria aba, e o + ao lado abre um salvo ou cria um novo. O Lanjut salva antes de você trocar de aba e pergunta antes de fechar uma com alterações não salvas. Suas abas voltam depois de recarregar a página. Clique duas vezes em uma aba para renomear, ou clique com o botão direito para duplicar ou excluir o currículo."
+            "description": "O editor agora tem abas, como o seu navegador. Cada currículo abre na própria aba, e o + ao lado abre um salvo ou cria um novo. O Lanjut salva antes de você trocar de aba e pergunta antes de fechar uma com alterações não salvas. Suas abas voltam depois de recarregar a página. Arraste uma aba para mudar a ordem, clique duas vezes para renomear, ou clique com o botão direito para duplicar ou excluir o currículo."
           },
           {
             "title": "Espaço de trabalho e Ajustes",
@@ -1829,6 +1829,9 @@
       "lastEdited": "Última edição {time}",
       "isOpen": "Aberto",
       "noMatch": "Nenhum currículo corresponde a \"{query}\".",
+      "moveLeft": "Mover para a esquerda",
+      "moveRight": "Mover para a direita",
+      "moved": "{title}: aba {position} de {total}",
       "renameFailed": "O novo nome não foi salvo, então o antigo continua.",
       "duplicateFailed": "A cópia não foi salva, então não há um novo currículo."
     },

@@ -16,6 +16,8 @@ function readView(row: HTMLElement, viewport: HTMLElement) {
 
 /** Brings the active tab into view, when the row cuts it. */
 function showActiveTab(row: HTMLElement, behavior: ScrollBehavior): void {
+  // A drag scrolls the row by itself.
+  if (row.hasAttribute("data-dragging")) return;
   const viewport = viewportOf(row);
   const tab = row.querySelector("[data-active-tab]");
   if (!viewport || !tab) return;

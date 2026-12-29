@@ -2,8 +2,17 @@ import { FileTextIcon } from "@phosphor-icons/react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { TruncatedLabel } from "@/components/shared/truncated-label";
 import { Link } from "@/i18n/navigation";
+import type { TabStep } from "@/lib/resume-tabs";
 import { editorHref } from "@/lib/routes";
 import { isApplePlatform } from "@/lib/shortcut-keys";
+
+const MOVE_KEYS: Partial<Record<string, TabStep>> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+};
+
+// Ctrl+Shift+PageUp and PageDown move the tabs of the browser itself.
+const SHORTCUTS = "F2 Alt+Shift+ArrowLeft Alt+Shift+ArrowRight";
 
 interface ResumeTabLinkProps {
   id: string;
@@ -11,6 +20,7 @@ interface ResumeTabLinkProps {
   active: boolean;
   isMenuOpen: () => boolean;
   onRename: () => void;
+  onMove: (step: TabStep) => void;
   onDoubleClick: () => void;
 }
 
@@ -46,6 +56,13 @@ export function ResumeTabLink(props: ResumeTabLinkProps) {
       props.onRename();
       return;
     }
+    const step = MOVE_KEYS[event.key];
+    const moves = event.altKey && event.shiftKey;
+    if (step && moves && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      props.onMove(step);
+      return;
+    }
     const isMenuKey =
       event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey);
     if (!isMenuKey || !isApplePlatform()) return;
@@ -58,7 +75,7 @@ export function ResumeTabLink(props: ResumeTabLinkProps) {
       href={editorHref(id)}
       data-resume-tab={id}
       aria-current={active ? "page" : undefined}
-      aria-keyshortcuts="F2"
+      aria-keyshortcuts={SHORTCUTS}
       draggable={false}
       onClick={onClick}
       onDoubleClick={props.onDoubleClick}

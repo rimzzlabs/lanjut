@@ -1,3 +1,5 @@
+import { useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@lanjut/ui/components/button";
 import { ContextMenuTrigger } from "@lanjut/ui/components/context-menu";
 import { cn } from "@lanjut/ui/lib/utils";
@@ -5,7 +7,9 @@ import { O } from "@mobily/ts-belt";
 import { XIcon } from "@phosphor-icons/react";
 import { type MouseEvent, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
+import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { lostFocus, tabFocusTarget } from "@/lib/resume-tab-actions";
+import type { TabStep } from "@/lib/resume-tabs";
 import { whenResumeShows } from "@/lib/store/resume-tab-changes";
 import { ResumeTabLink } from "./resume-tab-link";
 import { ResumeTabMenu } from "./resume-tab-menu";
@@ -23,6 +27,11 @@ export const TAB_BOX =
 const INACTIVE =
   "text-muted-foreground hover:text-foreground before:absolute before:inset-x-0 before:inset-y-0.5 before:rounded-sm before:transition-colors hover:before:bg-foreground/6 data-popup-open:before:bg-foreground/6";
 
+// Over the other tabs the fill must hide what is under it: the hover color, mixed
+// with the strip.
+const INACTIVE_DRAGGED =
+  "text-foreground before:bg-[color-mix(in_srgb,var(--foreground)_6%,var(--tab-strip))] hover:before:bg-[color-mix(in_srgb,var(--foreground)_6%,var(--tab-strip))]";
+
 // A finger has no hover, so an inactive tab shows its close button only to a
 // mouse or to the keyboard. The space for it is in the link's padding.
 const INACTIVE_CLOSE =
@@ -33,14 +42,17 @@ const INACTIVE_CLOSE =
 const CLOSE =
   "absolute right-1.5 rounded-[calc(var(--radius-sm)-4px)] hover:bg-foreground/10 dark:hover:bg-foreground/10";
 
+const MAIN_BUTTON = 0;
 const MIDDLE_BUTTON = 1;
 
 interface ResumeTabProps {
   id: string;
   active: boolean;
+  ends: { first: boolean; last: boolean };
   onClose: (id: string) => void;
   onDuplicate: (id: string, title: string) => void;
   onDelete: (id: string, title: string) => void;
+  onMove: (id: string, step: TabStep) => void;
 }
 
 export function ResumeTab(props: ResumeTabProps) {
@@ -50,9 +62,25 @@ export function ResumeTab(props: ResumeTabProps) {
   const menuOpen = useRef(false);
   const [renaming, setRenaming] = useState(false);
 
+  const reduceMotion = useReducedMotionPreference();
+  // Its `attributes` stay out: they make a button of the link's list item.
+  const sortable = useSortable({
+    id,
+    disabled: { draggable: renaming },
+    transition: reduceMotion ? null : undefined,
+  });
+
+  // Only the main button drags. On a Mac, Control makes a right click of it.
+  function startDrag(event: MouseEvent<HTMLElement>) {
+    if (event.button !== MAIN_BUTTON || event.ctrlKey) return;
+    if ((event.target as Element).closest("button")) return;
+    sortable.listeners?.onMouseDown?.(event);
+  }
+
   // A middle click closes the tab. The browser keeps its own use of that
   // button, the scroll cursor and a link in a new tab, out of the way.
-  function onMouseDown(event: MouseEvent) {
+  function onMouseDown(event: MouseEvent<HTMLElement>) {
+    startDrag(event);
     if (event.button === MIDDLE_BUTTON && !renaming) event.preventDefault();
   }
 
@@ -79,16 +107,23 @@ export function ResumeTab(props: ResumeTabProps) {
   return (
     <ResumeTabMenu
       disabled={renaming}
+      ends={props.ends}
       onOpenChange={(open) => {
         menuOpen.current = open;
       }}
       onRename={() => setRenaming(true)}
       onDuplicate={() => props.onDuplicate(id, title)}
+      onMove={(step) => props.onMove(id, step)}
       onClose={() => onClose(id)}
       onDelete={() => props.onDelete(id, title)}
     >
       <ContextMenuTrigger
         render={<li />}
+        ref={sortable.setNodeRef}
+        style={{
+          transform: CSS.Translate.toString(sortable.transform),
+          transition: sortable.transition,
+        }}
         data-active-tab={active ? "" : undefined}
         onMouseDown={onMouseDown}
         onAuxClick={onAuxClick}
@@ -97,6 +132,8 @@ export function ResumeTab(props: ResumeTabProps) {
           TAB_BOX,
           active && "resume-tab-joined z-10 text-foreground",
           !active && INACTIVE,
+          sortable.isDragging && "z-20",
+          sortable.isDragging && !active && INACTIVE_DRAGGED,
         )}
       >
         {renaming && (
@@ -110,6 +147,7 @@ export function ResumeTab(props: ResumeTabProps) {
               active={active}
               isMenuOpen={() => menuOpen.current}
               onRename={() => setRenaming(true)}
+              onMove={(step) => props.onMove(id, step)}
               onDoubleClick={() => void renameOnceOpen()}
             />
             <Button

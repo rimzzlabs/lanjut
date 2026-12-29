@@ -58,6 +58,11 @@ function titleOf(state: TitleSource, id: string): string {
   );
 }
 
+/** The title of a résumé now, read outside React. */
+export function readResumeTitle(id: string): string {
+  return titleOf(useResumeStore.getState(), id);
+}
+
 /** The title of a résumé, live as the person renames it. */
 export function useResumeTitle(id: string): string {
   return useResumeStore((state) => titleOf(state, id));

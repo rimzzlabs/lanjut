@@ -6,6 +6,8 @@ import {
   ContextMenuSeparator,
 } from "@lanjut/ui/components/context-menu";
 import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
   CopyIcon,
   PencilSimpleIcon,
   TrashIcon,
@@ -13,15 +15,19 @@ import {
 } from "@phosphor-icons/react";
 import { type ReactNode, useRef } from "react";
 import { useTranslations } from "use-intl";
+import type { TabStep } from "@/lib/resume-tabs";
 
 export interface ResumeTabMenuActions {
   onRename: () => void;
   onDuplicate: () => void;
+  onMove: (step: TabStep) => void;
   onClose: () => void;
   onDelete: () => void;
 }
 
 interface ResumeTabMenuProps extends ResumeTabMenuActions {
+  /** The tab is the first or the last one of the row. */
+  ends: { first: boolean; last: boolean };
   /** The name field has the browser's own menu. */
   disabled: boolean;
   onOpenChange: (open: boolean) => void;
@@ -36,6 +42,7 @@ interface ResumeTabMenuProps extends ResumeTabMenuActions {
  */
 export function ResumeTabMenu(props: ResumeTabMenuProps) {
   const t = useTranslations("platform.grid");
+  const tt = useTranslations("editor.resumeTabs");
   const tu = useTranslations("ui");
   const chosen = useRef<(() => void) | null>(null);
 
@@ -66,6 +73,21 @@ export function ResumeTabMenu(props: ResumeTabMenuProps) {
           </ContextMenuItem>
           <ContextMenuItem onClick={choose(props.onDuplicate)}>
             <CopyIcon /> {t("duplicate")}
+          </ContextMenuItem>
+        </ContextMenuGroup>
+        <ContextMenuSeparator />
+        <ContextMenuGroup>
+          <ContextMenuItem
+            disabled={props.ends.first}
+            onClick={choose(() => props.onMove(-1))}
+          >
+            <ArrowLeftIcon /> {tt("moveLeft")}
+          </ContextMenuItem>
+          <ContextMenuItem
+            disabled={props.ends.last}
+            onClick={choose(() => props.onMove(1))}
+          >
+            <ArrowRightIcon /> {tt("moveRight")}
           </ContextMenuItem>
         </ContextMenuGroup>
         <ContextMenuSeparator />

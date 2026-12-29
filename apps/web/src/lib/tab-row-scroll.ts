@@ -1,14 +1,14 @@
 /** The room of a tab's concave curve, which reaches past the tab. */
-const CURVE = 10;
+export const CURVE = 10;
 /** The width of the fade over a tab that the row cuts. */
-const FADE = 16;
+export const FADE = 16;
 /** The end of the row that lies under the "+", so nothing shows there. */
-const UNDER_PLUS = 10;
+export const UNDER_PLUS = 10;
 
 const ROOM_BEFORE = FADE + CURVE;
 const ROOM_AFTER = UNDER_PLUS + FADE + CURVE;
 
-interface RowView {
+export interface RowView {
   /** The width of the part of the row that shows. */
   view: number;
   /** The width of the whole row. */

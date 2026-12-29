@@ -1,6 +1,7 @@
 import { ScrollArea } from "@lanjut/ui/components/scroll-area";
 import { Skeleton } from "@lanjut/ui/components/skeleton";
 import { cn } from "@lanjut/ui/lib/utils";
+import { A } from "@mobily/ts-belt";
 import { useState, type WheelEvent } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "use-intl";
@@ -9,8 +10,10 @@ import { useRouter } from "@/i18n/navigation";
 import { editorHref } from "@/lib/routes";
 import { duplicateTab } from "@/lib/store/resume-tab-changes";
 import { ResumeTab, TAB_BOX } from "./resume-tab";
+import { ResumeTabSortable } from "./resume-tab-sortable";
 import { useCloseResumeTab } from "./use-close-resume-tab";
 import { useDeleteResumeTab } from "./use-delete-resume-tab";
+import { useMoveResumeTab } from "./use-move-resume-tab";
 import { useResumeTabs } from "./use-resume-tabs";
 import { useTabRowScroll } from "./use-tab-row-scroll";
 
@@ -33,6 +36,7 @@ export function ResumeTabList() {
   const tg = useTranslations("platform.grid");
   const router = useRouter();
   const close = useCloseResumeTab();
+  const move = useMoveResumeTab();
   const deleteTab = useDeleteResumeTab();
   // It stays set while the dialog fades out, so the dialog keeps its words.
   const [target, setTarget] = useState({ id: "", title: "" });
@@ -57,24 +61,38 @@ export function ResumeTabList() {
       onWheel={scrollSideways}
       className="flex min-w-0"
     >
-      <ScrollArea className="resume-tab-row min-w-0">
-        {/* The padding keeps the curves of the first and the last tab inside
-            the scroll box. */}
-        <ul ref={row} className="isolate flex w-max gap-1 px-2.5">
-          {!ready && <ResumeTabSkeleton />}
-          {ready &&
-            ids.map((id) => (
-              <ResumeTab
-                key={id}
-                id={id}
-                active={id === activeId}
-                onClose={close}
-                onDuplicate={(...copied) => void duplicate(...copied)}
-                onDelete={askDelete}
-              />
-            ))}
-        </ul>
-      </ScrollArea>
+      <ResumeTabSortable ids={ids} onDrop={move.moveTo}>
+        {(dragging) => (
+          <ScrollArea className="resume-tab-row min-w-0">
+            {/* The padding keeps the curves of the first and the last tab inside
+                the scroll box. */}
+            <ul
+              ref={row}
+              data-dragging={dragging ? "" : undefined}
+              className="isolate flex w-max gap-1 px-2.5"
+            >
+              {!ready && <ResumeTabSkeleton />}
+              {ready &&
+                ids.map((id, index) => (
+                  <ResumeTab
+                    key={id}
+                    id={id}
+                    active={id === activeId}
+                    ends={{
+                      first: index === 0,
+                      last: index === A.length(ids) - 1,
+                    }}
+                    onClose={close}
+                    onDuplicate={(...copied) => void duplicate(...copied)}
+                    onDelete={askDelete}
+                    onMove={move.moveBy}
+                  />
+                ))}
+            </ul>
+          </ScrollArea>
+        )}
+      </ResumeTabSortable>
+      <output className="sr-only">{move.message}</output>
       <PlatformResumeActionDelete
         resume={target}
         open={asking}

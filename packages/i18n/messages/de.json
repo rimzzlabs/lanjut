@@ -88,7 +88,7 @@
       },
       "tabs": {
         "title": "Deine offenen Lebensläufe",
-        "content": "Jeder offene Lebenslauf hat einen Tab. Wechsle zwischen ihnen, schließe einen mit dem x oder öffne oder erstelle mit + einen weiteren. Wenn du einen Tab schließt, wird nie ein Lebenslauf gelöscht."
+        "content": "Jeder offene Lebenslauf hat einen Tab. Wechsle zwischen ihnen, ziehe einen an eine andere Stelle, schließe einen mit dem x oder öffne oder erstelle mit + einen weiteren. Wenn du einen Tab schließt, wird nie ein Lebenslauf gelöscht."
       },
       "readiness": {
         "title": "Bereitschaft",
@@ -118,7 +118,7 @@
       },
       "tabs": {
         "title": "Deine offenen Lebensläufe",
-        "content": "Jeder offene Lebenslauf hat einen Tab. Wechsle zwischen ihnen, schließe einen mit dem x oder öffne oder erstelle mit + einen weiteren. Wenn du einen Tab schließt, wird nie ein Lebenslauf gelöscht."
+        "content": "Jeder offene Lebenslauf hat einen Tab. Wechsle zwischen ihnen, ziehe einen an eine andere Stelle, schließe einen mit dem x oder öffne oder erstelle mit + einen weiteren. Wenn du einen Tab schließt, wird nie ein Lebenslauf gelöscht."
       },
       "readiness": {
         "title": "Bereitschaft",
@@ -201,7 +201,7 @@
           },
           {
             "title": "Arbeite an mehreren Lebensläufen gleichzeitig",
-            "description": "Der Editor hat jetzt Tabs, wie dein Browser. Jeder Lebenslauf öffnet sich in seinem eigenen Tab, und das + daneben öffnet einen gespeicherten oder erstellt einen neuen. Lanjut speichert, bevor du wechselst, und fragt nach, bevor du einen Tab mit ungespeicherten Änderungen schließt. Nach dem Neuladen sind deine Tabs wieder da. Mit einem Doppelklick benennst du einen Tab um, mit einem Rechtsklick duplizierst oder löschst du den Lebenslauf."
+            "description": "Der Editor hat jetzt Tabs, wie dein Browser. Jeder Lebenslauf öffnet sich in seinem eigenen Tab, und das + daneben öffnet einen gespeicherten oder erstellt einen neuen. Lanjut speichert, bevor du wechselst, und fragt nach, bevor du einen Tab mit ungespeicherten Änderungen schließt. Nach dem Neuladen sind deine Tabs wieder da. Zieh einen Tab an eine andere Stelle, wenn du die Reihenfolge ändern willst. Mit einem Doppelklick benennst du einen Tab um, mit einem Rechtsklick duplizierst oder löschst du den Lebenslauf."
           },
           {
             "title": "Arbeitsbereich und Einstellungen",
@@ -1829,6 +1829,9 @@
       "lastEdited": "Bearbeitet {time}",
       "isOpen": "Offen",
       "noMatch": "Kein Lebenslauf passt zu „{query}“.",
+      "moveLeft": "Nach links verschieben",
+      "moveRight": "Nach rechts verschieben",
+      "moved": "{title}: Tab {position} von {total}",
       "renameFailed": "Der neue Name wurde nicht gespeichert, der alte bleibt also.",
       "duplicateFailed": "Die Kopie wurde nicht gespeichert, es gibt also keinen neuen Lebenslauf."
     },

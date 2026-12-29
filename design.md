@@ -362,6 +362,14 @@ editorial
   share one center line. After a close the focus goes to the neighbor, right first, then
   left, and to the page after the last tab. The static shell and the loading state
   show one blank tab.
+- A drag moves a tab along the row (`ResumeTabSortable`). It starts after 5px sideways, with the
+  mouse only, because a finger scrolls the row and a long press opens the menu. The tab stays in the
+  row, clear of the fades and the "+", and the others move aside once its front edge passes their
+  middle. It keeps its look and lies on top: the tab on screen with both curves, another tab with its
+  hover fill, opaque. No shadow, no tilt. At an end of the row, the row scrolls. A drag opens no
+  résumé, and Escape puts the tab back. Without a mouse, "Move left" and "Move right" in the tab menu, or
+  Alt+Shift+Left and Right on a tab, move it one place. The focus stays on it, and a screen reader
+  hears the new position. Under reduced motion the tabs change places at once.
 - The "+" opens a popover under it (`ResumeTabAdd`), with the quiet look of the tab menu: one
   surface, one inset, hairlines between the parts, and no accent but the focus ring. It
   holds "New résumé", which opens the create sheet, then the saved résumés of the active profile that

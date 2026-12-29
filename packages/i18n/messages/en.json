@@ -88,7 +88,7 @@
       },
       "tabs": {
         "title": "Your open resumes",
-        "content": "Each open resume has a tab. Switch between them, close one with the x, or press + to open or create another. Closing a tab never deletes a resume."
+        "content": "Each open resume has a tab. Switch between them, drag one to move it, close one with the x, or press + to open or create another. Closing a tab never deletes a resume."
       },
       "readiness": {
         "title": "Readiness",
@@ -118,7 +118,7 @@
       },
       "tabs": {
         "title": "Your open resumes",
-        "content": "Each open resume has a tab. Switch between them, close one with the x, or press + to open or create another. Closing a tab never deletes a resume."
+        "content": "Each open resume has a tab. Switch between them, drag one to move it, close one with the x, or press + to open or create another. Closing a tab never deletes a resume."
       },
       "readiness": {
         "title": "Readiness",
@@ -201,7 +201,7 @@
           },
           {
             "title": "Work on several résumés at once",
-            "description": "The editor now has tabs, like your browser. Each résumé opens in its own tab, and the + beside them opens a saved one or creates a new one. Lanjut saves before you switch and asks before you close a tab with unsaved changes. Your tabs come back after a reload. Double-click a tab to rename it, or right-click it to duplicate or delete the résumé."
+            "description": "The editor now has tabs, like your browser. Each résumé opens in its own tab, and the + beside them opens a saved one or creates a new one. Lanjut saves before you switch and asks before you close a tab with unsaved changes. Your tabs come back after a reload. Drag a tab to move it, double-click it to rename it, or right-click it to duplicate or delete the résumé."
           },
           {
             "title": "Workspace and Settings",
@@ -1829,6 +1829,9 @@
       "lastEdited": "Last edited {time}",
       "isOpen": "Open",
       "noMatch": "No resume matches \"{query}\".",
+      "moveLeft": "Move left",
+      "moveRight": "Move right",
+      "moved": "{title}: tab {position} of {total}",
       "renameFailed": "The new name was not saved, so the old one stays.",
       "duplicateFailed": "The copy was not saved, so there is no new resume."
     },

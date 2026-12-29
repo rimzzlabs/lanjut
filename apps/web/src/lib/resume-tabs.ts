@@ -59,6 +59,51 @@ export function neighborTab(ids: TabIds, id: string): O.Option<string> {
   );
 }
 
+/** One place to the left, or one to the right. */
+export type TabStep = -1 | 1;
+
+/** The tab at the given side of `id`. None at an end of the row. */
+export function tabBeside(
+  visible: TabIds,
+  id: string,
+  step: TabStep,
+): O.Option<string> {
+  return pipe(
+    A.getIndexBy(visible, (item) => item === id),
+    O.map((index) => index + step),
+    O.filter((index) => index >= 0),
+    O.flatMap((index) => A.get(visible, index)),
+  );
+}
+
+/**
+ * Gives `id` the place of `target`, and the tabs between them move over by one.
+ * Only the visible tabs change places: a hidden tab, of another profile, keeps
+ * its own. A tab that closed in the meantime changes nothing.
+ */
+export function moveTab(
+  ids: TabIds,
+  visible: TabIds,
+  id: string,
+  target: string,
+): TabIds {
+  const shown = A.filter(ids, (item) => A.includes(visible, item));
+  const place = A.getIndexBy(shown, (item) => item === target);
+  if (id === target || !A.includes(shown, id) || O.isNone(place)) return ids;
+  const moved = pipe(
+    shown,
+    A.reject((item) => item === id),
+    A.insertAt(place, id),
+  );
+  return A.map(ids, (item) =>
+    pipe(
+      A.getIndexBy(shown, (other) => other === item),
+      O.flatMap((index) => A.get(moved, index)),
+      O.getWithDefault(item),
+    ),
+  );
+}
+
 interface VisibleTabsParams {
   ids: TabIds;
   index: ReadonlyArray<ResumeIndexEntry>;

@@ -5,9 +5,11 @@ import {
   addTab,
   insertTabAfter,
   keepTabs,
+  moveTab,
   neighborTab,
   readTabs,
   removeTab,
+  tabBeside,
   visibleTabs,
 } from "@/lib/resume-tabs";
 
@@ -104,5 +106,65 @@ describe("visibleTabs", () => {
   it("keeps the tab of the open résumé that another window deleted", () => {
     expect(visibleTabs({ ...base, index: [] })).toEqual(["a"]);
     expect(visibleTabs({ ...base, index: [], openId: undefined })).toEqual([]);
+  });
+});
+
+describe("moveTab", () => {
+  const all = ["a", "b", "c", "d"];
+
+  it("gives a tab the place of another one, to the right and to the left", () => {
+    expect(moveTab(all, all, "a", "c")).toEqual(["b", "c", "a", "d"]);
+    expect(moveTab(all, all, "d", "b")).toEqual(["a", "d", "b", "c"]);
+  });
+
+  it("keeps each hidden tab in its place: before, between, and after", () => {
+    const ids = ["x", "a", "y", "b", "c", "z"];
+    const visible = ["a", "b", "c"];
+    expect(moveTab(ids, visible, "a", "c")).toEqual([
+      "x",
+      "b",
+      "y",
+      "c",
+      "a",
+      "z",
+    ]);
+    expect(moveTab(ids, visible, "c", "a")).toEqual([
+      "x",
+      "c",
+      "y",
+      "a",
+      "b",
+      "z",
+    ]);
+  });
+
+  it("keeps the same list when nothing can move", () => {
+    expect(moveTab(all, all, "b", "b")).toBe(all);
+    expect(moveTab(all, all, "gone", "b")).toBe(all);
+    expect(moveTab(all, all, "b", "gone")).toBe(all);
+    expect(moveTab(all, ["a", "b"], "a", "d")).toBe(all);
+  });
+
+  it("sets the order that a close and a copy use", () => {
+    const moved = moveTab(all, all, "a", "c");
+    expect(neighborTab(moved, "a")).toBe("d");
+    expect(insertTabAfter(moved, "a", "copy")).toEqual([
+      "b",
+      "c",
+      "a",
+      "copy",
+      "d",
+    ]);
+  });
+});
+
+describe("tabBeside", () => {
+  it("gives the tab at a side, and none past an end", () => {
+    const ids = ["a", "b", "c"];
+    expect(tabBeside(ids, "b", -1)).toBe("a");
+    expect(tabBeside(ids, "b", 1)).toBe("c");
+    expect(tabBeside(ids, "a", -1)).toBeUndefined();
+    expect(tabBeside(ids, "c", 1)).toBeUndefined();
+    expect(tabBeside(ids, "gone", 1)).toBeUndefined();
   });
 });
