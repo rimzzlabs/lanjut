@@ -9,8 +9,8 @@ import { ResumeTabList } from "./resume-tab-list";
 
 /**
  * The bar of the editor, in the navbar's place and at its height: the sidebar
- * toggle, the open résumés, and what belongs to the one on screen. On a phone
- * the sidebar is not mounted, so the bar loads the library for its titles.
+ * toggle, the open résumés, and what belongs to the one on screen. It loads the
+ * library, which holds the titles of the tabs.
  */
 export function ResumeTabBar() {
   useHydrateResumeLibrary();

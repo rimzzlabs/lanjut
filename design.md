@@ -60,8 +60,7 @@ editorial
   `/workspace` and
   `/workspace/<id>` are one file with a static shell for each, and the head script shows
   the one for the address. A saved collapsed sidebar is the icon rail from the first
-  paint. The editor sidebar's résumé list loads as the number of rows it had on the last
-  visit, so the groups under it stay in place, and it stays out on a first visit.
+  paint.
   The library loads on the block it had on the last visit, the résumé collection or
   the empty state, and the empty state shows its message only after the app reads the
   résumés.
@@ -91,22 +90,21 @@ editorial
   inside the panel (`PlatformPageScroll`), not the window. After a move inside the
   app, the new page rises 6px and fades in over `--motion-3` (`app-page-enter`, on
   the panel's `data-navigated`); a document load does not play it. Collapsed on
-  desktop, the sidebar folds to a rail of icons with tooltips. The résumé list hides
-  there, and a create button takes its place. Open, the sidebar is as wide as the
+  desktop, the sidebar folds to a rail of icons with tooltips. A create button
+  joins the Pages group there. Open, the sidebar is as wide as the
   viewport allows: 13rem on a small laptop up to 18rem on a wide screen. Drag its
   edge to widen it, up to a quarter of the window (30rem at most), or drag it past
   its smallest width to fold it.
-- The active sidebar item, a page or the open résumé, sits on a raised mark: the
+- The active sidebar item sits on a raised mark: the
   white in light (8% white in dark) with a faint ring and a small shadow, its icon in
   `primary-ink` (`PlatformSidebarActiveMark`). Every item shares one motion layout
   id, so the mark slides to the next item with a spring.
-- The sidebar is one column of labeled groups. On the library and the template
-  page: the wordmark, then Pages (Workspace and Templates). Profiles has no sidebar item, because the navbar's profile menu covers it.
-  In the editor the sidebar narrows to the task: "Back to workspace", which stays on the icon rail and in the phone sheet, then "My Resume" with every résumé of the active profile, newest first. With no résumé
-  saved, that list is left out, not shown empty. Under them, in the same flow:
-  Other (Guide and Send feedback). A résumé's menu
-  offers Delete even while it is open; deleting the open résumé moves to the next
-  tab, or to the library after the last one.
+- The sidebar is one column of labeled groups, the same on every page: the wordmark,
+  then Pages (Workspace, Browse Template, and Job tracker), then Other (Guide and Send feedback). Profiles has no sidebar item, because the navbar's profile menu covers it.
+  In the editor the Workspace item stays active, because the résumé's address is under
+  it, and it leads back to the library, on the icon rail and in the phone sheet too.
+  Its `aria-current` is `true` there, not `page`: the tab of the résumé is the page. The
+  sidebar lists no résumés. The tabs hold the open ones, and the library holds all.
 - The sidebar footer holds Settings on every page (`PlatformSidebarSettings`): a
   large `SidebarMenuButton` with a primary gear tile, "Settings", the version under
   it, and a vertical dots icon. It opens a popover to its right (above it in the
@@ -131,7 +129,7 @@ editorial
   the list and says where Backup is (a step's `narrow` form, beside its `phone`
   form below `md`). Below `sm` the two header buttons split the row, so every
   card stays on screen.
-- The navbar holds the sidebar trigger, the breadcrumb, and the save state on the
+- The navbar holds the sidebar trigger and the breadcrumb on the
   left; below `md` the breadcrumb hides. On the right it holds two 36px controls only: the GitHub link, a ghost
   button in muted text (icon only below `md`), and the profile menu. The profile menu is the active profile's avatar
   (photo or initials) with a small round switch badge (two arrows) at its lower
@@ -163,7 +161,7 @@ editorial
   becomes active). A deleted active profile hands over to the next profile in
   the list, else the one before it (`nextActiveId`). With one profile, the list
   does not show. Add new profile sits last. Every action closes the popover. A profile is a workspace:
-  switching it changes the library, the editor's résumé list, and the template preview to that
+  switching it changes the library, the editor's résumé tabs, and the template preview to that
   profile's résumés, and a new résumé joins it.
 - A profile has no name field: the person's first and last name name it
   (`profileDisplayName`), and the first name is required. A profile saved

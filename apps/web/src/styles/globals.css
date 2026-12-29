@@ -348,23 +348,9 @@ html[data-sidebar="collapsed"] [data-static-shell] [data-sidebar-panel] {
   flex-basis: var(--sidebar-width-icon) !important;
 }
 
-/* The Recent list of the sidebar reads storage. The head script marks on <html>
-   the number of rows it had last, and its loading rows take that number, so the
-   groups under it stay in place. With no number, the group stays out, as it
-   does with no résumé. */
-html:not([data-recent]) [data-recent-loading],
-html[data-recent="0"] [data-recent-loading],
-html[data-recent="1"] [data-recent-loading] li:nth-child(n + 2),
-html[data-recent="2"] [data-recent-loading] li:nth-child(n + 3),
-html[data-recent="3"] [data-recent-loading] li:nth-child(n + 4),
-html[data-recent="4"] [data-recent-loading] li:nth-child(n + 5),
-html[data-recent="5"] [data-recent-loading] li:nth-child(n + 6) {
-  display: none;
-}
-
-/* The library opens on the empty state or on the Continue card, and its loading
-   state holds both. The same number picks one: the card for 1 or more, and the
-   empty state for 0 and for no number. */
+/* The library opens on the empty state or on the résumé collection, and its
+   loading state holds both. The head script marks on <html> what it had last:
+   0 or no mark picks the empty state, and any other number the collection. */
 html[data-recent]:not([data-recent="0"]) [data-library-loading="empty"],
 html[data-recent="0"] [data-library-loading="some"],
 html:not([data-recent]) [data-library-loading="some"] {
