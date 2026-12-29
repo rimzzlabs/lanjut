@@ -15,14 +15,15 @@ All data is in IndexedDB, in the browser. The one server part is a small Cloudfl
 
 ## Repository layout
 
-| Workspace           | What it holds                                                           |
-| ------------------- | ----------------------------------------------------------------------- |
-| `apps/web`          | The Astro site, the React app, the service worker, and the Worker       |
-| `packages/resume`   | The résumé and the cover letter: model, migrations, import, and storage |
-| `packages/i18n`     | The text of the app in seven languages, and the routing helpers         |
-| `packages/ui`       | The shadcn primitives and the custom ones                               |
-| `packages/mailing`  | The emails that the Worker sends                                        |
-| `packages/tsconfig` | The shared TypeScript base                                              |
+| Workspace           | What it holds                                                                            |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `apps/web`          | The Astro site, the React app, the service worker, and the Worker                        |
+| `apps/desktop`      | The Windows app in Rust and GPUI, not released yet ([README](../apps/desktop/README.md)) |
+| `packages/resume`   | The résumé and the cover letter: model, migrations, import, and storage                  |
+| `packages/i18n`     | The text of the app in seven languages, and the routing helpers                          |
+| `packages/ui`       | The shadcn primitives and the custom ones                                                |
+| `packages/mailing`  | The emails that the Worker sends                                                         |
+| `packages/tsconfig` | The shared TypeScript base                                                               |
 
 [AGENTS.md](../AGENTS.md#repository-layout) gives the import rules between the workspaces.
 

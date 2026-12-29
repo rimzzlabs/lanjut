@@ -1,0 +1,71 @@
+# Lanjut for Windows
+
+The native desktop app, in Rust with [GPUI](https://www.gpui.rs/). It has no webview, it makes no
+network calls, and it needs no account. It is not released yet: there is no signed build and no
+download.
+
+## What works
+
+- The library: create a résumé from a sample or a blank page, rename, duplicate, export, and delete
+  after a question.
+- The editor: the header with its links, every core section, and custom sections. Move and hide
+  sections. Undo and redo go through every change of the document (Ctrl+Z, Ctrl+Y).
+- The live A4 preview, in the templates Awal, Ketat, and Klasik. A résumé with another template keeps
+  its template id, shows in Awal, and says so.
+- Import of the web app's JSON file and of a profile backup. Export to PDF, plain text, and the same
+  JSON file.
+- A light and a dark theme.
+
+Not here yet: the other templates, colors, spacing, and the photo as controls (a résumé that has
+them keeps them, and they print), the job tracker, the code mode, PDF import, `.docx`, and an
+interface in other languages than English. A résumé can be in any of the seven languages.
+
+Rich text is Markdown in a text field, because GPUI has no rich text input with these limits. It maps
+to the same restricted document as the web app: bold, italic, lists, and links.
+
+## Build and run
+
+Install [rustup](https://rustup.rs) and the Visual Studio C++ build tools with a Windows SDK. rustup
+reads the pinned version from `rust-toolchain.toml`. Run these in `apps/desktop`:
+
+| Command                                                 | What it does                                             |
+| ------------------------------------------------------- | -------------------------------------------------------- |
+| `cargo run`                                             | Build and open the app                                   |
+| `cargo build --release`                                 | Build `target/release/lanjut.exe`                        |
+| `cargo test --workspace`                                | Run the tests                                            |
+| `cargo clippy --workspace --all-targets -- -D warnings` | Lint                                                     |
+| `lanjut.exe --smoke-test`                               | Check the main flows in a hidden window, then exit       |
+| `scripts/install.ps1`                                   | Install the release build for the current user, unsigned |
+
+moon does not run these tasks, and CI does not build this app yet.
+
+## Where the data is
+
+Each résumé is a JSON file in `%APPDATA%\Lanjut\resumes`. It is the web app's document with the same
+`schemaVersion`. Set `LANJUT_DATA_DIR` to use another folder.
+
+- Fields that the app does not know stay in the file.
+- A file that is damaged, or that a newer version wrote, stays as it is. The library lists it.
+- A save replaces the file in one step, and only when nobody else changed it since it was read.
+
+## The two crates
+
+- `crates/core`: the document, storage, interchange, layout, and exports. It has no window code.
+- `crates/app`: the window. All the copy of the interface is in `src/copy.rs`.
+
+The layout gives a list of marks for each page (`scene.rs`). The preview and the PDF draw the same
+marks, so they cannot differ.
+
+## Keep it in step with the web app
+
+`crates/core` mirrors `packages/resume/src`. After a change there, write the fixtures again from the
+repo root and run the tests:
+
+```bash
+bun apps/desktop/scripts/generate-fixtures.ts
+npx biome check --write apps/desktop
+```
+
+The fixtures are the web code's own output, so a test fails where the two differ. A higher
+`CURRENT_SCHEMA_VERSION` needs the same step in `crates/core`, which has no migration ladder yet: it
+refuses a document from before version 28.
