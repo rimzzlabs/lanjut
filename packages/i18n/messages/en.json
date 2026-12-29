@@ -244,6 +244,10 @@
             "description": "Click any text of yours on the résumé page and type right there, on a wide screen: your name, job titles, companies, and descriptions. A click beside a text goes to the nearest one. Click a date, a level, or a contact to change it. Select text in a description for bold, italic, lists, and links. The side panel follows, and undo covers both."
           },
           {
+            "title": "Standard section headings",
+            "description": "Experience, Education, Skills, and the other standard sections now always show their standard heading, in the language of your résumé. If one of yours had another name, only the heading changes: everything under it stays. To use a heading of your own, add a custom section."
+          },
+          {
             "title": "Bug fixes",
             "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. In the code mode, bold and italic text right before a Chinese character now reads back as bold or italic. A library that you keep as a list now opens as a list right away, without showing the grid first. PDF import reads more résumés correctly: custom sections such as publications or awards keep their entries, and links, places, and long titles come back where they belong."
           }
@@ -1827,6 +1831,7 @@
       "statusPending": "Checking",
       "moreIssues": "+{count} more",
       "ignored": "{count, plural, one {Applied, but # block has no field in its section and is left out} other {Applied, but # blocks have no field in their section and are left out}}",
+      "fixedHeading": "Applied, but standard headings are fixed: “{title}” shows as “{heading}”",
       "discardTitle": "Discard this text?",
       "discardDescription": "The text has an error, so Lanjut did not apply it. The resume keeps its last valid version.",
       "discardCancel": "Keep editing",

@@ -15,6 +15,7 @@ import { buildAwalDocx } from "@/components/editor/docx/resume-to-docx";
 import { resumeToPreview } from "@/components/editor/resume-to-preview";
 import { resumeToText } from "@/components/editor/resume-to-text";
 import { runBackupChecks } from "./backup-checks";
+import { runHeadingChecks } from "./heading-checks";
 import { runImportChecks } from "./import-checks";
 import { runMarkdownChecks } from "./markdown-checks";
 import { runMatchChecks } from "./match-checks";
@@ -274,6 +275,7 @@ async function main(): Promise<void> {
     ],
   });
   errors.push(...takumiErrors);
+  errors.push(...(await runHeadingChecks({ extractPdfText, extractDocxText })));
   errors.push(...(await runImportChecks()));
   errors.push(...(await runMarkdownChecks()));
   errors.push(...runBackupChecks());

@@ -244,6 +244,10 @@
             "description": "En una pantalla ancha, haz clic en cualquiera de tus textos en la página del CV y escribe ahí mismo: tu nombre, tus puestos, las empresas y las descripciones. Un clic al lado de un texto te lleva al más cercano. Haz clic en una fecha, un nivel o un contacto para cambiarlo. Selecciona texto en una descripción para usar negrita, cursiva, listas y enlaces. El panel lateral cambia a la vez, y deshacer sirve para los dos."
           },
           {
+            "title": "Títulos de sección estándar",
+            "description": "Experiencia, Educación, Habilidades y las demás secciones estándar ahora muestran siempre su título estándar, en el idioma de tu CV. Si alguna de las tuyas tenía otro nombre, solo cambia el título: todo su contenido sigue ahí. Para usar un título propio, añade una sección personalizada."
+          },
+          {
             "title": "Corrección de errores",
             "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. En el modo código, el texto en negrita o cursiva justo antes de un carácter chino ahora se vuelve a leer en negrita o cursiva. Si ves tu biblioteca como lista, ahora se abre directamente como lista, sin mostrar antes la cuadrícula. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio."
           }
@@ -1827,6 +1831,7 @@
       "statusPending": "Comprobando",
       "moreIssues": "+{count} más",
       "ignored": "{count, plural, one {Aplicado, pero # bloque no tiene campo en su sección y se omite} other {Aplicado, pero # bloques no tienen campo en su sección y se omiten}}",
+      "fixedHeading": "Aplicado, pero los títulos estándar son fijos: «{title}» aparece como «{heading}»",
       "discardTitle": "¿Descartar este texto?",
       "discardDescription": "El texto tiene un error, así que Lanjut no lo aplicó. El CV conserva su última versión válida.",
       "discardCancel": "Seguir editando",

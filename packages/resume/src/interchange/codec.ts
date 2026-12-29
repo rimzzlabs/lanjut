@@ -16,6 +16,7 @@ import {
   type Resume,
   type ResumeLanguage,
   type Section,
+  sectionHeading,
 } from "..";
 import { allowedColors, type ResumeColors } from "../colors";
 import {
@@ -92,11 +93,14 @@ function entryToValues(
   );
 }
 
-function sectionToInterchange(section: Section): InterchangeSection {
+function sectionToInterchange(
+  section: Section,
+  language: ResumeLanguage,
+): InterchangeSection {
   if (section.type === "summary") {
     return {
       type: "summary",
-      title: section.title,
+      title: sectionHeading(section, language),
       hidden: section.hidden ?? false,
       body: firstBodyString(section),
     };
@@ -107,7 +111,7 @@ function sectionToInterchange(section: Section): InterchangeSection {
       return {
         type: "custom",
         variant,
-        title: section.title,
+        title: sectionHeading(section, language),
         hidden: section.hidden ?? false,
         body: firstBodyString(section),
       };
@@ -115,7 +119,7 @@ function sectionToInterchange(section: Section): InterchangeSection {
     return {
       type: "custom",
       variant,
-      title: section.title,
+      title: sectionHeading(section, language),
       hidden: section.hidden ?? false,
       entries: F.toMutable(
         A.map(section.entries, (entry) =>
@@ -127,7 +131,7 @@ function sectionToInterchange(section: Section): InterchangeSection {
   const fields = getSectionSchema(section.type).fields;
   const base = {
     type: section.type,
-    title: section.title,
+    title: sectionHeading(section, language),
     hidden: section.hidden ?? false,
     entries: F.toMutable(
       A.map(section.entries, (entry) => entryToValues(entry, fields)),
@@ -268,7 +272,11 @@ export function resumeToInterchange(resume: Resume): InterchangeResume {
     photoSize: resume.photoSize,
     photoRadius: resume.photoRadius,
     photoAlign: resume.photoAlign,
-    sections: F.toMutable(A.map(resume.sections, sectionToInterchange)),
+    sections: F.toMutable(
+      A.map(resume.sections, (section) =>
+        sectionToInterchange(section, resume.language),
+      ),
+    ),
   };
 }
 
@@ -309,11 +317,6 @@ function bodyEntry(type: "summary" | "custom", body: string): Entry {
   };
 }
 
-function withTitle(section: Section, title: string | undefined): Section {
-  if (!title) return section;
-  return { ...section, title };
-}
-
 function withHidden(section: Section, hidden: boolean | undefined): Section {
   if (hidden === undefined) return section;
   return { ...section, hidden };
@@ -339,13 +342,10 @@ function withGridSettings(section: Section, item: InterchangeSection): Section {
   };
 }
 
+/** The title of a core section is fixed, so a title in the text does not count. */
 function interchangeToSection(item: InterchangeSection): Section {
   if (item.type === "summary") {
-    const section = pipe(
-      createEmptySection("summary"),
-      (current) => withTitle(current, item.title),
-      (current) => withHidden(current, item.hidden),
-    );
+    const section = withHidden(createEmptySection("summary"), item.hidden);
     return withBody(section, { type: "summary", value: item.body });
   }
   if (item.type === "custom") {
@@ -366,11 +366,7 @@ function interchangeToSection(item: InterchangeSection): Section {
     );
     return { ...section, entries };
   }
-  const section = pipe(
-    createEmptySection(item.type),
-    (current) => withTitle(current, item.title),
-    (current) => withHidden(current, item.hidden),
-  );
+  const section = withHidden(createEmptySection(item.type), item.hidden);
   const fields = getSectionSchema(item.type).fields;
   const entries = A.map(item.entries ?? [], (values) =>
     fillEntry({ entry: createEmptyEntry(item.type), fields, values }),

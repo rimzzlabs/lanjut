@@ -30,6 +30,11 @@ Languages` appears in that order in every format.
 - **Contact labels**: with a label on every email and link, the `.txt` must still
   print every full address, and every link must keep its target.
 
+`apps/web/scripts/heading-checks.ts` gives every core section an old title of its own
+and exports the samples as `.txt` and `.docx`, and one sample as a PDF from every
+template. Each export must print the standard headings and the title of a custom
+section, and never an old title.
+
 `apps/web/scripts/markdown-checks.ts` checks the Markdown of the code mode
 (`docs/markdown-dialect.md`). The Markdown of the sample and of a hard case must read
 back as the same résumé, with no text left out. It also fails when more than one

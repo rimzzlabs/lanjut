@@ -11,7 +11,7 @@ import { A, S } from "@mobily/ts-belt";
 // A résumé that puts every escape and every fallback of the Markdown dialect
 // to work: text that looks like syntax, a name that does not split at its
 // last space, entries with no title, dates that one line cannot hold, a
-// custom section with a core title, and braces that look like attributes.
+// custom section with a core title, a core section with an old title, and braces that look like attributes.
 const HARD_CASE = {
   format: "lanjut-resume",
   version: 1,

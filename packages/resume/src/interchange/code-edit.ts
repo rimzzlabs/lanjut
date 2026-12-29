@@ -1,10 +1,18 @@
 import { A, D, O, pipe } from "@mobily/ts-belt";
-import type { Entry, Header, Resume, Section } from "..";
+import {
+  coreHeadings,
+  type Entry,
+  type Header,
+  type Resume,
+  type ResumeLanguage,
+  type Section,
+} from "..";
 import { headerLinks } from "../header-links";
 import { type ResumeContent, resumeToInterchange } from "./codec";
 import { OPTIONAL_SETTINGS, presentSettings } from "./import-file";
 import { resumeToJson } from "./json";
 import { type InterchangeFormat, parseInterchangeText } from "./paste";
+import { normalizeLabel } from "./resume-md-schema";
 import { interchangeToMarkdown } from "./resume-md-write";
 import type { InterchangeResume } from "./schema";
 import { type ParseInterchangeResult, validateInterchange } from "./validate";
@@ -140,12 +148,36 @@ function sameContent(a: Resume, b: Resume): boolean {
   return key(a) === key(b);
 }
 
+/** A title that the text gives to a core section, and the heading that prints. */
+export interface FixedHeading {
+  title: string;
+  heading: string;
+}
+
+function fixedHeadingOf(
+  parsed: ParseInterchangeResult,
+  language: ResumeLanguage,
+): FixedHeading | null {
+  if (!parsed.ok) return null;
+  const headings = coreHeadings(language);
+  return pipe(
+    parsed.coreTitles,
+    A.map(({ type, title }) => ({ title, heading: headings[type] })),
+    A.find(
+      (item) => normalizeLabel(item.title) !== normalizeLabel(item.heading),
+    ),
+    O.toNullable,
+  );
+}
+
 export interface CodeEdit {
   parsed: ParseInterchangeResult;
   /** The same object as the input when the text is invalid or changes nothing. */
   resume: Resume;
   /** Blocks of Markdown with no field in their section. They are left out. */
   ignored: number;
+  /** The first core section whose title in the text is not what prints. */
+  fixedHeading: FixedHeading | null;
 }
 
 interface ApplyCodeTextParams {
@@ -214,8 +246,9 @@ export async function applyCodeText(
 ): Promise<CodeEdit> {
   const { resume } = params;
   const { parsed, ignored } = await readCodeText(params);
-  if (!parsed.ok) return { parsed, resume, ignored };
+  if (!parsed.ok) return { parsed, resume, ignored, fixedHeading: null };
   const next = applyContentToResume(resume, parsed.content);
-  if (sameContent(next, resume)) return { parsed, resume, ignored };
-  return { parsed, resume: next, ignored };
+  const fixedHeading = fixedHeadingOf(parsed, next.language);
+  const kept = sameContent(next, resume) ? resume : next;
+  return { parsed, resume: kept, ignored, fixedHeading };
 }

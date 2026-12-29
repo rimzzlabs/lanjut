@@ -94,9 +94,9 @@ export const HEADER_SCHEMA: FieldSchema[] = [
 ];
 
 /**
- * The closed, code-defined set of Section types. Users add, reorder,
- * relabel, and fill Sections but can never define new Field structures. Adding a
- * type is a deliberate code change so parseability is answered before it ships.
+ * The closed, code-defined set of Section types. Users add, reorder, and fill
+ * Sections, and name the custom ones, but can never define new Field structures.
+ * Adding a type is a deliberate code change so parseability is answered before it ships.
  */
 export const SECTION_REGISTRY: Record<SectionType, SectionSchema> = {
   summary: {

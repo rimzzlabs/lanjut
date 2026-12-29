@@ -244,6 +244,10 @@
             "description": "Klik teks apa pun milikmu di halaman CV, lalu langsung ketik di situ, di layar lebar: nama, posisi, perusahaan, dan deskripsi. Klik di samping teks langsung menuju teks terdekat. Klik tanggal, tingkat, atau kontak untuk mengubahnya. Pilih teks di deskripsi untuk tebal, miring, daftar, dan tautan. Panel samping ikut berubah, dan urungkan berlaku untuk keduanya."
           },
           {
+            "title": "Judul bagian standar",
+            "description": "Pengalaman, Pendidikan, Keahlian, dan bagian standar lainnya sekarang selalu memakai judul standar, sesuai bahasa CV kamu. Kalau ada yang tadinya pakai nama lain, cuma judulnya yang berubah: semua isinya tetap ada. Mau pakai judul sendiri? Tambahkan bagian kustom."
+          },
+          {
             "title": "Perbaikan bug",
             "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Di mode kode, teks tebal dan miring tepat sebelum huruf Mandarin sekarang terbaca lagi sebagai tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya."
           }
@@ -1827,6 +1831,7 @@
       "statusPending": "Mengecek",
       "moreIssues": "+{count} lagi",
       "ignored": "Diterapkan, tapi {count} blok nggak punya kolom di bagiannya, jadi nggak ikut tersimpan",
+      "fixedHeading": "Diterapkan, tapi judul bagian standar nggak bisa diubah: “{title}” tampil sebagai “{heading}”",
       "discardTitle": "Buang teks ini?",
       "discardDescription": "Teksnya masih ada kesalahan, jadi Lanjut belum menerapkannya. CV tetap pakai versi valid terakhir.",
       "discardCancel": "Terus edit",
