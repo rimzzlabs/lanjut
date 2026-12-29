@@ -25,6 +25,8 @@ import { deleteResumeWithUndo } from "./platform-resume-delete-undo";
 interface PlatformResumeActionDeleteProps {
   open: boolean;
   onOpenChange: (next: boolean) => void;
+  /** Runs the delete itself, when more must happen around it. */
+  onConfirm?: (remove: () => Promise<void>) => void;
   resume: { id: string; title: string };
 }
 
@@ -37,11 +39,14 @@ export function PlatformResumeActionDelete(
 
   function handleDelete() {
     const { id, title } = props.resume;
+    const remove = () =>
+      deleteResumeWithUndo(id, {
+        deleted: t("toast", { title }),
+        undo: tc("undo"),
+      });
     props.onOpenChange(false);
-    void deleteResumeWithUndo(id, {
-      deleted: t("toast", { title }),
-      undo: tc("undo"),
-    });
+    if (props.onConfirm) props.onConfirm(remove);
+    else void remove();
   }
 
   const bold = (chunks: React.ReactNode) => <strong>{chunks}</strong>;

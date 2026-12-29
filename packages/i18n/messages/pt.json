@@ -201,7 +201,7 @@
           },
           {
             "title": "Trabalhe em vários currículos ao mesmo tempo",
-            "description": "O editor agora tem abas, como o seu navegador. Cada currículo abre na própria aba, e o + ao lado cria um novo. O Lanjut salva antes de você trocar de aba e pergunta antes de fechar uma com alterações não salvas. Suas abas voltam depois de recarregar a página."
+            "description": "O editor agora tem abas, como o seu navegador. Cada currículo abre na própria aba, e o + ao lado cria um novo. O Lanjut salva antes de você trocar de aba e pergunta antes de fechar uma com alterações não salvas. Suas abas voltam depois de recarregar a página. Clique duas vezes em uma aba para renomear, ou clique com o botão direito para duplicar ou excluir o currículo."
           },
           {
             "title": "Espaço de trabalho e Ajustes",
@@ -1823,7 +1823,9 @@
     "resumeTabs": {
       "label": "Currículos abertos",
       "close": "Fechar {title}",
-      "create": "Criar currículo"
+      "create": "Criar currículo",
+      "renameFailed": "O novo nome não foi salvo, então o antigo continua.",
+      "duplicateFailed": "A cópia não foi salva, então não há um novo currículo."
     },
     "leave": {
       "close": {

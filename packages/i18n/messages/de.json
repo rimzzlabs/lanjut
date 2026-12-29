@@ -201,7 +201,7 @@
           },
           {
             "title": "Arbeite an mehreren Lebensläufen gleichzeitig",
-            "description": "Der Editor hat jetzt Tabs, wie dein Browser. Jeder Lebenslauf öffnet sich in seinem eigenen Tab, und das + daneben erstellt einen neuen. Lanjut speichert, bevor du wechselst, und fragt nach, bevor du einen Tab mit ungespeicherten Änderungen schließt. Nach dem Neuladen sind deine Tabs wieder da."
+            "description": "Der Editor hat jetzt Tabs, wie dein Browser. Jeder Lebenslauf öffnet sich in seinem eigenen Tab, und das + daneben erstellt einen neuen. Lanjut speichert, bevor du wechselst, und fragt nach, bevor du einen Tab mit ungespeicherten Änderungen schließt. Nach dem Neuladen sind deine Tabs wieder da. Mit einem Doppelklick benennst du einen Tab um, mit einem Rechtsklick duplizierst oder löschst du den Lebenslauf."
           },
           {
             "title": "Arbeitsbereich und Einstellungen",
@@ -1823,7 +1823,9 @@
     "resumeTabs": {
       "label": "Offene Lebensläufe",
       "close": "{title} schließen",
-      "create": "Neuer Lebenslauf"
+      "create": "Neuer Lebenslauf",
+      "renameFailed": "Der neue Name wurde nicht gespeichert, der alte bleibt also.",
+      "duplicateFailed": "Die Kopie wurde nicht gespeichert, es gibt also keinen neuen Lebenslauf."
     },
     "leave": {
       "close": {

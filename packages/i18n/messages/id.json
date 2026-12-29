@@ -201,7 +201,7 @@
           },
           {
             "title": "Kerjakan beberapa CV sekaligus",
-            "description": "Editor sekarang punya tab, seperti browser. Setiap CV terbuka di tabnya sendiri, dan tombol + di sampingnya membuat CV baru. Lanjut menyimpan sebelum kamu pindah tab dan bertanya dulu sebelum menutup tab yang belum tersimpan. Tab kamu tetap ada setelah halaman dimuat ulang."
+            "description": "Editor sekarang punya tab, seperti browser. Setiap CV terbuka di tabnya sendiri, dan tombol + di sampingnya membuat CV baru. Lanjut menyimpan sebelum kamu pindah tab dan bertanya dulu sebelum menutup tab yang belum tersimpan. Tab kamu tetap ada setelah halaman dimuat ulang. Klik dua kali sebuah tab untuk mengganti namanya, atau klik kanan untuk menduplikat atau menghapus CV."
           },
           {
             "title": "Workspace dan Pengaturan",
@@ -1823,7 +1823,9 @@
     "resumeTabs": {
       "label": "CV yang terbuka",
       "close": "Tutup {title}",
-      "create": "Buat CV"
+      "create": "Buat CV",
+      "renameFailed": "Nama baru gagal disimpan, jadi nama lama tetap dipakai.",
+      "duplicateFailed": "Salinannya gagal disimpan, jadi nggak ada CV baru."
     },
     "leave": {
       "close": {

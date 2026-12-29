@@ -1,12 +1,16 @@
 import { Button } from "@lanjut/ui/components/button";
+import { ContextMenuTrigger } from "@lanjut/ui/components/context-menu";
 import { cn } from "@lanjut/ui/lib/utils";
-import { FileTextIcon, XIcon } from "@phosphor-icons/react";
-import { type MouseEvent, useEffect, useRef } from "react";
+import { O } from "@mobily/ts-belt";
+import { XIcon } from "@phosphor-icons/react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
-import { TruncatedLabel } from "@/components/shared/truncated-label";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
-import { Link } from "@/i18n/navigation";
-import { editorHref } from "@/lib/routes";
+import { lostFocus, tabFocusTarget } from "@/lib/resume-tab-actions";
+import { whenResumeShows } from "@/lib/store/resume-tab-changes";
+import { ResumeTabLink } from "./resume-tab-link";
+import { ResumeTabMenu } from "./resume-tab-menu";
+import { ResumeTabRename } from "./resume-tab-rename";
 import { useResumeTitle } from "./use-resume-tabs";
 
 /** The box of a tab: as wide as its title, up to a limit. Then the row scrolls. */
@@ -14,7 +18,7 @@ export const TAB_BOX =
   "relative flex h-9 max-w-56 shrink-0 items-center max-sm:max-w-40";
 
 const INACTIVE =
-  "text-muted-foreground hover:text-foreground before:absolute before:inset-x-0 before:top-0 before:bottom-1 before:rounded-sm before:transition-colors hover:before:bg-foreground/6";
+  "text-muted-foreground hover:text-foreground before:absolute before:inset-x-0 before:top-0 before:bottom-1 before:rounded-sm before:transition-colors hover:before:bg-foreground/6 data-popup-open:before:bg-foreground/6";
 
 // A finger has no hover, so an inactive tab shows its close button only to a
 // mouse or to the keyboard. The space for it is in the link's padding.
@@ -27,6 +31,8 @@ interface ResumeTabProps {
   id: string;
   active: boolean;
   onClose: (id: string) => void;
+  onDuplicate: (id: string, title: string) => void;
+  onDelete: (id: string, title: string) => void;
 }
 
 export function ResumeTab(props: ResumeTabProps) {
@@ -35,6 +41,8 @@ export function ResumeTab(props: ResumeTabProps) {
   const title = useResumeTitle(id);
   const reduceMotion = useReducedMotionPreference();
   const item = useRef<HTMLLIElement>(null);
+  const menuOpen = useRef(false);
+  const [renaming, setRenaming] = useState(false);
 
   // The active tab can sit outside the part of the row that shows. The scroll
   // position belongs to the browser.
@@ -50,50 +58,82 @@ export function ResumeTab(props: ResumeTabProps) {
   // A middle click closes the tab. The browser keeps its own use of that
   // button, the scroll cursor and a link in a new tab, out of the way.
   function onMouseDown(event: MouseEvent) {
-    if (event.button === MIDDLE_BUTTON) event.preventDefault();
+    if (event.button === MIDDLE_BUTTON && !renaming) event.preventDefault();
   }
 
   function onAuxClick(event: MouseEvent) {
-    if (event.button !== MIDDLE_BUTTON) return;
+    if (event.button !== MIDDLE_BUTTON || renaming) return;
     event.preventDefault();
     onClose(id);
   }
 
+  // The first click of a double click opens the résumé. The name waits for
+  // it, and stays as it is when unsaved work stops the move.
+  async function renameOnceOpen() {
+    if (active || (await whenResumeShows(id))) setRenaming(true);
+  }
+
+  function endRename(byKeyboard: boolean) {
+    setRenaming(false);
+    if (!byKeyboard) return;
+    requestAnimationFrame(() => {
+      if (lostFocus(id)) tabFocusTarget(O.Some(id))?.focus();
+    });
+  }
+
   return (
-    <li
-      ref={item}
-      onMouseDown={onMouseDown}
-      onAuxClick={onAuxClick}
-      className={cn(
-        // The margin brings the curves into view with the active tab.
-        "group/tab scroll-mx-2.5 transition-[color]",
-        TAB_BOX,
-        active && "resume-tab-joined z-10 text-foreground",
-        !active && INACTIVE,
-      )}
+    <ResumeTabMenu
+      disabled={renaming}
+      onOpenChange={(open) => {
+        menuOpen.current = open;
+      }}
+      onRename={() => setRenaming(true)}
+      onDuplicate={() => props.onDuplicate(id, title)}
+      onClose={() => onClose(id)}
+      onDelete={() => props.onDelete(id, title)}
     >
-      <Link
-        href={editorHref(id)}
-        data-resume-tab={id}
-        aria-current={active ? "page" : undefined}
-        draggable={false}
-        className="relative flex h-full min-w-0 flex-1 items-center gap-2 rounded-t-sm pr-8 pl-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      <ContextMenuTrigger
+        render={<li ref={item} />}
+        onMouseDown={onMouseDown}
+        onAuxClick={onAuxClick}
+        className={cn(
+          // The margin brings the curves into view with the active tab.
+          "group/tab scroll-mx-2.5 transition-[color]",
+          TAB_BOX,
+          active && "resume-tab-joined z-10 text-foreground",
+          !active && INACTIVE,
+        )}
       >
-        <FileTextIcon
-          aria-hidden
-          className={cn("size-4 shrink-0", active && "text-primary-ink")}
-        />
-        <TruncatedLabel text={title} className="min-w-0" />
-      </Link>
-      <Button
-        size="icon-xs"
-        variant="ghost"
-        className={cn("absolute right-1.5", !active && INACTIVE_CLOSE)}
-        onClick={() => onClose(id)}
-      >
-        <XIcon />
-        <span className="sr-only">{t("close", { title })}</span>
-      </Button>
-    </li>
+        {renaming && (
+          <ResumeTabRename
+            id={id}
+            title={title}
+            active={active}
+            onEnd={endRename}
+          />
+        )}
+        {!renaming && (
+          <>
+            <ResumeTabLink
+              id={id}
+              title={title}
+              active={active}
+              isMenuOpen={() => menuOpen.current}
+              onRename={() => setRenaming(true)}
+              onDoubleClick={() => void renameOnceOpen()}
+            />
+            <Button
+              size="icon-xs"
+              variant="ghost"
+              className={cn("absolute right-1.5", !active && INACTIVE_CLOSE)}
+              onClick={() => onClose(id)}
+            >
+              <XIcon />
+              <span className="sr-only">{t("close", { title })}</span>
+            </Button>
+          </>
+        )}
+      </ContextMenuTrigger>
+    </ResumeTabMenu>
   );
 }

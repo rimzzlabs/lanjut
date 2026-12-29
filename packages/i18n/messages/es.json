@@ -201,7 +201,7 @@
           },
           {
             "title": "Trabaja en varios CV a la vez",
-            "description": "El editor ahora tiene pestañas, como tu navegador. Cada CV se abre en la suya, y el botón + de al lado crea uno nuevo. Lanjut guarda antes de cambiar de pestaña y te pregunta antes de cerrar una con cambios sin guardar. Tus pestañas vuelven al recargar la página."
+            "description": "El editor ahora tiene pestañas, como tu navegador. Cada CV se abre en la suya, y el botón + de al lado crea uno nuevo. Lanjut guarda antes de cambiar de pestaña y te pregunta antes de cerrar una con cambios sin guardar. Tus pestañas vuelven al recargar la página. Haz doble clic en una pestaña para cambiarle el nombre, o clic derecho para duplicar o eliminar el CV."
           },
           {
             "title": "Espacio de trabajo y Ajustes",
@@ -1823,7 +1823,9 @@
     "resumeTabs": {
       "label": "CV abiertos",
       "close": "Cerrar {title}",
-      "create": "Crear CV"
+      "create": "Crear CV",
+      "renameFailed": "No se guardó el nombre nuevo, así que se queda el anterior.",
+      "duplicateFailed": "No se guardó la copia, así que no hay un CV nuevo."
     },
     "leave": {
       "close": {

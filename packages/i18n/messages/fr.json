@@ -201,7 +201,7 @@
           },
           {
             "title": "Travaillez sur plusieurs CV à la fois",
-            "description": "L'éditeur a maintenant des onglets, comme votre navigateur. Chaque CV s'ouvre dans son onglet, et le bouton + à côté en crée un nouveau. Lanjut enregistre avant de changer d'onglet et vous demande votre avis avant de fermer un onglet non enregistré. Vos onglets reviennent après un rechargement de la page."
+            "description": "L'éditeur a maintenant des onglets, comme votre navigateur. Chaque CV s'ouvre dans son onglet, et le bouton + à côté en crée un nouveau. Lanjut enregistre avant de changer d'onglet et vous demande votre avis avant de fermer un onglet non enregistré. Vos onglets reviennent après un rechargement de la page. Double-cliquez sur un onglet pour le renommer, ou faites un clic droit pour dupliquer ou supprimer le CV."
           },
           {
             "title": "Espace de travail et Paramètres",
@@ -1823,7 +1823,9 @@
     "resumeTabs": {
       "label": "CV ouverts",
       "close": "Fermer {title}",
-      "create": "Créer un CV"
+      "create": "Créer un CV",
+      "renameFailed": "Le nouveau nom n'a pas été enregistré. L'ancien reste donc en place.",
+      "duplicateFailed": "La copie n'a pas été enregistrée. Aucun CV n'a été créé."
     },
     "leave": {
       "close": {

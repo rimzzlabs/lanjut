@@ -49,6 +49,9 @@ const { flushOpenResumePersist } = await import("@/lib/store/persistence");
 const windows = await import("@/lib/store/resume-store-windows");
 const guard = await import("@/lib/store/leave-guard-store");
 
+const changes = await import("@/lib/store/resume-tab-changes");
+const code = await import("@/lib/store/editor-code-store");
+
 const stored = (id: string): Resume => ({
   ...SEED_RESUME,
   id,
@@ -240,5 +243,105 @@ describe("a résumé that goes away", () => {
     disk.resumes.delete("a");
     await store().hydrateIndex();
     expect(useResumeTabsStore.getState().ids).toEqual(["b"]);
+  });
+});
+
+describe("renaming from a tab", () => {
+  it("saves the name of the open résumé and of a background one", async () => {
+    expect(await changes.renameTab("a", "New a")).toBe(true);
+    expect(await changes.renameTab("b", "New b")).toBe(true);
+    expect([diskTitle("a"), diskTitle("b")]).toEqual(["New a", "New b"]);
+    expect(store().open?.id).toBe("a");
+    expect(indexTitle("b")).toBe("New b");
+  });
+
+  it("brings the old name back when the save fails", async () => {
+    disk.failing = true;
+    expect(await changes.renameTab("a", "New a")).toBe(false);
+    expect(await changes.renameTab("b", "New b")).toBe(false);
+    expect(store().open?.title).toBe("a");
+    expect([indexTitle("a"), indexTitle("b")]).toEqual(["a", "b"]);
+    expect(store().canUndo).toBe(false);
+    expect(status()).toBe("saved");
+  });
+
+  it("keeps earlier unsaved edits when the name does not land", async () => {
+    store().updateOpen((resume) => ({ ...resume, language: "fr" }));
+    disk.failing = true;
+    expect(await changes.renameTab("a", "New a")).toBe(false);
+    expect(store().open?.language).toBe("fr");
+    expect(store().open?.title).toBe("a");
+    expect(status()).toBe("failed");
+  });
+
+  it("keeps the text of the code that has an error", async () => {
+    const open = store().open as Resume;
+    const draft = {
+      text: "{",
+      format: "json",
+      resume: open,
+      parsed: null,
+      ignored: 0,
+    } as const;
+    code.useEditorCodeStore.getState().setDraft(draft);
+    await changes.renameTab("a", "New a");
+    const moved = code.useEditorCodeStore.getState().draft;
+    expect(moved?.text).toBe("{");
+    expect(moved?.resume).toBe(store().open);
+    code.useEditorCodeStore.getState().setDraft(null);
+  });
+});
+
+describe("duplicating from a tab", () => {
+  it("copies the latest edits into a tab beside the original", async () => {
+    await store().openResume("b");
+    await store().openResume("a");
+    store().updateOpen((resume) => ({ ...resume, language: "fr" }));
+    const copy = await changes.duplicateTab("a", "Copy of a");
+    expect(copy?.language).toBe("fr");
+    expect(useResumeTabsStore.getState().ids).toEqual(["a", copy?.id, "b"]);
+    windows.forgetTab(copy?.id ?? "");
+  });
+
+  it("opens no tab when the copy was not saved", async () => {
+    disk.failing = true;
+    expect(await changes.duplicateTab("a", "Copy of a")).toBeUndefined();
+    expect(useResumeTabsStore.getState().ids).toEqual(["a"]);
+  });
+});
+
+describe("deleting the open résumé", () => {
+  it("never writes it back, from a pending save or one under way", async () => {
+    let release = () => {};
+    disk.gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    retitle("a2");
+    const write = flushOpenResumePersist();
+    await Promise.resolve();
+    retitle("a3");
+    const removed = await store().removeResume("a");
+    release();
+    await write;
+    await flushOpenResumePersist();
+    expect(disk.resumes.has("a")).toBe(false);
+    expect(removed?.title).toBe("a3");
+    expect(status()).toBe("saved");
+  });
+});
+
+describe("waiting for a double click to open its résumé", () => {
+  it("goes on once the résumé shows", async () => {
+    const shows = changes.whenResumeShows("b");
+    await store().openResume("b");
+    expect(await shows).toBe(true);
+  });
+
+  it("stops when unsaved work asks first", async () => {
+    retitle("a2");
+    disk.failing = true;
+    const shows = changes.whenResumeShows("b");
+    await guard.guardSwitch("b", vi.fn());
+    expect(await shows).toBe(false);
   });
 });

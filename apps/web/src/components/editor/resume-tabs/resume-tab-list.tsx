@@ -1,10 +1,16 @@
 import { ScrollArea } from "@lanjut/ui/components/scroll-area";
 import { Skeleton } from "@lanjut/ui/components/skeleton";
 import { cn } from "@lanjut/ui/lib/utils";
-import type { WheelEvent } from "react";
+import { useState, type WheelEvent } from "react";
+import { toast } from "sonner";
 import { useTranslations } from "use-intl";
+import { PlatformResumeActionDelete } from "@/components/platform/platform-resume-action-delete";
+import { useRouter } from "@/i18n/navigation";
+import { editorHref } from "@/lib/routes";
+import { duplicateTab } from "@/lib/store/resume-tab-changes";
 import { ResumeTab, TAB_BOX } from "./resume-tab";
 import { useCloseResumeTab } from "./use-close-resume-tab";
+import { useDeleteResumeTab } from "./use-delete-resume-tab";
 import { useResumeTabs } from "./use-resume-tabs";
 
 /** The row has no scroll bar, so a plain mouse wheel moves it sideways. */
@@ -22,7 +28,24 @@ function scrollSideways(event: WheelEvent<HTMLElement>) {
 export function ResumeTabList() {
   const t = useTranslations("editor.resumeTabs");
   const { ready, ids, activeId } = useResumeTabs();
+  const tg = useTranslations("platform.grid");
+  const router = useRouter();
   const close = useCloseResumeTab();
+  const deleteTab = useDeleteResumeTab();
+  // It stays set while the dialog fades out, so the dialog keeps its words.
+  const [target, setTarget] = useState({ id: "", title: "" });
+  const [asking, setAsking] = useState(false);
+
+  async function duplicate(id: string, title: string) {
+    const copy = await duplicateTab(id, tg("copyOf", { title }));
+    if (copy) await router.push(editorHref(copy.id));
+    else toast.error(t("duplicateFailed"));
+  }
+
+  function askDelete(id: string, title: string) {
+    setTarget({ id, title });
+    setAsking(true);
+  }
 
   return (
     <nav
@@ -44,10 +67,18 @@ export function ResumeTabList() {
                 id={id}
                 active={id === activeId}
                 onClose={close}
+                onDuplicate={(...copied) => void duplicate(...copied)}
+                onDelete={askDelete}
               />
             ))}
         </ul>
       </ScrollArea>
+      <PlatformResumeActionDelete
+        resume={target}
+        open={asking}
+        onOpenChange={setAsking}
+        onConfirm={(remove) => void deleteTab(target.id, remove)}
+      />
     </nav>
   );
 }

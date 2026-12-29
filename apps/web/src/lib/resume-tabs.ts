@@ -14,6 +14,22 @@ export function addTab(ids: TabIds, id: string): TabIds {
   return A.append(ids, id);
 }
 
+/** Puts the tab of a copy right after the one of its original. */
+export function insertTabAfter(
+  ids: TabIds,
+  original: string,
+  id: string,
+): TabIds {
+  if (A.includes(ids, id)) return ids;
+  return pipe(
+    A.getIndexBy(ids, (item) => item === original),
+    O.match(
+      (index) => A.insertAt(ids, index + 1, id),
+      () => A.append(ids, id),
+    ),
+  );
+}
+
 export function removeTab(ids: TabIds, id: string): TabIds {
   if (!A.includes(ids, id)) return ids;
   return A.reject(ids, (item) => item === id);

@@ -47,7 +47,8 @@ export interface ResumeStoreState {
     title: string,
     options?: CreateResumeOptions,
   ) => Promise<Resume>;
-  renameResume: (id: string, title: string) => Promise<void>;
+  /** False when the new name was not saved. The old one then stays. */
+  renameResume: (id: string, title: string) => Promise<boolean>;
   duplicateResume: (id: string, title: string) => Promise<Resume | undefined>;
   /** Delete a résumé from disk and index; returns the removed document for undo. */
   removeResume: (id: string) => Promise<Resume | undefined>;

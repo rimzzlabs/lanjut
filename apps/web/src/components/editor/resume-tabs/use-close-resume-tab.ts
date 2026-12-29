@@ -1,22 +1,14 @@
-import { O } from "@mobily/ts-belt";
 import { useEditorId } from "@/hooks/use-editor-id";
 import { useRouter } from "@/i18n/navigation";
 import {
   hrefAfterLeaving,
+  lostFocus,
   nextTab,
   tabFocusTarget,
 } from "@/lib/resume-tab-actions";
 import { useResumeStore } from "@/lib/store";
 import { guardClose } from "@/lib/store/leave-guard-store";
 import { forgetTab, releaseOpenResume } from "@/lib/store/resume-store-windows";
-
-/** The focus was in the tab that closed, or a dialog about it took it away. */
-function lostFocus(id: string): boolean {
-  const active = document.activeElement;
-  if (!active || active === document.body) return true;
-  const link = tabFocusTarget(O.Some(id));
-  return link?.parentElement?.contains(active) ?? false;
-}
 
 /**
  * Closes a tab. The résumé stays in the library. A background tab is always

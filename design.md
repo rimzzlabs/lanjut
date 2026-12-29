@@ -354,6 +354,14 @@ editorial
   and stays visible. After a close the focus goes to the neighbor, right first, then
   left, and to the page after the last tab. The static shell and the loading state
   show one blank tab.
+- A double click on a tab, or F2 on a focused one, turns its title into a text field with
+  all of it selected (`ResumeTabRename`). The field takes the link's place, and the old
+  title under it keeps the tab's width. Enter or a click outside saves, and Escape
+  cancels. An empty or unchanged name brings the old title back. A name that breaks a
+  rule says why in a toast, and Enter leaves the field open. A right click, a long press,
+  or the menu key opens a `ContextMenu`: Rename and Duplicate, a rule, Close, a rule,
+  Delete. It does not open the résumé. A copy opens in a tab beside its original.
+  Delete uses the library's dialog and Undo toast, and the next tab takes over.
 - Unsaved work opens an `AlertDialog` (`EditorLeaveDialog`): when its tab closes, or
   when another résumé would replace it and the save failed. The first button keeps
   the work and has the focus, then a destructive one drops the edits, then the

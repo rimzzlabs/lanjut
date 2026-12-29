@@ -3,6 +3,7 @@ import { O } from "@mobily/ts-belt";
 import { describe, expect, it } from "vitest";
 import {
   addTab,
+  insertTabAfter,
   keepTabs,
   neighborTab,
   readTabs,
@@ -17,6 +18,16 @@ describe("open and close", () => {
 
   it("never gives a résumé two tabs", () => {
     expect(addTab(["a", "b"], "a")).toEqual(["a", "b"]);
+  });
+
+  it("puts a copy right after its original", () => {
+    expect(insertTabAfter(["a", "b"], "a", "copy")).toEqual(["a", "copy", "b"]);
+    expect(insertTabAfter(["a", "b"], "b", "copy")).toEqual(["a", "b", "copy"]);
+  });
+
+  it("puts a copy last when its original has no tab, and never twice", () => {
+    expect(insertTabAfter(["a"], "z", "copy")).toEqual(["a", "copy"]);
+    expect(insertTabAfter(["copy", "a"], "a", "copy")).toEqual(["copy", "a"]);
   });
 
   it("removes only the closed tab", () => {

@@ -123,25 +123,32 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
   },
 
   async renameResume(id, title) {
-    if (editableOpen(id)) {
-      get().updateOpen((resume) => ({ ...resume, title: S.trim(title) }));
-      await flushOpenResumePersist();
-      return;
+    if (editableOpen(id)) return renameOpen(S.trim(title));
+    try {
+      const source = await getResume(id);
+      if (!source) return false;
+      const next: Resume = {
+        ...source,
+        title: S.trim(title),
+        updatedAt: new Date().toISOString(),
+      };
+      const saved = await putResumeAnnounced(next, revisionOf(source));
+      if (R.isError(saved)) return false;
+      const written = R.getWithDefault(saved, next);
+      parkedHistories = recordBackgroundEdit(parkedHistories, {
+        before: source,
+        written,
+      });
+      // A frozen copy on screen takes the stored document, with its new name.
+      const frozen = get().open?.id === id && !editableOpen(id);
+      set((state) => ({
+        index: syncIndexEntry(state.index, next),
+        ...(frozen && { open: written, openRevision: revisionOf(written) }),
+      }));
+      return true;
+    } catch {
+      return false;
     }
-    const source = await getResume(id);
-    if (!source) return;
-    const next: Resume = {
-      ...source,
-      title: S.trim(title),
-      updatedAt: new Date().toISOString(),
-    };
-    const saved = await putResumeAnnounced(next, revisionOf(source));
-    if (R.isError(saved)) return;
-    parkedHistories = recordBackgroundEdit(parkedHistories, {
-      before: source,
-      written: R.getWithDefault(saved, next),
-    });
-    set((state) => ({ index: syncIndexEntry(state.index, next) }));
   },
 
   async duplicateResume(id, title) {
@@ -443,6 +450,34 @@ function editableOpen(id: string): Resume | null {
   const open = useResumeStore.getState().open;
   if (open?.id !== id || isEditFrozen("resume", id)) return null;
   return open;
+}
+
+/** Renames the open document and saves it. A name that does not land goes away again. */
+async function renameOpen(title: string): Promise<boolean> {
+  const { getState, setState } = useResumeStore;
+  const { status, setStatus } = useSaveStatusStore.getState();
+  const before = getState().open;
+  const history = undoHistory;
+  getState().updateOpen((resume) => ({ ...resume, title }));
+  const renamed = getState().open;
+  await flushOpenResumePersist();
+  const after = useSaveStatusStore.getState().status;
+  const open = getState().open;
+  if (!before || !open || open.id !== before.id) return true;
+  if (after === "saved" || after === "saving") return true;
+
+  // An edit made since then stays, with the old name.
+  const kept = open === renamed ? before : { ...open, title: before.title };
+  if (open === renamed) undoHistory = history;
+  setState((state) => ({
+    open: kept,
+    index: syncIndexEntry(state.index, kept),
+    ...undoFlags(undoHistory),
+  }));
+  if (open === renamed && status === "saved" && after === "failed") {
+    setStatus("saved");
+  }
+  return false;
 }
 
 /** Saves the open document. False when that save does not land. */

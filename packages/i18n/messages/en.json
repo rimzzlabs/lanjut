@@ -201,7 +201,7 @@
           },
           {
             "title": "Work on several résumés at once",
-            "description": "The editor now has tabs, like your browser. Each résumé opens in its own tab, and the + beside them creates a new one. Lanjut saves before you switch and asks before you close a tab with unsaved changes. Your tabs come back after a reload."
+            "description": "The editor now has tabs, like your browser. Each résumé opens in its own tab, and the + beside them creates a new one. Lanjut saves before you switch and asks before you close a tab with unsaved changes. Your tabs come back after a reload. Double-click a tab to rename it, or right-click it to duplicate or delete the résumé."
           },
           {
             "title": "Workspace and Settings",
@@ -1823,7 +1823,9 @@
     "resumeTabs": {
       "label": "Open resumes",
       "close": "Close {title}",
-      "create": "Create Resume"
+      "create": "Create Resume",
+      "renameFailed": "The new name was not saved, so the old one stays.",
+      "duplicateFailed": "The copy was not saved, so there is no new resume."
     },
     "leave": {
       "close": {

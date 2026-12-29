@@ -42,3 +42,11 @@ export function tabFocusTarget(id: O.Option<string>): HTMLElement | null {
   if (O.isSome(link)) return link;
   return document.querySelector<HTMLElement>("[data-app-panel]");
 }
+
+/** The focus was in the tab that closed, or a dialog about it took it away. */
+export function lostFocus(id: string): boolean {
+  const active = document.activeElement;
+  if (!active || active === document.body) return true;
+  const link = tabFocusTarget(O.Some(id));
+  return link?.parentElement?.contains(active) ?? false;
+}

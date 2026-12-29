@@ -48,6 +48,7 @@ The editor keeps one tab per open résumé. The tabs belong to one window.
 - On the return to a tab, the résumé is read from disk. Its undo steps come back only if the stored revision is the one that this window last saw.
 - When another window deletes a résumé, its background tab closes. The tab on screen stays until the person answers `ConflictDialog`.
 - While the conflict dialog shows, a close or a switch opens no second dialog.
+- A rename of a frozen résumé, from its tab or from the library, writes the stored copy at once. The window that edits it then gets `ConflictDialog` on its next save.
 
 ## Messages
 
