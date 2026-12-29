@@ -1935,54 +1935,41 @@
     "compare": {
       "heading": "别处收费，这里免费。",
       "body": "许多简历工具让你免费编辑，到下载时才收费。Lanjut 不会。",
-      "note": "各家工具的方案不尽相同，本表列出的是常见情况。",
-      "columns": {
-        "feature": "功能",
-        "lanjut": "Lanjut",
-        "others": "常见付费工具"
+      "others": {
+        "title": "常见付费工具",
+        "items": {
+          "one": "通常要先注册账号才能开始",
+          "two": "通常把你的简历存在他们的服务器上",
+          "three": "下载时常要求付费方案",
+          "four": "免费方案常会加水印",
+          "five": "常按月自动续费"
+        }
       },
-      "rows": {
-        "account": {
-          "label": "账号",
-          "lanjut": "无需注册",
-          "others": "通常必须注册"
-        },
-        "pdf": {
-          "label": "下载 PDF",
-          "lanjut": "每次都免费",
-          "others": "常需付费方案"
+      "lanjut": {
+        "title": "Lanjut",
+        "items": {
+          "one": "打开页面就能开始写，无需账号",
+          "two": "你的简历留在你自己的设备上",
+          "three": "PDF、Word 或纯文本，每次下载都免费",
+          "four": "从不加水印",
+          "five": "免费，代码在 GitHub 上人人可读"
+        }
+      },
+      "stats": {
+        "accounts": {
+          "value": "0",
+          "label": "个需要注册的账号"
         },
         "formats": {
-          "label": "Word 和纯文本",
-          "lanjut": "免费",
-          "others": "常需付费，或不提供"
+          "value": "3",
+          "label": "种文件格式，全部免费"
         },
-        "watermark": {
-          "label": "水印",
-          "lanjut": "从不添加",
-          "others": "免费方案中常见"
-        },
-        "storage": {
-          "label": "简历存放位置",
-          "lanjut": "你的设备上",
-          "others": "通常在对方服务器上"
-        },
-        "offline": {
-          "label": "离线使用",
-          "lanjut": "可以，首次访问之后",
-          "others": "很少支持"
-        },
-        "source": {
-          "label": "源代码",
-          "lanjut": "开源（AGPL）",
-          "others": "通常不公开"
-        },
-        "price": {
-          "label": "价格",
-          "lanjut": "免费",
-          "others": "常为订阅制"
+        "languages": {
+          "value": "7",
+          "label": "种语言"
         }
-      }
+      },
+      "note": "各家工具的方案不尽相同，本对比列出的是常见情况。"
     },
     "closeHeading": "Lanjut？",
     "closeNote": "在印尼语中，lanjut 的意思是继续前进。",

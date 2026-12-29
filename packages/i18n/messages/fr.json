@@ -1935,54 +1935,41 @@
     "compare": {
       "heading": "Ce que vous payez ailleurs, gratuit ici",
       "body": "Beaucoup d’outils vous laissent rédiger gratuitement, puis font payer le téléchargement. Pas Lanjut.",
-      "note": "Les offres varient d’un outil à l’autre. Ce tableau montre ce qui est courant.",
-      "columns": {
-        "feature": "Fonction",
-        "lanjut": "Lanjut",
-        "others": "Outils payants typiques"
+      "others": {
+        "title": "Avec un outil payant typique",
+        "items": {
+          "one": "Vous demande souvent un compte avant de commencer",
+          "two": "Garde généralement votre CV sur ses serveurs",
+          "three": "Demande souvent une offre payante au téléchargement",
+          "four": "Ajoute souvent un filigrane sur l’offre gratuite",
+          "five": "Se renouvelle souvent chaque mois"
+        }
       },
-      "rows": {
-        "account": {
-          "label": "Compte",
-          "lanjut": "Inutile",
-          "others": "Souvent obligatoire"
-        },
-        "pdf": {
-          "label": "Téléchargement PDF",
-          "lanjut": "Gratuit, à chaque fois",
-          "others": "Souvent réservé à l’offre payante"
+      "lanjut": {
+        "title": "Avec Lanjut",
+        "items": {
+          "one": "Ouvrez la page et commencez à écrire, sans compte",
+          "two": "Votre CV reste sur votre appareil",
+          "three": "Téléchargez un PDF, un fichier Word ou du texte brut, gratuitement à chaque fois",
+          "four": "Aucun filigrane, jamais",
+          "five": "Gratuit, avec un code que chacun peut lire sur GitHub"
+        }
+      },
+      "stats": {
+        "accounts": {
+          "value": "0",
+          "label": "compte à créer"
         },
         "formats": {
-          "label": "Word et texte brut",
-          "lanjut": "Gratuit",
-          "others": "Souvent payant, ou absent"
+          "value": "3",
+          "label": "formats de fichier, tous gratuits"
         },
-        "watermark": {
-          "label": "Filigrane",
-          "lanjut": "Jamais",
-          "others": "Fréquent sur les offres gratuites"
-        },
-        "storage": {
-          "label": "Où vit votre CV",
-          "lanjut": "Sur votre appareil",
-          "others": "En général sur leurs serveurs"
-        },
-        "offline": {
-          "label": "Hors ligne",
-          "lanjut": "Oui, après la première visite",
-          "others": "Rarement"
-        },
-        "source": {
-          "label": "Code source",
-          "lanjut": "Ouvert (AGPL)",
-          "others": "Généralement fermé"
-        },
-        "price": {
-          "label": "Prix",
-          "lanjut": "Gratuit",
-          "others": "Souvent un abonnement"
+        "languages": {
+          "value": "7",
+          "label": "langues"
         }
-      }
+      },
+      "note": "Les offres varient d’un outil à l’autre. La comparaison montre ce qui est courant."
     },
     "closeHeading": "Lanjut ?",
     "closeNote": "En indonésien, lanjut veut dire « on continue ».",

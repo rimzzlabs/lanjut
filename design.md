@@ -735,13 +735,15 @@ it at `56ch`.
   GitHub call, its button. Every picture frame on the page takes
   `pointer-events-none select-none`, so a drawn switch, tab, or field never takes a
   click.
-- Compare (`landing-compare.astro`, `landing-compare-row.astro`): Lanjut beside
-  "typical paid builders", with no company named. The heading sits on the left,
-  centered against the table from `lg`. The table is a real `<table>` of eight rows.
-  The Lanjut column is the one tinted part (`bg-primary/6`, rounded at its top and
-  bottom), and each of its cells starts with the checklist's filled check in
-  `primary-ink`. The other column is muted text with no icon, and every claim in it
-  is hedged ("often", "usually"). A note under the table says that plans differ.
+- Compare (`landing-compare.astro`): Lanjut beside "typical paid builders", with
+  no company named. The heading is centered, and a centered heading balances its
+  body lines. Under it, one framed block in two halves (`landing-compare-way.astro`):
+  the same job done with a typical paid builder, on a muted surface with dash
+  markers and muted text, and with Lanjut, on the card surface with a blue check
+  per line. Every claim about the others is hedged ("often", "usually"). Under the
+  block (`landing-compare-footer.astro`), three figures in mono (0 accounts, 3 file
+  formats, 7 languages) and an outline "Build your CV" link. A centered note says
+  that plans differ.
 - Local (`landing-local.astro`): the one dark band on the page, full width, on
   `--ink` in both themes. On the left the promise ("The only sign-up form is your
   CV."), its body at 70% white, and an outline button to `/privacy` with no icon. On

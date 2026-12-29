@@ -1935,54 +1935,41 @@
     "compare": {
       "heading": "Yang berbayar di tempat lain, gratis di sini",
       "body": "Banyak pembuat CV membiarkanmu menulis gratis, lalu minta bayar saat mau unduh. Lanjut nggak begitu.",
-      "note": "Paket tiap pembuat CV beda-beda. Tabel ini menunjukkan yang umum.",
-      "columns": {
-        "feature": "Fitur",
-        "lanjut": "Lanjut",
-        "others": "Pembuat CV berbayar umumnya"
+      "others": {
+        "title": "Di pembuat CV berbayar umumnya",
+        "items": {
+          "one": "Biasanya minta daftar akun dulu sebelum mulai",
+          "two": "Biasanya menyimpan CV-mu di server mereka",
+          "three": "Sering minta paket berbayar saat mau unduh",
+          "four": "Sering menambahkan watermark di paket gratis",
+          "five": "Sering diperpanjang otomatis tiap bulan"
+        }
       },
-      "rows": {
-        "account": {
-          "label": "Akun",
-          "lanjut": "Nggak perlu",
-          "others": "Biasanya wajib"
-        },
-        "pdf": {
-          "label": "Unduh PDF",
-          "lanjut": "Gratis, setiap kali",
-          "others": "Sering harus berlangganan"
+      "lanjut": {
+        "title": "Di Lanjut",
+        "items": {
+          "one": "Buka halamannya dan langsung nulis, tanpa akun",
+          "two": "CV-mu tetap di perangkatmu",
+          "three": "Unduh PDF, Word, atau teks biasa, gratis setiap kali",
+          "four": "Tanpa watermark, selamanya",
+          "five": "Gratis, dengan kode yang bisa dibaca siapa saja di GitHub"
+        }
+      },
+      "stats": {
+        "accounts": {
+          "value": "0",
+          "label": "akun yang perlu dibuat"
         },
         "formats": {
-          "label": "Word dan teks biasa",
-          "lanjut": "Gratis",
-          "others": "Sering berbayar, atau nggak ada"
+          "value": "3",
+          "label": "format file, semuanya gratis"
         },
-        "watermark": {
-          "label": "Watermark",
-          "lanjut": "Nggak pernah",
-          "others": "Umum di paket gratis"
-        },
-        "storage": {
-          "label": "Tempat CV disimpan",
-          "lanjut": "Di perangkatmu",
-          "others": "Biasanya di server mereka"
-        },
-        "offline": {
-          "label": "Bisa offline",
-          "lanjut": "Bisa, setelah kunjungan pertama",
-          "others": "Jarang"
-        },
-        "source": {
-          "label": "Kode sumber",
-          "lanjut": "Terbuka (AGPL)",
-          "others": "Biasanya tertutup"
-        },
-        "price": {
-          "label": "Harga",
-          "lanjut": "Gratis",
-          "others": "Sering berlangganan"
+        "languages": {
+          "value": "7",
+          "label": "bahasa"
         }
-      }
+      },
+      "note": "Paket tiap pembuat CV beda-beda. Perbandingan ini menunjukkan yang umum."
     },
     "closeHeading": "Lanjut?",
     "closeNote": "Yuk, mulai CV barumu sekarang.",

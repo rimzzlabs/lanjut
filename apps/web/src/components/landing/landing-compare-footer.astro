@@ -1,0 +1,34 @@
+---
+import { type Locale, localizePath } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { buttonVariants } from "@lanjut/ui/components/button";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import { WORKSPACE_PATHNAME } from "@/lib/routes";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getTranslator(locale, "landing.compare");
+const landing = getTranslator(locale, "landing");
+const STATS = ["accounts", "formats", "languages"] as const;
+---
+
+<div class="mx-auto mt-6 flex max-w-4xl flex-wrap items-center justify-between gap-x-8 gap-y-5 px-1">
+  <dl class="flex flex-wrap gap-x-7 gap-y-2">
+    {
+      STATS.map((stat) => (
+        <div class="flex items-baseline gap-2">
+          <dt class="sr-only">{t(`stats.${stat}.label`)}</dt>
+          <dd class="font-mono text-sm font-medium tabular-nums">{t(`stats.${stat}.value`)}</dd>
+          <dd aria-hidden="true" class="text-sm text-muted-foreground">{t(`stats.${stat}.label`)}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <a href={localizePath(WORKSPACE_PATHNAME, locale)} class={buttonVariants({ variant: "outline" })}>
+    {landing("heroCta")}
+    <ArrowRightIcon className="size-4" />
+  </a>
+</div>
