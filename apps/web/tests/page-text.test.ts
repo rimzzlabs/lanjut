@@ -295,12 +295,8 @@ describe("the plain texts of the page", () => {
     });
   });
 
-  it("gives each half of the name its own field, and the whole name none", () => {
-    expect(at("header", "lastName")).toEqual({
-      kind: "header",
-      field: "lastName",
-    });
-    expect(O.isNone(at("header", "name"))).toBe(true);
+  it("gives the name one address", () => {
+    expect(at("header", "name")).toEqual({ kind: "name" });
   });
 
   it("gives none for a text that the app writes", () => {
@@ -403,21 +399,28 @@ describe("the plain texts of the page", () => {
   });
 });
 
-describe("goesBack", () => {
-  const first = { kind: "header", field: "firstName" } as const;
+describe("the name", () => {
+  const address = { kind: "name" } as const;
+  const named = (firstName: string, lastName: string) =>
+    withPageText(SEED_RESUME, address, { firstName, lastName });
 
-  it("takes an emptied first name back, and one with spaces only", () => {
-    expect(goesBack({ address: first, opened: "Ana", typed: "" })).toBe(true);
-    expect(goesBack({ address: first, opened: "Ana", typed: "  " })).toBe(true);
+  it("reads as one text, in the order of the résumé's language", () => {
+    const resume = named("晓雯", "林");
+    expect(readPageLine(resume, address)).toEqual(O.Some("晓雯 林"));
+    const chinese = { ...resume, language: "zh" } as const;
+    expect(readPageLine(chinese, address)).toEqual(O.Some("林晓雯"));
   });
 
-  it("keeps a first name with text, and one that opened empty", () => {
-    expect(goesBack({ address: first, opened: "Ana", typed: "A" })).toBe(false);
-    expect(goesBack({ address: first, opened: "", typed: "" })).toBe(false);
+  it("is the same résumé when the halves are the same", () => {
+    const resume = named("Mary Jane", "Smith");
+    const same = { firstName: "Mary Jane", lastName: "Smith" };
+    expect(withPageText(resume, address, same)).toBe(resume);
   });
 
-  it("lets a last name stay empty", () => {
-    const address = { kind: "header", field: "lastName" } as const;
-    expect(goesBack({ address, opened: "Lee", typed: "" })).toBe(false);
+  it("goes back when it is empty or has only spaces, and no other text does", () => {
+    expect(goesBack(address, "")).toBe(true);
+    expect(goesBack(address, "  ")).toBe(true);
+    expect(goesBack(address, "A")).toBe(false);
+    expect(goesBack({ kind: "header", field: "jobTitle" }, "")).toBe(false);
   });
 });

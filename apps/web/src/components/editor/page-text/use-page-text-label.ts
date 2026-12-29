@@ -74,8 +74,6 @@ type EntryLabels = Partial<
 >;
 
 const HEADER_LABELS = {
-  firstName: "personal.firstName",
-  lastName: "personal.lastName",
   jobTitle: "personal.jobTitle",
   phone: "personal.phone",
   email: "personal.email",
@@ -107,6 +105,7 @@ export function usePageTextWords() {
     place: PageTextPlace,
     address: PageTextAddress,
   ): string => {
+    if (address.kind === "name") return t("pageText.fullName");
     if (address.kind === "sectionTitle") return t("pageText.sectionTitle");
     if (address.kind === "link") {
       return O.mapWithDefault(

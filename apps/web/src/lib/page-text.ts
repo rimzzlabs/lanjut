@@ -1,4 +1,6 @@
 import { updateSectionById, updateSections } from "@lanjut/resume";
+import { RESUME_LABELS } from "@lanjut/resume/labels";
+import { joinName, type PersonName } from "@lanjut/resume/person-name";
 import { joinPresent } from "@lanjut/resume/text";
 import type {
   Entry,
@@ -16,8 +18,6 @@ import type { JSONContent } from "@tiptap/core";
 export type PagePart =
   | "body"
   | "name"
-  | "firstName"
-  | "lastName"
   | "headline"
   | "contact"
   | "heading"
@@ -35,14 +35,8 @@ export function isMenuPart(part: PagePart): boolean {
   return part === "startDate" || part === "endDate" || part === "level";
 }
 
-/** The two halves of the name, which stand side by side in one heading. */
-export function isNamePart(part: PagePart): boolean {
-  return part === "firstName" || part === "lastName";
-}
-
 const PLACEHOLDER_PARTS: ReadonlySet<PagePart> = new Set([
-  "firstName",
-  "lastName",
+  "name",
   "headline",
   "heading",
   "title",
@@ -76,11 +70,12 @@ export interface EntryAddress {
 export type PageTextAddress =
   | EntryAddress
   | { kind: "sectionTitle"; sectionId: string }
+  | { kind: "name" }
   | { kind: "header"; field: FieldKey }
   | { kind: "link"; linkId: string };
 
-/** The address of the link behind a contact is a whole `HeaderLink`. */
-export type PageTextValue = JSONContent | string | HeaderLink;
+/** The link behind a contact is a whole `HeaderLink`, and the name is its two halves. */
+export type PageTextValue = JSONContent | string | HeaderLink | PersonName;
 
 /** What a screen reader calls a text: its kind, and what it belongs to. */
 export interface PageTextName {
@@ -246,9 +241,7 @@ const CONTACT_FIELDS: Readonly<Record<string, FieldKey>> = {
 };
 
 function headerAddress(place: PageTextPlace): O.Option<PageTextAddress> {
-  if (place.part === "firstName" || place.part === "lastName") {
-    return O.Some({ kind: "header", field: place.part });
-  }
+  if (place.part === "name") return O.Some({ kind: "name" });
   if (place.part === "headline") {
     return O.Some({ kind: "header", field: "jobTitle" });
   }
@@ -262,8 +255,7 @@ export const HEADER_BLOCK_ID = "header";
 
 /**
  * The address of a text on the page. None for a text that the app writes. The
- * location prints several fields and gives the first. The name is two texts, so
- * it has none of its own.
+ * location prints several fields and gives the first.
  */
 export function pageTextAddress(
   resume: Resume,
@@ -338,11 +330,23 @@ function headerValue(resume: Resume, field: FieldKey): string {
   return joinPresent([plainText(fields.city), province], ", ");
 }
 
+export function readName(resume: Resume): PersonName {
+  const { firstName, lastName } = resume.header.fields;
+  return { firstName: plainValue(firstName), lastName: plainValue(lastName) };
+}
+
+export function isFamilyNameFirst(resume: Resume): boolean {
+  return RESUME_LABELS[resume.language].familyNameFirst === true;
+}
+
 /** The stored plain value, as the person typed it. None when its place is gone. */
 export function readPageLine(
   resume: Resume,
   address: PageTextAddress,
 ): O.Option<string> {
+  if (address.kind === "name") {
+    return O.Some(joinName(readName(resume), isFamilyNameFirst(resume)));
+  }
   if (address.kind === "header") {
     return O.Some(headerValue(resume, address.field));
   }
@@ -402,6 +406,17 @@ function withHeaderField(
   return { ...resume, header: { ...resume.header, fields: joined } };
 }
 
+/** The same résumé when the name is the same, as after a space at its end. */
+function withName(resume: Resume, name: PersonName): Resume {
+  const { firstName, lastName } = readName(resume);
+  if (firstName === name.firstName && lastName === name.lastName) return resume;
+  return withHeaderField(
+    withHeaderField(resume, "firstName", name.firstName),
+    "lastName",
+    name.lastName,
+  );
+}
+
 function withLink(resume: Resume, linkId: string, link: HeaderLink): Resume {
   if (O.isNone(readPageLink(resume, linkId))) return resume;
   const links = A.map(resume.header.links ?? [], (item) =>
@@ -418,6 +433,10 @@ export function withPageText(
 ): Resume {
   if (address.kind === "link") {
     return withLink(resume, address.linkId, value as HeaderLink);
+  }
+  if (address.kind === "name") {
+    if (typeof value !== "string") return withName(resume, value as PersonName);
+    return withName(resume, { firstName: value, lastName: "" });
   }
   if (typeof value !== "string") {
     if (O.isNone(readPageText(resume, address))) return resume;
@@ -516,20 +535,10 @@ export function entryIndex(
   return A.getIndexBy(items, (item) => item.entryId === address.entryId);
 }
 
-interface TypedLine {
-  address: PageTextAddress;
-  /** The stored value when the person opened the text. */
-  opened: string;
-  typed: string;
-}
-
 /**
- * Whether the text goes back to the value that it opened with. A résumé needs
- * a first name, so an emptied one never reaches the store. A last name can
- * stay empty: many people have one name only.
+ * Whether the text goes back to the value that the visit started with. A
+ * résumé needs a name, so an emptied one never reaches the store.
  */
-export function goesBack(line: TypedLine): boolean {
-  const { address, opened, typed } = line;
-  if (address.kind !== "header" || address.field !== "firstName") return false;
-  return S.isEmpty(S.trim(typed)) && S.isNotEmpty(S.trim(opened));
+export function goesBack(address: PageTextAddress, typed: string): boolean {
+  return address.kind === "name" && S.isEmpty(S.trim(typed));
 }

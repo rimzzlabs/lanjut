@@ -1736,7 +1736,8 @@
       "addDate": "Add date",
       "addStartDate": "Add start date",
       "addEndDate": "Add end date",
-      "moveHint": "Use the arrow keys to move between the texts of this part. Press Enter to edit."
+      "moveHint": "Use the arrow keys to move between the texts of this part. Press Enter to edit.",
+      "fullName": "Full name"
     },
     "custom": {
       "defaultTitle": "Custom section",

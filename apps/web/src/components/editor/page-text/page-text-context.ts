@@ -13,7 +13,7 @@ export interface PageTextTarget {
   place: PageTextPlace;
   address: PageTextAddress;
   label: string;
-  /** Shows in the open text while it is empty. Only where nothing follows it. */
+  /** Shows on screen, never in the résumé, while the text is empty. */
   placeholder?: string;
 }
 
@@ -43,18 +43,9 @@ export interface PageTextView {
   placed: () => void;
 }
 
-/** How a key brings the person into the next text. */
-export interface PageTextArrival {
-  caret: "start" | "end";
-  byPointer: boolean;
-}
-
 export interface PageTextMove {
   from: HTMLElement;
   direction: 1 | -1;
-  arrival: PageTextArrival;
-  /** Go no further than the element that this selector finds. */
-  within?: string;
 }
 
 export interface PageTextPage {
@@ -68,7 +59,7 @@ export interface PageTextPage {
   /** The text that takes the focus back with no ring, after a mouse opened it. */
   quietId: string | null;
   /** Set while a key moves on from a text in use: the next one opens there. */
-  opensOnFocus: RefObject<PageTextArrival | null>;
+  opensOnFocus: RefObject<boolean>;
   /** Goes on to the next text, also from a date that Tab came to. */
   step: (move: PageTextMove) => boolean;
   /** The date or contact that Tab came to from an open text. */

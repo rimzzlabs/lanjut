@@ -12,7 +12,6 @@ import {
 } from "@/lib/page-text";
 import { PrintedField, type ResumeFieldProps } from "../resume-field";
 import { PageMenuAdd, PageMenuButton } from "./page-menu-button";
-import { PageName } from "./page-name";
 import {
   PAGE_TEXT_HINT_ID,
   PageTextBlockContext,
@@ -41,7 +40,6 @@ export function PageFieldSlot(props: ResumeFieldProps) {
   const page = use(PageTextPageContext);
   const blockId = use(PageTextBlockContext);
   const words = usePageTextWords();
-  if (props.part === "name" && page) return <PageName page={page} />;
   const place: PageTextPlace = {
     blockId,
     part: props.part,

@@ -13,7 +13,6 @@ import { isEntryBlank, isPrintedEmpty } from "@/lib/page-text-print";
 import { useResumeStore } from "@/lib/store";
 import type { PageFieldPanelProps } from "./page-field-panel";
 import type {
-  PageTextArrival,
   PageTextMove,
   PageTextPage,
   PageTextRequest,
@@ -73,7 +72,7 @@ export function usePageText(params: UsePageTextParams) {
   const paperRef = useRef<HTMLDivElement>(null);
   // Never used twice, so a late call for a closed text finds no other one.
   const lastId = useRef(0);
-  const opensOnFocus = useRef<PageTextArrival | null>(null);
+  const opensOnFocus = useRef(false);
   const tabbedId = useRef<string | null>(null);
   const [blanked, setBlanked] = useState<ReadonlyArray<PageTextAddress>>([]);
   const [parts, setParts] = useState<PageParts | null>(null);
@@ -106,11 +105,10 @@ export function usePageText(params: UsePageTextParams) {
             A.last,
           );
     return O.mapWithDefault(next, false, (element) => {
-      if (move.within && element.closest(move.within) === null) return false;
       tabbedId.current = element.dataset.pageText ?? null;
-      opensOnFocus.current = move.arrival;
+      opensOnFocus.current = true;
       element.focus();
-      opensOnFocus.current = null;
+      opensOnFocus.current = false;
       return true;
     });
   }, []);

@@ -1736,7 +1736,8 @@
       "addDate": "Datum hinzufügen",
       "addStartDate": "Startdatum hinzufügen",
       "addEndDate": "Enddatum hinzufügen",
-      "moveHint": "Wechsle mit den Pfeiltasten zwischen den Texten in diesem Teil. Drücke die Eingabetaste, um zu bearbeiten."
+      "moveHint": "Wechsle mit den Pfeiltasten zwischen den Texten in diesem Teil. Drücke die Eingabetaste, um zu bearbeiten.",
+      "fullName": "Vollständiger Name"
     },
     "custom": {
       "defaultTitle": "Eigener Abschnitt",

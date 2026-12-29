@@ -1736,7 +1736,8 @@
       "addDate": "Adicionar data",
       "addStartDate": "Adicionar data de início",
       "addEndDate": "Adicionar data de término",
-      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar."
+      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar.",
+      "fullName": "Nome completo"
     },
     "custom": {
       "defaultTitle": "Seção própria",

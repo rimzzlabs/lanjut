@@ -1,3 +1,4 @@
+import { splitRetypedName } from "@lanjut/resume/person-name";
 import { PROSE_FEATURES } from "@lanjut/resume/schema-registry";
 import { cn } from "@lanjut/ui/lib/utils";
 import { O } from "@mobily/ts-belt";
@@ -16,14 +17,19 @@ import { SECTION_TITLE_MAX_LENGTH } from "@/lib/forms/section";
 import {
   type EntryAddress,
   goesBack,
-  isNamePart,
+  isFamilyNameFirst,
   type PageTextAddress,
   pageLinkAddress,
+  readName,
   readPageLine,
   readPageText,
 } from "@/lib/page-text";
 import { rangeSelection, showStored } from "@/lib/page-text-document";
-import { lineDocument, printedText } from "@/lib/page-text-print";
+import {
+  isPrintedEmpty,
+  lineDocument,
+  printedText,
+} from "@/lib/page-text-print";
 import { useResumeStore } from "@/lib/store";
 import { takeBackPageText, writePageText } from "@/lib/store/page-text-store";
 import { markUndoHistory } from "@/lib/store/resume-store";
@@ -85,36 +91,21 @@ function initialEditor(session: PageTextSession) {
         session.className,
         "page-text cursor-text outline-none",
         isLine && "inline",
-        isNamePart(session.place.part) && "page-text-name",
       ),
     },
   };
 }
 
-/** The first and the last name. */
-const NAME_PART =
-  '[data-page-text="header/firstName"], [data-page-text="header/lastName"]';
-
-/** Whether an arrow key goes from one half of the name to the other. */
-function crossesName(
-  session: PageTextSession,
-  editor: Editor,
-  event: KeyboardEvent,
-): boolean {
-  const { part } = session.place;
-  if (!isNamePart(part)) return false;
-  const isPlain = !event.shiftKey && !event.metaKey && !event.ctrlKey;
-  const { selection, doc } = editor.state;
-  if (!isPlain || event.altKey || !selection.empty) return false;
-  if (event.key === "ArrowRight") return selection.head === doc.content.size;
-  return event.key === "ArrowLeft" && selection.head === 0;
-}
-
-/** The value and the undo steps that a visit to a plain text starts with. */
-function openingLine(session: PageTextSession) {
+/** What a visit to a text starts with, for a name that goes back to it. */
+function openingName(session: PageTextSession) {
   const { open } = useResumeStore.getState();
-  const value = open ? readPageLine(open, session.address) : O.None;
-  return { value: O.getWithDefault(value, ""), mark: markUndoHistory() };
+  if (!open || session.address.kind !== "name") return null;
+  return {
+    name: readName(open),
+    familyNameFirst: isFamilyNameFirst(open),
+    isEmpty: isPrintedEmpty(open, session.address),
+    mark: markUndoHistory(),
+  };
 }
 
 function storedLink(session: PageTextSession): EntryAddress | null {
@@ -154,7 +145,7 @@ function selectLinkTarget(editor: Editor): boolean {
 export function PageTextEditor(props: PageTextEditorProps) {
   const { session } = props;
   const [initial] = useState(() => initialEditor(session));
-  const [opening] = useState(() => openingLine(session));
+  const [opening] = useState(() => openingName(session));
   const [linkOpen, setLinkOpen] = useState(false);
   // The menu needs its place before the link popover can stand on it.
   const linkWaits = useRef(false);
@@ -166,14 +157,15 @@ export function PageTextEditor(props: PageTextEditorProps) {
 
   const save = (value: JSONContent | string): boolean => {
     const { address } = session;
-    const { value: opened, mark } = opening;
-    if (
-      typeof value === "string" &&
-      goesBack({ address, opened, typed: value })
-    ) {
-      return takeBackPageText({ address, value: opened }, mark);
+    if (!opening || typeof value !== "string") {
+      return writePageText({ address, value });
     }
-    return writePageText({ address, value });
+    const { name: before, familyNameFirst, mark } = opening;
+    if (goesBack(address, value)) {
+      return takeBackPageText({ address, value: before }, mark);
+    }
+    const name = splitRetypedName({ text: value, before, familyNameFirst });
+    return writePageText({ address, value: name });
   };
 
   const openLink = (editor: Editor) => {
@@ -196,24 +188,7 @@ export function PageTextEditor(props: PageTextEditorProps) {
     if (event.key === "Tab" && editor) {
       const direction = event.shiftKey ? -1 : 1;
       const from = editor.view.dom;
-      return props.onStep({
-        from,
-        direction,
-        arrival: { caret: "start", byPointer: false },
-      });
-    }
-    if (editor && crossesName(session, editor, event)) {
-      const forward = event.key === "ArrowRight";
-      return props.onStep({
-        from: editor.view.dom,
-        direction: forward ? 1 : -1,
-        // The caret goes on in one name, so a mouse start stays one.
-        arrival: {
-          caret: forward ? "start" : "end",
-          byPointer: session.byPointer,
-        },
-        within: NAME_PART,
-      });
+      return props.onStep({ from, direction });
     }
     const step = undoKey(event);
     if (step === "undo" && editor && isTakenBack(editor)) {
@@ -259,14 +234,11 @@ export function PageTextEditor(props: PageTextEditorProps) {
     },
   });
 
-  // An emptied first name is in the store already: only the editor lacks it.
+  // The store has the name that an emptied text goes back to.
   const isTakenBack = (current: Editor): boolean =>
-    session.isLine &&
-    goesBack({
-      address: session.address,
-      opened: opening.value,
-      typed: current.state.doc.textContent,
-    });
+    opening !== null &&
+    !opening.isEmpty &&
+    goesBack(session.address, current.state.doc.textContent);
 
   const showStoredText = (current: Editor) => {
     O.tap(storedText(session), (value) =>

@@ -74,8 +74,7 @@ function PageTextStops(props: { page: PageTextPage; children: ReactNode }) {
     if (!id || target.getAttribute("contenteditable") === "true") return;
     if (event.key === "Tab" && page.tabbedId.current === id) {
       const direction = event.shiftKey ? -1 : 1;
-      const arrival = { caret: "start", byPointer: false } as const;
-      if (page.step({ from: target, direction, arrival })) {
+      if (page.step({ from: target, direction })) {
         event.preventDefault();
       }
       return;

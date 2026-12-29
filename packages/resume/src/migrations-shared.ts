@@ -21,20 +21,6 @@ export function fieldValue(field: unknown): string {
   return "";
 }
 
-export function splitName(fullName: string): {
-  firstName: string;
-  lastName: string;
-} {
-  const [firstName = "", ...rest] = pipe(
-    fullName,
-    S.trim,
-    S.splitByRe(/\s+/),
-    A.filter(G.isString),
-    A.reject(S.isEmpty),
-  );
-  return { firstName, lastName: A.join(rest, " ") };
-}
-
 export function splitLocation(location: string): {
   city: string;
   province: string;

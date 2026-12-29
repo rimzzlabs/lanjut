@@ -1736,7 +1736,8 @@
       "addDate": "Ajouter une date",
       "addStartDate": "Ajouter une date de début",
       "addEndDate": "Ajouter une date de fin",
-      "moveHint": "Utilisez les flèches pour passer d'un texte à l'autre dans cette partie. Appuyez sur Entrée pour modifier."
+      "moveHint": "Utilisez les flèches pour passer d'un texte à l'autre dans cette partie. Appuyez sur Entrée pour modifier.",
+      "fullName": "Nom complet"
     },
     "custom": {
       "defaultTitle": "Section personnalisée",

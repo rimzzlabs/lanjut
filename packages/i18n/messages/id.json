@@ -1736,7 +1736,8 @@
       "addDate": "Tambah tanggal",
       "addStartDate": "Tambah tanggal mulai",
       "addEndDate": "Tambah tanggal selesai",
-      "moveHint": "Pakai tombol panah untuk berpindah antar teks di bagian ini. Tekan Enter untuk mengedit."
+      "moveHint": "Pakai tombol panah untuk berpindah antar teks di bagian ini. Tekan Enter untuk mengedit.",
+      "fullName": "Nama lengkap"
     },
     "custom": {
       "defaultTitle": "Bagian khusus",

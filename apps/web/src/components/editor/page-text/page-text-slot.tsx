@@ -194,9 +194,7 @@ function PageTextBox(props: PageTextProps) {
       onAuxClick={(event) => event.preventDefault()}
       onKeyDown={onKeyDown}
       onFocus={() => {
-        const arrival = page.opensOnFocus.current;
-        if (!arrival) return;
-        open(arrival.caret === "end" ? "end" : null, arrival.byPointer);
+        if (page.opensOnFocus.current) open(null);
       }}
       onBlur={page.endRest}
     >
