@@ -96,7 +96,7 @@ function SiteSettingsLanguage() {
 
   return (
     <DropdownMenuSub>
-      <DropdownMenuSubTrigger className="[&>svg:last-child]:rotate-180">
+      <DropdownMenuSubTrigger>
         <TranslateIcon />
         {t("label")}
         <span className="ml-auto pl-4 text-muted-foreground">{t(locale)}</span>

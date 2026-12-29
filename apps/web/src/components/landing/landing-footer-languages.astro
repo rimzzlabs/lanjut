@@ -49,7 +49,7 @@ const restCount = A.length(rest);
             className="size-3 group-open/languages:rotate-180 sm:rotate-180 sm:group-open/languages:rotate-0"
           />
         </summary>
-        <div class="flex flex-col sm:absolute sm:right-0 sm:bottom-full sm:z-10 sm:w-max sm:rounded-md sm:bg-(--ink) sm:px-4 sm:py-2 sm:shadow-lg sm:ring-1 sm:ring-white/15">
+        <div class="flex flex-col sm:absolute sm:right-0 sm:bottom-full sm:z-10 sm:grid sm:w-max sm:grid-cols-2 sm:gap-x-6 sm:rounded-md sm:bg-(--ink) sm:px-4 sm:py-2 sm:shadow-lg sm:ring-1 sm:ring-white/15">
           {rest.map((language) => (
             <LandingFooterLanguageLink
               language={language}
