@@ -353,11 +353,13 @@ editorial
   on hover and on keyboard focus, in space that is always kept, and a touch screen
   shows none until the tab is active. A middle click closes a tab. The row scrolls
   sideways with no scroll bar (a plain mouse wheel moves it too), and the active tab
-  scrolls into view, at once under reduced motion. A plain "+" follows the last tab,
-  about 11px from its edge in every state, and stays visible. The active tab always shows whole, with both curves
+  scrolls into view, at once under reduced motion. The "+" follows the last tab: a 28px
+  rounded square on the center line of the titles, 9px after the side of the tab in every state,
+  with a soft fill at rest (6% of the text color) and a stronger one on hover and focus (12%) and
+  while its menu is open (18%). It stays visible. The active tab always shows whole, with both curves
   (`useTabRowScroll`): after a move, and after each change of a width (the strip, a title, a
   new or closed tab). A scroll by hand stays where the person leaves it. Where the row goes
-  on, it fades out over 16px (`.resume-tab-row`), and at the end it stops before the "+". On
+  on, it fades out over 16px (`.resume-tab-row`), and at the end it stops 9px before the "+". On
   a strip with less room than a tab, the tab gets narrower. The Form/Code switch, the icons, the titles, the close buttons, and the "+"
   share one center line. After a close the focus goes to the neighbor, right first, then
   left, and to the page after the last tab. The static shell and the loading state
@@ -371,7 +373,7 @@ editorial
   Alt+Shift+Left and Right on a tab, move it one place. The focus stays on it, and a screen reader
   hears the new position. Under reduced motion the tabs change places at once.
 - The "+" opens a popover under it (`ResumeTabAdd`), with the quiet look of the tab menu: one
-  surface, one inset, hairlines between the parts, and no accent but the focus ring. It
+  surface, one inset, the same groups and separators (`DropdownMenuGroup`: 4px on each side of a group), and no accent but the focus ring. It
   holds "New résumé", which opens the create sheet, then the saved résumés of the active profile that
   have no tab, the last edited first: a document icon, the title, and
   "Last edited 28m ago" under it in small muted text, 44px for the two lines. A click opens one in

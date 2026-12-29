@@ -1,11 +1,14 @@
 import { Button, buttonVariants } from "@lanjut/ui/components/button";
 import {
+  DropdownMenuGroup,
+  DropdownMenuSeparator,
+} from "@lanjut/ui/components/dropdown-menu";
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@lanjut/ui/components/input-group";
 import { ScrollArea } from "@lanjut/ui/components/scroll-area";
-import { Separator } from "@lanjut/ui/components/separator";
 import { cn } from "@lanjut/ui/lib/utils";
 import { A, O, pipe, S } from "@mobily/ts-belt";
 import {
@@ -31,7 +34,7 @@ const STOP = "[data-open-list-stop]";
 
 // A row of the tab menu: one inset, and a fill for hover and focus.
 const ROW =
-  "h-8 w-full justify-start gap-2 rounded-sm border-0 px-2 font-normal hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset dark:hover:bg-accent";
+  "h-8 w-full justify-start gap-2 rounded-sm border-0 px-2 font-normal hover:bg-accent active:not-aria-[haspopup]:translate-y-0 focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset dark:hover:bg-accent";
 
 // Two lines make 44px. The icon keeps the center line of the title.
 const RESUME_ROW = "h-auto items-start py-1";
@@ -44,7 +47,11 @@ interface ResumeTabOpenListProps {
   onPick: (id: string) => void;
 }
 
-/** What the "+" offers: a new résumé, and the saved ones that have no tab. */
+/**
+ * What the "+" offers: a new résumé, and the saved ones that have no tab. The
+ * groups and the separators are the ones of the menus, so both look the same.
+ * The rest is no menu, because a menu holds no search field.
+ */
 export function ResumeTabOpenList(props: ResumeTabOpenListProps) {
   const t = useTranslations("editor.resumeTabs");
   const resumes = useProfileResumes();
@@ -100,46 +107,50 @@ export function ResumeTabOpenList(props: ResumeTabOpenListProps) {
               className="[&::-webkit-search-cancel-button]:hidden"
             />
           </InputGroup>
-          <Separator className="-mx-1 my-1 w-auto!" />
+          <DropdownMenuSeparator />
         </>
       )}
 
-      <Button
-        data-open-list-stop
-        data-open-list-create
-        variant="ghost"
-        className={ROW}
-        onClick={props.onCreate}
-      >
-        <PlusIcon className="text-muted-foreground" />
-        <span className="truncate">{t("new")}</span>
-      </Button>
+      <DropdownMenuGroup>
+        <Button
+          data-open-list-stop
+          data-open-list-create
+          variant="ghost"
+          className={ROW}
+          onClick={props.onCreate}
+        >
+          <PlusIcon className="text-muted-foreground" />
+          <span className="truncate">{t("new")}</span>
+        </Button>
+      </DropdownMenuGroup>
 
       {ready && (A.isNotEmpty(list.items) || list.noMatch) && (
-        <Separator className="-mx-1 my-1 w-auto!" />
+        <>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup aria-label={t("saved")}>
+            {/* Five rows and a half: the cut one says that the list goes on. */}
+            <ScrollArea className="*:data-[slot=scroll-area-viewport]:max-h-[min(15.125rem,calc(var(--available-height)-7rem))]">
+              <ul>
+                {list.items.map((item) => (
+                  <ResumeTabOpenItem
+                    key={item.entry.id}
+                    item={item}
+                    active={item.entry.id === activeId}
+                    onPick={props.onPick}
+                  />
+                ))}
+              </ul>
+            </ScrollArea>
+            <output className="block">
+              {list.noMatch && (
+                <p className={cn(NOTE, "wrap-anywhere")}>
+                  {t("noMatch", { query: S.trim(query) })}
+                </p>
+              )}
+            </output>
+          </DropdownMenuGroup>
+        </>
       )}
-      {ready && A.isNotEmpty(list.items) && (
-        // Five rows and a half: the cut one says that the list goes on.
-        <ScrollArea className="*:data-[slot=scroll-area-viewport]:max-h-[min(15.125rem,calc(var(--available-height)-7rem))]">
-          <ul aria-label={t("saved")}>
-            {list.items.map((item) => (
-              <ResumeTabOpenItem
-                key={item.entry.id}
-                item={item}
-                active={item.entry.id === activeId}
-                onPick={props.onPick}
-              />
-            ))}
-          </ul>
-        </ScrollArea>
-      )}
-      <output className="block">
-        {ready && list.noMatch && (
-          <p className={cn(NOTE, "wrap-anywhere")}>
-            {t("noMatch", { query: S.trim(query) })}
-          </p>
-        )}
-      </output>
     </div>
   );
 }

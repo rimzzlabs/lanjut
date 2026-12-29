@@ -15,13 +15,13 @@ describe("keepTabInRow", () => {
 
   it("stops at both ends, with room for the curves", () => {
     expect(move(-500)).toBe(-40);
-    expect(move(500)).toBe(140);
+    expect(move(500)).toBe(141);
   });
 
   it("stays clear of the fades and the + where the row goes on", () => {
     const long = { view: 300, row: 900, scrolled: 200 };
     expect(move(-500, long)).toBe(-24);
-    expect(move(500, long)).toBe(114);
+    expect(move(500, long)).toBe(115);
   });
 
   it("does not move a cut tab when the drag starts", () => {

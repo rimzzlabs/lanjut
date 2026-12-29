@@ -65,11 +65,11 @@ export function ResumeTabList() {
         {(dragging) => (
           <ScrollArea className="resume-tab-row min-w-0">
             {/* The padding keeps the curves of the first and the last tab inside
-                the scroll box. */}
+                the scroll box. The end is also the gap before the "+". */}
             <ul
               ref={row}
               data-dragging={dragging ? "" : undefined}
-              className="isolate flex w-max gap-1 px-2.5"
+              className="isolate flex w-max gap-1 pr-2.25 pl-2.5"
             >
               {!ready && <ResumeTabSkeleton />}
               {ready &&

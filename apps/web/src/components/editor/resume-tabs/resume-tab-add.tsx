@@ -23,14 +23,16 @@ import { whenResumeShows } from "@/lib/store/resume-tab-changes";
 import { ResumeTabOpenList } from "./resume-tab-open-list";
 import { useResumeTabs } from "./use-resume-tabs";
 
-// The button reaches into the empty end of the tab row, so the plus stands about
-// 11px from the last tab and keeps its 32px hit area. The box that shows on
-// hover and focus is smaller, so it clears the tab and its curve. A row that
-// goes on under the button ends in a fade before it (`.resume-tab-row`), so the
-// distance is the same in each state.
-const PLACE = "relative z-10 mb-0.5 -ml-2.25 shrink-0";
-const BOX =
-  "text-muted-foreground before:absolute before:inset-1 before:rounded-[calc(var(--radius-sm)-4px)] before:transition-colors hover:bg-transparent hover:before:bg-foreground/6 data-popup-open:before:bg-foreground/6 focus-visible:border-transparent focus-visible:ring-0 focus-visible:before:ring-2 focus-visible:before:ring-ring dark:hover:bg-transparent [&_svg]:relative";
+// The row ends 9px after its last tab, and the button follows it. A row that goes
+// on ends its fade 9px before the button (`.resume-tab-row`), so the gap is the
+// same in each state. For a finger the hit area reaches into that gap, never
+// over a tab.
+const PLACE =
+  "relative z-10 mb-1 size-7 shrink-0 rounded-[min(var(--radius-md),8px)] border-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-top-2 pointer-coarse:after:-bottom-1";
+// Each state is one step stronger. The ghost button's own hover is the color of
+// the active tab in one theme and of the strip in the other.
+const FILL =
+  "bg-foreground/6 text-muted-foreground hover:bg-foreground/12 hover:text-foreground focus-visible:bg-foreground/12 focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-foreground/18 aria-expanded:text-foreground dark:hover:bg-foreground/12 dark:aria-expanded:bg-foreground/18";
 
 // The trigger always announces a popup. When its click opens the sheet, there
 // is none to announce.
@@ -112,7 +114,7 @@ export function ResumeTabAdd() {
                   <Button
                     size="icon-sm"
                     variant="ghost"
-                    className={cn(PLACE, BOX)}
+                    className={cn(PLACE, FILL)}
                   />
                 }
               />

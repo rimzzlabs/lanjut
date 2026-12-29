@@ -18,11 +18,11 @@ import { useResumeTitle } from "./use-resume-tabs";
 
 /**
  * The box of a tab: as wide as its title, up to a limit. Then the row scrolls.
- * On a strip with less room than that, a tab leaves 5.5rem of it for the "+",
+ * On a strip with less room than that, a tab leaves 5.75rem of it for the "+",
  * its curves, and the fades, so the active one always fits whole.
  */
 export const TAB_BOX =
-  "relative flex h-9 max-w-[min(14rem,calc(100cqw-5.5rem))] shrink-0 items-center max-sm:max-w-[min(10rem,calc(100cqw-5.5rem))]";
+  "relative flex h-9 max-w-[min(14rem,calc(100cqw-5.75rem))] shrink-0 items-center max-sm:max-w-[min(10rem,calc(100cqw-5.75rem))]";
 
 const INACTIVE =
   "text-muted-foreground hover:text-foreground before:absolute before:inset-x-0 before:inset-y-0.5 before:rounded-sm before:transition-colors hover:before:bg-foreground/6 data-popup-open:before:bg-foreground/6";

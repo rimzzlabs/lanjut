@@ -2,11 +2,11 @@
 export const CURVE = 10;
 /** The width of the fade over a tab that the row cuts. */
 export const FADE = 16;
-/** The end of the row that lies under the "+", so nothing shows there. */
-export const UNDER_PLUS = 10;
+/** The empty end of the row, between the last tab or its fade and the "+". */
+export const GAP = 9;
 
 const ROOM_BEFORE = FADE + CURVE;
-const ROOM_AFTER = UNDER_PLUS + FADE + CURVE;
+const ROOM_AFTER = GAP + FADE + CURVE;
 
 export interface RowView {
   /** The width of the part of the row that shows. */

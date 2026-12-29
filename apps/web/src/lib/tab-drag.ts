@@ -1,11 +1,5 @@
 import { A, O, pipe } from "@mobily/ts-belt";
-import {
-  CURVE,
-  FADE,
-  hiddenSides,
-  type RowView,
-  UNDER_PLUS,
-} from "./tab-row-scroll";
+import { CURVE, FADE, GAP, hiddenSides, type RowView } from "./tab-row-scroll";
 
 interface Span {
   /** The edges on the screen. */
@@ -28,19 +22,14 @@ interface DragInRow {
 
 /**
  * How far a dragged tab goes: never out of the row, and clear of the fades and
- * the "+". A tab that the row cuts already can stay where it is, so it does not
+ * the gap before the "+". A tab that the row cuts already can stay where it is, so it does not
  * jump when the drag starts.
  */
 export function keepTabInRow(drag: DragInRow): number {
   const { x, tab, rowStart, row } = drag;
   const { before, after } = hiddenSides(row);
   const first = rowStart + CURVE + Math.min(FADE, before);
-  const last =
-    rowStart +
-    row.view -
-    CURVE -
-    Math.min(FADE, after) -
-    Math.min(UNDER_PLUS, after);
+  const last = rowStart + row.view - GAP - Math.min(FADE + CURVE, after);
   const least = Math.min(0, first - tab.start);
   const most = Math.max(0, last - tab.end);
   return Math.min(most, Math.max(least, x));
