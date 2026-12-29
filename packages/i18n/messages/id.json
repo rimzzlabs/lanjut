@@ -240,6 +240,10 @@
             "description": "Lanjut sekarang juga ada dalam bahasa Mandarin sederhana. Pilih 中文 di menu bahasa, atau ganti bahasa CV ke Mandarin: judul bagian dan tanggalnya ikut berubah, PDF-nya pakai font Mandarin, dan tiap bidang kerja punya contoh CV dalam bahasa Mandarin."
           },
           {
+            "title": "Edit teks langsung di halaman",
+            "description": "Klik teks apa pun milikmu di halaman CV, lalu langsung ketik di situ, di layar lebar: nama, posisi, perusahaan, dan deskripsi. Klik di samping teks langsung menuju teks terdekat. Klik tanggal, tingkat, atau kontak untuk mengubahnya. Pilih teks di deskripsi untuk tebal, miring, daftar, dan tautan. Panel samping ikut berubah, dan urungkan berlaku untuk keduanya."
+          },
+          {
             "title": "Perbaikan bug",
             "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Di mode kode, teks tebal dan miring tepat sebelum huruf Mandarin sekarang terbaca lagi sebagai tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya."
           }
@@ -1479,7 +1483,9 @@
       "startPlaceholder": "Tanggal mulai",
       "endDate": "Tanggal Selesai",
       "endPlaceholder": "Tanggal selesai",
-      "present": "Sekarang"
+      "present": "Sekarang",
+      "month": "Bulan",
+      "year": "Tahun"
     },
     "personal": {
       "accordionTitle": "Informasi Pribadi",
@@ -1713,6 +1719,25 @@
       "linkPlaceholder": "https://example.com",
       "apply": "Terapkan",
       "removeLink": "Hapus tautan"
+    },
+    "pageText": {
+      "summary": "Ringkasan",
+      "custom": "Bagian kustom",
+      "description": "Deskripsi",
+      "descriptionOf": "Deskripsi, {subject}",
+      "details": "Detail",
+      "detailsOf": "Detail, {subject}",
+      "sectionTitle": "Judul bagian kustom",
+      "of": "{label}, {subject}",
+      "value": "{label}: {value}",
+      "shownText": "Teks di halaman",
+      "addLink": "Tambah tautan",
+      "addLevel": "Tambah tingkat",
+      "addDate": "Tambah tanggal",
+      "addStartDate": "Tambah tanggal mulai",
+      "addEndDate": "Tambah tanggal selesai",
+      "moveHint": "Pakai tombol panah untuk berpindah antar teks di bagian ini. Tekan Enter untuk mengedit.",
+      "fullName": "Nama lengkap"
     },
     "custom": {
       "defaultTitle": "Bagian khusus",

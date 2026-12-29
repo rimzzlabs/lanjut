@@ -7,11 +7,12 @@ import {
   FieldSet,
 } from "@lanjut/ui/components/field";
 import { CertificateIcon, PlusIcon } from "@phosphor-icons/react";
-import { useEffect } from "react";
+import { nanoid } from "nanoid";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SortableList } from "@/components/shared/sortable-list";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import {
   applyCertificationsValues,
@@ -19,15 +20,24 @@ import {
   type CertificationsFormValues,
   toCertificationsValues,
 } from "../resume-form-adapter-lists";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionCertificationsFormItem } from "./ed-section-certifications-form-item";
 
 function emptyCertification(): CertificationItemValues {
-  return { name: "", issuer: "", url: "" };
+  return { entryId: nanoid(), name: "", issuer: "", url: "" };
 }
 
 function initialValues(open: Resume | null): CertificationsFormValues {
   if (!open) return { certifications: [] };
   return toCertificationsValues(open);
+}
+
+function textPath(address: PageTextAddress, values: CertificationsFormValues) {
+  return entryPath<CertificationsFormValues>(
+    "certifications",
+    values.certifications,
+    address,
+  );
 }
 
 export function EditorSectionCertificationsForm() {
@@ -44,14 +54,11 @@ export function EditorSectionCertificationsForm() {
     name: "certifications",
   });
 
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen((resume) =>
-        applyCertificationsValues(resume, form.getValues()),
-      );
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen]);
+  useSectionFormSync({
+    form,
+    write: applyCertificationsValues,
+    pathOf: textPath,
+  });
 
   function handleReorder(from: number, to: number) {
     move(from, to);

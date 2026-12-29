@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface JurnalSectionHeadingProps {
@@ -10,7 +11,7 @@ export function JurnalSectionHeading(props: JurnalSectionHeadingProps) {
       level={2}
       className="resume-rule border-b-2 border-foreground pb-0.5 font-serif resume-title-base font-semibold"
     >
-      {props.title}
+      <ResumeField part="heading">{props.title}</ResumeField>
     </ResumeHeading>
   );
 }

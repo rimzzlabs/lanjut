@@ -240,6 +240,10 @@
             "description": "Lanjut ya está en chino simplificado. Elige 中文 en el menú de idioma, o cambia el idioma de un CV a chino: los títulos de sección y las fechas cambian con él, el PDF lleva una fuente china, y cada área de trabajo tiene su CV de ejemplo en chino."
           },
           {
+            "title": "Edita el texto en la página",
+            "description": "En una pantalla ancha, haz clic en cualquiera de tus textos en la página del CV y escribe ahí mismo: tu nombre, tus puestos, las empresas y las descripciones. Un clic al lado de un texto te lleva al más cercano. Haz clic en una fecha, un nivel o un contacto para cambiarlo. Selecciona texto en una descripción para usar negrita, cursiva, listas y enlaces. El panel lateral cambia a la vez, y deshacer sirve para los dos."
+          },
+          {
             "title": "Corrección de errores",
             "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. En el modo código, el texto en negrita o cursiva justo antes de un carácter chino ahora se vuelve a leer en negrita o cursiva. Si ves tu biblioteca como lista, ahora se abre directamente como lista, sin mostrar antes la cuadrícula. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio."
           }
@@ -1479,7 +1483,9 @@
       "startPlaceholder": "Fecha de inicio",
       "endDate": "Fin",
       "endPlaceholder": "Fecha de fin",
-      "present": "Actualidad"
+      "present": "Actualidad",
+      "month": "Mes",
+      "year": "Año"
     },
     "personal": {
       "accordionTitle": "Información personal",
@@ -1713,6 +1719,25 @@
       "linkPlaceholder": "https://example.com",
       "apply": "Aplicar",
       "removeLink": "Quitar enlace"
+    },
+    "pageText": {
+      "summary": "Resumen",
+      "custom": "Sección personalizada",
+      "description": "Descripción",
+      "descriptionOf": "Descripción, {subject}",
+      "details": "Detalles",
+      "detailsOf": "Detalles, {subject}",
+      "sectionTitle": "Título de la sección personalizada",
+      "of": "{label}, {subject}",
+      "value": "{label}: {value}",
+      "shownText": "Texto en la página",
+      "addLink": "Añadir enlace",
+      "addLevel": "Añadir nivel",
+      "addDate": "Añadir fecha",
+      "addStartDate": "Añadir fecha de inicio",
+      "addEndDate": "Añadir fecha de fin",
+      "moveHint": "Usa las flechas para moverte entre los textos de esta parte. Pulsa Intro para editar.",
+      "fullName": "Nombre completo"
     },
     "custom": {
       "defaultTitle": "Sección personalizada",

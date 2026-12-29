@@ -47,7 +47,8 @@ function typedUrl(link: HeaderLink, platform: LinkPlatform, typed: string) {
 interface HeaderLinksRowProps {
   link: HeaderLink;
   onChange: (link: HeaderLink) => void;
-  onRemove: () => void;
+  /** No button to remove the link without it. */
+  onRemove?: () => void;
   onBlur?: () => void;
 }
 
@@ -96,16 +97,18 @@ export function HeaderLinksRow(props: HeaderLinksRowProps) {
             onBlur={blur}
           />
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="shrink-0 text-muted-foreground"
-          aria-label={t("remove", { name })}
-          onClick={props.onRemove}
-        >
-          <XIcon />
-        </Button>
+        {props.onRemove && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="shrink-0 text-muted-foreground"
+            aria-label={t("remove", { name })}
+            onClick={props.onRemove}
+          >
+            <XIcon />
+          </Button>
+        )}
       </div>
       {unusable && <FieldError>{t("notAnAddress")}</FieldError>}
     </li>

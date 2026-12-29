@@ -1,4 +1,5 @@
 import { A } from "@mobily/ts-belt";
+import { ResumeField } from "../../resume-field";
 import { ResumeHeaderContact } from "../../resume-header-contact";
 import { ResumeHeaderPhoto } from "../../resume-header-photo";
 import { ResumeHeading } from "../../resume-heading";
@@ -13,11 +14,11 @@ export function TegasHeader(props: HeaderView) {
           level={1}
           className="font-serif resume-name-2xl font-bold"
         >
-          {props.fullName}
+          <ResumeField part="name">{props.fullName}</ResumeField>
         </ResumeHeading>
         {props.headline && (
           <p className="mt-1 resume-name-sm font-semibold text-muted-foreground">
-            {props.headline}
+            <ResumeField part="headline">{props.headline}</ResumeField>
           </p>
         )}
         {A.isNotEmpty(props.contacts) && (

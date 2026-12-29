@@ -2,6 +2,7 @@ import { SEED_RESUME } from "@lanjut/resume";
 import { O } from "@mobily/ts-belt";
 import { describe, expect, it } from "vitest";
 import {
+  dropStepsSince,
   EMPTY_HISTORY,
   followBackgroundMove,
   historyFor,
@@ -17,6 +18,34 @@ const titled = (title: string, revision = 1) => ({
   id: "a",
   title,
   revision,
+});
+
+describe("dropStepsSince", () => {
+  const mark = recordEdit(EMPTY_HISTORY, titled("one"), 1000);
+
+  it("forgets the steps of an edit that was taken back", () => {
+    const next = recordEdit(mark, titled("two"), 5000);
+    const later = recordEdit(next, titled("three"), 9000);
+    const kept = dropStepsSince(later, mark);
+    expect(kept.past.map((item) => item.title)).toEqual(["one"]);
+    expect(kept.future).toEqual([]);
+  });
+
+  it("gives an empty history back when the edit was the first one", () => {
+    expect(dropStepsSince(mark, EMPTY_HISTORY).past).toEqual([]);
+  });
+
+  it("keeps the redo steps when nothing changed since", () => {
+    const back = O.getExn(undoStep(mark, titled("two"))).history;
+    expect(dropStepsSince(back, back)).toBe(back);
+  });
+
+  it("starts a new step for the next edit", () => {
+    const kept = dropStepsSince(mark, mark);
+    const other = dropStepsSince(recordEdit(mark, titled("two"), 5000), mark);
+    expect(kept.groupUntil).toBe(mark.groupUntil);
+    expect(recordEdit(other, titled("x"), 5001).past).toHaveLength(2);
+  });
 });
 
 describe("undo and redo", () => {

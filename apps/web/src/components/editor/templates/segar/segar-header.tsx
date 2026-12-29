@@ -1,4 +1,5 @@
 import { A } from "@mobily/ts-belt";
+import { ResumeField } from "../../resume-field";
 import { ResumeHeaderContact } from "../../resume-header-contact";
 import { ResumeHeaderPhoto } from "../../resume-header-photo";
 import { ResumeHeading } from "../../resume-heading";
@@ -10,11 +11,11 @@ export function SegarHeader(props: HeaderView) {
       <ResumeHeaderPhoto header={props} />
       <div>
         <ResumeHeading level={1} className="resume-name-3xl tracking-tight">
-          {props.fullName}
+          <ResumeField part="name">{props.fullName}</ResumeField>
         </ResumeHeading>
         {props.headline && (
           <p className="mt-1 resume-name-sm font-semibold text-muted-foreground">
-            {props.headline}
+            <ResumeField part="headline">{props.headline}</ResumeField>
           </p>
         )}
         {A.isNotEmpty(props.contacts) && (

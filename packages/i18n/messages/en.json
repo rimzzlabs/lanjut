@@ -240,6 +240,10 @@
             "description": "Lanjut is now in Simplified Chinese too. Pick 中文 from the language menu, or set a résumé's language to Chinese: its section headings and dates change with it, the PDF carries a Chinese font, and every field of work has a Chinese sample résumé."
           },
           {
+            "title": "Edit text on the page",
+            "description": "Click any text of yours on the résumé page and type right there, on a wide screen: your name, job titles, companies, and descriptions. A click beside a text goes to the nearest one. Click a date, a level, or a contact to change it. Select text in a description for bold, italic, lists, and links. The side panel follows, and undo covers both."
+          },
+          {
             "title": "Bug fixes",
             "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. In the code mode, bold and italic text right before a Chinese character now reads back as bold or italic. A library that you keep as a list now opens as a list right away, without showing the grid first. PDF import reads more résumés correctly: custom sections such as publications or awards keep their entries, and links, places, and long titles come back where they belong."
           }
@@ -1479,7 +1483,9 @@
       "startPlaceholder": "Start date",
       "endDate": "End Date",
       "endPlaceholder": "End date",
-      "present": "Present"
+      "present": "Present",
+      "month": "Month",
+      "year": "Year"
     },
     "personal": {
       "accordionTitle": "Personal Information",
@@ -1713,6 +1719,25 @@
       "linkPlaceholder": "https://example.com",
       "apply": "Apply",
       "removeLink": "Remove link"
+    },
+    "pageText": {
+      "summary": "Summary",
+      "custom": "Custom section",
+      "description": "Description",
+      "descriptionOf": "Description, {subject}",
+      "details": "Details",
+      "detailsOf": "Details, {subject}",
+      "sectionTitle": "Title of custom section",
+      "of": "{label}, {subject}",
+      "value": "{label}: {value}",
+      "shownText": "Text on the page",
+      "addLink": "Add link",
+      "addLevel": "Add level",
+      "addDate": "Add date",
+      "addStartDate": "Add start date",
+      "addEndDate": "Add end date",
+      "moveHint": "Use the arrow keys to move between the texts of this part. Press Enter to edit.",
+      "fullName": "Full name"
     },
     "custom": {
       "defaultTitle": "Custom section",

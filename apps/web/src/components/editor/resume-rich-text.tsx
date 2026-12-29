@@ -1,15 +1,36 @@
 import type { InlineRun, RichBlock } from "@lanjut/resume/rich-content";
 import { cn } from "@lanjut/ui/lib/utils";
 import { A } from "@mobily/ts-belt";
-import { createContext, use } from "react";
+import { type ComponentType, createContext, type ReactNode, use } from "react";
+
+export interface ResumeTextSlotProps {
+  className: string;
+  children: ReactNode;
+}
+
+/**
+ * Draws the box of a text in place of the plain one, on a page that the person
+ * edits (`PageTextFrame`). Off by default, so the exports, the thumbnails, and
+ * the measure layer draw the plain text.
+ */
+export const ResumeTextSlotContext =
+  createContext<ComponentType<ResumeTextSlotProps> | null>(null);
+
+// In a text box, a link is part of the text: Tab skips it, and a drag selects.
+const LINK_IN_SLOT = { tabIndex: -1, draggable: false };
 
 function RichRun(props: InlineRun) {
+  const inSlot = use(ResumeTextSlotContext) !== null;
   let node: React.ReactNode = props.text;
   if (props.bold) node = <strong className="font-semibold">{node}</strong>;
   if (props.italic) node = <em>{node}</em>;
   if (props.href) {
     node = (
-      <a href={props.href} className="resume-link underline">
+      <a
+        href={props.href}
+        className="resume-link underline"
+        {...(inSlot && LINK_IN_SLOT)}
+      >
         {node}
       </a>
     );
@@ -80,9 +101,11 @@ interface ResumeRichTextProps {
  */
 export function ResumeRichText(props: ResumeRichTextProps) {
   const textMarkers = use(TextListMarkersContext);
+  const Slot = use(ResumeTextSlotContext);
   if (A.isEmpty(props.blocks)) return null;
+  const Box = Slot ?? "div";
   return (
-    <div
+    <Box
       className={cn(
         // The document's resolved line height (see resumeTypographyStyle), so
         // the on-screen body rhythm matches the PDF page's.
@@ -121,6 +144,6 @@ export function ResumeRichText(props: ResumeRichTextProps) {
           </p>
         );
       })}
-    </div>
+    </Box>
   );
 }

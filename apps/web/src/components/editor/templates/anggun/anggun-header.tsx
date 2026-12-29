@@ -1,8 +1,8 @@
 import { A } from "@mobily/ts-belt";
 import { Fragment } from "react";
+import { ResumeField } from "../../resume-field";
 import { ResumeHeaderPhoto } from "../../resume-header-photo";
 import { ResumeHeading } from "../../resume-heading";
-import { ResumeOptionalLink } from "../../resume-optional-link";
 import type { HeaderView } from "../../resume-preview";
 
 export function AnggunHeader(props: HeaderView) {
@@ -10,11 +10,11 @@ export function AnggunHeader(props: HeaderView) {
     <header className="text-center font-serif [font-kerning:none]">
       <ResumeHeaderPhoto header={props} className="mx-auto mb-2" />
       <ResumeHeading level={1} className="resume-name-3xl">
-        {props.fullName}
+        <ResumeField part="name">{props.fullName}</ResumeField>
       </ResumeHeading>
       {props.headline && (
         <p className="mt-0.5 resume-name-sm italic text-muted-foreground">
-          {props.headline}
+          <ResumeField part="headline">{props.headline}</ResumeField>
         </p>
       )}
       {A.isNotEmpty(props.contacts) && (
@@ -22,13 +22,15 @@ export function AnggunHeader(props: HeaderView) {
           {props.contacts.map((contact, index) => (
             <Fragment key={contact.id}>
               {index > 0 && <span aria-hidden> · </span>}
-              <ResumeOptionalLink
+              <ResumeField
+                part="contact"
+                itemId={contact.id}
                 href={contact.href}
                 className="underline"
                 wrapPlain
               >
                 {contact.value}
-              </ResumeOptionalLink>
+              </ResumeField>
             </Fragment>
           ))}
         </p>

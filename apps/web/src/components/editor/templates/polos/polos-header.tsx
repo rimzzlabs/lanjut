@@ -1,8 +1,8 @@
 import { A } from "@mobily/ts-belt";
 import { Fragment } from "react";
+import { ResumeField } from "../../resume-field";
 import { ResumeHeaderPhoto } from "../../resume-header-photo";
 import { ResumeHeading } from "../../resume-heading";
-import { ResumeOptionalLink } from "../../resume-optional-link";
 import type { HeaderView } from "../../resume-preview";
 
 export function PolosHeader(props: HeaderView) {
@@ -11,10 +11,12 @@ export function PolosHeader(props: HeaderView) {
       <ResumeHeaderPhoto header={props} />
       <div>
         <ResumeHeading level={1} className="resume-name-2xl font-bold">
-          {props.fullName}
+          <ResumeField part="name">{props.fullName}</ResumeField>
         </ResumeHeading>
         {props.headline && (
-          <p className="mt-0.5 resume-name-sm">{props.headline}</p>
+          <p className="mt-0.5 resume-name-sm">
+            <ResumeField part="headline">{props.headline}</ResumeField>
+          </p>
         )}
         {A.isNotEmpty(props.contacts) && (
           <p className="mt-1 resume-body-xs">
@@ -22,9 +24,14 @@ export function PolosHeader(props: HeaderView) {
               <Fragment key={contact.id}>
                 {index > 0 && <span aria-hidden> | </span>}
                 <span className="whitespace-nowrap">
-                  <ResumeOptionalLink href={contact.href} className="underline">
+                  <ResumeField
+                    part="contact"
+                    itemId={contact.id}
+                    href={contact.href}
+                    className="underline"
+                  >
                     {contact.value}
-                  </ResumeOptionalLink>
+                  </ResumeField>
                 </span>
               </Fragment>
             ))}

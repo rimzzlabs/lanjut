@@ -307,6 +307,174 @@
   }
 }
 
+/* A text of the résumé page while the person edits it. It must break its lines
+   where the printed text does, so it undoes what TipTap injects for its editors
+   (no ligatures, spaces that take room at the end of a line). Unlayered on
+   purpose: TipTap's rules are, too. */
+.ProseMirror.page-text {
+  white-space: pre-wrap;
+  overflow-wrap: inherit;
+  font-variant-ligatures: inherit;
+  font-feature-settings: inherit;
+  caret-color: var(--primary);
+}
+.ProseMirror.page-text[data-caret-drawn] {
+  caret-color: transparent;
+}
+/* The caret of a text on the page. A native one has no width to set. */
+.page-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.5px;
+  border-radius: 1px;
+  background-color: var(--primary);
+  pointer-events: none;
+}
+:root:not([data-motion="reduce"]) .page-caret {
+  animation: page-caret 1.06s step-end infinite;
+}
+@keyframes page-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@media (forced-colors: active) {
+  .page-caret {
+    background-color: CanvasText;
+  }
+}
+/* An empty text shares its line with others. The break that the editor keeps in
+   it would start a new line, so the text becomes a box with that break inside. */
+.ProseMirror.page-text.inline:has(> br.ProseMirror-trailingBreak:only-child) {
+  display: inline-block;
+}
+.ProseMirror.page-text.inline[data-placeholder]:has(
+    > br.ProseMirror-trailingBreak:only-child
+  ) {
+  text-align: start;
+  white-space: nowrap;
+}
+.ProseMirror.page-text.inline[data-placeholder]:has(
+    > br.ProseMirror-trailingBreak:only-child
+  )::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--color-neutral-500);
+  pointer-events: none;
+}
+.page-text-empty {
+  white-space: nowrap;
+}
+.page-text-empty::before {
+  content: attr(data-placeholder);
+  color: var(--color-neutral-500);
+}
+.page-text a {
+  text-decoration-line: underline;
+}
+[data-link-color] .page-text a {
+  color: var(--resume-link-color);
+}
+/* The page prints a list item with several paragraphs, or a list in it, as one run. */
+.page-text li > p:not(:only-child),
+.page-text li :is(ul, ol, li) {
+  display: inline;
+  padding: 0;
+}
+/* A value on the page that opens a popover. It shows that by its color only, so
+   no text moves. */
+.page-field {
+  cursor: pointer;
+  border-radius: 2px;
+  outline: none;
+  box-decoration-break: clone;
+}
+.page-field,
+.page-field-add {
+  --page-field-fill: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --page-field-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' fill='none' stroke='%23404040' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m208 96-80 80-80-80'/%3E%3C/svg%3E");
+}
+.page-field:is(
+    :hover,
+    :focus-visible:not([data-quiet]),
+    [aria-expanded="true"]
+  ) {
+  background-color: var(--page-field-fill);
+  box-shadow: 0 0 0 2px var(--page-field-fill);
+}
+.page-field:focus-visible:not([data-quiet]) {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+/* A date or a level. The chevron stands outside the line, over what follows. */
+.page-field-menu {
+  position: relative;
+}
+.page-field-menu:is(
+    :hover,
+    :focus-visible:not([data-quiet]),
+    [aria-expanded="true"]
+  )::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block: -2px;
+  left: 100%;
+  width: 1.1em;
+  border-radius: 0 2px 2px 0;
+  background:
+    var(--page-field-chevron) center / 0.75em no-repeat,
+    linear-gradient(var(--page-field-fill), var(--page-field-fill)),
+    white;
+}
+/* As specific as the rule above, which it changes. */
+.page-field.page-field-menu.page-field-menu-before::after {
+  right: 100%;
+  left: auto;
+  border-radius: 2px 0 0 2px;
+}
+/* Adds a date or a level that the entry does not have. It takes no room. */
+.page-field-add {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0 0.375em;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--page-field-fill), var(--page-field-fill)), white;
+  color: var(--muted-foreground);
+  font-weight: 400;
+  font-style: normal;
+  white-space: nowrap;
+  cursor: pointer;
+  opacity: 0;
+  outline: none;
+  transform: translateY(-50%);
+}
+:is(article, li):is(:hover, :focus-within) .page-field-add,
+.page-field-add[aria-expanded="true"] {
+  opacity: 1;
+}
+/* A finger does not hover. */
+@media (hover: none) {
+  .page-field-add {
+    opacity: 1;
+  }
+}
+.page-field-add:focus-visible:not([data-quiet]) {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+.page-text-unprinted {
+  font-size: 0;
+  letter-spacing: 0;
+}
+
 /* Fit sonner's fixed icon slot to the countdown ring and add a gap. Unlayered on
    purpose: sonner injects [data-icon] unlayered, which beats any @layer rule. */
 [data-sonner-toast][data-styled="true"].resume-delete-toast [data-icon] {

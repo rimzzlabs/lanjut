@@ -4,6 +4,7 @@ import type {
   ResumeIndexEntry,
   SectionOrderPreset,
 } from "@lanjut/resume";
+import type { UndoHistory } from "../undo-history";
 import type { CreateResumeOptions } from "./new-resume";
 
 type IndexStatus = "idle" | "loading" | "ready" | "error";
@@ -81,6 +82,11 @@ export interface ResumeStoreState {
   /** Apply an edit to the open document; schedules a debounced persist. */
   updateOpen: (update: (resume: Resume) => Resume) => void;
   /** Rewind the open document one undo step; no-op when the history is empty. */
+  /**
+   * Takes an edit back: applies `update` with no step of its own, and forgets
+   * the steps since `mark` (`markUndoHistory`).
+   */
+  takeBackOpen: (update: (resume: Resume) => Resume, mark: UndoHistory) => void;
   undo: () => void;
   /** Reapply the last undone step; no-op when nothing was undone. */
   redo: () => void;

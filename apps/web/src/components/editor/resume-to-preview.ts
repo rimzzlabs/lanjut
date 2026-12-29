@@ -7,6 +7,7 @@ import {
 import { headerLinks } from "@lanjut/resume/header-links";
 import { RESUME_LABELS } from "@lanjut/resume/labels";
 import { type LevelSectionType, levelLabel } from "@lanjut/resume/levels";
+import { joinName } from "@lanjut/resume/person-name";
 import {
   type RichBlock,
   tiptapToRichBlocks,
@@ -26,6 +27,7 @@ import type {
 } from "@lanjut/resume/types";
 import { A, O, pipe, S } from "@mobily/ts-belt";
 import { resolveFont } from "@/lib/fonts";
+import { isFamilyNameFirst, readName } from "@/lib/page-text";
 import { localizeDateValue } from "./month-year-menu/month-year-menu-data";
 import type {
   ContactView,
@@ -155,18 +157,9 @@ function present(
   return S.isEmpty(value) ? [] : [view(value)];
 }
 
-function headerName(resume: Resume): string {
-  const first = plain(resume.header.fields.firstName);
-  const last = plain(resume.header.fields.lastName);
-  if (RESUME_LABELS[resume.language].familyNameFirst) {
-    return joinPresent([last, first], "");
-  }
-  return joinPresent([first, last], " ");
-}
-
 function toHeaderView(resume: Resume): HeaderView {
   const fields = resume.header.fields;
-  const fullName = headerName(resume);
+  const fullName = joinName(readName(resume), isFamilyNameFirst(resume));
 
   const location = joinPresent(
     [plain(fields.city), plain(fields.province), plain(fields.country)],

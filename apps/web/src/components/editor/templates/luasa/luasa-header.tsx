@@ -1,8 +1,8 @@
 import { A } from "@mobily/ts-belt";
 import { Fragment } from "react";
+import { ResumeField } from "../../resume-field";
 import { ResumeHeaderPhoto } from "../../resume-header-photo";
 import { ResumeHeading } from "../../resume-heading";
-import { ResumeOptionalLink } from "../../resume-optional-link";
 import type { HeaderView } from "../../resume-preview";
 
 export function LuasaHeader(props: HeaderView) {
@@ -14,11 +14,11 @@ export function LuasaHeader(props: HeaderView) {
           level={1}
           className="font-serif resume-name-2xl uppercase tracking-[0.08em]"
         >
-          {props.fullName}
+          <ResumeField part="name">{props.fullName}</ResumeField>
         </ResumeHeading>
         {props.headline && (
           <p className="mt-0.5 font-serif resume-name-sm text-muted-foreground">
-            {props.headline}
+            <ResumeField part="headline">{props.headline}</ResumeField>
           </p>
         )}
         {A.isNotEmpty(props.contacts) && (
@@ -26,13 +26,15 @@ export function LuasaHeader(props: HeaderView) {
             {props.contacts.map((contact, index) => (
               <Fragment key={contact.id}>
                 {index > 0 && <span aria-hidden> • </span>}
-                <ResumeOptionalLink
+                <ResumeField
+                  part="contact"
+                  itemId={contact.id}
                   href={contact.href}
                   className="underline"
                   wrapPlain
                 >
                   {contact.value}
-                </ResumeOptionalLink>
+                </ResumeField>
               </Fragment>
             ))}
           </p>

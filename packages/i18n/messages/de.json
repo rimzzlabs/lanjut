@@ -240,6 +240,10 @@
             "description": "Lanjut gibt es jetzt auch auf vereinfachtem Chinesisch. Wähle 中文 im Sprachmenü oder stelle die Sprache eines Lebenslaufs auf Chinesisch: Abschnittsüberschriften und Datumsangaben ändern sich mit, das PDF bringt eine chinesische Schrift mit, und jedes Fachgebiet hat einen chinesischen Beispiel-Lebenslauf."
           },
           {
+            "title": "Text direkt auf der Seite bearbeiten",
+            "description": "Klicke auf einem breiten Bildschirm auf einen beliebigen Text von dir im Lebenslauf und schreib direkt dort: Name, Positionen, Unternehmen und Beschreibungen. Ein Klick neben einen Text führt zum nächstgelegenen. Klicke auf ein Datum, ein Niveau oder einen Kontakt, um es zu ändern. Markiere Text in einer Beschreibung für Fett, Kursiv, Listen und Links. Das Seitenpanel zieht mit, und Rückgängig gilt für beides."
+          },
+          {
             "title": "Fehlerbehebungen",
             "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Im Code-Modus wird fetter oder kursiver Text direkt vor einem chinesischen Zeichen jetzt wieder fett oder kursiv gelesen. Wenn du deine Bibliothek als Liste anzeigst, öffnet sie sich jetzt sofort als Liste, ohne vorher das Raster zu zeigen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz."
           }
@@ -1479,7 +1483,9 @@
       "startPlaceholder": "Beginn",
       "endDate": "Ende",
       "endPlaceholder": "Ende",
-      "present": "heute"
+      "present": "heute",
+      "month": "Monat",
+      "year": "Jahr"
     },
     "personal": {
       "accordionTitle": "Persönliche Angaben",
@@ -1713,6 +1719,25 @@
       "linkPlaceholder": "https://example.com",
       "apply": "Übernehmen",
       "removeLink": "Link entfernen"
+    },
+    "pageText": {
+      "summary": "Profil",
+      "custom": "Eigener Abschnitt",
+      "description": "Beschreibung",
+      "descriptionOf": "Beschreibung, {subject}",
+      "details": "Details",
+      "detailsOf": "Details, {subject}",
+      "sectionTitle": "Titel des eigenen Abschnitts",
+      "of": "{label}, {subject}",
+      "value": "{label}: {value}",
+      "shownText": "Text auf der Seite",
+      "addLink": "Link hinzufügen",
+      "addLevel": "Niveau hinzufügen",
+      "addDate": "Datum hinzufügen",
+      "addStartDate": "Startdatum hinzufügen",
+      "addEndDate": "Enddatum hinzufügen",
+      "moveHint": "Wechsle mit den Pfeiltasten zwischen den Texten in diesem Teil. Drücke die Eingabetaste, um zu bearbeiten.",
+      "fullName": "Vollständiger Name"
     },
     "custom": {
       "defaultTitle": "Eigener Abschnitt",

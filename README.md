@@ -28,6 +28,7 @@ Customization applies to how the resume looks. It does not extend to layouts tha
 - Résumé tabs in the editor: keep several résumés open, switch between them, and open a saved one or create a new one with the + beside the tabs. Drag a tab to change the order. Double-click a tab to rename its résumé, or open its menu to duplicate, close, or delete it. Lanjut saves before a switch and asks before it closes a tab with unsaved work. Each tab keeps its undo steps, and the tabs come back after a reload
 - Print-accurate A4 preview with automatic pagination
 - Rich text editing per field, scoped to ATS-safe formatting (bold, italic, lists, links), with undo and redo per field
+- Edit every text on the résumé page itself, on a wide screen: click a text and type, or click a date, a level, or a contact and pick or change it. The headings of the standard sections stay fixed, because hiring software looks for them
 - Optional company context for experience and internship entries, shown before achievements in every preview and export
 - Document-level undo and redo across every edit (typing, reorder, layout, settings), from the bar under the page or Ctrl/Cmd+Z
 - Optional header photo (off by default): add a portrait in Personal Information (choose a file, paste an image, or drop one on the field) and every template places it to match its own layout; exports embed it without affecting how parsers read the text

@@ -50,6 +50,7 @@ export function applyCustomBodyValues(
 }
 
 export interface CustomListItemValues {
+  entryId: string;
   title: string;
   subtitle: string;
   startDate: string;
@@ -66,6 +67,7 @@ export function toCustomListValues(section: Section): CustomListFormValues {
     entries: pipe(
       section.entries,
       A.map((entry) => ({
+        entryId: entry.id,
         title: plainValue(entry.fields.title),
         subtitle: plainValue(entry.fields.subtitle),
         startDate: plainValue(entry.fields.startDate),
@@ -87,8 +89,8 @@ export function applyCustomListValues(
     if (O.isNone(section) || section.type !== "custom") return resume;
     const entries = pipe(
       values.entries,
-      A.mapWithIndex((index, item) => ({
-        id: entryId(section, index),
+      A.map((item) => ({
+        id: item.entryId,
         fields: {
           title: plain(item.title),
           subtitle: plain(item.subtitle),

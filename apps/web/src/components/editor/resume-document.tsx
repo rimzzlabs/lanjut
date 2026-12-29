@@ -1,10 +1,17 @@
 import type { TemplateId } from "@lanjut/resume/templates";
 import { A, D, O, pipe } from "@mobily/ts-belt";
 import { AnimatePresence } from "motion/react";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  type ComponentType,
+  type ReactNode,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useTranslations } from "use-intl";
 import { ResumeAnimatedBlock } from "./resume-animated-block";
-import { buildResumeBlocks } from "./resume-blocks";
+import { buildResumeBlocks, type ResumeBlock } from "./resume-blocks";
 import { resumeColorAttributes } from "./resume-colors";
 import {
   ResumeFontFaces,
@@ -14,12 +21,18 @@ import {
 import { A4, CONTENT_HEIGHT_PX, CONTENT_WIDTH_PX } from "./resume-geometry";
 import { ResumePage } from "./resume-page";
 import { paginate } from "./resume-paginate";
-import type { ResumePreview } from "./resume-preview";
+import type { HeaderView, ResumePreview } from "./resume-preview";
 import { TEMPLATE_BLOCK_VIEWS } from "./templates/template-block-view";
 
 interface ResumeDocumentProps {
   resume: ResumePreview;
   template: TemplateId;
+  /** Goes around each block on the visible pages, never in the measure layer. */
+  BlockFrame?: ComponentType<{ blockId: string; children: ReactNode }>;
+  /** The header on the visible pages. The measure layer and the breaks keep the résumé's. */
+  screenHeader?: HeaderView;
+  /** The block that the person types in. It changes page with no motion. */
+  liveBlockId?: string;
 }
 
 /** Vertical gap between stacked pages (matches the `gap-6` on the page stack). */
@@ -41,6 +54,7 @@ export function ResumeDocument(props: ResumeDocumentProps) {
   const t = useTranslations("ui");
   const blocks = useMemo(() => buildResumeBlocks(props.resume), [props.resume]);
   const BlockView = TEMPLATE_BLOCK_VIEWS[props.template];
+  const { BlockFrame } = props;
   const measureRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   // Null until the first measure, which runs before the first paint.
@@ -101,6 +115,11 @@ export function ResumeDocument(props: ResumeDocumentProps) {
     [blocks, heights],
   );
 
+  const onScreen = (block: ResumeBlock): ResumeBlock => {
+    if (block.kind !== "header" || !props.screenHeader) return block;
+    return { ...block, header: props.screenHeader };
+  };
+
   const scale =
     availableWidth > 0 ? Math.min(1, availableWidth / A4.widthPx) : 1;
   const naturalHeight =
@@ -159,18 +178,26 @@ export function ResumeDocument(props: ResumeDocumentProps) {
                 key={index}
                 page={index + 1}
                 total={A.length(pages)}
+                fixed={BlockFrame !== undefined}
                 label={t("pageOf", { page: index + 1, total: A.length(pages) })}
               >
                 <AnimatePresence initial={false} mode="popLayout">
-                  {pageBlocks.map((block, blockIndex) => (
+                  {A.map(pageBlocks, onScreen).map((block, blockIndex) => (
                     <ResumeAnimatedBlock
                       key={block.id}
                       layoutDependency={signature}
+                      still={block.id === props.liveBlockId}
                       style={{
                         marginTop: blockIndex === 0 ? 0 : block.gapBefore,
                       }}
                     >
-                      <BlockView block={block} />
+                      {BlockFrame ? (
+                        <BlockFrame blockId={block.id}>
+                          <BlockView block={block} />
+                        </BlockFrame>
+                      ) : (
+                        <BlockView block={block} />
+                      )}
                     </ResumeAnimatedBlock>
                   ))}
                 </AnimatePresence>

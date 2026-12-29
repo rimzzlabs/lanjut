@@ -8,11 +8,12 @@ import {
 } from "@lanjut/ui/components/field";
 import { A, O } from "@mobily/ts-belt";
 import { LightningIcon, PlusIcon } from "@phosphor-icons/react";
-import { useEffect } from "react";
+import { nanoid } from "nanoid";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SortableList } from "@/components/shared/sortable-list";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import {
   applySkillsValues,
@@ -20,17 +21,22 @@ import {
   type SkillsFormValues,
   toSkillsValues,
 } from "../resume-form-adapter-lists";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionSkillsFormItem } from "./ed-section-skills-form-item";
 import { SkillsColumnsToggle } from "./skills-columns-toggle";
 import { SkillsProficiencyToggle } from "./skills-proficiency-toggle";
 
 function emptySkill(): SkillItemValues {
-  return { name: "", level: "" };
+  return { entryId: nanoid(), name: "", level: "" };
 }
 
 function initialValues(open: Resume | null): SkillsFormValues {
   if (!open) return { skills: [] };
   return toSkillsValues(open);
+}
+
+function textPath(address: PageTextAddress, values: SkillsFormValues) {
+  return entryPath<SkillsFormValues>("skills", values.skills, address);
 }
 
 export function EditorSectionSkillsForm() {
@@ -52,12 +58,7 @@ export function EditorSectionSkillsForm() {
     name: "skills",
   });
 
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen((resume) => applySkillsValues(resume, form.getValues()));
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen]);
+  useSectionFormSync({ form, write: applySkillsValues, pathOf: textPath });
 
   function handleReorder(from: number, to: number) {
     move(from, to);

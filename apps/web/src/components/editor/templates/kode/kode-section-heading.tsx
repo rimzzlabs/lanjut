@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface KodeSectionHeadingProps {
@@ -10,7 +11,7 @@ export function KodeSectionHeading(props: KodeSectionHeadingProps) {
       level={2}
       className="resume-rule border-b border-dotted border-muted-foreground/60 pb-1 font-mono resume-title-xs font-bold uppercase"
     >
-      {props.title}
+      <ResumeField part="heading">{props.title}</ResumeField>
     </ResumeHeading>
   );
 }

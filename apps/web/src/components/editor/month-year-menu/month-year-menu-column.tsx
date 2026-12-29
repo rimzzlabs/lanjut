@@ -10,6 +10,7 @@ interface MonthYearMenuColumnProps {
   value: string | undefined;
   onSelect: (value: string) => void;
   className?: string;
+  label?: string;
 }
 
 export function MonthYearMenuColumn(props: MonthYearMenuColumnProps) {
@@ -22,6 +23,7 @@ export function MonthYearMenuColumn(props: MonthYearMenuColumnProps) {
     >
       {/* closeOnClick=false keeps the menu open so both columns can be picked. */}
       <DropdownMenuRadioGroup
+        aria-label={props.label}
         value={props.value ?? ""}
         onValueChange={(value) => props.onSelect(String(value))}
       >

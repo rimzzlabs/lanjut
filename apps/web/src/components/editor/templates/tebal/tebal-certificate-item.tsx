@@ -1,5 +1,5 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeArticle, ResumeHeading } from "../../resume-heading";
-import { ResumeOptionalLink } from "../../resume-optional-link";
 
 import type { CertificateItemView } from "../../resume-preview";
 
@@ -8,9 +8,9 @@ export function TebalCertificateItem(props: CertificateItemView) {
     <ResumeArticle>
       <div className="flex items-baseline justify-between gap-4">
         <ResumeHeading level={3} className="resume-body-sm font-bold">
-          <ResumeOptionalLink href={props.href} className="underline">
+          <ResumeField part="title" href={props.href} className="underline">
             {props.title}
-          </ResumeOptionalLink>
+          </ResumeField>
         </ResumeHeading>
         {(props.startDate || props.endDate) && (
           <span className="shrink-0 resume-body-xs font-semibold text-muted-foreground">
@@ -19,7 +19,7 @@ export function TebalCertificateItem(props: CertificateItemView) {
         )}
       </div>
       <p className="resume-body-xs font-medium text-muted-foreground">
-        {props.issuer}
+        <ResumeField part="subtitle">{props.issuer}</ResumeField>
       </p>
     </ResumeArticle>
   );

@@ -6,6 +6,7 @@ import {
   type LinkPlatform,
   MAX_HEADER_LINKS,
 } from "../header-links";
+import { type PersonName, splitChineseName, splitName } from "../person-name";
 import { cleanUrl, findUrls, isUrlToken, type PdfLink, urlKey } from "./links";
 import { isLinkLine, type LinkLineRules, plain } from "./parse-rich-lines";
 
@@ -47,43 +48,10 @@ function looksLikeLocation(line: string): boolean {
   );
 }
 
-// Two-character Chinese family names. Every other family name is one character.
-const CHINESE_DOUBLE_SURNAMES: ReadonlySet<string> = new Set([
-  "欧阳",
-  "司马",
-  "上官",
-  "诸葛",
-  "东方",
-  "皇甫",
-  "令狐",
-  "慕容",
-  "尉迟",
-  "长孙",
-  "宇文",
-  "司徒",
-]);
-
-// A Chinese name prints the family name first, with no space: "林晓雯".
-function splitChineseName(name: string): { first: string; last: string } {
-  const surname = CHINESE_DOUBLE_SURNAMES.has(S.slice(name, 0, 2)) ? 2 : 1;
-  return {
-    last: S.slice(name, 0, surname),
-    first: S.sliceToEnd(name, surname),
-  };
-}
-
-function splitName(fullName: string): { first: string; last: string } {
+function readName(fullName: string): PersonName {
   const trimmed = S.trim(fullName);
   if (/^\p{Script=Han}{2,4}$/u.test(trimmed)) return splitChineseName(trimmed);
-  const parts = pipe(
-    fullName,
-    S.trim,
-    S.splitByRe(/\s+/),
-    A.filter(G.isString),
-    A.reject(S.isEmpty),
-  );
-  const [first = "", ...rest] = parts;
-  return { first, last: A.join(rest, " ") };
+  return splitName(trimmed);
 }
 
 export type Fields = Record<FieldKey, Field>;
@@ -95,8 +63,8 @@ function setPlain(key: FieldKey, value: O.Option<string>) {
 
 function nameFields(nameLine: O.Option<string>): Fields {
   if (O.isNone(nameLine)) return {};
-  const { first, last } = splitName(nameLine);
-  return { firstName: plain(first), lastName: plain(last) };
+  const { firstName, lastName } = readName(nameLine);
+  return { firstName: plain(firstName), lastName: plain(lastName) };
 }
 
 function locationFields(locationLine: O.Option<string>): Fields {

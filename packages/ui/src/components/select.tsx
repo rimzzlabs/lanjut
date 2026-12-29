@@ -61,15 +61,22 @@ function SelectContent({
   align = "center",
   alignOffset = 0,
   alignItemWithTrigger = true,
+  anchor,
   ...props
 }: SelectPrimitive.Popup.Props &
   Pick<
     SelectPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
+    | "align"
+    | "alignOffset"
+    | "anchor"
+    | "side"
+    | "sideOffset"
+    | "alignItemWithTrigger"
   >) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
+        anchor={anchor}
         side={side}
         sideOffset={sideOffset}
         align={align}

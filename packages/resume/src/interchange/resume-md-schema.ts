@@ -9,6 +9,7 @@ import {
   type SectionType,
 } from "..";
 import { LINK_PLATFORMS, type LinkPlatform } from "../header-links";
+import type { PersonName } from "../person-name";
 
 // The rules that the Markdown form of a résumé shares between its writer and
 // its reader. docs/markdown-dialect.md describes them for people.
@@ -255,11 +256,6 @@ export function writeHeadingAttributes(attributes: HeadingAttributes): string {
   );
   if (A.isEmpty(words)) return "";
   return ` {${A.join(words, " ")}}`;
-}
-
-export interface PersonName {
-  firstName: string;
-  lastName: string;
 }
 
 /**

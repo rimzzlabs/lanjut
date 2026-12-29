@@ -22,6 +22,7 @@ import { create } from "zustand";
 import { isEditFrozen } from "../edit-lock";
 import { keepTabs } from "../resume-tabs";
 import {
+  dropStepsSince,
   EMPTY_HISTORY,
   followBackgroundMove,
   forgetHistory,
@@ -55,6 +56,11 @@ import { useSaveStatusStore } from "./save-status-store";
 // `canUndo` and `canRedo` mirror the open one into reactive state.
 let undoHistory: UndoHistory = EMPTY_HISTORY;
 let parkedHistories: ParkedHistories = {};
+
+/** The undo steps now, to come back to with `takeBackOpen`. */
+export function markUndoHistory(): UndoHistory {
+  return undoHistory;
+}
 
 export function resetUndoHistory(): void {
   undoHistory = EMPTY_HISTORY;
@@ -312,6 +318,24 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
     if (updated === current) return;
     const next = { ...updated, updatedAt: new Date().toISOString() };
     undoHistory = recordEdit(undoHistory, current, Date.now());
+    set((state) => ({
+      open: next,
+      index: syncIndexEntry(state.index, next),
+      ...undoFlags(undoHistory),
+    }));
+    scheduleOpenResumePersist();
+  },
+
+  takeBackOpen(update, mark) {
+    const current = get().open;
+    if (!current || isEditFrozen("resume", current.id)) return;
+    const updated = update(current);
+    undoHistory = dropStepsSince(undoHistory, mark);
+    if (updated === current) {
+      set(undoFlags(undoHistory));
+      return;
+    }
+    const next = { ...updated, updatedAt: new Date().toISOString() };
     set((state) => ({
       open: next,
       index: syncIndexEntry(state.index, next),

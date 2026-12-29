@@ -1,5 +1,5 @@
 import { ResumeContactIcon } from "./resume-contact-icon";
-import { ResumeOptionalLink } from "./resume-optional-link";
+import { ResumeField } from "./resume-field";
 import type { ContactView } from "./resume-preview";
 
 export function ResumeHeaderContact(
@@ -13,9 +13,15 @@ export function ResumeHeaderContact(
         show={props.showIcons}
         className="text-muted-foreground"
       />
-      <ResumeOptionalLink href={props.href} className="underline" wrapPlain>
+      <ResumeField
+        part="contact"
+        itemId={props.id}
+        href={props.href}
+        className="underline"
+        wrapPlain
+      >
         {props.value}
-      </ResumeOptionalLink>
+      </ResumeField>
     </li>
   );
 }

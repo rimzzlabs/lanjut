@@ -1,14 +1,10 @@
 import { updateSectionById, updateSections } from "@lanjut/resume";
 import type { Entry, Resume } from "@lanjut/resume/types";
 import { A, F, O, pipe } from "@mobily/ts-belt";
-import {
-  entryId,
-  plain,
-  plainValue,
-  sectionOfType,
-} from "./resume-form-adapter-shared";
+import { plain, plainValue, sectionOfType } from "./resume-form-adapter-shared";
 
 export interface SkillItemValues {
+  entryId: string;
   name: string;
   level: string;
 }
@@ -18,6 +14,7 @@ export interface SkillsFormValues {
 }
 
 export interface CertificationItemValues {
+  entryId: string;
   name: string;
   issuer: string;
   url: string;
@@ -28,6 +25,7 @@ export interface CertificationsFormValues {
 }
 
 export interface LanguageItemValues {
+  entryId: string;
   name: string;
   level: string;
 }
@@ -50,6 +48,7 @@ export function toSkillsValues(resume: Resume): SkillsFormValues {
     skills: pipe(
       skillsEntries(resume),
       A.map((entry) => ({
+        entryId: entry.id,
         name: plainValue(entry.fields.name),
         level: plainValue(entry.fields.level),
       })),
@@ -66,8 +65,8 @@ export function applySkillsValues(
   if (O.isNone(section)) return resume;
   const entries = pipe(
     values.skills,
-    A.mapWithIndex((index, item) => ({
-      id: entryId(section, index),
+    A.map((item) => ({
+      id: item.entryId,
       fields: { name: plain(item.name), level: plain(item.level) },
     })),
   );
@@ -93,6 +92,7 @@ export function toCertificationsValues(
     certifications: pipe(
       certificationEntries(resume),
       A.map((entry) => ({
+        entryId: entry.id,
         name: plainValue(entry.fields.name),
         issuer: plainValue(entry.fields.issuer),
         url: plainValue(entry.fields.url),
@@ -110,8 +110,8 @@ export function applyCertificationsValues(
   if (O.isNone(section)) return resume;
   const entries = pipe(
     values.certifications,
-    A.mapWithIndex((index, item) => ({
-      id: entryId(section, index),
+    A.map((item) => ({
+      id: item.entryId,
       fields: {
         name: plain(item.name),
         issuer: plain(item.issuer),
@@ -139,6 +139,7 @@ export function toLanguagesValues(resume: Resume): LanguagesFormValues {
     languages: pipe(
       languageEntries(resume),
       A.map((entry) => ({
+        entryId: entry.id,
         name: plainValue(entry.fields.name),
         level: plainValue(entry.fields.level),
       })),
@@ -155,8 +156,8 @@ export function applyLanguagesValues(
   if (O.isNone(section)) return resume;
   const entries = pipe(
     values.languages,
-    A.mapWithIndex((index, item) => ({
-      id: entryId(section, index),
+    A.map((item) => ({
+      id: item.entryId,
       fields: { name: plain(item.name), level: plain(item.level) },
     })),
   );
