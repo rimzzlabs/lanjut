@@ -9,7 +9,7 @@ use std::sync::Arc;
 use gpui::{
     AnyElement, App, Context, Div, EventEmitter, ExternalPaths, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement as _, PathPromptOptions, Render,
-    Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable as _, alert::Alert, h_flex, scroll::ScrollableElement as _,
@@ -17,13 +17,15 @@ use gpui_component::{
 };
 use lanjut_core::backup::Profile;
 use lanjut_core::edit::apply_profile;
-use lanjut_core::layout::{PAGE_WIDTH, Template, pages};
+use lanjut_core::layout::{PAGE_WIDTH, pages_on_screen, thumbnail};
 use lanjut_core::model::{Resume, sample};
+use lanjut_core::presets::{Preset, field_sample};
 use lanjut_core::scene::Scene;
+use lanjut_core::templates::Template;
 
 use crate::copy::{self, create as text};
 use crate::ui::{self, Look};
-use crate::{faces, files, icons, page, theme};
+use crate::{faces, files, icons, page, theme, tile};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Start {
@@ -46,6 +48,9 @@ pub struct CreateSheet {
     title: Option<String>,
     profile: Option<Profile>,
     template: Template,
+    /// The preset that the sheet opened with. Its color, font, and sample
+    /// person stay when another template is picked.
+    look: Option<Preset>,
     start: Start,
     on_content: bool,
     imported: Option<Imported>,
@@ -63,14 +68,17 @@ impl CreateSheet {
         start: Start,
         title: Option<String>,
         profile: Option<Profile>,
+        look: Option<Preset>,
         cx: &mut Context<Self>,
     ) -> Self {
         let mut sheet = Self {
             title: title.filter(|title| title.chars().count() >= 3),
             profile,
-            template: Template::ALL[0],
+            template: look.map_or(Template::Awal, |look| look.layout),
+            look,
             start,
-            on_content: false,
+            // A template picked before leaves only the content to pick.
+            on_content: look.is_some(),
             imported: None,
             error: None,
             pages: Vec::new(),
@@ -81,11 +89,26 @@ impl CreateSheet {
         sheet
     }
 
+    /// The sample person of the preset's field, or the first one.
+    fn sample(&self, title: &str) -> Resume {
+        self.look.map_or_else(
+            || sample("en", title),
+            |look| field_sample(look.field, "en").duplicate(title),
+        )
+    }
+
+    fn wear(&self, resume: &mut Resume, template: Template) {
+        if let Some(look) = self.look {
+            look.apply(resume);
+        }
+        resume.template_id = template.id().into();
+    }
+
     /// The résumé that the sheet makes, or nothing while it waits for a file.
     pub fn resume(&self) -> Option<Resume> {
         let title = self.title.as_deref().unwrap_or(copy::library::UNTITLED);
         let mut resume = match self.start {
-            Start::Sample => sample("en", title),
+            Start::Sample => self.sample(title),
             Start::Blank => Resume::blank(title),
             Start::Import => self.imported.as_ref()?.resume.clone(),
         };
@@ -94,21 +117,20 @@ impl CreateSheet {
         {
             apply_profile(&mut resume, profile);
         }
-        resume.template_id = self.template.id().into();
+        self.wear(&mut resume, self.template);
         Some(resume)
     }
 
     fn draw_tiles(&mut self, cx: &mut Context<Self>) {
         let shown = self
             .resume()
-            .unwrap_or_else(|| sample("en", copy::library::UNTITLED));
+            .unwrap_or_else(|| self.sample(copy::library::UNTITLED));
         self.tiles = Template::ALL
             .into_iter()
             .map(|template| {
                 let mut resume = shown.clone();
-                resume.template_id = template.id().into();
-                let first = pages(&resume, template).into_iter().next();
-                let first = first.unwrap_or_default();
+                self.wear(&mut resume, template);
+                let first = thumbnail(&resume, template);
                 faces::load([&first], cx);
                 Arc::new(first)
             })
@@ -120,8 +142,8 @@ impl CreateSheet {
         // is there.
         let resume = self
             .resume()
-            .or_else(|| (!self.on_content).then(|| sample("en", copy::library::UNTITLED)));
-        let scenes = resume.map_or_else(Vec::new, |resume| pages(&resume, self.template));
+            .or_else(|| (!self.on_content).then(|| self.sample(copy::library::UNTITLED)));
+        let scenes = resume.map_or_else(Vec::new, |resume| pages_on_screen(&resume, self.template));
         faces::load(&scenes, cx);
         self.pages = scenes.into_iter().map(Arc::new).collect();
         cx.notify();
@@ -289,39 +311,10 @@ impl CreateSheet {
         let tiles = Template::ALL.into_iter().zip(self.tiles.clone());
         let tiles: Vec<_> = tiles
             .map(|(template, scene)| {
-                let on = template == self.template;
-                ui::button(template.id(), Look::Link, cx)
-                    .h_auto()
-                    .w_full()
-                    .px(px(0.0))
-                    .text_color(cx.theme().foreground)
-                    .accessibility_label(template.name())
-                    .toggled(on)
-                    .child(
-                        v_flex()
-                            .w_full()
-                            .gap(px(8.0))
-                            .child(
-                                div()
-                                    .p(px(4.0))
-                                    .rounded(px(7.0))
-                                    .border_2()
-                                    .border_color(if on {
-                                        cx.theme().primary
-                                    } else {
-                                        gpui::transparent_black()
-                                    })
-                                    .child(ui::paper(page::page(scene, cx))),
-                            )
-                            .child(ui::content().pt(px(4.0)).child(template.name()).when(
-                                on,
-                                |this| {
-                                    this.child(
-                                        icons::icon("check-bold").text_color(cx.theme().link),
-                                    )
-                                },
-                            )),
-                    )
+                let on = Some(template == self.template);
+                tile::tile(template.id(), template.name(), Some(scene), on, cx)
+                    .tab_index(0)
+                    .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.template = template;
                         this.draw(cx);
@@ -337,7 +330,6 @@ impl CreateSheet {
                     .grid_cols(2)
                     .gap_x(px(20.0))
                     .gap_y(px(24.0))
-                    .mx(px(-6.0))
                     .children(tiles),
             )
     }

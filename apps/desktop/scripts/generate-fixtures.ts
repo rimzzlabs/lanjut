@@ -30,6 +30,16 @@ import { createProfile } from "../../../packages/resume/src/profile";
 import { measureReadiness } from "../../../packages/resume/src/readiness";
 import { SAMPLE_RESUMES } from "../../../packages/resume/src/samples";
 import { SECTION_ORDER_PRESETS } from "../../../packages/resume/src/schema-registry";
+import {
+  presetColors,
+  TEMPLATE_PRESETS,
+} from "../../../packages/resume/src/template-presets";
+import {
+  SORTED_TEMPLATES,
+  TEMPLATE_FONT_SLOTS,
+  TEMPLATE_LINE_HEIGHT,
+  templateHasContactIcons,
+} from "../../../packages/resume/src/templates";
 import type { Resume } from "../../../packages/resume/src/types";
 import { resumeToPreview } from "../../web/src/components/editor/resume-to-preview";
 import { resumeToText } from "../../web/src/components/editor/resume-to-text";
@@ -226,6 +236,23 @@ writeJson(join(FIXTURES, "sections.json"), {
     section,
     list: convertCustomSection(section, "list").entries.map((e) => e.fields),
     rich: convertCustomSection(section, "rich").entries.map((e) => e.fields),
+  })),
+});
+
+writeJson(join(FIXTURES, "templates.json"), {
+  templates: SORTED_TEMPLATES.map((template) => ({
+    id: template.id,
+    name: template.name,
+    lineHeight: TEMPLATE_LINE_HEIGHT[template.id],
+    icons: templateHasContactIcons(template.id),
+    ...TEMPLATE_FONT_SLOTS[template.id],
+  })),
+  presets: TEMPLATE_PRESETS.map((preset) => ({
+    id: preset.id,
+    field: preset.field,
+    layout: preset.layout,
+    font: preset.font ?? null,
+    colors: presetColors(preset) ?? null,
   })),
 });
 

@@ -5,7 +5,7 @@ use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
 use gpui::{App, Font, FontId, FontStyle, FontWeight, Global, px};
-use lanjut_core::fonts::{FILES, FaceId};
+use lanjut_core::fonts::{FILES, FaceId, SQUARE_BULLET};
 use lanjut_core::scene::{Mark, Scene};
 
 #[derive(Default)]
@@ -31,7 +31,13 @@ fn font_of(face: FaceId) -> Font {
 pub fn matches(face: FaceId, id: FontId, cx: &App) -> bool {
     let outlines = face.face();
     let units = px(f32::from(outlines.units_per_em() as u16));
-    ['a', 'g', 'R'].into_iter().all(|c| {
+    // The font of the square bullet has no letters.
+    let letters: &[char] = if face.file().family == SQUARE_BULLET {
+        &['•']
+    } else {
+        &['a', 'g', 'R']
+    };
+    letters.iter().copied().all(|c| {
         let expected = outlines
             .glyph_index(c)
             .and_then(|glyph| outlines.glyph_bounding_box(glyph));

@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use gpui::{
-    Context, InteractiveElement as _, IntoElement, ParentElement as _, Render, ScrollHandle,
-    StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    App, Context, Div, InteractiveElement as _, IntoElement, ParentElement as _, Render,
+    ScrollHandle, StatefulInteractiveElement as _, Styled as _, Window, div, px,
 };
 use gpui_component::{
     ActiveTheme as _,
@@ -12,9 +12,10 @@ use gpui_component::{
     scroll::{ScrollableElement as _, ScrollbarAxis},
     v_flex,
 };
-use lanjut_core::layout::{PAGE_WIDTH, Template, pages};
+use lanjut_core::layout::{PAGE_WIDTH, pages_on_screen};
 use lanjut_core::model::Resume;
 use lanjut_core::scene::Scene;
+use lanjut_core::templates::Template;
 
 use crate::{copy, faces, page, ui};
 
@@ -37,7 +38,7 @@ impl Preview {
     }
 
     pub fn show(&mut self, resume: &Resume, cx: &mut Context<Self>) {
-        let scenes = pages(resume, Template::of(resume));
+        let scenes = pages_on_screen(resume, Template::of(resume));
         faces::load(&scenes, cx);
         self.pages = scenes.into_iter().map(Arc::new).collect();
         self.other_template = Template::parse(&resume.template_id)
@@ -55,46 +56,53 @@ impl Preview {
     }
 }
 
+/// The pages under each other, as wide as there is room for, at most A4.
+pub fn sheets(pages: &[Arc<Scene>], cx: &App) -> Div {
+    let count = pages.len();
+    // The paper is always light, so the counter keeps its light ink.
+    let ink = gpui::rgb(0x52_52_52);
+    let sheets = pages.iter().enumerate().map(|(index, scene)| {
+        div()
+            .relative()
+            .w_full()
+            .rounded(px(4.0))
+            .overflow_hidden()
+            .border_1()
+            .border_color(cx.theme().border)
+            .shadow(vec![
+                ui::shadow(1.0, 3.0, 0.0, 0.1),
+                ui::shadow(1.0, 2.0, -1.0, 0.1),
+            ])
+            .child(page::page(scene.clone(), cx).rounded(px(3.0)))
+            .child(
+                div()
+                    .absolute()
+                    .bottom(px(15.0))
+                    .right(px(15.0))
+                    .text_size(px(10.4))
+                    .text_color(ink)
+                    .child(format!("{}/{count}", index + 1)),
+            )
+    });
+    v_flex()
+        .w_full()
+        .max_w(px(PAGE_WIDTH))
+        .mx_auto()
+        .gap(px(23.0))
+        .children(sheets)
+}
+
 impl Render for Preview {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let count = self.pages.len();
-        // The paper is always light, so the counter keeps its light ink.
-        let ink = gpui::rgb(0x52_52_52);
-        let sheets = self.pages.iter().enumerate().map(|(index, scene)| {
-            div()
-                .relative()
-                .w_full()
-                .rounded(px(4.0))
-                .overflow_hidden()
-                .border_1()
-                .border_color(cx.theme().border)
-                .shadow(vec![
-                    ui::shadow(1.0, 3.0, 0.0, 0.1),
-                    ui::shadow(1.0, 2.0, -1.0, 0.1),
-                ])
-                .child(page::page(scene.clone(), cx).rounded(px(3.0)))
-                .child(
-                    div()
-                        .absolute()
-                        .bottom(px(15.0))
-                        .right(px(15.0))
-                        .text_size(px(10.4))
-                        .text_color(ink)
-                        .child(format!("{}/{count}", index + 1)),
-                )
-        });
+        let notice = self
+            .other_template
+            .as_ref()
+            .map(|id| Alert::warning("other-template", copy::editor::other_template(id)));
         let column = v_flex()
             .w_full()
-            .max_w(px(PAGE_WIDTH))
-            .mx_auto()
             .gap(px(23.0))
-            .when_some(self.other_template.as_ref(), |this, id| {
-                this.child(Alert::warning(
-                    "other-template",
-                    copy::editor::other_template(id),
-                ))
-            })
-            .children(sheets);
+            .children(notice)
+            .child(sheets(&self.pages, cx));
         div()
             .relative()
             .size_full()

@@ -39,12 +39,23 @@ macro_rules! table {
     ($($family:literal: [$($variant:ident),+]),+ $(,)?) => {
         &[$($(table!(@ $family, $variant)),+),+]
     };
+    (@ $family:literal, only) => {
+        FontFile {
+            family: $family,
+            weight: 400,
+            italic: false,
+            data: include_bytes!(concat!("../../../../web/public/fonts/", $family, ".ttf")),
+        }
+    };
     (@ $family:literal, regular) => { file!($family, "Regular", 400, false) };
     (@ $family:literal, semibold) => { file!($family, "SemiBold", 600, false) };
     (@ $family:literal, bold) => { file!($family, "Bold", 700, false) };
     (@ $family:literal, italic) => { file!($family, "Italic", 400, true) };
     (@ $family:literal, bolditalic) => { file!($family, "BoldItalic", 700, true) };
 }
+
+/// A family whose "•" is a square. It has no other character.
+pub const SQUARE_BULLET: &str = "SquareBullet";
 
 pub static FILES: &[FontFile] = table! {
     "Inter": [regular, semibold, bold, italic, bolditalic],
@@ -64,6 +75,7 @@ pub static FILES: &[FontFile] = table! {
     "IBMPlexMono": [regular, semibold, bold, italic, bolditalic],
     "NotoSansSC": [regular, bold],
     "NotoSerifSC": [regular, bold],
+    "SquareBullet": [only],
 };
 
 /// The id, the family, and the name in the menu of each font a person can pick.

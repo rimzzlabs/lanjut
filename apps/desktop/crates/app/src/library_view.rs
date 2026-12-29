@@ -14,9 +14,9 @@ use gpui_component::{
     scroll::ScrollableElement as _,
     v_flex,
 };
-use lanjut_core::layout::Template;
 use lanjut_core::model::Resume;
 use lanjut_core::store::BadFile;
+use lanjut_core::templates::Template;
 
 use crate::copy::library as text;
 use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
@@ -439,17 +439,31 @@ impl LibraryView {
                     .text_center(),
             )
             .child(
-                h_flex().mt(px(24.0)).gap(px(8.0)).child(
-                    ui::labeled(
-                        "start-sample",
-                        Look::Primary,
-                        "file-text",
-                        text::START_SAMPLE,
-                        cx,
+                h_flex()
+                    .mt(px(24.0))
+                    .gap(px(8.0))
+                    .child(
+                        ui::labeled(
+                            "start-sample",
+                            Look::Primary,
+                            "file-text",
+                            text::START_SAMPLE,
+                            cx,
+                        )
+                        .h(px(40.0))
+                        .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Create(None)))),
                     )
-                    .h(px(40.0))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Create(None)))),
-                ),
+                    .child(
+                        ui::labeled(
+                            "browse-templates",
+                            Look::Outline,
+                            "squares-four",
+                            text::BROWSE,
+                            cx,
+                        )
+                        .h(px(40.0))
+                        .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Templates))),
+                    ),
             )
             .child(
                 v_flex()

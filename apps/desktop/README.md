@@ -13,13 +13,15 @@ download.
   and Document. The person can set the photo, the links, colors, fonts, sizes, spacing, and contact
   labels. Undo and redo go through every change of the document (Ctrl+Z, Ctrl+Y).
 - Rich text shows as it prints, with bold, italic, lists, and links.
-- The live A4 preview, in the templates Awal, Ketat, and Klasik. A résumé with another template keeps
-  its template id, shows in Awal, and says so.
+- The live A4 preview, in all 20 templates of the web app. A résumé with a template that this app does
+  not know keeps its template id, shows in Awal, and says so.
+- The template page: the looks of the web gallery by field of work, one of them at full size on the
+  sample person or on a saved résumé, and a button that gives a new or a saved résumé that look.
 - Import of the web app's JSON file and of a profile backup. Export to PDF, plain text, and the same
   JSON file.
 - A light and a dark theme.
 
-Not here yet: the other templates, the template gallery, the profiles page, the job tracker, the code
+Not here yet: the profiles page, the job tracker, the code
 mode, PDF import, `.docx`, YAML, and an interface in other languages than English. A résumé can be in
 any of the seven languages.
 

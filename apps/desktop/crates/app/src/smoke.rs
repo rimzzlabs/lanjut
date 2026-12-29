@@ -2,6 +2,7 @@
 //! draws the library and the editor with sample résumés, edits, saves, and
 //! exports. It works in a folder of its own, never on the person's data.
 
+mod browsing;
 mod editing;
 
 use std::cell::Cell;
@@ -15,9 +16,10 @@ use gpui::{
 };
 use gpui_component::{Root, WindowExt as _, input::InputState};
 use lanjut_core::fonts::{FILES, FaceId};
-use lanjut_core::layout::{Template, pages};
+use lanjut_core::layout::pages;
 use lanjut_core::model::{Resume, sample};
 use lanjut_core::store::Store;
+use lanjut_core::templates::Template;
 
 use crate::create::Start;
 use crate::editor::{Editor, EditorEvent, Input, Part, Tab};
@@ -146,6 +148,7 @@ impl Smoke {
         self.draw("library-empty", cx).await?;
         self.library(cx).await?;
         self.dialogs(cx).await?;
+        self.browse(cx).await?;
         self.editing(cx).await?;
         self.tabs(cx).await?;
         self.sections(cx).await?;
@@ -160,6 +163,16 @@ impl Smoke {
             workspace.update(cx, |workspace, cx| workspace.close(window, cx));
         })?;
         self.draw("library-dark", cx).await?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.show_templates(window, cx));
+        })?;
+        self.draw("template-dark", cx).await?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| {
+                workspace.show_templates(window, cx);
+                workspace.close(window, cx);
+            });
+        })?;
         self.trouble(cx).await?;
         self.fonts(cx)
     }
@@ -268,7 +281,7 @@ impl Smoke {
     /// focus, so its keys work at once.
     async fn create_with_sheet(&self, cx: &mut AsyncApp) -> Check {
         self.overlay("sheet-create", cx, |workspace, window, cx| {
-            workspace.create(Start::Sample, None, window, cx);
+            workspace.create(Start::Sample, None, None, window, cx);
         })
         .await?;
         let sheet = self.update(cx, |workspace, _, cx| match &workspace.read(cx).sheet {

@@ -178,7 +178,7 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
 ## Desktop app
 
 - `apps/desktop` is native GPUI. No webview, no network call, and no telemetry. Its README lists what works and the commands.
-- `crates/core` mirrors `packages/resume/src` and the web templates Awal, Ketat, and Klasik. A change to the document shape, the interchange, the backup, a section rule, or one of these templates must reach it too. Write the fixtures again with `bun apps/desktop/scripts/generate-fixtures.ts`, then run `cargo test --workspace` in `apps/desktop`. The fixtures are the web code's own output.
+- `crates/core` mirrors `packages/resume/src` and the 20 web templates. A template there is one row of measures in `templates.rs`, and `presets.rs` holds the gallery presets. A change to the document shape, the interchange, the backup, a section rule, a template, or a preset must reach it too. Write the fixtures again with `bun apps/desktop/scripts/generate-fixtures.ts`, then run `cargo test --workspace` in `apps/desktop`. The fixtures are the web code's own output.
 - It reads and writes schema version 28 only. It has no migration ladder: it refuses an older or a newer document and never replaces its file.
 - The preview and the PDF draw the same marks (`scene.rs`). Do not draw a page in the window in another way.
 - The copy of the interface is in `crates/app/src/copy.rs` and `crates/app/src/copy/`, in English only.

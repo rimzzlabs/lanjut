@@ -9,8 +9,10 @@ use gpui::{
     App, Bounds, Corners, Div, GlyphId, Hsla, ParentElement as _, Pixels, Point, RenderImage, Rgba,
     Styled as _, TransformationMatrix, Window, canvas, div, fill, point, px, size,
 };
+use lanjut_core::export_text::to_text;
 use lanjut_core::icons;
 use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
+use lanjut_core::model::{Header, Resume};
 use lanjut_core::scene::{Mark, Rgb, Scene};
 
 use crate::{faces, theme};
@@ -51,6 +53,14 @@ fn ink(color: Rgb, opacity: f32, light: f32) -> Hsla {
     .into()
 }
 
+/// Whether a résumé has a section to show. Without one, every template looks
+/// the same.
+pub fn has_content(resume: &Resume) -> bool {
+    let mut body = resume.clone();
+    body.header = Header::default();
+    !to_text(&body).trim().is_empty()
+}
+
 struct Paper {
     origin: Point<Pixels>,
     scale: f32,
@@ -68,6 +78,15 @@ impl Paper {
             self.at(x, y),
             size(px(width * self.scale), px(height * self.scale)),
         )
+    }
+
+    /// A rule thinner than a screen pixel would round away. It gets one whole
+    /// pixel with as much less ink, which this gives as a share.
+    fn thin(&self, area: &mut Bounds<Pixels>, window: &Window) -> f32 {
+        let least = px(1.0 / window.scale_factor());
+        let share = (area.size.height / least).min(1.0);
+        area.size.height = area.size.height.max(least);
+        share
     }
 
     fn paint(&self, mark: &Mark, window: &mut Window, cx: &mut App) {
@@ -104,25 +123,32 @@ impl Paper {
                 color,
                 opacity,
             } => {
-                // A rule thinner than a screen pixel would round away.
                 let mut area = self.area(*x, *y, *width, *height);
-                area.size.height = area.size.height.max(px(1.0 / window.scale_factor()));
-                window.paint_quad(fill(area, ink(*color, *opacity, self.light)));
+                let share = self.thin(&mut area, window);
+                window.paint_quad(fill(area, ink(*color, *opacity * share, self.light)));
             }
-            Mark::Dots {
+            Mark::Dashes {
                 x,
                 y,
                 width,
+                dash,
                 color,
                 opacity,
             } => {
+                if dash * self.scale * window.scale_factor() < 0.7 {
+                    // Too small to tell the dashes apart: a line of half ink.
+                    let mut area = self.area(*x, *y, *width, 1.0);
+                    let share = self.thin(&mut area, window) / 2.0;
+                    window.paint_quad(fill(area, ink(*color, *opacity * share, self.light)));
+                    return;
+                }
                 let mut offset = 0.0;
                 while offset < *width {
                     window.paint_quad(fill(
-                        self.area(x + offset, *y, 1.0, 1.0),
+                        self.area(x + offset, *y, dash.min(width - offset), 1.0),
                         ink(*color, *opacity, self.light),
                     ));
-                    offset += 2.0;
+                    offset += dash * 2.0;
                 }
             }
             Mark::Icon {

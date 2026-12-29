@@ -23,6 +23,7 @@ use lanjut_core::links::{EMAIL_LABEL, platform_of, printed_links, usable_labels}
 use lanjut_core::styling::{
     Group, Hex, Measure, SWATCHES, color_of, density_of, read_hex, set_color, set_density,
 };
+use lanjut_core::templates::Template;
 
 use super::Editor;
 use super::panel::block_head;
@@ -375,7 +376,11 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let general = vec![self.language(cx), self.contact_icons(cx)];
+        let mut general = vec![self.language(cx)];
+        // Some templates print the contacts as one line of text.
+        if Template::of(self.resume()).has_icons() {
+            general.push(self.contact_icons(cx));
+        }
         let typography = vec![
             self.font(cx),
             self.measure("name-size", text::NAME_SIZE, Measure::Name, window, cx),

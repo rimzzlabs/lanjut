@@ -64,7 +64,7 @@ impl Workspace {
 
     /// Runs a move away from the résumé on screen. Work that cannot be saved
     /// asks first.
-    fn leave_editor(
+    pub fn leave_editor(
         &mut self,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -236,7 +236,7 @@ impl Workspace {
                 moved(&mut self.tabs, id, target);
                 self.show_tabs(cx);
             }
-            EditorEvent::New => self.create(Start::Sample, None, window, cx),
+            EditorEvent::New => self.create(Start::Sample, None, None, window, cx),
             EditorEvent::Import(resume) => {
                 library.update(cx, |library, cx| library.create(resume, window, cx));
             }

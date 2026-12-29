@@ -1,12 +1,19 @@
-//! Lays a résumé out on A4 pages, in one of the three templates that this app
-//! draws. The measures come from the web templates (`resume-*.tsx`,
-//! `templates/ketat`, `templates/klasik`) and `resume-geometry.ts`.
+//! Lays a résumé out on A4 pages. The measures of each template are in
+//! `templates.rs`, and those of the page in the web app's `resume-geometry.ts`.
+
+mod header;
+mod heading;
+mod paginate;
+mod rows;
 
 use crate::model::Resume;
-use crate::paragraph::{Line, Span, Style, TextAlign, align_x, lines};
+use crate::paragraph::{Span, Style, lines};
 use crate::rich::{RichBlock, Run};
 use crate::scene::{Mark, Rgb, Scene};
-use crate::view::{Align, Block, BlockKind, Contact, HeaderView, Item, Page, page_of};
+use crate::templates::{Look, MUTED, Rule, Slot, Template, Type};
+use crate::view::{Block, BlockKind, Item, Page, page_of};
+use paginate::Pages;
+use rows::{Row, plain_line, stack, two_sides, with_gap};
 
 pub const PAGE_WIDTH: f32 = 794.0;
 pub const PAGE_HEIGHT: f32 = 1123.0;
@@ -14,180 +21,62 @@ pub const MARGIN: f32 = 53.0;
 const WIDTH: f32 = PAGE_WIDTH - 2.0 * MARGIN;
 const HEIGHT: f32 = PAGE_HEIGHT - 2.0 * MARGIN;
 
-const FOREGROUND: Rgb = [10, 10, 10];
-const MUTED: Rgb = [82, 82, 82];
-const RULE_OPACITY: f32 = 0.4;
-const ICON: f32 = 14.0;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Template {
-    Awal,
-    Ketat,
-    Klasik,
-}
-
-impl Template {
-    pub const ALL: [Self; 3] = [Self::Awal, Self::Ketat, Self::Klasik];
-
-    /// The template of an id, or nothing for one that this app cannot draw.
-    pub fn parse(id: &str) -> Option<Self> {
-        Self::ALL.into_iter().find(|template| template.id() == id)
-    }
-
-    pub const fn id(self) -> &'static str {
-        match self {
-            Self::Awal => "awal",
-            Self::Ketat => "ketat",
-            Self::Klasik => "klasik",
-        }
-    }
-
-    pub const fn name(self) -> &'static str {
-        match self {
-            Self::Awal => "Awal",
-            Self::Ketat => "Ketat",
-            Self::Klasik => "Klasik",
-        }
-    }
-
-    /// The name of a template by its id, also of one that this app cannot draw:
-    /// each id is its name in lower case.
-    pub fn name_of(id: &str) -> String {
-        let mut letters = id.chars();
-        letters.next().map_or_else(String::new, |first| {
-            first.to_uppercase().chain(letters).collect()
-        })
-    }
-
-    /// The template that draws a résumé. Awal stands in for the others.
-    /// The line height of the body text when the résumé sets none.
-    pub const fn line_height(self) -> f64 {
-        match self {
-            Self::Awal | Self::Ketat => 1.4,
-            Self::Klasik => 1.45,
-        }
-    }
-
-    pub fn of(resume: &Resume) -> Self {
-        Self::parse(&resume.template_id).unwrap_or(Self::Awal)
-    }
-}
-
-/// A part of a block that never splits over two pages.
-#[derive(Default)]
-struct Row {
-    gap: f32,
-    height: f32,
-    scene: Scene,
-}
-
-struct Painter<'a> {
-    page: &'a Page,
-    template: Template,
-    line_height: f32,
+/// The family behind each slot of the template.
+#[derive(Clone, Copy)]
+struct Families {
     sans: &'static str,
     serif: &'static str,
+    mono: &'static str,
 }
 
-fn plain_line(line: Line) -> Row {
-    Row {
-        gap: 0.0,
-        height: line.height,
-        scene: line.scene,
-    }
-}
-
-/// Lines of a paragraph as rows, aligned in a box.
-fn aligned(lines: Vec<Line>, align: TextAlign, width: f32) -> Vec<Row> {
-    lines
-        .into_iter()
-        .map(|line| {
-            let x = align_x(align, line.width, width);
-            let mut row = Row {
-                height: line.height,
-                ..Row::default()
-            };
-            row.scene.place(line.scene, x, 0.0);
-            row
-        })
-        .collect()
-}
-
-fn height_of(rows: &[Row]) -> f32 {
-    rows.iter().map(|row| row.gap + row.height).sum()
-}
-
-/// Stacks rows into one that cannot split.
-fn stack(rows: Vec<Row>) -> Row {
-    let mut out = Row::default();
-    for row in rows {
-        out.height += row.gap;
-        out.scene.place(row.scene, 0.0, out.height);
-        out.height += row.height;
-    }
-    out
-}
-
-fn with_gap(mut rows: Vec<Row>, gap: f32) -> Vec<Row> {
-    if let Some(first) = rows.first_mut() {
-        first.gap += gap;
-    }
-    rows
-}
-
-fn widest(lines: &[Line]) -> f32 {
-    lines.iter().map(|line| line.width).fold(0.0, f32::max)
-}
-
-/// Text on the left and text on the right, on one baseline.
-fn two_sides(left: &[Span], right: &[Span], width: f32, line_height: f32) -> Vec<Row> {
-    let right = lines(right, width / 2.0, line_height);
-    let room = if right.is_empty() {
-        width
-    } else {
-        width - widest(&right) - 16.0
-    };
-    let left = lines(left, room, line_height);
-    let baseline = |lines: &[Line]| lines.first().map_or(0.0, |line| line.baseline);
-    let top = baseline(&left).max(baseline(&right));
-    let (left_y, right_y) = (top - baseline(&left), top - baseline(&right));
-    let mut row = Row::default();
-    for (lines, start, is_right) in [(left, left_y, false), (right, right_y, true)] {
-        let mut y = start;
-        for line in lines {
-            let x = if is_right { width - line.width } else { 0.0 };
-            row.scene.place(line.scene, x, y);
-            y += line.height;
-        }
-        row.height = row.height.max(y);
-    }
-    if row.height > 0.0 {
-        vec![row]
-    } else {
-        Vec::new()
-    }
+#[derive(Clone, Copy)]
+struct Painter<'a> {
+    page: &'a Page,
+    look: &'static Look,
+    line_height: f32,
+    families: Families,
+    /// The room for a line of text.
+    width: f32,
+    on_screen: bool,
 }
 
 impl Painter<'_> {
-    fn style(&self, serif: bool, size: f32, color: Rgb) -> Style {
+    fn style(&self, kind: Type, scale: f32) -> Style {
         Style {
-            family: if serif { self.serif } else { self.sans },
-            weight: 400,
-            italic: false,
-            size,
-            color,
-            underline: false,
+            family: match kind.slot {
+                Slot::Sans => self.families.sans,
+                Slot::Serif => self.families.serif,
+                Slot::Mono => self.families.mono,
+            },
+            weight: kind.weight,
+            italic: kind.italic,
+            size: kind.size * scale,
+            color: kind.color,
+            underline: kind.underline,
             href: None,
-            letter_spacing: self.page.letter_spacing,
+            letter_spacing: if self.on_screen && kind.tracking != 0.0 {
+                kind.tracking * kind.size * scale
+            } else {
+                self.page.letter_spacing
+            },
+            kerning: self.look.kerning,
+            tabular: false,
         }
     }
 
-    fn all_serif(&self) -> bool {
-        self.template == Template::Klasik
-    }
-
+    /// The text of the rich fields, the lists, and the company's context.
     fn body(&self, color: Rgb) -> Style {
-        self.style(self.all_serif(), 12.0 * self.page.body_scale, color)
+        let kind = Type {
+            slot: self.look.body,
+            size: 12.0,
+            weight: 400,
+            italic: false,
+            upper: false,
+            underline: false,
+            tracking: 0.0,
+            color,
+        };
+        self.style(kind, self.page.body_scale)
     }
 
     fn linked(&self, style: Style, href: Option<&str>) -> Style {
@@ -202,289 +91,55 @@ impl Painter<'_> {
         }
     }
 
-    fn text(&self, text: &str, style: Style) -> Vec<Row> {
-        let spans = [Span {
-            text: text.into(),
-            style,
-        }];
-        self.spans(&spans)
-    }
-
     fn spans(&self, spans: &[Span]) -> Vec<Row> {
-        lines(spans, WIDTH, self.line_height)
+        lines(spans, self.width, self.line_height)
             .into_iter()
             .map(plain_line)
             .collect()
     }
 
-    fn rule_color(&self) -> (Rgb, f32) {
+    /// The color of a line: the person's own, or the template's.
+    fn rule_ink(&self, rule: Rule) -> (Rgb, f32) {
         self.page
             .ink
             .rule
-            .map_or((MUTED, RULE_OPACITY), |color| (color, 1.0))
+            .map_or((rule.color, rule.opacity), |color| (color, 1.0))
     }
 
-    fn rule(&self, y: f32) -> Mark {
-        let (color, opacity) = self.rule_color();
-        Mark::Rect {
-            x: 0.0,
-            y,
-            width: WIDTH,
-            height: 1.0,
-            color,
-            opacity,
-        }
-    }
-
-    // --- Header ---------------------------------------------------------------
-
-    fn name_style(&self) -> Style {
-        let color = self.page.ink.name.unwrap_or(FOREGROUND);
-        let scale = self.page.name_scale;
-        match self.template {
-            Template::Awal => Style {
-                weight: 700,
-                ..self.style(false, 20.0 * scale, color)
-            },
-            Template::Ketat | Template::Klasik => self.style(true, 24.0 * scale, color),
-        }
-    }
-
-    fn headline_style(&self) -> Style {
-        let scale = self.page.name_scale;
-        match self.template {
-            Template::Awal => self.style(false, 14.0 * scale, MUTED),
-            Template::Ketat => self.style(true, 16.0 * scale, MUTED),
-            Template::Klasik => Style {
-                italic: true,
-                ..self.style(true, 14.0 * scale, MUTED)
-            },
-        }
-    }
-
-    /// The photo with the name and the headline beside it, and its width.
-    fn identity(&self, header: &HeaderView, width: f32) -> (Row, f32) {
-        let indent = if header.photo.is_some() {
-            header.photo_size + 16.0
-        } else {
-            0.0
-        };
-        let name = if self.template == Template::Ketat {
-            header.name.to_uppercase()
-        } else {
-            header.name.clone()
-        };
-        let layout = |text: &str, style: Style| {
-            let spans = [Span {
-                text: text.into(),
-                style,
-            }];
-            lines(&spans, width - indent, self.line_height)
-        };
-        let name = layout(&name, self.name_style());
-        let headline = layout(&header.headline, self.headline_style());
-        let used = indent + widest(&name).max(widest(&headline));
-        let name = name.into_iter().map(plain_line).collect::<Vec<_>>();
-        let headline = headline.into_iter().map(plain_line).collect();
-        let mut rows = name;
-        rows.extend(with_gap(headline, 4.0));
-        let texts = stack(rows);
-        let mut row = Row::default();
-        if let Some(photo) = &header.photo {
-            row.height = texts.height.max(header.photo_size);
-            let room = row.height - header.photo_size;
-            let y = match header.photo_align {
-                Align::Top => 0.0,
-                Align::Center => room / 2.0,
-                Align::Bottom => room,
-            };
-            row.scene.marks.push(photo_mark(header, photo, 0.0, y));
-        } else {
-            row.height = texts.height;
-        }
-        row.scene.place(texts.scene, indent, 0.0);
-        (row, used)
-    }
-
-    fn contact_line(&self, contact: &Contact, width: f32) -> Vec<Line> {
-        let style = self.linked(self.body(FOREGROUND), contact.href.as_deref());
-        let spans = [Span {
-            text: contact.value.clone(),
-            style,
-        }];
-        lines(&spans, width, self.line_height)
-    }
-
-    /// The contacts, one under the other, and the width of the widest.
-    fn contact_list(&self, header: &HeaderView) -> (Row, f32) {
-        let icon_room = if header.show_icons { ICON + 8.0 } else { 0.0 };
-        let at_end = self.template == Template::Ketat;
-        let entries: Vec<_> = header
-            .contacts
-            .iter()
-            .map(|contact| (contact, self.contact_line(contact, WIDTH - icon_room)))
-            .collect();
-        let width = entries
-            .iter()
-            .map(|(_, lines)| widest(lines) + icon_room)
-            .fold(0.0, f32::max);
-        let gap = if at_end { 6.0 } else { 4.0 };
-        let rows = entries
-            .into_iter()
-            .enumerate()
-            .map(|(index, (contact, lines))| {
-                let align = if at_end {
-                    TextAlign::Right
-                } else {
-                    TextAlign::Left
-                };
-                let text = stack(aligned(lines, align, width - icon_room));
-                let mut row = Row {
-                    gap: if index == 0 { 0.0 } else { gap },
-                    height: text.height.max(if header.show_icons { ICON } else { 0.0 }),
-                    ..Row::default()
-                };
-                if header.show_icons {
-                    row.scene.marks.push(Mark::Icon {
-                        name: contact.icon,
-                        x: if at_end { width - ICON } else { 0.0 },
-                        y: (row.height - ICON) / 2.0,
-                        size: ICON,
-                        color: if at_end { FOREGROUND } else { MUTED },
-                    });
-                }
-                let x = if at_end { 0.0 } else { icon_room };
-                let y = (row.height - text.height) / 2.0;
-                row.scene.place(text.scene, x, y);
-                row
-            });
-        (stack(rows.collect()), width)
-    }
-
-    fn split_header(&self, header: &HeaderView) -> Vec<Row> {
-        let gap = if self.template == Template::Ketat {
-            24.0
-        } else {
-            16.0
-        };
-        let (contacts, contacts_width) = self.contact_list(header);
-        let (identity, identity_width) = self.identity(header, WIDTH);
-        if identity_width + gap + contacts_width > WIDTH {
-            return vec![
-                identity,
-                Row {
-                    gap: if contacts.height > 0.0 { gap } else { 0.0 },
-                    ..contacts
-                },
-            ];
-        }
-        let mut row = Row {
-            height: identity.height.max(contacts.height),
-            ..Row::default()
-        };
-        row.scene.place(identity.scene, 0.0, 0.0);
-        row.scene.place(contacts.scene, WIDTH - contacts_width, 0.0);
-        vec![row]
-    }
-
-    fn centered_header(&self, header: &HeaderView) -> Vec<Row> {
-        let center = |spans: &[Span]| {
-            aligned(
-                lines(spans, WIDTH, self.line_height),
-                TextAlign::Center,
-                WIDTH,
-            )
-        };
-        let one = |text: &str, style: Style| {
-            center(&[Span {
-                text: text.into(),
-                style,
-            }])
-        };
-        let mut rows = Vec::new();
-        if let Some(photo) = &header.photo {
-            let size = header.photo_size;
-            let mut row = Row {
-                height: size + 8.0,
+    /// Puts a bar at the left of rows that were laid out with less width.
+    fn beside_bar(&self, rows: Vec<Row>, bar: Rule) -> Vec<Row> {
+        let (color, opacity) = self.rule_ink(bar);
+        let beside = |(index, row): (usize, Row)| {
+            let above = if index == 0 { 0.0 } else { row.gap };
+            let mut out = Row {
+                gap: row.gap,
+                height: row.height,
                 ..Row::default()
             };
-            let mark = photo_mark(header, photo, (WIDTH - size) / 2.0, 0.0);
-            row.scene.marks.push(mark);
-            rows.push(row);
-        }
-        rows.extend(one(&header.name, self.name_style()));
-        rows.extend(with_gap(one(&header.headline, self.headline_style()), 2.0));
-        let mut spans = Vec::new();
-        for (index, contact) in header.contacts.iter().enumerate() {
-            if index > 0 {
-                spans.push(Span {
-                    text: " · ".into(),
-                    style: self.body(MUTED),
-                });
-            }
-            spans.push(Span {
-                text: contact.value.clone(),
-                style: self.linked(self.body(MUTED), contact.href.as_deref()),
+            out.scene.marks.push(Mark::Rect {
+                x: 0.0,
+                y: -above,
+                width: bar.thickness,
+                height: above + row.height,
+                color,
+                opacity,
             });
-        }
-        rows.extend(with_gap(center(&spans), 6.0));
-        rows
+            out.scene.place(row.scene, bar.thickness + bar.gap, 0.0);
+            out
+        };
+        rows.into_iter().enumerate().map(beside).collect()
     }
 
-    // --- Sections -------------------------------------------------------------
-
-    fn heading(&self, title: &str) -> Vec<Row> {
-        let color = self.page.ink.heading.unwrap_or(FOREGROUND);
-        let scale = self.page.title_scale;
-        let (title, style) = match self.template {
-            Template::Awal => (
-                title.to_uppercase(),
-                Style {
-                    weight: 600,
-                    ..self.style(false, 14.0 * scale, color)
-                },
-            ),
-            Template::Ketat => (title.into(), self.style(true, 16.0 * scale, color)),
-            Template::Klasik => (title.to_uppercase(), self.style(true, 14.0 * scale, color)),
+    /// Draws a block, with a bar at its left when the template has one there.
+    fn barred(&self, bar: Option<Rule>, draw: impl Fn(&Self) -> Vec<Row>) -> Vec<Row> {
+        let Some(bar) = bar else {
+            return draw(self);
         };
-        let align = if self.template == Template::Awal {
-            TextAlign::Left
-        } else {
-            TextAlign::Center
+        let narrow = Self {
+            width: self.width - bar.thickness - bar.gap,
+            ..*self
         };
-        let spans = [Span { text: title, style }];
-        let text = stack(aligned(
-            lines(&spans, WIDTH, self.line_height),
-            align,
-            WIDTH,
-        ));
-        let mut row = Row::default();
-        match self.template {
-            Template::Awal => {
-                // The web app gives this one rule no picked color.
-                row.scene.place(text.scene, 0.0, 0.0);
-                row.scene.marks.push(Mark::Dots {
-                    x: 0.0,
-                    y: text.height + 4.0,
-                    width: WIDTH,
-                    color: MUTED,
-                    opacity: RULE_OPACITY,
-                });
-                row.height = text.height + 5.0;
-            }
-            Template::Ketat => {
-                row.scene.marks.push(self.rule(0.0));
-                row.scene.place(text.scene, 0.0, 7.0);
-                row.scene.marks.push(self.rule(text.height + 13.0));
-                row.height = text.height + 14.0;
-            }
-            Template::Klasik => {
-                row.scene.place(text.scene, 0.0, 0.0);
-                row.scene.marks.push(self.rule(text.height + 4.0));
-                row.height = text.height + 5.0;
-            }
-        }
-        vec![row]
+        self.beside_bar(draw(&narrow), bar)
     }
 
     fn run_span(&self, run: &Run) -> Span {
@@ -499,19 +154,24 @@ impl Painter<'_> {
         }
     }
 
-    fn list_item(&self, marker: String, runs: &[Run]) -> Vec<Row> {
+    fn list_item(&self, marker: String, square: bool, runs: &[Run]) -> Vec<Row> {
         const INDENT: f32 = 20.0;
+        let mut style = self.body(MUTED);
+        if square {
+            // A font whose "•" is a square, so the marker stays plain text.
+            style.family = crate::fonts::SQUARE_BULLET;
+        }
         let marker = lines(
             &[Span {
                 text: marker,
-                style: self.body(MUTED),
+                style,
             }],
             WIDTH,
             self.line_height,
         );
         let spans: Vec<_> = runs.iter().map(|run| self.run_span(run)).collect();
         let mut marker = marker.into_iter().next();
-        lines(&spans, WIDTH - INDENT, self.line_height)
+        lines(&spans, self.width - INDENT, self.line_height)
             .into_iter()
             .map(|line| {
                 let mut row = Row {
@@ -530,7 +190,7 @@ impl Painter<'_> {
             .collect()
     }
 
-    fn rich(&self, blocks: &[RichBlock]) -> Vec<Row> {
+    fn rich(&self, blocks: &[RichBlock], square: bool) -> Vec<Row> {
         const GAP: f32 = 4.0;
         let mut rows: Vec<Row> = Vec::new();
         let mut push = |next: Vec<Row>| {
@@ -550,7 +210,7 @@ impl Painter<'_> {
                         } else {
                             "•".into()
                         };
-                        push(self.list_item(marker, runs));
+                        push(self.list_item(marker, square && !ordered, runs));
                     }
                 }
             }
@@ -562,37 +222,33 @@ impl Painter<'_> {
         if item.start.is_empty() && item.end.is_empty() {
             return Vec::new();
         }
-        let (mark, italic) = match self.template {
-            Template::Awal => ("-", false),
-            Template::Ketat | Template::Klasik => ("–", true),
+        let scale = if self.look.fixed_dates {
+            1.0
+        } else {
+            self.page.body_scale
         };
         vec![Span {
-            text: format!("{} {mark} {}", item.start, item.end),
+            text: format!("{} {} {}", item.start, self.look.dates_mark, item.end),
             style: Style {
-                italic,
-                ..self.body(MUTED)
+                tabular: self.look.tabular_dates,
+                ..self.style(self.look.dates, scale)
             },
         }]
     }
 
     fn title(&self, item: &Item) -> Vec<Span> {
-        let size = if self.template == Template::Klasik {
-            14.0
-        } else {
-            12.0
-        };
-        let style = Style {
-            weight: 600,
-            ..self.style(self.all_serif(), size * self.page.body_scale, FOREGROUND)
-        };
+        let kind = self.look.title;
         vec![Span {
-            text: item.title.clone(),
-            style: self.linked(style, item.title_href.as_deref()),
+            text: cased(&item.title, kind),
+            style: self.linked(
+                self.style(kind, self.page.body_scale),
+                item.title_href.as_deref(),
+            ),
         }]
     }
 
     fn place(&self, item: &Item) -> Vec<Span> {
-        let muted = self.body(MUTED);
+        let style = self.style(self.look.place, self.page.body_scale);
         let separator = if item.place.is_empty() || item.location.is_empty() {
             ""
         } else {
@@ -601,19 +257,20 @@ impl Painter<'_> {
         vec![
             Span {
                 text: item.place.clone(),
-                style: self.linked(muted.clone(), item.place_href.as_deref()),
+                style: self.linked(style.clone(), item.place_href.as_deref()),
             },
             Span {
                 text: format!("{separator}{}", item.location),
-                style: muted,
+                style,
             },
         ]
     }
 
-    fn item(&self, item: &Item, title_space: f32) -> Vec<Row> {
+    fn item(&self, item: &Item, title_space: f32, square: bool) -> Vec<Row> {
         let dates = self.dates(item);
-        let pair = |left: &[Span], right: &[Span]| two_sides(left, right, WIDTH, self.line_height);
-        let mut rows = if self.template == Template::Ketat {
+        let pair =
+            |left: &[Span], right: &[Span]| two_sides(left, right, self.width, self.line_height);
+        let mut rows = if self.look.dates_on_place {
             let mut rows = self.spans(&self.title(item));
             rows.extend(pair(&self.place(item), &dates));
             rows
@@ -622,8 +279,11 @@ impl Painter<'_> {
             rows.extend(with_gap(self.spans(&self.place(item)), title_space));
             rows
         };
-        rows.extend(self.text(&item.context, self.body(MUTED)));
-        rows.extend(with_gap(self.rich(&item.body), 4.0));
+        rows.extend(self.spans(&[Span {
+            text: item.context.clone(),
+            style: self.body(MUTED),
+        }]));
+        rows.extend(with_gap(self.rich(&item.body, square), 4.0));
         rows
     }
 
@@ -639,7 +299,7 @@ impl Painter<'_> {
                 text: item.0.clone(),
                 style: Style {
                     weight: 600,
-                    ..self.body(FOREGROUND)
+                    ..self.body(crate::templates::FOREGROUND)
                 },
             };
             let level = Span {
@@ -668,117 +328,102 @@ impl Painter<'_> {
     }
 
     fn block(&self, block: &Block) -> Vec<Row> {
+        let look = self.look;
         match &block.kind {
-            BlockKind::Header(header) if self.template == Template::Klasik => {
-                self.centered_header(header)
-            }
-            BlockKind::Header(header) => self.split_header(header),
-            BlockKind::Heading(title) => self.heading(title),
-            BlockKind::Rich(body) => self.rich(body),
-            // Awal prints the name of a project without its link.
-            BlockKind::Experience(item) if self.template == Template::Awal => {
+            BlockKind::Header(header) => self.header(header),
+            BlockKind::Heading(title) => vec![self.heading(title)],
+            BlockKind::Rich(body) => self.barred(look.bar, |this| this.rich(body, false)),
+            BlockKind::Experience(item) if !look.links_projects => {
                 let item = Item {
                     title_href: None,
                     ..item.clone()
                 };
-                self.item(&item, 0.0)
+                self.item(&item, 0.0, look.square_bullets)
             }
-            BlockKind::Experience(item) => self.item(item, 0.0),
-            BlockKind::Education(item) => self.item(
-                item,
-                if self.template == Template::Awal {
-                    4.0
-                } else {
-                    0.0
-                },
-            ),
-            BlockKind::Certificate(item) => self.item(item, 0.0),
+            BlockKind::Experience(item) => self.item(item, 0.0, look.square_bullets),
+            BlockKind::Education(item) => {
+                self.barred(look.bar, |this| this.item(item, look.education_gap, false))
+            }
+            BlockKind::Certificate(item) => {
+                self.barred(look.bar, |this| this.item(item, 0.0, false))
+            }
             BlockKind::Grid { items, columns } => self.grid(items, *columns),
         }
     }
 }
 
-fn photo_mark(header: &HeaderView, photo: &str, x: f32, y: f32) -> Mark {
-    Mark::Photo {
-        x,
-        y,
-        size: header.photo_size,
-        radius: header.photo_size * header.photo_radius / 100.0,
-        data_url: photo.into(),
+fn cased(text: &str, kind: Type) -> String {
+    if kind.upper {
+        text.to_uppercase()
+    } else {
+        text.into()
     }
 }
 
-/// Fills the pages. A group moves to the next page when it does not fit, and
-/// only a group taller than a whole page splits, between two of its rows.
-#[derive(Default)]
-struct Pages {
-    done: Vec<Scene>,
-    current: Scene,
-    used: f32,
-}
-
-impl Pages {
-    fn next(&mut self) {
-        self.done.push(std::mem::take(&mut self.current));
-        self.used = 0.0;
-    }
-
-    fn put(&mut self, row: Row) {
-        let gap = if self.used == 0.0 { 0.0 } else { row.gap };
-        self.used += gap;
-        self.current.place(row.scene, MARGIN, MARGIN + self.used);
-        self.used += row.height;
-    }
-
-    fn add(&mut self, group: Vec<Row>) {
-        const TOLERANCE: f32 = 0.01;
-        let height = height_of(&group);
-        let first_gap = group.first().map_or(0.0, |row| row.gap);
-        if self.used > 0.0 && self.used + height > HEIGHT + TOLERANCE {
-            self.next();
-        }
-        let splits = height - first_gap > HEIGHT + TOLERANCE;
-        for row in group {
-            if splits && self.used > 0.0 && self.used + row.gap + row.height > HEIGHT {
-                self.next();
-            }
-            self.put(row);
-        }
-    }
-}
-
-/// The sans and the serif family of a page. A picked font takes both places. A
-/// résumé in Chinese uses one Chinese font for all its text, so a line never
-/// switches fonts, and sets no italics, because that font has none.
-fn families(page: &Page) -> (&'static str, &'static str) {
+/// The families of a page. A picked font takes every place. A résumé in Chinese
+/// uses one Chinese font for all its text, so a line never switches fonts, and
+/// sets no italics, because that font has none.
+fn families(page: &Page, look: &Look) -> Families {
+    const SANS: &str = "NotoSansSC";
+    const SERIF: &str = "NotoSerifSC";
+    let all = |family| Families {
+        sans: family,
+        serif: family,
+        mono: family,
+    };
     let chosen = crate::fonts::catalog_family(page.font.as_deref());
-    if page.language != "zh" {
-        return (chosen.unwrap_or("Inter"), chosen.unwrap_or("Lora"));
-    }
-    match chosen {
-        Some(family) if crate::fonts::is_serif(family) => ("NotoSerifSC", "NotoSerifSC"),
-        Some(_) => ("NotoSansSC", "NotoSansSC"),
-        None => ("NotoSansSC", "NotoSerifSC"),
+    match (chosen, page.language == "zh") {
+        (Some(family), false) => all(family),
+        (Some(family), true) if crate::fonts::is_serif(family) => all(SERIF),
+        (Some(_), true) => all(SANS),
+        (None, true) => Families {
+            serif: SERIF,
+            ..all(SANS)
+        },
+        (None, false) => Families {
+            sans: look.sans,
+            serif: look.serif,
+            mono: look.mono,
+        },
     }
 }
 
 /// The pages of a résumé, each one a scene in the coordinates of the sheet.
 pub fn pages(resume: &Resume, template: Template) -> Vec<Scene> {
+    lay_out(resume, template, false, Pages::default())
+}
+
+/// The same pages with the letter spacing of the template, which a file leaves
+/// out for the parsers.
+pub fn pages_on_screen(resume: &Resume, template: Template) -> Vec<Scene> {
+    lay_out(resume, template, true, Pages::default())
+}
+
+/// A small picture of a résumé: its content from the top of the first sheet
+/// down to the edge, with no page break. The sheet cuts what goes past it.
+pub fn thumbnail(resume: &Resume, template: Template) -> Scene {
+    lay_out(resume, template, true, Pages::endless()).swap_remove(0)
+}
+
+fn lay_out(resume: &Resume, template: Template, on_screen: bool, mut pages: Pages) -> Vec<Scene> {
     let page = page_of(resume);
-    let (sans, serif) = families(&page);
+    let look = template.look();
     let painter = Painter {
         page: &page,
-        template,
-        line_height: page.line_height.unwrap_or(template.line_height() as f32),
-        sans,
-        serif,
+        look,
+        line_height: page.line_height.unwrap_or(look.line_height as f32),
+        families: families(&page, look),
+        width: WIDTH,
+        on_screen,
     };
-    let mut pages = Pages::default();
     let mut group = Vec::new();
     for block in &page.blocks {
         group.extend(with_gap(painter.block(block), block.gap));
         if !block.keep_with_next {
             pages.add(std::mem::take(&mut group));
+        }
+        if pages.endless && pages.is_past_the_sheet() {
+            break;
         }
     }
     pages.add(group);

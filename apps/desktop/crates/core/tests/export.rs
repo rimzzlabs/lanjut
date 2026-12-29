@@ -2,12 +2,13 @@
 
 use lanjut_core::export_text::to_text;
 use lanjut_core::fonts::CATALOG;
-use lanjut_core::layout::{MARGIN, PAGE_HEIGHT, PAGE_WIDTH, Template, pages};
+use lanjut_core::layout::{MARGIN, PAGE_HEIGHT, PAGE_WIDTH, pages};
 use lanjut_core::model::{Resume, sample};
 use lanjut_core::pdf::to_pdf;
 use lanjut_core::rich::{self, RichBlock};
 use lanjut_core::scene::Mark;
 use lanjut_core::store::parse_resume;
+use lanjut_core::templates::Template;
 use lanjut_core::view::{BlockKind, page_of};
 
 const LANGUAGES: [&str; 7] = ["en", "id", "fr", "es", "de", "pt", "zh"];
@@ -27,7 +28,7 @@ fn extract(pdf: &[u8]) -> String {
 
 /// The words, with line breaks and marks out of the way.
 fn words(text: &str) -> Vec<String> {
-    text.split(|c: char| c.is_whitespace() || matches!(c, '-' | '–' | '•' | '·' | ','))
+    text.split(|c: char| c.is_whitespace() || matches!(c, '-' | '–' | '•' | '·' | '|' | ','))
         .filter(|word| !word.is_empty())
         .map(str::to_lowercase)
         .collect()
@@ -72,6 +73,12 @@ fn letters(words: &[String]) -> String {
     words.concat()
 }
 
+/// One plain space for each run of white space. An extractor can write more
+/// than one for the no-break space of a French number.
+fn spaced(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 fn runs(resume: &Resume, template: Template) -> Vec<String> {
     let marks = pages(resume, template)
         .into_iter()
@@ -90,11 +97,12 @@ fn the_pdf_text_is_in_reading_order_in_each_template() {
         for language in LANGUAGES.into_iter().filter(|language| *language != "zh") {
             let resume = with_template(sample(language, "Test"), template);
             let text = extract(&to_pdf(&resume).unwrap());
+            let text = spaced(&text);
             let context = format!("{} {language}", template.id());
             let expected = letters(&reading_order(&resume, template));
             assert_eq!(letters(&words(&text)), expected, "{context}");
             for run in runs(&resume, template) {
-                assert!(text.contains(run.trim()), "{context}: {run}");
+                assert!(text.contains(&spaced(&run)), "{context}: {run}");
             }
         }
     }
@@ -228,7 +236,8 @@ fn an_entry_never_splits_and_nothing_leaves_the_page() {
                 Mark::Text { color, y, .. } => Some((*color, *y)),
                 _ => None,
             });
-            assert_eq!(first.unwrap().0, [10, 10, 10]);
+            let muted_heading = template == Template::Ringkas;
+            assert!(muted_heading || first.unwrap().0 == [10, 10, 10]);
         }
         for mark in scenes.iter().flat_map(|scene| &scene.marks) {
             if let Mark::Text { x, y, glyphs, .. } = mark {
@@ -300,4 +309,18 @@ fn text_that_no_font_has_still_exports() {
         );
     }
     assert!(!to_pdf(&Resume::blank("")).unwrap().is_empty());
+}
+
+#[test]
+fn a_certificate_keeps_its_link_in_each_template() {
+    let resume = sample("en", "Links");
+    for template in Template::ALL {
+        let links: Vec<_> = pages(&resume, template)
+            .into_iter()
+            .flat_map(|page| page.links)
+            .map(|link| link.href)
+            .collect();
+        let certificate = |href: &String| href.contains("hashicorp.com/certification");
+        assert!(links.iter().any(certificate), "{}", template.id());
+    }
 }

@@ -19,11 +19,12 @@ use gpui_component::{
     v_flex,
 };
 use lanjut_core::backup::Profile;
-use lanjut_core::layout::{Template, pages};
+use lanjut_core::layout::thumbnail;
 use lanjut_core::model::{Resume, now_iso};
 use lanjut_core::readiness;
 use lanjut_core::scene::Scene;
 use lanjut_core::store::{Library, SaveError, Store};
+use lanjut_core::templates::Template;
 
 use crate::copy::{self, library as text};
 use crate::ui::{self, Look};
@@ -39,6 +40,8 @@ pub enum LibraryEvent {
     Open(String),
     /// Opens the create sheet, with a name for the résumé when there is one.
     Create(Option<String>),
+    /// Opens the template page.
+    Templates,
     /// A résumé is gone, so nothing may save it again.
     Deleted(String),
 }
@@ -198,10 +201,7 @@ impl LibraryView {
         if let Some(card) = self.cards.get(&resume.id) {
             return card.clone();
         }
-        let first = pages(resume, Template::of(resume))
-            .into_iter()
-            .next()
-            .unwrap_or_default();
+        let first = thumbnail(resume, Template::of(resume));
         faces::load([&first], cx);
         let card = Card {
             edited: resume.updated_at.clone(),

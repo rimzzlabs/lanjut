@@ -7,9 +7,9 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
-use lanjut_core::export_text::to_text;
-use lanjut_core::layout::{Template, pages};
+use lanjut_core::layout::thumbnail;
 use lanjut_core::model::{Resume, sample};
+use lanjut_core::templates::Template;
 
 use super::Editor;
 use crate::{copy, faces, icons, page, ui};
@@ -17,10 +17,7 @@ use crate::{copy, faces, icons, page, ui};
 /// A résumé without content makes every tile look the same, so the sample
 /// stands in for it.
 fn shown(resume: &Resume) -> Resume {
-    let mut body = resume.clone();
-    body.header = lanjut_core::model::Header::default();
-    let has_content = !to_text(&body).trim().is_empty();
-    if has_content {
+    if page::has_content(resume) {
         resume.clone()
     } else {
         sample(&resume.language, "")
@@ -36,8 +33,7 @@ impl Editor {
         self.looks = Template::ALL
             .into_iter()
             .map(|template| {
-                let first = pages(&resume, template).into_iter().next();
-                let first = first.unwrap_or_default();
+                let first = thumbnail(&resume, template);
                 faces::load([&first], cx);
                 Arc::new(first)
             })

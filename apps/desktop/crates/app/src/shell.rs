@@ -146,6 +146,14 @@ impl Workspace {
             |this, _, window, cx| this.close(window, cx),
             cx,
         ));
+        let pages = pages.child(self.nav_item(
+            "nav-templates",
+            "squares-four",
+            text::BROWSE,
+            self.page == Page::Templates,
+            |this, _, window, cx| this.show_templates(window, cx),
+            cx,
+        ));
         let other = self
             .nav_group(text::OTHER, cx)
             .child(self.nav_item(
@@ -382,11 +390,11 @@ impl Workspace {
     }
 
     pub fn navbar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let editing = self.page == Page::Editor;
+        let inner = self.page != Page::Library;
         let crumb = |label: SharedString| div().text_size(px(14.0)).child(label);
         let trail = h_flex()
             .gap(px(10.0))
-            .when(editing, |this| {
+            .when(inner, |this| {
                 this.child(
                     ui::plain("crumb-workspace", Look::Ghost, text::WORKSPACE, cx)
                         .h(px(28.0))

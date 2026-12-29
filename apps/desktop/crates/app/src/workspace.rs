@@ -11,6 +11,7 @@ use gpui::{
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, FocusTrapElement as _, h_flex, v_flex};
+use lanjut_core::presets::Preset;
 use lanjut_core::session::Session;
 use lanjut_core::store::Store;
 
@@ -18,6 +19,7 @@ use crate::create::{CreateEvent, CreateSheet, Start};
 use crate::editor::{Editor, ask_to_leave};
 use crate::library::{LibraryEvent, LibraryView};
 use crate::shell::sidebar_width;
+use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
 use crate::{copy, files, motion, preferences, ui};
 
@@ -29,6 +31,7 @@ const FOLDED: &str = "sidebarFolded";
 pub enum Page {
     Library,
     Editor,
+    Templates,
 }
 
 impl Page {
@@ -36,6 +39,7 @@ impl Page {
         match self {
             Self::Library => copy::shell::WORKSPACE,
             Self::Editor => copy::shell::EDITOR,
+            Self::Templates => copy::shell::TEMPLATES,
         }
     }
 }
@@ -55,6 +59,7 @@ pub struct Workspace {
     pub logo: Arc<Image>,
     pub library: Entity<LibraryView>,
     pub editor: Option<Entity<Editor>>,
+    pub templates: Option<Entity<TemplatesView>>,
     pub sheet: Option<Sheet>,
     pub layer_focus: FocusHandle,
     /// What had the focus before the sheet or the settings opened.
@@ -111,6 +116,7 @@ impl Workspace {
             logo: Arc::new(Image::from_bytes(ImageFormat::Svg, LOGO.to_vec())),
             library,
             editor: None,
+            templates: None,
             sheet: None,
             layer_focus: cx.focus_handle(),
             before_layer: None,
@@ -134,6 +140,65 @@ impl Workspace {
         }
     }
 
+    /// Goes to the template page. It stays as the person left it.
+    pub fn show_templates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.leave_editor(window, cx, |this, window, cx| {
+            if this.templates.is_none() {
+                let library = this.library.clone();
+                let view = cx.new(|cx| TemplatesView::new(library, cx));
+                this._subscriptions
+                    .push(cx.subscribe_in(&view, window, Self::on_templates));
+                this.templates = Some(view);
+            } else if this.page == Page::Templates {
+                // The link of the page that is open leads back to its start.
+                this.update_templates(cx, |view, cx| view.pick(None, cx));
+            }
+            this.page = Page::Templates;
+            this.library.update(cx, LibraryView::reload);
+            cx.notify();
+        });
+    }
+
+    fn update_templates(
+        &self,
+        cx: &mut Context<Self>,
+        act: impl FnOnce(&mut TemplatesView, &mut Context<TemplatesView>),
+    ) {
+        if let Some(view) = &self.templates {
+            view.update(cx, act);
+        }
+    }
+
+    fn on_templates(
+        &mut self,
+        _: &Entity<TemplatesView>,
+        event: &TemplatesEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match event {
+            TemplatesEvent::Use(preset) => {
+                self.create(Start::Sample, None, Some(*preset), window, cx);
+            }
+            TemplatesEvent::Open(id) => self.open(id, window, cx),
+            // The look lands as an edit, so an undo brings the old one back.
+            TemplatesEvent::Apply(id, preset) => {
+                let (id, preset) = (id.clone(), *preset);
+                self.open(&id, window, cx);
+                if self.page != Page::Editor {
+                    return;
+                }
+                if let Some(editor) = &self.editor {
+                    editor.update(cx, |editor, cx| {
+                        if editor.resume().id == id {
+                            editor.change(window, cx, |resume| preset.apply(resume));
+                        }
+                    });
+                }
+            }
+        }
+    }
+
     fn on_library(
         &mut self,
         _: &Entity<LibraryView>,
@@ -144,8 +209,9 @@ impl Workspace {
         match event {
             LibraryEvent::Open(id) => self.open(id, window, cx),
             LibraryEvent::Deleted(id) => self.forget(id, window, cx),
+            LibraryEvent::Templates => self.show_templates(window, cx),
             LibraryEvent::Create(title) => {
-                self.create(Start::Sample, title.clone(), window, cx);
+                self.create(Start::Sample, title.clone(), None, window, cx);
             }
         }
     }
@@ -218,11 +284,12 @@ impl Workspace {
         &mut self,
         start: Start,
         title: Option<String>,
+        look: Option<Preset>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let profile = self.library.read(cx).active().cloned();
-        let sheet = cx.new(|cx| CreateSheet::new(start, title, profile, cx));
+        let sheet = cx.new(|cx| CreateSheet::new(start, title, profile, look, cx));
         self.sheet_events = Some(
             cx.subscribe_in(&sheet, window, |this, _, event, window, cx| match event {
                 CreateEvent::Cancelled => this.close_sheet(window, cx),
@@ -281,6 +348,13 @@ impl Render for Workspace {
         let room = f32::from(window.viewport_size().width) - self.sidebar_space(window) - 1.0;
         let view = match (self.page, &self.editor) {
             (Page::Editor, Some(editor)) => editor.clone().into_any_element(),
+            (Page::Templates, _) if self.templates.is_some() => {
+                self.update_templates(cx, |view, _| view.set_room(room));
+                div()
+                    .size_full()
+                    .children(self.templates.clone())
+                    .into_any_element()
+            }
             _ => {
                 self.library.update(cx, |library, _| library.set_room(room));
                 self.library.clone().into_any_element()

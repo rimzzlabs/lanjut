@@ -4,9 +4,9 @@
 use serde_json::{Number, Value};
 
 use crate::colors;
-use crate::layout::Template;
 use crate::links::LABEL_MAX;
 use crate::model::Resume;
+use crate::templates::Template;
 use crate::text::{js_len, js_trim};
 
 pub const SCALE: (f64, f64) = (0.8, 1.2);
@@ -90,7 +90,7 @@ impl Measure {
 }
 
 fn base_line_height(resume: &Resume) -> f64 {
-    Template::of(resume).line_height()
+    Template::of(resume).look().line_height
 }
 
 fn density_line_height(resume: &Resume, step: f64) -> f64 {

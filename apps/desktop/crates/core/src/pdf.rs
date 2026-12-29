@@ -19,10 +19,11 @@ use kurbo::{BezPath, PathEl};
 
 use crate::fonts::FaceId;
 use crate::icons::{VIEW_BOX, path_data};
-use crate::layout::{PAGE_HEIGHT, PAGE_WIDTH, Template, pages};
+use crate::layout::{PAGE_HEIGHT, PAGE_WIDTH, pages};
 use crate::model::Resume;
 use crate::photo::{PhotoKind, decode};
 use crate::scene::{Glyph, Link, Mark, Rgb, Scene};
+use crate::templates::Template;
 
 /// A4 in points. The scene is in CSS pixels.
 const A4: (f32, f32) = (595.276, 841.89);
@@ -164,10 +165,11 @@ fn draw_mark(surface: &mut Surface, mark: &Mark, fonts: &mut HashMap<FaceId, Fon
                 surface.draw_path(&path);
             }
         }
-        Mark::Dots {
+        Mark::Dashes {
             x,
             y,
             width,
+            dash,
             color,
             opacity,
         } => {
@@ -180,7 +182,7 @@ fn draw_mark(surface: &mut Surface, mark: &Mark, fonts: &mut HashMap<FaceId, Fon
                 paint: fill.paint,
                 opacity: fill.opacity,
                 dash: Some(StrokeDash {
-                    array: vec![1.0, 1.0],
+                    array: vec![*dash, *dash],
                     offset: 0.0,
                 }),
                 ..Stroke::default()

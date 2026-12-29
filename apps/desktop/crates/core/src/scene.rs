@@ -38,11 +38,12 @@ pub enum Mark {
         color: Rgb,
         opacity: f32,
     },
-    /// A one pixel rule of dots.
-    Dots {
+    /// A one pixel line of dashes, with a space as long as a dash after each.
+    Dashes {
         x: f32,
         y: f32,
         width: f32,
+        dash: f32,
         color: Rgb,
         opacity: f32,
     },
@@ -82,7 +83,7 @@ impl Mark {
     fn shift(&mut self, dx: f32, dy: f32) {
         let (Self::Text { x, y, .. }
         | Self::Rect { x, y, .. }
-        | Self::Dots { x, y, .. }
+        | Self::Dashes { x, y, .. }
         | Self::Icon { x, y, .. }
         | Self::Photo { x, y, .. }) = self;
         *x += dx;

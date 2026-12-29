@@ -10,6 +10,8 @@ pub mod shell {
     pub const OTHER: &str = "Other";
     pub const WORKSPACE: &str = "Workspace";
     pub const EDITOR: &str = "Editor";
+    pub const BROWSE: &str = "Browse Template";
+    pub const TEMPLATES: &str = "Browse Templates";
     pub const GUIDE: &str = "Guide";
     pub const FEEDBACK: &str = "Send feedback";
     pub const SETTINGS: &str = "Settings";
@@ -69,6 +71,7 @@ pub mod library {
     pub const EMPTY_TITLE: &str = "No resumes yet";
     pub const EMPTY_BODY: &str = "Nothing is saved on this device yet. Start from an example filled with your profile, or pick a template first.";
     pub const START_SAMPLE: &str = "Start from an example";
+    pub const BROWSE: &str = "Browse templates";
     pub const RESTORE_TITLE: &str = "Used Lanjut on another device?";
     pub const RESTORE_HINT: &str = "Drop the backup file to restore it.";
     pub const NO_MATCH: &str = "No resumes match";
@@ -171,22 +174,7 @@ pub mod create {
     pub const PROFILE_FILLS: &str = " and starts with its personal information and summary.";
 }
 
-pub mod templates {
-    pub fn description(id: &str) -> &'static str {
-        match id {
-            "awal" => {
-                "A clean, single-column ATS-safe starter. Linear reading order, no columns or tables, with room for every section."
-            }
-            "ketat" => {
-                "A compact serif classic: centered ruled section headings, right-aligned contact column, and italic dates. Dense without feeling cramped."
-            }
-            "klasik" => {
-                "A traditional all-serif CV: centered name and contacts, quiet centered headings, and italic dates. Timeless and formal."
-            }
-            _ => "",
-        }
-    }
-}
+pub mod templates;
 
 pub mod rename {
     pub const TITLE: &str = "Rename";

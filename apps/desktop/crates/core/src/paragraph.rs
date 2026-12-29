@@ -19,6 +19,9 @@ pub struct Style {
     pub underline: bool,
     pub href: Option<String>,
     pub letter_spacing: f32,
+    pub kerning: bool,
+    /// Digits of one width.
+    pub tabular: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -51,15 +54,34 @@ struct Piece {
     glyphs: Vec<Glyph>,
 }
 
-fn features() -> &'static [Feature] {
-    static FEATURES: OnceLock<Vec<Feature>> = OnceLock::new();
-    FEATURES.get_or_init(|| {
-        // A ligature is one glyph for several letters, and many résumé parsers
-        // then lose the letters.
-        [b"liga", b"clig", b"dlig", b"hlig", b"calt", b"rlig"]
-            .map(|tag| Feature::new(rustybuzz::ttf_parser::Tag::from_bytes(tag), 0, ..))
-            .to_vec()
-    })
+fn features(style: &Style) -> &'static [Feature] {
+    static FEATURES: OnceLock<[Vec<Feature>; 4]> = OnceLock::new();
+    let sets = FEATURES.get_or_init(|| {
+        let set = |kerning: bool, tabular: bool| {
+            let feature = |tag: &[u8; 4], value| {
+                Feature::new(rustybuzz::ttf_parser::Tag::from_bytes(tag), value, ..)
+            };
+            // A ligature is one glyph for several letters, and many résumé
+            // parsers then lose the letters.
+            let mut features = [b"liga", b"clig", b"dlig", b"hlig", b"calt", b"rlig"]
+                .map(|tag| feature(tag, 0))
+                .to_vec();
+            if !kerning {
+                features.push(feature(b"kern", 0));
+            }
+            if tabular {
+                features.push(feature(b"tnum", 1));
+            }
+            features
+        };
+        [
+            set(false, false),
+            set(false, true),
+            set(true, false),
+            set(true, true),
+        ]
+    });
+    &sets[usize::from(style.kerning) * 2 + usize::from(style.tabular)]
 }
 
 /// White space as CSS shows it: each run is one space, and none at the start.
@@ -108,7 +130,7 @@ fn shape(text: &str, face: FaceId, style: &Style) -> Vec<Glyph> {
     buffer.set_direction(Direction::LeftToRight);
     let font = face.face();
     let scale = style.size / font.units_per_em() as f32;
-    let shaped = rustybuzz::shape(font, features(), buffer);
+    let shaped = rustybuzz::shape(font, features(style), buffer);
     let infos = shaped.glyph_infos();
     let mut x = 0.0;
     infos
@@ -268,10 +290,10 @@ fn underline(face: FaceId, size: f32) -> (f32, f32) {
     font.underline_metrics()
         .map_or((size * 0.1, size * 0.05), |line| {
             let thickness = (f32::from(line.thickness) * scale).max(0.5);
-            (
-                -f32::from(line.position) * scale - thickness / 2.0,
-                thickness,
-            )
+            // A few fonts put the line at the feet of the letters. A browser
+            // always leaves a gap there.
+            let offset = -f32::from(line.position) * scale - thickness / 2.0;
+            (offset.max(size * 0.1), thickness)
         })
 }
 

@@ -95,12 +95,10 @@ struct Samples {
 fn samples() -> &'static Samples {
     static SAMPLES: OnceLock<Samples> = OnceLock::new();
     SAMPLES.get_or_init(|| {
-        let fields: BTreeMap<String, BTreeMap<String, Resume>> =
-            serde_json::from_str(include_str!("../assets/samples/fields.txt"))
-                .expect("the bundled samples are valid");
-        let resumes: Vec<_> = fields
-            .into_values()
-            .flat_map(BTreeMap::into_values)
+        let resumes: Vec<_> = crate::presets::field_samples()
+            .values()
+            .flat_map(BTreeMap::values)
+            .cloned()
             .collect();
         let lines = resumes
             .iter()

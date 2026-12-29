@@ -7,7 +7,9 @@ use lanjut_core::interchange::{from_json, to_interchange, to_json};
 use lanjut_core::interchange_check::check;
 use lanjut_core::markdown::{edit_markdown, from_markdown, to_markdown};
 use lanjut_core::model::Resume;
+use lanjut_core::presets;
 use lanjut_core::store::parse_resume;
+use lanjut_core::templates::Template;
 use serde_json::{Value, json};
 
 fn read(path: &str) -> String {
@@ -159,5 +161,49 @@ fn readiness_counts_what_the_web_app_counts() {
             .collect();
         assert_eq!(json!(checks), case["checks"], "case {index}");
         assert_eq!(json!(measured.percent), case["percent"], "case {index}");
+    }
+}
+
+#[test]
+fn the_templates_and_the_gallery_are_those_of_the_web_app() {
+    let web: Value = serde_json::from_str(&read("tests/fixtures/templates.json")).unwrap();
+    let templates: Vec<_> = Template::ALL
+        .into_iter()
+        .map(|template| {
+            let look = template.look();
+            json!({
+                "id": look.id,
+                "name": look.name,
+                "lineHeight": look.line_height,
+                "icons": template.has_icons(),
+                "sans": look.sans,
+                "serif": look.serif,
+                "mono": look.mono,
+            })
+        })
+        .collect();
+    assert_eq!(Value::from(templates), web["templates"]);
+    let presets: Vec<_> = presets::all()
+        .map(|preset| {
+            json!({
+                "id": preset.id(),
+                "field": preset.field.id(),
+                "layout": preset.layout.id(),
+                "font": preset.font,
+                "colors": preset.colors(),
+            })
+        })
+        .collect();
+    assert_eq!(Value::from(presets), web["presets"]);
+}
+
+#[test]
+fn a_preset_changes_only_the_look() {
+    for preset in presets::all() {
+        let before = presets::field_sample(preset.field, "en");
+        let after = preset.sample("en");
+        assert!(preset.is_worn_by(&after), "{}", preset.id());
+        assert_eq!(before.sections, after.sections);
+        assert_eq!(before.header, after.header);
     }
 }
