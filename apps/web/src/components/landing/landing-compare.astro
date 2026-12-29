@@ -1,0 +1,64 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { A } from "@mobily/ts-belt";
+import LandingCompareRow from "./landing-compare-row.astro";
+import LandingSectionHeading from "./landing-section-heading.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = getTranslator(Astro.props.locale, "landing.compare");
+const ROWS = [
+  "account",
+  "pdf",
+  "formats",
+  "watermark",
+  "storage",
+  "offline",
+  "source",
+  "price",
+] as const;
+---
+
+{/* Lanjut beside typical paid builders, with no company named. Every claim
+    about the others is hedged ("often", "usually"), and the note says plans
+    differ, so nothing here needs proof about another company. */}
+<section class="mx-auto grid w-11/12 max-w-6xl grid-cols-1 gap-10 pb-16 md:pb-24 lg:grid-cols-12 lg:items-center lg:gap-16">
+  <div class="lg:col-span-5">
+    <LandingSectionHeading heading={t("heading")} body={t("body")} />
+  </div>
+
+  <div class="landing-reveal lg:col-span-7">
+    <table class="w-full border-separate border-spacing-0 text-sm sm:text-base">
+      <thead>
+        <tr>
+          <th scope="col" class="w-[28%] pb-3 sm:w-[34%]"><span class="sr-only">{t("columns.feature")}</span></th>
+          <th
+            scope="col"
+            class="w-[38%] rounded-t-xl bg-primary/6 px-2.5 pt-4 sm:w-[33%] pb-3 text-left font-bold text-primary-ink sm:px-5 dark:bg-primary/12"
+          >
+            {t("columns.lanjut")}
+          </th>
+          <th scope="col" class="px-2.5 pt-4 pb-3 text-left font-medium text-muted-foreground sm:px-5">
+            {t("columns.others")}
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          ROWS.map((row, index) => (
+            <LandingCompareRow
+              label={t(`rows.${row}.label`)}
+              lanjut={t(`rows.${row}.lanjut`)}
+              others={t(`rows.${row}.others`)}
+              last={index === A.length(ROWS) - 1}
+            />
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="mt-4 text-sm text-muted-foreground">{t("note")}</p>
+  </div>
+</section>

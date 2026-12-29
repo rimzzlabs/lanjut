@@ -185,7 +185,7 @@
         "2_0_0": [
           {
             "title": "Tampilan baru",
-            "description": "Lanjut punya warna biru baru, logo baru, dan halaman depan baru yang lebih cepat dibuka dan mulus di-scroll, di HP juga. Perpindahan halaman juga makin halus."
+            "description": "Lanjut punya warna biru baru, logo baru, dan halaman depan baru yang lebih cepat dibuka dan mulus di-scroll, di HP juga. Perpindahan halaman juga makin halus. Halaman utama juga menunjukkan perbandingan Lanjut dengan pembuat CV berbayar pada umumnya."
           },
           {
             "title": "Template sesuai bidangmu",
@@ -1931,6 +1931,58 @@
         "license": "Lisensi AGPL-3.0"
       },
       "openSourceCta": "Lihat kodenya di GitHub"
+    },
+    "compare": {
+      "heading": "Yang berbayar di tempat lain, gratis di sini",
+      "body": "Banyak pembuat CV membiarkanmu menulis gratis, lalu minta bayar saat mau unduh. Lanjut nggak begitu.",
+      "note": "Paket tiap pembuat CV beda-beda. Tabel ini menunjukkan yang umum.",
+      "columns": {
+        "feature": "Fitur",
+        "lanjut": "Lanjut",
+        "others": "Pembuat CV berbayar umumnya"
+      },
+      "rows": {
+        "account": {
+          "label": "Akun",
+          "lanjut": "Nggak perlu",
+          "others": "Biasanya wajib"
+        },
+        "pdf": {
+          "label": "Unduh PDF",
+          "lanjut": "Gratis, setiap kali",
+          "others": "Sering harus berlangganan"
+        },
+        "formats": {
+          "label": "Word dan teks biasa",
+          "lanjut": "Gratis",
+          "others": "Sering berbayar, atau nggak ada"
+        },
+        "watermark": {
+          "label": "Watermark",
+          "lanjut": "Nggak pernah",
+          "others": "Umum di paket gratis"
+        },
+        "storage": {
+          "label": "Tempat CV disimpan",
+          "lanjut": "Di perangkatmu",
+          "others": "Biasanya di server mereka"
+        },
+        "offline": {
+          "label": "Bisa offline",
+          "lanjut": "Bisa, setelah kunjungan pertama",
+          "others": "Jarang"
+        },
+        "source": {
+          "label": "Kode sumber",
+          "lanjut": "Terbuka (AGPL)",
+          "others": "Biasanya tertutup"
+        },
+        "price": {
+          "label": "Harga",
+          "lanjut": "Gratis",
+          "others": "Sering berlangganan"
+        }
+      }
     },
     "closeHeading": "Lanjut?",
     "closeNote": "Yuk, mulai CV barumu sekarang.",
