@@ -2,13 +2,12 @@
 //! How it looks is in `library_view.rs`.
 
 use std::collections::HashMap;
-use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AppContext as _, Context, Entity, EventEmitter, ParentElement as _, PathPromptOptions,
-    ScrollHandle, Styled as _, Subscription, Window, px,
+    AppContext as _, Context, Entity, EventEmitter, ParentElement as _, ScrollHandle, Styled as _,
+    Subscription, Window, px,
 };
 use gpui_component::{
     WindowExt as _,
@@ -28,7 +27,7 @@ use lanjut_core::templates::Template;
 
 use crate::copy::{self, library as text};
 use crate::ui::{self, Look};
-use crate::{download, files, problems, theme};
+use crate::{avatar, download, files, problems, theme};
 
 const ACTIVE: &str = "activeProfile";
 const LAYOUT: &str = "libraryView";
@@ -42,6 +41,8 @@ pub enum LibraryEvent {
     Create(Option<String>),
     /// Opens the template page.
     Templates,
+    /// Files that may be open changed under their tabs.
+    Rewritten,
     /// A résumé is gone, so nothing may save it again.
     Deleted(String),
 }
@@ -68,7 +69,9 @@ pub struct LibraryView {
     pub(crate) scroll: ScrollHandle,
     /// The width that the page has.
     pub(crate) room: f32,
-    importing: bool,
+    pub(crate) importing: bool,
+    /// The profile that stands in while none is saved.
+    guest: Profile,
     _search: Subscription,
 }
 
@@ -110,6 +113,7 @@ impl LibraryView {
             room: 0.0,
             scroll: ScrollHandle::new(),
             importing: false,
+            guest: Profile::guest(),
             store,
         };
         view.reload(cx);
@@ -122,6 +126,11 @@ impl LibraryView {
 
     pub fn set_room(&mut self, room: f32) {
         self.room = room;
+    }
+
+    /// Whether no résumé is on this device, in any profile.
+    pub const fn is_new(&self) -> bool {
+        self.library.resumes.is_empty() && self.library.bad_files.is_empty()
     }
 
     pub const fn busy(&self) -> bool {
@@ -139,9 +148,7 @@ impl LibraryView {
 
     pub fn profile_name(&self) -> String {
         self.active()
-            .map(Profile::display_name)
-            .filter(|name| !name.is_empty())
-            .unwrap_or_else(|| copy::shell::GUEST.into())
+            .map_or_else(|| copy::shell::GUEST.into(), avatar::label)
     }
 
     fn of<'a>(&'a self, profile: Option<&'a Profile>) -> impl Iterator<Item = &'a Resume> {
@@ -200,7 +207,10 @@ impl LibraryView {
 
     pub fn reload(&mut self, cx: &mut Context<Self>) {
         match self.store.load() {
-            Ok(library) => {
+            Ok(mut library) => {
+                if library.profiles.is_empty() {
+                    library.profiles.push(self.guest.clone());
+                }
                 self.library = library;
                 self.error = None;
             }
@@ -244,7 +254,7 @@ impl LibraryView {
         card
     }
 
-    fn after(
+    pub(crate) fn after(
         &mut self,
         result: Result<(), SaveError>,
         window: &mut Window,
@@ -411,42 +421,5 @@ impl LibraryView {
                     }))
             });
         window.push_notification(note, cx);
-    }
-
-    pub fn ask_import(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let answer = cx.prompt_for_paths(PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: true,
-            prompt: None,
-        });
-        self.importing = true;
-        cx.spawn_in(window, async move |this, cx| {
-            let answer = answer.await;
-            this.update_in(cx, |this, window, cx| {
-                this.importing = false;
-                if let Ok(Ok(Some(paths))) = answer {
-                    this.import(&paths, window, cx);
-                }
-                cx.notify();
-            })
-            .ok();
-        })
-        .detach();
-    }
-
-    pub fn import(&mut self, paths: &[PathBuf], window: &mut Window, cx: &mut Context<Self>) {
-        for path in paths {
-            match files::import_file(&self.store, path) {
-                Ok(imported) => {
-                    window.push_notification(Notification::success(imported.message), cx);
-                    for note in imported.notes {
-                        window.push_notification(Notification::info(note).autohide(false), cx);
-                    }
-                }
-                Err(message) => files::failed(copy::import::FAILED, message, window, cx),
-            }
-        }
-        self.reload(cx);
     }
 }

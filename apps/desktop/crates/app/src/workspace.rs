@@ -18,6 +18,7 @@ use lanjut_core::store::Store;
 use crate::create::{CreateEvent, CreateSheet, Start};
 use crate::editor::{Editor, ask_to_leave};
 use crate::library::{LibraryEvent, LibraryView};
+use crate::profiles::{Closing, Mode, ProfileForm};
 use crate::shell::sidebar_width;
 use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
@@ -49,6 +50,7 @@ impl Page {
 pub enum Sheet {
     Create(Entity<CreateSheet>),
     Preferences,
+    Profile(Entity<ProfileForm>),
 }
 
 pub struct Workspace {
@@ -69,6 +71,8 @@ pub struct Workspace {
     pub dragging: bool,
     pub settings_open: bool,
     pub profile_open: bool,
+    /// The profiles that are selected in the profile menu.
+    pub picked: Vec<String>,
     /// The résumés that have a tab, in the order of the strip.
     pub tabs: Vec<String>,
     /// The undo steps of the tabs that are not on screen.
@@ -131,6 +135,7 @@ impl Workspace {
             dragging: false,
             settings_open: false,
             profile_open: false,
+            picked: Vec::new(),
             store,
             tabs: Vec::new(),
             parked: HashMap::new(),
@@ -209,6 +214,7 @@ impl Workspace {
         match event {
             LibraryEvent::Open(id) => self.open(id, window, cx),
             LibraryEvent::Deleted(id) => self.forget(id, window, cx),
+            LibraryEvent::Rewritten => self.follow_disk(window, cx),
             LibraryEvent::Templates => self.show_templates(window, cx),
             LibraryEvent::Create(title) => {
                 self.create(Start::Sample, title.clone(), None, window, cx);
@@ -262,12 +268,26 @@ impl Workspace {
     }
 
     pub fn close_sheet(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.sheet = None;
+        // What the person typed in a profile is kept.
+        if let Some(Sheet::Profile(form)) = self.sheet.take() {
+            form.update(cx, |form, cx| form.leave(window, cx));
+        }
         self.sheet_events = None;
         if let Some(before) = self.before_layer.take() {
             before.focus(window, cx);
         }
         cx.notify();
+    }
+
+    pub fn show_profile(&mut self, mode: Mode, window: &mut Window, cx: &mut Context<Self>) {
+        let form = cx.new(|cx| ProfileForm::new(mode, &self.library, window, cx));
+        self.sheet_events =
+            Some(
+                cx.subscribe_in(&form, window, |this, _, _: &Closing, window, cx| {
+                    this.close_sheet(window, cx);
+                }),
+            );
+        self.show_sheet(Sheet::Profile(form), window, cx);
     }
 
     pub fn create(
@@ -298,6 +318,7 @@ impl Workspace {
         let room = f32::from(window.viewport_size().width);
         let (width, content) = match sheet {
             Sheet::Create(sheet) => ((room * 0.96).min(1344.0), sheet.into_any_element()),
+            Sheet::Profile(form) => ((room * 0.94).min(704.0), form.into_any_element()),
             Sheet::Preferences => (
                 (room * 0.96).min(704.0),
                 preferences::view(self, cx).into_any_element(),

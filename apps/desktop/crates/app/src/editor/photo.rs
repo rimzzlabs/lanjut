@@ -5,14 +5,14 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    ClipboardEntry, Context, Div, ExternalPaths, Image, ImageFormat, InteractiveElement as _,
-    ObjectFit, ParentElement as _, PathPromptOptions, Styled as _, StyledImage as _, Window, img,
+    ClipboardEntry, Context, Div, ExternalPaths, Image, InteractiveElement as _, ObjectFit,
+    ParentElement as _, PathPromptOptions, Styled as _, StyledImage as _, Window, img,
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, WindowExt as _, h_flex, notification::Notification, v_flex,
 };
-use lanjut_core::photo::{self, PhotoKind};
+use lanjut_core::photo;
 use serde_json::Number;
 
 use super::{Editor, Part, PastePhoto, Tab};
@@ -112,12 +112,7 @@ impl Editor {
         {
             return Some(image.clone());
         }
-        let (kind, bytes) = photo::decode(source)?;
-        let format = match kind {
-            PhotoKind::Png => ImageFormat::Png,
-            PhotoKind::Jpeg => ImageFormat::Jpeg,
-        };
-        let image = Arc::new(Image::from_bytes(format, bytes));
+        let image = crate::avatar::image(source)?;
         self.photo = Some((source.to_owned(), image.clone()));
         Some(image)
     }
@@ -228,11 +223,15 @@ impl Editor {
             }))
             .child(ui::label(text::PHOTO))
             .child(buttons)
-            .when(has, |this| this.child(self.photo_settings(window, cx)))
+            .when(has && !self.of_profile, |this| {
+                this.child(self.photo_settings(window, cx))
+            })
             .child(
                 v_flex()
                     .gap(px(4.0))
-                    .child(ui::hint(text::PHOTO_DROP, cx))
+                    .when(!self.of_profile, |this| {
+                        this.child(ui::hint(text::PHOTO_DROP, cx))
+                    })
                     .child(ui::hint(text::PHOTO_HINT, cx)),
             )
     }

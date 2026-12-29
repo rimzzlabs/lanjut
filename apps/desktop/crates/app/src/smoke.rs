@@ -5,6 +5,7 @@
 mod browsing;
 mod editing;
 mod menus;
+mod profiles;
 mod speed;
 
 use std::cell::Cell;
@@ -38,7 +39,7 @@ type Check<T = ()> = Result<T, String>;
 const WIDTH: i32 = 1456;
 const HEIGHT: i32 = 939;
 const ANIMATION: Duration = Duration::from_millis(400);
-const TIMEOUT: Duration = Duration::from_secs(50);
+const TIMEOUT: Duration = Duration::from_secs(90);
 
 fn text(error: impl std::fmt::Display) -> String {
     error.to_string()
@@ -209,6 +210,7 @@ impl Smoke {
             });
         })?;
         self.trouble(cx).await?;
+        self.people(cx).await?;
         self.fonts(cx)
     }
 

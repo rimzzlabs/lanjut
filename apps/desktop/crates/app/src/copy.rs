@@ -4,6 +4,25 @@
 
 pub const APP: &str = "Lanjut";
 
+pub mod conflict {
+    pub const CHANGED: &str = "Your last changes in this window are not saved. Keep the version from the other window, or save yours as a copy.";
+    pub const DELETED: &str =
+        "Your changes in this window are not saved. Restore it with your changes, or close it.";
+    pub const KEEP_OTHER: &str = "Keep the other version";
+    pub const SAVE_COPY: &str = "Save mine as a copy";
+    pub const RESTORE: &str = "Restore it";
+    pub const CLOSE: &str = "Close";
+    pub const PROFILE: &str = "profile";
+
+    pub fn changed(item: &str) -> String {
+        format!("Another window changed this {item}")
+    }
+
+    pub fn deleted(item: &str) -> String {
+        format!("This {item} was deleted in another window")
+    }
+}
+
 pub mod shell {
     pub const TAGLINE: &str = "ATS Resume Builder";
     pub const PAGES: &str = "Pages";
@@ -201,6 +220,7 @@ pub mod download {
 }
 
 pub mod editor;
+pub mod profiles;
 
 pub mod export {
     pub const PDF: &str = "PDF";
@@ -219,42 +239,10 @@ pub mod export {
 
 pub mod import {
     pub const FAILED: &str = "Nothing was imported";
-    pub const NOT_JSON: &str = "This file is not a Lanjut résumé or backup.";
-    pub const NEWER: &str = "A newer version of Lanjut made this file.";
-    pub const INVALID: &str = "This backup is damaged or incomplete.";
+    pub const NOT_JSON: &str = "This file is not a Lanjut résumé.";
 
     pub fn invalid_resume(details: &str) -> String {
         format!("This résumé file has a problem: {details}")
-    }
-
-    pub fn resume(title: &str) -> String {
-        format!("Imported “{title}”")
-    }
-
-    fn resumes(count: usize) -> String {
-        let plural = if count == 1 { "" } else { "s" };
-        format!("{count} résumé{plural}")
-    }
-
-    pub fn backup(added: usize, updated: usize, kept: usize) -> String {
-        format!(
-            "Backup imported: {} added, {updated} updated, {kept} already up to date.",
-            resumes(added)
-        )
-    }
-
-    pub fn refused(count: usize) -> String {
-        format!(
-            "{} not imported, because the file on this computer cannot be replaced.",
-            resumes(count)
-        )
-    }
-
-    pub fn applications(count: usize) -> String {
-        let plural = if count == 1 { "" } else { "s" };
-        format!(
-            "The backup also holds {count} job application{plural}. Lanjut keeps them, but the desktop app does not show them yet."
-        )
     }
 }
 

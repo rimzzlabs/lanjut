@@ -20,6 +20,7 @@ use lanjut_core::backup::Profile;
 use crate::copy::{self, shell as text};
 use crate::motion::Side;
 use crate::popup::Popup;
+use crate::profiles::Mode;
 use crate::theme::{self, Choice};
 use crate::ui::{self, Look};
 use crate::workspace::{Page, Sheet, Workspace};

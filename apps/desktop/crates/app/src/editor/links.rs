@@ -1,8 +1,8 @@
 //! The personal form, and the links of the header.
 
 use gpui::{
-    Context, Div, IntoElement, ParentElement as _, SharedString, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    AnyElement, Context, Div, IntoElement, ParentElement as _, SharedString, Styled as _, Window,
+    div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::edit;
@@ -188,7 +188,13 @@ impl Editor {
             )
     }
 
-    pub(super) fn personal_form(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
+    /// The personal form. `under_names` is what the names give rise to.
+    pub(super) fn personal_form(
+        &mut self,
+        under_names: Option<AnyElement>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let mut pair = |this: &mut Self, keys: [&'static str; 2], cx: &mut Context<Self>| {
             let fields = keys.map(|key| this.header_field(key, window, cx));
             div()
@@ -205,6 +211,7 @@ impl Editor {
             .gap(px(28.0))
             .child(self.photo_field(window, cx))
             .child(names)
+            .children(under_names)
             .child(self.header_field("jobTitle", window, cx))
             .child(self.header_field("email", window, cx))
             .child(self.links_field(window, cx))

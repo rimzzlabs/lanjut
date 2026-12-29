@@ -23,7 +23,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use gpui::{
-    AppContext as _, Context, Entity, EventEmitter, FocusHandle, Focusable, Image,
+    AnyElement, AppContext as _, Context, Entity, EventEmitter, FocusHandle, Focusable, Image,
     InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Render, ScrollHandle,
     Styled as _, Subscription, Task, Window, actions, prelude::FluentBuilder as _,
 };
@@ -37,6 +37,7 @@ use gpui_component::{
 use lanjut_core::edit;
 use lanjut_core::model::Resume;
 use lanjut_core::readiness::{self, Readiness};
+use lanjut_core::registry::SectionKind;
 use lanjut_core::scene::Scene;
 use lanjut_core::session::Session;
 use lanjut_core::store::{SaveError, Store};
@@ -75,6 +76,8 @@ pub enum EditorEvent {
     Import(Box<Resume>),
     /// The résumé on screen is another file now.
     Replaced(String),
+    /// The person changed the profile that this form is for.
+    Edited,
 }
 
 pub(crate) enum SaveState {
@@ -103,6 +106,8 @@ pub struct Editor {
     pub(crate) inputs: HashMap<Field, (Input, Subscription)>,
     pub(crate) tab: Tab,
     pub(crate) part: Option<Part>,
+    /// It holds the fields of a profile, so nothing previews or saves them here.
+    of_profile: bool,
     preview: Entity<Preview>,
     readiness: Readiness,
     /// The first page in each template, for the Layout tab.
@@ -151,6 +156,7 @@ impl Editor {
             inputs: HashMap::new(),
             tab: Tab::Content,
             part: None,
+            of_profile: false,
             preview,
             looks: Vec::new(),
             looks_old: true,
@@ -171,6 +177,39 @@ impl Editor {
             link_memory: HashMap::new(),
             photo: None,
         }
+    }
+
+    /// The fields of a profile, in the shape of a résumé that is never saved.
+    pub fn of_profile(store: Rc<Store>, resume: Resume, cx: &mut Context<Self>) -> Self {
+        let mut fields = Self::new(store, Session::stored(resume), cx);
+        fields.of_profile = true;
+        fields
+    }
+
+    /// The form of a profile: the personal information, then the summary.
+    pub fn profile_fields(
+        &mut self,
+        under_names: Option<AnyElement>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
+        let sections = &self.resume().sections;
+        let summary = sections
+            .iter()
+            .find(|section| section.kind() == Some(SectionKind::Summary))
+            .cloned();
+        let personal = self.personal_form(under_names, window, cx);
+        v_flex()
+            .w_full()
+            .gap(gpui::px(32.0))
+            .key_context(CONTEXT)
+            .track_focus(&self.focus)
+            .on_action(cx.listener(|this, _: &Undo, window, cx| this.undo(window, cx)))
+            .on_action(cx.listener(|this, _: &Redo, window, cx| this.redo(window, cx)))
+            .child(personal)
+            .children(
+                summary.map(|section| self.body_form(&section, SectionKind::Summary, window, cx)),
+            )
     }
 
     pub fn resume(&self) -> &Resume {
@@ -212,6 +251,11 @@ impl Editor {
     }
 
     fn changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.of_profile {
+            self.show_history(window, cx);
+            cx.emit(EditorEvent::Edited);
+            return cx.notify();
+        }
         let resume = self.session.resume();
         self.preview
             .update(cx, |preview, cx| preview.show(resume, false, cx));

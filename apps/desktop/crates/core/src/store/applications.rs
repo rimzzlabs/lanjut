@@ -20,11 +20,6 @@ fn revision_of(item: &Value) -> u64 {
     item.get("revision").and_then(Value::as_u64).unwrap_or(0)
 }
 
-fn profile_revision(profile: &Profile) -> u64 {
-    let revision = profile.extra.get("revision");
-    revision.and_then(Value::as_u64).unwrap_or(0)
-}
-
 /// Puts an application in the place of the one with its id, or at the end, and
 /// keeps the fields of the stored copy that this version does not know.
 fn put(applications: &mut Vec<Value>, application: &Application) -> Application {
@@ -48,7 +43,7 @@ fn put(applications: &mut Vec<Value>, application: &Application) -> Application 
 }
 
 impl Store {
-    fn stored_profile(&self, id: &str) -> Result<Option<Profile>, SaveError> {
+    pub fn read_profile(&self, id: &str) -> Result<Option<Profile>, SaveError> {
         match read_existing(&self.profile_path(id), parse_profile)? {
             Some(Err(problem)) => Err(SaveError::Refused(problem)),
             Some(Ok(profile)) => Ok(Some(profile)),
@@ -70,8 +65,8 @@ impl Store {
         expected: Option<u64>,
     ) -> Result<Profile, SaveError> {
         let _lock = self.lock()?;
-        let stored = self.stored_profile(&profile.id)?;
-        if stored.as_ref().map(profile_revision) != expected {
+        let stored = self.read_profile(&profile.id)?;
+        if stored.as_ref().map(Profile::revision) != expected {
             return Err(SaveError::Conflict);
         }
         let mut next = profile.clone();
@@ -96,7 +91,7 @@ impl Store {
     ) -> Result<Application, SaveError> {
         let _lock = self.lock()?;
         let mut profile = self
-            .stored_profile(&owner.id)?
+            .read_profile(&owner.id)?
             .unwrap_or_else(|| owner.clone());
         let stored = profile
             .applications
@@ -115,7 +110,7 @@ impl Store {
     /// Deletes an application. One that is not there is no error.
     pub fn delete_application(&self, profile_id: &str, id: &str) -> Result<(), SaveError> {
         let _lock = self.lock()?;
-        let Some(mut profile) = self.stored_profile(profile_id)? else {
+        let Some(mut profile) = self.read_profile(profile_id)? else {
             return Ok(());
         };
         let before = profile.applications.len();
@@ -146,8 +141,8 @@ impl Store {
             self.save_resume(&resume, Some(revision))?;
         }
         let _lock = self.lock()?;
-        let profile = self.stored_profile(id)?.ok_or_else(missing)?;
-        let mut target = self.stored_profile(target_id)?.ok_or_else(missing)?;
+        let profile = self.read_profile(id)?.ok_or_else(missing)?;
+        let mut target = self.read_profile(target_id)?.ok_or_else(missing)?;
         for item in &profile.applications {
             let mut item = item.clone();
             let revision = revision_of(&item) + 1;
@@ -199,11 +194,11 @@ impl Store {
 
     fn import_details(&self, plan: &ImportPlan) -> Result<(), SaveError> {
         let _lock = self.lock()?;
-        let stored = self.stored_profile(&plan.profile.id)?;
+        let stored = self.read_profile(&plan.profile.id)?;
         let mut next = match (stored, plan.action) {
             (Some(stored), ProfileAction::Same | ProfileAction::Keep) => stored,
             (Some(stored), _) => {
-                let revision = profile_revision(&stored) + 1;
+                let revision = stored.revision() + 1;
                 let mut next = plan.profile.clone();
                 next.applications = stored.applications;
                 for (key, value) in stored.extra {

@@ -141,6 +141,31 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Shows the open résumé as it is on disk now, when something other than
+    /// its editor wrote it.
+    pub fn follow_disk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(editor) = self.editor.clone() else {
+            return;
+        };
+        let (id, revision, dirty) = {
+            let session = &editor.read(cx).session;
+            let id = session.resume().id.clone();
+            (id, session.revision(), session.is_dirty())
+        };
+        if let Ok(Some(Ok(stored))) = self.store.read_resume(&id)
+            && !dirty
+            && Some(stored.revision.unwrap_or(0)) != revision
+        {
+            editor.update(cx, |editor, cx| {
+                editor.open(Session::stored(stored), cx);
+            });
+        }
+        self.library.update(cx, LibraryView::reload);
+        self.show_tabs(cx);
+        cx.notify();
+        window.refresh();
+    }
+
     fn close_tab(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         if self.shown(cx).as_deref() != Some(id) {
             self.drop_tab(id);
@@ -240,6 +265,8 @@ impl Workspace {
             EditorEvent::Import(resume) => {
                 library.update(cx, |library, cx| library.create(resume, window, cx));
             }
+            // Only the form of a profile says this.
+            EditorEvent::Edited => {}
             EditorEvent::Replaced(id) => {
                 self.tabs.push(id.clone());
                 library.update(cx, LibraryView::reload);

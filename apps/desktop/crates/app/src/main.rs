@@ -2,6 +2,8 @@
 
 #![windows_subsystem = "windows"]
 
+mod avatar;
+mod conflict;
 mod copy;
 mod create;
 mod download;
@@ -11,6 +13,7 @@ mod field;
 mod files;
 mod icons;
 mod library;
+mod library_empty;
 mod library_view;
 mod links;
 mod menu;
@@ -21,6 +24,7 @@ mod popup;
 mod preferences;
 mod preview;
 mod problems;
+mod profiles;
 mod rich;
 mod sheet;
 mod shell;

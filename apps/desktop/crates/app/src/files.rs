@@ -4,14 +4,13 @@ use std::path::{Path, PathBuf};
 
 use gpui::{App, Window};
 use gpui_component::{WindowExt as _, button::Button, notification::Notification};
-use lanjut_core::backup::{BackupError, parse_backup};
 use lanjut_core::export_text::to_text;
 use lanjut_core::interchange::{ReadError, from_json, to_json};
 use lanjut_core::model::Resume;
 use lanjut_core::pdf::to_pdf;
-use lanjut_core::store::{Store, write_atomic};
+use lanjut_core::store::write_atomic;
 
-use crate::{copy, problems};
+use crate::copy;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Format {
@@ -58,13 +57,18 @@ impl Format {
 
 /// A title as a file name that Windows accepts.
 pub fn file_name(title: &str, format: Format) -> String {
-    let extension = format.extension();
-    let mut name = title.trim();
-    if let Some((start, end)) = name.rsplit_once('.')
-        && end.eq_ignore_ascii_case(extension)
-    {
-        name = start;
-    }
+    let ending = format!(".{}", format.extension());
+    let title = title.trim();
+    let start = title.len().saturating_sub(ending.len());
+    let name = match title.get(start..) {
+        Some(end) if end.eq_ignore_ascii_case(&ending) => &title[..start],
+        _ => title,
+    };
+    clean_name(name, &ending)
+}
+
+/// A name with an ending, without what Windows refuses.
+pub fn clean_name(name: &str, ending: &str) -> String {
     let mut clean = String::new();
     for c in name.chars() {
         if !c.is_control() && !"\\/:*?\"<>|".contains(c) {
@@ -75,7 +79,7 @@ pub fn file_name(title: &str, format: Format) -> String {
     }
     let clean = clean.trim_matches([' ', '.']);
     let clean = if clean.is_empty() { "resume" } else { clean };
-    format!("{clean}.{extension}")
+    format!("{clean}{ending}")
 }
 
 fn documents() -> PathBuf {
@@ -89,37 +93,50 @@ fn documents() -> PathBuf {
     })
 }
 
-/// Asks for a place, writes the file there, and tells the person.
-pub fn export(resume: Resume, name: &str, format: Format, window: &mut Window, cx: &mut App) {
-    let suggestion = file_name(name, format);
-    let answer = cx.prompt_for_new_path(&documents(), Some(&suggestion));
+type Done = Box<dyn FnOnce(Result<PathBuf, String>, &mut Window, &mut App)>;
+
+/// Asks for a place and writes the file there, away from the window's thread.
+/// A person who closes the question hears nothing.
+pub fn save_as(
+    suggestion: &str,
+    bytes: impl FnOnce() -> Result<Vec<u8>, String> + Send + 'static,
+    done: impl FnOnce(Result<PathBuf, String>, &mut Window, &mut App) + 'static,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let done: Done = Box::new(done);
+    let answer = cx.prompt_for_new_path(&documents(), Some(suggestion));
     window
         .spawn(cx, async move |cx| {
-            let path = match answer.await {
-                Ok(Ok(Some(path))) => path,
-                Ok(Err(error)) => {
-                    let message = error.to_string();
-                    cx.update(|window, cx| failed(copy::export::FAILED, message, window, cx))
-                        .ok();
-                    return;
+            let written = match answer.await {
+                Ok(Ok(Some(path))) => {
+                    let work = async move {
+                        let bytes = bytes()?;
+                        write_atomic(&path, &bytes).map_err(|error| error.to_string())?;
+                        Ok(path)
+                    };
+                    cx.background_executor().spawn(work).await
                 }
+                Ok(Err(error)) => Err(error.to_string()),
                 _ => return,
             };
-            let target = path.clone();
-            let written = cx
-                .background_executor()
-                .spawn(async move {
-                    let bytes = format.bytes(&resume)?;
-                    write_atomic(&target, &bytes).map_err(|error| error.to_string())
-                })
-                .await;
-            cx.update(|window, cx| match written {
-                Ok(()) => exported(path, window, cx),
-                Err(message) => failed(copy::export::FAILED, message, window, cx),
-            })
-            .ok();
+            cx.update(|window, cx| done(written, window, cx)).ok();
         })
         .detach();
+}
+
+/// Asks for a place, writes the file there, and tells the person.
+pub fn export(resume: Resume, name: &str, format: Format, window: &mut Window, cx: &mut App) {
+    save_as(
+        &file_name(name, format),
+        move || format.bytes(&resume),
+        |written, window, cx| match written {
+            Ok(path) => exported(path, window, cx),
+            Err(message) => failed(copy::export::FAILED, message, window, cx),
+        },
+        window,
+        cx,
+    );
 }
 
 fn exported(path: PathBuf, window: &mut Window, cx: &mut App) {
@@ -138,13 +155,6 @@ fn exported(path: PathBuf, window: &mut Window, cx: &mut App) {
 pub fn failed(title: &'static str, message: String, window: &mut Window, cx: &mut App) {
     let note = Notification::error(message).title(title).autohide(false);
     window.push_notification(note, cx);
-}
-
-/// What the person hears after an import.
-#[derive(Debug, PartialEq, Eq)]
-pub struct Imported {
-    pub message: String,
-    pub notes: Vec<String>,
 }
 
 pub fn parse(text: &str, name: &str) -> Result<Resume, String> {
@@ -175,46 +185,6 @@ pub fn read_resume(path: &Path) -> Result<Resume, String> {
     parse(&text, &name)
 }
 
-/// Reads a résumé file or a profile backup into the library.
-pub fn import_text(store: &Store, text: &str, name: &str) -> Result<Imported, String> {
-    match parse_backup(text) {
-        Ok(backups) => {
-            let summary = store
-                .import_backup(&backups)
-                .map_err(|error| problems::save_error(&error))?;
-            let mut notes = Vec::new();
-            if summary.refused > 0 {
-                notes.push(copy::import::refused(summary.refused));
-            }
-            if summary.applications > 0 {
-                notes.push(copy::import::applications(summary.applications));
-            }
-            Ok(Imported {
-                message: copy::import::backup(summary.added, summary.updated, summary.kept),
-                notes,
-            })
-        }
-        Err(BackupError::NewerVersion) => Err(copy::import::NEWER.into()),
-        Err(BackupError::Invalid) => Err(copy::import::INVALID.into()),
-        Err(BackupError::Syntax) => Err(copy::import::NOT_JSON.into()),
-        Err(BackupError::ResumeFile | BackupError::NotBackup) => {
-            let resume = parse(text, name)?;
-            store
-                .save_resume(&resume, None)
-                .map_err(|error| problems::save_error(&error))?;
-            Ok(Imported {
-                message: copy::import::resume(&resume.title),
-                notes: Vec::new(),
-            })
-        }
-    }
-}
-
-pub fn import_file(store: &Store, path: &Path) -> Result<Imported, String> {
-    let (text, name) = read(path)?;
-    import_text(store, &text, &name)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -231,15 +201,11 @@ mod tests {
     }
 
     #[test]
-    fn an_exported_file_imports_as_a_new_resume() {
-        let folder = std::env::temp_dir().join(format!("lanjut-files-{}", std::process::id()));
-        let store = Store::open(&folder).unwrap();
+    fn an_exported_file_reads_back() {
         let bytes = Format::Json.bytes(&sample("en", "My résumé")).unwrap();
-        let imported = import_text(&store, &String::from_utf8(bytes).unwrap(), "file").unwrap();
-        assert!(imported.message.contains("My résumé"));
-        assert_eq!(store.load().unwrap().resumes.len(), 1);
-        assert!(import_text(&store, "%PDF-1.7", "file").is_err());
-        assert!(import_text(&store, "{}", "file").is_err());
-        std::fs::remove_dir_all(folder).unwrap();
+        let read = parse(&String::from_utf8(bytes).unwrap(), "file").unwrap();
+        assert_eq!(read.title, "My résumé");
+        assert!(parse("%PDF-1.7", "file").is_err());
+        assert!(parse("{}", "file").is_err());
     }
 }

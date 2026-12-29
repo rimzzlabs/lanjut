@@ -1,0 +1,119 @@
+# Parity with the web app
+
+What the web app does, from its source, and where the desktop app stands. Keep it
+true: change the row in the commit that changes the behavior.
+
+- **same**: the same steps give the same result.
+- **different**: it works in another way. The note says how.
+- **missing**: it is not there, and no control for it shows.
+- **to check**: built, but not compared with the web source yet.
+
+## Frame
+
+| Web behavior                                                        | State      | Note                                                                                                                                                            |
+| ------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pages: Workspace, Browse Template                                   | same       |                                                                                                                                                                 |
+| Page: Profiles                                                      | not needed | Nothing in the web app links to `/profile`. It shows only to a person who types the address, and the avatar menu does all that it does, for the active profile. |
+| Page: Job tracker                                                   | missing    |                                                                                                                                                                 |
+| Guide in the app                                                    | missing    | The link opens the browser.                                                                                                                                     |
+| Send feedback in the app                                            | missing    | The link opens the browser.                                                                                                                                     |
+| Sidebar: drag, fold below the smallest width, saved width and state | same       |                                                                                                                                                                 |
+| Settings popover: theme, More settings, changelog, support          | same       | The changelog opens the browser, as a new tab does on the web.                                                                                                  |
+| Preferences: theme, animation                                       | same       |                                                                                                                                                                 |
+| Preferences: language                                               | missing    | The desktop app is in English only.                                                                                                                             |
+| Preferences: Developer mode                                         | missing    | It comes with the code mode.                                                                                                                                    |
+| Star on GitHub, with the count                                      | different  | No count, because the app makes no network call for it.                                                                                                         |
+| Skip link, static shell, offline cache, search tags                 | not needed | They belong to a web page.                                                                                                                                      |
+
+## Library
+
+| Web behavior                                              | State    | Note                             |
+| --------------------------------------------------------- | -------- | -------------------------------- |
+| Grid and list, sort, search, saved view                   | same     |                                  |
+| Readiness on each card                                    | same     |                                  |
+| Rename, 3 to 100 characters                               | same     |                                  |
+| Duplicate, download, delete with a question and an undo   | same     |                                  |
+| Unreadable résumés: a notice, never overwritten           | same     |                                  |
+| Empty state: sample, templates, restore by button or drop | same     |                                  |
+| Contributors in the empty state                           | missing  | The list comes from the network. |
+| Create sheet: template, then sample, blank, or a file     | to check |                                  |
+
+## Profiles
+
+| Web behavior                                                                                      | State     | Note                                                              |
+| ------------------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------- |
+| Menu: the active profile, switch, edit, delete, export, select several, add, back up all, restore | same      |                                                                   |
+| Edit sheet: saves 1.5 seconds after a change, and as it closes                                    | same      |                                                                   |
+| New profile: asks for a first name, keeps what is typed as it closes, offers to switch            | same      |                                                                   |
+| Same-name rule: a notice, "Keep this name", a question before a save                              | same      |                                                                   |
+| Delete moves résumés and applications to a profile that the person picks                          | same      |                                                                   |
+| Export: pick the profiles, one file                                                               | same      |                                                                   |
+| Share a backup                                                                                    | different | There is no share sheet. The file goes where the person saves it. |
+| Restore: what each profile of the file changes, then switch to the first one                      | same      |                                                                   |
+| Conflict of a profile: keep the other version, copy, restore, close                               | same      |                                                                   |
+| A new résumé takes the header and summary of the profile                                          | same      |                                                                   |
+| The guest stands in while no profile is saved, and goes when a restore replaces it                | same      |                                                                   |
+
+## Editor
+
+| Web behavior                                                  | State      | Note                                                                         |
+| ------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
+| Forms of all sections, hide and show, order, drag             | to check   |                                                                              |
+| Undo and redo, grouped by pause, kept for each tab            | same       |                                                                              |
+| Autosave with the state in the tab                            | same       |                                                                              |
+| Tabs: open list, rename, duplicate, close, menu, drag         | same       |                                                                              |
+| Tabs of another profile stay hidden and come back             | missing    |                                                                              |
+| F2 renames, Alt+Shift+Left and Right move a tab               | missing    |                                                                              |
+| Tabs come back after a reload                                 | missing    |                                                                              |
+| Leave and close guards, with save, drop, and stay             | different  | Only leave and stay.                                                         |
+| Conflict dialog: keep the other version, copy, restore, close | different  | A notice over the page, with no restore.                                     |
+| One window edits a résumé at a time                           | different  | There is no lock. A second window's save is refused, and the conflict shows. |
+| Readiness meter and its jumps                                 | same       |                                                                              |
+| Résumé not found, with a suggestion                           | not needed | There is no address to mistype.                                              |
+| Edit the text on the page                                     | missing    |                                                                              |
+| Code mode: Markdown, YAML, JSON                               | missing    |                                                                              |
+| Download: PDF, .txt                                           | same       |                                                                              |
+| Download: .docx                                               | missing    |                                                                              |
+| Backup: JSON download and copy                                | same       |                                                                              |
+| Backup: YAML                                                  | missing    |                                                                              |
+| Import: JSON, with replace or create new                      | same       |                                                                              |
+| Import: PDF, YAML, and the leftovers                          | missing    |                                                                              |
+| Paste a résumé                                                | different  | JSON only, with no syntax colors.                                            |
+| Styling: font, spacing, colors, labels, photo                 | to check   |                                                                              |
+
+## Templates
+
+| Web behavior                                             | State   | Note |
+| -------------------------------------------------------- | ------- | ---- |
+| Gallery by field, split view, field select, Preview with | same    |      |
+| Use the template: new résumé or an open one              | same    |      |
+| Narrow window: the preview in a drawer                   | missing |      |
+
+## Job tracker
+
+| Web behavior | State   | Note                                           |
+| ------------ | ------- | ---------------------------------------------- |
+| Everything   | missing | The logic is in `crates/core`, without a page. |
+
+## Help
+
+| Web behavior       | State   | Note |
+| ------------------ | ------- | ---- |
+| Tours of the pages | missing |      |
+| Guides             | missing |      |
+| Feedback flow      | missing |      |
+
+## Look and motion, left for later
+
+The person judges the look later, so this work stopped here:
+
+- Springs: the sidebar mark, the pills, the tab indicator, page enter, moving
+  cards, sheets, and accordions.
+- Smooth steps for a mouse wheel, and scrollbars that fade.
+- An own title bar with snap layouts, no white flash at the start, and a window
+  that remembers its size and place.
+- Checks at 125, 150, and 200 percent scaling. The dotted rules of Kode and the
+  dashed ones of Ketik look solid at some sizes.
+- The focus ring can stay on Workspace after a move to Browse Template.
+- Template page: large headings are looser, bullets are smaller, the text column is
+  2 px wider, and the tiles have no page counter.

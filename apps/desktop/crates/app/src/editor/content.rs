@@ -286,7 +286,7 @@ impl Editor {
             false,
             cx,
         );
-        let form = open.then(|| self.personal_form(window, cx).into_any_element());
+        let form = open.then(|| self.personal_form(None, window, cx).into_any_element());
         let personal = Self::item(open, head, form, cx).id("personal");
         let sections = self.resume().sections.clone();
         let ids = sections.iter().map(|section| section.id.clone()).collect();

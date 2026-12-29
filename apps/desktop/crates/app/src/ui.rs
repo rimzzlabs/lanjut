@@ -80,6 +80,7 @@ pub enum Look {
     Outline,
     Ghost,
     Link,
+    Danger,
 }
 
 /// A button 36px high, with the content that the caller puts in it.
@@ -113,6 +114,12 @@ pub fn button(id: impl Into<ElementId>, look: Look, cx: &App) -> Button {
             .hover_foreground(theme.link)
             .hover(clear)
             .active(clear),
+        Look::Danger => variant
+            .color(theme.danger.opacity(0.1))
+            .foreground(theme.danger)
+            .hover_foreground(theme.danger)
+            .hover(theme.danger.opacity(0.2))
+            .active(theme.danger.opacity(0.2)),
     };
     Button::new(id)
         .custom(variant)
@@ -153,6 +160,7 @@ fn ink(look: Look, cx: &App) -> Hsla {
         Look::Primary => gpui::white(),
         Look::Outline | Look::Ghost => cx.theme().foreground,
         Look::Link => cx.theme().link,
+        Look::Danger => cx.theme().danger,
     }
 }
 
@@ -489,6 +497,20 @@ pub fn label(text: impl Into<SharedString>) -> Div {
         .line_height(px(19.25))
         .font_weight(FontWeight::MEDIUM)
         .child(text.into())
+}
+
+/// The title and the one-line purpose at the top of a sheet.
+pub fn heading(title: &'static str, hint: &'static str, cx: &App) -> Div {
+    v_flex()
+        .gap(px(4.0))
+        .child(
+            div()
+                .text_size(px(18.0))
+                .line_height(px(28.0))
+                .font_weight(FontWeight::SEMIBOLD)
+                .child(title),
+        )
+        .child(muted(hint, 14.0, cx))
 }
 
 /// A control of an editor form under its label.
