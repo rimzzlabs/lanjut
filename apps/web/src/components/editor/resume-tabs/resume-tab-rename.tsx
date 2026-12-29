@@ -1,4 +1,3 @@
-import { Input } from "@lanjut/ui/components/input";
 import { cn } from "@lanjut/ui/lib/utils";
 import { FileTextIcon } from "@phosphor-icons/react";
 import {
@@ -21,6 +20,12 @@ import { renameTab } from "@/lib/store/resume-tab-changes";
 /** Safari ends a composition before the Enter that ended it, with this code. */
 const IME_KEY_CODE = 229;
 
+// The box reaches past the title: 4px before it, held by the indent, and 8px
+// after it. The first letter and the caret at the end then stay whole, and the
+// text starts where the title does.
+const FIELD =
+  "absolute top-0 -left-1 h-full w-[calc(100%+0.75rem)] indent-1 outline-hidden select-text";
+
 interface ResumeTabRenameProps {
   id: string;
   title: string;
@@ -29,9 +34,11 @@ interface ResumeTabRenameProps {
 }
 
 /**
- * The title of a tab as a text field, in the link's place. The old title and
- * the typed one lie under the field, unseen, so the tab keeps its width when
- * the field opens and grows with a longer name.
+ * The title of a tab as a text field, in the link's place. The tab is the box,
+ * so this is a plain input, not `Input`: the text keeps its look and its place,
+ * and a line under it marks the edit. The old title and the typed one lie under
+ * the field, unseen, so the tab keeps its width when the field opens and grows
+ * with a longer name.
  */
 export function ResumeTabRename(props: ResumeTabRenameProps) {
   const { id, title, active } = props;
@@ -45,8 +52,10 @@ export function ResumeTabRename(props: ResumeTabRenameProps) {
 
   // The focus belongs to the browser.
   useEffect(() => {
-    field.current?.focus();
-    field.current?.select();
+    const input = field.current;
+    input?.focus();
+    // Backward, so a long name shows its start, as the title did.
+    input?.setSelectionRange(0, input.value.length, "backward");
   }, []);
 
   function end(byKeyboard: boolean) {
@@ -100,7 +109,7 @@ export function ResumeTabRename(props: ResumeTabRenameProps) {
       <span className="relative grid min-w-0">
         <ResumeTabRenameSizer text={title} />
         <ResumeTabRenameSizer text={text} />
-        <Input
+        <input
           ref={field}
           value={text}
           maxLength={RESUME_TITLE_MAX_LENGTH}
@@ -108,13 +117,20 @@ export function ResumeTabRename(props: ResumeTabRenameProps) {
           aria-invalid={invalid}
           autoComplete="off"
           enterKeyHint="done"
-          className="absolute top-1/2 -left-1 h-6 w-[calc(100%+0.5rem)] -translate-y-1/2 rounded-sm bg-card px-1 py-0 text-sm font-medium text-foreground select-text focus-visible:ring-1"
+          className={FIELD}
           onChange={(event) => {
             setText(event.target.value);
             setInvalid(false);
           }}
           onKeyDown={onKeyDown}
           onBlur={onBlur}
+        />
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-x-0 -bottom-px border-b border-muted-foreground",
+            invalid && "border-destructive",
+          )}
         />
       </span>
     </div>

@@ -356,8 +356,10 @@ editorial
   left, and to the page after the last tab. The static shell and the loading state
   show one blank tab.
 - A double click on a tab, or F2 on a focused one, turns its title into a text field with
-  all of it selected (`ResumeTabRename`). The field takes the link's place, and the old
-  title under it keeps the tab's width. Enter or a click outside saves, and Escape
+  all of it selected (`ResumeTabRename`). The tab is the field: the text keeps its place,
+  font, and color, with no box and no ring. A 1px `muted-foreground` line under it marks
+  the edit, and turns `destructive` for a name that breaks a rule. The old title under the
+  field keeps the tab's width. Enter or a click outside saves, and Escape
   cancels. An empty or unchanged name brings the old title back. A name that breaks a
   rule says why in a toast, and Enter leaves the field open. A right click, a long press,
   or the menu key opens a `ContextMenu`: Rename and Duplicate, a rule, Close, a rule,
