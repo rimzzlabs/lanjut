@@ -1155,6 +1155,7 @@
       "countNew": "{count, plural, one {# 份新简历} other {# 份新简历}}",
       "countNewer": "{count} 份较新",
       "countSame": "{count} 份已是最新",
+      "countLetters": "{count, plural, other {# 封求职信}}",
       "countApplications": "{count, plural, other {# 条投递}}"
     },
     "newCreated": "{name} 已保存在这台设备上。",

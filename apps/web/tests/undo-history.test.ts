@@ -60,10 +60,10 @@ describe("undo and redo", () => {
   it("goes back a step and forward again", () => {
     const history = recordEdit(EMPTY_HISTORY, titled("one"), 1000);
     const back = O.getExn(undoStep(history, titled("two")));
-    expect(back.resume.title).toBe("one");
-    const forward = O.getExn(redoStep(back.history, back.resume));
-    expect(forward.resume.title).toBe("two");
-    expect(O.isNone(undoStep(back.history, back.resume))).toBe(true);
+    expect(back.document.title).toBe("one");
+    const forward = O.getExn(redoStep(back.history, back.document));
+    expect(forward.document.title).toBe("two");
+    expect(O.isNone(undoStep(back.history, back.document))).toBe(true);
   });
 
   it("keeps the last 100 steps", () => {

@@ -1,6 +1,7 @@
 import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 import type { Resume } from "..";
 import type { Application } from "../application";
+import type { CoverLetter } from "../letter/letter";
 import type { Profile } from "../profile";
 
 const DB_NAME = "lanjut";
@@ -15,8 +16,9 @@ const DB_NAME = "lanjut";
  * v3: adds the `leftovers` store for import text that could not be placed.
  * v4: adds the `profiles` store for the pre-fill profiles.
  * v5: adds the `applications` store for the job tracker.
+ * v6: adds the `letters` store for the cover letters.
  */
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 
 /** Keys used in the single-value `app` meta store. */
 export const META_KEYS = {
@@ -25,12 +27,13 @@ export const META_KEYS = {
 } as const;
 
 /**
- * A raw pre-migration snapshot of a résumé document, written before the first
- * read that steps it up the ladder, so a buggy or lossy migration is always
- * recoverable. Keyed by `${resumeId}@v${schemaVersion}`: one snapshot per
- * document per ladder crossing.
+ * A raw pre-migration snapshot of a document, written before the first read
+ * that steps it up its ladder, so a buggy or lossy migration is always
+ * recoverable. Keyed by `${id}@v${schemaVersion}`: one snapshot per document
+ * per ladder crossing.
  */
 export interface ResumeBackup {
+  /** The id of the document, a résumé or a cover letter. */
   resumeId: string;
   schemaVersion: number;
   /** ISO 8601. */
@@ -79,6 +82,11 @@ export interface LanjutDB extends DBSchema {
     key: string;
     value: Application;
     indexes: { "by-profileId": string };
+  };
+  /** Cover letters: documents of their own, with their own ladder. */
+  letters: {
+    key: string;
+    value: CoverLetter;
   };
 }
 
@@ -134,6 +142,9 @@ export function getDb(): Promise<IDBPDatabase<LanjutDB>> {
             keyPath: "id",
           });
           store.createIndex("by-profileId", "profileId");
+        }
+        if (!db.objectStoreNames.contains("letters")) {
+          db.createObjectStore("letters", { keyPath: "id" });
         }
       },
       blocked() {

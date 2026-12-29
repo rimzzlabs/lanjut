@@ -1155,6 +1155,7 @@
       "countNew": "{count} CV baru",
       "countNewer": "{count} lebih baru",
       "countSame": "{count} sudah sama",
+      "countLetters": "{count} surat lamaran",
       "countApplications": "{count} lamaran"
     },
     "newCreated": "{name} udah tersimpan di perangkat ini.",

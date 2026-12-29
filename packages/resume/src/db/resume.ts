@@ -1,4 +1,4 @@
-import { A, G, O, pipe, R } from "@mobily/ts-belt";
+import { O, R } from "@mobily/ts-belt";
 import type { Resume, ResumeIndexEntry } from "..";
 import {
   CURRENT_SCHEMA_VERSION,
@@ -7,43 +7,18 @@ import {
   runMigrations,
 } from "..";
 import {
+  backupRawDocument,
+  type DocumentIndex,
+  listDocumentIndex,
+} from "./documents";
+import {
   type ExpectedRevision,
   type RevisionError,
   writeRevised,
 } from "./revision";
 import { getDb, META_KEYS } from "./schema";
 
-export interface ResumeIndexResult {
-  entries: readonly ResumeIndexEntry[];
-  /**
-   * Documents that failed migration, typically written by a newer app build
-   * than the one currently running. They stay untouched in the store.
-   */
-  unreadableCount: number;
-}
-
-type Db = Awaited<ReturnType<typeof getDb>>;
-
-/**
- * Snapshot the raw pre-migration document before the migrated shape has any
- * chance of being persisted over it, so a buggy ladder step is recoverable.
- * Idempotent per (id, version): re-reads overwrite the same key.
- */
-async function backupRawResume(db: Db, raw: unknown): Promise<void> {
-  const id = (raw as { id?: unknown }).id;
-  if (!G.isString(id)) return;
-  const version = readSchemaVersion(raw);
-  await db.put(
-    "backups",
-    {
-      resumeId: id,
-      schemaVersion: version,
-      backedUpAt: new Date().toISOString(),
-      doc: raw,
-    },
-    `${id}@v${version}`,
-  );
-}
+export type ResumeIndexResult = DocumentIndex<ResumeIndexEntry>;
 
 /** Why a résumé was not written. */
 export type PutResumeError = "newer-schema" | RevisionError;
@@ -90,7 +65,7 @@ export async function getResume(id: string): Promise<Resume | undefined> {
   const db = await getDb();
   const raw = await db.get("resumes", id);
   if (!raw) return undefined;
-  if (needsMigration(raw)) await backupRawResume(db, raw);
+  if (needsMigration(raw)) await backupRawDocument(db, raw);
   return R.toUndefined(runMigrations(raw));
 }
 
@@ -101,61 +76,24 @@ export async function deleteResume(id: string): Promise<void> {
   await db.delete("leftovers", id);
 }
 
-/** The index fields of one stored document, or None when it fails to migrate. */
-async function readIndexEntry(
-  db: Db,
-  raw: unknown,
-): Promise<O.Option<ResumeIndexEntry>> {
-  // A failed backup marks this one document unreadable, never the whole Library.
-  if (needsMigration(raw)) {
-    const saved = await backupRawResume(db, raw).then(
-      () => true,
-      () => false,
-    );
-    if (!saved) return O.None;
-  }
-  return pipe(
-    runMigrations(raw),
-    R.toOption,
-    O.map((resume) => ({
+/**
+ * The lightweight Library projection (id, title, updatedAt, profileId), newest
+ * first; see `listDocumentIndex`.
+ */
+export async function listResumeIndex(): Promise<ResumeIndexResult> {
+  return listDocumentIndex<Resume, ResumeIndexEntry>(await getDb(), {
+    // getAll, not the by-updatedAt index: a document missing the indexed key
+    // would be silently absent from an index scan, which reads as data loss.
+    readAll: (db) => db.getAll("resumes"),
+    needsMigration,
+    migrate: runMigrations,
+    toEntry: (resume) => ({
       id: resume.id,
       title: resume.title,
       updatedAt: resume.updatedAt,
       profileId: resume.profileId,
-    })),
-  );
-}
-
-/**
- * The lightweight Library projection (id, title, updatedAt, profileId), newest first. Reads
- * full bodies to migrate them, but returns only index fields; the full body of a
- * non-open Resume is not kept in memory. Migration failures are isolated per
- * document and counted, never deleted: one unreadable document must not make the
- * whole Library look empty.
- */
-export async function listResumeIndex(): Promise<ResumeIndexResult> {
-  const db = await getDb();
-  // getAll, not the by-updatedAt index: a document missing the indexed key would
-  // be silently absent from an index scan, which reads as data loss.
-  const all = await db.getAll("resumes");
-
-  // Sequential on purpose: each backup lands before its document migrates.
-  let entries: ReadonlyArray<ResumeIndexEntry> = [];
-  let unreadableCount = 0;
-  for (const raw of all) {
-    const entry = await readIndexEntry(db, raw);
-    if (O.isSome(entry)) entries = A.append(entries, entry);
-    else unreadableCount += 1;
-  }
-
-  return {
-    entries: pipe(
-      entries,
-      A.sortBy((entry) => entry.updatedAt),
-      A.reverse,
-    ),
-    unreadableCount,
-  };
+    }),
+  });
 }
 
 export async function getLastOpenedResumeId(): Promise<string | null> {

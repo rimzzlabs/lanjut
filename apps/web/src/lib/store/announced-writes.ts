@@ -1,13 +1,16 @@
 import type { Application, Profile, Resume } from "@lanjut/resume";
 import {
   deleteApplication,
+  deleteLetter,
   deleteProfile,
   deleteResume,
   type ExpectedRevision,
   putApplication,
+  putLetter,
   putProfile,
   putResume,
 } from "@lanjut/resume/db";
+import type { CoverLetter } from "@lanjut/resume/letter/letter";
 import { R } from "@mobily/ts-belt";
 import { postWindowMessage } from "../window-channel";
 
@@ -28,6 +31,22 @@ export async function putResumeAnnounced(
 export async function deleteResumeAnnounced(id: string): Promise<void> {
   await deleteResume(id);
   postWindowMessage({ type: "deleted", kind: "resume", id });
+}
+
+export async function putLetterAnnounced(
+  letter: CoverLetter,
+  expected: ExpectedRevision,
+) {
+  const saved = await putLetter(letter, expected);
+  if (R.isOk(saved)) {
+    postWindowMessage({ type: "saved", kind: "letter", id: letter.id });
+  }
+  return saved;
+}
+
+export async function deleteLetterAnnounced(id: string): Promise<void> {
+  await deleteLetter(id);
+  postWindowMessage({ type: "deleted", kind: "letter", id });
 }
 
 export async function putProfileAnnounced(

@@ -11,6 +11,8 @@ import {
   parseProfileBackup,
   profileBackupToJson,
 } from "@lanjut/resume/backup/profile-backup";
+import { createLetter } from "@lanjut/resume/letter/create-letter";
+import type { CoverLetter } from "@lanjut/resume/letter/letter";
 import { SEED_RESUME } from "@lanjut/resume/seed";
 import { SEED_RESUME_FR } from "@lanjut/resume/seed-fr";
 import { SEED_RESUME_ID } from "@lanjut/resume/seed-id";
@@ -48,6 +50,22 @@ function application(id: string, profileId: string): Application {
   };
 }
 
+function letter(id: string, resume: Resume, owner: Profile): CoverLetter {
+  return {
+    ...createLetter({
+      title: "Northwind",
+      date: "2026-12-30",
+      profile: owner,
+      language: resume.language,
+      resume,
+      application: { company: "Northwind", role: "Platform engineer" },
+    }),
+    id,
+    createdAt: AT,
+    updatedAt: AT,
+  };
+}
+
 function withPhoto(resume: Resume): Resume {
   return { ...resume, header: { ...resume.header, photo: PHOTO } };
 }
@@ -60,6 +78,7 @@ const BACKUPS: ReadonlyArray<ProfileBackup> = [
       owned(withPhoto(SEED_RESUME), "r-en", "p-work"),
       owned(SEED_RESUME_ID, "r-id", "p-work"),
     ],
+    letters: [letter("l-1", withPhoto(SEED_RESUME), profile("p-work", "Work"))],
     applications: [
       withStage(application("a-1", "p-work"), "interview", AT),
       application("a-2", "p-work"),
@@ -68,42 +87,44 @@ const BACKUPS: ReadonlyArray<ProfileBackup> = [
   {
     profile: profile("p-fr", "Freelance"),
     resumes: [owned(withPhoto(SEED_RESUME_FR), "r-fr", "p-fr")],
+    letters: [],
     applications: [],
   },
 ];
 
 function v1File(): string {
-  const v3 = JSON.parse(profileBackupToJson(A.take(BACKUPS, 1), AT));
-  const { resumes, applications: _, ...first } = v3.profiles[0];
+  const file = JSON.parse(profileBackupToJson(A.take(BACKUPS, 1), AT));
+  const { resumes, letters: _, applications: __, ...first } = file.profiles[0];
   return JSON.stringify({
-    format: v3.format,
+    format: file.format,
     version: 1,
-    exportedAt: v3.exportedAt,
+    exportedAt: file.exportedAt,
     profile: first,
-    photos: v3.photos,
+    photos: file.photos,
     resumes,
   });
 }
 
-function v2File(): string {
-  const v3 = JSON.parse(profileBackupToJson(BACKUPS, AT));
+/** The file as an older version wrote it, without the lists it had no name for. */
+function olderFile(version: number, missing: ReadonlyArray<string>): string {
+  const file = JSON.parse(profileBackupToJson(BACKUPS, AT));
   return JSON.stringify({
-    ...v3,
-    version: 2,
+    ...file,
+    version,
     profiles: A.map(
-      v3.profiles as ReadonlyArray<Record<string, unknown>>,
-      (item) => D.deleteKey(item, "applications"),
+      file.profiles as ReadonlyArray<Record<string, unknown>>,
+      (item) => D.deleteKeys(item, missing),
     ),
   });
 }
 
-/** Each profile as `id:résumés:applications`, to compare a read file. */
+/** Each profile as `id:résumés:letters:applications`, to compare a read file. */
 function shapeOf(backups: ReadonlyArray<ProfileBackup>): string {
   return pipe(
     backups,
     A.map(
       (item) =>
-        `${item.profile.id}:${A.length(item.resumes)}:${A.length(item.applications)}`,
+        `${item.profile.id}:${A.length(item.resumes)}:${A.length(item.letters)}:${A.length(item.applications)}`,
     ),
     A.join(","),
   );
@@ -143,8 +164,8 @@ function failureOf(
 
 /**
  * The profile backup reads back as what it wrote, for several profiles at
- * once, with their applications; version 1 and 2 files still read; a damaged
- * or newer file is refused.
+ * once, with their letters and applications; files of versions 1 to 3 still
+ * read; a damaged or newer file is refused.
  */
 export function runBackupChecks(): ReadonlyArray<string> {
   const json = profileBackupToJson(BACKUPS, AT);
@@ -173,14 +194,23 @@ export function runBackupChecks(): ReadonlyArray<string> {
   return A.flat([
     roundTrip,
     photos,
-    shapeFailure("the written file", json, "p-work:2:2,p-fr:1:0"),
-    shapeFailure("a version 2 file", v2File(), "p-work:2:0,p-fr:1:0"),
-    shapeFailure("a version 1 file", v1File(), "p-work:2:0"),
+    shapeFailure("the written file", json, "p-work:2:1:2,p-fr:1:0:0"),
+    shapeFailure(
+      "a version 3 file",
+      olderFile(3, ["letters"]),
+      "p-work:2:0:2,p-fr:1:0:0",
+    ),
+    shapeFailure(
+      "a version 2 file",
+      olderFile(2, ["letters", "applications"]),
+      "p-work:2:0:0,p-fr:1:0:0",
+    ),
+    shapeFailure("a version 1 file", v1File(), "p-work:2:0:0"),
     failureOf("a repeated profile", twice, "invalid"),
     failureOf("a repeated application", sharedApplication, "invalid"),
     failureOf(
       "a newer version",
-      JSON.stringify({ ...file, version: 4 }),
+      JSON.stringify({ ...file, version: 5 }),
       "newerVersion",
     ),
     failureOf(

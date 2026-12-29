@@ -18,7 +18,8 @@ export {
   emptyRichTextValue,
 } from "./factory";
 export { RESUME_LABELS, RESUME_LANGUAGES } from "./labels";
-export { needsMigration, readSchemaVersion, runMigrations } from "./migrations";
+export { readSchemaVersion } from "./ladder";
+export { needsMigration, runMigrations } from "./migrations";
 export {
   applyProfile,
   createGuestProfile,

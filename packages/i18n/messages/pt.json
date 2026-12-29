@@ -1155,6 +1155,7 @@
       "countNew": "{count, plural, one {# currículo novo} other {# currículos novos}}",
       "countNewer": "{count} mais novos",
       "countSame": "{count} atualizados",
+      "countLetters": "{count, plural, one {# carta de apresentação} other {# cartas de apresentação}}",
       "countApplications": "{count, plural, one {# candidatura} other {# candidaturas}}"
     },
     "newCreated": "{name} foi salvo neste dispositivo.",

@@ -1155,6 +1155,7 @@
       "countNew": "{count, plural, one {# new resume} other {# new resumes}}",
       "countNewer": "{count} newer",
       "countSame": "{count} up to date",
+      "countLetters": "{count, plural, one {# cover letter} other {# cover letters}}",
       "countApplications": "{count, plural, one {# application} other {# applications}}"
     },
     "newCreated": "{name} is saved on this device.",

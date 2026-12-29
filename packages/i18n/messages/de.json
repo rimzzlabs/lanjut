@@ -1155,6 +1155,7 @@
       "countNew": "{count, plural, one {# neuer Lebenslauf} other {# neue Lebensläufe}}",
       "countNewer": "{count} neuer",
       "countSame": "{count} aktuell",
+      "countLetters": "{count, plural, other {# Anschreiben}}",
       "countApplications": "{count, plural, one {# Bewerbung} other {# Bewerbungen}}"
     },
     "newCreated": "{name} ist auf diesem Gerät gespeichert.",

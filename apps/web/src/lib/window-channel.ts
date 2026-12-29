@@ -1,7 +1,7 @@
 import { F } from "@mobily/ts-belt";
 
-/** The two kinds of item that one window edits at a time. */
-export type EditKind = "resume" | "profile";
+/** The kinds of item that one window edits at a time. */
+export type EditKind = "resume" | "letter" | "profile";
 
 /** Every kind of stored item a window tells the others about. */
 export type StoredKind = EditKind | "application";

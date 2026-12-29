@@ -2,7 +2,7 @@ import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import type { ComponentProps, MouseEvent } from "react";
 import { createContext, useContext } from "react";
 import { useLocale } from "use-intl";
-import { flushOpenResumePersist } from "@/lib/store/persistence";
+import { flushOpenDocuments } from "@/lib/store/persistence";
 
 /**
  * The page path, without its locale prefix. Astro hands it to every island, so
@@ -36,7 +36,7 @@ export const AppRouterContext = createContext<AppRouter | null>(null);
 
 /**
  * Inside the app, a move to another app page swaps the content and keeps the
- * shell. Every other page change is a full document load. A pending résumé
+ * shell. Every other page change is a full document load. A pending
  * write is flushed first either way, so the next view reads what this one
  * wrote.
  */
@@ -45,7 +45,7 @@ async function navigate(
   replace: boolean,
   router: AppRouter | null,
 ) {
-  await flushOpenResumePersist();
+  await flushOpenDocuments();
   if (router?.owns(href)) {
     await router.go(href, replace);
     return;

@@ -537,13 +537,13 @@ function parkOpenHistory(): void {
 }
 
 /** Moves the open document one step along its history. */
-function rewindOpen(step: typeof undoStep): void {
+function rewindOpen(step: typeof undoStep<Resume>): void {
   const current = useResumeStore.getState().open;
   if (!current || isEditFrozen("resume", current.id)) return;
   const taken = step(undoHistory, current);
   if (O.isNone(taken)) return;
   undoHistory = taken.history;
-  const restored = { ...taken.resume, updatedAt: new Date().toISOString() };
+  const restored = { ...taken.document, updatedAt: new Date().toISOString() };
   useResumeStore.setState((state) => ({
     open: restored,
     index: syncIndexEntry(state.index, restored),
@@ -556,7 +556,7 @@ function rewindOpen(step: typeof undoStep): void {
 function readOpenCopy() {
   const state = useResumeStore.getState();
   if (!state.open) return null;
-  return { resume: state.open, revision: state.openRevision };
+  return { document: state.open, revision: state.openRevision };
 }
 
 function recordWrite(written: Resume): void {
