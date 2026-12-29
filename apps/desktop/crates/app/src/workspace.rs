@@ -256,18 +256,8 @@ impl Workspace {
         cx.notify();
     }
 
-    pub fn show_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.before_layer = window.focused(cx);
-        self.settings_open = true;
-        self.layer_focus.focus(window, cx);
-        cx.notify();
-    }
-
-    pub fn close_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.settings_open = false;
-        if let Some(before) = self.before_layer.take() {
-            before.focus(window, cx);
-        }
+    pub fn show_settings(&mut self, open: bool, _: &mut Window, cx: &mut Context<Self>) {
+        self.settings_open = open;
         cx.notify();
     }
 
@@ -393,7 +383,7 @@ impl Render for Workspace {
                     .child(self.navbar(cx))
                     .child(div().flex_1().min_h_0().w_full().child(view)),
             )
-            .children(self.settings_layer(window, cx))
+            .child(self.settings_layer(window, cx))
             .children(self.sheet_layer(window, cx))
     }
 }

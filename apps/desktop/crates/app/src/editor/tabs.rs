@@ -2,16 +2,13 @@
 //! one. The window owns the list, and the strip asks it for each change.
 
 use gpui::{
-    Anchor, AnyElement, AppContext as _, ClickEvent, Context, Entity, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement as _, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Subscription, Window, canvas, div, point,
-    prelude::FluentBuilder as _, px,
+    AnyElement, AppContext as _, ClickEvent, Context, Entity, InteractiveElement as _, IntoElement,
+    MouseButton, ParentElement as _, ScrollHandle, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Subscription, Window, canvas, div, point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, h_flex,
     input::{InputEvent, InputState},
-    menu::{ContextMenuExt as _, PopupMenuItem},
-    popover::Popover,
     spinner::Spinner,
     v_flex,
 };
@@ -19,6 +16,8 @@ use gpui_component::{
 use super::drag::TABS;
 use super::{Editor, EditorEvent, SaveState};
 use crate::copy::editor::tabs as text;
+use crate::menu::{self, ContextMenu, Row};
+use crate::popup::Popup;
 use crate::ui::{self, Look};
 use crate::{copy, icons, theme, when};
 
@@ -327,41 +326,38 @@ impl Editor {
         let before = index.checked_sub(1).and_then(|at| self.tabs.open.get(at));
         let before = before.map(|tab| tab.id.clone());
         let after = self.tabs.open.get(index + 1).map(|tab| tab.id.clone());
-        body.context_menu(move |menu, _, _| {
-            let item = |label: &'static str, icon: &str, event: Option<EditorEvent>| {
+        let menu = SharedString::from(format!("tab-menu-{}", tab.id));
+        ContextMenu::new(menu, body, move |_| {
+            let item = |label: &'static str, icon: &'static str, event: Option<EditorEvent>| {
                 let editor = editor.clone();
                 let off = event.is_none();
                 let event = std::cell::Cell::new(event);
-                PopupMenuItem::new(label)
-                    .icon(ui::component_icon(icon))
-                    .disabled(off)
-                    .on_click(move |_, _, cx| {
-                        if let Some(event) = event.take() {
-                            editor.update(cx, |_, cx| cx.emit(event));
-                        }
-                    })
+                menu::item(label, move |_, cx| {
+                    if let Some(event) = event.take() {
+                        editor.update(cx, |_, cx| cx.emit(event));
+                    }
+                })
+                .icon(icon)
+                .disabled(off)
             };
             let moves =
                 |to: &Option<String>| to.clone().map(|to| EditorEvent::Move(id.clone(), to));
             let (renames, named) = (editor.clone(), id.clone());
-            menu.item(
-                PopupMenuItem::new(text::RENAME)
-                    .icon(ui::component_icon("pencil-simple"))
-                    .on_click(move |_, window, cx| {
-                        renames.update(cx, |this, cx| this.start_rename(&named, window, cx));
-                    }),
-            )
-            .item(item(
-                text::DUPLICATE,
-                "copy",
-                Some(EditorEvent::Duplicate(id.clone())),
-            ))
-            .separator()
-            .item(item(text::LEFT, "arrow-left", moves(&before)))
-            .item(item(text::RIGHT, "arrow-right", moves(&after)))
-            .separator()
-            .item(item(text::CLOSE, "x", Some(EditorEvent::Close(id.clone()))))
-            .item(item(text::DELETE, "trash", Some(EditorEvent::Delete(id.clone()))).danger())
+            let rename = menu::item(text::RENAME, move |window, cx| {
+                renames.update(cx, |this, cx| this.start_rename(&named, window, cx));
+            });
+            let copy = Some(EditorEvent::Duplicate(id.clone()));
+            let delete = Some(EditorEvent::Delete(id.clone()));
+            vec![
+                rename.icon("pencil-simple").into(),
+                item(text::DUPLICATE, "copy", copy).into(),
+                Row::Line,
+                item(text::LEFT, "arrow-left", moves(&before)).into(),
+                item(text::RIGHT, "arrow-right", moves(&after)).into(),
+                Row::Line,
+                item(text::CLOSE, "x", Some(EditorEvent::Close(id.clone()))).into(),
+                item(text::DELETE, "trash", delete).danger().into(),
+            ]
         })
         .into_any_element()
     }
@@ -466,13 +462,11 @@ impl Editor {
     fn add_tab(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let (editor, content) = (cx.entity(), cx.entity());
         div().mb(px(4.0)).flex_none().child(
-            Popover::new("open-list")
-                .appearance(false)
-                .anchor(Anchor::TopLeft)
-                .offset(px(4.0))
+            Popup::new("open-list")
+                .focuses_itself()
                 .open(self.tabs.list_open)
                 .on_open_change(move |open, window, cx| {
-                    editor.update(cx, |this, cx| this.show_list(*open, window, cx));
+                    editor.update(cx, |this, cx| this.show_list(open, window, cx));
                 })
                 .trigger(
                     ui::button("add-tab", Look::Ghost, cx)
@@ -483,7 +477,7 @@ impl Editor {
                         .tooltip(text::ADD)
                         .child(ui::quiet_icon("plus", cx)),
                 )
-                .content(move |_, _, cx| content.update(cx, |this, cx| this.saved_list(cx))),
+                .content(move |_, cx| content.update(cx, |this, cx| this.saved_list(cx))),
         )
     }
 

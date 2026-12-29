@@ -46,7 +46,7 @@ fn panel_width(dragged: Option<f32>, window: f32) -> f32 {
 }
 
 impl Editor {
-    pub(super) fn panel_width(&self, window: &Window) -> f32 {
+    pub fn panel_width(&self, window: &Window) -> f32 {
         panel_width(self.width, window.viewport_size().width.into())
     }
 

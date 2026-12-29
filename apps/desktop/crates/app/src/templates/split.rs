@@ -8,7 +8,6 @@ use gpui::{
 };
 use gpui_component::{
     ActiveTheme as _, h_flex,
-    menu::{DropdownMenu as _, PopupMenuItem},
     scroll::{ScrollableElement as _, ScrollbarAxis},
     v_flex,
 };
@@ -17,28 +16,28 @@ use lanjut_core::presets::{self, Field, Preset};
 use super::{TemplatesEvent, TemplatesView};
 use crate::copy::templates as text;
 use crate::library::shown_title;
+use crate::menu::{self, Menu, Row};
 use crate::ui::{self, Look};
 use crate::{icons, preview, tile};
 
 impl TemplatesView {
     fn field_select(&self, field: Field, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let view = cx.entity();
-        ui::select("field", text::FIELD, text::field(field).0, cx)
-            .w_full()
-            .dropdown_menu(move |menu, _, _| {
-                Field::ALL.into_iter().fold(menu, |menu, choice| {
-                    let view = view.clone();
-                    menu.item(
-                        PopupMenuItem::new(text::field(choice).0)
-                            .checked(choice == field)
-                            .on_click(move |_, _, cx| {
-                                view.update(cx, |this, cx| {
-                                    this.pick(presets::of_field(choice).next(), cx);
-                                });
-                            }),
-                    )
+        let button = ui::select("field", text::FIELD, text::field(field).0, cx).w_full();
+        Menu::new("fields", button, move |_| {
+            let choices = Field::ALL.into_iter().map(|choice| {
+                let view = view.clone();
+                menu::item(text::field(choice).0, move |_, cx| {
+                    view.update(cx, |this, cx| {
+                        this.pick(presets::of_field(choice).next(), cx);
+                    });
                 })
-            })
+                .checked(choice == field)
+                .into()
+            });
+            choices.collect()
+        })
+        .wide()
     }
 
     /// The arrow keys move the choice, as in a group of radio buttons.
@@ -104,31 +103,26 @@ impl TemplatesView {
             .when(self.source.is_none(), |this| {
                 this.text_color(cx.theme().muted_foreground)
             });
-        ui::select("source", text::WITH, shown, cx)
-            .max_w(px(224.0))
-            .dropdown_menu(move |menu, _, _| {
-                let item = |label: &str, resume: Option<lanjut_core::model::Resume>| {
-                    let view = view.clone();
-                    let on = current == resume.as_ref().map(|resume| resume.id.clone());
-                    PopupMenuItem::new(label.to_owned())
-                        .checked(on)
-                        .on_click(move |_, _, cx| {
-                            view.update(cx, |this, cx| this.show(resume.clone(), cx));
-                        })
-                };
-                let menu = menu
-                    .max_h(px(320.0))
-                    .scrollable(true)
-                    .item(item(text::SAMPLE, None));
-                let menu = if resumes.is_empty() {
-                    menu
-                } else {
-                    menu.separator()
-                };
-                resumes.iter().fold(menu, |menu, resume| {
-                    menu.item(item(shown_title(resume), Some(resume.clone())))
+        let button = ui::select("source", text::WITH, shown, cx).max_w(px(224.0));
+        Menu::new("sources", button, move |_| {
+            let item = |label: &str, resume: Option<lanjut_core::model::Resume>| {
+                let view = view.clone();
+                let on = current == resume.as_ref().map(|resume| resume.id.clone());
+                menu::item(label.to_owned(), move |_, cx| {
+                    view.update(cx, |this, cx| this.show(resume.clone(), cx));
                 })
-            })
+                .checked(on)
+                .into()
+            };
+            let line = (!resumes.is_empty()).then_some(Row::Line);
+            let saved = resumes
+                .iter()
+                .map(|resume| item(shown_title(resume), Some(resume.clone())));
+            std::iter::once(item(text::SAMPLE, None))
+                .chain(line)
+                .chain(saved)
+                .collect()
+        })
     }
 
     fn actions(&self, open: Preset, worn: bool, cx: &mut Context<Self>) -> impl IntoElement {

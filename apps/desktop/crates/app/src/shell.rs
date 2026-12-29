@@ -5,20 +5,21 @@ mod profile;
 
 use gpui::{
     Anchor, App, ClickEvent, Context, CursorStyle, FontWeight, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement as _, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, img, prelude::FluentBuilder as _, px,
+    IntoElement, MouseButton, ParentElement as _, SharedString, Styled as _, Window, div, img,
+    point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _, Disableable as _, FocusTrapElement as _,
+    ActiveTheme as _, Disableable as _,
     button::{Button, ButtonVariants as _},
     h_flex,
-    popover::Popover,
     switch::Switch,
     v_flex,
 };
 use lanjut_core::backup::Profile;
 
 use crate::copy::{self, shell as text};
+use crate::motion::Side;
+use crate::popup::Popup;
 use crate::theme::{self, Choice};
 use crate::ui::{self, Look};
 use crate::workspace::{Page, Sheet, Workspace};
@@ -270,7 +271,9 @@ impl Workspace {
             .when(!folded, |this| {
                 this.child(ui::plain_icon("dots-three-vertical-bold", cx))
             })
-            .on_click(cx.listener(|this, _, window, cx| this.show_settings(window, cx)))
+            .on_click(cx.listener(|this, _, window, cx| {
+                this.show_settings(!this.settings_open, window, cx);
+            }))
     }
 
     /// The settings menu, beside its button at the foot of the window.
@@ -278,39 +281,18 @@ impl Workspace {
         &self,
         window: &Window,
         cx: &mut Context<Self>,
-    ) -> Option<impl IntoElement + use<>> {
-        if !self.settings_open {
-            return None;
-        }
-        let close = cx.listener(|this, _: &ClickEvent, window, cx| this.close_settings(window, cx));
-        let menu = self
-            .settings_menu(cx)
-            .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, window, cx| {
-                if event.keystroke.key == "escape" {
-                    this.close_settings(window, cx);
-                }
-            }))
-            .focus_trap("settings-menu", &self.layer_focus);
-        Some(
-            div()
-                .absolute()
-                .inset_0()
-                .occlude()
-                .child(
-                    div()
-                        .id("settings-backdrop")
-                        .absolute()
-                        .inset_0()
-                        .on_click(close),
-                )
-                .child(
-                    div()
-                        .absolute()
-                        .left(px(self.sidebar_space(window)))
-                        .bottom(px(8.0))
-                        .child(menu),
-                ),
-        )
+    ) -> impl IntoElement + use<> {
+        let (view, content) = (cx.entity(), cx.entity());
+        let foot = window.viewport_size().height - px(8.0);
+        Popup::new("settings-menu")
+            .at(point(px(self.sidebar_space(window)), foot))
+            .anchor(Anchor::BottomLeft)
+            .button_on(Side::Left)
+            .open(self.settings_open)
+            .on_open_change(move |open, window, cx| {
+                view.update(cx, |this, cx| this.show_settings(open, window, cx));
+            })
+            .content(move |_, cx| content.update(cx, |this, cx| this.settings_menu(cx)))
     }
 
     fn settings_menu(&self, cx: &mut Context<Self>) -> gpui::Div {
@@ -354,8 +336,12 @@ impl Workspace {
                             cx,
                         )
                         .on_click(cx.listener(|this, _, window, cx| {
-                            this.close_settings(window, cx);
-                            this.show_sheet(Sheet::Preferences, window, cx);
+                            this.show_settings(false, window, cx);
+                            // After the menu gave the focus back, which the sheet
+                            // then keeps for its own end.
+                            cx.on_next_frame(window, |this, window, cx| {
+                                this.show_sheet(Sheet::Preferences, window, cx);
+                            });
                         })),
                     )
                     .child(

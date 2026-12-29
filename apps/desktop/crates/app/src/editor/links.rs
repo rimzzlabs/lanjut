@@ -4,11 +4,7 @@ use gpui::{
     Context, Div, IntoElement, ParentElement as _, SharedString, Styled as _, Window, div,
     prelude::FluentBuilder as _, px,
 };
-use gpui_component::{
-    ActiveTheme as _, h_flex,
-    menu::{DropdownMenu as _, PopupMenuItem},
-    v_flex,
-};
+use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::edit;
 use lanjut_core::links::{self, Link, MAX_LINKS, editable_links, platform_of};
 
@@ -16,6 +12,7 @@ use super::Editor;
 use crate::copy::editor::personal as text;
 use crate::field::Field;
 use crate::icons;
+use crate::menu::{self, Menu, Row};
 use crate::ui::{self, Look};
 
 fn name_of(platform: &str) -> &'static str {
@@ -61,7 +58,7 @@ impl Editor {
 
     fn platform_menu(link: &Link, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let (editor, id, chosen) = (cx.entity(), link.id.clone(), link.platform);
-        ui::button(
+        let button = ui::button(
             SharedString::from(format!("platform-{id}")),
             Look::Ghost,
             cx,
@@ -76,30 +73,26 @@ impl Editor {
             ui::content()
                 .child(icons::platform(chosen).text_color(cx.theme().foreground))
                 .child(ui::quiet_icon("caret-down", cx)),
-        )
-        .dropdown_menu(move |menu, _, cx| {
-            let ink = cx.theme().foreground;
-            let menu = menu.min_w(px(240.0)).max_h(px(320.0)).scrollable(true);
-            text::GROUPS.iter().fold(menu, |menu, (group, ids)| {
-                ids.iter().fold(menu.label(*group), |menu, platform| {
+        );
+        let menu = SharedString::from(format!("platforms-{id}"));
+        Menu::new(menu, button, move |_| {
+            let rows = text::GROUPS.iter().flat_map(|(group, ids)| {
+                let choices = ids.iter().map(|platform| {
                     let (editor, id) = (editor.clone(), id.clone());
-                    menu.item(
-                        PopupMenuItem::element(move |_, _| {
-                            h_flex()
-                                .gap(px(8.0))
-                                .child(icons::platform(platform).text_color(ink))
-                                .child(name_of(platform))
-                        })
-                        .checked(*platform == chosen)
-                        .on_click(move |_, window, cx| {
-                            editor.update(cx, |this, cx| {
-                                this.pick_platform(&id, platform, window, cx);
-                            });
-                        }),
-                    )
-                })
-            })
+                    menu::item(name_of(platform), move |window, cx| {
+                        editor.update(cx, |this, cx| {
+                            this.pick_platform(&id, platform, window, cx);
+                        });
+                    })
+                    .drawn(|ink| icons::platform(platform).text_color(ink).into_any_element())
+                    .checked(*platform == chosen)
+                    .into()
+                });
+                std::iter::once(Row::Label((*group).into())).chain(choices)
+            });
+            rows.collect()
         })
+        .least(240.0)
     }
 
     fn link_row(

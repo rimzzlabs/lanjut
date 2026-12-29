@@ -5,12 +5,7 @@ use gpui::{
     AnyElement, Context, Div, IntoElement, ParentElement as _, SharedString, Styled as _, Window,
     div, prelude::FluentBuilder as _, px,
 };
-use gpui_component::{
-    ActiveTheme as _, h_flex,
-    menu::{DropdownMenu as _, PopupMenuItem},
-    switch::Switch,
-    v_flex,
-};
+use gpui_component::{ActiveTheme as _, h_flex, switch::Switch, v_flex};
 use lanjut_core::labels::{LANGUAGE_LEVELS, SKILL_LEVELS};
 use lanjut_core::model::{Entry, Section};
 use lanjut_core::registry::SectionKind;
@@ -19,6 +14,7 @@ use lanjut_core::{edit, sections};
 use super::Editor;
 use super::entries::Place;
 use crate::copy::editor as text;
+use crate::menu::{self, Menu};
 use crate::ui;
 
 impl Editor {
@@ -51,30 +47,33 @@ impl Editor {
         };
         let editor = cx.entity();
         let (section, id) = (place.section.to_owned(), entry.id.clone());
-        ui::select(
+        let button = ui::select(
             SharedString::from(format!("level-{id}")),
             text::PROFICIENCY,
             shown,
             cx,
         )
-        .w(px(160.0))
-        .flex_none()
-        .dropdown_menu(move |menu, _, _| {
-            levels.iter().fold(menu.min_w(px(160.0)), |menu, level| {
+        .w_full();
+        let menu = SharedString::from(format!("levels-{id}"));
+        let menu = Menu::new(menu, button, move |_| {
+            let choices = levels.iter().map(|level| {
                 let (editor, section, id) = (editor.clone(), section.clone(), id.clone());
-                menu.item(
-                    PopupMenuItem::new(*level)
-                        .checked(value == **level)
-                        .on_click(move |_, window, cx| {
-                            editor.update(cx, |this, cx| {
-                                this.change(window, cx, |resume| {
-                                    edit::set_plain(resume, (&section, &id), "level", level);
-                                });
-                            });
-                        }),
-                )
-            })
-        })
+                menu::item(*level, move |window, cx| {
+                    editor.update(cx, |this, cx| {
+                        this.change(window, cx, |resume| {
+                            edit::set_plain(resume, (&section, &id), "level", level);
+                        });
+                    });
+                })
+                .checked(value == **level)
+                .into()
+            });
+            choices.collect()
+        });
+        div()
+            .w(px(160.0))
+            .flex_none()
+            .child(menu.wide().least(160.0))
     }
 
     fn sortable(

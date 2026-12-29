@@ -13,19 +13,18 @@ impl Workspace {
             .rounded(px(18.0))
             .accessibility_label(text::profile_menu(&name))
             .child(ui::avatar(&name, 36.0, cx));
-        let menu = Popover::new("profile-menu")
-            .appearance(false)
+        let menu = Popup::new("profile-menu")
             .anchor(Anchor::TopRight)
-            .offset(px(8.0))
+            .gap(8.0)
             .open(self.profile_open)
             .on_open_change(move |open, _, cx| {
                 toggled.update(cx, |this, cx| {
-                    this.profile_open = *open;
+                    this.profile_open = open;
                     cx.notify();
                 });
             })
             .trigger(trigger)
-            .content(move |_, _, cx| view.update(cx, |this, cx| this.profile_menu(cx)));
+            .content(move |_, cx| view.update(cx, |this, cx| this.profile_menu(cx)));
         // Beside the button, because the button cuts off what leaves its edge.
         div().relative().child(menu).child(
             h_flex()

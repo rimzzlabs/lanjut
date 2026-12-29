@@ -13,9 +13,11 @@ mod icons;
 mod library;
 mod library_view;
 mod links;
+mod menu;
 mod motion;
 mod open_tabs;
 mod page;
+mod popup;
 mod preferences;
 mod preview;
 mod problems;
@@ -111,8 +113,10 @@ fn run() -> Result<(), String> {
 }
 
 fn main() {
-    if std::env::args().any(|argument| argument == "--smoke-test") {
-        std::process::exit(smoke::run());
+    let has = |name: &str| std::env::args().any(|argument| argument == name);
+    let measure = has("--measure");
+    if measure || has("--smoke-test") {
+        std::process::exit(smoke::run(measure));
     }
     if let Err(error) = run() {
         eprintln!("{error}");

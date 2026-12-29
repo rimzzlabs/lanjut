@@ -9,7 +9,7 @@ use gpui::{
     prelude::FluentBuilder as _, px, relative,
 };
 use gpui_component::{
-    ActiveTheme as _, Disableable as _, Icon,
+    ActiveTheme as _, Disableable as _,
     button::{Button, ButtonCustomVariant, ButtonVariants as _},
     h_flex,
     input::{Input, InputState},
@@ -225,10 +225,6 @@ pub fn menu_row(
         .w_full()
         .accessibility_label(label.clone())
         .child(content().w_full().child(icon).child(label))
-}
-
-pub fn component_icon(name: &str) -> Icon {
-    Icon::default().path(icons::path(name))
 }
 
 /// A title in the brand face.

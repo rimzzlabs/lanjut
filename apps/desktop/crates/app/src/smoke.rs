@@ -4,6 +4,8 @@
 
 mod browsing;
 mod editing;
+mod menus;
+mod speed;
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -132,7 +134,8 @@ impl Smoke {
         .ok_or_else(|| "no editor is open".into())
     }
 
-    async fn check(&self, cx: &mut AsyncApp) -> Check {
+    /// Gives the window its size and the light theme.
+    async fn prepare(&self, cx: &mut AsyncApp) -> Check {
         let number = self.update(cx, |_, window, _| window_number(window))??;
         size_hidden(number)?;
         cx.background_executor()
@@ -144,12 +147,18 @@ impl Smoke {
             workspace.update(cx, |workspace, cx| {
                 workspace.set_theme(Choice::Light, window, cx);
             });
-        })?;
+        })
+    }
+
+    async fn check(&self, cx: &mut AsyncApp) -> Check {
+        self.prepare(cx).await?;
         self.draw("library-empty", cx).await?;
         self.library(cx).await?;
+        self.menus(cx).await?;
         self.dialogs(cx).await?;
         self.browse(cx).await?;
         self.editing(cx).await?;
+        self.order(cx).await?;
         self.tabs(cx).await?;
         self.sections(cx).await?;
         self.exports(cx)?;
@@ -242,11 +251,11 @@ impl Smoke {
             ensure(open, "a dialog did not open")?;
         }
         self.overlay("menu-settings", cx, |workspace, window, cx| {
-            workspace.show_settings(window, cx);
+            workspace.show_settings(true, window, cx);
         })
         .await?;
         self.overlay("menu-profile", cx, |workspace, window, cx| {
-            workspace.close_settings(window, cx);
+            workspace.show_settings(false, window, cx);
             workspace.profile_open = true;
             cx.notify();
         })
@@ -442,6 +451,7 @@ async fn start(
     workspace: Rc<Cell<Option<Entity<Workspace>>>>,
     folder: PathBuf,
     pictures: Option<PathBuf>,
+    measure: bool,
     cx: &mut AsyncApp,
 ) -> Check {
     let window = window.await.map_err(text)?;
@@ -452,7 +462,11 @@ async fn start(
         folder,
         pictures,
     };
-    smoke.check(cx).await
+    if measure {
+        smoke.measure(cx).await
+    } else {
+        smoke.check(cx).await
+    }
 }
 
 fn pictures_folder() -> Option<PathBuf> {
@@ -471,7 +485,7 @@ fn remove(folder: &Path) {
 }
 
 /// Gives the exit code of the program.
-pub fn run() -> i32 {
+pub fn run(measure: bool) -> i32 {
     let folder = std::env::temp_dir().join(format!("lanjut-smoke-{}", std::process::id()));
     let store = match Store::open(&folder) {
         Ok(store) => store,
@@ -502,7 +516,7 @@ pub fn run() -> i32 {
             })
             .detach();
             cx.spawn(async move |cx| {
-                let done = start(window, workspace, data, pictures_folder(), cx).await;
+                let done = start(window, workspace, data, pictures_folder(), measure, cx).await;
                 outcome.set(done);
                 cx.update(|cx| cx.quit());
             })

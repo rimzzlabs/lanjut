@@ -5,17 +5,10 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, Context, Div, FontFeatures, IntoElement, ParentElement as _, SharedString,
+    Anchor, AnyElement, Context, Div, FontFeatures, IntoElement, ParentElement as _, SharedString,
     Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
-use gpui_component::{
-    ActiveTheme as _,
-    alert::Alert,
-    h_flex,
-    menu::{DropdownMenu as _, PopupMenuItem},
-    switch::Switch,
-    v_flex,
-};
+use gpui_component::{ActiveTheme as _, alert::Alert, h_flex, switch::Switch, v_flex};
 use lanjut_core::colors;
 use lanjut_core::fonts::{CATALOG, catalog_family, is_serif};
 use lanjut_core::labels::LANGUAGES;
@@ -29,6 +22,7 @@ use super::Editor;
 use super::panel::block_head;
 use crate::copy::editor::{personal, styling as text};
 use crate::field::Field;
+use crate::menu::{self, Menu, Row};
 use crate::slider::{Scale, slider};
 use crate::theme;
 use crate::ui::{self, Look};
@@ -183,37 +177,32 @@ impl Editor {
             font.map_or(text::DEFAULT, |font| font.2)
         });
         let editor = cx.entity();
+        let button = ui::select("font", text::FONT, shown, cx).flex_none();
+        let menu = Menu::new("fonts", button, move |_| {
+            let item = |id: &'static str, label: &'static str| {
+                let editor = editor.clone();
+                menu::item(label, move |window, cx| {
+                    editor.update(cx, |this, cx| {
+                        this.change(window, cx, |resume| {
+                            resume.font = (!id.is_empty()).then(|| id.into());
+                        });
+                    });
+                })
+                .checked(current == id)
+                .into()
+            };
+            let groups = text::FONT_GROUPS.iter().flat_map(|(kind, name)| {
+                let fonts = CATALOG.iter().filter(|font| kind_of(font.0) == *kind);
+                std::iter::once(Row::Label((*name).into()))
+                    .chain(fonts.map(|font| item(font.0, font.2)))
+            });
+            std::iter::once(item("", text::DEFAULT))
+                .chain(groups)
+                .collect()
+        });
         ui::setting(
             text::FONT,
-            ui::select("font", text::FONT, shown, cx)
-                .flex_none()
-                .dropdown_menu(move |menu, _, _| {
-                    let item = |id: &'static str, label: &'static str| {
-                        let editor = editor.clone();
-                        PopupMenuItem::new(label).checked(current == id).on_click(
-                            move |_, window, cx| {
-                                editor.update(cx, |this, cx| {
-                                    this.change(window, cx, |resume| {
-                                        resume.font = (!id.is_empty()).then(|| id.into());
-                                    });
-                                });
-                            },
-                        )
-                    };
-                    let menu = menu
-                        .min_w(px(176.0))
-                        .max_h(px(320.0))
-                        .scrollable(true)
-                        .item(item("", text::DEFAULT));
-                    text::FONT_GROUPS.iter().fold(menu, |menu, (kind, name)| {
-                        CATALOG
-                            .iter()
-                            .filter(|font| kind_of(font.0) == *kind)
-                            .fold(menu.label(*name), |menu, font| {
-                                menu.item(item(font.0, font.2))
-                            })
-                    })
-                }),
+            menu.anchor(Anchor::TopRight, 4.0).least(176.0),
             cx,
         )
         .into_any_element()

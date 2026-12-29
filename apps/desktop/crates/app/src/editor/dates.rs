@@ -7,9 +7,7 @@ use gpui::{
     Anchor, Context, Div, InteractiveElement as _, IntoElement, ParentElement as _, SharedString,
     StatefulInteractiveElement as _, Styled as _, Window, div, px,
 };
-use gpui_component::{
-    ActiveTheme as _, Disableable as _, checkbox::Checkbox, h_flex, popover::Popover, v_flex,
-};
+use gpui_component::{ActiveTheme as _, Disableable as _, checkbox::Checkbox, h_flex, v_flex};
 use lanjut_core::dates::{MONTHS, from_parts, month_and_year};
 use lanjut_core::model::{Entry, Resume};
 use lanjut_core::{edit, sections};
@@ -17,6 +15,7 @@ use lanjut_core::{edit, sections};
 use super::Editor;
 use super::entries::Place;
 use crate::copy::editor::{self as copy, dates as text};
+use crate::popup::Popup;
 use crate::ui::{self, Look};
 
 type Pick = Rc<dyn Fn(&mut Resume, &str)>;
@@ -188,22 +187,21 @@ impl Editor {
         let (editor, menu) = (cx.entity(), cx.entity());
         let (section, entry) = (place.section.to_owned(), entry.id.clone());
         let (in_section, in_entry) = (section.clone(), entry.clone());
-        Popover::new(SharedString::from(format!("menu-{id}")))
-            .appearance(false)
+        Popup::new(SharedString::from(format!("menu-{id}")))
             .anchor(if self.date_above {
                 Anchor::BottomLeft
             } else {
                 Anchor::TopLeft
             })
-            .offset(px(4.0))
+            .gap(4.0)
             .open(open)
-            .trigger_style(gpui::StyleRefinement::default().w_full())
+            .wide()
             .on_open_change(move |open, window, cx| {
                 let next = open.then(|| (entry.clone(), end));
                 editor.update(cx, |this, cx| this.show_dates(next, &section, window, cx));
             })
             .trigger(trigger)
-            .content(move |_, _, cx| {
+            .content(move |_, cx| {
                 menu.update(cx, |this, cx| {
                     this.date_menu(&in_section, &in_entry, end, cx)
                 })

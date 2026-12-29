@@ -1,6 +1,13 @@
-//! Whether things move on screen.
+//! How things move on screen: the durations and curves of the web
+//! app (`globals.css`, and `motion/react` in its components), on the motion
+//! clock of the interface kit. Every value starts from where it is, so a
+//! change in the middle of a move turns it around. With reduced motion, a fade
+//! stays and a movement goes to its end at once.
 
-use gpui::App;
+use std::time::Duration;
+
+use gpui::{App, Div, ElementId, ParentElement as _, Styled as _, Window, div, px};
+use gpui_base::motion::{ReducedMotion, Transition, transition};
 
 use crate::copy::preferences as text;
 
@@ -61,4 +68,62 @@ pub fn apply(choice: Choice, cx: &mut App) {
         Choice::Off => true,
     };
     cx.set_reduce_motion(still);
+}
+
+/// Menus, popovers, and dialogs, as `duration-100` of the web app.
+pub const POP: Duration = Duration::from_millis(100);
+/// How far a menu slides as it comes in.
+const SLIDE: f32 = 8.0;
+/// `--ease-snappy` of the web app.
+fn snappy(at: f32) -> f32 {
+    gpui_base::animation::cubic_bezier(0.22, 1.0, 0.36, 1.0)(at)
+}
+
+fn fade_policy(duration: Duration) -> Transition {
+    Transition::new(duration)
+        .ease(snappy)
+        .reduced_motion(ReducedMotion::Continue)
+}
+
+/// How visible something is, from 0 to 1, while it comes and goes.
+pub fn fade(
+    id: impl Into<ElementId>,
+    shown: bool,
+    duration: Duration,
+    window: &mut Window,
+    cx: &mut App,
+) -> f32 {
+    let target = if shown { 1.0 } else { 0.0 };
+    transition(id.into(), target, fade_policy(duration), window, cx)
+}
+
+/// How far something still has to go, or nothing when nothing may move.
+pub fn distance(full: f32, shown: f32, cx: &App) -> f32 {
+    if cx.reduce_motion() {
+        0.0
+    } else {
+        full * (1.0 - shown)
+    }
+}
+
+/// The side of a menu that its button is at.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Side {
+    Above,
+    Below,
+    Left,
+    Right,
+}
+
+/// A menu that is `shown` from 0 to 1, a little nearer to its button until it
+/// is there.
+pub fn pop(content: impl gpui::IntoElement, shown: f32, button: Side, cx: &App) -> Div {
+    let off = px(distance(SLIDE, shown, cx));
+    let frame = div().relative().opacity(shown).child(content);
+    match button {
+        Side::Above => frame.top(-off),
+        Side::Below => frame.top(off),
+        Side::Left => frame.left(-off),
+        Side::Right => frame.left(off),
+    }
 }

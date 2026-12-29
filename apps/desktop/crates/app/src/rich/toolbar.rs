@@ -8,13 +8,13 @@ use gpui::{
 use gpui_component::{
     ActiveTheme as _, h_flex,
     input::{InputEvent, InputState},
-    popover::Popover,
     v_flex,
 };
 use lanjut_core::rich_edit::{Kind, Mark};
 
 use super::{RichEvent, RichField};
 use crate::copy::editor::rich as text;
+use crate::popup::Popup;
 use crate::theme;
 use crate::ui::{self, Look};
 
@@ -100,10 +100,8 @@ impl RichField {
         let linked = self.text.link_at(&self.selection).is_some();
         let (field, form) = (cx.entity(), cx.entity());
         let id = if bubble { "bubble-link" } else { "link" };
-        Popover::new(("link-popover", usize::from(bubble)))
-            .appearance(false)
-            .anchor(Anchor::TopLeft)
-            .offset(px(4.0))
+        Popup::new(("link-popover", usize::from(bubble)))
+            .focuses_itself()
             .open(self.link_open == Some(bubble))
             .on_open_change(move |open, window, cx| {
                 let next = open.then_some(bubble);
@@ -116,7 +114,7 @@ impl RichField {
                 linked,
                 cx,
             ))
-            .content(move |_, _, cx| form.update(cx, |this, cx| this.link_form(cx)))
+            .content(move |_, cx| form.update(cx, |this, cx| this.link_form(cx)))
     }
 
     fn mark_button(

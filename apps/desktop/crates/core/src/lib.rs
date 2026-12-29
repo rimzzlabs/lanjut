@@ -19,6 +19,7 @@ mod paragraph;
 pub mod pdf;
 pub mod photo;
 pub mod presets;
+pub mod raster;
 pub mod readiness;
 pub mod registry;
 pub mod rich;

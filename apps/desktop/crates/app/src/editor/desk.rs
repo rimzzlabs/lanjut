@@ -5,16 +5,13 @@ use gpui::{
     Anchor, Context, InteractiveElement as _, IntoElement, ParentElement as _, Styled as _, Window,
     div, px, relative,
 };
-use gpui_component::{
-    ActiveTheme as _, h_flex,
-    menu::{DropdownMenu as _, PopupMenuItem},
-    popover::Popover,
-    v_flex,
-};
+use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::sections::Order;
 
 use super::Editor;
 use crate::copy::{self, editor as text};
+use crate::menu::{self, Menu, Row};
+use crate::popup::Popup;
 use crate::ui::{self, Look};
 use crate::{icons, theme};
 
@@ -93,13 +90,12 @@ impl Editor {
             div().child(copy::library::ready(percent))
         };
         let (editor, content) = (cx.entity(), cx.entity());
-        Popover::new("readiness")
-            .appearance(false)
+        Popup::new("readiness")
             .anchor(Anchor::BottomLeft)
-            .offset(px(10.0))
+            .gap(10.0)
             .open(self.readiness_open)
             .on_open_change(move |open, _, cx| {
-                editor.update(cx, |this, cx| this.show_readiness(*open, cx));
+                editor.update(cx, |this, cx| this.show_readiness(open, cx));
             })
             .trigger(
                 ui::button("readiness-button", Look::Ghost, cx)
@@ -112,33 +108,35 @@ impl Editor {
                             .child(ui::quiet_icon("caret-up", cx)),
                     ),
             )
-            .content(move |_, _, cx| content.update(cx, |this, cx| this.checklist(cx)))
+            .content(move |_, cx| content.update(cx, |this, cx| this.checklist(cx)))
     }
 
     fn order_menu(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let editor = cx.entity();
-        let current = Order::of(self.resume());
-        ui::icon_button("order", "list-numbers", text::ORDER, 32.0, cx)
-            .rounded_full()
-            .dropdown_menu_with_anchor(Anchor::BottomRight, move |menu, _, _| {
-                let menu = menu.min_w(px(176.0)).label(text::ORDER);
-                Order::ALL.into_iter().fold(menu, |menu, order| {
-                    let editor = editor.clone();
-                    let label = match order {
-                        Order::ExperienceFirst => text::EXPERIENCE_FIRST,
-                        Order::SkillsFirst => text::SKILLS_FIRST,
-                    };
-                    menu.item(
-                        PopupMenuItem::new(label)
-                            .checked(current == Some(order))
-                            .on_click(move |_, window, cx| {
-                                editor.update(cx, |this, cx| {
-                                    this.change(window, cx, |resume| order.apply(resume));
-                                });
-                            }),
-                    )
+        let button = ui::icon_button("order", "list-numbers", text::ORDER, 32.0, cx).rounded_full();
+        Menu::new("order-menu", button, move |cx| {
+            let current = Order::of(editor.read(cx).resume());
+            let choices = Order::ALL.into_iter().map(|order| {
+                let editor = editor.clone();
+                let label = match order {
+                    Order::ExperienceFirst => text::EXPERIENCE_FIRST,
+                    Order::SkillsFirst => text::SKILLS_FIRST,
+                };
+                menu::item(label, move |window, cx| {
+                    editor.update(cx, |this, cx| {
+                        this.change(window, cx, |resume| order.apply(resume));
+                    });
                 })
-            })
+                .checked(current == Some(order))
+                .stays()
+                .into()
+            });
+            std::iter::once(Row::Label(text::ORDER.into()))
+                .chain(choices)
+                .collect()
+        })
+        .anchor(Anchor::BottomRight, 10.0)
+        .least(176.0)
     }
 
     fn bar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {

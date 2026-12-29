@@ -2,16 +2,12 @@
 //! list, and the page with no résumé.
 
 use gpui::{
-    AnyElement, App, Context, Div, ExternalPaths, FontWeight, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, SharedString, StatefulInteractiveElement as _, Styled as _, Window,
-    div, prelude::FluentBuilder as _, px,
+    Anchor, AnyElement, App, Context, Div, ExternalPaths, FontWeight, InteractiveElement as _,
+    IntoElement, ParentElement as _, Render, SharedString, StatefulInteractiveElement as _,
+    Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _, Disableable as _,
-    alert::Alert,
-    h_flex,
-    menu::{DropdownMenu as _, PopupMenuItem},
-    scroll::ScrollableElement as _,
+    ActiveTheme as _, Disableable as _, alert::Alert, h_flex, scroll::ScrollableElement as _,
     v_flex,
 };
 use lanjut_core::model::Resume;
@@ -20,6 +16,7 @@ use lanjut_core::templates::Template;
 
 use crate::copy::library as text;
 use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
+use crate::menu::{self, Menu, Row};
 use crate::ui::{self, Look};
 use crate::{copy, icons, links, page, problems, theme, when};
 
@@ -145,59 +142,35 @@ fn ready_line(percent: u32, cx: &App) -> Div {
 impl LibraryView {
     fn view_menu(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let view = cx.entity();
-        let (list, by_name) = (self.list, self.by_name);
-        ui::labeled("view", Look::Outline, "sliders-horizontal", text::VIEW, cx).dropdown_menu(
-            move |menu, window, cx| {
-                let sort = view.clone();
-                let layout = view.clone();
-                menu.min_w(px(144.0))
-                    .submenu_with_icon(
-                        Some(ui::component_icon("arrows-down-up")),
-                        text::SORT,
-                        window,
-                        cx,
-                        move |menu, _, _| {
-                            [(text::BY_EDIT, false), (text::BY_NAME, true)]
-                                .into_iter()
-                                .fold(menu, |menu, (label, name)| {
-                                    let view = sort.clone();
-                                    menu.item(
-                                        PopupMenuItem::new(label)
-                                            .checked(name == by_name)
-                                            .on_click(move |_, window, cx| {
-                                                view.update(cx, |view, cx| {
-                                                    view.set_by_name(name, window, cx);
-                                                });
-                                            }),
-                                    )
-                                })
-                        },
-                    )
-                    .submenu_with_icon(
-                        Some(ui::component_icon("squares-four")),
-                        text::LAYOUT,
-                        window,
-                        cx,
-                        move |menu, _, _| {
-                            [(text::GRID, false), (text::LIST, true)].into_iter().fold(
-                                menu,
-                                |menu, (label, as_list)| {
-                                    let view = layout.clone();
-                                    menu.item(
-                                        PopupMenuItem::new(label)
-                                            .checked(as_list == list)
-                                            .on_click(move |_, window, cx| {
-                                                view.update(cx, |view, cx| {
-                                                    view.set_list(as_list, window, cx);
-                                                });
-                                            }),
-                                    )
-                                },
-                            )
-                        },
-                    )
-            },
-        )
+        let button = ui::labeled("view", Look::Outline, "sliders-horizontal", text::VIEW, cx);
+        let rows = move |cx: &App| {
+            let (list, by_name) = (view.read(cx).list, view.read(cx).by_name);
+            let sort = [(text::BY_EDIT, false), (text::BY_NAME, true)].map(|(label, name)| {
+                let view = view.clone();
+                menu::item(label, move |window, cx| {
+                    view.update(cx, |view, cx| view.set_by_name(name, window, cx));
+                })
+                .checked(name == by_name)
+                .stays()
+                .into()
+            });
+            let layout = [(text::GRID, false), (text::LIST, true)].map(|(label, as_list)| {
+                let view = view.clone();
+                menu::item(label, move |window, cx| {
+                    view.update(cx, |view, cx| view.set_list(as_list, window, cx));
+                })
+                .checked(as_list == list)
+                .stays()
+                .into()
+            });
+            vec![
+                menu::submenu(text::SORT, "arrows-down-up", sort.into()),
+                menu::submenu(text::LAYOUT, "squares-four", layout.into()),
+            ]
+        };
+        Menu::new("view-menu", button, rows)
+            .anchor(Anchor::TopRight, 4.0)
+            .least(144.0)
     }
 
     fn toolbar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -219,28 +192,33 @@ impl LibraryView {
     fn menu(&self, resume: &Resume, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         type Act = fn(&mut LibraryView, &Resume, &mut Window, &mut Context<LibraryView>);
         let (view, resume) = (cx.entity(), resume.clone());
-        ui::icon_button(
+        let button = ui::icon_button(
             SharedString::from(format!("more-{}", resume.id)),
             "dots-three",
             text::MORE,
             32.0,
             cx,
-        )
-        .dropdown_menu(move |menu, _, _| {
-            let item = |label: &'static str, icon: &str, act: Act| {
+        );
+        let id = SharedString::from(format!("menu-{}", resume.id));
+        Menu::new(id, button, move |_| {
+            let item = |label: &'static str, icon: &'static str, act: Act| {
                 let (view, resume) = (view.clone(), resume.clone());
-                PopupMenuItem::new(label)
-                    .icon(ui::component_icon(icon))
-                    .on_click(move |_, window, cx| {
-                        view.update(cx, |view, cx| act(view, &resume, window, cx));
-                    })
+                menu::item(label, move |window, cx| {
+                    view.update(cx, |view, cx| act(view, &resume, window, cx));
+                })
+                .icon(icon)
             };
-            menu.item(item(text::RENAME, "pencil-simple", Self::ask_rename))
-                .item(item(text::DUPLICATE, "copy", Self::duplicate))
-                .item(item(text::DOWNLOAD, "download-simple", Self::download))
-                .separator()
-                .item(item(text::DELETE, "trash", Self::ask_delete).danger())
+            vec![
+                item(text::RENAME, "pencil-simple", Self::ask_rename).into(),
+                item(text::DUPLICATE, "copy", Self::duplicate).into(),
+                item(text::DOWNLOAD, "download-simple", Self::download).into(),
+                Row::Line,
+                item(text::DELETE, "trash", Self::ask_delete)
+                    .danger()
+                    .into(),
+            ]
         })
+        .anchor(Anchor::TopRight, 4.0)
     }
 
     /// The page of a résumé. A click opens it, as the title beside it does for

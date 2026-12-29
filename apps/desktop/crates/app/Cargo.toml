@@ -22,6 +22,7 @@ workspace = true
 serde_json.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
+gpui-base.workspace = true
 gpui-component.workspace = true
 gpui-kit-assets.workspace = true
 image.workspace = true

@@ -1,0 +1,216 @@
+//! `lanjut.exe --measure`: how long the frames of the common gestures take. A
+//! gesture reaches the window as the events that Windows would send, and each
+//! step is timed with the frame that it causes.
+
+use gpui::{
+    Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, PlatformInput,
+    Point, ScrollDelta, ScrollEvent, point,
+};
+
+use super::*;
+
+/// How many résumés the library holds for the test.
+const RESUMES: usize = 24;
+/// The time that a frame may take on a 120 Hz screen.
+const BUDGET: f32 = 8.0;
+
+pub(super) fn at(x: f32, y: f32) -> Point<Pixels> {
+    point(px(x), px(y))
+}
+
+pub(super) fn wheel(position: Point<Pixels>, lines: f32) -> PlatformInput {
+    PlatformInput::Scroll(ScrollEvent {
+        position,
+        delta: ScrollDelta::Lines(point(0.0, lines)),
+        ..ScrollEvent::default()
+    })
+}
+
+pub(super) fn press(position: Point<Pixels>) -> PlatformInput {
+    PlatformInput::MouseDown(MouseDownEvent {
+        button: MouseButton::Left,
+        position,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+        first_mouse: false,
+    })
+}
+
+pub(super) fn release(position: Point<Pixels>) -> PlatformInput {
+    PlatformInput::MouseUp(MouseUpEvent {
+        button: MouseButton::Left,
+        position,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+    })
+}
+
+pub(super) fn moved(position: Point<Pixels>, pressed: bool) -> PlatformInput {
+    PlatformInput::MouseMove(MouseMoveEvent {
+        position,
+        pressed_button: pressed.then_some(MouseButton::Left),
+        modifiers: Modifiers::default(),
+    })
+}
+
+impl Smoke {
+    /// Runs one step of a gesture per frame, and prints the times.
+    async fn gesture(
+        &self,
+        name: &str,
+        frames: usize,
+        cx: &mut AsyncApp,
+        mut step: impl FnMut(usize, &Entity<Workspace>, &mut Window, &mut App),
+    ) -> Check {
+        let mut times = Vec::with_capacity(frames);
+        for frame in 0..frames {
+            let took = self.update(cx, |workspace, window, cx| {
+                let start = Instant::now();
+                step(frame, workspace, window, cx);
+                window.refresh();
+                window.draw(cx).clear(cx);
+                start.elapsed().as_secs_f32() * 1000.0
+            })?;
+            times.push(took);
+            cx.background_executor()
+                .timer(Duration::from_millis(4))
+                .await;
+        }
+        times.sort_by(f32::total_cmp);
+        let part = |share: f32| times[((times.len() - 1) as f32 * share) as usize];
+        let late = times.iter().filter(|time| **time > BUDGET).count();
+        println!(
+            "{name:<22} median {:>6.2}  p95 {:>6.2}  worst {:>6.2} ms  over {BUDGET} ms: {late}/{frames}",
+            part(0.5),
+            part(0.95),
+            part(1.0),
+        );
+        Ok(())
+    }
+
+    async fn wheel_over(&self, name: &str, position: Point<Pixels>, cx: &mut AsyncApp) -> Check {
+        self.gesture(name, 90, cx, |frame, _, window, cx| {
+            if frame % 3 == 0 {
+                let lines = if frame < 45 { -3.0 } else { 3.0 };
+                window.dispatch_event(wheel(position, lines), cx);
+            }
+        })
+        .await
+    }
+
+    async fn drag(&self, name: &str, from: f32, reach: f32, cx: &mut AsyncApp) -> Check {
+        let start = at(from, 500.0);
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(moved(start, false), cx);
+            window.dispatch_event(press(start), cx);
+        })?;
+        self.gesture(name, 60, cx, |frame, _, window, cx| {
+            let share = 1.0 - (frame as f32 / 30.0 - 1.0).abs();
+            window.dispatch_event(moved(at(from + reach * share, 500.0), true), cx);
+        })
+        .await?;
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(release(start), cx);
+        })
+    }
+
+    pub(super) async fn measure(&self, cx: &mut AsyncApp) -> Check {
+        self.prepare(cx).await?;
+        let store = Store::open(&self.folder).map_err(text)?;
+        let languages = ["en", "id", "fr", "es", "de", "pt"];
+        for index in 0..RESUMES {
+            let mut resume = sample(languages[index % 6], &format!("Résumé {index}"));
+            resume.template_id = Template::ALL[index % Template::ALL.len()].id().into();
+            store
+                .save_resume(&resume, None)
+                .map_err(|_| "could not save")?;
+        }
+        let start = Instant::now();
+        let first = self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| {
+                workspace
+                    .library
+                    .update(cx, |library, cx| library.reload(cx));
+            });
+            window.draw(cx).clear(cx);
+            workspace.read(cx).library.read(cx).resumes()[0].id.clone()
+        })?;
+        println!("library, first frame   {:?}", start.elapsed());
+        self.draw("library", cx).await?;
+        self.wheel_over("library scroll", at(800.0, 500.0), cx)
+            .await?;
+        self.gesture("hover over cards", 60, cx, |frame, _, window, cx| {
+            let x = 300.0 + 18.0 * frame as f32;
+            window.dispatch_event(moved(at(x, 400.0), false), cx);
+        })
+        .await?;
+        self.gesture("sidebar fold", 40, cx, |frame, workspace, _, cx| {
+            if frame % 20 == 0 {
+                workspace.update(cx, |workspace, cx| {
+                    workspace.folded = !workspace.folded;
+                    cx.notify();
+                });
+            }
+        })
+        .await?;
+        let edge = self.update(cx, |workspace, window, cx| {
+            workspace.read(cx).sidebar_space(window)
+        })?;
+        self.drag("sidebar drag", edge, 60.0, cx).await?;
+
+        let start = Instant::now();
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.open(&first, window, cx));
+            window.draw(cx).clear(cx);
+        })?;
+        println!("editor, first frame    {:?}", start.elapsed());
+        let editor = self.editor(cx)?;
+        self.show_personal(&editor, "editor", cx).await?;
+        self.wheel_over("preview scroll", at(600.0, 500.0), cx)
+            .await?;
+        self.wheel_over("panel scroll", at(1250.0, 500.0), cx)
+            .await?;
+        let input = self
+            .first_name(&editor, cx)?
+            .ok_or("the form has no first name")?;
+        self.gesture("typing", 40, cx, |frame, _, window, cx| {
+            let value = "Alexandria".chars().cycle().take(frame % 20 + 1);
+            let value: String = value.collect();
+            input.update(cx, |input, cx| input.replace_all(value, window, cx));
+        })
+        .await?;
+        self.gesture("panel tab switch", 48, cx, |frame, _, _, cx| {
+            if frame % 12 == 0 {
+                let tab = Tab::ALL[frame / 12 % 4];
+                editor.update(cx, |editor, cx| editor.show_tab(tab, cx));
+            }
+        })
+        .await?;
+        let edge = self.update(cx, |_, window, cx| {
+            f32::from(window.viewport_size().width) - editor.read(cx).panel_width(window)
+        })?;
+        self.drag("panel drag", edge, -120.0, cx).await?;
+        let ids: Vec<String> = self.update(cx, |workspace, _, cx| {
+            let all = workspace.read(cx).library.read(cx).resumes();
+            all.into_iter().take(3).map(|resume| resume.id).collect()
+        })?;
+        self.gesture(
+            "résumé tab switch",
+            60,
+            cx,
+            |frame, workspace, window, cx| {
+                if frame % 10 == 0 {
+                    let id = ids[frame / 10 % ids.len()].clone();
+                    workspace.update(cx, |workspace, cx| workspace.open(&id, window, cx));
+                }
+            },
+        )
+        .await?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.show_templates(window, cx));
+        })?;
+        self.draw("templates", cx).await?;
+        self.wheel_over("template scroll", at(800.0, 500.0), cx)
+            .await
+    }
+}

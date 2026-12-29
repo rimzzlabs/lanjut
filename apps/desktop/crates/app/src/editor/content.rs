@@ -1,15 +1,11 @@
 //! The Content tab: one row for each section, and the form of the open one.
 
 use gpui::{
-    AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Window, div, point, prelude::FluentBuilder as _,
-    px,
+    Anchor, AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _,
+    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, point,
+    prelude::FluentBuilder as _, px,
 };
-use gpui_component::{
-    ActiveTheme as _, h_flex,
-    menu::{DropdownMenu as _, PopupMenuItem},
-    v_flex,
-};
+use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::edit;
 use lanjut_core::model::Section;
 use lanjut_core::readiness::Target;
@@ -20,6 +16,7 @@ use super::drag::SECTIONS;
 use super::{Editor, Part, Tab};
 use crate::copy::editor as text;
 use crate::icons;
+use crate::menu::{self, Menu, Row};
 use crate::ui::{self, Look};
 
 /// The height of a closed row, with the line under it.
@@ -171,38 +168,34 @@ impl Editor {
 
     fn custom_menu(&self, section: &Section, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let (editor, id, title) = (cx.entity(), section.id.clone(), section.title.clone());
-        ui::button("section-menu", Look::Ghost, cx)
+        let button = ui::button("section-menu", Look::Ghost, cx)
             .size(px(32.0))
             .px(px(0.0))
             .rounded(px(10.0))
             .accessibility_label(text::custom::MENU)
-            .child(ui::plain_icon("dots-three-vertical-bold", cx))
-            .dropdown_menu(move |menu, _, _| {
-                let (renames, removes) = (editor.clone(), editor.clone());
-                let (id, title, gone) = (id.clone(), title.clone(), id.clone());
-                menu.item(
-                    PopupMenuItem::new(text::custom::RENAME)
-                        .icon(ui::component_icon("pencil-simple"))
-                        .on_click(move |_, window, cx| {
-                            renames.update(cx, |this, cx| {
-                                this.ask_section_name(Some((&id, &title)), window, cx);
-                            });
-                        }),
-                )
-                .separator()
-                .item(
-                    PopupMenuItem::new(text::custom::DELETE)
-                        .icon(ui::component_icon("trash"))
-                        .danger()
-                        .on_click(move |_, window, cx| {
-                            removes.update(cx, |this, cx| {
-                                this.change(window, cx, |resume| {
-                                    edit::remove_custom_section(resume, &gone);
-                                });
-                            });
-                        }),
-                )
-            })
+            .child(ui::plain_icon("dots-three-vertical-bold", cx));
+        Menu::new("custom-menu", button, move |_| {
+            let (renames, removes) = (editor.clone(), editor.clone());
+            let (id, title, gone) = (id.clone(), title.clone(), id.clone());
+            let rename = menu::item(text::custom::RENAME, move |window, cx| {
+                renames.update(cx, |this, cx| {
+                    this.ask_section_name(Some((&id, &title)), window, cx);
+                });
+            });
+            let delete = menu::item(text::custom::DELETE, move |window, cx| {
+                removes.update(cx, |this, cx| {
+                    this.change(window, cx, |resume| {
+                        edit::remove_custom_section(resume, &gone);
+                    });
+                });
+            });
+            vec![
+                rename.icon("pencil-simple").into(),
+                Row::Line,
+                delete.icon("trash").danger().into(),
+            ]
+        })
+        .anchor(Anchor::TopRight, 4.0)
     }
 
     fn section_item(

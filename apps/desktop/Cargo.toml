@@ -12,6 +12,7 @@ publish = false
 [workspace.dependencies]
 gpui = { version = "=0.3.0", default-features = false, features = ["windows-manifest"] }
 gpui_platform = "=0.3.0"
+gpui-base = "=1.2.0"
 gpui-component = "=1.2.0"
 gpui-kit-assets = "=1.2.0"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
