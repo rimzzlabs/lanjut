@@ -15,6 +15,8 @@ import {
   linesToMarkdown,
   linesToText,
   readAnswer,
+  readPlainText,
+  type SafeLine,
 } from "../src/lib/feedback/feedback-safe-text";
 import {
   type FeedbackDetails,
@@ -35,6 +37,22 @@ function safe(answer: string): string {
   return render(linesToMarkdown(readAnswer(answer)));
 }
 
+/** What the parser took as code, piece by piece. */
+function codeOf(html: string): string[] {
+  return [...html.matchAll(/<code>([\s\S]*?)<\/code>/g)].map((match) =>
+    decode(match[1] ?? ""),
+  );
+}
+
+/** What the writer meant as code, piece by piece. */
+function codeMeant(lines: ReadonlyArray<SafeLine>): string[] {
+  return lines.flatMap((line) =>
+    line.segments.flatMap((segment) =>
+      segment.chunks.filter((chunk) => chunk.code).map((chunk) => chunk.text),
+    ),
+  );
+}
+
 const ENTITIES: Record<string, string> = {
   "&amp;": "&",
   "&lt;": "<",
@@ -42,12 +60,20 @@ const ENTITIES: Record<string, string> = {
   "&quot;": '"',
 };
 
+function decode(html: string): string {
+  return html.replace(
+    /&(?:amp|lt|gt|quot);/g,
+    (entity) => ENTITIES[entity] ?? "",
+  );
+}
+
 /** The text that GitHub looks for mentions and references in. */
 function liveText(html: string): string {
-  return html
-    .replace(/<code>[\s\S]*?<\/code>/g, "\u0000")
-    .replace(/<[^>]*>/g, "\u0000")
-    .replace(/&(?:amp|lt|gt|quot);/g, (entity) => ENTITIES[entity] ?? "");
+  return decode(
+    html
+      .replace(/<code>[\s\S]*?<\/code>/g, "\u0000")
+      .replace(/<[^>]*>/g, "\u0000"),
+  );
 }
 
 function tagsOf(html: string): string[] {
@@ -70,6 +96,14 @@ function expectHarmless(html: string) {
   for (const pattern of LIVE) expect(liveText(html)).not.toMatch(pattern);
 }
 
+/** Nothing is live, and the parser finds each code piece whole. */
+function expectSafe(answer: string) {
+  const lines = readAnswer(answer);
+  const html = render(linesToMarkdown(lines));
+  expectHarmless(html);
+  expect(codeOf(html)).toEqual(codeMeant(lines));
+}
+
 const HOSTILE: ReadonlyArray<[string, string]> = [
   ["a mention", "Hi @octocat, and @github/support."],
   ["an escaped mention", "\\@octocat"],
@@ -85,6 +119,10 @@ const HOSTILE: ReadonlyArray<[string, string]> = [
   ["issue references", "#1 GH-1 gh-22 octo/repo#1 (#4)."],
   ["escaped references", "\\#1 G\\H-1 GH\\-1"],
   ["commit references", "deadbeefcafe octo/repo@deadbee 1234567"],
+  [
+    "a commit that a joiner or a letter ends",
+    "deadbee\u200dhttps x\u200ddeadbee deadbeeé deadbee\u2139",
+  ],
   ["a split commit", "dead\\beef dead\u200bbeef"],
   ["GitHub addresses", "https://github.com/a/b/issues/1 github.com/a/b/pull/2"],
   [
@@ -134,15 +172,62 @@ const HOSTILE: ReadonlyArray<[string, string]> = [
   ["formulas", "$\\href{https://x.test}{a}$ $$a$$ $`a`$"],
   ["an emoji code", ":octocat: :+1:"],
   ["strikethrough", "~~a~~ ~b~"],
+  ["a link with no label, then a mention", "[](<@octocat`y>)@user"],
+  ["two links with no label", "[](<@octocat`y>)[](<z>)"],
+  ["two addresses with no label", "[](<https://x.test/a`y>)[](<z>)"],
+  ["a label that is the address", "[@a`b](<@a`b>)[#1](<#1>)@c"],
+  ["two links beside a mark", "**[](<@a`b>)**[](<#1``>)_[](<`@c>)_[](<z>)"],
+  ["marks around nothing", "[](<@a`b>)****[](<z>)__@c<ins></ins>[](<#1>)"],
+  ["three links side by side", "[](<@a>)[](<`>)[](<@b``c>)"],
+  ["a backtick before a code piece", "\\`[](<@a>) \\`\\`[](<@a`b>)\\`[](<z>)"],
+  ["a backtick after a code piece", "[](<@a`b>)\\` [](<@a>)\\`\\`@b"],
+  [
+    "a backslash before a code piece",
+    "\\\\[](<@a>) \\\\\\\\[](<@a`b>)\\[](<z>)",
+  ],
+  ["a backslash at the end of a code piece", "[](<@a\\>)[](<@b`\\>)@c"],
+  ["code pieces at both ends of a line", "[](<```@a>)\n[](<@b```>)\n@c"],
+  ["code pieces in a list", "- [](<@a``>)[](<``@b>)\n- `@c` \\`"],
+];
+
+/** Whole constructs: split by character, a link almost never forms again. */
+const BUILDING_BLOCKS = [
+  "[](<@a`b>)",
+  "[](<https://x.test/`>)",
+  "[](<``#1>)",
+  "[](<z>)",
+  "[](<`>)",
+  "[@a`b](<@a`b>)",
+  "[a](<@b>)",
+  "@octocat",
+  "#1",
+  "\\`",
+  "`",
+  "``",
+  "\\\\",
+  "\\",
+  "**",
+  "_",
+  "<ins>",
+  "</ins>",
+  "请",
+  "(",
+  ".",
+  " ",
+  "\n",
+  "\n- ",
+  "\n   1. ",
+  "\r",
+  "a",
 ];
 
 describe("a hostile answer", () => {
   it.each(HOSTILE)("holds nothing live: %s", (_name, answer) => {
-    expectHarmless(safe(answer));
+    expectSafe(answer);
   });
 
   it("holds nothing live in random mixes of the hostile pieces", () => {
-    const parts = HOSTILE.flatMap(([, answer]) => answer.split(/(\s|\W)/));
+    const letters = HOSTILE.flatMap(([, answer]) => answer.split(/(\s|\W)/));
     // A fixed seed, so a failure repeats.
     let seed = 7;
     const next = (below: number) => {
@@ -150,11 +235,17 @@ describe("a hostile answer", () => {
       return seed % below;
     };
     for (let round = 0; round < 3000; round += 1) {
+      // One round of letters, one of whole constructs, and one of both.
+      const parts = [
+        letters,
+        BUILDING_BLOCKS,
+        [...letters, ...BUILDING_BLOCKS],
+      ][round % 3] as string[];
       const answer = Array.from(
         { length: 1 + next(25) },
         () => parts[next(parts.length)],
       ).join("");
-      expectHarmless(safe(answer));
+      expectSafe(answer);
     }
   });
 
@@ -417,6 +508,23 @@ describe("safeInline and safeTitle", () => {
     expect(safeInline("Zoë O’Neil-李 Jr.")).toBe("Zoë O’Neil-李 Jr.");
     expect(safeTitle("Bold *text* in C++ <b>")).toBe("Bold *text* in C++ <b>");
   });
+
+  it.each(["`@a`#1 请@a`#1请`@b", "\\@a` \\`@b\\` `` ```@c", "@a`b#1`@c``"])(
+    "keep every code piece of %s whole",
+    (value) => {
+      const lines = readPlainText(value);
+      const quoted = render(`> ${linesToMarkdown(lines)}`);
+      expect(codeOf(quoted)).toEqual(codeMeant(lines));
+      for (const html of [
+        quoted,
+        render(`by **${safeInline(value)}** from`),
+        render(`| | |\n| --- | --- |\n| App | ${safeInline(value)} |`),
+        render(safeTitle(value)),
+      ]) {
+        for (const pattern of LIVE) expect(liveText(html)).not.toMatch(pattern);
+      }
+    },
+  );
 
   it("put a mention in a code span", () => {
     expect(safeInline("@octocat")).toBe("`@octocat`");

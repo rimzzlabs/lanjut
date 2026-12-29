@@ -20,7 +20,7 @@ export interface Chunk {
  * span does. The list is wide on purpose: a match only changes the font.
  */
 const LIVE_TEXT =
-  /[@#$]|:\/\/|www\.|(?:mailto|xmpp):|gh-\d|ghsa-|cve-\d|:[a-z+-][\w+-]*:|\.[a-z]{2,}\/|(?<![\p{L}\p{N}])[0-9a-f]{7,}(?![\p{L}\p{N}])/iu;
+  /[@#$]|:\/\/|www\.|(?:mailto|xmpp):|gh-\d|ghsa-|cve-\d|:[a-z+-][\w+-]*:|\.[a-z]{2,}\/|(?<![a-z0-9])[0-9a-f]{7,}(?![a-z0-9])/iu;
 
 // Chinese and Japanese have no spaces, so their characters end a word here.
 const WORDS =
@@ -42,9 +42,15 @@ export function cleanText(text: string): string {
   );
 }
 
+/**
+ * A joiner or a look-alike can hide a reference, and it can also end one. So
+ * the word is read as it is, without joiners, and with look-alikes resolved.
+ */
 function isLive(word: string): boolean {
-  const plain = pipe(word, S.replaceByRe(/[\u200c\u200d]/g, ""));
-  return LIVE_TEXT.test(plain.normalize("NFKC"));
+  const joined = S.replaceByRe(word, /[\u200c\u200d]/g, "");
+  return A.some([word, joined, joined.normalize("NFKC")], (form) =>
+    LIVE_TEXT.test(form),
+  );
 }
 
 function chunksOfWord(word: string): ReadonlyArray<Chunk> {
@@ -80,9 +86,35 @@ function codeSpan(text: string): string {
   return `${fence}${pad}${text}${pad}${fence}`;
 }
 
+/**
+ * The one way to put written pieces beside each other. Backticks that touch
+ * count as one fence, so two code spans in a row would open and close at the
+ * wrong places, and their text would be live. A space keeps them apart.
+ *
+ * This holds because a backtick in a written piece is always a fence: outside
+ * a code span, a backtick of the reporter is written as an entity.
+ */
+function joinPieces(pieces: ReadonlyArray<string>): string {
+  return pipe(
+    pieces,
+    A.filter(S.isNotEmpty),
+    (written) =>
+      A.mapWithIndex(written, (index, piece) => {
+        const before = written[index - 1] ?? "";
+        const touches = S.endsWith(before, "`") && S.startsWith(piece, "`");
+        return touches ? ` ${piece}` : piece;
+      }),
+    A.join(""),
+  );
+}
+
 function chunkMarkdown(chunk: Chunk): string {
   if (chunk.code) return codeSpan(chunk.text);
-  return S.replaceByRe(chunk.text, /[\\`*_[\]<>#|~&]/g, "\\$&");
+  return pipe(
+    chunk.text,
+    S.replaceByRe(/[\\*_[\]<>#|~&]/g, "\\$&"),
+    S.replaceByRe(/`/g, "&#96;"),
+  );
 }
 
 export function segmentText(segment: Segment): string {
@@ -98,7 +130,7 @@ export function segmentText(segment: Segment): string {
  * punctuation, which is common in Chinese, and a tag never does.
  */
 function segmentMarkdown(segment: Segment): string {
-  const text = pipe(segment.chunks, A.map(chunkMarkdown), A.join(""));
+  const text = joinPieces(A.map(segment.chunks, chunkMarkdown));
   if (S.isEmpty(S.trim(text))) return text;
   const bold = segment.bold ? `<strong>${text}</strong>` : text;
   const italic = segment.italic ? `<em>${bold}</em>` : bold;
@@ -110,7 +142,7 @@ export function lineMarkdown(segments: ReadonlyArray<Segment>): string {
   return pipe(
     segments,
     A.map(segmentMarkdown),
-    A.join(""),
+    joinPieces,
     S.trim,
     S.replaceByRe(/^[-+=:]/, "\\$&"),
     S.replaceByRe(/^(\d+)([.)])(?=\s|$)/, "$1\\$2"),
@@ -150,6 +182,6 @@ export function safeTitle(text: string): string {
   return pipe(
     chunksOf(S.replaceByRe(cleanLine(text), /`/g, "'")),
     A.map((chunk) => (chunk.code ? `\`${chunk.text}\`` : chunk.text)),
-    A.join(""),
+    joinPieces,
   );
 }
