@@ -16,7 +16,6 @@ export function useEditorResume() {
   const id = useEditorId();
   const openResume = useResumeStore((state) => state.openResume);
   const flush = useResumeStore((state) => state.flush);
-  const openStatus = useResumeStore((state) => state.openStatus);
 
   const router = useRouter();
   // The router object is new on each render, and only the id opens a résumé.
@@ -41,6 +40,4 @@ export function useEditorResume() {
       void flush();
     };
   }, [flush]);
-
-  return openStatus;
 }

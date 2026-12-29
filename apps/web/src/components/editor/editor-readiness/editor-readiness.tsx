@@ -12,6 +12,7 @@ import { Progress } from "@lanjut/ui/components/progress";
 import { CaretUpIcon } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { useTranslations } from "use-intl";
+import { useDocumentStage } from "@/hooks/use-document-stage";
 import { useEditorChromeStore } from "@/lib/store";
 import { findCheckField, openCheckTarget } from "./check-target";
 import { EditorReadinessLabel } from "./editor-readiness-label";
@@ -27,11 +28,12 @@ import { useReadiness } from "./use-readiness";
  */
 export function EditorReadiness() {
   const readiness = useReadiness();
+  const loading = useDocumentStage() === "loading";
   const t = useTranslations("editor.readiness");
   const [open, setOpen] = useState(false);
   const jumpTarget = useRef<ReadinessTarget | null>(null);
 
-  if (!readiness) return <EditorReadinessSkeleton />;
+  if (!readiness || loading) return <EditorReadinessSkeleton />;
   const ready = readiness.percent === 100;
 
   const onJump = (target: ReadinessTarget) => {

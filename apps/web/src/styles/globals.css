@@ -712,8 +712,6 @@ html:not([data-template-open]) [data-template-view="split"] {
   }
 }
 
-/* A page of the app rises into place after a move inside the app
-   (`data-navigated`, set by the shell). A document load never sets it. */
 /* The active résumé tab joins the surface under the strip: the same color, round
    top corners, and a concave curve at each bottom corner. Each curve reaches 1px
    under the tab, so no hairline shows between them at a fractional width. */
@@ -804,6 +802,9 @@ html:not([data-template-open]) [data-template-view="split"] {
   filter: brightness(0.9);
 }
 
+/* A page of the app rises into place after a move from another page
+   (`data-navigated`, set by the shell). A document load never sets it, and a
+   move to another résumé keeps the editor mounted, so it does not play there. */
 @keyframes app-page-enter {
   from {
     opacity: 0;

@@ -1,5 +1,6 @@
 import { SealCheckIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
+import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 
@@ -8,16 +9,23 @@ const ENTER = { opacity: 0, y: 4 };
 /**
  * "60% ready", and "Ready to send" once every check passes. A narrow
  * preview shows the percent alone to save room; the full label stays for screen readers.
+ * Only a change between the two moves: the first label is just there.
  */
 export function EditorReadinessLabel(props: { percent: number }) {
   const t = useTranslations("editor.readiness");
   const reduceMotion = useReducedMotionPreference();
   const ready = props.percent === 100;
+  const [last, setLast] = useState(ready);
+  const [changed, setChanged] = useState(false);
+  if (ready !== last) {
+    setLast(ready);
+    setChanged(true);
+  }
 
   return (
     <motion.span
       key={ready ? "ready" : "progress"}
-      initial={reduceMotion ? false : ENTER}
+      initial={changed && !reduceMotion ? ENTER : false}
       animate={{ opacity: 1, y: 0 }}
       className="inline-flex items-center gap-1.5 tabular-nums"
     >

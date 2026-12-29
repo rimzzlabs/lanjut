@@ -7,7 +7,11 @@ import type {
 import type { CreateResumeOptions } from "./new-resume";
 
 type IndexStatus = "idle" | "loading" | "ready" | "error";
-type OpenStatus = "idle" | "loading" | "ready" | "missing";
+/**
+ * Where the last `openResume` stands. The document before it stays open while
+ * the next one loads, and `loading` is set only when that load is slow.
+ */
+export type OpenStatus = "idle" | "loading" | "ready" | "missing";
 
 /**
  * `blocked`: the document before it could not be saved, so it stays open.

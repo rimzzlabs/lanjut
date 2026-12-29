@@ -15,8 +15,13 @@ import {
 } from "@/lib/store";
 import { EditorDocumentPanel } from "./editor-document-panel";
 import { EditorImportLeftovers } from "./editor-import-leftovers";
-import { EditorLayoutTemplateList } from "./editor-layout/ed-layout-template-list";
+import {
+  EditorLayoutTemplateList,
+  EditorLayoutTemplateSkeleton,
+} from "./editor-layout/ed-layout-template-list";
+import { EditorPanelBody } from "./editor-panel-body";
 import { EditorSectionList } from "./editor-sections/ed-section-list";
+import { EditorSectionListSkeleton } from "./editor-sections/ed-section-list-skeleton";
 import { EditorStylingPanel } from "./editor-styling/editor-styling-panel";
 import { preloadPdfExport } from "./preload-pdf-export";
 
@@ -57,7 +62,9 @@ export function EditorSidebarContent(props: { className?: string }) {
       )}
     >
       <div>
-        <EditorImportLeftovers />
+        <EditorPanelBody>
+          <EditorImportLeftovers />
+        </EditorPanelBody>
       </div>
 
       <Tabs
@@ -82,25 +89,33 @@ export function EditorSidebarContent(props: { className?: string }) {
         <TabsContent value="content">
           <ScrollArea id="tour-editor-sections" className="h-full">
             <h3 className="sr-only">{t("sectionsHeading")}</h3>
-            <EditorSectionList />
+            <EditorPanelBody skeleton={<EditorSectionListSkeleton />}>
+              <EditorSectionList />
+            </EditorPanelBody>
           </ScrollArea>
         </TabsContent>
 
         <TabsContent value="layout">
           <ScrollArea id="tour-editor-layout" className="h-full">
-            <EditorLayoutTemplateList />
+            <EditorPanelBody skeleton={<EditorLayoutTemplateSkeleton />}>
+              <EditorLayoutTemplateList />
+            </EditorPanelBody>
           </ScrollArea>
         </TabsContent>
 
         <TabsContent value="styling">
           <ScrollArea id="tour-editor-styling" className="h-full">
-            <EditorStylingPanel />
+            <EditorPanelBody>
+              <EditorStylingPanel />
+            </EditorPanelBody>
           </ScrollArea>
         </TabsContent>
 
         <TabsContent value="document">
           <ScrollArea id="tour-editor-document" className="h-full">
-            <EditorDocumentPanel />
+            <EditorPanelBody>
+              <EditorDocumentPanel />
+            </EditorPanelBody>
           </ScrollArea>
         </TabsContent>
       </Tabs>

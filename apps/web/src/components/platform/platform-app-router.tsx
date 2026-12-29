@@ -17,6 +17,7 @@ import {
 import { scrollPageToTop } from "@/lib/page-scroll";
 import {
   editorIdOf,
+  isPageMove,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
@@ -24,8 +25,11 @@ import {
 } from "@/lib/routes";
 import { guardSwitch } from "@/lib/store/leave-guard-store";
 
-/** Fired after the app moves to another of its pages. */
+/** Fired after each move inside the app, one to another résumé included. */
 export const APP_NAVIGATE_EVENT = "lanjut:navigate";
+
+/** Fired after a move that puts another page in the panel. */
+export const APP_PAGE_EVENT = "lanjut:page";
 
 function isAppPathname(pathname: string) {
   return (
@@ -54,9 +58,13 @@ function createAppRouter(locale: Locale, navigate: Navigate): AppRouter {
       const url = new URL(href, window.location.href);
       const pathname = stripLocale(url.pathname);
       return guardSwitch(editorIdOf(pathname), () => {
+        const from = stripLocale(window.location.pathname);
         navigate(`${pathname}${url.search}`, { replace });
         if (!replace) scrollPageToTop();
         window.dispatchEvent(new Event(APP_NAVIGATE_EVENT));
+        if (isPageMove(from, pathname)) {
+          window.dispatchEvent(new Event(APP_PAGE_EVENT));
+        }
       });
     },
   };

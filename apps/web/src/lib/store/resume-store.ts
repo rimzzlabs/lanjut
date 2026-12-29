@@ -75,6 +75,10 @@ function undoFlags(history: UndoHistory) {
 // The last résumé asked for. A slower load of an earlier one must not win.
 let openRequest = 0;
 
+// A load from this device takes a few milliseconds. Up to this limit the
+// résumé before it stays on screen, and nothing flashes.
+const SLOW_OPEN_MS = 300;
+
 export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
   index: [],
   indexStatus: "idle",
@@ -259,10 +263,16 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
     }
     if (!(await settleOpenDocument())) return "blocked";
     if (request !== openRequest) return "superseded";
-    set({ openStatus: "loading" });
+    const showLoading = () => {
+      if (request === openRequest) set({ openStatus: "loading" });
+    };
+    // A missing résumé leaves nothing on screen to keep.
+    if (get().openStatus === "missing") showLoading();
+    const slow = setTimeout(showLoading, SLOW_OPEN_MS);
     // A document that fails migration reads as missing rather than leaving the
     // editor stuck on "loading"; the raw document stays untouched on disk.
     const resume = await getResume(id).catch(() => undefined);
+    clearTimeout(slow);
     if (request !== openRequest) return "superseded";
     // An edit can land while the next résumé loads.
     if (!(await settleOpenDocument())) {
@@ -487,10 +497,13 @@ async function settleOpenDocument(): Promise<boolean> {
   return useSaveStatusStore.getState().status === "saved";
 }
 
-/** Keeps the undo steps of the open document for the return to its tab. */
+/**
+ * Keeps the undo steps of the open document for the return to its tab. When
+ * that tab closed, the steps go with it.
+ */
 function parkOpenHistory(): void {
   const { open, openRevision } = useResumeStore.getState();
-  if (open) {
+  if (open && A.includes(useResumeTabsStore.getState().ids, open.id)) {
     parkedHistories = parkHistory(parkedHistories, open.id, {
       history: undoHistory,
       revision: openRevision,

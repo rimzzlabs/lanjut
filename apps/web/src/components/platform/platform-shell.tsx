@@ -6,7 +6,7 @@ import {
 } from "@lanjut/ui/components/sidebar";
 import { type PropsWithChildren, useEffect, useRef } from "react";
 import { EditorLeaveDialog } from "@/components/editor/editor-leave-dialog";
-import { APP_NAVIGATE_EVENT } from "@/components/platform/platform-app-router";
+import { APP_PAGE_EVENT } from "@/components/platform/platform-app-router";
 import { PlatformDatabaseNotice } from "@/components/platform/platform-database-notice";
 import { PlatformFeedbackSheet } from "@/components/platform/platform-feedback-sheet";
 import { PlatformLibraryMemory } from "@/components/platform/platform-library-memory";
@@ -25,14 +25,15 @@ import { TourProvider } from "@/components/tour/tour-provider";
 export function PlatformShell(props: PropsWithChildren) {
   const panel = useRef<HTMLDivElement>(null);
 
-  // A page enters with a short rise only after a move inside the app. On a
-  // document load the static shell already drew the page, so it stays still.
+  // A page enters with a short rise only after a move from another page of the
+  // app. On a document load the static shell already drew the page, and on a
+  // move to another résumé the editor is already there, so both stay still.
   useEffect(() => {
     function markNavigated() {
       panel.current?.setAttribute("data-navigated", "");
     }
-    window.addEventListener(APP_NAVIGATE_EVENT, markNavigated);
-    return () => window.removeEventListener(APP_NAVIGATE_EVENT, markNavigated);
+    window.addEventListener(APP_PAGE_EVENT, markNavigated);
+    return () => window.removeEventListener(APP_PAGE_EVENT, markNavigated);
   }, []);
 
   return (

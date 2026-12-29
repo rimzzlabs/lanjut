@@ -5,11 +5,13 @@ import {
 } from "@lanjut/ui/components/resizable";
 import type { ReactNode } from "react";
 import { EditLockFrame } from "@/components/shared/edit-lock-frame";
+import { useDocumentStage } from "@/hooks/use-document-stage";
 import type { useEditLock } from "@/hooks/use-edit-lock";
 import { useEditorMode } from "@/hooks/use-editor-mode";
 import { useEditorResume } from "@/hooks/use-editor-resume";
 import { MEDIA_XL, useMediaQuery } from "@/hooks/use-media-query";
 import { EditorCodeWorkspace } from "./editor-code/editor-code-workspace";
+import { EditorDocumentHold } from "./editor-document-hold";
 import { EditorPreviewScroll } from "./editor-preview-scroll";
 import { EditorResumeNotFound } from "./editor-resume-not-found";
 import { EditorSheet } from "./editor-sheet";
@@ -30,7 +32,9 @@ interface EditorPanelsProps {
  */
 export function EditorPanels(props: EditorPanelsProps) {
   const { lock, children } = props;
-  const missing = useEditorResume() === "missing";
+  useEditorResume();
+  const stage = useDocumentStage();
+  const missing = stage === "missing";
   const isDesktop = useMediaQuery(MEDIA_XL);
   const mode = useEditorMode();
   // No résumé, nothing to edit: the side panel, the edit sheet, and the undo
@@ -56,13 +60,17 @@ export function EditorPanels(props: EditorPanelsProps) {
             <EditorResumeNotFound />
           </div>
         )}
-        {forms && (
-          <EditorPreviewScroll edit={isDesktop === false && <EditorSheet />}>
-            {children}
-          </EditorPreviewScroll>
-        )}
-        {!missing && !forms && (
-          <EditorCodeWorkspace>{children}</EditorCodeWorkspace>
+        {!missing && (
+          <EditorDocumentHold>
+            {forms && (
+              <EditorPreviewScroll
+                edit={isDesktop === false && <EditorSheet />}
+              >
+                {children}
+              </EditorPreviewScroll>
+            )}
+            {!forms && <EditorCodeWorkspace>{children}</EditorCodeWorkspace>}
+          </EditorDocumentHold>
         )}
       </EditLockFrame>
     </div>
@@ -72,7 +80,7 @@ export function EditorPanels(props: EditorPanelsProps) {
   // a tour's scrollIntoView would shift the whole editor out of place.
   return (
     <div className="h-full min-h-0 overflow-clip">
-      {!missing && <EditorUndoShortcuts />}
+      {stage === "ready" && <EditorUndoShortcuts />}
       {!isDesktop && column}
       {isDesktop && (
         <ResizablePanelGroup style={{ overflow: "clip" }}>

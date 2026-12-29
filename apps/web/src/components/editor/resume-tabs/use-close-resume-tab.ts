@@ -1,3 +1,4 @@
+import { O } from "@mobily/ts-belt";
 import { useEditorId } from "@/hooks/use-editor-id";
 import { useRouter } from "@/i18n/navigation";
 import {
@@ -30,9 +31,12 @@ export function useCloseResumeTab() {
     const next = nextTab(id, id);
     const href = hrefAfterLeaving(id);
     forgetTab(id);
-    if (useResumeStore.getState().open?.id === id) releaseOpenResume();
     // Back must not open the closed tab again.
     await router.replace(href);
+    // The next tab takes the place of this résumé once it is loaded. After the
+    // last tab nothing does, so the résumé goes here.
+    const stays = useResumeStore.getState().open?.id === id;
+    if (O.isNone(next) && stays) releaseOpenResume();
     // A dialog that asked first lets the page go only once it is off screen.
     requestAnimationFrame(() => tabFocusTarget(next)?.focus());
   }

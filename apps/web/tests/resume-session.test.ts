@@ -7,6 +7,7 @@ const disk = vi.hoisted(() => ({
   resumes: new Map<string, unknown>(),
   failing: false,
   gate: Promise.resolve() as Promise<void>,
+  reads: Promise.resolve() as Promise<void>,
   writes: [] as string[],
 }));
 
@@ -16,7 +17,10 @@ vi.mock("@lanjut/resume/db", async () => {
   );
   return {
     revisionOf,
-    getResume: async (id: string) => disk.resumes.get(id),
+    getResume: async (id: string) => {
+      await disk.reads;
+      return disk.resumes.get(id);
+    },
     listResumeIndex: async () => ({
       entries: [...disk.resumes.values()],
       unreadableCount: 0,
@@ -76,6 +80,7 @@ beforeEach(async () => {
   disk.resumes = new Map(["a", "b"].map((id) => [id, stored(id)]));
   disk.failing = false;
   disk.gate = Promise.resolve();
+  disk.reads = Promise.resolve();
   disk.writes = [];
   windows.forgetTab("a");
   windows.forgetTab("b");
@@ -109,6 +114,16 @@ describe("switching between tabs", () => {
     expect(store().open?.title).toBe("a");
   });
 
+  it("drops the undo steps of a tab that closed as the next one opened", async () => {
+    retitle("a2");
+    await flushOpenResumePersist();
+    windows.forgetTab("a");
+    await store().openResume("b");
+    await store().openResume("a");
+    expect(store().open?.title).toBe("a2");
+    expect(store().canUndo).toBe(false);
+  });
+
   it("drops the undo steps after another window wrote the résumé", async () => {
     retitle("a2");
     await store().openResume("b");
@@ -138,6 +153,61 @@ describe("switching between tabs", () => {
     await guard.saveAndLeave();
     expect(proceed).toHaveBeenCalledOnce();
     expect(diskTitle("a")).toBe("a2");
+  });
+});
+
+describe("loading the next résumé", () => {
+  let release = () => {};
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    disk.reads = new Promise((resolve) => {
+      release = resolve;
+    });
+  });
+
+  it("keeps the résumé before it, and says loading only when it is slow", async () => {
+    const opening = store().openResume("b");
+    await vi.advanceTimersByTimeAsync(200);
+    expect(store().open?.id).toBe("a");
+    expect(store().openStatus).toBe("ready");
+    await vi.advanceTimersByTimeAsync(200);
+    expect(store().open?.id).toBe("a");
+    expect(store().openStatus).toBe("loading");
+    release();
+    expect(await opening).toBe("ready");
+    expect(store().open?.id).toBe("b");
+    expect(store().openStatus).toBe("ready");
+  });
+
+  it("never goes back to loading after a quick load", async () => {
+    const opening = store().openResume("b");
+    release();
+    await opening;
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(store().openStatus).toBe("ready");
+  });
+
+  it("does not report a slow load that the person left", async () => {
+    const left = store().openResume("b");
+    await vi.advanceTimersByTimeAsync(100);
+    await store().openResume("a");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(store().openStatus).toBe("ready");
+    release();
+    expect(await left).toBe("superseded");
+    expect(store().open?.id).toBe("a");
+  });
+
+  it("gives a late edit to the résumé it was made in", async () => {
+    const opening = store().openResume("b");
+    await vi.advanceTimersByTimeAsync(10);
+    retitle("a2");
+    release();
+    await opening;
+    expect(diskTitle("a")).toBe("a2");
+    expect(diskTitle("b")).toBe("b");
+    expect(store().open?.title).toBe("b");
   });
 });
 

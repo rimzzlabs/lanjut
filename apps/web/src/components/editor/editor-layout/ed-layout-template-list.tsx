@@ -25,6 +25,16 @@ function toTilePreview(
   return samplePreview(language);
 }
 
+export function EditorLayoutTemplateSkeleton() {
+  return (
+    <div className="grid grid-cols-2 gap-3 px-4 py-4">
+      {SKELETONS.map((s) => (
+        <Skeleton key={s} className="aspect-3/4 rounded-xl" />
+      ))}
+    </div>
+  );
+}
+
 export function EditorLayoutTemplateList() {
   const open = useResumeStore((state) => state.open);
   const updateOpen = useResumeStore((state) => state.updateOpen);
@@ -34,15 +44,7 @@ export function EditorLayoutTemplateList() {
     [open],
   );
 
-  if (!open || !preview) {
-    return (
-      <div className="grid grid-cols-2 gap-3 px-4">
-        {SKELETONS.map((s) => (
-          <Skeleton key={s} className="aspect-3/4 rounded-xl" />
-        ))}
-      </div>
-    );
-  }
+  if (!open || !preview) return <EditorLayoutTemplateSkeleton />;
 
   return (
     <div className="py-4 lg:pb-6">

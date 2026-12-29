@@ -89,7 +89,8 @@ editorial
   screen, and the toggle opens the sidebar sheet. The page scrolls
   inside the panel (`PlatformPageScroll`), not the window. After a move inside the
   app, the new page rises 6px and fades in over `--motion-3` (`app-page-enter`, on
-  the panel's `data-navigated`); a document load does not play it. Collapsed on
+  the panel's `data-navigated`); a document load does not play it, and a move from one
+  résumé to another does not either. Collapsed on
   desktop, the sidebar folds to a rail of icons with tooltips, the same items as the open
   sidebar. Open, the sidebar is as wide as the
   viewport allows: 13rem on a small laptop up to 18rem on a wide screen. Drag its
@@ -360,6 +361,11 @@ editorial
   share one center line. After a close the focus goes to the neighbor, right first, then
   left, and to the page after the last tab. The static shell and the loading state
   show one blank tab.
+- A switch between résumés changes the document and nothing around it. The navbar, the strip, the
+  floating bar, and the side panel keep their place, and the panel keeps its width, its tab,
+  and its scroll position. The old résumé stays on screen, inert, until the new one is read, and
+  the new one takes its place in one frame, with no slide and no fade. It starts at its
+  top. Skeletons show only after 300ms. The first résumé of a visit still rises onto the desk.
 - A double click on a tab, or F2 on a focused one, turns its title into a text field with
   all of it selected (`ResumeTabRename`). The tab is the field: the text keeps its place,
   font, and color, with no box and no ring. A 1px `muted-foreground` line under it marks

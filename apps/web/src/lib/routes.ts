@@ -34,6 +34,15 @@ export function editorIdOf(pathname: string): string | undefined {
   }
 }
 
+/**
+ * Whether a move leads to another page of the app. A move between two résumés
+ * stays in the editor, so only the document changes.
+ */
+export function isPageMove(from: string, to: string): boolean {
+  if (editorIdOf(from) !== undefined) return editorIdOf(to) === undefined;
+  return from !== to;
+}
+
 /** Builds the editor address. Every link and redirect into the editor goes through here. */
 export function editorHref(id: string): EditorHref {
   return `${WORKSPACE_PATHNAME}/${encodeURIComponent(id)}`;

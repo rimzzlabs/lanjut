@@ -1,3 +1,4 @@
+import type { Resume } from "@lanjut/resume";
 import { resumeToCodeText } from "@lanjut/resume/interchange/code-edit";
 import { CodeTextarea } from "@lanjut/ui/components/code-textarea";
 import { useTranslations } from "use-intl";
@@ -12,14 +13,24 @@ import {
 import { highlightCode } from "./highlight-code";
 import { useCodeKeys } from "./use-code-keys";
 
+/**
+ * One field per résumé: the browser keeps the undo steps, the selection, and
+ * the scroll position in the field, and none of them belong to the next one.
+ */
 export function EditorCodeInput() {
-  const t = useTranslations("editor.code");
   const open = useResumeStore((state) => state.open);
+
+  if (!open) return null;
+  return <EditorCodeField key={open.id} open={open} />;
+}
+
+function EditorCodeField(props: { open: Resume }) {
+  const { open } = props;
+  const t = useTranslations("editor.code");
   const format = useDeveloperModeStore((state) => state.format);
   const draft = useCodeDraft();
   const onKeyDown = useCodeKeys();
 
-  if (!open) return null;
   const text = draft ? draft.text : resumeToCodeText(open, format);
 
   return (
