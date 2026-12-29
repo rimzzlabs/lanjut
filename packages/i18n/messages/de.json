@@ -1827,7 +1827,6 @@
       "search": "Lebensläufe suchen",
       "saved": "Gespeicherte Lebensläufe",
       "isOpen": "Offen",
-      "allOpen": "Alle deine Lebensläufe sind offen.",
       "noMatch": "Kein Lebenslauf passt zu „{query}“.",
       "renameFailed": "Der neue Name wurde nicht gespeichert, der alte bleibt also.",
       "duplicateFailed": "Die Kopie wurde nicht gespeichert, es gibt also keinen neuen Lebenslauf."

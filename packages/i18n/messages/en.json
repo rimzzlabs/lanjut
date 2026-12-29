@@ -1827,7 +1827,6 @@
       "search": "Search resumes",
       "saved": "Saved resumes",
       "isOpen": "Open",
-      "allOpen": "All your resumes are open.",
       "noMatch": "No resume matches \"{query}\".",
       "renameFailed": "The new name was not saved, so the old one stays.",
       "duplicateFailed": "The copy was not saved, so there is no new resume."

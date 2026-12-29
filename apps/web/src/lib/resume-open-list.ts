@@ -21,16 +21,16 @@ interface OpenListParams {
 export interface OpenList {
   items: ReadonlyArray<OpenListItem>;
   searchable: boolean;
-  /** Why no résumé shows, if none does and there is something to say. */
-  empty: "all-open" | "no-match" | null;
+  /** The search finds no title. */
+  noMatch: boolean;
 }
 
-function emptyReason(
-  params: OpenListParams,
-  searching: boolean,
-): OpenList["empty"] {
-  if (searching) return "no-match";
-  return A.isEmpty(params.resumes) ? null : "all-open";
+/** Whether a saved résumé has no tab. Without one, the "+" makes a new résumé. */
+export function hasUnopened(
+  resumes: ReadonlyArray<ResumeIndexEntry>,
+  tabs: TabIds,
+): boolean {
+  return A.some(resumes, (entry) => !A.includes(tabs, entry.id));
 }
 
 /**
@@ -54,7 +54,7 @@ export function openList(params: OpenListParams): OpenList {
   return {
     items,
     searchable: N.gt(A.length(closed), SEARCH_ABOVE),
-    empty: A.isEmpty(items) ? emptyReason(params, searching) : null,
+    noMatch: searching && A.isEmpty(items),
   };
 }
 

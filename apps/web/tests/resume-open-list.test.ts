@@ -1,6 +1,6 @@
 import type { ResumeIndexEntry } from "@lanjut/resume";
 import { describe, expect, it } from "vitest";
-import { openList, rowAfterKey } from "@/lib/resume-open-list";
+import { hasUnopened, openList, rowAfterKey } from "@/lib/resume-open-list";
 
 function entry(id: string, day: number, title = id): ResumeIndexEntry {
   const date = String(day).padStart(2, "0");
@@ -15,7 +15,7 @@ describe("openList", () => {
   it("offers the résumés with no tab, the last edited first", () => {
     const list = openList({ resumes, tabs: ["tab"], query: "" });
     expect(ids(list)).toEqual(["new", "old"]);
-    expect(list.empty).toBeNull();
+    expect(list.noMatch).toBe(false);
   });
 
   it("finds a title in any case, an open one too, and marks it", () => {
@@ -24,14 +24,15 @@ describe("openList", () => {
     expect(list.items).toEqual([{ entry: named[0], open: true }]);
   });
 
-  it("says when every résumé is open, and when none matches", () => {
-    const tabs = ["old", "new", "tab"];
-    expect(openList({ resumes, tabs, query: "" }).empty).toBe("all-open");
-    expect(openList({ resumes, tabs, query: "zz" }).empty).toBe("no-match");
+  it("says when no title matches the search", () => {
+    expect(openList({ resumes, tabs: [], query: "zz" }).noMatch).toBe(true);
+    expect(openList({ resumes, tabs: [], query: "old" }).noMatch).toBe(false);
   });
 
-  it("does not say that all are open when the profile has none", () => {
-    expect(openList({ resumes: [], tabs: ["x"], query: "" }).empty).toBeNull();
+  it("is empty, with nothing to say, once the last one is gone", () => {
+    const list = openList({ resumes: [], tabs: ["x"], query: "" });
+    expect(list.items).toEqual([]);
+    expect(list.noMatch).toBe(false);
   });
 
   it("has a search only with more than seven to choose from", () => {
@@ -41,6 +42,17 @@ describe("openList", () => {
     expect(search([])).toBe(true);
     expect(search(["r0"])).toBe(false);
     expect(search([], "r1")).toBe(true);
+  });
+});
+
+describe("hasUnopened", () => {
+  it("is true while one saved résumé has no tab", () => {
+    expect(hasUnopened(resumes, ["old", "new"])).toBe(true);
+  });
+
+  it("is false when all are open, or when none is saved", () => {
+    expect(hasUnopened(resumes, ["tab", "new", "old", "other"])).toBe(false);
+    expect(hasUnopened([], [])).toBe(false);
   });
 });
 

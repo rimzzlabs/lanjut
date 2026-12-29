@@ -1827,7 +1827,6 @@
       "search": "搜索简历",
       "saved": "已保存的简历",
       "isOpen": "已打开",
-      "allOpen": "你的简历都已经打开了。",
       "noMatch": "没有与“{query}”匹配的简历。",
       "renameFailed": "新名称没有保存成功，所以仍然使用原来的名称。",
       "duplicateFailed": "副本没有保存成功，所以没有新建简历。"

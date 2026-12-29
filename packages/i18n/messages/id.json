@@ -1827,7 +1827,6 @@
       "search": "Cari CV",
       "saved": "CV tersimpan",
       "isOpen": "Terbuka",
-      "allOpen": "Semua CV kamu sudah terbuka.",
       "noMatch": "Nggak ada CV yang cocok dengan \"{query}\".",
       "renameFailed": "Nama baru gagal disimpan, jadi nama lama tetap dipakai.",
       "duplicateFailed": "Salinannya gagal disimpan, jadi nggak ada CV baru."

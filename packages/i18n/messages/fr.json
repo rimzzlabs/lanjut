@@ -1827,7 +1827,6 @@
       "search": "Rechercher un CV",
       "saved": "CV enregistrés",
       "isOpen": "Ouvert",
-      "allOpen": "Tous vos CV sont ouverts.",
       "noMatch": "Aucun CV ne correspond à « {query} ».",
       "renameFailed": "Le nouveau nom n'a pas été enregistré. L'ancien reste donc en place.",
       "duplicateFailed": "La copie n'a pas été enregistrée. Aucun CV n'a été créé."

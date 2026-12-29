@@ -1827,7 +1827,6 @@
       "search": "Buscar currículos",
       "saved": "Currículos salvos",
       "isOpen": "Aberto",
-      "allOpen": "Todos os seus currículos estão abertos.",
       "noMatch": "Nenhum currículo corresponde a \"{query}\".",
       "renameFailed": "O novo nome não foi salvo, então o antigo continua.",
       "duplicateFailed": "A cópia não foi salva, então não há um novo currículo."

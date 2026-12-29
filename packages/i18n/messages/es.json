@@ -1827,7 +1827,6 @@
       "search": "Buscar CV",
       "saved": "CV guardados",
       "isOpen": "Abierto",
-      "allOpen": "Todos tus CV están abiertos.",
       "noMatch": "Ningún CV coincide con «{query}».",
       "renameFailed": "No se guardó el nombre nuevo, así que se queda el anterior.",
       "duplicateFailed": "No se guardó la copia, así que no hay un CV nuevo."

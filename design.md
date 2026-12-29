@@ -368,7 +368,8 @@ editorial
   have no tab, the last edited first: a document icon, the title, and a short time. A click opens one in
   a new tab at the end. With more than seven to choose from, a search field comes first. A search
   finds open résumés too, marked "Open", and a click goes to their tab. One muted line says when
-  every résumé is open or when nothing matches. The list is at most 18rem high and scrolls. The arrow keys
+  nothing matches. When every résumé is open, or none is saved, there is no popover: a click
+  opens the create sheet, and the name of the "+" says "New résumé". The list is at most 18rem high and scrolls. The arrow keys
   move through the field and the rows. After a pick the focus goes to the tab of the résumé, and
   Escape gives it back to the "+". The "+" works while the résumé is frozen or missing.
 - A switch between résumés changes the document and nothing around it. The navbar, the strip, the

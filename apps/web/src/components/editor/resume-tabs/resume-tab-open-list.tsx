@@ -112,7 +112,7 @@ export function ResumeTabOpenList(props: ResumeTabOpenListProps) {
         <span className="truncate">{t("new")}</span>
       </Button>
 
-      {ready && (A.isNotEmpty(list.items) || list.empty) && (
+      {ready && (A.isNotEmpty(list.items) || list.noMatch) && (
         <Separator className="-mx-1 my-1 w-auto!" />
       )}
       {ready && A.isNotEmpty(list.items) && (
@@ -130,10 +130,7 @@ export function ResumeTabOpenList(props: ResumeTabOpenListProps) {
         </ScrollArea>
       )}
       <output className="block">
-        {ready && list.empty === "all-open" && (
-          <p className={NOTE}>{t("allOpen")}</p>
-        )}
-        {ready && list.empty === "no-match" && (
+        {ready && list.noMatch && (
           <p className={cn(NOTE, "wrap-anywhere")}>
             {t("noMatch", { query: S.trim(query) })}
           </p>
