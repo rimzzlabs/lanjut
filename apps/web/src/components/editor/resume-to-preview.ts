@@ -36,6 +36,7 @@ import type {
   HeaderView,
   ResumePreview,
   SectionHeadings,
+  TypographySlice,
 } from "./resume-preview";
 import { byRecency } from "./resume-sort";
 
@@ -157,7 +158,19 @@ function present(
   return S.isEmpty(value) ? [] : [view(value)];
 }
 
-function toHeaderView(resume: Resume): HeaderView {
+/** What the header needs of its document, a résumé or a cover letter. */
+type HeaderSource = Pick<
+  Resume,
+  | "header"
+  | "language"
+  | "contactLabels"
+  | "photoSize"
+  | "photoRadius"
+  | "photoAlign"
+  | "showIcons"
+>;
+
+export function toHeaderView(resume: HeaderSource): HeaderView {
   const fields = resume.header.fields;
   const fullName = joinName(readName(resume), isFamilyNameFirst(resume));
 
@@ -229,6 +242,36 @@ export function isResumePreviewEmpty(preview: ResumePreview): boolean {
     A.isEmpty(preview.languages) &&
     A.isEmpty(preview.customSections)
   );
+}
+
+type TypographySource = Pick<
+  Resume,
+  | "font"
+  | "letterSpacing"
+  | "lineHeight"
+  | "nameScale"
+  | "titleScale"
+  | "bodyScale"
+  | "colors"
+  | "language"
+>;
+
+/** The typography of a résumé or a cover letter, inside the safe bounds. */
+export function toTypography(source: TypographySource): TypographySlice {
+  return {
+    language: source.language,
+    font: resolveFont(source.font)?.id ?? null,
+    // Clamps guard hand-edited documents: tracking outside -0.5..0.5 breaks
+    // PDF text extraction (word boundaries merge or split), and out-of-range
+    // line heights break layout.
+    letterSpacing: Math.min(0.5, Math.max(-0.5, source.letterSpacing ?? 0)),
+    lineHeight: clampLineHeight(source.lineHeight),
+    // Clamped so a hand-edited document keeps template proportions readable.
+    nameScale: clampScale(source.nameScale),
+    titleScale: clampScale(source.titleScale),
+    bodyScale: clampScale(source.bodyScale),
+    colors: allowedColors(source.colors),
+  };
 }
 
 /**
@@ -347,21 +390,10 @@ export function resumeToPreview(resume: Resume): ResumePreview {
   };
 
   return {
-    language: resume.language,
+    ...toTypography(resume),
     // Clamped so a hand-edited document can adjust spacing but never push a
     // heading gap negative (-24 cancels the 24-unit baseline exactly).
     sectionSpacing: Math.min(60, Math.max(-24, resume.sectionSpacing ?? 0)),
-    font: resolveFont(resume.font)?.id ?? null,
-    // Clamps guard hand-edited documents: tracking outside -0.5..0.5 breaks
-    // PDF text extraction (word boundaries merge or split), and out-of-range
-    // line heights break layout.
-    letterSpacing: Math.min(0.5, Math.max(-0.5, resume.letterSpacing ?? 0)),
-    lineHeight: clampLineHeight(resume.lineHeight),
-    // Clamped so a hand-edited document keeps template proportions readable.
-    nameScale: clampScale(resume.nameScale),
-    titleScale: clampScale(resume.titleScale),
-    bodyScale: clampScale(resume.bodyScale),
-    colors: allowedColors(resume.colors),
     headings,
     sectionOrder,
     customSections,

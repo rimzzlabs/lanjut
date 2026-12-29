@@ -209,3 +209,16 @@ export interface ResumePreview {
   /** Presentation-only column count for the languages grid; defaults to two. */
   languagesColumns: SectionColumns;
 }
+
+/** What draws a document's typography: the résumé's and the cover letter's alike. */
+export type TypographySlice = Pick<
+  ResumePreview,
+  | "font"
+  | "letterSpacing"
+  | "lineHeight"
+  | "nameScale"
+  | "titleScale"
+  | "bodyScale"
+  | "colors"
+  | "language"
+>;

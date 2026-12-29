@@ -28,7 +28,17 @@ export type PagePart =
   | "startDate"
   | "endDate"
   | "itemName"
-  | "level";
+  | "level"
+  | LetterPart;
+
+/** The texts of a cover letter, besides its header and its body. */
+export type LetterPart =
+  | "letterDate"
+  | "recipient"
+  | "subject"
+  | "greeting"
+  | "closing"
+  | "signature";
 
 /** The parts that open a list: a date and a level. */
 export function isMenuPart(part: PagePart): boolean {
@@ -330,12 +340,12 @@ function headerValue(resume: Resume, field: FieldKey): string {
   return joinPresent([plainText(fields.city), province], ", ");
 }
 
-export function readName(resume: Resume): PersonName {
+export function readName(resume: Pick<Resume, "header">): PersonName {
   const { firstName, lastName } = resume.header.fields;
   return { firstName: plainValue(firstName), lastName: plainValue(lastName) };
 }
 
-export function isFamilyNameFirst(resume: Resume): boolean {
+export function isFamilyNameFirst(resume: Pick<Resume, "language">): boolean {
   return RESUME_LABELS[resume.language].familyNameFirst === true;
 }
 

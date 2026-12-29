@@ -2,11 +2,11 @@ import type { ResumeLanguage } from "@lanjut/resume";
 import { pdfCreator } from "@lanjut/resume/pdf-source";
 import type { TemplateId } from "@lanjut/resume/templates";
 import { A, F } from "@mobily/ts-belt";
-import { createElement } from "react";
+import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PdfRenderer } from "takumi-pdf";
 import { A4 } from "../resume-geometry";
-import type { ResumePreview } from "../resume-preview";
+import type { ResumePreview, TypographySlice } from "../resume-preview";
 import { resumePdfCss } from "./takumi-css";
 import {
   fetchFontFile,
@@ -36,14 +36,30 @@ interface RenderResumePdfParams {
 export function renderResumePdf(
   params: RenderResumePdfParams,
 ): Promise<Uint8Array> {
+  const { preview, template } = params;
+  return renderFlow({
+    ...params,
+    flow: createElement(TakumiResumeFlow, { preview, template }),
+    css: resumePdfCss(preview.colors.rule),
+  });
+}
+
+interface RenderFlowParams {
+  /** The document as React draws it, in one flow. */
+  flow: ReactElement;
+  css: ReadonlyArray<string>;
+  preview: TypographySlice;
+  template: TemplateId;
+  readFile?: ReadFontFile;
+}
+
+/** Renders one document, a résumé or a cover letter, to A4 pages. */
+export function renderFlow(params: RenderFlowParams): Promise<Uint8Array> {
   const { preview, template, readFile = fetchFontFile } = params;
-  const html = renderToStaticMarkup(
-    createElement(TakumiResumeFlow, { preview, template }),
-  );
-  return renderer().render(html, {
+  return renderer().render(renderToStaticMarkup(params.flow), {
     size: "a4",
     margin: A4.marginPx,
-    css: resumePdfCss(preview.colors.rule),
+    css: params.css,
     // takumi-pdf takes a mutable font list.
     fonts: F.toMutable(
       resumeFontLoaders({

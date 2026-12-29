@@ -5,7 +5,9 @@ import { type ComponentType, createContext, type ReactNode, use } from "react";
 
 export interface ResumeTextSlotProps {
   className: string;
-  children: ReactNode;
+  /** Shows on the screen in place of the text while there is none. */
+  placeholder?: string;
+  children?: ReactNode;
 }
 
 /**

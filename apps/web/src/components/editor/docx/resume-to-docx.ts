@@ -63,15 +63,16 @@ function inlineRuns(
   });
 }
 
-function richParagraphs(
+export function richParagraphs(
   blocks: ReadonlyArray<RichBlock>,
+  after = 80,
 ): ReadonlyArray<Paragraph> {
   return A.flatMap(blocks, (block): ReadonlyArray<Paragraph> => {
     if (block.type === "paragraph") {
       return [
         new Paragraph({
           children: inlineRuns(block.runs),
-          spacing: { after: 80 },
+          spacing: { after },
         }),
       ];
     }
@@ -185,7 +186,7 @@ function contactParagraphs(
   ];
 }
 
-function headerParagraphs(header: HeaderView): ReadonlyArray<Paragraph> {
+export function headerParagraphs(header: HeaderView): ReadonlyArray<Paragraph> {
   // The photo rides inside the name paragraph: no extra paragraph means the
   // extracted text stays byte-identical with and without a photo.
   return [
@@ -310,6 +311,11 @@ function blockParagraphs(block: ResumeBlock): ReadonlyArray<Paragraph> {
 export function buildAwalDocx(preview: ResumePreview): Document {
   const children = A.flatMap(buildResumeBlocks(preview), blockParagraphs);
 
+  return wordDocument(children);
+}
+
+/** An A4 Word document with the export's plain default style. */
+export function wordDocument(children: ReadonlyArray<Paragraph>): Document {
   return new Document({
     styles: {
       default: {
