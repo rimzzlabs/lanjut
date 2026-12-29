@@ -1,23 +1,25 @@
 //! The window: the frame, and the page that is open in it.
 
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, AppContext as _, Context, Entity, FocusHandle, Focusable as _, Image, ImageFormat,
+    AnyElement, AppContext as _, Context, Entity, FocusHandle, Image, ImageFormat,
     InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Render,
     StatefulInteractiveElement as _, Styled as _, Subscription, Window, div,
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, FocusTrapElement as _, h_flex, v_flex};
+use lanjut_core::session::Session;
 use lanjut_core::store::Store;
 
 use crate::create::{CreateEvent, CreateSheet, Start};
-use crate::editor::{Editor, EditorEvent, ask_to_leave};
+use crate::editor::{Editor, ask_to_leave};
 use crate::library::{LibraryEvent, LibraryView};
 use crate::shell::sidebar_width;
 use crate::theme::{self, Choice};
-use crate::{copy, files, motion, preferences, problems, ui};
+use crate::{copy, files, motion, preferences, ui};
 
 static LOGO: &[u8] = include_bytes!("../../../../web/public/favicon.svg");
 const SIDEBAR: &str = "sidebarWidth";
@@ -62,7 +64,11 @@ pub struct Workspace {
     pub dragging: bool,
     pub settings_open: bool,
     pub profile_open: bool,
-    editor_events: Option<Subscription>,
+    /// The résumés that have a tab, in the order of the strip.
+    pub tabs: Vec<String>,
+    /// The undo steps of the tabs that are not on screen.
+    pub(crate) parked: HashMap<String, Session>,
+    pub(crate) editor_events: Option<Subscription>,
     sheet_events: Option<Subscription>,
     _subscriptions: Vec<Subscription>,
 }
@@ -81,7 +87,10 @@ impl Workspace {
         let subscriptions = vec![
             cx.subscribe_in(&library, window, Self::on_library),
             // The bar shows the profile that the library is on.
-            cx.observe(&library, |_, _, cx| cx.notify()),
+            cx.observe(&library, |this: &mut Self, _, cx| {
+                this.show_tabs(cx);
+                cx.notify();
+            }),
             cx.observe_window_appearance(window, |this, window, cx| {
                 theme::apply(this.theme, window, cx);
             }),
@@ -117,6 +126,8 @@ impl Workspace {
             settings_open: false,
             profile_open: false,
             store,
+            tabs: Vec::new(),
+            parked: HashMap::new(),
             editor_events: None,
             sheet_events: None,
             _subscriptions: subscriptions,
@@ -132,6 +143,7 @@ impl Workspace {
     ) {
         match event {
             LibraryEvent::Open(id) => self.open(id, window, cx),
+            LibraryEvent::Deleted(id) => self.forget(id, window, cx),
             LibraryEvent::Create(title) => {
                 self.create(Start::Sample, title.clone(), window, cx);
             }
@@ -222,54 +234,6 @@ impl Workspace {
             }),
         );
         self.show_sheet(Sheet::Create(sheet), window, cx);
-    }
-
-    pub fn open(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let resume = match self.store.read_resume(id) {
-            Ok(Some(Ok(resume))) => resume,
-            Ok(Some(Err(problem))) => {
-                let message = problems::problem(&problem);
-                files::failed(copy::library::LOAD_FAILED, message, window, cx);
-                return self.leave(cx);
-            }
-            Ok(None) => return self.leave(cx),
-            Err(error) => {
-                files::failed(copy::library::LOAD_FAILED, error.to_string(), window, cx);
-                return;
-            }
-        };
-        let editor = cx.new(|cx| Editor::new(self.store.clone(), resume, cx));
-        self.editor_events =
-            Some(
-                cx.subscribe_in(&editor, window, |this, _, event, _, cx| match event {
-                    EditorEvent::Closed => this.leave(cx),
-                }),
-            );
-        editor.focus_handle(cx).focus(window, cx);
-        self.editor = Some(editor);
-        self.page = Page::Editor;
-        cx.notify();
-    }
-
-    /// Goes to the library. Work that cannot be saved asks first.
-    pub fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some(editor) = self.editor.clone()
-            && !editor.update(cx, |editor, cx| editor.save(cx))
-        {
-            let this = cx.entity();
-            return ask_to_leave(window, cx, move |_, cx| {
-                this.update(cx, |this, cx| this.leave(cx));
-            });
-        }
-        self.leave(cx);
-    }
-
-    fn leave(&mut self, cx: &mut Context<Self>) {
-        self.editor = None;
-        self.editor_events = None;
-        self.page = Page::Library;
-        self.library.update(cx, LibraryView::reload);
-        cx.notify();
     }
 
     fn sheet_layer(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {

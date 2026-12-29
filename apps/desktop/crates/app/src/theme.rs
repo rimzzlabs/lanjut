@@ -188,7 +188,7 @@ fn extra_of(dark: bool, p: &Palette) -> Extra {
         outline_hover: p.muted,
         outline_border: p.border,
         ghost_hover: p.muted,
-        field: p.background,
+        field: gpui::transparent_black(),
         strip: p.border,
     }
 }
@@ -220,6 +220,7 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
         theme.radius = px(12.8);
         theme.radius_lg = px(16.0);
         theme.shadow = false;
+        theme.scrollbar_mode = gpui_component::scroll::ScrollbarMode::Always;
         let c = &mut theme.colors;
         c.background = p.background;
         c.foreground = p.foreground;
@@ -259,7 +260,15 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
         c.switch_thumb = gpui::white();
         c.danger = p.danger;
         c.drag_border = p.primary_ink;
+        c.scrollbar_thumb = p.border;
+        c.scrollbar_thumb_hover = p.input.opacity(0.6);
     });
+}
+
+/// A `#rrggbb` color of a résumé.
+pub fn hex(color: &str) -> Hsla {
+    let [r, g, b] = lanjut_core::colors::rgb(color);
+    gpui::rgb(u32::from_be_bytes([0, r, g, b])).into()
 }
 
 /// The brand blue, the same in both themes.

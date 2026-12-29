@@ -9,7 +9,7 @@ use gpui::{
     prelude::FluentBuilder as _, px, relative,
 };
 use gpui_component::{
-    ActiveTheme as _, Icon,
+    ActiveTheme as _, Disableable as _, Icon,
     button::{Button, ButtonCustomVariant, ButtonVariants as _},
     h_flex,
     input::{Input, InputState},
@@ -66,7 +66,6 @@ pub fn paper(child: impl IntoElement) -> Div {
         .w_full()
         .rounded(px(3.0))
         .overflow_hidden()
-        .bg(gpui::white())
         .shadow(vec![
             ring(gpui::black().opacity(0.06)),
             shadow(1.0, 2.0, 0.0, 0.06),
@@ -80,7 +79,6 @@ pub enum Look {
     Primary,
     Outline,
     Ghost,
-    Danger,
     Link,
 }
 
@@ -109,12 +107,6 @@ pub fn button(id: impl Into<ElementId>, look: Look, cx: &App) -> Button {
             .hover_foreground(theme.foreground)
             .hover(colors.ghost_hover)
             .active(colors.ghost_hover),
-        Look::Danger => variant
-            .color(theme.danger.opacity(0.1))
-            .foreground(theme.danger)
-            .hover_foreground(theme.danger)
-            .hover(theme.danger.opacity(0.2))
-            .active(theme.danger.opacity(0.2)),
         Look::Link => variant
             .color(clear)
             .foreground(theme.link)
@@ -160,7 +152,6 @@ fn ink(look: Look, cx: &App) -> Hsla {
     match look {
         Look::Primary => gpui::white(),
         Look::Outline | Look::Ghost => cx.theme().foreground,
-        Look::Danger => cx.theme().danger,
         Look::Link => cx.theme().link,
     }
 }
@@ -338,8 +329,9 @@ pub fn segmented(
     cx: &App,
 ) -> Div {
     let pick = Rc::new(pick);
-    let raised = if theme::extra(cx).dark {
-        cx.theme().foreground.opacity(0.12)
+    let dark = theme::extra(cx).dark;
+    let raised = if dark {
+        theme::extra(cx).field
     } else {
         cx.theme().background
     };
@@ -353,13 +345,25 @@ pub fn segmented(
             let (on, pick) = (index == selected, pick.clone());
             button((id, index), Look::Ghost, cx)
                 .accessibility_label(*label)
-                .child(content().text_size(px(12.0)).child(*label))
-                .flex_1()
+                .child(
+                    content()
+                        .text_size(px(12.0))
+                        .when(!on, |this| {
+                            this.text_color(cx.theme().foreground.opacity(0.6))
+                        })
+                        .child(*label),
+                )
+                .flex_grow(1.0)
+                .flex_shrink_0()
+                .min_w(px(36.0))
                 .h(px(30.0))
                 .rounded(px(10.0))
                 .toggled(on)
-                .when(!on, |this| this.text_color(cx.theme().muted_foreground))
-                .when(on, |this| this.bg(raised).shadow(shadow_xs()))
+                .when(on, |this| this.bg(raised))
+                .when(on && !dark, |this| this.shadow(shadow_xs()))
+                .when(on && dark, |this| {
+                    this.border_1().border_color(cx.theme().input)
+                })
                 .on_click(move |_, window, cx| pick(index, window, cx))
         }))
 }
@@ -388,4 +392,134 @@ pub fn labeled_field(label: &'static str, control: impl IntoElement) -> Div {
                 .child(label),
         )
         .child(control)
+}
+
+/// The 3px ring around a control that has the focus.
+pub fn focus_ring(cx: &App) -> Vec<BoxShadow> {
+    vec![BoxShadow {
+        color: cx.theme().ring.opacity(0.5),
+        offset: point(px(0.0), px(0.0)),
+        blur_radius: px(0.0),
+        spread_radius: px(3.0),
+        inset: false,
+    }]
+}
+
+/// The 32px size of a button.
+pub fn small(button: Button) -> Button {
+    button.h(px(32.0)).rounded(px(10.0))
+}
+
+/// A square 24px button that is on or off.
+pub fn toggle(
+    id: impl Into<ElementId>,
+    icon: &str,
+    label: &'static str,
+    on: bool,
+    cx: &App,
+) -> Button {
+    button(id, Look::Ghost, cx)
+        .size(px(24.0))
+        .px(px(0.0))
+        .rounded(px(8.0))
+        .accessibility_label(label)
+        .tooltip(label)
+        .toggled(on)
+        .when(on, |this| this.bg(cx.theme().muted))
+        .child(
+            icons::icon(icon)
+                .size(px(14.0))
+                .text_color(cx.theme().foreground),
+        )
+}
+
+/// The square button that takes an entry away.
+pub fn trash(id: impl Into<ElementId>, label: &'static str, cx: &App) -> Button {
+    small(button(id, Look::Outline, cx))
+        .size(px(32.0))
+        .px(px(0.0))
+        .flex_none()
+        .accessibility_label(label)
+        .tooltip(label)
+        .child(
+            icons::icon("trash")
+                .size(px(14.0))
+                .text_color(cx.theme().danger),
+        )
+}
+
+/// The button of a list of choices, as wide as its container.
+pub fn select(
+    id: impl Into<ElementId>,
+    label: impl Into<SharedString>,
+    shown: impl IntoElement,
+    cx: &App,
+) -> Button {
+    button(id, Look::Ghost, cx)
+        .border_1()
+        .border_color(cx.theme().input)
+        .bg(theme::extra(cx).field)
+        .accessibility_label(label)
+        .child(
+            content()
+                .w_full()
+                .justify_between()
+                .font_weight(FontWeight::NORMAL)
+                .child(shown)
+                .child(quiet_icon("caret-down", cx)),
+        )
+}
+
+/// A button that does something only when `on`, and is half clear when not.
+pub fn enabled(button: Button, on: bool) -> Button {
+    button.disabled(!on).when(!on, |this| this.opacity(0.5))
+}
+
+/// A longer hint under a control, with room between its lines.
+pub fn hint(text: impl Into<SharedString>, cx: &App) -> Div {
+    muted(text, 14.0, cx).line_height(px(21.0))
+}
+
+/// The start of an address that a person does not type, flush with the rest.
+pub fn prefixed(input: Input, prefix: impl Into<SharedString>, cx: &App) -> Input {
+    Styled::gap(input, px(0.0))
+        .pl(px(8.0))
+        .prefix(muted(prefix, 14.0, cx))
+}
+
+pub fn label(text: impl Into<SharedString>) -> Div {
+    div()
+        .text_size(px(14.0))
+        .line_height(px(19.25))
+        .font_weight(FontWeight::MEDIUM)
+        .child(text.into())
+}
+
+/// A control of an editor form under its label.
+pub fn form_field(text: impl Into<SharedString>, control: impl IntoElement) -> Div {
+    v_flex()
+        .w_full()
+        .min_w_0()
+        .gap(px(12.0))
+        .child(label(text))
+        .child(control)
+}
+
+/// A setting: its quiet name at the left, and its control at the right.
+pub fn setting(text: &'static str, control: impl IntoElement, cx: &App) -> Div {
+    h_flex()
+        .w_full()
+        .justify_between()
+        .gap(px(12.0))
+        .child(muted(text, 14.0, cx).min_w_0())
+        .child(control)
+}
+
+/// What is wrong with a field, under it.
+pub fn error(text: impl Into<SharedString>, cx: &App) -> Div {
+    div()
+        .text_size(px(14.0))
+        .line_height(px(20.0))
+        .text_color(cx.theme().danger)
+        .child(text.into())
 }

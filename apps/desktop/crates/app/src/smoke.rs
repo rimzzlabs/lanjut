@@ -2,6 +2,8 @@
 //! draws the library and the editor with sample résumés, edits, saves, and
 //! exports. It works in a folder of its own, never on the person's data.
 
+mod editing;
+
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -18,7 +20,7 @@ use lanjut_core::model::{Resume, sample};
 use lanjut_core::store::Store;
 
 use crate::create::Start;
-use crate::editor::{Editor, Input, Panel};
+use crate::editor::{Editor, EditorEvent, Input, Part, Tab};
 use crate::field::Field;
 use crate::files::Format;
 use crate::library::LibraryView;
@@ -120,8 +122,12 @@ impl Smoke {
     }
 
     fn editor(&self, cx: &mut AsyncApp) -> Check<Entity<Editor>> {
-        self.update(cx, |workspace, _, cx| workspace.read(cx).editor.clone())?
-            .ok_or_else(|| "no editor is open".into())
+        self.update(cx, |workspace, _, cx| {
+            let workspace = workspace.read(cx);
+            let editor = workspace.editor.clone();
+            editor.filter(|_| workspace.page == crate::workspace::Page::Editor)
+        })?
+        .ok_or_else(|| "no editor is open".into())
     }
 
     async fn check(&self, cx: &mut AsyncApp) -> Check {
@@ -141,6 +147,7 @@ impl Smoke {
         self.library(cx).await?;
         self.dialogs(cx).await?;
         self.editing(cx).await?;
+        self.tabs(cx).await?;
         self.sections(cx).await?;
         self.exports(cx)?;
         self.update(cx, |workspace, window, cx| {
@@ -148,7 +155,7 @@ impl Smoke {
                 workspace.set_theme(Choice::Dark, window, cx);
             });
         })?;
-        self.draw("editor-dark", cx).await?;
+        self.dark(cx).await?;
         self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |workspace, cx| workspace.close(window, cx));
         })?;
@@ -339,6 +346,7 @@ impl Smoke {
         store
             .save_resume(&theirs, theirs.revision)
             .map_err(|_| "could not save")?;
+        self.show_personal(&editor, "editor-theirs", cx).await?;
         self.type_text(&editor, "Mine", cx)?;
         let conflict = self.update(cx, |_, _, cx| {
             editor.update(cx, |editor, cx| !editor.save(cx) && editor.has_conflict())
@@ -356,112 +364,6 @@ impl Smoke {
             "one of the two versions is gone",
         )?;
         ensure(damaged.is_file(), "the damaged file is gone")
-    }
-
-    async fn editing(&self, cx: &mut AsyncApp) -> Check {
-        let store = Store::open(&self.folder).map_err(text)?;
-        let library = store.load().map_err(text)?;
-        let resume = library
-            .resumes
-            .iter()
-            .find(|resume| resume.language == "en")
-            .ok_or("the sample is not on disk")?;
-        let id = resume.id.clone();
-        self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.open(&id, window, cx));
-        })?;
-        self.draw("editor-header", cx).await?;
-        let editor = self.editor(cx)?;
-        let started = Instant::now();
-        self.type_text(&editor, "Smoke", cx)?;
-        println!("one edit took {:?}", started.elapsed());
-        self.draw("editor-edited", cx).await?;
-        // The autosave writes after a pause.
-        cx.background_executor()
-            .timer(Duration::from_millis(1200))
-            .await;
-        let stored = store
-            .read_resume(&id)
-            .map_err(text)?
-            .and_then(Result::ok)
-            .ok_or("the résumé is gone")?;
-        ensure(
-            stored.header.fields.plain("firstName") == "Smoke",
-            "the edit was not saved",
-        )?;
-        // Ctrl+Z in a focused text field goes to the document's own undo.
-        let input = self
-            .first_name(&editor, cx)?
-            .ok_or("the form has no first name")?;
-        self.update(cx, |_, window, cx| {
-            input.update(cx, |input, cx| input.focus(window, cx));
-        })?;
-        self.draw("editor-focused", cx).await?;
-        let undo = Keystroke::parse("ctrl-z").map_err(text)?;
-        self.update(cx, |_, window, cx| window.dispatch_keystroke(undo, cx))?;
-        let undone = self.update(cx, |_, _, cx| {
-            let first = Field::Header("firstName").read(editor.read(cx).resume());
-            first.as_deref() == Some(input.read(cx).value().as_ref())
-                && first.as_deref() != Some("Smoke")
-                && editor.read(cx).session.can_redo()
-        })?;
-        ensure(undone, "Ctrl+Z did not undo in the document and the field")
-    }
-
-    fn first_name(
-        &self,
-        editor: &Entity<Editor>,
-        cx: &mut AsyncApp,
-    ) -> Check<Option<Entity<InputState>>> {
-        self.update(cx, |_, _, cx| {
-            match editor.read(cx).inputs.get(&Field::Header("firstName")) {
-                Some((Input::Line(state), _)) => Some(state.clone()),
-                _ => None,
-            }
-        })
-    }
-
-    /// Types into the first name as a keyboard does, and not through the model.
-    fn type_text(&self, editor: &Entity<Editor>, value: &str, cx: &mut AsyncApp) -> Check {
-        let field = Field::Header("firstName");
-        let state = self
-            .first_name(editor, cx)?
-            .ok_or("the form has no first name")?;
-        self.update(cx, |_, window, cx| {
-            state.update(cx, |state, cx| {
-                state.replace_all(value.to_string(), window, cx)
-            });
-        })?;
-        let reached = self.update(cx, |_, _, cx| {
-            field.read(editor.read(cx).resume()).as_deref() == Some(value)
-        })?;
-        ensure(reached, "typing did not reach the résumé")
-    }
-
-    /// Opens every card of the form once.
-    async fn sections(&self, cx: &mut AsyncApp) -> Check {
-        let editor = self.editor(cx)?;
-        let sections = self.update(cx, |_, _, cx| editor.read(cx).resume().sections.clone())?;
-        let panels = std::iter::once((Panel::Document, None, "document".to_string())).chain(
-            sections.into_iter().map(|section| {
-                let entry = section.entries.first().map(|entry| entry.id.clone());
-                (Panel::Section(section.id), entry, section.type_id)
-            }),
-        );
-        for (panel, entry, name) in panels {
-            self.update(cx, |_, _, cx| {
-                editor.update(cx, |editor, cx| {
-                    editor.panel = Some(panel);
-                    editor.entry = entry;
-                    cx.notify();
-                });
-            })?;
-            self.draw(&format!("form-{name}"), cx).await?;
-        }
-        let pages = self.update(cx, |_, _, cx| {
-            editor.read(cx).preview().read(cx).page_count()
-        })?;
-        ensure(pages > 0, "the preview has no page")
     }
 
     fn exports(&self, cx: &mut AsyncApp) -> Check {

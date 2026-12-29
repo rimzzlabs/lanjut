@@ -9,17 +9,19 @@ mod editor;
 mod faces;
 mod field;
 mod files;
-mod form;
 mod icons;
 mod library;
 mod library_view;
 mod links;
 mod motion;
+mod open_tabs;
 mod page;
 mod preferences;
 mod preview;
 mod problems;
+mod rich;
 mod shell;
+mod slider;
 mod smoke;
 mod theme;
 mod ui;
@@ -35,7 +37,7 @@ use gpui::{
 use gpui_component::Root;
 use lanjut_core::store::Store;
 
-use crate::editor::{Bold, CONTEXT, Italic, Redo, Save, Undo};
+use crate::editor::{CONTEXT, PastePhoto, Redo, Save, Undo};
 use crate::workspace::Workspace;
 
 /// Another folder for the data, for tests.
@@ -61,11 +63,10 @@ fn init(cx: &mut App) {
         KeyBinding::new("ctrl-y", Redo, in_editor),
         KeyBinding::new("ctrl-shift-z", Redo, in_editor),
         KeyBinding::new("ctrl-s", Save, in_editor),
+        KeyBinding::new("ctrl-v", PastePhoto, in_editor),
         KeyBinding::new("ctrl-z", Undo, in_field),
         KeyBinding::new("ctrl-y", Redo, in_field),
         KeyBinding::new("ctrl-shift-z", Redo, in_field),
-        KeyBinding::new("ctrl-b", Bold, in_field),
-        KeyBinding::new("ctrl-i", Italic, in_field),
     ]);
 }
 

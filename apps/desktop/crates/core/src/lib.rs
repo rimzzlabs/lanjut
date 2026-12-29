@@ -27,5 +27,5 @@ pub mod sections;
 pub mod session;
 pub mod store;
 pub mod styling;
-mod text;
+pub mod text;
 pub mod view;

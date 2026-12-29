@@ -28,6 +28,7 @@ image.workspace = true
 lanjut-core.workspace = true
 raw-window-handle.workspace = true
 jiff.workspace = true
+unicode-segmentation.workspace = true
 windows.workspace = true
 
 [build-dependencies]

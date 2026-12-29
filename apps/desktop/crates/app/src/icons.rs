@@ -24,6 +24,13 @@ pub struct Assets;
 
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
+        // The icons of the link platforms are the ones that a résumé prints.
+        let platform = path
+            .strip_prefix("platform/")
+            .and_then(|name| lanjut_core::icons::svg(name.trim_end_matches(".svg")));
+        if let Some(platform) = platform {
+            return Ok(Some(Cow::Borrowed(platform.as_bytes())));
+        }
         match ICONS.iter().chain(&BRANDS).find(|(name, _)| *name == path) {
             Some((_, bytes)) => Ok(Some(Cow::Borrowed(bytes))),
             None => AllAssets.load(path),
@@ -56,4 +63,12 @@ pub fn path(name: &str) -> SharedString {
 /// an icon does not take the color of the text around it.
 pub fn icon(name: &str) -> Svg {
     svg().path(path(name)).size(px(16.0)).flex_none()
+}
+
+/// The icon of a link platform.
+pub fn platform(id: &str) -> Svg {
+    svg()
+        .path(SharedString::from(format!("platform/{id}.svg")))
+        .size(px(16.0))
+        .flex_none()
 }

@@ -252,7 +252,7 @@ impl LibraryView {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let id = resume.id.clone();
-        ui::paper(page::page(card.first.clone()))
+        ui::paper(page::page(card.first.clone(), cx))
             .id(SharedString::from(format!("open-{id}")))
             .relative()
             .cursor_pointer()

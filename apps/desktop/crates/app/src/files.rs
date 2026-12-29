@@ -147,7 +147,7 @@ pub struct Imported {
     pub notes: Vec<String>,
 }
 
-fn parse(text: &str, name: &str) -> Result<Resume, String> {
+pub fn parse(text: &str, name: &str) -> Result<Resume, String> {
     from_json(text, name).map_err(|error| match error {
         ReadError::Syntax(_) => copy::import::NOT_JSON.into(),
         ReadError::Schema(issues) => copy::import::invalid_resume(

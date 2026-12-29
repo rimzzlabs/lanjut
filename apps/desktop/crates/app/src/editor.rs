@@ -1,38 +1,58 @@
 //! The editor of one résumé: its changes, its undo steps, and its saves. The
-//! forms are in `form.rs`.
+//! parts that show are in the files of `editor/`.
+
+mod content;
+mod custom;
+mod dates;
+mod desk;
+mod document;
+mod drag;
+mod entries;
+mod grid;
+mod layout;
+mod links;
+mod notice;
+mod panel;
+mod photo;
+mod styling;
+mod tabs;
 
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use gpui::{
-    AppContext as _, Context, Entity, EventEmitter, FocusHandle, Focusable,
-    InteractiveElement as _, IntoElement, ParentElement as _, Render, Styled as _, Subscription,
-    Task, Window, actions, div, prelude::FluentBuilder as _, px,
+    AppContext as _, Context, Entity, EventEmitter, FocusHandle, Focusable, Image,
+    InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Render, ScrollHandle,
+    Styled as _, Subscription, Task, Window, actions, prelude::FluentBuilder as _,
 };
 use gpui_component::{
-    ActiveTheme as _, Disableable as _, Icon, Sizable as _, WindowExt as _,
-    alert::Alert,
-    button::{Button, ButtonVariant, ButtonVariants as _},
-    h_flex, h_resizable,
-    input::{InputEvent, InputState, TextareaState},
-    menu::{DropdownMenu as _, PopupMenuItem},
+    WindowExt as _, h_flex,
+    input::{InputEvent, InputState},
     notification::Notification,
-    resizable_panel,
-    spinner::Spinner,
     v_flex,
 };
-use gpui_kit_assets::IconName;
+
+use lanjut_core::edit;
 use lanjut_core::model::Resume;
+use lanjut_core::readiness::{self, Readiness};
+use lanjut_core::scene::Scene;
 use lanjut_core::session::Session;
 use lanjut_core::store::{SaveError, Store};
 
 use crate::field::Field;
-use crate::files::{self, Format};
+use crate::files;
 use crate::preview::Preview;
+use crate::rich::{RichEvent, RichField};
 use crate::{copy, problems};
 
-actions!(lanjut, [Undo, Redo, Save, Bold, Italic]);
+pub use self::document::DocumentTab;
+pub use self::notice::ask_to_leave;
+pub use self::panel::Tab;
+pub use self::tabs::{OpenTab, SavedResume};
+
+actions!(lanjut, [Undo, Redo, Save, PastePhoto]);
 
 pub const CONTEXT: &str = "LanjutEditor";
 /// The pause in the edits after which they are saved.
@@ -41,11 +61,23 @@ const PAUSE: Duration = Duration::from_millis(600);
 const LONGEST_WAIT: Duration = Duration::from_secs(4);
 const CHECK_SHOWS: Duration = Duration::from_secs(2);
 
+/// What a tab asks of the window.
 pub enum EditorEvent {
-    Closed,
+    Show(String),
+    Close(String),
+    Rename(String, String),
+    Duplicate(String),
+    Delete(String),
+    /// Puts a tab in the place of another one.
+    Move(String, String),
+    New,
+    /// Saves a résumé that a file held as a new one.
+    Import(Box<Resume>),
+    /// The résumé on screen is another file now.
+    Replaced(String),
 }
 
-enum SaveState {
+pub(crate) enum SaveState {
     Rest,
     Waiting,
     /// A write just landed. The check shows for a moment.
@@ -53,30 +85,49 @@ enum SaveState {
     Failed(SaveError),
 }
 
-/// The part of the form that is open.
+/// The part of the Content tab that is open.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Panel {
-    Document,
-    Header,
+pub enum Part {
+    Personal,
     Section(String),
 }
 
 pub enum Input {
     Line(Entity<InputState>),
-    Area(Entity<TextareaState>),
+    Rich(Entity<RichField>),
 }
 
 pub struct Editor {
     store: Rc<Store>,
     pub(crate) session: Session,
     pub(crate) inputs: HashMap<Field, (Input, Subscription)>,
-    pub(crate) panel: Option<Panel>,
-    pub(crate) entry: Option<String>,
+    pub(crate) tab: Tab,
+    pub(crate) part: Option<Part>,
     preview: Entity<Preview>,
+    readiness: Readiness,
+    /// The first page in each template, for the Layout tab.
+    looks: Vec<Arc<Scene>>,
     state: SaveState,
     waiting_since: Option<Instant>,
     timer: Option<Task<()>>,
     focus: FocusHandle,
+    /// The width of the side panel after a drag.
+    width: Option<f32>,
+    resizing: bool,
+    panel_scroll: ScrollHandle,
+    readiness_open: bool,
+    /// The date menu that is open: its entry, and whether it is the end date.
+    date_open: Option<(String, bool)>,
+    /// Whether that menu opens over its button, and not under it.
+    date_above: bool,
+    /// What a row that is dragged goes over.
+    drop: Option<(String, String)>,
+    pub(crate) document: Option<DocumentTab>,
+    pub(crate) tabs: tabs::Tabs,
+    /// The address that a link had on each platform, by its id.
+    link_memory: HashMap<(String, &'static str), String>,
+    /// The photo as an image, with the text that it was read from.
+    photo: Option<(String, Arc<Image>)>,
 }
 
 impl EventEmitter<EditorEvent> for Editor {}
@@ -88,19 +139,32 @@ impl Focusable for Editor {
 }
 
 impl Editor {
-    pub fn new(store: Rc<Store>, resume: Resume, cx: &mut Context<Self>) -> Self {
-        let preview = cx.new(|cx| Preview::new(&resume, cx));
+    pub fn new(store: Rc<Store>, session: Session, cx: &mut Context<Self>) -> Self {
+        let preview = cx.new(|cx| Preview::new(session.resume(), cx));
         Self {
             store,
-            session: Session::stored(resume),
+            readiness: readiness::measure(session.resume()),
+            session,
             inputs: HashMap::new(),
-            panel: Some(Panel::Header),
-            entry: None,
+            tab: Tab::Content,
+            part: None,
             preview,
+            looks: Vec::new(),
             state: SaveState::Rest,
             waiting_since: None,
             timer: None,
             focus: cx.focus_handle(),
+            width: None,
+            resizing: false,
+            panel_scroll: ScrollHandle::new(),
+            readiness_open: false,
+            date_open: None,
+            date_above: false,
+            drop: None,
+            document: None,
+            tabs: tabs::Tabs::default(),
+            link_memory: HashMap::new(),
+            photo: None,
         }
     }
 
@@ -120,41 +184,55 @@ impl Editor {
         change: impl FnOnce(&mut Resume),
     ) {
         self.session.end_step();
-        let changed = self.session.edit(Instant::now(), change);
+        self.adjust(window, cx, change);
         self.session.end_step();
-        if changed {
-            self.changed(cx);
+    }
+
+    /// The same for a control that moves in steps, such as a slider. The steps
+    /// that follow each other fast make one undo step.
+    pub fn adjust(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        change: impl FnOnce(&mut Resume),
+    ) {
+        if self.session.edit(Instant::now(), change) {
+            self.changed(window, cx);
             self.refresh_inputs(window, cx);
         }
     }
 
-    fn typed(&mut self, field: &Field, text: &str, cx: &mut Context<Self>) {
-        if self
-            .session
-            .edit(Instant::now(), |resume| field.write(resume, text))
-        {
-            self.changed(cx);
-        }
-    }
-
-    fn changed(&mut self, cx: &mut Context<Self>) {
+    fn changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let resume = self.session.resume();
         self.preview
             .update(cx, |preview, cx| preview.show(resume, cx));
+        self.readiness = readiness::measure(resume);
+        self.looks.clear();
+        self.show_history(window, cx);
         self.schedule_save(cx);
         cx.notify();
     }
 
+    /// Tells the rich text fields whether their undo and redo do something.
+    fn show_history(&self, _: &Window, cx: &mut Context<Self>) {
+        let (undo, redo) = (self.session.can_undo(), self.session.can_redo());
+        for (input, _) in self.inputs.values() {
+            if let Input::Rich(field) = input {
+                field.update(cx, |field, _| field.set_history(undo, redo));
+            }
+        }
+    }
+
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.session.undo() {
-            self.changed(cx);
+            self.changed(window, cx);
             self.refresh_inputs(window, cx);
         }
     }
 
     pub fn redo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.session.redo() {
-            self.changed(cx);
+            self.changed(window, cx);
             self.refresh_inputs(window, cx);
         }
     }
@@ -169,44 +247,29 @@ impl Editor {
             };
             match input {
                 Input::Line(state) => {
-                    if !field.agrees(resume, &state.read(cx).value()) {
+                    // A color that is not whole yet stays while other things
+                    // change.
+                    let typing = matches!(field, Field::Color(_)) && {
+                        use gpui::Focusable as _;
+                        state.focus_handle(cx).is_focused(window)
+                    };
+                    if !typing && !field.agrees(resume, &state.read(cx).value()) {
                         state.update(cx, |state, cx| state.set_value(text, window, cx));
                     }
                 }
-                Input::Area(state) => {
-                    if !field.agrees(resume, &state.read(cx).value()) {
-                        state.update(cx, |state, cx| state.set_value(text, window, cx));
-                    }
+                Input::Rich(state) => {
+                    let doc = field.doc(resume);
+                    state.update(cx, |state, cx| state.show(doc, cx));
                 }
             }
             true
         });
     }
 
-    fn on_input<M>(
-        this: &mut Self,
-        field: &Field,
-        event: &InputEvent,
-        text: impl FnOnce(&M, &Context<Self>) -> String,
-        state: &Entity<M>,
-        cx: &mut Context<Self>,
-    ) where
-        M: 'static,
-    {
-        match event {
-            InputEvent::Change => {
-                let text = text(state.read(cx), cx);
-                this.typed(field, &text, cx);
-            }
-            InputEvent::Blur => this.session.end_step(),
-            _ => {}
-        }
-    }
-
     pub(crate) fn line(
         &mut self,
         field: Field,
-        placeholder: &'static str,
+        placeholder: impl Into<gpui::SharedString>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Entity<InputState> {
@@ -220,49 +283,78 @@ impl Editor {
                 .default_value(text)
         });
         let target = field.clone();
-        let subscription = cx.subscribe_in(&state, window, move |this, state, event, _, cx| {
-            Self::on_input(
-                this,
-                &target,
-                event,
-                |state: &InputState, _| state.value().to_string(),
-                state,
-                cx,
-            );
-        });
+        let subscription =
+            cx.subscribe_in(&state, window, move |this, state, event, window, cx| {
+                match event {
+                    InputEvent::Change => {
+                        let text = state.read(cx).value().to_string();
+                        let write = |resume: &mut Resume| target.write(resume, &text);
+                        if this.session.edit(Instant::now(), write) {
+                            this.changed(window, cx);
+                            // A pasted address can move a link to its platform, and
+                            // the field then shows only the rest of it.
+                            if matches!(target, Field::LinkUrl(_) | Field::ContactLabel(_)) {
+                                this.refresh_inputs(window, cx);
+                            }
+                        }
+                    }
+                    InputEvent::Blur => this.session.end_step(),
+                    _ => {}
+                }
+                cx.notify();
+            });
         self.inputs
             .insert(field, (Input::Line(state.clone()), subscription));
         state
     }
 
-    pub(crate) fn area(
+    pub(crate) fn rich(
         &mut self,
         field: Field,
+        copy: (&'static str, &'static str),
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> Entity<TextareaState> {
-        if let Some((Input::Area(state), _)) = self.inputs.get(&field) {
+    ) -> Entity<RichField> {
+        if let Some((Input::Rich(state), _)) = self.inputs.get(&field) {
             return state.clone();
         }
-        let text = field.read(self.resume()).unwrap_or_default();
+        let doc = field.doc(self.resume()).cloned();
+        let (undo, redo) = (self.session.can_undo(), self.session.can_redo());
         let state = cx.new(|cx| {
-            TextareaState::new(window, cx)
-                .auto_grow(4, 14)
-                .default_value(text)
+            let mut state = RichField::new(doc.as_ref(), copy.0, copy.1, window, cx);
+            state.set_history(undo, redo);
+            state
         });
         let target = field.clone();
-        let subscription = cx.subscribe_in(&state, window, move |this, state, event, _, cx| {
-            Self::on_input(
-                this,
-                &target,
-                event,
-                |state: &TextareaState, _| state.value().to_string(),
-                state,
-                cx,
-            );
-        });
+        let subscription = cx.subscribe_in(
+            &state,
+            window,
+            move |this, state, event, window, cx| match event {
+                RichEvent::Changed => {
+                    let doc = state.read(cx).doc(target.doc(this.session.resume()));
+                    let Field::Entry {
+                        section,
+                        entry,
+                        key,
+                        ..
+                    } = &target
+                    else {
+                        return;
+                    };
+                    let changed = this.session.edit(Instant::now(), |resume| {
+                        edit::set_rich(resume, (section, entry), key, doc);
+                    });
+                    if changed {
+                        this.changed(window, cx);
+                    }
+                }
+                RichEvent::Left => this.session.end_step(),
+                RichEvent::Undo => this.undo(window, cx),
+                RichEvent::Redo => this.redo(window, cx),
+            },
+        );
         self.inputs
-            .insert(field, (Input::Area(state.clone()), subscription));
+            .insert(field, (Input::Rich(state.clone()), subscription));
         state
     }
 
@@ -314,34 +406,35 @@ impl Editor {
         matches!(self.state, SaveState::Failed(SaveError::Conflict))
     }
 
-    fn leave(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.save(cx) {
-            cx.emit(EditorEvent::Closed);
-            return;
-        }
-        let editor = cx.entity();
-        ask_to_leave(window, cx, move |_, cx| {
-            editor.update(cx, |_, cx| cx.emit(EditorEvent::Closed));
-        });
-    }
-
-    fn open(&mut self, session: Session, cx: &mut Context<Self>) {
-        self.session = session;
+    /// Shows another résumé, and gives the undo steps of the one before.
+    pub fn open(&mut self, session: Session, cx: &mut Context<Self>) -> Session {
+        let before = std::mem::replace(&mut self.session, session);
         self.inputs.clear();
-        self.panel = Some(Panel::Header);
-        self.entry = None;
+        self.looks.clear();
+        self.part = None;
+        self.date_open = None;
+        self.readiness_open = false;
+        self.document = None;
+        self.link_memory.clear();
         self.state = SaveState::Rest;
         self.timer = None;
         self.waiting_since = None;
+        self.panel_scroll.set_offset(gpui::Point::default());
         let resume = self.session.resume();
-        self.preview
-            .update(cx, |preview, cx| preview.show(resume, cx));
+        self.readiness = readiness::measure(resume);
+        self.preview.update(cx, |preview, cx| {
+            preview.show(resume, cx);
+            preview.scroll_to_top();
+        });
         cx.notify();
+        before
     }
 
     fn open_saved_version(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         match self.store.read_resume(&self.resume().id) {
-            Ok(Some(Ok(resume))) => self.open(Session::stored(resume), cx),
+            Ok(Some(Ok(resume))) => {
+                self.open(Session::stored(resume), cx);
+            }
             Ok(Some(Err(problem))) => {
                 files::failed(copy::save::FAILED, problems::problem(&problem), window, cx);
             }
@@ -355,197 +448,24 @@ impl Editor {
     pub fn keep_as_copy(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let title = copy::library::copy_of(&self.resume().title);
         match self.session.save_as_copy(&self.store, &title) {
-            Ok(session) => self.open(session, cx),
+            Ok(session) => {
+                let id = session.resume().id.clone();
+                self.open(session, cx);
+                cx.emit(EditorEvent::Replaced(id));
+            }
             Err(error) => {
                 files::failed(copy::save::FAILED, problems::save_error(&error), window, cx);
             }
         }
     }
-
-    fn save_mark(&self, cx: &Context<Self>) -> impl IntoElement {
-        let mark = div().size_4().flex().items_center().justify_center();
-        match &self.state {
-            SaveState::Rest => mark,
-            SaveState::Waiting => mark.child(Spinner::new().xsmall()),
-            SaveState::Landed => mark.child(
-                Icon::new(IconName::Check)
-                    .xsmall()
-                    .text_color(cx.theme().link),
-            ),
-            SaveState::Failed(_) => mark.child(
-                Icon::new(IconName::TriangleAlert)
-                    .xsmall()
-                    .text_color(cx.theme().danger),
-            ),
-        }
-    }
-
-    fn save_notice(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
-        let SaveState::Failed(error) = &self.state else {
-            return None;
-        };
-        let (title, body) = match error {
-            SaveError::Conflict => (
-                copy::save::CONFLICT_TITLE,
-                copy::save::CONFLICT_BODY.to_string(),
-            ),
-            SaveError::Refused(problem) => (copy::save::REFUSED_TITLE, problems::problem(problem)),
-            SaveError::Io(error) => (
-                copy::save::IO_TITLE,
-                format!("{} ({error})", copy::save::IO_BODY),
-            ),
-        };
-        let conflict = matches!(error, SaveError::Conflict);
-        let retry = matches!(error, SaveError::Io(_));
-        let actions = h_flex()
-            .gap_2()
-            .when(conflict, |this| {
-                this.child(
-                    Button::new("open-saved")
-                        .small()
-                        .outline()
-                        .label(copy::save::LOAD_SAVED)
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.open_saved_version(window, cx);
-                        })),
-                )
-            })
-            .when(!retry, |this| {
-                this.child(
-                    Button::new("keep-copy")
-                        .small()
-                        .outline()
-                        .label(copy::save::KEEP_COPY)
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.keep_as_copy(window, cx);
-                        })),
-                )
-            })
-            .when(retry, |this| {
-                this.child(
-                    Button::new("save-again")
-                        .small()
-                        .outline()
-                        .label(copy::save::TRY_AGAIN)
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.save(cx);
-                        })),
-                )
-            });
-        Some(
-            v_flex()
-                .p_3()
-                .gap_2()
-                .border_b_1()
-                .border_color(cx.theme().border)
-                .child(Alert::error("save-failed", body).title(title))
-                .child(actions),
-        )
-    }
-
-    fn toolbar(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let title = self.resume().title.trim();
-        let title = if title.is_empty() {
-            copy::library::UNTITLED
-        } else {
-            title
-        };
-        let editor = cx.entity();
-        h_flex()
-            .h(px(52.0))
-            .flex_none()
-            .px_3()
-            .gap_2()
-            .border_b_1()
-            .border_color(cx.theme().border)
-            .child(
-                Button::new("back")
-                    .ghost()
-                    .icon(IconName::ArrowLeft)
-                    .label(copy::editor::BACK)
-                    .on_click(cx.listener(|this, _, window, cx| this.leave(window, cx))),
-            )
-            .child(self.save_mark(cx))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .font_weight(gpui::FontWeight::SEMIBOLD)
-                    .child(title.to_string()),
-            )
-            .child(
-                Button::new("undo")
-                    .ghost()
-                    .icon(IconName::Undo2)
-                    .accessibility_label(copy::editor::UNDO)
-                    .tooltip_with_action(copy::editor::UNDO, &Undo, Some(CONTEXT))
-                    .disabled(!self.session.can_undo())
-                    .on_click(cx.listener(|this, _, window, cx| this.undo(window, cx))),
-            )
-            .child(
-                Button::new("redo")
-                    .ghost()
-                    .icon(IconName::Redo2)
-                    .accessibility_label(copy::editor::REDO)
-                    .tooltip_with_action(copy::editor::REDO, &Redo, Some(CONTEXT))
-                    .disabled(!self.session.can_redo())
-                    .on_click(cx.listener(|this, _, window, cx| this.redo(window, cx))),
-            )
-            .child(
-                Button::new("export")
-                    .primary()
-                    .icon(IconName::Download)
-                    .label(copy::editor::EXPORT)
-                    .dropdown_menu(move |menu, _, _| {
-                        Format::ALL.into_iter().fold(menu, |menu, format| {
-                            let editor = editor.clone();
-                            menu.item(PopupMenuItem::new(format.label()).on_click(
-                                move |_, window, cx| {
-                                    let resume = editor.read(cx).resume().clone();
-                                    files::export(
-                                        resume.clone(),
-                                        &resume.title,
-                                        format,
-                                        window,
-                                        cx,
-                                    );
-                                },
-                            ))
-                        })
-                    }),
-            )
-    }
-}
-
-/// Asks before unsaved work goes away.
-pub fn ask_to_leave(
-    window: &mut Window,
-    cx: &mut gpui::App,
-    leave: impl Fn(&mut Window, &mut gpui::App) + 'static,
-) {
-    let leave = Rc::new(leave);
-    window.open_alert_dialog(cx, move |alert, _, _| {
-        let leave = leave.clone();
-        alert
-            .title(copy::save::LEAVE_TITLE)
-            .description(copy::save::LEAVE_BODY)
-            .show_cancel(true)
-            .cancel_text(copy::save::STAY)
-            .ok_text(copy::save::LEAVE)
-            .ok_variant(ButtonVariant::Danger)
-            .on_ok(move |_, window, cx| {
-                leave(window, cx);
-                true
-            })
-    });
 }
 
 impl Render for Editor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let form = self.form(window, cx);
-        v_flex()
+        let panel = self.panel(window, cx);
+        h_flex()
             .size_full()
+            .items_start()
             .key_context(CONTEXT)
             .track_focus(&self.focus)
             .on_action(cx.listener(|this, _: &Undo, window, cx| this.undo(window, cx)))
@@ -553,19 +473,31 @@ impl Render for Editor {
             .on_action(cx.listener(|this, _: &Save, _, cx| {
                 this.save(cx);
             }))
-            .child(self.toolbar(cx))
-            .children(self.save_notice(cx))
+            .on_action(cx.listener(Self::paste_photo))
+            .when(self.resizing, |this| {
+                this.cursor_ew_resize()
+                    .on_mouse_move(
+                        cx.listener(|this, event: &gpui::MouseMoveEvent, window, cx| {
+                            this.resize(event.position.x.into(), window, cx);
+                        }),
+                    )
+                    .on_mouse_up(
+                        MouseButton::Left,
+                        cx.listener(|this, _, _, cx| {
+                            this.resizing = false;
+                            cx.notify();
+                        }),
+                    )
+            })
             .child(
-                div().flex_1().min_h_0().child(
-                    h_resizable("editor-panels")
-                        .child(
-                            resizable_panel()
-                                .size(px(500.0))
-                                .size_range(px(380.0)..px(760.0))
-                                .child(form),
-                        )
-                        .child(resizable_panel().child(self.preview.clone())),
-                ),
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .h_full()
+                    .child(self.strip(window, cx))
+                    .children(self.save_notice(cx))
+                    .child(self.desk(window, cx)),
             )
+            .child(panel)
     }
 }

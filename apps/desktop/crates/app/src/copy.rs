@@ -84,6 +84,7 @@ pub mod library {
     pub const BAD_FILES: &str = "Some files could not be opened";
     pub const BAD_FILES_BODY: &str = "Lanjut left them as they are.";
     pub const SHOW_FILE: &str = "Show in folder";
+    pub const MISSING: &str = "This resume is not on this computer any more.";
     pub const LOAD_FAILED: &str = "Couldn't load your resumes";
     pub const TRY_AGAIN: &str = "Try again";
     pub const UNDO: &str = "Undo";
@@ -211,63 +212,7 @@ pub mod download {
     }
 }
 
-pub mod editor {
-    pub const BACK: &str = "All résumés";
-    pub const UNDO: &str = "Undo";
-    pub const REDO: &str = "Redo";
-    pub const EXPORT: &str = "Export";
-    pub const DOCUMENT: &str = "Document";
-    pub const HEADER: &str = "Personal information";
-    pub const FILE_NAME: &str = "Résumé name";
-    pub const TEMPLATE: &str = "Template";
-    pub const LANGUAGE: &str = "Résumé language";
-    pub const FONT: &str = "Font";
-    pub const TEMPLATE_FONT: &str = "Template default";
-    pub const ICONS: &str = "Show contact icons";
-    pub const LINKS: &str = "Links";
-    pub const LINK_ADDRESS: &str = "Address";
-    pub const LINK_PLACEHOLDER: &str = "linkedin.com/in/you";
-    pub const ADD_LINK: &str = "Add link";
-    pub const REMOVE_LINK: &str = "Remove link";
-    pub const ADD_ENTRY: &str = "Add entry";
-    pub const REMOVE_ENTRY: &str = "Remove entry";
-    pub const EMPTY_ENTRY: &str = "New entry";
-    pub const MOVE_UP: &str = "Move section up";
-    pub const MOVE_DOWN: &str = "Move section down";
-    pub const HIDE: &str = "Hide section";
-    pub const SHOW: &str = "Show section";
-    pub const SECTION_TITLE: &str = "Section title";
-    pub const NEW_SECTION: &str = "New section";
-    pub const ADD_TEXT_SECTION: &str = "Add text section";
-    pub const ADD_LIST_SECTION: &str = "Add list section";
-    pub const REMOVE_SECTION: &str = "Remove section";
-    pub const COLUMNS: &str = "Two columns";
-    pub const PROFICIENCY: &str = "Show proficiency";
-    pub const NO_LEVEL: &str = "No level";
-    pub const DATE_HINT: &str = "Such as Jan 2023, 2023, or Present";
-    pub const UNKNOWN_SECTION: &str =
-        "This version of Lanjut cannot edit this section. It stays in the résumé.";
-    pub const EMPTY_SECTION: &str = "Nothing here yet. An empty section does not print.";
-
-    pub fn page(number: usize, count: usize) -> String {
-        format!("{number}/{count}")
-    }
-
-    pub fn other_template(id: &str) -> String {
-        format!(
-            "This résumé uses the template “{id}”, which the desktop app cannot draw yet. The preview and the PDF use Awal. The résumé keeps “{id}” until you pick another template."
-        )
-    }
-}
-
-pub mod rich {
-    pub const BOLD: &str = "Bold (Ctrl+B)";
-    pub const ITALIC: &str = "Italic (Ctrl+I)";
-    pub const BULLETS: &str = "Bulleted list";
-    pub const NUMBERS: &str = "Numbered list";
-    pub const LINK: &str = "Link";
-    pub const HINT: &str = "**bold**, *italic*, [link](address), - list, 1. list";
-}
+pub mod editor;
 
 pub mod export {
     pub const PDF: &str = "PDF";

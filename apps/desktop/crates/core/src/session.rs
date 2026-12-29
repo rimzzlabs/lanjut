@@ -38,6 +38,11 @@ impl Session {
         &self.resume
     }
 
+    /// The count of the writes of the file that this session goes on from.
+    pub fn revision(&self) -> Option<u64> {
+        self.revision
+    }
+
     pub fn is_dirty(&self) -> bool {
         self.dirty
     }

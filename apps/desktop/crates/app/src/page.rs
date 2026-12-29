@@ -6,15 +6,14 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use gpui::{
-    App, Bounds, Corners, GlyphId, Hsla, IntoElement, ParentElement as _, Pixels, Point,
-    RenderImage, Rgba, Styled as _, TransformationMatrix, Window, canvas, div, fill, point, px,
-    size,
+    App, Bounds, Corners, Div, GlyphId, Hsla, ParentElement as _, Pixels, Point, RenderImage, Rgba,
+    Styled as _, TransformationMatrix, Window, canvas, div, fill, point, px, size,
 };
 use lanjut_core::icons;
 use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
 use lanjut_core::scene::{Mark, Rgb, Scene};
 
-use crate::faces;
+use crate::{faces, theme};
 
 thread_local! {
     static PHOTOS: RefCell<HashMap<String, Option<Arc<RenderImage>>>> = RefCell::default();
@@ -41,8 +40,8 @@ fn photo(data_url: &str) -> Option<Arc<RenderImage>> {
     })
 }
 
-fn ink(color: Rgb, opacity: f32) -> Hsla {
-    let [r, g, b] = color.map(|part| f32::from(part) / 255.0);
+fn ink(color: Rgb, opacity: f32, light: f32) -> Hsla {
+    let [r, g, b] = color.map(|part| f32::from(part) / 255.0 * light);
     Rgba {
         r,
         g,
@@ -55,6 +54,8 @@ fn ink(color: Rgb, opacity: f32) -> Hsla {
 struct Paper {
     origin: Point<Pixels>,
     scale: f32,
+    /// White paper glares on a dark page, so the dark theme dims it a little.
+    light: f32,
 }
 
 impl Paper {
@@ -90,7 +91,7 @@ impl Paper {
                             font,
                             GlyphId(u32::from(glyph.id)),
                             px(size * self.scale),
-                            ink(*color, 1.0),
+                            ink(*color, 1.0, self.light),
                         )
                         .ok();
                 }
@@ -106,7 +107,7 @@ impl Paper {
                 // A rule thinner than a screen pixel would round away.
                 let mut area = self.area(*x, *y, *width, *height);
                 area.size.height = area.size.height.max(px(1.0 / window.scale_factor()));
-                window.paint_quad(fill(area, ink(*color, *opacity)));
+                window.paint_quad(fill(area, ink(*color, *opacity, self.light)));
             }
             Mark::Dots {
                 x,
@@ -119,7 +120,7 @@ impl Paper {
                 while offset < *width {
                     window.paint_quad(fill(
                         self.area(x + offset, *y, 1.0, 1.0),
-                        ink(*color, *opacity),
+                        ink(*color, *opacity, self.light),
                     ));
                     offset += 2.0;
                 }
@@ -137,7 +138,7 @@ impl Paper {
                         format!("resume-icon/{name}").into(),
                         icons::svg(name).map(str::as_bytes),
                         TransformationMatrix::unit(),
-                        ink(*color, 1.0),
+                        ink(*color, 1.0, self.light),
                         cx,
                     )
                     .ok();
@@ -163,13 +164,18 @@ impl Paper {
                         false,
                     )
                     .ok();
+                window.paint_quad(
+                    fill(bounds, gpui::black().opacity(1.0 - self.light))
+                        .corner_radii(px(radius * self.scale)),
+                );
             }
         }
     }
 }
 
-/// A white A4 page as wide as its container.
-pub fn page(scene: Arc<Scene>) -> impl IntoElement {
+/// An A4 page as wide as its container.
+pub fn page(scene: Arc<Scene>, cx: &App) -> Div {
+    let light = if theme::extra(cx).dark { 0.9 } else { 1.0 };
     let drawing = canvas(
         |_, _, _| (),
         move |bounds, (), window, cx| {
@@ -179,6 +185,7 @@ pub fn page(scene: Arc<Scene>) -> impl IntoElement {
             let paper = Paper {
                 origin: bounds.origin,
                 scale: f32::from(bounds.size.width) / PAGE_WIDTH,
+                light,
             };
             for mark in &scene.marks {
                 paper.paint(mark, window, cx);
@@ -188,7 +195,7 @@ pub fn page(scene: Arc<Scene>) -> impl IntoElement {
     div()
         .w_full()
         .aspect_ratio(PAGE_WIDTH / PAGE_HEIGHT)
-        .bg(gpui::white())
+        .bg(ink([255; 3], 1.0, light))
         .overflow_hidden()
         .child(drawing.size_full())
 }

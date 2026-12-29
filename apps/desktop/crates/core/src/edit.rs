@@ -76,6 +76,12 @@ pub fn set_plain(resume: &mut Resume, ids: (&str, &str), key: &str, value: &str)
     }
 }
 
+pub fn set_rich(resume: &mut Resume, ids: (&str, &str), key: &str, doc: Value) {
+    if let Some(entry) = entry_mut(resume, ids.0, ids.1) {
+        entry.fields.set_rich(key, doc);
+    }
+}
+
 /// Edits rich text through its Markdown.
 pub fn set_markdown(resume: &mut Resume, ids: (&str, &str), key: &str, text: &str) {
     if let Some(entry) = entry_mut(resume, ids.0, ids.1) {
@@ -108,6 +114,20 @@ pub fn remove_custom_section(resume: &mut Resume, id: &str) {
         .retain(|section| section.id != id || section.kind() != Some(SectionKind::Custom));
 }
 
+/// Adds a link of the platform that a résumé most often misses.
+pub fn add_next_link(resume: &mut Resume) {
+    let links = crate::links::editable_links(&resume.header);
+    let has = |id: &str| links.iter().any(|link| link.platform == id);
+    let platform = if !has("linkedin") {
+        "linkedin"
+    } else if !has("website") {
+        "website"
+    } else {
+        "other"
+    };
+    add_link(resume, platform);
+}
+
 pub fn add_link(resume: &mut Resume, platform: &str) {
     let links = resume.header.links.get_or_insert_default();
     if links.len() < MAX_LINKS {
@@ -131,6 +151,8 @@ pub fn remove_link(resume: &mut Resume, id: &str) {
     if let Some(links) = &mut resume.header.links {
         links.retain(|link| !link_has_id(link, id));
     }
+    // No label waits for a link that is gone.
+    crate::styling::set_label(resume, id, "");
 }
 
 /// A new résumé with the header and the summary of the profile. An empty

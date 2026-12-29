@@ -8,20 +8,20 @@ download.
 
 - The library: create a résumé from a sample or a blank page, rename, duplicate, export, and delete
   after a question.
-- The editor: the header with its links, every core section, and custom sections. Move and hide
-  sections. Undo and redo go through every change of the document (Ctrl+Z, Ctrl+Y).
+- The editor, laid out as in the web app: a tab for each open résumé, the page on a desk with the
+  readiness meter, undo, redo, and the section order, and a side panel with Content, Layout, Styling,
+  and Document. The person can set the photo, the links, colors, fonts, sizes, spacing, and contact
+  labels. Undo and redo go through every change of the document (Ctrl+Z, Ctrl+Y).
+- Rich text shows as it prints, with bold, italic, lists, and links.
 - The live A4 preview, in the templates Awal, Ketat, and Klasik. A résumé with another template keeps
   its template id, shows in Awal, and says so.
 - Import of the web app's JSON file and of a profile backup. Export to PDF, plain text, and the same
   JSON file.
 - A light and a dark theme.
 
-Not here yet: the other templates, colors, spacing, and the photo as controls (a résumé that has
-them keeps them, and they print), the job tracker, the code mode, PDF import, `.docx`, and an
-interface in other languages than English. A résumé can be in any of the seven languages.
-
-Rich text is Markdown in a text field, because GPUI has no rich text input with these limits. It maps
-to the same restricted document as the web app: bold, italic, lists, and links.
+Not here yet: the other templates, the template gallery, the profiles page, the job tracker, the code
+mode, PDF import, `.docx`, YAML, and an interface in other languages than English. A résumé can be in
+any of the seven languages.
 
 ## Build and run
 
@@ -51,7 +51,8 @@ Each résumé is a JSON file in `%APPDATA%\Lanjut\resumes`. It is the web app's 
 ## The two crates
 
 - `crates/core`: the document, storage, interchange, layout, and exports. It has no window code.
-- `crates/app`: the window. All the copy of the interface is in `src/copy.rs`.
+- `crates/app`: the window. All the copy of the interface is in `src/copy.rs` and
+  `src/copy/`.
 
 The layout gives a list of marks for each page (`scene.rs`). The preview and the PDF draw the same
 marks, so they cannot differ.

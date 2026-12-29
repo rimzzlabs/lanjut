@@ -1,16 +1,21 @@
 //! The text of the résumé that one input edits.
 
-use lanjut_core::links::{detect_platform, editable_links, platform_of};
+use lanjut_core::links::{self, Link};
 use lanjut_core::model::{Entry, Resume};
 use lanjut_core::registry::FieldKind;
+use lanjut_core::styling::{self, Hex};
+use lanjut_core::text::join_present;
 use lanjut_core::{edit, markdown};
+use serde_json::Value;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Field {
-    Title,
     Header(&'static str),
     LinkUrl(String),
-    SectionTitle(String),
+    /// What shows in place of an address: `email` or the id of a link.
+    ContactLabel(String),
+    /// The color of a part, as a person types it.
+    Color(&'static str),
     Entry {
         section: String,
         entry: String,
@@ -29,21 +34,47 @@ fn entry_of<'a>(resume: &'a Resume, section: &str, entry: &str) -> Option<&'a En
         .find(|candidate| candidate.id == entry)
 }
 
+/// The fields that show `https://` before them, so nobody types it.
+pub fn is_url(key: &str) -> bool {
+    matches!(key, "website" | "url")
+}
+
+fn without_scheme(address: &str) -> &str {
+    ["https://", "http://"]
+        .into_iter()
+        .find_map(|scheme| {
+            let start = address.get(..scheme.len())?;
+            start
+                .eq_ignore_ascii_case(scheme)
+                .then(|| &address[scheme.len()..])
+        })
+        .unwrap_or(address)
+}
+
+pub fn link_of(resume: &Resume, id: &str) -> Option<Link> {
+    links::editable_links(&resume.header)
+        .into_iter()
+        .find(|link| link.id == id)
+}
+
 impl Field {
     /// The text to edit, or nothing when the résumé no longer has this field.
     pub fn read(&self, resume: &Resume) -> Option<String> {
         match self {
-            Self::Title => Some(resume.title.clone()),
+            Self::Header("city") => Some(join_present(
+                &[
+                    resume.header.fields.plain("city"),
+                    resume.header.fields.plain("province"),
+                ],
+                ", ",
+            )),
             Self::Header(key) => Some(resume.header.fields.plain(key).into()),
-            Self::LinkUrl(id) => editable_links(&resume.header)
-                .into_iter()
-                .find(|link| link.id == *id)
-                .map(|link| link.url),
-            Self::SectionTitle(id) => resume
-                .sections
-                .iter()
-                .find(|section| section.id == *id)
-                .map(|section| section.title.clone()),
+            Self::LinkUrl(id) => {
+                let link = link_of(resume, id)?;
+                Some(links::handle(link.platform, &link.url).into())
+            }
+            Self::ContactLabel(key) => Some(styling::label_of(resume, key)),
+            Self::Color(part) => Some(styling::color_of(resume, part).unwrap_or_default()),
             Self::Entry {
                 section,
                 entry,
@@ -52,6 +83,7 @@ impl Field {
             } => {
                 let fields = &entry_of(resume, section, entry)?.fields;
                 Some(match kind {
+                    FieldKind::Plain if is_url(key) => without_scheme(fields.plain(key)).into(),
                     FieldKind::Plain => fields.plain(key).into(),
                     FieldKind::Rich => markdown::to_markdown(fields.rich(key)),
                 })
@@ -59,24 +91,43 @@ impl Field {
         }
     }
 
+    /// The document of a rich text field.
+    pub fn doc<'a>(&self, resume: &'a Resume) -> Option<&'a Value> {
+        let Self::Entry {
+            section,
+            entry,
+            key,
+            ..
+        } = self
+        else {
+            return None;
+        };
+        entry_of(resume, section, entry)?.fields.rich(key)
+    }
+
     pub fn write(&self, resume: &mut Resume, text: &str) {
         match self {
-            Self::Title => resume.title = text.into(),
-            Self::Header(key) => resume.header.fields.set_plain(key, text),
-            Self::LinkUrl(id) => {
-                let current = editable_links(&resume.header)
-                    .into_iter()
-                    .find(|link| link.id == *id)
-                    .and_then(|link| platform_of(link.platform))
-                    .map_or("other", |platform| platform.id);
-                edit::set_link(resume, id, "url", text);
-                edit::set_link(resume, id, "platform", detect_platform(text, current));
-            }
-            Self::SectionTitle(id) => {
-                if let Some(section) = resume.section_mut(id) {
-                    section.title = text.into();
+            Self::Header(key) => {
+                resume.header.fields.set_plain(key, text);
+                // One field holds both, as in the web app.
+                if *key == "city" {
+                    resume.header.fields.set_plain("province", "");
                 }
             }
+            Self::LinkUrl(id) => {
+                if let Some(link) = link_of(resume, id) {
+                    let (platform, url) = links::typed(&link, text);
+                    edit::set_link(resume, id, "platform", platform);
+                    edit::set_link(resume, id, "url", &url);
+                }
+            }
+            Self::ContactLabel(key) => styling::set_label(resume, key, text),
+            Self::Color(part) => match styling::read_hex(part, text) {
+                Hex::Fine(hex) => styling::set_color(resume, part, Some(&hex)),
+                _ if text.trim().is_empty() => styling::set_color(resume, part, None),
+                // The last good color stays until this one is whole.
+                _ => {}
+            },
             Self::Entry {
                 section,
                 entry,
@@ -101,6 +152,7 @@ impl Field {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use lanjut_core::links::editable_links;
     use lanjut_core::model::sample;
 
     #[test]
@@ -114,9 +166,7 @@ mod tests {
             kind,
         };
         let fields = [
-            (Field::Title, "New name"),
             (Field::Header("firstName"), "Ada"),
-            (Field::SectionTitle(section.id.clone()), "Work"),
             (field("title", FieldKind::Plain), "Lead"),
             (field("description", FieldKind::Rich), "- **One**\n- Two"),
         ];

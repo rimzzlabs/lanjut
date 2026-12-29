@@ -353,8 +353,8 @@ pub(crate) fn keep_unchanged(old: &[&Value], content: &mut [Value]) {
     let tail = (0..shortest - head)
         .take_while(|i| new[new.len() - 1 - i] == before[old.len() - 1 - i])
         .count();
-    for i in 0..head {
-        content[i] = old[i].clone();
+    for (new, old) in content.iter_mut().zip(old).take(head) {
+        *new = (*old).clone();
     }
     for i in 0..tail {
         content[new.len() - 1 - i] = old[old.len() - 1 - i].clone();

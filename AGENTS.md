@@ -181,7 +181,8 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
 - `crates/core` mirrors `packages/resume/src` and the web templates Awal, Ketat, and Klasik. A change to the document shape, the interchange, the backup, a section rule, or one of these templates must reach it too. Write the fixtures again with `bun apps/desktop/scripts/generate-fixtures.ts`, then run `cargo test --workspace` in `apps/desktop`. The fixtures are the web code's own output.
 - It reads and writes schema version 28 only. It has no migration ladder: it refuses an older or a newer document and never replaces its file.
 - The preview and the PDF draw the same marks (`scene.rs`). Do not draw a page in the window in another way.
-- The copy of the interface is in `crates/app/src/copy.rs`, in English only.
+- The copy of the interface is in `crates/app/src/copy.rs` and `crates/app/src/copy/`, in English only.
+- The window looks and works like the web app. A change to a web screen must reach the same screen here.
 - `lanjut.exe --smoke-test` drives the real window, hidden and without focus, in a temporary data folder. Extend it with each new flow.
 
 ## Releases

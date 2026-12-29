@@ -1,24 +1,28 @@
-//! The live A4 pages beside the form.
+//! The live A4 pages on their desk.
 
 use std::sync::Arc;
 
 use gpui::{
-    Context, IntoElement, ParentElement as _, Render, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    Context, InteractiveElement as _, IntoElement, ParentElement as _, Render, ScrollHandle,
+    StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
-use gpui_component::{ActiveTheme as _, alert::Alert, scroll::ScrollableElement as _, v_flex};
+use gpui_component::{
+    ActiveTheme as _,
+    alert::Alert,
+    scroll::{ScrollableElement as _, ScrollbarAxis},
+    v_flex,
+};
 use lanjut_core::layout::{PAGE_WIDTH, Template, pages};
 use lanjut_core::model::Resume;
 use lanjut_core::scene::Scene;
 
-use crate::{copy, faces, page};
-
-const GAP: f32 = 24.0;
+use crate::{copy, faces, page, ui};
 
 pub struct Preview {
     pages: Vec<Arc<Scene>>,
     /// The template of the résumé when this app cannot draw it.
     other_template: Option<String>,
+    scroll: ScrollHandle,
 }
 
 impl Preview {
@@ -26,6 +30,7 @@ impl Preview {
         let mut preview = Self {
             pages: Vec::new(),
             other_template: None,
+            scroll: ScrollHandle::new(),
         };
         preview.show(resume, cx);
         preview
@@ -41,6 +46,10 @@ impl Preview {
         cx.notify();
     }
 
+    pub fn scroll_to_top(&self) {
+        self.scroll.set_offset(gpui::Point::default());
+    }
+
     pub fn page_count(&self) -> usize {
         self.pages.len()
     }
@@ -49,32 +58,36 @@ impl Preview {
 impl Render for Preview {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let count = self.pages.len();
+        // The paper is always light, so the counter keeps its light ink.
+        let ink = gpui::rgb(0x52_52_52);
         let sheets = self.pages.iter().enumerate().map(|(index, scene)| {
-            v_flex()
+            div()
+                .relative()
                 .w_full()
-                .gap_2()
+                .rounded(px(4.0))
+                .overflow_hidden()
+                .border_1()
+                .border_color(cx.theme().border)
+                .shadow(vec![
+                    ui::shadow(1.0, 3.0, 0.0, 0.1),
+                    ui::shadow(1.0, 2.0, -1.0, 0.1),
+                ])
+                .child(page::page(scene.clone(), cx).rounded(px(3.0)))
                 .child(
                     div()
-                        .w_full()
-                        .border_1()
-                        .border_color(cx.theme().border)
-                        .child(page::page(scene.clone())),
-                )
-                .child(
-                    div()
-                        .w_full()
-                        .text_center()
-                        .text_xs()
-                        .text_color(cx.theme().muted_foreground)
-                        .child(copy::editor::page(index + 1, count)),
+                        .absolute()
+                        .bottom(px(15.0))
+                        .right(px(15.0))
+                        .text_size(px(10.4))
+                        .text_color(ink)
+                        .child(format!("{}/{count}", index + 1)),
                 )
         });
         let column = v_flex()
             .w_full()
-            .max_w(px(PAGE_WIDTH + 2.0 * GAP))
+            .max_w(px(PAGE_WIDTH))
             .mx_auto()
-            .p(px(GAP))
-            .gap(px(GAP))
+            .gap(px(23.0))
             .when_some(self.other_template.as_ref(), |this, id| {
                 this.child(Alert::warning(
                     "other-template",
@@ -83,8 +96,23 @@ impl Render for Preview {
             })
             .children(sheets);
         div()
+            .relative()
             .size_full()
-            .bg(cx.theme().muted)
-            .child(div().size_full().child(column).overflow_y_scrollbar())
+            .child(
+                div()
+                    .id("desk")
+                    .size_full()
+                    .overflow_y_scroll()
+                    .track_scroll(&self.scroll)
+                    .child(
+                        div()
+                            .w_full()
+                            .px(px(24.0))
+                            .pt(px(32.0))
+                            .pb(px(96.0))
+                            .child(column),
+                    ),
+            )
+            .scrollbar(&self.scroll, ScrollbarAxis::Vertical)
     }
 }

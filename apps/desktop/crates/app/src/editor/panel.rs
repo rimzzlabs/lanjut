@@ -1,0 +1,241 @@
+//! The side panel: its four tabs, and the edge that resizes it.
+
+use gpui::{
+    AnyElement, App, Context, InteractiveElement as _, IntoElement, MouseButton,
+    ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div,
+    prelude::FluentBuilder as _, px,
+};
+use gpui_component::{
+    ActiveTheme as _, h_flex,
+    scroll::{ScrollableElement as _, ScrollbarAxis},
+    v_flex,
+};
+
+use super::Editor;
+use crate::copy::editor as text;
+use crate::ui;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tab {
+    Content,
+    Layout,
+    Styling,
+    Document,
+}
+
+impl Tab {
+    pub const ALL: [Self; 4] = [Self::Content, Self::Layout, Self::Styling, Self::Document];
+
+    const fn label(self) -> &'static str {
+        match self {
+            Self::Content => text::CONTENT,
+            Self::Layout => text::LAYOUT,
+            Self::Styling => text::STYLING,
+            Self::Document => text::DOCUMENT,
+        }
+    }
+}
+
+const NARROWEST: f32 = 352.0;
+const WIDEST: f32 = 640.0;
+
+fn panel_width(dragged: Option<f32>, window: f32) -> f32 {
+    dragged.map_or((window * 0.29).clamp(NARROWEST, 448.0), |width| {
+        width.clamp(NARROWEST, WIDEST)
+    })
+}
+
+impl Editor {
+    pub(super) fn panel_width(&self, window: &Window) -> f32 {
+        panel_width(self.width, window.viewport_size().width.into())
+    }
+
+    /// Whether a form has room for two fields beside each other.
+    pub(super) fn is_wide(&self, window: &Window) -> bool {
+        self.panel_width(window) - 33.0 >= 448.0
+    }
+
+    pub(super) fn resize(&mut self, x: f32, window: &Window, cx: &mut Context<Self>) {
+        let room = f32::from(window.viewport_size().width);
+        self.width = Some((room - x).clamp(NARROWEST, WIDEST));
+        cx.notify();
+    }
+
+    pub fn scroll_panel_to_end(&self, cx: &mut Context<Self>) {
+        self.panel_scroll.scroll_to_bottom();
+        cx.notify();
+    }
+
+    pub fn show_tab(&mut self, tab: Tab, cx: &mut Context<Self>) {
+        self.tab = tab;
+        self.panel_scroll.set_offset(gpui::Point::default());
+        cx.notify();
+    }
+
+    fn tab_list(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let ink = cx.theme().foreground;
+        h_flex()
+            .w_full()
+            .h(px(40.0))
+            .flex_none()
+            .border_b_1()
+            .border_color(cx.theme().border)
+            .children(Tab::ALL.into_iter().map(|tab| {
+                let on = tab == self.tab;
+                div()
+                    .id(tab.label())
+                    .role(gpui::Role::Tab)
+                    .aria_label(tab.label())
+                    .aria_selected(on)
+                    .tab_index(0)
+                    .relative()
+                    .flex_1()
+                    .h_full()
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .cursor_pointer()
+                    .text_size(px(14.0))
+                    .font_weight(gpui::FontWeight::MEDIUM)
+                    .text_color(if on { ink } else { cx.theme().muted_foreground })
+                    .hover(|this| this.bg(ink.opacity(0.04)))
+                    .focus_visible(|this| this.bg(ink.opacity(0.08)))
+                    .child(tab.label())
+                    .when(on, |this| {
+                        this.child(
+                            div()
+                                .absolute()
+                                .bottom(px(-1.0))
+                                .left_0()
+                                .right_0()
+                                .h(px(2.0))
+                                .bg(ink),
+                        )
+                    })
+                    .on_click(cx.listener(move |this, _, _, cx| this.show_tab(tab, cx)))
+            }))
+    }
+
+    fn edge(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        div()
+            .relative()
+            .w(px(1.0))
+            .h_full()
+            .flex_none()
+            .bg(cx.theme().border)
+            .child(
+                div()
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .left(px(-2.0))
+                    .flex()
+                    .items_center()
+                    .child(
+                        div()
+                            .w(px(4.0))
+                            .h(px(24.0))
+                            .rounded_full()
+                            .bg(cx.theme().border),
+                    ),
+            )
+            .child(
+                div()
+                    .id("panel-edge")
+                    .absolute()
+                    .top_0()
+                    .bottom_0()
+                    .left(px(-4.0))
+                    .w(px(9.0))
+                    .cursor_ew_resize()
+                    .occlude()
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|this, _, _, cx| {
+                            this.resizing = true;
+                            cx.notify();
+                        }),
+                    ),
+            )
+    }
+
+    pub(super) fn panel(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let body: AnyElement = match self.tab {
+            Tab::Content => self.content_tab(window, cx).into_any_element(),
+            Tab::Layout => self.layout_tab(cx).into_any_element(),
+            Tab::Styling => self.styling_tab(window, cx).into_any_element(),
+            Tab::Document => self.document_tab(window, cx).into_any_element(),
+        };
+        h_flex().h_full().flex_none().child(self.edge(cx)).child(
+            v_flex()
+                .w(px(self.panel_width(window) - 1.0))
+                .h_full()
+                .bg(cx.theme().background)
+                .child(self.tab_list(cx))
+                .child(
+                    div()
+                        .relative()
+                        .flex_1()
+                        .min_h_0()
+                        .child(
+                            div()
+                                .id(self.tab.label())
+                                .size_full()
+                                .overflow_y_scroll()
+                                .track_scroll(&self.panel_scroll)
+                                .child(body),
+                        )
+                        .scrollbar(&self.panel_scroll, ScrollbarAxis::Vertical),
+                ),
+        )
+    }
+}
+
+/// The head of a block of the Styling and the Document tab.
+pub fn block_head(
+    icon: &str,
+    title: &'static str,
+    hint: &'static str,
+    reset: Option<AnyElement>,
+    cx: &App,
+) -> impl IntoElement {
+    h_flex()
+        .w_full()
+        .items_start()
+        .gap(px(12.0))
+        .child(
+            div()
+                .size(px(32.0))
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(ui::RADIUS_MD))
+                .bg(cx.theme().muted)
+                .child(ui::quiet_icon(icon, cx)),
+        )
+        .child(
+            v_flex()
+                .flex_1()
+                .min_w_0()
+                .child(ui::label(title))
+                .child(ui::muted(hint, 12.0, cx)),
+        )
+        .children(reset)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_panel_has_the_width_that_the_web_app_gives_it() {
+        assert_eq!(panel_width(None, 1440.0).round(), 418.0);
+        assert_eq!(panel_width(None, 1000.0), 352.0);
+        assert_eq!(panel_width(Some(900.0), 1440.0), 640.0);
+    }
+}

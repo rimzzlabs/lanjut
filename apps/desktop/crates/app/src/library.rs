@@ -39,6 +39,8 @@ pub enum LibraryEvent {
     Open(String),
     /// Opens the create sheet, with a name for the résumé when there is one.
     Create(Option<String>),
+    /// A résumé is gone, so nothing may save it again.
+    Deleted(String),
 }
 
 /// What a card shows of a résumé, measured once for each edit.
@@ -295,7 +297,7 @@ impl LibraryView {
         });
     }
 
-    fn rename(&mut self, id: &str, title: &str, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn rename(&mut self, id: &str, title: &str, window: &mut Window, cx: &mut Context<Self>) {
         let Some(resume) = self.library.resumes.iter().find(|resume| resume.id == id) else {
             return;
         };
@@ -311,9 +313,19 @@ impl LibraryView {
     }
 
     pub fn duplicate(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
+        self.copy(resume, window, cx);
+    }
+
+    /// Saves a copy of a résumé, and gives its id.
+    pub fn copy(
+        &mut self,
+        resume: &Resume,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<String> {
         let copy = resume.duplicate(&text::copy_of(shown_title(resume)));
         let result = self.store.save_resume(&copy, None).map(|_| ());
-        self.after(result, window, cx);
+        self.after(result, window, cx).then_some(copy.id)
     }
 
     pub fn download(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
@@ -351,6 +363,7 @@ impl LibraryView {
         if !self.after(result, window, cx) {
             return;
         }
+        cx.emit(LibraryEvent::Deleted(resume.id.clone()));
         let view = cx.entity();
         let note =
             Notification::info(text::deleted(shown_title(resume))).action(move |_, _, cx| {
