@@ -3,6 +3,7 @@ import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuSeparator,
 } from "@lanjut/ui/components/dropdown-menu";
 import { O } from "@mobily/ts-belt";
@@ -13,8 +14,9 @@ import { useResumeStore } from "@/lib/store";
 import { writePageText } from "@/lib/store/page-text-store";
 import { MonthYearMenuColumns } from "../month-year-menu/month-year-menu-columns";
 import { PRESENT_DATE } from "../month-year-menu/month-year-menu-data";
-import { buildAnchor } from "./page-anchor";
+import { buildMenuAnchor } from "./page-anchor";
 import type { PageFieldPanelProps } from "./page-field-panel";
+import { usePaperScrollLock } from "./use-paper-scroll-lock";
 
 interface PageDateMenuProps extends PageFieldPanelProps {
   address: EntryAddress;
@@ -47,8 +49,10 @@ function usePresentLabel(address: EntryAddress): string {
  */
 export function PageDateMenu(props: PageDateMenuProps) {
   const { address } = props;
+  const t = useTranslations("editor.dateRange");
   const [open, setOpen] = useState(true);
-  const [anchor] = useState(() => buildAnchor(props.find));
+  const [anchor] = useState(() => buildMenuAnchor(props.find));
+  usePaperScrollLock(open, props.find);
   const presentLabel = usePresentLabel(address);
   const value = useResumeStore((state) => {
     if (!state.open) return "";
@@ -61,7 +65,6 @@ export function PageDateMenu(props: PageDateMenuProps) {
 
   return (
     <DropdownMenu
-      modal={false}
       open={open}
       onOpenChange={setOpen}
       onOpenChangeComplete={(isOpen) => {
@@ -70,13 +73,14 @@ export function PageDateMenu(props: PageDateMenuProps) {
     >
       <DropdownMenuContent
         anchor={anchor}
+        align="end"
         className="w-auto overflow-hidden p-0"
         aria-label={props.target.label}
         finalFocus={() => props.find() ?? true}
       >
         {address.field === "endDate" && (
           <>
-            <div className="p-1">
+            <DropdownMenuGroup className="p-1" aria-label={t("endDate")}>
               <DropdownMenuCheckboxItem
                 checked={isPresent}
                 onCheckedChange={(checked) =>
@@ -85,11 +89,16 @@ export function PageDateMenu(props: PageDateMenuProps) {
               >
                 {presentLabel}
               </DropdownMenuCheckboxItem>
-            </div>
+            </DropdownMenuGroup>
             <DropdownMenuSeparator className="m-0" />
           </>
         )}
-        <MonthYearMenuColumns value={isPresent ? "" : value} onChange={write} />
+        <MonthYearMenuColumns
+          value={isPresent ? "" : value}
+          onChange={write}
+          monthLabel={t("month")}
+          yearLabel={t("year")}
+        />
       </DropdownMenuContent>
     </DropdownMenu>
   );

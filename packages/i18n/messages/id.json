@@ -1483,7 +1483,9 @@
       "startPlaceholder": "Tanggal mulai",
       "endDate": "Tanggal Selesai",
       "endPlaceholder": "Tanggal selesai",
-      "present": "Sekarang"
+      "present": "Sekarang",
+      "month": "Bulan",
+      "year": "Tahun"
     },
     "personal": {
       "accordionTitle": "Informasi Pribadi",
@@ -1733,7 +1735,8 @@
       "addLevel": "Tambah tingkat",
       "addDate": "Tambah tanggal",
       "addStartDate": "Tambah tanggal mulai",
-      "addEndDate": "Tambah tanggal selesai"
+      "addEndDate": "Tambah tanggal selesai",
+      "moveHint": "Pakai tombol panah untuk berpindah antar teks di bagian ini. Tekan Enter untuk mengedit."
     },
     "custom": {
       "defaultTitle": "Bagian khusus",

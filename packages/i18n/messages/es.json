@@ -1483,7 +1483,9 @@
       "startPlaceholder": "Fecha de inicio",
       "endDate": "Fin",
       "endPlaceholder": "Fecha de fin",
-      "present": "Actualidad"
+      "present": "Actualidad",
+      "month": "Mes",
+      "year": "Año"
     },
     "personal": {
       "accordionTitle": "Información personal",
@@ -1733,7 +1735,8 @@
       "addLevel": "Añadir nivel",
       "addDate": "Añadir fecha",
       "addStartDate": "Añadir fecha de inicio",
-      "addEndDate": "Añadir fecha de fin"
+      "addEndDate": "Añadir fecha de fin",
+      "moveHint": "Usa las flechas para moverte entre los textos de esta parte. Pulsa Intro para editar."
     },
     "custom": {
       "defaultTitle": "Sección personalizada",

@@ -10,8 +10,9 @@ import { type EntryAddress, entryPlace, readPageLine } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import { writePageText } from "@/lib/store/page-text-store";
 import { useLevelItems } from "../editor-sections/use-level-items";
-import { buildAnchor } from "./page-anchor";
+import { buildMenuAnchor } from "./page-anchor";
 import type { PageFieldPanelProps } from "./page-field-panel";
+import { usePaperScrollLock } from "./use-paper-scroll-lock";
 
 interface PageLevelMenuProps extends PageFieldPanelProps {
   address: EntryAddress;
@@ -21,7 +22,8 @@ interface PageLevelMenuProps extends PageFieldPanelProps {
 export function PageLevelMenu(props: PageLevelMenuProps) {
   const { address } = props;
   const [open, setOpen] = useState(true);
-  const [anchor] = useState(() => buildAnchor(props.find));
+  const [anchor] = useState(() => buildMenuAnchor(props.find));
+  usePaperScrollLock(open, props.find);
   const isLanguage = useResumeStore((state) => {
     if (!state.open) return false;
     return O.mapWithDefault(
@@ -39,7 +41,6 @@ export function PageLevelMenu(props: PageLevelMenuProps) {
   return (
     <Select
       items={levels}
-      modal={false}
       open={open}
       value={value || null}
       onOpenChange={setOpen}
@@ -52,12 +53,12 @@ export function PageLevelMenu(props: PageLevelMenuProps) {
     >
       <SelectContent
         anchor={anchor}
-        align="start"
+        align="end"
         alignItemWithTrigger={false}
         aria-label={props.target.label}
         finalFocus={() => props.find() ?? true}
       >
-        <SelectGroup>
+        <SelectGroup aria-label={props.target.label}>
           {levels.map((level) => (
             <SelectItem key={level.value} value={level.value}>
               {level.label}

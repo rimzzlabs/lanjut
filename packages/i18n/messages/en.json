@@ -1483,7 +1483,9 @@
       "startPlaceholder": "Start date",
       "endDate": "End Date",
       "endPlaceholder": "End date",
-      "present": "Present"
+      "present": "Present",
+      "month": "Month",
+      "year": "Year"
     },
     "personal": {
       "accordionTitle": "Personal Information",
@@ -1733,7 +1735,8 @@
       "addLevel": "Add level",
       "addDate": "Add date",
       "addStartDate": "Add start date",
-      "addEndDate": "Add end date"
+      "addEndDate": "Add end date",
+      "moveHint": "Use the arrow keys to move between the texts of this part. Press Enter to edit."
     },
     "custom": {
       "defaultTitle": "Custom section",

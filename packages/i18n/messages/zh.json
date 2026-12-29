@@ -1483,7 +1483,9 @@
       "startPlaceholder": "开始日期",
       "endDate": "结束日期",
       "endPlaceholder": "结束日期",
-      "present": "至今"
+      "present": "至今",
+      "month": "月份",
+      "year": "年份"
     },
     "personal": {
       "accordionTitle": "个人信息",
@@ -1733,7 +1735,8 @@
       "addLevel": "添加熟练程度",
       "addDate": "添加日期",
       "addStartDate": "添加开始日期",
-      "addEndDate": "添加结束日期"
+      "addEndDate": "添加结束日期",
+      "moveHint": "使用方向键在此部分的文本之间移动。按回车键进行编辑。"
     },
     "custom": {
       "defaultTitle": "自定义部分",

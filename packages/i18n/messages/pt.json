@@ -1483,7 +1483,9 @@
       "startPlaceholder": "Data de início",
       "endDate": "Término",
       "endPlaceholder": "Data de término",
-      "present": "Atual"
+      "present": "Atual",
+      "month": "Mês",
+      "year": "Ano"
     },
     "personal": {
       "accordionTitle": "Informações pessoais",
@@ -1733,7 +1735,8 @@
       "addLevel": "Adicionar nível",
       "addDate": "Adicionar data",
       "addStartDate": "Adicionar data de início",
-      "addEndDate": "Adicionar data de término"
+      "addEndDate": "Adicionar data de término",
+      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar."
     },
     "custom": {
       "defaultTitle": "Seção própria",
