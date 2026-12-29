@@ -29,7 +29,6 @@ const FIELD =
 interface ResumeTabRenameProps {
   id: string;
   title: string;
-  active: boolean;
   onEnd: (byKeyboard: boolean) => void;
 }
 
@@ -41,7 +40,7 @@ interface ResumeTabRenameProps {
  * with a longer name.
  */
 export function ResumeTabRename(props: ResumeTabRenameProps) {
-  const { id, title, active } = props;
+  const { id, title } = props;
   const t = useTranslations("editor.resumeTabs");
   const tr = useTranslations("forms.rename");
   const tv = useValidationTranslator();
@@ -102,10 +101,7 @@ export function ResumeTabRename(props: ResumeTabRenameProps) {
 
   return (
     <div className="relative flex h-full min-w-0 flex-1 items-center gap-2 pr-8 pl-3 text-sm font-medium">
-      <FileTextIcon
-        aria-hidden
-        className={cn("size-4 shrink-0", active && "text-primary-ink")}
-      />
+      <FileTextIcon aria-hidden className="size-4 shrink-0" />
       <span className="relative grid min-w-0">
         <ResumeTabRenameSizer text={title} />
         <ResumeTabRenameSizer text={text} />

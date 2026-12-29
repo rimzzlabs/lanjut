@@ -17,7 +17,7 @@ import { PlatformResumeCreateSheet } from "@/components/platform/platform-resume
 const PLACE =
   "relative z-10 mb-0.5 -ml-2.25 shrink-0 group-has-[[data-has-overflow-x]]/strip:ml-px";
 const BOX =
-  "text-muted-foreground before:absolute before:inset-1 before:rounded-sm before:transition-colors hover:bg-transparent hover:before:bg-foreground/6 focus-visible:border-transparent focus-visible:ring-0 focus-visible:before:ring-2 focus-visible:before:ring-ring dark:hover:bg-transparent [&_svg]:relative";
+  "text-muted-foreground before:absolute before:inset-1 before:rounded-[calc(var(--radius-sm)-4px)] before:transition-colors hover:bg-transparent hover:before:bg-foreground/6 focus-visible:border-transparent focus-visible:ring-0 focus-visible:before:ring-2 focus-visible:before:ring-ring dark:hover:bg-transparent [&_svg]:relative";
 
 /** Makes a new résumé, which opens in a new tab. */
 export function ResumeTabCreate() {

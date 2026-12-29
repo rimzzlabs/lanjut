@@ -1,4 +1,3 @@
-import { cn } from "@lanjut/ui/lib/utils";
 import { FileTextIcon } from "@phosphor-icons/react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { TruncatedLabel } from "@/components/shared/truncated-label";
@@ -66,10 +65,7 @@ export function ResumeTabLink(props: ResumeTabLinkProps) {
       onKeyDown={onKeyDown}
       className="relative flex h-full min-w-0 flex-1 items-center gap-2 rounded-t-sm pr-8 pl-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
     >
-      <FileTextIcon
-        aria-hidden
-        className={cn("size-4 shrink-0", active && "text-primary-ink")}
-      />
+      <FileTextIcon aria-hidden className="size-4 shrink-0" />
       <TruncatedLabel text={title} className="min-w-0" />
     </Link>
   );

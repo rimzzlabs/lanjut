@@ -18,12 +18,17 @@ export const TAB_BOX =
   "relative flex h-9 max-w-56 shrink-0 items-center max-sm:max-w-40";
 
 const INACTIVE =
-  "text-muted-foreground hover:text-foreground before:absolute before:inset-x-0 before:top-0 before:bottom-1 before:rounded-sm before:transition-colors hover:before:bg-foreground/6 data-popup-open:before:bg-foreground/6";
+  "text-muted-foreground hover:text-foreground before:absolute before:inset-x-0 before:inset-y-0.5 before:rounded-sm before:transition-colors hover:before:bg-foreground/6 data-popup-open:before:bg-foreground/6";
 
 // A finger has no hover, so an inactive tab shows its close button only to a
 // mouse or to the keyboard. The space for it is in the link's padding.
 const INACTIVE_CLOSE =
   "opacity-0 group-hover/tab:opacity-100 group-has-focus-visible/tab:opacity-100 pointer-coarse:hidden";
+
+// The ghost button's own hover is the color of the active tab, so it would not
+// show. The corner is concentric with the hover box of the tab, 4px outside it.
+const CLOSE =
+  "absolute right-1.5 rounded-[calc(var(--radius-sm)-4px)] hover:bg-foreground/10 dark:hover:bg-foreground/10";
 
 const MIDDLE_BUTTON = 1;
 
@@ -105,12 +110,7 @@ export function ResumeTab(props: ResumeTabProps) {
         )}
       >
         {renaming && (
-          <ResumeTabRename
-            id={id}
-            title={title}
-            active={active}
-            onEnd={endRename}
-          />
+          <ResumeTabRename id={id} title={title} onEnd={endRename} />
         )}
         {!renaming && (
           <>
@@ -125,7 +125,7 @@ export function ResumeTab(props: ResumeTabProps) {
             <Button
               size="icon-xs"
               variant="ghost"
-              className={cn("absolute right-1.5", !active && INACTIVE_CLOSE)}
+              className={cn(CLOSE, !active && INACTIVE_CLOSE)}
               onClick={() => onClose(id)}
             >
               <XIcon />

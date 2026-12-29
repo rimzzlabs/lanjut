@@ -19,7 +19,7 @@ export function EditorReadinessLabel(props: { percent: number }) {
       key={ready ? "ready" : "progress"}
       initial={reduceMotion ? false : ENTER}
       animate={{ opacity: 1, y: 0 }}
-      className="inline-flex items-center gap-1.5"
+      className="inline-flex items-center gap-1.5 tabular-nums"
     >
       {ready && <SealCheckIcon weight="fill" className="text-primary-ink" />}
       <span className="@max-xl/dock:sr-only">

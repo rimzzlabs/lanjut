@@ -343,7 +343,8 @@ editorial
   (`.resume-tab-joined`). A band of the desk's color stays under the strip, so the paper
   never scrolls up against the tab. Under the scrim of a frozen résumé the tab takes
   the scrim's mix. The other tabs have no box: muted text, with a soft fill on hover.
-- A tab is a document icon and the title, as wide as the title up to 14rem (10rem below
+- A tab is a document icon and the title in one color (the joined shape alone marks the
+  tab on screen, so the icon takes no accent), as wide as the title up to 14rem (10rem below
   `sm`), then the title truncates. It is a link in a labeled `nav`, with `aria-current`
   on the one on screen, because each résumé has an address. Its close button sits
   beside the link, never inside it. It shows on the active tab. On another tab it shows
@@ -462,8 +463,8 @@ editorial
 - A floating bar over the preview, at its bottom center, holds the readiness: a label
   ("60% ready", then "Ready to send"; "60%" alone where the preview is narrow) beside a short
   `Progress` bar, then undo, redo, a rule, and the Section order menu (Experience first,
-  Skills first). It is a raised pill on `card` (`EditorFloatingBar`), and its popovers
-  open upward. The undo and redo tooltips show their keys in `Kbd` (⌘Z and ⇧⌘Z on Apple
+  Skills first). It is a raised pill on `card` (`EditorFloatingBar`), 40px high like the
+  Edit button, with the hairline ring of the popovers. Its popovers open upward. The undo and redo tooltips show their keys in `Kbd` (⌘Z and ⇧⌘Z on Apple
   systems, Ctrl+Z and Ctrl+Shift+Z elsewhere, from `shortcutKeys`). The
   menu marks the order the sections follow, and none after a manual drag. They
   live only there. The bar stays in place while the pages scroll, and 6rem of desk under

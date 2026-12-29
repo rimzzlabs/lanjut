@@ -21,7 +21,7 @@ export function EditorFloatingBar(props: PropsWithChildren) {
   return (
     <div
       id="tour-editor-readiness"
-      className="pointer-events-auto col-start-2 flex items-center rounded-full border bg-card p-1 shadow-lg [&_button]:rounded-full"
+      className="pointer-events-auto col-start-2 flex items-center rounded-full bg-card p-1 shadow-lg ring-1 ring-foreground/10 [&_button]:rounded-full"
     >
       {props.children}
     </div>
