@@ -160,7 +160,7 @@
       },
       "backupNarrow": {
         "title": "Sauvegarder un profil",
-        "content": "Ouvrez un profil et trouvez Sauvegarde à la fin de ses détails. Elle télécharge le profil et tous ses CV en un seul fichier, ou le partage vers un autre appareil."
+        "content": "Ouvrez un profil et trouvez Sauvegarde à la fin de ses détails. Elle télécharge le profil, ses CV et ses candidatures en un seul fichier, ou le partage vers un autre appareil."
       },
       "switch": {
         "title": "Changer depuis n'importe où",
@@ -197,7 +197,7 @@
           },
           {
             "title": "Sauvegardez tous vos profils d’un coup",
-            "description": "Mettez un profil, ceux que vous choisissez, ou tous dans un seul fichier de sauvegarde. Sur un nouvel appareil, Lanjut vous propose de le restaurer dès la première visite, pour ne pas repartir de zéro."
+            "description": "Mettez un profil, ceux que vous choisissez, ou tous dans un seul fichier de sauvegarde. Le fichier contient leurs CV et vos candidatures. Sur un nouvel appareil, Lanjut vous propose de le restaurer dès la première visite, pour ne pas repartir de zéro."
           },
           {
             "title": "Suivez vos candidatures",
@@ -1083,7 +1083,7 @@
     "resumeCount": "{count, plural, =0 {Aucun CV} one {# CV} other {# CV}}",
     "moveTo": "Déplacer les CV vers",
     "backupTitle": "Sauvegarde",
-    "backupDescription": "{count, plural, =0 {Téléchargez ce profil dans un seul fichier.} one {Téléchargez ce profil et son CV dans un seul fichier.} other {Téléchargez ce profil et ses # CV dans un seul fichier.}} Importez le fichier sur un autre appareil pour continuer là-bas.",
+    "backupDescription": "{count, plural, =0 {Téléchargez ce profil dans un seul fichier.} one {Téléchargez ce profil et son CV dans un seul fichier.} other {Téléchargez ce profil et ses # CV dans un seul fichier.}} Vos candidatures sont incluses. Importez le fichier sur un autre appareil pour continuer là-bas.",
     "backupDownload": "Télécharger la sauvegarde",
     "backupShare": "Partager",
     "backupSaved": "Sauvegarde téléchargée",
@@ -1145,7 +1145,8 @@
       "statusSame": "Déjà à jour",
       "countNew": "{count, plural, one {# nouveau CV} other {# nouveaux CV}}",
       "countNewer": "{count} plus récent(s)",
-      "countSame": "{count} à jour"
+      "countSame": "{count} à jour",
+      "countApplications": "{count, plural, one {# candidature} other {# candidatures}}"
     },
     "newCreated": "{name} est enregistré sur cet appareil.",
     "newSwitch": "Y passer",

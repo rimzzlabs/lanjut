@@ -1,4 +1,5 @@
 import { A, D, F, G, O, pipe, R } from "@mobily/ts-belt";
+import type { Application } from "../application";
 import {
   headerFromInterchange,
   headerToInterchange,
@@ -15,15 +16,19 @@ import {
   PROFILE_BACKUP_VERSION,
   type ProfileBackupFile,
   type ProfileBackupFileV1,
+  type ProfileBackupFileV2,
   profileBackupSchema,
   profileBackupV1Schema,
+  profileBackupV2Schema,
 } from "./profile-backup-schema";
 
-/** A profile and its résumés, read back from a backup file. */
+/** A profile with its résumés and job applications, from a backup file. */
 export interface ProfileBackup {
   profile: Profile;
   /** Full résumés with the file's ids and edit times, owned by `profile`. */
   resumes: ReadonlyArray<Resume>;
+  /** Owned by `profile`, with no revision: the device that stores one counts. */
+  applications: ReadonlyArray<Application>;
 }
 
 /**
@@ -40,9 +45,30 @@ export type ProfileBackupError =
 type PhotoKeys = Readonly<Record<string, string>>;
 type BackupProfile = ProfileBackupFile["profiles"][number];
 type BackupResume = BackupProfile["resumes"][number];
+type BackupApplication = BackupProfile["applications"][number];
 
 function photoKeyOf(keys: PhotoKeys, photo: string | undefined) {
   return photo === undefined ? undefined : keys[photo];
+}
+
+/** Field by field, in schema order, so a file reads back and writes alike. */
+function encodeApplication(application: Application): BackupApplication {
+  return {
+    id: application.id,
+    company: application.company,
+    role: application.role,
+    stage: application.stage,
+    resumeId: application.resumeId,
+    postingUrl: application.postingUrl,
+    portalUrl: application.portalUrl,
+    companyUrl: application.companyUrl,
+    postingText: application.postingText,
+    notes: application.notes,
+    appliedAt: application.appliedAt,
+    stageChangedAt: application.stageChangedAt,
+    createdAt: application.createdAt,
+    updatedAt: application.updatedAt,
+  };
 }
 
 function encodeProfile(backup: ProfileBackup, keys: PhotoKeys): BackupProfile {
@@ -64,11 +90,12 @@ function encodeProfile(backup: ProfileBackup, keys: PhotoKeys): BackupProfile {
         resume: D.deleteKey(resumeToInterchange(resume), "photo"),
       })),
     ),
+    applications: F.toMutable(A.map(backup.applications, encodeApplication)),
   };
 }
 
 /**
- * Profiles and their résumés as compact JSON. Each photo is stored once
+ * Profiles with their résumés and applications as compact JSON. Each photo is stored once
  * under a key and the profiles and résumés point to it, since a person's
  * résumés usually share one portrait and it outweighs their text.
  */
@@ -171,6 +198,13 @@ function decodeProfile(
           summary: markdownToTiptap(item.summary ?? ""),
         },
         resumes: A.filterMap(decoded, R.toOption),
+        applications: A.map(
+          item.applications,
+          (application): Application => ({
+            ...application,
+            profileId: item.id,
+          }),
+        ),
       }),
     ),
   );
@@ -185,15 +219,28 @@ function decodeFile(
   return R.makeOk(A.filterMap(decoded, R.toOption));
 }
 
-/** A version 1 file is the version 2 file with one profile. */
-function fromV1(file: ProfileBackupFileV1): ProfileBackupFile {
+/** A version 2 file is the current file with no applications. */
+function fromV2(file: ProfileBackupFileV2): ProfileBackupFile {
   return {
     format: file.format,
     version: PROFILE_BACKUP_VERSION,
     exportedAt: file.exportedAt,
     photos: file.photos,
-    profiles: [{ ...file.profile, resumes: file.resumes }],
+    profiles: F.toMutable(
+      A.map(file.profiles, (profile) => ({ ...profile, applications: [] })),
+    ),
   };
+}
+
+/** A version 1 file is the version 2 file with one profile. */
+function fromV1(file: ProfileBackupFileV1): ProfileBackupFile {
+  return fromV2({
+    format: file.format,
+    version: 2,
+    exportedAt: file.exportedAt,
+    photos: file.photos,
+    profiles: [{ ...file.profile, resumes: file.resumes }],
+  });
 }
 
 /** The format and version a JSON value claims, before the full check. */
@@ -216,10 +263,17 @@ function checkClaim(data: unknown): R.Result<unknown, ProfileBackupError> {
 function validFile(
   data: unknown,
 ): R.Result<ProfileBackupFile, ProfileBackupError> {
-  if (claimOf(data).version === 1) {
+  const version = claimOf(data).version;
+  if (version === 1) {
     const parsed = profileBackupV1Schema.safeParse(data);
     return parsed.success
       ? R.makeOk(fromV1(parsed.data))
+      : R.makeError("invalid");
+  }
+  if (version === 2) {
+    const parsed = profileBackupV2Schema.safeParse(data);
+    return parsed.success
+      ? R.makeOk(fromV2(parsed.data))
       : R.makeError("invalid");
   }
   const parsed = profileBackupSchema.safeParse(data);
@@ -227,7 +281,7 @@ function validFile(
 }
 
 /**
- * Reads a backup file, of either version, as its list of profiles. Anything
+ * Reads a backup file, of any version, as its list of profiles. Anything
  * short of a complete, valid file is refused.
  */
 export function parseProfileBackup(

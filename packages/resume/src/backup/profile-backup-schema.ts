@@ -1,13 +1,17 @@
 import { A } from "@mobily/ts-belt";
 import { z } from "zod";
+import { APPLICATION_STAGES, type ApplicationStage } from "../application";
 import {
   interchangeHeaderSchema,
   interchangePhotoSchema,
 } from "../interchange/schema";
 
 export const PROFILE_BACKUP_FORMAT = "lanjut-profile";
-/** Version 2 holds a list of profiles. Version 1 held one, and still reads. */
-export const PROFILE_BACKUP_VERSION = 2;
+/**
+ * Version 3 adds each profile's job applications. Version 2 holds a list of
+ * profiles and version 1 held one. Both still read, with no applications.
+ */
+export const PROFILE_BACKUP_VERSION = 3;
 
 const isoDate = z
   .string()
@@ -35,6 +39,28 @@ const backupResumeSchema = z.strictObject({
   resume: z.record(z.string(), z.unknown()),
 });
 
+const optionalText = z.string().optional();
+
+/** An `Application` with no profile id (its profile holds it) or revision. */
+const backupApplicationSchema = z.strictObject({
+  id: z.string().min(1),
+  company: z.string(),
+  role: z.string(),
+  stage: z.enum(
+    APPLICATION_STAGES as unknown as [ApplicationStage, ...ApplicationStage[]],
+  ),
+  resumeId: optionalText,
+  postingUrl: optionalText,
+  portalUrl: optionalText,
+  companyUrl: optionalText,
+  postingText: z.string(),
+  notes: z.string(),
+  appliedAt: isoDate.optional(),
+  stageChangedAt: isoDate.optional(),
+  createdAt: isoDate,
+  updatedAt: isoDate,
+});
+
 const photosSchema = z.record(z.string(), interchangePhotoSchema).optional();
 
 function addDuplicateIssues(
@@ -49,12 +75,35 @@ function addDuplicateIssues(
   });
 }
 
+interface ProfileIds {
+  id: string;
+  resumes: ReadonlyArray<{ id: string }>;
+}
+
+function addProfileIssues(
+  profiles: ReadonlyArray<ProfileIds>,
+  ctx: z.RefinementCtx,
+) {
+  addDuplicateIssues(
+    A.map(profiles, (profile) => profile.id),
+    ctx,
+    "a profile id appears twice",
+  );
+  addDuplicateIssues(
+    A.flatMap(profiles, (profile) =>
+      A.map(profile.resumes, (resume) => resume.id),
+    ),
+    ctx,
+    "a resume id appears twice",
+  );
+}
+
 /**
- * A profile backup: profiles and their résumés, for moving them to another
- * device. Each résumé is the interchange document (`interchangeSchema`)
+ * A profile backup: profiles with their résumés and job applications, for
+ * moving them to another device. Each résumé is the interchange document (`interchangeSchema`)
  * beside its id and edit times, which the interchange leaves out. Objects are
  * strict, like the interchange, so a damaged file fails instead of half
- * importing. A profile or résumé id appears once in the whole file.
+ * importing. A profile, résumé, or application id appears once in the file.
  */
 export const profileBackupSchema = z
   .strictObject({
@@ -64,24 +113,38 @@ export const profileBackupSchema = z
     photos: photosSchema,
     profiles: z
       .array(
-        backupProfileSchema.extend({ resumes: z.array(backupResumeSchema) }),
+        backupProfileSchema.extend({
+          resumes: z.array(backupResumeSchema),
+          applications: z.array(backupApplicationSchema),
+        }),
       )
       .min(1),
   })
   .superRefine((value, ctx) => {
-    addDuplicateIssues(
-      A.map(value.profiles, (profile) => profile.id),
-      ctx,
-      "a profile id appears twice",
-    );
+    addProfileIssues(value.profiles, ctx);
     addDuplicateIssues(
       A.flatMap(value.profiles, (profile) =>
-        A.map(profile.resumes, (resume) => resume.id),
+        A.map(profile.applications, (application) => application.id),
       ),
       ctx,
-      "a resume id appears twice",
+      "an application id appears twice",
     );
   });
+
+/** The version 2 file: profiles and their résumés, with no applications. */
+export const profileBackupV2Schema = z
+  .strictObject({
+    format: z.literal(PROFILE_BACKUP_FORMAT),
+    version: z.literal(2),
+    exportedAt: isoDate,
+    photos: photosSchema,
+    profiles: z
+      .array(
+        backupProfileSchema.extend({ resumes: z.array(backupResumeSchema) }),
+      )
+      .min(1),
+  })
+  .superRefine((value, ctx) => addProfileIssues(value.profiles, ctx));
 
 /** The version 1 file: one profile, with its résumés beside it. */
 export const profileBackupV1Schema = z
@@ -102,4 +165,5 @@ export const profileBackupV1Schema = z
   });
 
 export type ProfileBackupFile = z.infer<typeof profileBackupSchema>;
+export type ProfileBackupFileV2 = z.infer<typeof profileBackupV2Schema>;
 export type ProfileBackupFileV1 = z.infer<typeof profileBackupV1Schema>;

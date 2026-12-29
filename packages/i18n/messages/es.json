@@ -160,7 +160,7 @@
       },
       "backupNarrow": {
         "title": "Haz una copia de un perfil",
-        "content": "Abre un perfil y busca Copia de seguridad al final de sus datos. Descarga el perfil y todos sus CV en un solo archivo, o lo comparte con otro dispositivo."
+        "content": "Abre un perfil y busca Copia de seguridad al final de sus datos. Descarga el perfil con sus CV y candidaturas en un solo archivo, o lo comparte con otro dispositivo."
       },
       "switch": {
         "title": "Cambia desde cualquier sitio",
@@ -197,7 +197,7 @@
           },
           {
             "title": "Copia de seguridad de todos tus perfiles a la vez",
-            "description": "Guarda un perfil, los que elijas o todos en un solo archivo de copia de seguridad. En un dispositivo nuevo, Lanjut te ofrece restaurarla en tu primera visita, así no empiezas de cero."
+            "description": "Guarda un perfil, los que elijas o todos en un solo archivo de copia de seguridad. El archivo incluye sus CV y tus candidaturas. En un dispositivo nuevo, Lanjut te ofrece restaurarla en tu primera visita, así no empiezas de cero."
           },
           {
             "title": "Sigue tus candidaturas",
@@ -1083,7 +1083,7 @@
     "resumeCount": "{count, plural, =0 {Ningún CV} one {# CV} other {# CV}}",
     "moveTo": "Mover los CV a",
     "backupTitle": "Copia de seguridad",
-    "backupDescription": "{count, plural, =0 {Descarga este perfil en un solo archivo.} one {Descarga este perfil y su CV en un solo archivo.} other {Descarga este perfil y sus # CV en un solo archivo.}} Importa el archivo en otro dispositivo para seguir allí.",
+    "backupDescription": "{count, plural, =0 {Descarga este perfil en un solo archivo.} one {Descarga este perfil y su CV en un solo archivo.} other {Descarga este perfil y sus # CV en un solo archivo.}} Tus candidaturas van incluidas. Importa el archivo en otro dispositivo para seguir allí.",
     "backupDownload": "Descargar copia",
     "backupShare": "Compartir",
     "backupSaved": "Copia descargada",
@@ -1145,7 +1145,8 @@
       "statusSame": "Ya está al día",
       "countNew": "{count, plural, one {# CV nuevo} other {# CV nuevos}}",
       "countNewer": "{count} más recientes",
-      "countSame": "{count} al día"
+      "countSame": "{count} al día",
+      "countApplications": "{count, plural, one {# candidatura} other {# candidaturas}}"
     },
     "newCreated": "{name} se guardó en este dispositivo.",
     "newSwitch": "Cambiar",

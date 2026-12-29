@@ -1,6 +1,7 @@
 export {
   deleteApplication,
   getApplication,
+  listApplicationStamps,
   listApplications,
   moveApplicationsToProfile,
   putApplication,
