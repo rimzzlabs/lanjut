@@ -229,7 +229,7 @@
           },
           {
             "title": "Perbaikan bug",
-            "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi."
+            "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Di mode kode, teks tebal dan miring tepat sebelum huruf Mandarin sekarang terbaca lagi sebagai tebal atau miring."
           }
         ],
         "1_8_4": [

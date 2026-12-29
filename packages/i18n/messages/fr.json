@@ -229,7 +229,7 @@
           },
           {
             "title": "Corrections de bugs",
-            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne."
+            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Dans le mode code, le texte en gras ou en italique juste avant un caractère chinois se relit maintenant en gras ou en italique."
           }
         ],
         "1_8_4": [

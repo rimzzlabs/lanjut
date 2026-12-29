@@ -229,7 +229,7 @@
           },
           {
             "title": "Corrección de errores",
-            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas."
+            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. En el modo código, el texto en negrita o cursiva justo antes de un carácter chino ahora se vuelve a leer en negrita o cursiva."
           }
         ],
         "1_8_4": [
