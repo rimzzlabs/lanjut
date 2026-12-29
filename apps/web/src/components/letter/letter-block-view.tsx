@@ -12,6 +12,7 @@ import {
 import { TEMPLATE_BLOCK_VIEWS } from "../editor/templates/template-block-view";
 import type { LetterBlock } from "./letter-blocks";
 import { isHeldLine } from "./letter-held";
+import { LETTER_TEXT } from "./letter-type";
 
 /** The face that each template sets its own summary in. The others use sans. */
 const BODY_FACE: Partial<Record<TemplateId, string>> = {
@@ -22,9 +23,6 @@ const BODY_FACE: Partial<Record<TemplateId, string>> = {
   // EB Garamond kerns "fi" apart; see `AnggunBlockView`.
   anggun: "font-serif [font-kerning:none]",
 };
-
-const LINE =
-  "resume-body-xs leading-(--resume-line-height,1.4) text-muted-foreground";
 
 /** A line between two paragraphs, where a résumé sets its bullets close. */
 const BODY = "letter-body space-y-4";
@@ -82,10 +80,7 @@ export function LetterBlockView(props: LetterBlockViewProps) {
         <LetterLine part="closing" className={face}>
           {block.closing}
         </LetterLine>
-        <LetterLine
-          part="signature"
-          className={cn(face, "mt-6 text-foreground")}
-        >
+        <LetterLine part="signature" className={cn(face, "mt-6")}>
           {block.signature}
         </LetterLine>
       </>
@@ -93,17 +88,23 @@ export function LetterBlockView(props: LetterBlockViewProps) {
   }
   if (block.kind === "subject") {
     return (
+      <LetterLine part="subject" className={cn(face, "font-semibold")}>
+        {block.text}
+      </LetterLine>
+    );
+  }
+  if (block.kind === "date") {
+    return (
       <LetterLine
-        part="subject"
-        className={cn(face, "font-semibold text-foreground")}
+        part="letterDate"
+        className={cn(face, "text-muted-foreground")}
       >
         {block.text}
       </LetterLine>
     );
   }
-  const part = block.kind === "date" ? "letterDate" : "greeting";
   return (
-    <LetterLine part={part} className={face}>
+    <LetterLine part="greeting" className={face}>
       {block.text}
     </LetterLine>
   );
@@ -120,7 +121,7 @@ function LetterLine(props: LetterLineProps): ReactNode {
   if (S.isEmpty(props.children)) return null;
   return (
     <p
-      className={cn(LINE, props.className)}
+      className={cn(LETTER_TEXT, props.className)}
       data-letter-blank={isHeldLine(props.children) || undefined}
     >
       <ResumeField part={props.part} itemId={props.itemId}>
@@ -139,9 +140,15 @@ function LetterBody(props: LetterBodyProps) {
   const { body, hints } = props;
   const Slot = use(ResumeTextSlotContext);
   if (body.length > 0 || hints === undefined) {
-    return <ResumeRichText blocks={body} className={props.className} />;
+    return (
+      <ResumeRichText
+        blocks={body}
+        look={LETTER_TEXT}
+        className={props.className}
+      />
+    );
   }
-  const className = cn(LINE, props.className);
+  const className = cn(LETTER_TEXT, props.className);
   return (
     <div data-letter-blank>
       {Slot && <Slot className={className} placeholder={hints} />}

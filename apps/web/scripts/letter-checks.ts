@@ -87,10 +87,38 @@ const CHINESE_BODY = doc([
   paragraph("乙：我负责过支付平台的迁移。"),
 ]);
 
+/** About 300 words, the length of a typical letter. */
+const TYPICAL_BODY = doc([
+  paragraph(
+    "Your posting asks for someone who can keep a payment platform calm while it grows. That is the work I like most, and it is the work I have done for the last six years. I have followed your engineering notes since you moved to regional clusters, and the problems you describe there are the ones I solve every week.",
+  ),
+  paragraph(
+    "In my current role I lead the platform team of an online store with two million orders a month. When I joined, a release took most of a day and failed about once in every five attempts. I moved the services to one pipeline, wrote the rollback plan with the people on call, and trained each team to release its own work. A release now takes twenty minutes. The number of failed releases fell to one in sixty, and nobody has worked a weekend for a release since last spring.",
+  ),
+  paragraph(
+    "Before that I spent three years on the billing system of a telecom company. I replaced a nightly batch with a queue, so customers saw their balance within a minute and not on the next morning. The change also cut the calls to the support desk by a third. I learned there to measure a problem first, to change one thing at a time, and to write down what we found, so the next person does not start from zero.",
+  ),
+  paragraph(
+    "I would bring the same habits to your team: short plans, small changes, and clear notes. I also like to teach. I run a study group for new engineers every second week, and two of its members now lead services of their own.",
+  ),
+  paragraph(
+    "I can start in March, and I am free for a call on any weekday afternoon. My phone number and email address are at the top of this page. Thank you for the time that you take to read this letter.",
+  ),
+]);
+
+const TYPICAL_MARKS = [
+  "Your posting asks",
+  "In my current role",
+  "Before that I spent",
+  "I would bring the same",
+  "I can start in March",
+  "to read this letter",
+];
+
 const FILLER =
   "This sentence fills the paragraph so that it wraps over several lines of the page. ";
 
-const LONG_COUNT = 14;
+const LONG_COUNT = 11;
 
 /** Paragraphs that name their own start and end, to see where a page breaks. */
 const LONG_BODY = doc(
@@ -196,6 +224,11 @@ async function checkTemplate(
     }),
   );
 
+  const typical = letterOf({ resume, body: TYPICAL_BODY });
+  const typicalPages = await extractPdfPages(
+    await render({ takumi, letter: typical, template }),
+  );
+
   const long = letterOf({ resume, body: LONG_BODY });
   const longPages = await extractPdfPages(
     await render({ takumi, letter: long, template }),
@@ -224,6 +257,19 @@ async function checkTemplate(
   );
   return pipe(
     A.flat(spaced),
+    A.concat(
+      orderErrors(
+        A.join(typicalPages, "\n"),
+        letterMarks(typical, TYPICAL_MARKS),
+        `${label} typical`,
+      ),
+    ),
+    A.concat(
+      failWhen(
+        A.length(typicalPages) !== 1,
+        `${label}: a letter of 300 words needs one page`,
+      ),
+    ),
     A.concat(
       orderErrors(
         A.join(longPages, "\n"),

@@ -14,7 +14,6 @@ import { resumeColorAttributes } from "../editor/resume-colors";
 import {
   ResumeFontFaces,
   resumeScriptAttributes,
-  resumeTypographyStyle,
 } from "../editor/resume-fonts";
 import {
   A4,
@@ -33,6 +32,7 @@ import {
 import { type LetterFrame, LetterParts } from "./letter-parts";
 import type { LetterPreview } from "./letter-preview";
 import { letterPushCss } from "./letter-push-css";
+import { letterTypographyStyle } from "./letter-type";
 
 interface LetterDocumentProps {
   letter: LetterPreview;
@@ -167,7 +167,7 @@ export function LetterDocument(props: LetterDocumentProps) {
     <div
       ref={containerRef}
       className="w-full font-sans"
-      style={resumeTypographyStyle(letter, template)}
+      style={letterTypographyStyle(letter, template)}
       {...resumeColorAttributes(letter.colors)}
       {...resumeScriptAttributes(letter.language)}
     >

@@ -234,6 +234,10 @@
 @utility resume-body-xs {
   font-size: calc(0.75rem * var(--resume-body-scale, 1));
 }
+/* The text of a cover letter: 11pt on paper. */
+@utility letter-text {
+  font-size: calc(0.9167rem * var(--resume-body-scale, 1));
+}
 
 /* Résumé colors. The root names each part the person colored
    (resumeColorAttributes), so a part without a color keeps the template's. */

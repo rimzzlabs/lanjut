@@ -91,8 +91,15 @@ function RichListItem(props: RichListItemProps) {
   );
 }
 
+// The document's resolved line height (see resumeTypographyStyle), so the
+// on-screen body rhythm matches the PDF page's.
+const RESUME_TEXT =
+  "resume-body-xs leading-(--resume-line-height,1.4) text-muted-foreground";
+
 interface ResumeRichTextProps {
   blocks: ReadonlyArray<RichBlock>;
+  /** The size, line height, and ink of the text. A résumé's body by default. */
+  look?: string;
   className?: string;
 }
 
@@ -108,12 +115,7 @@ export function ResumeRichText(props: ResumeRichTextProps) {
   const Box = Slot ?? "div";
   return (
     <Box
-      className={cn(
-        // The document's resolved line height (see resumeTypographyStyle), so
-        // the on-screen body rhythm matches the PDF page's.
-        "space-y-1 resume-body-xs leading-(--resume-line-height,1.4) text-muted-foreground",
-        props.className,
-      )}
+      className={cn("space-y-1", props.look ?? RESUME_TEXT, props.className)}
     >
       {props.blocks.map((block, index) => {
         if (block.type === "list") {

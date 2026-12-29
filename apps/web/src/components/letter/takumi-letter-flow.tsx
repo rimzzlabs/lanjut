@@ -1,14 +1,12 @@
 import type { TemplateId } from "@lanjut/resume/templates";
 import { resumeColorAttributes } from "../editor/resume-colors";
-import {
-  resumeScriptAttributes,
-  resumeTypographyStyle,
-} from "../editor/resume-fonts";
+import { resumeScriptAttributes } from "../editor/resume-fonts";
 import { TextListMarkersContext } from "../editor/resume-rich-text";
 import { LetterBlockView } from "./letter-block-view";
 import { buildLetterBlocks } from "./letter-blocks";
 import { letterGap } from "./letter-gap";
 import type { LetterPreview } from "./letter-preview";
+import { letterTypographyStyle } from "./letter-type";
 
 interface TakumiLetterFlowProps {
   preview: LetterPreview;
@@ -25,7 +23,7 @@ export function TakumiLetterFlow(props: TakumiLetterFlowProps) {
       data-letter-flow
       data-template={template}
       className="font-sans text-foreground"
-      style={resumeTypographyStyle(preview, template)}
+      style={letterTypographyStyle(preview, template)}
       {...resumeColorAttributes(preview.colors)}
       {...resumeScriptAttributes(preview.language)}
     >

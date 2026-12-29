@@ -11,6 +11,12 @@ import type { LetterPreview } from "./letter-preview";
 /** Space after a paragraph of a letter, in twips. */
 const PARAGRAPH_GAP = 200;
 
+/** 11 pt, as on the page, in half points. The header keeps its own sizes. */
+const TEXT_SIZE = 22;
+
+/** Word opens Calibri wider than the page does, so 1.25 lines look the same. */
+const LINE = 300;
+
 /** Lines that belong together, with the gap after the last one. */
 function lineParagraphs(
   texts: ReadonlyArray<string>,
@@ -20,8 +26,8 @@ function lineParagraphs(
   return A.mapWithIndex(present, (index, text) => {
     const isLast = index === A.length(present) - 1;
     return new Paragraph({
-      spacing: { after: isLast ? PARAGRAPH_GAP : 0 },
-      children: [new TextRun({ text, bold })],
+      spacing: { after: isLast ? PARAGRAPH_GAP : 0, line: LINE },
+      children: [new TextRun({ text, bold, size: TEXT_SIZE })],
     });
   });
 }
@@ -31,7 +37,13 @@ function blockParagraphs(block: LetterBlock): ReadonlyArray<Paragraph> {
   if (block.kind === "recipient") {
     return lineParagraphs(A.map(block.lines, (line) => line.text));
   }
-  if (block.kind === "body") return richParagraphs(block.body, PARAGRAPH_GAP);
+  if (block.kind === "body") {
+    return richParagraphs(block.body, {
+      after: PARAGRAPH_GAP,
+      size: TEXT_SIZE,
+      line: LINE,
+    });
+  }
   if (block.kind === "signOff") {
     return A.flatMap([block.closing, block.signature], (text) =>
       lineParagraphs([text]),

@@ -49,8 +49,19 @@ function mutedTail(value: string, prefix: string): ReadonlyArray<TextRun> {
   return [new TextRun({ text: `${prefix}${value}`, color: MUTED })];
 }
 
+/** What a text sets apart from the document's defaults. */
+interface RichParagraphStyle {
+  /** The space after a paragraph, in twips. */
+  after?: number;
+  /** The text size, in half points. */
+  size?: number;
+  /** The line height, in 240ths of a line. */
+  line?: number;
+}
+
 function inlineRuns(
   runs: ReadonlyArray<InlineRun>,
+  size?: number,
 ): ReadonlyArray<TextRun | ExternalHyperlink> {
   return A.map(runs, (run) => {
     const child = new TextRun({
@@ -58,6 +69,7 @@ function inlineRuns(
       bold: run.bold,
       italics: run.italic,
       underline: linkUnderline(run.href),
+      size,
     });
     return linkedRun(child, run.href);
   });
@@ -65,14 +77,15 @@ function inlineRuns(
 
 export function richParagraphs(
   blocks: ReadonlyArray<RichBlock>,
-  after = 80,
+  style: RichParagraphStyle = {},
 ): ReadonlyArray<Paragraph> {
+  const { after = 80, size, line } = style;
   return A.flatMap(blocks, (block): ReadonlyArray<Paragraph> => {
     if (block.type === "paragraph") {
       return [
         new Paragraph({
-          children: inlineRuns(block.runs),
-          spacing: { after },
+          children: inlineRuns(block.runs, size),
+          spacing: { after, line },
         }),
       ];
     }
@@ -80,9 +93,9 @@ export function richParagraphs(
       block.items,
       (item) =>
         new Paragraph({
-          children: inlineRuns(item),
+          children: inlineRuns(item, size),
           bullet: { level: 0 },
-          spacing: { after: 40 },
+          spacing: { after: 40, line },
         }),
     );
   });
