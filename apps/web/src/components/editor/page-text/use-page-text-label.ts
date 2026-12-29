@@ -74,7 +74,8 @@ type EntryLabels = Partial<
 >;
 
 const HEADER_LABELS = {
-  firstName: "pageText.fullName",
+  firstName: "personal.firstName",
+  lastName: "personal.lastName",
   jobTitle: "personal.jobTitle",
   phone: "personal.phone",
   email: "personal.email",

@@ -40,7 +40,16 @@ export interface PageTextEditorProps {
   onView: (view: PageTextView) => void;
   onEnd: (session: PageTextSession, reason: "leave" | "escape") => void;
   /** Goes on to the text before or after this one. False when there is none. */
-  onStep: (from: HTMLElement, direction: 1 | -1) => boolean;
+  onStep: (move: PageTextMove) => boolean;
+}
+
+export interface PageTextMove {
+  from: HTMLElement;
+  direction: 1 | -1;
+  /** Where the caret goes in the next text. */
+  caret: "start" | "end";
+  /** Go no further than the element that this selector finds. */
+  within?: string;
 }
 
 const MENU_KEY = "pageTextMenu";
@@ -77,6 +86,25 @@ function initialEditor(session: PageTextSession) {
       ),
     },
   };
+}
+
+/** The first and the last name. */
+const NAME_PART =
+  '[data-page-text="header/firstName"], [data-page-text="header/lastName"]';
+
+/** Whether an arrow key goes from one half of the name to the other. */
+function crossesName(
+  session: PageTextSession,
+  editor: Editor,
+  event: KeyboardEvent,
+): boolean {
+  const { part } = session.place;
+  if (part !== "firstName" && part !== "lastName") return false;
+  const isPlain = !event.shiftKey && !event.metaKey && !event.ctrlKey;
+  const { selection, doc } = editor.state;
+  if (!isPlain || event.altKey || !selection.empty) return false;
+  if (event.key === "ArrowRight") return selection.head === doc.content.size;
+  return event.key === "ArrowLeft" && selection.head === 0;
 }
 
 function storedLink(session: PageTextSession): EntryAddress | null {
@@ -143,7 +171,18 @@ export function PageTextEditor(props: PageTextEditorProps) {
       return true;
     }
     if (event.key === "Tab" && editor) {
-      return props.onStep(editor.view.dom, event.shiftKey ? -1 : 1);
+      const direction = event.shiftKey ? -1 : 1;
+      const from = editor.view.dom;
+      return props.onStep({ from, direction, caret: "start" });
+    }
+    if (editor && crossesName(session, editor, event)) {
+      const forward = event.key === "ArrowRight";
+      return props.onStep({
+        from: editor.view.dom,
+        direction: forward ? 1 : -1,
+        caret: forward ? "start" : "end",
+        within: NAME_PART,
+      });
     }
     const step = undoKey(event);
     if (step) {

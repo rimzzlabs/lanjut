@@ -16,6 +16,8 @@ import type { JSONContent } from "@tiptap/core";
 export type PagePart =
   | "body"
   | "name"
+  | "firstName"
+  | "lastName"
   | "headline"
   | "contact"
   | "heading"
@@ -217,8 +219,8 @@ const CONTACT_FIELDS: Readonly<Record<string, FieldKey>> = {
 };
 
 function headerAddress(place: PageTextPlace): O.Option<PageTextAddress> {
-  if (place.part === "name") {
-    return O.Some({ kind: "header", field: "firstName" });
+  if (place.part === "firstName" || place.part === "lastName") {
+    return O.Some({ kind: "header", field: place.part });
   }
   if (place.part === "headline") {
     return O.Some({ kind: "header", field: "jobTitle" });
@@ -232,8 +234,9 @@ function headerAddress(place: PageTextPlace): O.Option<PageTextAddress> {
 export const HEADER_BLOCK_ID = "header";
 
 /**
- * The address of a text on the page. None for a text that the app writes. A
- * text that prints several fields (the name, the location) gives the first.
+ * The address of a text on the page. None for a text that the app writes. The
+ * location prints several fields and gives the first. The name is two texts, so
+ * it has none of its own.
  */
 export function pageTextAddress(
   resume: Resume,
@@ -295,7 +298,7 @@ function plainValue(field: Field | undefined): string {
   return field?.kind === "plain" ? field.value : "";
 }
 
-function plainText(field: Field | undefined): string {
+export function plainText(field: Field | undefined): string {
   return S.trim(plainValue(field));
 }
 

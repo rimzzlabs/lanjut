@@ -364,12 +364,16 @@
   outline: none;
   box-decoration-break: clone;
 }
-.page-field:is(:hover, :focus-visible, [aria-expanded="true"]) {
+.page-field:is(
+    :hover,
+    :focus-visible:not([data-quiet]),
+    [aria-expanded="true"]
+  ) {
   --page-field-fill: color-mix(in oklab, var(--foreground) 8%, transparent);
   background-color: var(--page-field-fill);
   box-shadow: 0 0 0 2px var(--page-field-fill);
 }
-.page-field:focus-visible {
+.page-field:focus-visible:not([data-quiet]) {
   outline: 2px solid var(--foreground);
   outline-offset: 2px;
 }

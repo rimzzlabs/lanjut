@@ -1725,7 +1725,6 @@
       "descriptionOf": "Beschreibung, {subject}",
       "details": "Details",
       "detailsOf": "Details, {subject}",
-      "fullName": "Vollständiger Name",
       "sectionTitle": "Titel des eigenen Abschnitts",
       "of": "{label}, {subject}",
       "value": "{label}: {value}",

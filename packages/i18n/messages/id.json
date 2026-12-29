@@ -1725,7 +1725,6 @@
       "descriptionOf": "Deskripsi, {subject}",
       "details": "Detail",
       "detailsOf": "Detail, {subject}",
-      "fullName": "Nama lengkap",
       "sectionTitle": "Judul bagian kustom",
       "of": "{label}, {subject}",
       "value": "{label}: {value}",

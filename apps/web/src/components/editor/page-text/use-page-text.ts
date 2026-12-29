@@ -17,7 +17,7 @@ import type {
   PageTextTarget,
   PageTextView,
 } from "./page-text-context";
-import type { PageTextEditorProps } from "./page-text-editor";
+import type { PageTextEditorProps, PageTextMove } from "./page-text-editor";
 
 // TipTap and the popovers load when the pointer or the focus comes to the
 // page, never on the editor's first paint.
@@ -49,6 +49,10 @@ function follows(from: HTMLElement, element: HTMLElement): boolean {
   return (place & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
+interface PageField extends PageTextTarget {
+  byPointer: boolean;
+}
+
 interface UsePageTextParams {
   resume: Resume;
   editable: boolean;
@@ -63,12 +67,13 @@ export function usePageText(params: UsePageTextParams) {
   const paperRef = useRef<HTMLDivElement>(null);
   // Never used twice, so a late call for a closed text finds no other one.
   const lastId = useRef(0);
-  const opensOnFocus = useRef(false);
+  const opensOnFocus = useRef<PageTextPage["opensOnFocus"]["current"]>(null);
   const [parts, setParts] = useState<PageParts | null>(null);
   const [session, setCurrent] = useState<PageTextSession | null>(null);
   const [view, setView] = useState<PageTextView | null>(null);
-  const [field, setField] = useState<PageTextTarget | null>(null);
+  const [field, setField] = useState<PageField | null>(null);
   const [restingId, setRestingId] = useState<string | null>(null);
+  const [quietId, setQuietId] = useState<string | null>(null);
 
   if (!editable && session) setCurrent(null);
   if (!editable && field) setField(null);
@@ -86,10 +91,10 @@ export function usePageText(params: UsePageTextParams) {
       lastId.current += 1;
       setCurrent({ ...request, sessionId: lastId.current });
     };
-    const openField = (target: PageTextTarget) => {
+    const openField = (target: PageTextTarget, byPointer: boolean) => {
       void prepare(setParts);
       setRestingId(null);
-      setField(target);
+      setField({ ...target, byPointer });
     };
     const live = session && view?.sessionId === session.sessionId;
     return {
@@ -97,22 +102,29 @@ export function usePageText(params: UsePageTextParams) {
       open: live ? { id: session.id, view } : null,
       fieldId: field?.id ?? null,
       restingId,
+      quietId: field?.byPointer ? field.id : quietId,
       opensOnFocus,
       start,
       openField,
-      endRest: () => setRestingId(null),
+      endRest: () => {
+        setRestingId(null);
+        setQuietId(null);
+      },
     };
-  }, [editable, resume, session, view, field, restingId]);
+  }, [editable, resume, session, view, field, restingId, quietId]);
 
   /** Closes the text. A late call for a text that is closed already does nothing. */
   const end = (ended: PageTextSession, reason: "leave" | "escape") => {
     setCurrent((current) =>
       current?.sessionId === ended.sessionId ? null : current,
     );
-    if (reason === "escape") setRestingId(isShown(ended) ? ended.id : PAPER);
+    if (reason !== "escape") return;
+    setRestingId(isShown(ended) ? ended.id : PAPER);
+    setQuietId(ended.byPointer ? ended.id : null);
   };
 
-  const step = (from: HTMLElement, direction: 1 | -1): boolean => {
+  const step = (move: PageTextMove): boolean => {
+    const { from, direction } = move;
     const others = A.reject(
       pageTexts(paperRef.current),
       (element) => element === from,
@@ -126,9 +138,10 @@ export function usePageText(params: UsePageTextParams) {
             A.last,
           );
     return O.mapWithDefault(next, false, (element) => {
-      opensOnFocus.current = true;
+      if (move.within && element.closest(move.within) === null) return false;
+      opensOnFocus.current = move.caret;
       element.focus();
-      opensOnFocus.current = false;
+      opensOnFocus.current = null;
       return true;
     });
   };
@@ -151,7 +164,10 @@ export function usePageText(params: UsePageTextParams) {
     end,
     step,
     find,
-    closeField: () => setField(null),
+    closeField: () => {
+      setQuietId(field?.byPointer ? field.id : null);
+      setField(null);
+    },
     prepare: () => void prepare(setParts),
   };
 }

@@ -285,6 +285,14 @@ describe("the plain texts of the page", () => {
     });
   });
 
+  it("gives each half of the name its own field, and the whole name none", () => {
+    expect(at("header", "lastName")).toEqual({
+      kind: "header",
+      field: "lastName",
+    });
+    expect(O.isNone(at("header", "name"))).toBe(true);
+  });
+
   it("gives none for a text that the app writes", () => {
     expect(O.isNone(at("experience-heading", "heading"))).toBe(true);
     expect(O.isNone(at("school", "context"))).toBe(true);

@@ -22,28 +22,11 @@ import type { PageTextTarget } from "./page-text-context";
 /** The inputs of the side panel for the fields that one text prints. */
 export function PageFieldInputs(props: { target: PageTextTarget }) {
   const { place, address } = props.target;
-  if (place.part === "name") return <NameInputs />;
   if (address.kind === "link") return <LinkInputs linkId={address.linkId} />;
   if (place.itemId === "phone") return <PhoneInput />;
   if (place.itemId === "email") return <EmailInputs />;
   if (place.itemId === "location") return <LocationInputs />;
   return null;
-}
-
-function NameInputs() {
-  const t = useTranslations("editor.personal");
-  return (
-    <>
-      <StoredInput
-        label={t("firstName")}
-        address={{ kind: "header", field: "firstName" }}
-      />
-      <StoredInput
-        label={t("lastName")}
-        address={{ kind: "header", field: "lastName" }}
-      />
-    </>
-  );
 }
 
 function LocationInputs() {

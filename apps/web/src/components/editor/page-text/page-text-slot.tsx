@@ -26,7 +26,7 @@ import { usePageTextWords } from "./use-page-text-label";
 const CLICK_SLOP_PX = 4;
 
 export const REST_RING =
-  "rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2";
+  "rounded-xs outline-none not-data-quiet:focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2";
 
 /** A rich text of the page: its editor while it is in use, its print otherwise. */
 export function PageTextSlot(props: ResumeTextSlotProps) {
@@ -112,12 +112,13 @@ function PageTextBox(props: PageTextProps) {
     if (resting) ref.current?.focus({ preventScroll: true });
   }, [resting]);
 
-  const open = (range: PageTextRequest["range"]) => {
+  const open = (range: PageTextRequest["range"], byPointer = false) => {
     page.start({
       ...target,
       isLine,
       className: props.className,
       range,
+      byPointer,
       viewport:
         ref.current?.closest<HTMLElement>(
           '[data-slot="scroll-area-viewport"]',
@@ -138,11 +139,11 @@ function PageTextBox(props: PageTextProps) {
       Math.hypot(at.x - pressedAt.current.x, at.y - pressedAt.current.y) >
       CLICK_SLOP_PX;
     if (onLink && !isDrag && !event.shiftKey) {
-      open(pointedRange(box, at));
+      open(pointedRange(box, at), true);
       return;
     }
     const range = selectedRange(box);
-    if (range !== "across") open(range ?? pointedRange(box, at));
+    if (range !== "across") open(range ?? pointedRange(box, at), true);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -165,6 +166,7 @@ function PageTextBox(props: PageTextProps) {
       aria-multiline={isLine ? undefined : true}
       aria-label={target.label}
       data-page-text={target.id}
+      data-quiet={page.quietId === target.id || undefined}
       tabIndex={0}
       className={cn(
         props.className,
@@ -178,7 +180,8 @@ function PageTextBox(props: PageTextProps) {
       onAuxClick={(event) => event.preventDefault()}
       onKeyDown={onKeyDown}
       onFocus={() => {
-        if (page.opensOnFocus.current) open(null);
+        const place = page.opensOnFocus.current;
+        if (place) open(place === "end" ? "end" : null);
       }}
       onBlur={page.endRest}
     >

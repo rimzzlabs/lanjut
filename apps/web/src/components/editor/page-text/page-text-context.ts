@@ -19,6 +19,8 @@ export interface PageTextRequest extends PageTextTarget {
   className: string;
   /** Null puts the caret at the start of the text. */
   range: TextRange | "end" | null;
+  /** The mouse or a finger opened it, so no ring shows when it closes. */
+  byPointer: boolean;
   /** The box that scrolls the pages. */
   viewport: HTMLElement | null;
 }
@@ -44,10 +46,12 @@ export interface PageTextPage {
   fieldId: string | null;
   /** The text that Escape or Enter left. It takes the focus back. */
   restingId: string | null;
-  /** True while Tab moves on from a text in use: the next one opens on focus. */
-  opensOnFocus: RefObject<boolean>;
+  /** The text that takes the focus back with no ring, after a mouse opened it. */
+  quietId: string | null;
+  /** Set while a key moves on from a text in use: the next one opens there. */
+  opensOnFocus: RefObject<"start" | "end" | null>;
   start: (request: PageTextRequest) => void;
-  openField: (target: PageTextTarget) => void;
+  openField: (target: PageTextTarget, byPointer: boolean) => void;
   endRest: () => void;
 }
 
