@@ -229,7 +229,7 @@
           },
           {
             "title": "Bug fixes",
-            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line."
+            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. In the code mode, bold and italic text right before a Chinese character now reads back as bold or italic."
           }
         ],
         "1_8_4": [

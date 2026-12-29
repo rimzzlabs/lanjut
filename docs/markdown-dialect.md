@@ -147,7 +147,7 @@ Other Markdown is not available, and its text stays as the person typed it:
 | A link with a scheme such as `javascript:` | Text                                |
 | A bare address such as `acme.com`          | A link to `https://acme.com`        |
 
-Bold or italic text that ends in punctuation must have a space or punctuation after it. In `**85%**的`, the closing `**` comes after "%" and before a letter, so CommonMark does not close the bold there, and the text reads back with the stars in it. Chinese text meets this most, because it puts no space between words. Write `**85%** 的`, as Chinese résumés usually set a number apart.
+Next to a Chinese, Japanese, or Korean letter, `**` and `*` open and close as in the CJK-friendly emphasis rule (`resume-md-cjk.ts`). Plain CommonMark does not close the bold in `**85%**的`, because the stars come after "%" and before a letter, and those scripts put no space between words. Here the letter counts as the boundary, so the text reads back as bold "85%". Emphasis with no such letter next to it follows CommonMark.
 
 ## Text with no field
 

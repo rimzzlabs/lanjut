@@ -8,6 +8,7 @@ import {
 import { safeHref } from "../link";
 import type { InlineRun, RichBlock } from "../rich-content";
 import { richBlocksToInterchangeMarkdown } from "./markdown";
+import { cjkFriendlyEmphasis, type InlineParserHost } from "./resume-md-cjk";
 
 // The comark side of the Markdown reader: the parser, and its nodes as the
 // rich text of a résumé. resume-md-read.ts turns those nodes into fields.
@@ -38,6 +39,7 @@ const dialect = defineComarkPlugin(() => ({
       md.disable(RULES_OFF);
       // The default percent-encodes a link, which changes what the person typed.
       md.normalizeLink = (url: string) => url;
+      cjkFriendlyEmphasis(md as unknown as InlineParserHost);
     },
   ],
 }));

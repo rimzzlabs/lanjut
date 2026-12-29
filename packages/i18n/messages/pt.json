@@ -229,7 +229,7 @@
           },
           {
             "title": "Correções",
-            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas."
+            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. No modo código, o texto em negrito ou itálico logo antes de um caractere chinês agora é lido de volta em negrito ou itálico."
           }
         ],
         "1_8_4": [
