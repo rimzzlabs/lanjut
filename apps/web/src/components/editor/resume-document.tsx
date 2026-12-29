@@ -1,7 +1,7 @@
 import type { TemplateId } from "@lanjut/resume/templates";
 import { A, D, O, pipe } from "@mobily/ts-belt";
 import { AnimatePresence } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { ResumeAnimatedBlock } from "./resume-animated-block";
 import { buildResumeBlocks } from "./resume-blocks";
@@ -25,6 +25,8 @@ interface ResumeDocumentProps {
 /** Vertical gap between stacked pages (matches the `gap-6` on the page stack). */
 const PAGE_GAP_PX = 24;
 
+const UNMEASURED: Record<string, number> = {};
+
 /**
  * Renders a résumé as exact A4 pages, reflowing content across pages as it grows.
  * Pagination is presentation-only: blocks are measured off-screen at the printable
@@ -41,11 +43,13 @@ export function ResumeDocument(props: ResumeDocumentProps) {
   const BlockView = TEMPLATE_BLOCK_VIEWS[props.template];
   const measureRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [heights, setHeights] = useState<Record<string, number>>({});
+  // Null until the first measure, which runs before the first paint.
+  const [measured, setMeasured] = useState<Record<string, number> | null>(null);
+  const heights = measured ?? UNMEASURED;
   const [availableWidth, setAvailableWidth] = useState(0);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: `blocks` and `BlockView` are deliberate re-run triggers; the ResizeObserver only fires when the layer's total size changes, which misses block-id swaps or template restyles that keep the layout size (stale height keys collapse pagination).
-  useEffect(() => {
+  useLayoutEffect(() => {
     const layer = measureRef.current;
     if (!layer) return;
 
@@ -64,7 +68,7 @@ export function ResumeDocument(props: ResumeDocumentProps) {
         }),
         D.fromPairs,
       );
-      setHeights(next);
+      setMeasured(next);
     };
 
     const observer = new ResizeObserver(measure);
@@ -79,9 +83,10 @@ export function ResumeDocument(props: ResumeDocumentProps) {
     };
   }, [blocks, BlockView]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
+    setAvailableWidth(el.clientWidth);
 
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) setAvailableWidth(entry.contentRect.width);
@@ -128,7 +133,10 @@ export function ResumeDocument(props: ResumeDocumentProps) {
         className="mx-auto"
         style={{ width: A4.widthPx * scale, height: naturalHeight * scale }}
       >
+        {/* The key drops the draft of the pages, in which no block has a height.
+            Its blocks then move to their pages with no motion. */}
         <div
+          key={measured ? "pages" : "draft"}
           className="flex flex-col gap-6"
           style={{
             width: A4.widthPx,

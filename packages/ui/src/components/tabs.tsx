@@ -27,9 +27,10 @@ const tabsListVariants = cva(
       variant: {
         default: "bg-muted",
         line: "gap-1 bg-transparent",
-        // The active tab's background is a TabsIndicator that slides between
-        // the tabs, so the tabs themselves draw no active background.
-        slide: "relative isolate bg-muted",
+        // A bar from edge to edge with a hairline under it. The line of the
+        // active tab is a TabsIndicator that slides between the tabs.
+        slide:
+          "relative w-full items-stretch rounded-none border-b p-0 group-data-horizontal/tabs:h-10",
       },
     },
     defaultVariants: {
@@ -60,6 +61,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
       className={cn(
         "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
+        "group-data-[variant=slide]/tabs-list:h-full group-data-[variant=slide]/tabs-list:rounded-none group-data-[variant=slide]/tabs-list:border-0 group-data-[variant=slide]/tabs-list:not-data-active:text-muted-foreground group-data-[variant=slide]/tabs-list:hover:bg-foreground/4 group-data-[variant=slide]/tabs-list:hover:text-foreground group-data-[variant=slide]/tabs-list:focus-visible:ring-2 group-data-[variant=slide]/tabs-list:focus-visible:ring-ring group-data-[variant=slide]/tabs-list:focus-visible:outline-none group-data-[variant=slide]/tabs-list:focus-visible:ring-inset",
         "data-active:text-foreground dark:data-active:text-foreground group-data-[variant=default]/tabs-list:data-active:bg-background dark:group-data-[variant=default]/tabs-list:data-active:border-input dark:group-data-[variant=default]/tabs-list:data-active:bg-input/30",
         "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:-bottom-1.25 group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
         className,
@@ -70,8 +72,8 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
 }
 
 /**
- * The sliding background of the active tab, for a `slide` TabsList. Place it
- * as the list's last child. It moves with the active tab's position and width
+ * The sliding line under the active tab, for a `slide` TabsList. Place it as
+ * the list's last child. It lies over the list's hairline and moves with the active tab's position and width
  * from base-ui's CSS variables, and reduced motion stops the slide.
  */
 function TabsIndicator({ className, ...props }: TabsPrimitive.Indicator.Props) {
@@ -79,7 +81,7 @@ function TabsIndicator({ className, ...props }: TabsPrimitive.Indicator.Props) {
     <TabsPrimitive.Indicator
       data-slot="tabs-indicator"
       className={cn(
-        "absolute top-(--active-tab-top) left-0 -z-10 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) rounded-md bg-background shadow-sm transition-[translate,width] duration-200 ease-out dark:border dark:border-input dark:bg-input/30",
+        "absolute -bottom-px left-0 h-0.5 w-(--active-tab-width) translate-x-(--active-tab-left) bg-foreground transition-[translate,width] duration-200 ease-out",
         className,
       )}
       {...props}

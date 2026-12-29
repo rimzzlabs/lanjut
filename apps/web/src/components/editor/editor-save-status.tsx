@@ -19,10 +19,14 @@ import { useResumeStore, useSaveStatusStore } from "@/lib/store";
 
 /** Confirms each write of the open résumé to this device, and says so plainly when one fails. */
 export function EditorSaveStatus() {
-  const ready = useResumeStore((state) => state.openStatus === "ready");
+  // The résumé before the next one is saved, so its status stays through a
+  // switch and the navbar does not change.
+  const shows = useResumeStore(
+    (state) => state.open !== null && state.openStatus !== "missing",
+  );
   const status = useSaveStatusStore((state) => state.status);
 
-  if (!ready) return null;
+  if (!shows) return null;
   if (status === "failed") return <EditorSaveFailed />;
   if (status === "outdated") return <EditorSaveOutdated />;
   if (status === "changed") return <EditorSaveConflict kind="changed" />;

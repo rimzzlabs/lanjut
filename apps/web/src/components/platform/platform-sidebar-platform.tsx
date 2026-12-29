@@ -19,16 +19,16 @@ import {
   ACTIVE_MARK_BUTTON,
   PlatformSidebarActiveMark,
 } from "./platform-sidebar-active-mark";
-import { PlatformSidebarCollapsedCreate } from "./platform-sidebar-collapsed-create";
 
 export function PlatformSidebarPlatform() {
   const pathname = usePathname();
   const view = useWorkspaceView();
   const t = useTranslations("platform.sidebar");
-  const onLibrary =
-    view === "library" && S.startsWith(pathname, WORKSPACE_PATHNAME);
+  const onWorkspace = S.startsWith(pathname, WORKSPACE_PATHNAME);
   const onTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
   const onTracker = S.startsWith(pathname, TRACKER_PATHNAME);
+  // In the editor the link names the section, and the page is the résumé's tab.
+  const workspaceCurrent = view === "editor" ? "true" : "page";
 
   return (
     <SidebarGroup id="tour-sidebar-nav">
@@ -36,18 +36,20 @@ export function PlatformSidebarPlatform() {
       <SidebarMenu>
         <SidebarMenuItem>
           <SidebarMenuButton
-            isActive={onLibrary}
+            isActive={onWorkspace}
+            aria-current={onWorkspace ? workspaceCurrent : undefined}
             tooltip={t("workspace")}
             className={ACTIVE_MARK_BUTTON}
             render={<Link href={WORKSPACE_PATHNAME} />}
           >
-            {onLibrary && <PlatformSidebarActiveMark />}
+            {onWorkspace && <PlatformSidebarActiveMark />}
             <LayoutIcon /> {t("workspace")}
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton
             isActive={onTemplates}
+            aria-current={onTemplates ? "page" : undefined}
             tooltip={t("browseTemplate")}
             className={ACTIVE_MARK_BUTTON}
             render={<Link href={TEMPLATE_PATHNAME} />}
@@ -59,6 +61,7 @@ export function PlatformSidebarPlatform() {
         <SidebarMenuItem>
           <SidebarMenuButton
             isActive={onTracker}
+            aria-current={onTracker ? "page" : undefined}
             tooltip={t("tracker")}
             className={ACTIVE_MARK_BUTTON}
             render={<Link href={TRACKER_PATHNAME} />}
@@ -67,7 +70,6 @@ export function PlatformSidebarPlatform() {
             <KanbanIcon /> {t("tracker")}
           </SidebarMenuButton>
         </SidebarMenuItem>
-        <PlatformSidebarCollapsedCreate />
       </SidebarMenu>
     </SidebarGroup>
   );

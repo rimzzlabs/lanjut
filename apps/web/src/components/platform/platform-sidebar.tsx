@@ -1,17 +1,14 @@
 import { SidebarContent, useSidebar } from "@lanjut/ui/components/sidebar";
 import { useEffect } from "react";
 import { useTranslations } from "use-intl";
-import { useWorkspaceView } from "@/hooks/use-workspace-view";
 import { APP_NAVIGATE_EVENT } from "./platform-app-router";
 import { PlatformSidebarHeader } from "./platform-sidebar-header";
 import { PlatformSidebarOther } from "./platform-sidebar-other";
 import { PlatformSidebarPlatform } from "./platform-sidebar-platform";
-import { PlatformSidebarResume } from "./platform-sidebar-resume";
 
 export function PlatformSidebar() {
   const t = useTranslations("platform.sidebar");
   const { setOpenMobile } = useSidebar();
-  const inEditor = useWorkspaceView() === "editor";
 
   // On a phone the sidebar is a sheet. A page load used to close it; a move
   // inside the app keeps the shell, so it closes when the router moves.
@@ -25,12 +22,9 @@ export function PlatformSidebar() {
 
   return (
     <SidebarContent>
-      {/* In the editor the sidebar holds only the résumés, so the person
-          stays on the one they edit. */}
       <nav aria-label={t("label")} className="flex flex-1 flex-col gap-2">
         <PlatformSidebarHeader />
-        {!inEditor && <PlatformSidebarPlatform />}
-        {inEditor && <PlatformSidebarResume />}
+        <PlatformSidebarPlatform />
         <PlatformSidebarOther />
       </nav>
     </SidebarContent>

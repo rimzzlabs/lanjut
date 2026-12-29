@@ -348,23 +348,9 @@ html[data-sidebar="collapsed"] [data-static-shell] [data-sidebar-panel] {
   flex-basis: var(--sidebar-width-icon) !important;
 }
 
-/* The Recent list of the sidebar reads storage. The head script marks on <html>
-   the number of rows it had last, and its loading rows take that number, so the
-   groups under it stay in place. With no number, the group stays out, as it
-   does with no résumé. */
-html:not([data-recent]) [data-recent-loading],
-html[data-recent="0"] [data-recent-loading],
-html[data-recent="1"] [data-recent-loading] li:nth-child(n + 2),
-html[data-recent="2"] [data-recent-loading] li:nth-child(n + 3),
-html[data-recent="3"] [data-recent-loading] li:nth-child(n + 4),
-html[data-recent="4"] [data-recent-loading] li:nth-child(n + 5),
-html[data-recent="5"] [data-recent-loading] li:nth-child(n + 6) {
-  display: none;
-}
-
-/* The library opens on the empty state or on the Continue card, and its loading
-   state holds both. The same number picks one: the card for 1 or more, and the
-   empty state for 0 and for no number. */
+/* The library opens on the empty state or on the résumé collection, and its
+   loading state holds both. The head script marks on <html> what it had last:
+   0 or no mark picks the empty state, and any other number the collection. */
 html[data-recent]:not([data-recent="0"]) [data-library-loading="empty"],
 html[data-recent="0"] [data-library-loading="some"],
 html:not([data-recent]) [data-library-loading="some"] {
@@ -726,8 +712,59 @@ html:not([data-template-open]) [data-template-view="split"] {
   }
 }
 
-/* A page of the app rises into place after a move inside the app
-   (`data-navigated`, set by the shell). A document load never sets it. */
+/* The active résumé tab joins the surface under the strip: the same color, round
+   top corners, and a concave curve at each bottom corner. Each curve reaches 1px
+   under the tab, so no hairline shows between them at a fractional width. */
+.resume-tab-joined {
+  --tab-curve: calc(var(--radius) * 0.6);
+  border-radius: var(--tab-curve) var(--tab-curve) 0 0;
+  background-color: var(--tab-surface);
+}
+.resume-tab-joined::before,
+.resume-tab-joined::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--tab-curve) + 1px);
+  height: var(--tab-curve);
+  pointer-events: none;
+}
+.resume-tab-joined::before {
+  right: calc(100% - 1px);
+  background: radial-gradient(
+    circle at 0 0,
+    transparent calc(var(--tab-curve) - 0.5px),
+    var(--tab-surface) calc(var(--tab-curve) + 0.5px)
+  );
+}
+.resume-tab-joined::after {
+  left: calc(100% - 1px);
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent calc(var(--tab-curve) - 0.5px),
+    var(--tab-surface) calc(var(--tab-curve) + 0.5px)
+  );
+}
+
+/* The row of the résumé tabs fades out over 16px where it goes on. At the end it
+   also leaves the 9px gap before the "+" empty. `useTabRowScroll` sets the two
+   widths, so a fade shrinks to nothing with what is left to scroll, and it keeps
+   the active tab clear of both. The sizes match `lib/tab-row-scroll.ts`. The
+   padding does the same for a tab that takes the keyboard focus. */
+.resume-tab-row > [data-slot="scroll-area-viewport"] {
+  --fade-before: min(1rem, var(--row-before, 0px));
+  --fade-after: min(1rem, var(--row-after, 0px));
+  --gap-after: min(0.5625rem, var(--row-after, 0px));
+  scroll-padding-inline: 1.625rem 2.1875rem;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-before),
+    #000 calc(100% - var(--gap-after) - var(--fade-after)),
+    transparent calc(100% - var(--gap-after))
+  );
+}
+
 /* The editor's preview sets each page on a desk: a hairline edge and a soft
    lift in place of the border, so the paper reads as a sheet. The border stays
    transparent, not removed, so the page keeps its exact measured width. */
@@ -765,6 +802,9 @@ html:not([data-template-open]) [data-template-view="split"] {
   filter: brightness(0.9);
 }
 
+/* A page of the app rises into place after a move from another page
+   (`data-navigated`, set by the shell). A document load never sets it, and a
+   move to another résumé keeps the editor mounted, so it does not play there. */
 @keyframes app-page-enter {
   from {
     opacity: 0;

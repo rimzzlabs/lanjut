@@ -59,17 +59,30 @@ export function queueOpenWrite<T>(task: () => Promise<T>): Promise<T> {
   return run;
 }
 
+// Writes of the open résumé that are queued or under way.
+let writes = 0;
+
+/** A write that lands is the last word only if no later edit waits for its own. */
+function landedStatus(): SaveStatus {
+  return isPersistPending() || writes > 1 ? "saving" : "saved";
+}
+
 function writeOpen(): Promise<void> {
   const open = target.read();
   if (!open) return Promise.resolve();
-  const { setStatus } = useSaveStatusStore.getState();
+  // The person can leave the résumé while its write is under way. The status
+  // then belongs to the next one.
+  const setStatus = (status: SaveStatus) => {
+    if (target.read()?.resume.id !== open.resume.id) return;
+    useSaveStatusStore.getState().setStatus(status);
+  };
   return putResumeAnnounced(open.resume, open.revision).then(
     (result) =>
       R.match(
         result,
         (written) => {
           target.wrote(written);
-          setStatus("saved");
+          setStatus(landedStatus());
         },
         (error) => setStatus(refusedStatus(error)),
       ),
@@ -78,7 +91,10 @@ function writeOpen(): Promise<void> {
 }
 
 function persistOpenNow(): Promise<void> {
-  return queueOpenWrite(writeOpen);
+  writes += 1;
+  return queueOpenWrite(writeOpen).finally(() => {
+    writes -= 1;
+  });
 }
 
 /**
@@ -93,14 +109,43 @@ const controlled = F.makeControlledDebounce(
   { delay: 500, leading: false },
 );
 
+// While the person decides what happens to unsaved work, its write waits.
+let paused = false;
+let waiting = false;
+
+function isPersistPending(): boolean {
+  return controlled.isScheduled() || waiting;
+}
+
+function schedulePersist(): void {
+  if (paused) waiting = true;
+  else controlled.schedule();
+}
+
+/** Holds the pending write back until `resumeOpenResumePersist`, or a flush. */
+export function pauseOpenResumePersist(): void {
+  paused = true;
+  if (!controlled.isScheduled()) return;
+  controlled.cancel();
+  waiting = true;
+}
+
+export function resumeOpenResumePersist(): void {
+  paused = false;
+  if (!waiting) return;
+  waiting = false;
+  controlled.schedule();
+}
+
 export function scheduleOpenResumePersist(): void {
   const { status, setStatus } = useSaveStatusStore.getState();
   if (!A.includes(BLOCKED_STATUSES, status)) setStatus("saving");
-  controlled.schedule();
+  schedulePersist();
 }
 
 /** Drops a pending write, when the open résumé is replaced or closed unsaved. */
 export function cancelOpenResumePersist(): void {
+  waiting = false;
   controlled.cancel();
 }
 
@@ -109,9 +154,28 @@ export function cancelOpenResumePersist(): void {
  * the worst-case loss window stays bounded to edits made after the last flush.
  */
 export async function flushOpenResumePersist(): Promise<void> {
-  if (!controlled.isScheduled()) return;
-  controlled.cancel();
+  if (!isPersistPending()) return;
+  cancelOpenResumePersist();
   await persistOpenNow();
+}
+
+/** Resolves once no write of the open résumé is queued or under way. */
+export async function openWritesSettled(): Promise<void> {
+  await queue;
+}
+
+/**
+ * Writes what is not saved and waits for every write under way. A write that
+ * failed is tried again. The save status then says whether the work landed.
+ */
+export async function settleOpenResumePersist(): Promise<void> {
+  const failed = useSaveStatusStore.getState().status === "failed";
+  if (failed || isPersistPending()) {
+    cancelOpenResumePersist();
+    await persistOpenNow();
+    return;
+  }
+  await openWritesSettled();
 }
 
 /**

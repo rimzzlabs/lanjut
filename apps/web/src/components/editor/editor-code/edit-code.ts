@@ -7,6 +7,7 @@ import {
   type CodeDraft,
   isCodeModeOn,
   liveDraft,
+  trackCodeRead,
   useDeveloperModeStore,
   useEditorCodeStore,
   useResumeStore,
@@ -56,7 +57,9 @@ export function editCode(text: string) {
     parsed: previous?.parsed ?? null,
     ignored: previous?.ignored ?? 0,
   });
-  void applyCodeText({ resume, text, format }).then((edit) =>
-    commit({ text, format }, resume, edit),
+  trackCodeRead(
+    applyCodeText({ resume, text, format }).then((edit) =>
+      commit({ text, format }, resume, edit),
+    ),
   );
 }

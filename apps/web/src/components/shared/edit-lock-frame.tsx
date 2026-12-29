@@ -42,10 +42,31 @@ interface EditLockNoticeProps {
   onTakeOver: () => void;
 }
 
-// Above the editor's floating Edit button (z-40, earlier in the page), so the
-// button never shows through the scrim.
+// Above the editor's floating bar and Edit button (z-30), so they never show
+// through the scrim.
 const SCRIM =
   "absolute inset-0 z-40 flex justify-center bg-background/70 p-6 backdrop-blur-xs";
+
+interface EditLockCoverProps {
+  frozen: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+/**
+ * The inert part under its scrim, with no notice: for a second region of an
+ * item whose `EditLockFrame` already shows the notice.
+ */
+export function EditLockCover(props: EditLockCoverProps) {
+  return (
+    <div className={cn("relative", props.className)}>
+      <div inert={props.frozen} className="contents">
+        {props.children}
+      </div>
+      {props.frozen && <div className={SCRIM} />}
+    </div>
+  );
+}
 
 /**
  * Wraps a résumé or a profile that one window edits at a time. While another

@@ -36,7 +36,7 @@ export function EditorSectionListSkeleton() {
 
 function EditorSectionRowSkeleton(props: { label: string; toggle: boolean }) {
   return (
-    <div className="flex h-13.75 items-center gap-3 border-b pr-4 pl-10.25">
+    <div className="flex h-13.75 items-center gap-3 border-b px-4">
       <Skeleton className="size-4" />
       <Skeleton className={cn("h-4", props.label)} />
       <div className="ml-auto flex items-center gap-4">

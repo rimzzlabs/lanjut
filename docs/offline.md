@@ -51,7 +51,7 @@ Each build writes a new `sw.js` when any file changes. The browser checks `sw.js
 
 The service worker keeps the cache of the previous build and deletes all older ones. A window that still runs the previous build can then load its lazy chunks, which the server no longer has after a deploy.
 
-The app pages differ on each build, because Astro gives each island a random id and the sidebar skeleton draws random widths. Those pages download again after each deploy.
+The app pages differ on each build, because Astro gives each island a random id. Those pages download again after each deploy.
 
 ## Registration
 

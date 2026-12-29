@@ -7,7 +7,8 @@ import {
 import { S } from "@mobily/ts-belt";
 import { type PropsWithChildren, useMemo } from "react";
 import { useLocale } from "use-intl";
-import { Router, useLocation } from "wouter";
+import { Router, useLocation, useRouter } from "wouter";
+import { useGuardedLocation } from "@/hooks/use-guarded-location";
 import {
   type AppRouter,
   AppRouterContext,
@@ -15,14 +16,20 @@ import {
 } from "@/i18n/navigation";
 import { scrollPageToTop } from "@/lib/page-scroll";
 import {
+  editorIdOf,
+  isPageMove,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
   WORKSPACE_PATHNAME,
 } from "@/lib/routes";
+import { guardSwitch } from "@/lib/store/leave-guard-store";
 
-/** Fired after the app moves to another of its pages. */
+/** Fired after each move inside the app, one to another résumé included. */
 export const APP_NAVIGATE_EVENT = "lanjut:navigate";
+
+/** Fired after a move that puts another page in the panel. */
+export const APP_PAGE_EVENT = "lanjut:page";
 
 function isAppPathname(pathname: string) {
   return (
@@ -46,11 +53,19 @@ function createAppRouter(locale: Locale, navigate: Navigate): AppRouter {
         isAppPathname(stripLocale(url.pathname))
       );
     },
+    // A move to another résumé waits until the open one is saved.
     go(href, replace) {
       const url = new URL(href, window.location.href);
-      navigate(`${stripLocale(url.pathname)}${url.search}`, { replace });
-      if (!replace) scrollPageToTop();
-      window.dispatchEvent(new Event(APP_NAVIGATE_EVENT));
+      const pathname = stripLocale(url.pathname);
+      return guardSwitch(editorIdOf(pathname), () => {
+        const from = stripLocale(window.location.pathname);
+        navigate(`${pathname}${url.search}`, { replace });
+        if (!replace) scrollPageToTop();
+        window.dispatchEvent(new Event(APP_NAVIGATE_EVENT));
+        if (isPageMove(from, pathname)) {
+          window.dispatchEvent(new Event(APP_PAGE_EVENT));
+        }
+      });
     },
   };
 }
@@ -63,9 +78,17 @@ function createAppRouter(locale: Locale, navigate: Navigate): AppRouter {
 export function PlatformAppRouter(props: PropsWithChildren) {
   const locale = useLocale() as Locale;
   const base = locale === routing.defaultLocale ? "" : `/${locale}`;
+  // A router with its own hook drops what it inherits, and the build has no
+  // address bar, so the path of the page goes along.
+  const { ssrPath, ssrSearch } = useRouter();
 
   return (
-    <Router base={base}>
+    <Router
+      base={base}
+      hook={useGuardedLocation}
+      ssrPath={ssrPath}
+      ssrSearch={ssrSearch}
+    >
       <PlatformAppNavigation locale={locale}>
         {props.children}
       </PlatformAppNavigation>

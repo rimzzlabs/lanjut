@@ -95,6 +95,7 @@ function TargetAction(props: {
           props.item.preset.layout,
           presetLook(props.item.preset),
         );
+        setApplying(false);
       }}
     >
       <span className="max-w-48 truncate">

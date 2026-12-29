@@ -86,9 +86,13 @@
         "title": "Pratinjau langsung",
         "content": "Ini pratinjau langsung kamu, persis seperti yang bakal diekspor. Update otomatis pas kamu ngetik dan langsung tersimpan di browser ini."
       },
+      "tabs": {
+        "title": "CV yang terbuka",
+        "content": "Setiap CV yang terbuka punya tab. Pindah antar tab, geser untuk mengubah urutannya, tutup dengan tombol x, atau tekan + untuk membuka CV lain atau membuat yang baru. Menutup tab nggak pernah menghapus CV."
+      },
       "readiness": {
         "title": "Kesiapan",
-        "content": "Bilah ini nunjukin seberapa siap CV kamu untuk dikirim. Buka buat lihat yang masih kurang, lalu pilih satu poin buat langsung ke kolomnya. Cuma tulisan kamu sendiri yang dihitung, bukan isi contoh."
+        "content": "Bilah ini nunjukin seberapa siap CV kamu untuk dikirim. Buka buat lihat yang masih kurang, lalu pilih satu poin buat langsung ke kolomnya. Cuma tulisan kamu sendiri yang dihitung, bukan isi contoh. Urungkan, ulangi, dan urutan bagian ada di sebelahnya."
       },
       "sections": {
         "title": "Tab Konten",
@@ -112,9 +116,13 @@
         "title": "Pratinjau langsung",
         "content": "Ini pratinjau langsung kamu, persis seperti yang bakal diekspor. Update otomatis pas kamu ngetik dan langsung tersimpan di browser ini."
       },
+      "tabs": {
+        "title": "CV yang terbuka",
+        "content": "Setiap CV yang terbuka punya tab. Pindah antar tab, geser untuk mengubah urutannya, tutup dengan tombol x, atau tekan + untuk membuka CV lain atau membuat yang baru. Menutup tab nggak pernah menghapus CV."
+      },
       "readiness": {
         "title": "Kesiapan",
-        "content": "Bilah ini nunjukin seberapa siap CV kamu untuk dikirim. Buka buat lihat yang masih kurang, lalu pilih satu poin buat langsung ke kolomnya. Cuma tulisan kamu sendiri yang dihitung, bukan isi contoh."
+        "content": "Bilah ini nunjukin seberapa siap CV kamu untuk dikirim. Buka buat lihat yang masih kurang, lalu pilih satu poin buat langsung ke kolomnya. Cuma tulisan kamu sendiri yang dihitung, bukan isi contoh. Urungkan, ulangi, dan urutan bagian ada di sebelahnya."
       },
       "edit": {
         "title": "Buka editor",
@@ -190,6 +198,10 @@
           {
             "title": "Template sesuai bidangmu",
             "description": "Cari template berdasarkan bidang kerja, dari software sampai kesehatan. Tiap template nunjukin contoh résumé dari bidang itu, lengkap dengan warna dan font-nya."
+          },
+          {
+            "title": "Kerjakan beberapa CV sekaligus",
+            "description": "Editor sekarang punya tab, seperti browser. Setiap CV terbuka di tabnya sendiri, dan tombol + di sampingnya membuka CV yang tersimpan atau membuat CV baru. Lanjut menyimpan sebelum kamu pindah tab dan bertanya dulu sebelum menutup tab yang belum tersimpan. Tab kamu tetap ada setelah halaman dimuat ulang. Geser tab untuk mengubah urutannya, klik dua kali sebuah tab untuk mengganti namanya, atau klik kanan untuk menduplikat atau menghapus CV."
           },
           {
             "title": "Workspace dan Pengaturan",
@@ -904,13 +916,6 @@
       "myResume": "CV Saya",
       "pages": "Halaman",
       "settings": "Pengaturan",
-      "createResume": "Buat CV",
-      "itemMenu": "Menu",
-      "modify": "Ubah <b>{title}</b>",
-      "rename": "Ganti nama",
-      "duplicate": "Duplikat",
-      "copyOf": "Salinan dari {title}",
-      "delete": "Hapus",
       "label": "Navigasi aplikasi",
       "feedback": "Kirim masukan",
       "version": "Versi {version}",
@@ -1813,6 +1818,49 @@
       "outdatedBody": "Tab ini masih jalan di versi lama, jadi perubahan terakhirmu nggak disimpan. Dengan begitu, perubahan dari versi baru tetap aman. Segarin halaman buat update aplikasinya dan lanjut edit.",
       "outdatedBodyOffline": "Tab ini masih jalan di versi lama, jadi perubahan terakhirmu nggak disimpan. Dengan begitu, perubahan dari versi baru tetap aman. Nyalain internet dulu, terus segarin halaman buat update aplikasinya.",
       "refresh": "Segarkan"
+    },
+    "resumeTabs": {
+      "label": "CV yang terbuka",
+      "close": "Tutup {title}",
+      "add": "Buka atau buat CV",
+      "new": "CV baru",
+      "search": "Cari CV",
+      "saved": "CV tersimpan",
+      "lastEdited": "Terakhir diedit {time}",
+      "isOpen": "Terbuka",
+      "noMatch": "Nggak ada CV yang cocok dengan \"{query}\".",
+      "moveLeft": "Geser ke kiri",
+      "moveRight": "Geser ke kanan",
+      "moved": "{title}: tab {position} dari {total}",
+      "renameFailed": "Nama baru gagal disimpan, jadi nama lama tetap dipakai.",
+      "duplicateFailed": "Salinannya gagal disimpan, jadi nggak ada CV baru."
+    },
+    "leave": {
+      "close": {
+        "title": "Tutup “{title}”?",
+        "stay": "Biarkan tab terbuka",
+        "drop": "Tutup tanpa menyimpan",
+        "save": "Simpan dan tutup",
+        "leave": "Tutup tab"
+      },
+      "switch": {
+        "title": "Tinggalkan “{title}”?",
+        "stay": "Lanjut mengedit",
+        "drop": "Pindah tanpa menyimpan",
+        "save": "Simpan dan lanjut",
+        "leave": "Lanjut"
+      },
+      "reason": {
+        "saving": "Perubahan terakhirmu belum tersimpan.",
+        "failed": "Browser ini gagal menyimpan perubahan terakhirmu. Penyimpanan bisa jadi penuh atau diblokir.",
+        "outdated": "Tab ini memakai versi Lanjut yang lama, jadi perubahan terakhirmu nggak bisa disimpan.",
+        "changed": "Jendela lain mengubah CV ini, jadi perubahan terakhir di sini nggak bisa disimpan.",
+        "deleted": "Jendela lain menghapus CV ini, jadi perubahan terakhir di sini nggak bisa disimpan.",
+        "code": "Ada teks di kode yang belum diterapkan Lanjut karena ada kesalahan di dalamnya.",
+        "saved": "Perubahanmu sekarang sudah tersimpan."
+      },
+      "dropNote": "Kalau kamu lanjut tanpa menyimpan, perubahan itu hilang. Yang sudah tersimpan tetap aman.",
+      "saveFailed": "Gagal menyimpan, jadi CV ini tetap terbuka."
     },
     "readiness": {
       "percent": "{percent}% siap",

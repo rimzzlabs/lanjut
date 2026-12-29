@@ -1,13 +1,21 @@
 import { resolveTemplateId } from "@lanjut/resume/templates";
 import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode, useMemo } from "react";
+import {
+  type PropsWithChildren,
+  type ReactNode,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useDocumentStage } from "@/hooks/use-document-stage";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { useResumeStore } from "@/lib/store";
 import { EditorPreviewSkeleton } from "./editor-preview-skeleton";
 import { ResumeDocument } from "./resume-document";
 import { resumeToPreview } from "./resume-to-preview";
 
-const ENTER_REDUCED = { opacity: 0 };
+const FADE_FROM = { opacity: 0 };
 const ENTER_FROM = { opacity: 0, y: 32 };
 
 /**
@@ -15,51 +23,67 @@ const ENTER_FROM = { opacity: 0, y: 32 };
  * owns loading the document (`useEditorResume`), so this only reads `open` and
  * projects it through the `resumeToPreview` adapter into the résumé's template.
  *
- * The paper is keyed by résumé id: entering a résumé (first load or switching
- * via the sidebar) animates it in, while in-place edits never remount it.
+ * The first résumé enters with a rise. After that the paper stays on the desk:
+ * another résumé takes its place in one frame, and in-place edits never
+ * remount it.
  */
 export function EditorResumePreview() {
   const open = useResumeStore((state) => state.open);
-  const openStatus = useResumeStore((state) => state.openStatus);
+  const loading = useDocumentStage() === "loading";
   const preview = useMemo(() => (open ? resumeToPreview(open) : null), [open]);
-  // EditorPanels shows a missing résumé in place of the whole editor.
-  const missing = openStatus === "missing";
+  const [entered, setEntered] = useState(false);
 
   return (
     <AnimatePresence mode="wait">
-      {!missing && (!open || !preview) && (
+      {loading && (
         <PreviewFade key="skeleton">
           <EditorPreviewSkeleton />
         </PreviewFade>
       )}
-      {!missing && open && preview && (
-        <PreviewEnter key={open.id}>
-          <PreviewContentReveal>
-            <div data-template={resolveTemplateId(open.templateId)}>
-              <ResumeDocument
-                resume={preview}
-                template={resolveTemplateId(open.templateId)}
-              />
-            </div>
-          </PreviewContentReveal>
+      {!loading && (
+        <PreviewEnter
+          key="paper"
+          first={!entered}
+          onEntered={() => setEntered(true)}
+        >
+          {open && preview && (
+            <PreviewPaper key={open.id}>
+              <div data-template={resolveTemplateId(open.templateId)}>
+                <ResumeDocument
+                  resume={preview}
+                  template={resolveTemplateId(open.templateId)}
+                />
+              </div>
+            </PreviewPaper>
+          )}
         </PreviewEnter>
       )}
     </AnimatePresence>
   );
 }
 
-function PreviewEnter(props: { children: ReactNode }) {
+interface PreviewEnterProps {
+  /** The first résumé of this visit. A later one, after a slow load, only fades. */
+  first: boolean;
+  onEntered: () => void;
+  children: ReactNode;
+}
+
+/**
+ * The first résumé rises as a blank sheet (`ResumePage`'s paper style), and its
+ * text fades in once the sheet has settled. The blank sheet stays under the
+ * pages, so the desk is never empty between two résumés.
+ */
+function PreviewEnter(props: PreviewEnterProps) {
   const reduceMotion = useReducedMotionPreference();
+  const rises = props.first && !reduceMotion;
 
   return (
     <motion.div
-      initial={reduceMotion ? ENTER_REDUCED : ENTER_FROM}
+      className="relative"
+      initial={rises ? ENTER_FROM : FADE_FROM}
       animate={{ opacity: 1, y: 0 }}
-      exit={{
-        opacity: 0,
-        y: reduceMotion ? 0 : -12,
-        transition: { duration: 0.12, ease: "easeIn" },
-      }}
+      exit={{ opacity: 0, transition: { duration: 0.12, ease: "easeIn" } }}
       transition={{
         type: "spring",
         stiffness: 320,
@@ -68,20 +92,6 @@ function PreviewEnter(props: { children: ReactNode }) {
         opacity: { duration: 0.25, ease: "easeOut" },
       }}
     >
-      {props.children}
-    </motion.div>
-  );
-}
-
-/**
- * ResumeDocument paints unpaginated on mount, then reflows once its measurement
- * effects fire, a visible flicker if it happens mid-entrance. A blank sheet
- * (matching ResumePage's paper style) rides the slide instead, and the real
- * content fades in over it only after the entrance has settled.
- */
-function PreviewContentReveal(props: { children: ReactNode }) {
-  return (
-    <div className="relative">
       <div
         aria-hidden
         data-slot="paper-sheet"
@@ -89,14 +99,29 @@ function PreviewContentReveal(props: { children: ReactNode }) {
       />
       <motion.div
         className="relative"
-        initial={{ opacity: 0 }}
+        initial={props.first && FADE_FROM}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.2, duration: 0.4, ease: "easeOut" }}
+        onAnimationComplete={props.onEntered}
       >
         {props.children}
       </motion.div>
-    </div>
+    </motion.div>
   );
+}
+
+/** The pages of one résumé. Each one starts at its top. */
+function PreviewPaper(props: PropsWithChildren) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // The scroll position belongs to the browser.
+  useLayoutEffect(() => {
+    ref.current
+      ?.closest('[data-slot="scroll-area-viewport"]')
+      ?.scrollTo({ top: 0, behavior: "instant" });
+  }, []);
+
+  return <div ref={ref}>{props.children}</div>;
 }
 
 function PreviewFade(props: { children: ReactNode }) {

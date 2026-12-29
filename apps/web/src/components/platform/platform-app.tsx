@@ -18,7 +18,6 @@ import { PlatformWorkspaceSkeleton } from "@/components/platform/platform-worksp
 import { AppProviders } from "@/components/shared/app-providers";
 import type { IslandProps } from "@/components/shared/providers";
 import { TrackerSkeleton } from "@/components/tracker/tracker-skeleton";
-import { useEditorId } from "@/hooks/use-editor-id";
 import type { WorkspaceView } from "@/hooks/use-workspace-view";
 import {
   PROFILE_PATHNAME,
@@ -186,11 +185,11 @@ function PlatformAppPage(props: { page: AppPage }) {
 }
 
 function PlatformAppPageView(props: { page: AppPage }) {
-  const id = useEditorId();
-
   if (props.page === "templates") return <PlatformTemplates />;
   if (props.page === "profiles") return <PlatformProfiles />;
   if (props.page === "tracker") return <TrackerPage />;
   if (props.page === "library") return <PlatformWorkspace />;
-  return <EditorWorkspace key={id} />;
+  // No key: the editor stays mounted when the résumé changes, and each part
+  // that holds state for one résumé keys itself.
+  return <EditorWorkspace />;
 }

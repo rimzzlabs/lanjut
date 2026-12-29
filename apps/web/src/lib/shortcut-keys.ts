@@ -1,5 +1,5 @@
 /** True on macOS, iPadOS, and iOS, where shortcuts use ⌘ in place of Ctrl. */
-function isApplePlatform(): boolean {
+export function isApplePlatform(): boolean {
   if (typeof navigator === "undefined") return false;
   return /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
 }

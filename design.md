@@ -60,8 +60,7 @@ editorial
   `/workspace` and
   `/workspace/<id>` are one file with a static shell for each, and the head script shows
   the one for the address. A saved collapsed sidebar is the icon rail from the first
-  paint. The editor sidebar's résumé list loads as the number of rows it had on the last
-  visit, so the groups under it stay in place, and it stays out on a first visit.
+  paint.
   The library loads on the block it had on the last visit, the résumé collection or
   the empty state, and the empty state shows its message only after the app reads the
   résumés.
@@ -90,23 +89,23 @@ editorial
   screen, and the toggle opens the sidebar sheet. The page scrolls
   inside the panel (`PlatformPageScroll`), not the window. After a move inside the
   app, the new page rises 6px and fades in over `--motion-3` (`app-page-enter`, on
-  the panel's `data-navigated`); a document load does not play it. Collapsed on
-  desktop, the sidebar folds to a rail of icons with tooltips. The résumé list hides
-  there, and a create button takes its place. Open, the sidebar is as wide as the
+  the panel's `data-navigated`); a document load does not play it, and a move from one
+  résumé to another does not either. Collapsed on
+  desktop, the sidebar folds to a rail of icons with tooltips, the same items as the open
+  sidebar. Open, the sidebar is as wide as the
   viewport allows: 13rem on a small laptop up to 18rem on a wide screen. Drag its
   edge to widen it, up to a quarter of the window (30rem at most), or drag it past
   its smallest width to fold it.
-- The active sidebar item, a page or the open résumé, sits on a raised mark: the
+- The active sidebar item sits on a raised mark: the
   white in light (8% white in dark) with a faint ring and a small shadow, its icon in
   `primary-ink` (`PlatformSidebarActiveMark`). Every item shares one motion layout
   id, so the mark slides to the next item with a spring.
-- The sidebar is one column of labeled groups. On the library and the template
-  page: the wordmark, then Pages (Workspace and Templates). Profiles has no sidebar item, because the navbar's profile menu covers it.
-  In the editor the sidebar narrows to the task: "My Resume" with every résumé of the active profile, newest first. With no résumé
-  saved, that list is left out, not shown empty. Under them, in the same flow:
-  Other (Guide and Send feedback). A résumé's menu
-  offers Delete even while it is open; deleting the open résumé returns to the
-  library first.
+- The sidebar is one column of labeled groups, the same on every page: the wordmark,
+  then Pages (Workspace, Browse Template, and Job tracker), then Other (Guide and Send feedback). Profiles has no sidebar item, because the navbar's profile menu covers it.
+  In the editor the Workspace item stays active, because the résumé's address is under
+  it, and it leads back to the library, on the icon rail and in the phone sheet too.
+  Its `aria-current` is `true` there, not `page`: the tab of the résumé is the page. The
+  sidebar lists no résumés. The tabs hold the open ones, and the library holds all.
 - The sidebar footer holds Settings on every page (`PlatformSidebarSettings`): a
   large `SidebarMenuButton` with a primary gear tile, "Settings", the version under
   it, and a vertical dots icon. It opens a popover to its right (above it in the
@@ -122,7 +121,7 @@ editorial
   opens. A tour only points. The spotlight blocks clicks on its target, and the page
   under the card is inert, sheets included, so no step can open a sheet or a menu.
   Focus moves to the card's primary button on each step. The editor tour walks the
-  preview, the readiness bar, then the four tabs; below `xl` it shows the Edit
+  preview, the résumé tabs, the floating bar with the readiness, then the four tabs of the side panel; below `xl` it shows the Edit
   button before the tabs. Below `md`, where the
   sidebar is a sheet, the library tour's two sidebar steps point at the menu
   button in the navbar and leave the sheet closed. The profiles tour walks the
@@ -131,7 +130,7 @@ editorial
   the list and says where Backup is (a step's `narrow` form, beside its `phone`
   form below `md`). Below `sm` the two header buttons split the row, so every
   card stays on screen.
-- The navbar holds the sidebar trigger, the breadcrumb, and the save state on the
+- The navbar holds the sidebar trigger, the breadcrumb, and in the editor the save state on the
   left; below `md` the breadcrumb hides. On the right it holds two 36px controls only: the GitHub link, a ghost
   button in muted text (icon only below `md`), and the profile menu. The profile menu is the active profile's avatar
   (photo or initials) with a small round switch badge (two arrows) at its lower
@@ -163,7 +162,7 @@ editorial
   becomes active). A deleted active profile hands over to the next profile in
   the list, else the one before it (`nextActiveId`). With one profile, the list
   does not show. Add new profile sits last. Every action closes the popover. A profile is a workspace:
-  switching it changes the library, the editor's résumé list, and the template preview to that
+  switching it changes the library, the editor's résumé tabs, and the template preview to that
   profile's résumés, and a new résumé joins it.
 - A profile has no name field: the person's first and last name name it
   (`profileDisplayName`), and the first name is required. A profile saved
@@ -330,17 +329,86 @@ editorial
   narrow card is less round than a wide one and the nested corners stay concentric.
 - The editor is `/workspace/<id>`, served by the same page as the
   library. It shows the **Workbench-minimal** editor surface inside the platform
-  shell. When the résumé does not exist, the not-found message takes the whole
-  panel, with no side panel, edit sheet, or undo keys. From `xl`, the side panel
+  shell. When the résumé does not exist, the not-found message sits under
+  the tabs, with no side panel, edit sheet, or undo keys. From `xl`, the side panel
   holds a width in rem, so a wide screen gives its extra room to the page preview.
   It opens at 29% of the window, from 22rem to 28rem, and drags from 22rem to 40rem.
   It keeps its width when the window resizes. The tabs are Content, Layout,
-  Styling, and Document, and fill the panel's width.
+  Styling, and Document. They share the panel's width equally, each with its label in the
+  middle, and only a label longer than its share takes more.
+- The résumé tabs (`ResumeTabStrip`) are a 40px strip above the document, with 36px tabs at its bottom. In the forms
+  from `xl` it is as wide as the preview, and the side panel stands beside it at full
+  height. In the code mode it spans the editor. The strip is the darker surface
+  (`border` in light, `background` in dark). The tab on screen has the exact color of
+  the surface under it (`muted` for the desk, `card` for the code toolbar) and joins it
+  with no line: round top corners, and a small concave curve at each bottom corner
+  (`.resume-tab-joined`). A band of the desk's color stays under the strip, so the paper
+  never scrolls up against the tab. Under the scrim of a frozen résumé the tab takes
+  the scrim's mix. The other tabs have no box: muted text, with a soft fill on hover.
+- A tab is a document icon and the title in one color (the joined shape alone marks the
+  tab on screen, so the icon takes no accent), as wide as the title up to 14rem (10rem below
+  `sm`), then the title truncates. It is a link in a labeled `nav`, with `aria-current`
+  on the one on screen, because each résumé has an address. Its close button sits
+  beside the link, never inside it. It shows on the active tab. On another tab it shows
+  on hover and on keyboard focus, in space that is always kept, and a touch screen
+  shows none until the tab is active. A middle click closes a tab. The row scrolls
+  sideways with no scroll bar (a plain mouse wheel moves it too), and the active tab
+  scrolls into view, at once under reduced motion. The "+" follows the last tab: a plain
+  muted icon in a 28px rounded square, on the center line of the titles, 9px after the side of the
+  tab in every state. The square has no fill at rest, one soft shade on hover, on keyboard focus,
+  and while its menu is open (6% of the text color, as on an inactive tab). It stays visible. The active tab always shows whole, with both curves
+  (`useTabRowScroll`): after a move, and after each change of a width (the strip, a title, a
+  new or closed tab). A scroll by hand stays where the person leaves it. Where the row goes
+  on, it fades out over 16px (`.resume-tab-row`), and at the end it stops 9px before the "+". On
+  a strip with less room than a tab, the tab gets narrower. The Form/Code switch, the icons, the titles, the close buttons, and the "+"
+  share one center line. After a close the focus goes to the neighbor, right first, then
+  left, and to the page after the last tab. The static shell and the loading state
+  show one blank tab.
+- A drag moves a tab along the row (`ResumeTabSortable`). It starts after 5px sideways, with the
+  mouse only, because a finger scrolls the row and a long press opens the menu. The tab stays in the
+  row, clear of the fades and the "+", and the others move aside once its front edge passes their
+  middle. It keeps its look and lies on top: the tab on screen with both curves, another tab with its
+  hover fill, opaque. No shadow, no tilt. It follows the pointer with no delay, and after the drop or
+  Escape it glides to its place on top of the others (`useTabGlide`). All tabs move over
+  `--motion-2` with `--ease-snappy`, by transform only, from where they are at that moment. At an end of the row, the row scrolls. A drag opens no
+  résumé, and Escape puts the tab back. Without a mouse, "Move left" and "Move right" in the tab menu, or
+  Alt+Shift+Left and Right on a tab, move it one place with the same glide. The focus stays on it, and a screen reader
+  hears the new position. Under reduced motion the tabs change places at once.
+- The "+" opens a popover under it (`ResumeTabAdd`), with the quiet look of the tab menu: one
+  surface, one inset, the same groups and separators (`DropdownMenuGroup`: 4px on each side of a group), and no accent but the focus ring. It
+  holds "New résumé", which opens the create sheet, then the saved résumés of the active profile that
+  have no tab, the last edited first: a document icon, the title, and
+  "Last edited 28m ago" under it in small muted text, 44px for the two lines. A click opens one in
+  a new tab at the end. With more than seven to choose from, a search field comes first. A search
+  finds open résumés too, with "Open" in the second line, and a click goes to their tab. One muted line says when
+  nothing matches. When every résumé is open, or none is saved, there is no popover: a click
+  opens the create sheet, and the name of the "+" says "New résumé". The popover is 14rem wide. The list shows five rows and a half, then it scrolls. The arrow keys
+  move through the field and the rows. After a pick the focus goes to the tab of the résumé, and
+  Escape gives it back to the "+". The "+" works while the résumé is frozen or missing.
+- A switch between résumés changes the document and nothing around it. The navbar, the strip, the
+  floating bar, and the side panel keep their place, and the panel keeps its width, its tab,
+  and its scroll position. The old résumé stays on screen, inert, until the new one is read, and
+  the new one takes its place in one frame, with no slide and no fade. It starts at its
+  top. Skeletons show only after 300ms. The first résumé of a visit still rises onto the desk.
+- A double click on a tab, or F2 on a focused one, turns its title into a text field with
+  all of it selected (`ResumeTabRename`). The tab is the field: the text keeps its place,
+  font, and color, with no box and no ring. A 1px `muted-foreground` line under it marks
+  the edit, and turns `destructive` for a name that breaks a rule. The old title under the
+  field keeps the tab's width. Enter or a click outside saves, and Escape
+  cancels. An empty or unchanged name brings the old title back. A name that breaks a
+  rule says why in a toast, and Enter leaves the field open. A right click, a long press,
+  or the menu key opens a `ContextMenu`: Rename and Duplicate, a rule, Close, a rule,
+  Delete. It does not open the résumé. A copy opens in a tab beside its original.
+  Delete uses the library's dialog and Undo toast, and the next tab takes over.
+- Unsaved work opens an `AlertDialog` (`EditorLeaveDialog`): when its tab closes, or
+  when another résumé would replace it and the save failed. The first button keeps
+  the work and has the focus, then a destructive one drops the edits, then the
+  primary one saves and goes on. The save button stays out where a save cannot work.
+  One line says why the work is not saved, and a failed save says so in the dialog.
 - With Developer mode on, the editor has a code mode. A Form/Code `SegmentedControl`
-  is the first item of the bar at the top left of the editor: the preview bar in the
-  forms, and the code toolbar in the code mode. It is never in the navbar, and
-  nothing that changes width comes before it, so it does not move. The code toolbar
-  spans the editor. After the Form/Code switch it holds the view switch, three icon
+  is the first item of the tab strip, before the tabs, in both modes. Nothing comes
+  before it, so it does not move. The code toolbar lies under the strip, on `card`, and
+  spans the editor. It holds the view switch, three icon
   segments with a tooltip each (code, split, preview), and at its right edge the
   format `Select` (Markdown, YAML, JSON). In a split the code is the main panel on
   the left and the page is on the right, each from 30% of the width. Below `xl` a
@@ -388,6 +456,8 @@ editorial
   as the row opens. A row does not underline on hover. The open section's icon
   takes `primary-ink`. A section hidden from the résumé greys its title. A
   dragged row lifts on a shadow and a hairline ring and folds to its header.
+  The section icons and the Custom Section button share one 1rem inset. The drag grip sits inside that inset. It shows on hover and on keyboard focus,
+  and always on a touch screen.
 - The Content tab's forms follow the panel's width, not the window's. When a
   form is 28rem wide or more (the panel at about 30rem), paired fields sit side
   by side: company and location, context and website, and issuer and
@@ -426,18 +496,26 @@ editorial
   import", the parser's syntax error, or the first three fields that do not match.
   On a blank résumé it offers Import. Otherwise it offers Replace this resume and
   Create a new resume, as a file import does.
-- A bar above the page preview holds the readiness meter: a label ("60%
-  ready", then "Ready to send"; "60%" alone on a phone) beside a thin `Progress`
-  bar that fills the preview's width. At its right edge, on every screen, sit undo,
-  redo, a rule, and the Section order menu (Experience first, Skills first). The
-  undo and redo tooltips show their keys in `Kbd` (⌘Z and ⇧⌘Z on Apple systems,
-  Ctrl+Z and Ctrl+Shift+Z elsewhere, from `shortcutKeys`). The
+- A floating bar over the preview, at its bottom center, holds the readiness: a label
+  ("60% ready", then "Ready to send"; "60%" alone where the preview is narrow) beside a short
+  `Progress` bar, then undo, redo, a rule, and the Section order menu (Experience first,
+  Skills first). It is a raised pill on `card` (`EditorFloatingBar`), 40px high like the
+  Edit button, with the hairline ring of the popovers. Its popovers open upward. The undo and redo tooltips show their keys in `Kbd` (⌘Z and ⇧⌘Z on Apple
+  systems, Ctrl+Z and Ctrl+Shift+Z elsewhere, from `shortcutKeys`). The
   menu marks the order the sections follow, and none after a manual drag. They
-  live only there; in the edit sheet
-  below `xl`, the tabs start under the close button, with a gap. The bar stays in
-  place, and only the page scrolls under it. The four tabs (Content, Layout,
-  Styling, Document) use the `slide` tab list: the active tab's background is a
-  `TabsIndicator` that slides to the next tab, and reduced motion moves it at once.
+  live only there. The bar stays in place while the pages scroll, and 6rem of desk under
+  the last page keep it clear of the résumé. It follows the width of the preview, not of the window: the meter and the long
+  label go below 36rem. Below `xl` the Edit button shares its row, and the bar moves
+  left where the two would meet. Dialogs, sheets, and the scrim of a frozen résumé lie
+  over it. The four tabs of the side panel (Content, Layout, Styling, Document) use the `slide`
+  tab list: a 40px bar from edge to edge, directly under the navbar, with a hairline
+  whose lower edge meets the lower edge of the résumé tabs. The tabs share the width, and a long
+  label takes more than its share before it is cut. The active tab has the normal text
+  color and a 2px `foreground` line (`TabsIndicator`) that slides to the next tab, and
+  reduced motion moves it at once. These tabs change the tools, so they never take the
+  joined look of the résumé tabs. In the edit sheet, the bar starts 8px under the close
+  button. The bar is always the first row of the panel. An
+  import notice shows under it on every tab, and only the content below makes room.
   The label opens a popover with ten checks. Each check opens its section on the
   Content tab and focuses its field. Below `xl`, it opens the edit sheet first. Personal
   Information, Summary, Experience, Education, and Skills carry a mark beside

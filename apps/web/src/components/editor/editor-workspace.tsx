@@ -1,4 +1,7 @@
-import { EditLockFrame } from "@/components/shared/edit-lock-frame";
+import {
+  DocumentStageContext,
+  useAddressedStage,
+} from "@/hooks/use-document-stage";
 import { useEditLock } from "@/hooks/use-edit-lock";
 import { useEditorId } from "@/hooks/use-editor-id";
 import type { EditLockHooks } from "@/lib/edit-lock";
@@ -23,25 +26,22 @@ export function EditorWorkspace() {
   return <EditorLockedWorkspace id={id} />;
 }
 
-/** One window edits a résumé at a time: another window that opens it is frozen. */
+/**
+ * One window edits a résumé at a time: another window that opens it is frozen.
+ * `EditorPanels` freezes the document and the side panel, never the tabs, so
+ * the person can always go to another résumé. The editor stays mounted when the
+ * address moves to another one, and the lock follows the id.
+ */
 function EditorLockedWorkspace(props: { id: string }) {
   const lock = useEditLock("resume", props.id, RESUME_LOCK);
+  const stage = useAddressedStage(props.id);
 
   return (
-    <>
-      <EditLockFrame
-        item="resume"
-        frozen={lock.frozen}
-        taking={lock.taking}
-        onTakeOver={lock.takeOver}
-        centered
-        className="h-full min-h-0"
-      >
-        <EditorPanels>
-          <EditorPageContent />
-        </EditorPanels>
-      </EditLockFrame>
+    <DocumentStageContext.Provider value={stage}>
+      <EditorPanels lock={lock}>
+        <EditorPageContent />
+      </EditorPanels>
       <EditorConflictNotice />
-    </>
+    </DocumentStageContext.Provider>
   );
 }

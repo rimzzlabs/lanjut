@@ -1,7 +1,7 @@
 // Runs inline in <head>, before the first paint, so the static HTML shows the
 // saved preferences instead of the defaults. Keep it small and dependency free.
-// The storage keys match next-themes, the sidebar and motion stores, and the
-// résumé list of the editor sidebar.
+// The storage keys match next-themes, the sidebar and motion stores, and
+// library-memory.ts.
 (() => {
   const root = document.documentElement;
 
@@ -46,7 +46,7 @@
   const width = Number.parseFloat(read("lanjut:sidebar-width") ?? "");
   if (width > 0) root.style.setProperty("--sidebar-pick", `${width}px`);
 
-  // Résumé list: globals.css gives its loading rows the number it had last.
+  // Library: globals.css opens it on the loading state that fits, 0 for empty.
   const recent = read("lanjut:recent-rows") ?? "";
   if (/^[0-6]$/.test(recent)) root.dataset.recent = recent;
 

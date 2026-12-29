@@ -11,15 +11,15 @@ interface EditorSectionSortableItemProps {
 }
 
 /**
- * The classes every section row shares, pinned or draggable. The trigger
- * content clears the drag grip by a left inset (the row background stays
- * full-bleed), so every row's icon and title line up. The row does not
+ * The classes every section row shares, pinned or draggable. The icon starts at
+ * the panel's 1rem inset (15px and the trigger's 1px border), like the tabs and
+ * the buttons, and the drag grip fits in that inset. The row does not
  * underline on hover, the open section's icon takes the brand ink, and a
  * section hidden from the résumé greys its title (`data-section-hidden`, set
  * by its visibility toggle).
  */
 export const SECTION_ROW = [
-  "**:data-[slot=accordion-trigger]:pl-10",
+  "**:data-[slot=accordion-trigger]:pl-3.75",
   "**:data-[slot=accordion-trigger]:hover:no-underline",
   "[&_[data-slot=accordion-trigger][aria-expanded=true]>svg:first-child]:text-primary-ink",
   "has-data-section-hidden:**:data-[slot=accordion-trigger]:text-muted-foreground",
@@ -27,8 +27,9 @@ export const SECTION_ROW = [
 
 /**
  * Wraps a reorderable section's accordion item with drag behavior. The grip sits
- * in the trigger's left gutter (revealed on row hover or keyboard focus) and is
- * absolutely positioned so it never shifts layout.
+ * in the inset before the icon, so it never shifts the row. It shows on row hover
+ * and keyboard focus, and always on a touch screen, which has no hover. Its hit
+ * area is 24px by 36px and reaches 8px over the icon.
  */
 export function EditorSectionSortableItem(
   props: EditorSectionSortableItemProps,
@@ -60,7 +61,7 @@ export function EditorSectionSortableItem(
         type="button"
         aria-label={props.handleLabel}
         className={cn(
-          "absolute top-3.5 left-2 z-10 flex size-6 cursor-grab touch-none items-center justify-center rounded text-muted-foreground/60 opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing group-hover/section:opacity-100",
+          "absolute top-2.25 left-0 z-10 flex h-9 w-6 cursor-grab touch-none items-center rounded text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:cursor-grabbing group-hover/section:opacity-100 pointer-coarse:opacity-100",
           isDragging && "opacity-100",
         )}
         {...attributes}

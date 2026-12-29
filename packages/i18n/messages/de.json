@@ -86,9 +86,13 @@
         "title": "Live-Vorschau",
         "content": "Das ist deine Live-Vorschau, genau so wird exportiert. Sie aktualisiert sich beim Tippen und speichert automatisch in diesem Browser."
       },
+      "tabs": {
+        "title": "Deine offenen Lebensläufe",
+        "content": "Jeder offene Lebenslauf hat einen Tab. Wechsle zwischen ihnen, ziehe einen an eine andere Stelle, schließe einen mit dem x oder öffne oder erstelle mit + einen weiteren. Wenn du einen Tab schließt, wird nie ein Lebenslauf gelöscht."
+      },
       "readiness": {
         "title": "Bereitschaft",
-        "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels."
+        "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels. Rückgängig, Wiederholen und die Reihenfolge der Abschnitte findest du daneben."
       },
       "sections": {
         "title": "Tab Inhalt",
@@ -112,9 +116,13 @@
         "title": "Live-Vorschau",
         "content": "Das ist deine Live-Vorschau, genau so wird exportiert. Sie aktualisiert sich beim Tippen und speichert automatisch in diesem Browser."
       },
+      "tabs": {
+        "title": "Deine offenen Lebensläufe",
+        "content": "Jeder offene Lebenslauf hat einen Tab. Wechsle zwischen ihnen, ziehe einen an eine andere Stelle, schließe einen mit dem x oder öffne oder erstelle mit + einen weiteren. Wenn du einen Tab schließt, wird nie ein Lebenslauf gelöscht."
+      },
       "readiness": {
         "title": "Bereitschaft",
-        "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels."
+        "content": "Diese Leiste zeigt, wie bereit dein Lebenslauf zum Senden ist. Öffne sie, um zu sehen, was noch fehlt, und wähle einen Punkt, um direkt zum Feld zu springen. Nur deine eigenen Worte zählen, nicht die des Beispiels. Rückgängig, Wiederholen und die Reihenfolge der Abschnitte findest du daneben."
       },
       "edit": {
         "title": "Editor öffnen",
@@ -190,6 +198,10 @@
           {
             "title": "Vorlagen für dein Fachgebiet",
             "description": "Stöbere in Vorlagen nach Fachgebiet, von Software bis Gesundheitswesen. Jede zeigt einen Beispiel-Lebenslauf aus diesem Bereich, mit eigenen Farben und eigener Schrift."
+          },
+          {
+            "title": "Arbeite an mehreren Lebensläufen gleichzeitig",
+            "description": "Der Editor hat jetzt Tabs, wie dein Browser. Jeder Lebenslauf öffnet sich in seinem eigenen Tab, und das + daneben öffnet einen gespeicherten oder erstellt einen neuen. Lanjut speichert, bevor du wechselst, und fragt nach, bevor du einen Tab mit ungespeicherten Änderungen schließt. Nach dem Neuladen sind deine Tabs wieder da. Zieh einen Tab an eine andere Stelle, wenn du die Reihenfolge ändern willst. Mit einem Doppelklick benennst du einen Tab um, mit einem Rechtsklick duplizierst oder löschst du den Lebenslauf."
           },
           {
             "title": "Arbeitsbereich und Einstellungen",
@@ -904,13 +916,6 @@
       "myResume": "Mein Lebenslauf",
       "pages": "Seiten",
       "settings": "Einstellungen",
-      "createResume": "Neuer Lebenslauf",
-      "itemMenu": "Menü",
-      "modify": "<b>{title}</b> ändern",
-      "rename": "Umbenennen",
-      "duplicate": "Duplizieren",
-      "copyOf": "Kopie von {title}",
-      "delete": "Löschen",
       "label": "App-Navigation",
       "feedback": "Feedback senden",
       "version": "Version {version}",
@@ -1813,6 +1818,49 @@
       "outdatedBody": "Dieser Tab läuft mit einer älteren Version und hat deine letzte Änderung deshalb nicht gespeichert. So bleiben die neueren Änderungen sicher. Lade die Seite neu, um die App zu aktualisieren und weiterzubearbeiten.",
       "outdatedBodyOffline": "Dieser Tab läuft mit einer älteren Version und hat deine letzte Änderung deshalb nicht gespeichert. So bleiben die neueren Änderungen sicher. Verbinde dich mit dem Internet und lade die Seite neu, um die App zu aktualisieren.",
       "refresh": "Neu laden"
+    },
+    "resumeTabs": {
+      "label": "Offene Lebensläufe",
+      "close": "{title} schließen",
+      "add": "Lebenslauf öffnen oder erstellen",
+      "new": "Neuer Lebenslauf",
+      "search": "Lebensläufe suchen",
+      "saved": "Gespeicherte Lebensläufe",
+      "lastEdited": "Bearbeitet {time}",
+      "isOpen": "Offen",
+      "noMatch": "Kein Lebenslauf passt zu „{query}“.",
+      "moveLeft": "Nach links verschieben",
+      "moveRight": "Nach rechts verschieben",
+      "moved": "{title}: Tab {position} von {total}",
+      "renameFailed": "Der neue Name wurde nicht gespeichert, der alte bleibt also.",
+      "duplicateFailed": "Die Kopie wurde nicht gespeichert, es gibt also keinen neuen Lebenslauf."
+    },
+    "leave": {
+      "close": {
+        "title": "„{title}“ schließen?",
+        "stay": "Tab offen lassen",
+        "drop": "Ohne Speichern schließen",
+        "save": "Speichern und schließen",
+        "leave": "Tab schließen"
+      },
+      "switch": {
+        "title": "„{title}“ verlassen?",
+        "stay": "Weiter bearbeiten",
+        "drop": "Ohne Speichern verlassen",
+        "save": "Speichern und weiter",
+        "leave": "Weiter"
+      },
+      "reason": {
+        "saving": "Deine letzten Änderungen sind noch nicht gespeichert.",
+        "failed": "Dieser Browser hat deine letzten Änderungen nicht gespeichert. Der Speicher ist vielleicht voll oder gesperrt.",
+        "outdated": "In diesem Tab läuft eine ältere Version von Lanjut, die deine letzten Änderungen nicht speichern kann.",
+        "changed": "Ein anderes Fenster hat diesen Lebenslauf geändert. Dieses hier kann seine letzten Änderungen deshalb nicht speichern.",
+        "deleted": "Ein anderes Fenster hat diesen Lebenslauf gelöscht. Dieses hier kann seine letzten Änderungen deshalb nicht speichern.",
+        "code": "Im Code steht ein Text, den Lanjut wegen eines Fehlers nicht übernommen hat.",
+        "saved": "Deine Änderungen sind jetzt gespeichert."
+      },
+      "dropNote": "Wenn du ohne Speichern weitermachst, gehen sie verloren. Was schon gespeichert ist, bleibt.",
+      "saveFailed": "Das Speichern hat nicht geklappt, der Lebenslauf bleibt also offen."
     },
     "readiness": {
       "percent": "{percent} % bereit",
