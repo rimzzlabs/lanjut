@@ -2,6 +2,8 @@
 //! JSON file. A write is atomic, and it never replaces a file that this version
 //! cannot read, that a newer Lanjut wrote, or that changed since it was read.
 
+mod applications;
+
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};

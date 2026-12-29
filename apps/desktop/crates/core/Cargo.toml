@@ -17,11 +17,14 @@ jiff.workspace = true
 krilla.workspace = true
 kurbo = "0.13"
 nanoid.workspace = true
+regex = "1"
 rustybuzz.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
 unicode-linebreak.workspace = true
+unicode-normalization = "0.1"
+url = "2"
 
 [dev-dependencies]
 lopdf = "0.48"

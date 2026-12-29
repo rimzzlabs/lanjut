@@ -3430,11 +3430,14 @@ dependencies = [
  "lopdf 0.48.0",
  "nanoid",
  "pdf-extract",
+ "regex",
  "rustybuzz",
  "serde",
  "serde_json",
  "tiny-skia",
  "unicode-linebreak",
+ "unicode-normalization",
+ "url",
 ]
 
 [[package]]
