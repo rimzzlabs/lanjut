@@ -1,0 +1,193 @@
+import { Button, buttonVariants } from "@lanjut/ui/components/button";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@lanjut/ui/components/input-group";
+import { ScrollArea } from "@lanjut/ui/components/scroll-area";
+import { Separator } from "@lanjut/ui/components/separator";
+import { cn } from "@lanjut/ui/lib/utils";
+import { A, O, pipe, S } from "@mobily/ts-belt";
+import {
+  FileTextIcon,
+  MagnifyingGlassIcon,
+  PlusIcon,
+} from "@phosphor-icons/react";
+import { type KeyboardEvent, type MouseEvent, useState } from "react";
+import { useFormatter, useTranslations } from "use-intl";
+import { TruncatedLabel } from "@/components/shared/truncated-label";
+import { useProfileResumes } from "@/hooks/use-profile-resumes";
+import { Link } from "@/i18n/navigation";
+import {
+  type OpenListItem,
+  openList,
+  rowAfterKey,
+} from "@/lib/resume-open-list";
+import { editorHref } from "@/lib/routes";
+import { useResumeTabs } from "./use-resume-tabs";
+
+/** The search field and the rows, in the order that the arrow keys take. */
+const STOP = "[data-open-list-stop]";
+
+// A row of the tab menu: one inset, and a fill for hover and focus.
+const ROW =
+  "h-8 w-full justify-start gap-2 rounded-sm border-0 px-2 font-normal hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset dark:hover:bg-accent";
+
+const NOTE = "px-2 py-1.5 text-sm text-muted-foreground";
+
+interface ResumeTabOpenListProps {
+  onCreate: () => void;
+  /** A résumé was picked. Its link does the move. */
+  onPick: (id: string) => void;
+}
+
+/** What the "+" offers: a new résumé, and the saved ones that have no tab. */
+export function ResumeTabOpenList(props: ResumeTabOpenListProps) {
+  const t = useTranslations("editor.resumeTabs");
+  const resumes = useProfileResumes();
+  const { ready, ids, activeId } = useResumeTabs();
+  const [query, setQuery] = useState("");
+  const list = openList({ resumes, tabs: ids, query });
+
+  function onKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.nativeEvent.isComposing) return;
+    const stops = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>(STOP),
+    );
+    const current = stops.indexOf(event.target as HTMLElement);
+    const next = rowAfterKey(event.key, current, A.length(stops));
+    if (next === null) return;
+    event.preventDefault();
+    pipe(
+      A.get(stops, next),
+      O.tap((stop) => stop.focus()),
+    );
+  }
+
+  // Enter in the search field opens the first match.
+  function onSearchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    if (S.isEmpty(S.trim(query))) return;
+    event.preventDefault();
+    event.currentTarget
+      .closest("[data-open-list]")
+      ?.querySelector<HTMLElement>("a")
+      ?.click();
+  }
+
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: the arrow keys come from the field, the button, and the links inside it
+    <div data-open-list onKeyDown={onKeyDown}>
+      {ready && list.searchable && (
+        <>
+          <InputGroup className="h-8 border-0 shadow-none has-[>[data-align=inline-start]]:[&>input]:pl-2 has-[[data-slot=input-group-control]:focus-visible]:ring-0 dark:bg-transparent">
+            <InputGroupAddon className="pl-2">
+              <MagnifyingGlassIcon />
+            </InputGroupAddon>
+            <InputGroupInput
+              data-open-list-stop
+              data-open-list-search
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={onSearchKeyDown}
+              placeholder={t("search")}
+              aria-label={t("search")}
+              autoComplete="off"
+              className="[&::-webkit-search-cancel-button]:hidden"
+            />
+          </InputGroup>
+          <Separator className="-mx-1 my-1 w-auto!" />
+        </>
+      )}
+
+      <Button
+        data-open-list-stop
+        data-open-list-create
+        variant="ghost"
+        className={ROW}
+        onClick={props.onCreate}
+      >
+        <PlusIcon className="text-muted-foreground" />
+        <span className="truncate">{t("new")}</span>
+      </Button>
+
+      {ready && (A.isNotEmpty(list.items) || list.empty) && (
+        <Separator className="-mx-1 my-1 w-auto!" />
+      )}
+      {ready && A.isNotEmpty(list.items) && (
+        <ScrollArea className="*:data-[slot=scroll-area-viewport]:max-h-[min(18rem,calc(var(--available-height)-7rem))]">
+          <ul aria-label={t("saved")}>
+            {list.items.map((item) => (
+              <ResumeTabOpenItem
+                key={item.entry.id}
+                item={item}
+                active={item.entry.id === activeId}
+                onPick={props.onPick}
+              />
+            ))}
+          </ul>
+        </ScrollArea>
+      )}
+      <output className="block">
+        {ready && list.empty === "all-open" && (
+          <p className={NOTE}>{t("allOpen")}</p>
+        )}
+        {ready && list.empty === "no-match" && (
+          <p className={cn(NOTE, "wrap-anywhere")}>
+            {t("noMatch", { query: S.trim(query) })}
+          </p>
+        )}
+      </output>
+    </div>
+  );
+}
+
+interface ResumeTabOpenItemProps {
+  item: OpenListItem;
+  active: boolean;
+  onPick: (id: string) => void;
+}
+
+function ResumeTabOpenItem(props: ResumeTabOpenItemProps) {
+  const { entry, open } = props.item;
+  const t = useTranslations("editor.resumeTabs");
+  const formatter = useFormatter();
+
+  // With a modifier the browser opens its own tab, and this list stays.
+  function onClick(event: MouseEvent) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+    // The résumé on screen needs no move, only its tab.
+    if (props.active) event.preventDefault();
+    props.onPick(entry.id);
+  }
+
+  return (
+    <li>
+      <Link
+        data-open-list-stop
+        href={editorHref(entry.id)}
+        aria-current={props.active ? "page" : undefined}
+        draggable={false}
+        onClick={onClick}
+        className={cn(buttonVariants({ variant: "ghost" }), ROW)}
+      >
+        <FileTextIcon aria-hidden className="text-muted-foreground" />
+        <TruncatedLabel text={entry.title} className="min-w-0 flex-1" />
+        <span className="shrink-0 text-xs text-muted-foreground">
+          {open && t("isOpen")}
+          {!open && (
+            <time dateTime={entry.updatedAt}>
+              {formatter.relativeTime(new Date(entry.updatedAt), {
+                now: Date.now(),
+                style: "narrow",
+              })}
+            </time>
+          )}
+        </span>
+      </Link>
+    </li>
+  );
+}

@@ -362,6 +362,15 @@ editorial
   share one center line. After a close the focus goes to the neighbor, right first, then
   left, and to the page after the last tab. The static shell and the loading state
   show one blank tab.
+- The "+" opens a popover under it (`ResumeTabAdd`), with the quiet look of the tab menu: one
+  surface, one inset, hairlines between the parts, and no accent but the focus ring. It
+  holds "New résumé", which opens the create sheet, then the saved résumés of the active profile that
+  have no tab, the last edited first: a document icon, the title, and a short time. A click opens one in
+  a new tab at the end. With more than seven to choose from, a search field comes first. A search
+  finds open résumés too, marked "Open", and a click goes to their tab. One muted line says when
+  every résumé is open or when nothing matches. The list is at most 18rem high and scrolls. The arrow keys
+  move through the field and the rows. After a pick the focus goes to the tab of the résumé, and
+  Escape gives it back to the "+". The "+" works while the résumé is frozen or missing.
 - A switch between résumés changes the document and nothing around it. The navbar, the strip, the
   floating bar, and the side panel keep their place, and the panel keeps its width, its tab,
   and its scroll position. The old résumé stays on screen, inert, until the new one is read, and

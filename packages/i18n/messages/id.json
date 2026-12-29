@@ -88,7 +88,7 @@
       },
       "tabs": {
         "title": "CV yang terbuka",
-        "content": "Setiap CV yang terbuka punya tab. Pindah antar tab, tutup dengan tombol x, atau tekan + untuk membuat yang baru. Menutup tab nggak pernah menghapus CV."
+        "content": "Setiap CV yang terbuka punya tab. Pindah antar tab, tutup dengan tombol x, atau tekan + untuk membuka CV lain atau membuat yang baru. Menutup tab nggak pernah menghapus CV."
       },
       "readiness": {
         "title": "Kesiapan",
@@ -118,7 +118,7 @@
       },
       "tabs": {
         "title": "CV yang terbuka",
-        "content": "Setiap CV yang terbuka punya tab. Pindah antar tab, tutup dengan tombol x, atau tekan + untuk membuat yang baru. Menutup tab nggak pernah menghapus CV."
+        "content": "Setiap CV yang terbuka punya tab. Pindah antar tab, tutup dengan tombol x, atau tekan + untuk membuka CV lain atau membuat yang baru. Menutup tab nggak pernah menghapus CV."
       },
       "readiness": {
         "title": "Kesiapan",
@@ -201,7 +201,7 @@
           },
           {
             "title": "Kerjakan beberapa CV sekaligus",
-            "description": "Editor sekarang punya tab, seperti browser. Setiap CV terbuka di tabnya sendiri, dan tombol + di sampingnya membuat CV baru. Lanjut menyimpan sebelum kamu pindah tab dan bertanya dulu sebelum menutup tab yang belum tersimpan. Tab kamu tetap ada setelah halaman dimuat ulang. Klik dua kali sebuah tab untuk mengganti namanya, atau klik kanan untuk menduplikat atau menghapus CV."
+            "description": "Editor sekarang punya tab, seperti browser. Setiap CV terbuka di tabnya sendiri, dan tombol + di sampingnya membuka CV yang tersimpan atau membuat CV baru. Lanjut menyimpan sebelum kamu pindah tab dan bertanya dulu sebelum menutup tab yang belum tersimpan. Tab kamu tetap ada setelah halaman dimuat ulang. Klik dua kali sebuah tab untuk mengganti namanya, atau klik kanan untuk menduplikat atau menghapus CV."
           },
           {
             "title": "Workspace dan Pengaturan",
@@ -1822,7 +1822,13 @@
     "resumeTabs": {
       "label": "CV yang terbuka",
       "close": "Tutup {title}",
-      "create": "Buat CV",
+      "add": "Buka atau buat CV",
+      "new": "CV baru",
+      "search": "Cari CV",
+      "saved": "CV tersimpan",
+      "isOpen": "Terbuka",
+      "allOpen": "Semua CV kamu sudah terbuka.",
+      "noMatch": "Nggak ada CV yang cocok dengan \"{query}\".",
       "renameFailed": "Nama baru gagal disimpan, jadi nama lama tetap dipakai.",
       "duplicateFailed": "Salinannya gagal disimpan, jadi nggak ada CV baru."
     },

@@ -88,7 +88,7 @@
       },
       "tabs": {
         "title": "Vos CV ouverts",
-        "content": "Chaque CV ouvert a son onglet. Passez de l'un à l'autre, fermez-en un avec la croix ou appuyez sur + pour en créer un autre. Fermer un onglet ne supprime jamais un CV."
+        "content": "Chaque CV ouvert a son onglet. Passez de l'un à l'autre, fermez-en un avec la croix ou appuyez sur + pour en ouvrir ou en créer un autre. Fermer un onglet ne supprime jamais un CV."
       },
       "readiness": {
         "title": "Préparation",
@@ -118,7 +118,7 @@
       },
       "tabs": {
         "title": "Vos CV ouverts",
-        "content": "Chaque CV ouvert a son onglet. Passez de l'un à l'autre, fermez-en un avec la croix ou appuyez sur + pour en créer un autre. Fermer un onglet ne supprime jamais un CV."
+        "content": "Chaque CV ouvert a son onglet. Passez de l'un à l'autre, fermez-en un avec la croix ou appuyez sur + pour en ouvrir ou en créer un autre. Fermer un onglet ne supprime jamais un CV."
       },
       "readiness": {
         "title": "Préparation",
@@ -201,7 +201,7 @@
           },
           {
             "title": "Travaillez sur plusieurs CV à la fois",
-            "description": "L'éditeur a maintenant des onglets, comme votre navigateur. Chaque CV s'ouvre dans son onglet, et le bouton + à côté en crée un nouveau. Lanjut enregistre avant de changer d'onglet et vous demande votre avis avant de fermer un onglet non enregistré. Vos onglets reviennent après un rechargement de la page. Double-cliquez sur un onglet pour le renommer, ou faites un clic droit pour dupliquer ou supprimer le CV."
+            "description": "L'éditeur a maintenant des onglets, comme votre navigateur. Chaque CV s'ouvre dans son onglet, et le bouton + à côté ouvre un CV enregistré ou en crée un nouveau. Lanjut enregistre avant de changer d'onglet et vous demande votre avis avant de fermer un onglet non enregistré. Vos onglets reviennent après un rechargement de la page. Double-cliquez sur un onglet pour le renommer, ou faites un clic droit pour dupliquer ou supprimer le CV."
           },
           {
             "title": "Espace de travail et Paramètres",
@@ -1822,7 +1822,13 @@
     "resumeTabs": {
       "label": "CV ouverts",
       "close": "Fermer {title}",
-      "create": "Créer un CV",
+      "add": "Ouvrir ou créer un CV",
+      "new": "Nouveau CV",
+      "search": "Rechercher un CV",
+      "saved": "CV enregistrés",
+      "isOpen": "Ouvert",
+      "allOpen": "Tous vos CV sont ouverts.",
+      "noMatch": "Aucun CV ne correspond à « {query} ».",
       "renameFailed": "Le nouveau nom n'a pas été enregistré. L'ancien reste donc en place.",
       "duplicateFailed": "La copie n'a pas été enregistrée. Aucun CV n'a été créé."
     },

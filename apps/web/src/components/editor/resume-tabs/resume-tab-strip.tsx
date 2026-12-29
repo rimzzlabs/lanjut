@@ -1,7 +1,7 @@
 import { cn } from "@lanjut/ui/lib/utils";
 import { useHydrateResumeLibrary } from "@/hooks/use-hydrate-resume-library";
 import { EditorModeSwitch } from "../editor-code/editor-mode-switch";
-import { ResumeTabCreate } from "./resume-tab-create";
+import { ResumeTabAdd } from "./resume-tab-add";
 import { ResumeTabList } from "./resume-tab-list";
 
 /** What lies under the strip: the paper desk, or the code toolbar. */
@@ -42,7 +42,7 @@ export function ResumeTabStrip(props: ResumeTabStripProps) {
       {/* The container of the tabs, which size on it. */}
       <div className="@container flex min-w-0 flex-1 items-end">
         <ResumeTabList />
-        <ResumeTabCreate />
+        <ResumeTabAdd />
       </div>
     </div>
   );

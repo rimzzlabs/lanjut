@@ -407,6 +407,14 @@ describe("waiting for a double click to open its résumé", () => {
     expect(await shows).toBe(true);
   });
 
+  it("goes on from the page of a missing résumé", async () => {
+    await store().openResume("gone");
+    expect(store().openStatus).toBe("missing");
+    const shows = changes.whenResumeShows("b");
+    await store().openResume("b");
+    expect(await shows).toBe(true);
+  });
+
   it("stops when unsaved work asks first", async () => {
     retitle("a2");
     disk.failing = true;

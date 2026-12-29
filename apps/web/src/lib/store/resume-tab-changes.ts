@@ -57,12 +57,15 @@ const SHOW_TIMEOUT_MS = 5000;
  */
 export function whenResumeShows(id: string): Promise<boolean> {
   const from = useResumeStore.getState().open?.id;
+  // The page of a missing résumé can be where the move starts.
+  let leftMissing = useResumeStore.getState().openStatus !== "missing";
 
   function outcome(): boolean | undefined {
     const { open, openStatus } = useResumeStore.getState();
     if (useLeaveGuardStore.getState().request !== null) return false;
     if (open?.id === id) return openStatus === "ready" ? true : undefined;
-    if (openStatus === "missing") return false;
+    if (openStatus !== "missing") leftMissing = true;
+    else if (leftMissing) return false;
     if (open && open.id !== from) return false;
     if (leaveStep(readOpenWork()) === "conflict") return false;
     return undefined;
