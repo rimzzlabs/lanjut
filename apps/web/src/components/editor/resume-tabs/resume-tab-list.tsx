@@ -15,6 +15,7 @@ import { useCloseResumeTab } from "./use-close-resume-tab";
 import { useDeleteResumeTab } from "./use-delete-resume-tab";
 import { useMoveResumeTab } from "./use-move-resume-tab";
 import { useResumeTabs } from "./use-resume-tabs";
+import { useTabGlide } from "./use-tab-glide";
 import { useTabRowScroll } from "./use-tab-row-scroll";
 
 /** The row has no scroll bar, so a plain mouse wheel moves it sideways. */
@@ -36,7 +37,8 @@ export function ResumeTabList() {
   const tg = useTranslations("platform.grid");
   const router = useRouter();
   const close = useCloseResumeTab();
-  const move = useMoveResumeTab();
+  const glider = useTabGlide(row);
+  const move = useMoveResumeTab(glider);
   const deleteTab = useDeleteResumeTab();
   // It stays set while the dialog fades out, so the dialog keeps its words.
   const [target, setTarget] = useState({ id: "", title: "" });
@@ -61,7 +63,7 @@ export function ResumeTabList() {
       onWheel={scrollSideways}
       className="flex min-w-0"
     >
-      <ResumeTabSortable ids={ids} onDrop={move.moveTo}>
+      <ResumeTabSortable ids={ids} onDrop={move.moveTo} glider={glider}>
         {(dragging) => (
           <ScrollArea className="resume-tab-row min-w-0">
             {/* The padding keeps the curves of the first and the last tab inside

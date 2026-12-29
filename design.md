@@ -368,9 +368,11 @@ editorial
   mouse only, because a finger scrolls the row and a long press opens the menu. The tab stays in the
   row, clear of the fades and the "+", and the others move aside once its front edge passes their
   middle. It keeps its look and lies on top: the tab on screen with both curves, another tab with its
-  hover fill, opaque. No shadow, no tilt. At an end of the row, the row scrolls. A drag opens no
+  hover fill, opaque. No shadow, no tilt. It follows the pointer with no delay, and after the drop or
+  Escape it glides to its place on top of the others (`useTabGlide`). All tabs move over
+  `--motion-2` with `--ease-snappy`, by transform only, from where they are at that moment. At an end of the row, the row scrolls. A drag opens no
   résumé, and Escape puts the tab back. Without a mouse, "Move left" and "Move right" in the tab menu, or
-  Alt+Shift+Left and Right on a tab, move it one place. The focus stays on it, and a screen reader
+  Alt+Shift+Left and Right on a tab, move it one place with the same glide. The focus stays on it, and a screen reader
   hears the new position. Under reduced motion the tabs change places at once.
 - The "+" opens a popover under it (`ResumeTabAdd`), with the quiet look of the tab menu: one
   surface, one inset, the same groups and separators (`DropdownMenuGroup`: 4px on each side of a group), and no accent but the focus ring. It

@@ -6,9 +6,10 @@ import { readVisibleTabs, tabFocusTarget } from "@/lib/resume-tab-actions";
 import { moveTab, type TabStep, tabBeside } from "@/lib/resume-tabs";
 import { useResumeTabsStore } from "@/lib/store";
 import { readResumeTitle } from "./use-resume-tabs";
+import type { TabGlider } from "./use-tab-glide";
 
 /** Changes the order of the tabs. No résumé opens, closes, or saves. */
-export function useMoveResumeTab() {
+export function useMoveResumeTab(glider: TabGlider) {
   const editorId = useEditorId();
   const t = useTranslations("editor.resumeTabs");
   /** The last move, for a screen reader. */
@@ -38,14 +39,17 @@ export function useMoveResumeTab() {
   /** Moves a tab one place, from its menu or the keyboard. It keeps the focus. */
   function moveBy(id: string, step: TabStep) {
     const target = tabBeside(readVisibleTabs(editorId), id, step);
-    if (O.isNone(target) || !moveTo(id, target)) return;
+    if (O.isNone(target)) return;
+    glider.remember(id, true);
+    if (!moveTo(id, target)) {
+      glider.forget();
+      return;
+    }
     requestAnimationFrame(() => {
       pipe(
         O.fromNullable(tabFocusTarget(O.Some(id))),
-        O.tap((link) => {
-          link.focus();
-          link.scrollIntoView({ block: "nearest", inline: "nearest" });
-        }),
+        // The glide brings the tab into view.
+        O.tap((link) => link.focus({ preventScroll: true })),
       );
     });
   }

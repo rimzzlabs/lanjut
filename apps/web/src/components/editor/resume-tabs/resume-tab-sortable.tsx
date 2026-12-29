@@ -12,10 +12,11 @@ import {
   SortableContext,
 } from "@dnd-kit/sortable";
 import { A, F, O, pipe } from "@mobily/ts-belt";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useLayoutEffect, useState } from "react";
 import type { TabIds } from "@/lib/resume-tabs";
 import { swallowClick } from "@/lib/swallow-click";
 import { keepTabInRow, tabUnderDrag } from "@/lib/tab-drag";
+import type { TabGlider } from "./use-tab-glide";
 
 // The list says the new position itself, in the language of the page.
 const SILENT = {
@@ -78,6 +79,7 @@ const findPlace: CollisionDetection = (context) => {
 interface ResumeTabSortableProps {
   ids: TabIds;
   onDrop: (id: string, target: string) => void;
+  glider: TabGlider;
   /** `dragging` is true while a tab of the row is on the move. */
   children: (dragging: boolean) => ReactNode;
 }
@@ -87,7 +89,7 @@ interface ResumeTabSortableProps {
  * row and a long press opens the menu, and the menu moves a tab too.
  */
 export function ResumeTabSortable(props: ResumeTabSortableProps) {
-  const { ids, onDrop } = props;
+  const { ids, onDrop, glider } = props;
   const [draggedId, setDraggedId] = useState<string | null>(null);
   // A tab that closes during its drag ends the drag.
   const dragging = draggedId !== null && A.includes(ids, draggedId);
@@ -95,8 +97,17 @@ export function ResumeTabSortable(props: ResumeTabSortableProps) {
     useSensor(MouseSensor, { activationConstraint: { distance: { x: 5 } } }),
   );
 
-  function onDragEnd(event: DragEndEvent) {
+  // The new places are known only once the row has the new order, and the glide
+  // must start before the browser paints them.
+  useLayoutEffect(() => glider.play());
+
+  function land(id: string) {
+    glider.remember(id, false);
     setDraggedId(null);
+  }
+
+  function onDragEnd(event: DragEndEvent) {
+    land(String(event.active.id));
     if (event.over) onDrop(String(event.active.id), String(event.over.id));
   }
 
@@ -109,10 +120,11 @@ export function ResumeTabSortable(props: ResumeTabSortableProps) {
       accessibility={SILENT}
       onDragStart={(event) => {
         setDraggedId(String(event.active.id));
+        glider.yieldToDrag();
         swallowClick(window);
       }}
       onDragEnd={onDragEnd}
-      onDragCancel={() => setDraggedId(null)}
+      onDragCancel={(event) => land(String(event.active.id))}
     >
       <SortableContext
         items={F.toMutable(ids)}

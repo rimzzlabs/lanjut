@@ -7,7 +7,6 @@ import { O } from "@mobily/ts-belt";
 import { XIcon } from "@phosphor-icons/react";
 import { type MouseEvent, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
-import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { lostFocus, tabFocusTarget } from "@/lib/resume-tab-actions";
 import type { TabStep } from "@/lib/resume-tabs";
 import { whenResumeShows } from "@/lib/store/resume-tab-changes";
@@ -27,10 +26,18 @@ export const TAB_BOX =
 const INACTIVE =
   "text-muted-foreground hover:text-foreground before:absolute before:inset-x-0 before:inset-y-0.5 before:rounded-sm before:transition-colors hover:before:bg-foreground/6 data-popup-open:before:bg-foreground/6";
 
+// A dragged tab lies on top until it lands (`useTabGlide`).
+const MOTION =
+  "transition-[color] duration-(--motion-2) ease-(--ease-snappy) [&:is([data-dragged],[data-landing])]:z-20";
+
+// A tab beside the dragged one. A transition that changes its direction goes on
+// from where the tab is.
+const MAKES_ROOM = "motion-safe:transition-[color,transform]";
+
 // Over the other tabs the fill must hide what is under it: the hover color, mixed
 // with the strip.
-const INACTIVE_DRAGGED =
-  "text-foreground before:bg-[color-mix(in_srgb,var(--foreground)_6%,var(--tab-strip))] hover:before:bg-[color-mix(in_srgb,var(--foreground)_6%,var(--tab-strip))]";
+const INACTIVE_LIFTED =
+  "[&:is([data-dragged],[data-landing])]:text-foreground [&:is([data-dragged],[data-landing])]:before:bg-[color-mix(in_srgb,var(--foreground)_6%,var(--tab-strip))]";
 
 // A finger has no hover, so an inactive tab shows its close button only to a
 // mouse or to the keyboard. The space for it is in the link's padding.
@@ -62,12 +69,13 @@ export function ResumeTab(props: ResumeTabProps) {
   const menuOpen = useRef(false);
   const [renaming, setRenaming] = useState(false);
 
-  const reduceMotion = useReducedMotionPreference();
   // Its `attributes` stay out: they make a button of the link's list item.
   const sortable = useSortable({
     id,
     disabled: { draggable: renaming },
-    transition: reduceMotion ? null : undefined,
+    // The classes and `useTabGlide` move the tab.
+    transition: null,
+    animateLayoutChanges: () => false,
   });
 
   // Only the main button drags. On a Mac, Control makes a right click of it.
@@ -120,20 +128,20 @@ export function ResumeTab(props: ResumeTabProps) {
       <ContextMenuTrigger
         render={<li />}
         ref={sortable.setNodeRef}
-        style={{
-          transform: CSS.Translate.toString(sortable.transform),
-          transition: sortable.transition,
-        }}
+        style={{ transform: CSS.Translate.toString(sortable.transform) }}
+        data-tab={id}
+        data-dragged={sortable.isDragging ? "" : undefined}
         data-active-tab={active ? "" : undefined}
         onMouseDown={onMouseDown}
         onAuxClick={onAuxClick}
         className={cn(
-          "group/tab transition-[color]",
+          "group/tab",
+          MOTION,
           TAB_BOX,
+          sortable.isSorting && !sortable.isDragging && MAKES_ROOM,
           active && "resume-tab-joined z-10 text-foreground",
           !active && INACTIVE,
-          sortable.isDragging && "z-20",
-          sortable.isDragging && !active && INACTIVE_DRAGGED,
+          !active && INACTIVE_LIFTED,
         )}
       >
         {renaming && (

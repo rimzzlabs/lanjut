@@ -14,23 +14,23 @@ function readView(row: HTMLElement, viewport: HTMLElement) {
   };
 }
 
-/** Brings the active tab into view, when the row cuts it. */
+/** Scrolls the row to a tab that it cuts. A glide does not change the target. */
+export function showTab(tab: HTMLElement, behavior: ScrollBehavior): void {
+  const row = tab.parentElement;
+  const viewport = row && viewportOf(row);
+  if (!row || !viewport) return;
+  const view = readView(row, viewport);
+  const start = tab.offsetLeft - row.offsetLeft;
+  const left = scrollToShow({ ...view, start, end: start + tab.offsetWidth });
+  if (Math.abs(left - view.scrolled) < 1) return;
+  viewport.scrollTo({ left, behavior });
+}
+
 function showActiveTab(row: HTMLElement, behavior: ScrollBehavior): void {
   // A drag scrolls the row by itself.
   if (row.hasAttribute("data-dragging")) return;
-  const viewport = viewportOf(row);
-  const tab = row.querySelector("[data-active-tab]");
-  if (!viewport || !tab) return;
-  const origin = row.getBoundingClientRect().left;
-  const box = tab.getBoundingClientRect();
-  const view = readView(row, viewport);
-  const left = scrollToShow({
-    ...view,
-    start: box.left - origin,
-    end: box.right - origin,
-  });
-  if (Math.abs(left - view.scrolled) < 1) return;
-  viewport.scrollTo({ left, behavior });
+  const tab = row.querySelector<HTMLElement>("[data-active-tab]");
+  if (tab) showTab(tab, behavior);
 }
 
 /** Tells the fades in `.resume-tab-row` how much of the row is hidden. */
