@@ -269,6 +269,55 @@ const HEADING_KEYWORDS: Array<[SectionType, string[]]> = [
   ],
 ];
 
+/**
+ * Headings that match only as the whole line. Their words also appear in
+ * ordinary lines ("Paid Social Campaigns"), so a part match would split a
+ * section. A custom one names a section the dictionary has no type for, in a
+ * script with no capitals to mark it, or with a word of another type in it.
+ */
+const EXACT_HEADINGS: ReadonlyArray<
+  readonly [SectionType, ReadonlyArray<string>]
+> = [
+  [
+    "projects",
+    [
+      "selected work",
+      "karya pilihan",
+      "campaigns",
+      "kampanye",
+      "campagnes",
+      "campañas",
+      "kampagnen",
+      "campanhas",
+    ],
+  ],
+  [
+    "organizations",
+    [
+      "teaching and service",
+      "pengajaran dan pengabdian",
+      "docencia y servicio",
+      "enseignement et service à la communauté",
+    ],
+  ],
+  [
+    "internship",
+    ["clinical placements", "clinical placement", "praktik klinik"],
+  ],
+  [
+    "custom",
+    [
+      "formación impartida",
+      "formations dispensées",
+      "发表论文",
+      "论文与演讲",
+      "获奖经历",
+      "基金与奖项",
+      "培训与讲座",
+    ],
+  ],
+];
+
 export interface HeadingMatch {
   type: SectionType;
   /** The heading text as it should appear (used as the title of a custom section). */
@@ -303,6 +352,15 @@ function looksLikeAllCapsHeading(line: string): boolean {
   );
 }
 
+/**
+ * A short line in the font and size of the document's known headings, in any
+ * case, as a template prints "Publications and Talks". A sentence ends in
+ * punctuation and is not one.
+ */
+function looksLikeStyledHeading(line: string): boolean {
+  return /\p{L}/u.test(line) && !/[.,;:!?]$/.test(line);
+}
+
 function toTitleCase(line: string): string {
   return line
     .toLowerCase()
@@ -314,22 +372,25 @@ function toTitleCase(line: string): string {
  * Classify a line as a section heading. Returns the recognized section type, or
  * `custom` (with a tidy title) for a heading-like line not in the dictionary, or
  * null for a body line. Deliberately conservative: only short lines qualify, and
- * an unrecognized heading must be all-caps so ordinary title-case body lines are
- * not mistaken for headings.
+ * an unrecognized heading must be all-caps, or set like the known headings
+ * (`styledAsHeading`), so ordinary title-case body lines are not mistaken for
+ * headings.
  */
-export function detectHeading(line: string): HeadingMatch | null {
+export function detectHeading(
+  line: string,
+  styledAsHeading = false,
+): HeadingMatch | null {
   const trimmed = S.trim(line);
   if (S.isEmpty(trimmed)) return null;
+  const norm = normalizeHeading(trimmed);
+  if (S.isEmpty(norm)) return null;
+  for (const [type, keywords] of A.concat(HEADING_KEYWORDS, EXACT_HEADINGS)) {
+    if (A.includes(keywords, norm)) return { type, title: trimmed };
+  }
   if (pipe(trimmed, S.splitByRe(/\s+/), A.length) > 5) return null;
   // Chinese puts no space between words, so a whole sentence counts as one
   // word above. A Chinese heading is a few characters long.
   if (/\p{Script=Han}/u.test(trimmed) && S.length(trimmed) > 8) return null;
-  const norm = normalizeHeading(trimmed);
-  if (S.isEmpty(norm)) return null;
-
-  for (const [type, keywords] of HEADING_KEYWORDS) {
-    if (A.includes(keywords, norm)) return { type, title: trimmed };
-  }
   for (const [type, keywords] of HEADING_KEYWORDS) {
     if (A.some(keywords, (keyword) => S.includes(norm, keyword))) {
       return { type, title: trimmed, partial: true };
@@ -337,6 +398,9 @@ export function detectHeading(line: string): HeadingMatch | null {
   }
   if (looksLikeAllCapsHeading(trimmed)) {
     return { type: "custom", title: toTitleCase(trimmed) };
+  }
+  if (styledAsHeading && looksLikeStyledHeading(trimmed)) {
+    return { type: "custom", title: trimmed };
   }
   return null;
 }

@@ -41,7 +41,7 @@ function looksLikeLocation(line: string): boolean {
   return (
     S.includes(line, ",") &&
     !/\d/.test(line) &&
-    /^[A-Z\p{Script=Han}]/u.test(line) &&
+    /^[\p{Lu}\p{Script=Han}]/u.test(line) &&
     pipe(line, S.splitByRe(/\s+/), A.length) <= 6 &&
     !isContactLine(line)
   );
@@ -158,18 +158,15 @@ function lineAddresses(line: string): ReadonlyArray<string> {
   );
 }
 
-function isWebsite(url: string): boolean {
-  return (
-    !/linkedin\.com/i.test(url) &&
-    !S.includes(url, "@") &&
-    !/^(?:mailto|tel):/i.test(url)
-  );
+// An email has no slash: "youtube.com/@channel" is a web address.
+function isWebAddress(url: string): boolean {
+  return !/^[^\s/@]+@[^\s/@]+$/.test(url) && !/^(?:mailto|tel):/i.test(url);
 }
 
 /**
  * The header's addresses in reading order: the ones written in the top lines,
  * then the ones behind a label there ("Portfolio"). An address further down
- * belongs to an entry, so it never becomes the header's website.
+ * belongs to an entry, so it never becomes a header link.
  */
 function headerAddresses(
   preamble: ReadonlyArray<string>,
@@ -179,7 +176,7 @@ function headerAddresses(
   const behindLabels = A.map(headerLinks, (link) => link.url);
   return pipe(
     A.concat(written, behindLabels),
-    A.filter(isWebsite),
+    A.filter(isWebAddress),
     A.uniqBy(urlKey),
   );
 }
@@ -263,20 +260,27 @@ export function fillHeader(params: FillHeaderParams): HeaderFill {
         O.map((link) => link.url),
       ),
   );
-  const addresses = headerAddresses(preamble, headerLinks);
-  // The first address is most often the person's own site, so it keeps the
-  // place the old Website field had, before LinkedIn.
+  // The header's links in the order the PDF prints them. A LinkedIn address
+  // found only further down joins at the end. The first address of no known
+  // platform is the person's own site.
+  const written = headerAddresses(preamble, headerLinks);
+  const linkedinBelow = pipe(
+    [linkedin],
+    A.filterMap(F.identity),
+    A.reject((url) => A.some(written, (own) => urlKey(own) === urlKey(url))),
+  );
+  const addresses = A.concat(written, linkedinBelow);
   type Found = readonly [string, LinkPlatform];
-  const ordered: ReadonlyArray<Found> = A.concat(
-    A.concat(
-      A.map(A.take(addresses, 1), (url): Found => [url, "website"]),
-      pipe(
-        [linkedin],
-        A.filterMap(F.identity),
-        A.map((url): Found => [url, "linkedin"]),
-      ),
-    ),
-    A.map(A.drop(addresses, 1), (url): Found => [url, "other"]),
+  const ownSite = A.getIndexBy(
+    addresses,
+    (url) => detectLinkPlatform(url, "other") === "other",
+  );
+  const ordered: ReadonlyArray<Found> = A.mapWithIndex(
+    addresses,
+    (index, url): Found => [
+      url,
+      O.contains(ownSite, index) ? "website" : "other",
+    ],
   );
   const headerLinkList = A.map(
     A.take(ordered, MAX_HEADER_LINKS),
@@ -300,12 +304,17 @@ export function fillHeader(params: FillHeaderParams): HeaderFill {
     A.filter(G.isString),
     A.map(withoutContacts),
   );
-  const locationLine = either(
-    A.find(
+  // A headline can read like a place too, "Researcher, Environmental
+  // Science". A place among the contacts is the place, and otherwise the last
+  // place-like line, since templates print the headline first.
+  const locationLine = either(A.find(contactSegments, looksLikeLocation), () =>
+    pipe(
       named,
-      (line) => !O.contains(nameLine, line) && looksLikeLocation(line),
+      A.filter(
+        (line) => !O.contains(nameLine, line) && looksLikeLocation(line),
+      ),
+      A.last,
     ),
-    () => A.find(contactSegments, looksLikeLocation),
   );
   const headlineLine = A.find(
     named,

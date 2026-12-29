@@ -1,4 +1,4 @@
-import { A, F, G, O, pipe, S } from "@mobily/ts-belt";
+import { A, D, F, G, O, pipe, S } from "@mobily/ts-belt";
 import { createEmptyResume, type Resume, type ResumeLanguage } from "..";
 import type { TemplateId } from "../templates";
 import { detectHeading, type HeadingMatch } from "./headings";
@@ -32,22 +32,37 @@ export interface ParseResult {
  * hyphenated word split. German starts every noun with a capital, so in a
  * German résumé a capitalized line also continues a bullet that did not end
  * a sentence. Chinese has no lowercase and no space between words, so a
- * Chinese line goes on after a bullet that did not end a sentence, and two
- * Chinese characters join with no space. Merging these
+ * Chinese line goes on after a bullet or a full-width line that did not end a
+ * sentence, and two Chinese characters join with no space. Merging these
  * keeps a wrapped bullet as one item and stops a fragment being read as a header.
  * Nothing joins a section heading, and a line that is all one link's text, such
  * as a project named "pg-jobs", stands alone.
  */
 const WRAPPED_PERCENT_RE = /^\d[\d\s.,]*%/;
 
+// A line that ends in one of these words goes on, whatever the next line
+// starts with: "… lewat SQL dan" over "Power BI.".
+const JOINING_END_RE =
+  /(?:^|\s)(?:and|or|of|the|to|for|with|in|on|by|dan|atau|untuk|dengan|di|ke|dari|yang|y|o|e|de|del|la|el|los|las|en|con|para|por|et|ou|du|des|le|les|und|oder|mit|für|von|der|die|das|den|zu|im|sowie|da|do|dos|no|na|em|com)$/u;
+
 // A Chinese character or full-width punctuation.
 const CJK_RE = /[\p{Script=Han}\u3000-\u303f\uff00-\uffef]/u;
+
+// A Chinese paragraph line with this many Chinese characters ran to the
+// margin. A skills line or an entry's title holds fewer.
+const CHINESE_FULL_LINE = 30;
+
+function chineseLength(line: string): number {
+  return pipe(S.match(line, /\p{Script=Han}/gu), O.mapWithDefault(0, A.length));
+}
 
 function isChineseWrap(prev: string, line: string): boolean {
   return (
     CJK_RE.test(S.sliceToEnd(prev, -1)) &&
     !DATE_RANGE_RE.test(prev) &&
-    BULLET_RE.test(prev) &&
+    (BULLET_RE.test(prev) ||
+      (CJK_RE.test(S.slice(line, 0, 1)) &&
+        chineseLength(prev) >= CHINESE_FULL_LINE)) &&
     detectHeading(line) === null
   );
 }
@@ -76,15 +91,35 @@ function isGermanText(lines: ReadonlyArray<string>): boolean {
   );
 }
 
+// A bullet that wraps goes on in its own font and size, and an entry's title
+// below it is set apart: "… lewat" over "SQL dan Power BI.".
+function isStyledWrap(
+  prev: string,
+  above: O.Option<string>,
+  line: string,
+  styles: Readonly<Record<string, string>>,
+): boolean {
+  const styleOf = (text: string) =>
+    pipe(D.get(styles, text), O.filter(S.isNotEmpty));
+  return (
+    BULLET_RE.test(prev) &&
+    detectHeading(line) === null &&
+    O.mapWithDefault(O.flatMap(above, styleOf), false, (own) =>
+      O.contains(styleOf(line), own),
+    )
+  );
+}
+
 function reassembleLines(
   rawLines: ReadonlyArray<string>,
   labels: ReadonlySet<string>,
+  keepsHyphens: boolean,
+  styles: Readonly<Record<string, string>>,
 ): ReadonlyArray<string> {
   const initial: ReadonlyArray<string> = [];
   const capitalWraps = isGermanText(rawLines);
-  return A.reduce(rawLines, initial, (result, raw) => {
-    const line = S.trim(raw);
-    if (S.isEmpty(line)) return result;
+  const lines = pipe(rawLines, A.map(S.trim), A.reject(S.isEmpty));
+  return A.reduceWithIndex(lines, initial, (result, line, idx) => {
     const prev = A.last(result);
     const isContinuation =
       O.isSome(prev) &&
@@ -101,12 +136,16 @@ function reassembleLines(
           BULLET_RE.test(prev) &&
           detectHeading(line) === null) ||
         WRAPPED_PERCENT_RE.test(line) ||
+        (JOINING_END_RE.test(prev) && detectHeading(line) === null) ||
+        (BULLET_RE.test(prev) && /^\d/.test(line)) ||
+        isStyledWrap(prev, A.get(lines, idx - 1), line, styles) ||
         /[-–—]$/.test(prev));
     if (!isContinuation) return A.append(result, line);
     const lastIdx = A.length(result) - 1;
     // A word split by hyphenation goes on in lowercase. A capital after the
     // hyphen means the hyphen is part of the text, as in "Bereitschafts-Handbuch".
-    if (/[-–—]$/.test(prev) && !/^\p{Lu}/u.test(line)) {
+    // Lanjut's templates never hyphenate, so in their PDFs every hyphen is text.
+    if (/[-–—]$/.test(prev) && !keepsHyphens && !/^\p{Lu}/u.test(line)) {
       return A.replaceAt(
         result,
         lastIdx,
@@ -136,11 +175,14 @@ interface BlockSplit {
 function blockHeading(
   line: string,
   seenRecognizedHeading: boolean,
-  rules: LinkLineRules,
+  rules: BlockRules,
 ): HeadingMatch | null {
   if (S.isEmpty(S.trim(line))) return null;
   if (isContactLine(line) || isLinkLine(line, rules)) return null;
-  const heading = detectHeading(line);
+  const heading = detectHeading(line, isHeadingStyled(line, rules));
+  // A heading word inside a longer line, as in "Department for Education", is
+  // a heading only when the line is set like the document's known headings.
+  if (heading?.partial && setApart(line, rules)) return null;
   if (heading?.type !== "custom") return heading;
   if (!seenRecognizedHeading) return null;
   if (DATE_RANGE_RE.test(line) || rules.labels.has(S.trim(line))) return null;
@@ -171,9 +213,102 @@ function repeatsOpenSection(
   );
 }
 
+interface BlockRules extends LinkLineRules {
+  /** Each line's font and size, by its text. */
+  styles: Readonly<Record<string, string>>;
+  /** The font and size of the headings the dictionary knows. */
+  knownStyle: O.Option<string>;
+  /** `knownStyle` when it marks a heading by itself; see `knownHeadingStyle`. */
+  headingStyle: O.Option<string>;
+}
+
+/** Whether the line's own style is known and differs from the headings'. */
+function setApart(line: string, rules: BlockRules): boolean {
+  return pipe(
+    rules.knownStyle,
+    O.mapWithDefault(false, (style) =>
+      pipe(
+        D.get(rules.styles, S.trim(line)),
+        O.filter(S.isNotEmpty),
+        O.mapWithDefault(false, (own) => own !== style),
+      ),
+    ),
+  );
+}
+
+function isHeadingStyled(line: string, rules: BlockRules): boolean {
+  return pipe(
+    rules.headingStyle,
+    O.mapWithDefault(false, (style) =>
+      pipe(
+        D.get(rules.styles, S.trim(line)),
+        O.mapWithDefault(false, (own) => own === style),
+      ),
+    ),
+  );
+}
+
+function mostCommon(values: ReadonlyArray<string>): O.Option<string> {
+  return pipe(
+    D.toPairs(A.groupBy(values, (value) => value)),
+    A.sort((a, b) => A.length(b[1]) - A.length(a[1])),
+    A.head,
+    O.map(([value]) => String(value)),
+  );
+}
+
+function sizeOf(style: string): number {
+  return Number(O.getWithDefault(A.last(S.split(style, " ")), "0"));
+}
+
+function isKnownHeading(line: string): boolean {
+  const heading = detectHeading(line);
+  return heading !== null && heading.type !== "custom" && !heading.partial;
+}
+
+/**
+ * The font and size of the lines that the dictionary knows as headings, when
+ * it marks a heading by itself. A template sets every heading alike, so a line
+ * in that style is a heading too, whatever its words. Only a style larger
+ * than the body text counts: a template that sets its headings bold at body
+ * size sets other lines that way too. Headings in capitals need no style: an
+ * unknown one is in capitals as well.
+ */
+function knownStyle(
+  lines: ReadonlyArray<string>,
+  styles: Readonly<Record<string, string>>,
+): O.Option<string> {
+  return mostCommon(
+    A.filterMap(A.filter(lines, isKnownHeading), (line) =>
+      pipe(D.get(styles, S.trim(line)), O.filter(S.isNotEmpty)),
+    ),
+  );
+}
+
+function knownHeadingStyle(
+  lines: ReadonlyArray<string>,
+  styles: Readonly<Record<string, string>>,
+): O.Option<string> {
+  const styleOf = (line: string) => D.get(styles, S.trim(line));
+  const headings = A.filter(lines, isKnownHeading);
+  // Chinese has no capitals, so its headings are never "in capitals".
+  const inCapitals = A.every(
+    headings,
+    (line) => /\p{Lu}/u.test(line) && line === S.toUpperCase(line),
+  );
+  if (A.isEmpty(headings) || inCapitals) return O.None;
+  const body = mostCommon(A.filterMap(lines, styleOf));
+  return pipe(
+    mostCommon(A.filterMap(headings, styleOf)),
+    O.filter((style) =>
+      O.mapWithDefault(body, false, (common) => sizeOf(style) > sizeOf(common)),
+    ),
+  );
+}
+
 function splitBlocks(
   lines: ReadonlyArray<string>,
-  rules: LinkLineRules,
+  rules: BlockRules,
 ): ReadonlyArray<Block> {
   const initial: BlockSplit = {
     blocks: [{ heading: null, lines: [] }],
@@ -209,6 +344,7 @@ export function parseResumeText(
   opts: ParseOptions,
   links: ReadonlyArray<PdfLink> = [],
   source?: TemplateId,
+  lineStyles: Readonly<Record<string, string>> = {},
 ): ParseResult {
   const base: Resume = {
     ...createEmptyResume(opts.title),
@@ -225,8 +361,16 @@ export function parseResumeText(
   const lines = reassembleLines(
     pipe(text, S.splitByRe(/\r?\n/), A.filter(G.isString)),
     labels,
+    source !== undefined,
+    lineStyles,
   );
-  const blocks = splitBlocks(lines, { labels, bareDomains: true });
+  const blocks = splitBlocks(lines, {
+    labels,
+    bareDomains: true,
+    styles: lineStyles,
+    knownStyle: knownStyle(lines, lineStyles),
+    headingStyle: knownHeadingStyle(lines, lineStyles),
+  });
   const preamble = pipe(
     A.head(blocks),
     O.filter((block) => block.heading === null),

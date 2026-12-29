@@ -72,6 +72,11 @@ adds:
   templates print text in capitals, and bold, italics, and inline links are not
   compared, because a PDF's text layer does not carry them. `NOT_PRINTED` lists the
   fields a template leaves out of its PDF.
+- **Field samples import** (`scripts/import-checks.ts`): the sample person of every
+  other field, in every language, makes the same round trip from each template. The
+  importer still misses a few of their sections, so this check counts the PDFs that
+  import whole and fails below `FIELD_IMPORT_FLOOR`. Raise the floor when the count
+  goes up. Never lower it.
 
 This is the pdftotext-equivalent text-extraction test required by `AGENTS.md`. **Run it
 after any change to an export path** (`takumi/`, `docx/`, `resume-to-text.ts`,
