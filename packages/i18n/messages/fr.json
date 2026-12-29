@@ -28,8 +28,8 @@
     "settings": "Paramètres",
     "animation": "Animations",
     "animationSystem": "Système",
-    "animationOn": "Activées",
-    "animationOff": "Désactivées",
+    "animationOn": "Oui",
+    "animationOff": "Non",
     "buildResume": "Créer votre CV",
     "exploreTemplates": "Modèles",
     "guides": "Guides",
@@ -172,7 +172,7 @@
     "breadcrumb": {
       "platform": "Espace de travail",
       "editor": "Éditeur",
-      "browseTemplates": "Parcourir les modèles",
+      "browseTemplates": "Voir les modèles",
       "changelog": "Nouveautés"
     },
     "changelog": {
@@ -226,6 +226,10 @@
           {
             "title": "Lanjut en chinois",
             "description": "Lanjut existe maintenant en chinois simplifié. Choisissez 中文 dans le menu des langues, ou passez la langue d'un CV en chinois : ses titres de section et ses dates changent avec elle, le PDF embarque une police chinoise, et chaque domaine a son exemple de CV en chinois."
+          },
+          {
+            "title": "Corrections de bugs",
+            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne."
           }
         ],
         "1_8_4": [
@@ -890,13 +894,13 @@
       "localFirst": "Local d'abord",
       "tagline": "Créateur de CV ATS",
       "workspace": "Espace de travail",
-      "browseTemplate": "Parcourir les modèles",
-      "tracker": "Suivi des candidatures",
+      "browseTemplate": "Voir les modèles",
+      "tracker": "Candidatures",
       "other": "Autre",
       "support": "Soutenir",
       "guide": "Guide",
       "reportBug": "Signaler un bug",
-      "featureRequest": "Demander une fonctionnalité",
+      "featureRequest": "Suggérer une fonction",
       "myResume": "Mes CV",
       "pages": "Pages",
       "settings": "Paramètres",
@@ -912,7 +916,7 @@
       "version": "Version {version}",
       "changelog": "Nouveautés",
       "darkTheme": "Thème sombre",
-      "moreSettings": "Plus de paramètres"
+      "moreSettings": "Plus de réglages"
     },
     "toolbar": {
       "searchResume": "Rechercher dans vos CV",
@@ -920,11 +924,11 @@
       "sortNameAsc": "Nom (A–Z)"
     },
     "emptyState": {
-      "title": "Aucun CV pour l'instant",
+      "title": "Pas encore de CV",
       "description": "Rien n'est encore enregistré sur cet appareil. Partez d'un exemple rempli avec votre profil, ou choisissez d'abord un modèle.",
-      "browseTemplates": "Parcourir les modèles",
+      "browseTemplates": "Voir les modèles",
       "startSample": "Partir d'un exemple",
-      "profileTitle": "Aucun CV dans {name} pour l'instant",
+      "profileTitle": "Pas encore de CV dans {name}",
       "profileDescription": "Chaque profil garde ses propres CV. Créez-en un ci-dessous, ou changez de profil depuis votre avatar dans la barre du haut.",
       "restoreTitle": "Vous avez utilisé Lanjut sur un autre appareil ?",
       "restoreDrop": "Déposez le fichier de sauvegarde pour le restaurer.",
@@ -1009,7 +1013,7 @@
           "body": "Présenté sur le CV d'une directrice artistique."
         },
         "academic": {
-          "title": "Recherche et enseignement supérieur",
+          "title": "Université et recherche",
           "body": "Présenté sur le CV d'une chercheuse postdoctorante."
         },
         "business": {
@@ -1033,7 +1037,7 @@
       "fieldLabel": "Domaine"
     },
     "navbar": {
-      "starOnGithub": "Mettre une étoile sur GitHub"
+      "starOnGithub": "Étoile sur GitHub"
     },
     "database": {
       "blocked": "Fermez les autres onglets Lanjut pour terminer la mise à jour",
@@ -1052,9 +1056,9 @@
     "switchTo": "Passer à",
     "editProfile": "Modifier le profil",
     "details": {
-      "noJobTitle": "Aucun intitulé de poste",
+      "noJobTitle": "Aucun poste",
       "noEmail": "Aucun e-mail",
-      "noPlace": "Aucune localisation"
+      "noPlace": "Aucun lieu"
     },
     "newShort": "Nouveau profil",
     "profileSection": "Profil",
@@ -1292,8 +1296,8 @@
     "areas": {
       "editor": "Modification d'un CV",
       "preview": "L'aperçu",
-      "pdf": "Téléchargement PDF",
-      "word": "Téléchargement Word",
+      "pdf": "Export PDF",
+      "word": "Export Word",
       "other-export": "Texte, JSON ou YAML",
       "import": "Import d'un fichier",
       "templates": "Modèles",
@@ -1326,7 +1330,7 @@
     "impact": "À quel point cela vous aiderait-il ?",
     "impacts": {
       "nice": "Ce serait un plus",
-      "time": "Me ferait gagner du temps",
+      "time": "Gain de temps",
       "blocker": "Je ne peux pas utiliser Lanjut sans cela"
     },
     "language": "Dans quelle langue est le texte ?",
@@ -1371,7 +1375,7 @@
     "githubTitle": "Terminez sur GitHub",
     "githubBody": "Nous avons ouvert le ticket avec tout déjà rempli. Vérifiez-le, puis envoyez-le là-bas.",
     "viewIssue": "Voir le ticket",
-    "sendAnother": "Envoyer un autre avis",
+    "sendAnother": "Envoyer un autre",
     "close": "Fermer",
     "titleField": "Titre court"
   },
@@ -1381,15 +1385,15 @@
     },
     "layout": {
       "documentLanguage": "Langue du document",
-      "documentIcons": "Afficher les icônes de contact",
+      "documentIcons": "Icônes de contact",
       "documentFont": "Police",
       "templateDefault": "Par défaut",
       "fontSans": "Sans",
       "fontSerif": "Serif",
       "fontMono": "Mono",
-      "fontSizeName": "Taille du nom",
-      "fontSizeTitle": "Taille des titres",
-      "fontSizeBody": "Taille du texte"
+      "fontSizeName": "Nom",
+      "fontSizeTitle": "Titres",
+      "fontSizeBody": "Texte"
     },
     "styling": {
       "typography": "Typographie",
@@ -1459,7 +1463,7 @@
       "orderExperienceFirst": "Expérience d'abord",
       "orderSkillsFirst": "Compétences d'abord",
       "sectionsHeading": "Sections",
-      "addSection": "Section personnalisée",
+      "addSection": "Autre section",
       "tabDocument": "Document",
       "undo": "Annuler",
       "redo": "Rétablir"
@@ -1479,7 +1483,7 @@
       "firstNamePlaceholder": "Jean",
       "lastName": "Nom",
       "lastNamePlaceholder": "Dupont",
-      "jobTitle": "Intitulé du poste",
+      "jobTitle": "Poste",
       "jobTitlePlaceholder": "UX Engineer",
       "contactInfo": "Coordonnées",
       "contactInfoDesc": "Pour que les RH vous joignent facilement",
@@ -1510,7 +1514,7 @@
           "other": "Autre"
         }
       },
-      "location": "Localisation",
+      "location": "Lieu",
       "locationDesc": "D'où venez-vous ?",
       "cityState": "Ville / Région",
       "cityStatePlaceholder": "Lyon, Auvergne-Rhône-Alpes",
@@ -1544,7 +1548,7 @@
       "emptyTitle": "Aucune expérience",
       "emptyDescription": "Ajoutez vos postes pour construire votre parcours.",
       "itemLegend": "Expérience {index}",
-      "jobTitle": "Intitulé du poste",
+      "jobTitle": "Poste",
       "jobTitlePlaceholder": "UX Engineer",
       "company": "Entreprise",
       "companyPlaceholder": "Acme Inc.",
@@ -1554,7 +1558,7 @@
       "companyContextPlaceholder": "Plateforme de paiement B2B au service de 2 M de commerçants",
       "companyWebsite": "Site de l'entreprise",
       "companyWebsitePlaceholder": "acme.com",
-      "present": "J'occupe ce poste actuellement",
+      "present": "Poste actuel",
       "summary": "Résumé",
       "summaryPlaceholder": "Création d'une application en temps réel qui....",
       "remove": "Retirer"
@@ -1798,7 +1802,7 @@
       "discardConfirm": "Abandonner"
     },
     "saveStatus": {
-      "saved": "Enregistré sur cet appareil",
+      "saved": "Enregistré en local",
       "savedShort": "Enregistré",
       "saving": "Enregistrement…",
       "failed": "Non enregistré",
@@ -2083,7 +2087,7 @@
     "changedTitle": "Une autre fenêtre a modifié {item, select, resume {ce CV} other {ce profil}}",
     "changedDescription": "Vos dernières modifications dans cette fenêtre ne sont pas enregistrées. Gardez la version de l'autre fenêtre, ou enregistrez la vôtre comme copie.",
     "keepOther": "Garder l'autre version",
-    "saveCopy": "Enregistrer la mienne comme copie",
+    "saveCopy": "Enregistrer en copie",
     "deletedTitle": "{item, select, resume {Ce CV a été supprimé} other {Ce profil a été supprimé}} dans une autre fenêtre",
     "deletedDescription": "Vos modifications dans cette fenêtre ne sont pas enregistrées. Restaurez-le avec vos modifications, ou fermez-le.",
     "restore": "Le restaurer",
@@ -2122,7 +2126,7 @@
         "body": "La page d'accueil montre les personnes qui développent Lanjut. Votre navigateur charge leurs photos de profil depuis GitHub."
       },
       "companyIcons": {
-        "title": "Icônes des entreprises dans le suivi des candidatures.",
+        "title": "Icônes des entreprises dans Candidatures.",
         "body": "Quand vous ajoutez le site d’une entreprise à une candidature, votre navigateur charge l’icône de ce site depuis l’adresse de l’entreprise, qui peut donc voir la requête. L’application de bureau ne la charge pas et affiche la première lettre à la place."
       },
       "donations": {
@@ -2156,7 +2160,7 @@
     "sampleUse": "Utiliser ce modèle"
   },
   "tracker": {
-    "title": "Suivi des candidatures",
+    "title": "Candidatures",
     "newApplication": "Nouvelle candidature",
     "emptyTitle": "Aucune candidature",
     "emptyDescription": "Ajoutez une offre pour suivre son étape et comparer votre CV à l’annonce.",
@@ -2209,13 +2213,13 @@
       "progress": "Étape {step} sur 4 : {stage}"
     },
     "match": {
-      "title": "Correspondance des mots-clés",
+      "title": "Mots-clés",
       "description": "La part des mots-clés de l’annonce que contient votre CV. Les mots que l’annonce répète comptent davantage.",
       "noResume": "Liez un CV pour le comparer à l’annonce.",
       "noPosting": "Collez la description du poste pour la comparer à votre CV.",
       "noWords": "L’annonce n’a pas encore de mots-clés à comparer.",
       "resumeGone": "Le CV lié a été supprimé.",
-      "scoreLabel": "Correspondance de {score} %",
+      "scoreLabel": "{score} % d'affinité",
       "missing": "Manquants ({count})",
       "matched": "Trouvés ({count})",
       "more": "+{count} de plus",
@@ -2230,7 +2234,7 @@
     },
     "tabs": {
       "details": "Détails",
-      "match": "Correspondance",
+      "match": "Affinité",
       "notes": "Notes"
     },
     "toolbar": {
