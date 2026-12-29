@@ -14,13 +14,13 @@ export default defineConfig({
       provider: "v8",
       include: ["packages/resume/src/**/*.ts", "apps/web/src/lib/**/*.ts"],
       reporter: ["text-summary"],
-      // The floor: the coverage of the tests on 2026-12-29, rounded
+      // The floor: the coverage of the tests on 2026-12-30, rounded
       // down. Raise a number when the coverage goes up. Never lower one.
       thresholds: {
-        statements: 50,
-        branches: 46,
-        functions: 49,
-        lines: 53,
+        statements: 55,
+        branches: 51,
+        functions: 53,
+        lines: 58,
       },
     },
   },

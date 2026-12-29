@@ -16,6 +16,16 @@
       "custom_domain": true
     }
   ],
+  // The limits of POST /api/feedback/desktop (docs/desktop-feedback.md). The
+  // endpoint stays off until the DESKTOP_FEEDBACK secret is "on".
+  "durable_objects": {
+    "bindings": [
+      { "name": "DESKTOP_FEEDBACK_GATE", "class_name": "DesktopFeedbackGate" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["DesktopFeedbackGate"] }
+  ],
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",

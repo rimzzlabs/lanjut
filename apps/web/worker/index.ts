@@ -1,18 +1,23 @@
 /**
  * The only server code Lanjut runs. Every page is a static file; this Worker
- * sits in front of a few paths to relay feedback (and email the maintainer
- * about it) and find similar issues, serve the contributor list
- * and the star count,
+ * sits in front of a few paths to relay feedback from the site and from the
+ * desktop app (and email the maintainer about it) and find similar issues,
+ * serve the contributor list and the star count,
  * pick the visitor's language, forward addresses from older layouts, answer
  * an agent that asks for Markdown with the page's Markdown copy, and
  * serve the workspace page for /workspace/<id>. Résumé content never reaches it.
  */
 import { O, S } from "@mobily/ts-belt";
 import { CONTRIBUTORS_PATH } from "../src/lib/contributors";
+import { DESKTOP_FEEDBACK_PATH } from "../src/lib/feedback/desktop-feedback";
 import { SIMILAR_ISSUES_PATH } from "../src/lib/feedback/similar-issues";
 import { STARS_PATH } from "../src/lib/github-stars";
 import { appPageFor, legacyTarget } from "../src/lib/route-rules";
 import { serveContributors } from "./contributors";
+import {
+  type DesktopFeedbackEnv,
+  serveDesktopFeedback,
+} from "./desktop-feedback";
 import { FeedbackError, fileFeedback } from "./feedback";
 import { localeRedirect } from "./locale";
 import {
@@ -21,13 +26,14 @@ import {
   variesOnAccept,
   wantsMarkdown,
 } from "./markdown";
-import type { NotifyEnv } from "./notify";
 import { serveSimilarIssues } from "./similar-issues";
 import { serveStars } from "./stars";
 
-export interface Env extends NotifyEnv {
+// Cloudflare finds a Durable Object class by its export from this file.
+export { DesktopFeedbackGate } from "./desktop-feedback-gate";
+
+export interface Env extends DesktopFeedbackEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
-  GITHUB_ISSUE_TOKEN?: string;
   TURNSTILE_SECRET_KEY?: string;
 }
 
@@ -85,6 +91,10 @@ export default {
         return new Response(null, { status: 405, headers: { Allow: "POST" } });
       }
       return relayFeedback(request, env, context);
+    }
+
+    if (url.pathname === DESKTOP_FEEDBACK_PATH) {
+      return serveDesktopFeedback(request, env, context);
     }
 
     if (LEGACY_DEFAULT_PREFIX.test(url.pathname)) {
