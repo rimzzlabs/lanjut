@@ -11,7 +11,7 @@ import { A, O, pipe, S } from "@mobily/ts-belt";
 import { ProhibitIcon } from "@phosphor-icons/react";
 import { useId } from "react";
 import { useTranslations } from "use-intl";
-import { useResumeStore } from "@/lib/store";
+import { useOpenDocument, useOpenState } from "@/hooks/use-open-document";
 import { EditorStylingColorContrast } from "./editor-styling-color-contrast";
 import { EditorStylingColorHex } from "./editor-styling-color-hex";
 import { withColor } from "./styling-values";
@@ -28,16 +28,16 @@ const TEMPLATE = "template";
 
 /** One part's color: the template's, a swatch, or a custom hex value. */
 export function EditorStylingColorRow(props: { part: ColorPart }) {
-  const color = useResumeStore((state) => {
+  const color = useOpenState((state) => {
     const value = state.open?.colors?.[props.part];
     return isAllowedColor(props.part, value) ? value : undefined;
   });
-  const updateOpen = useResumeStore((state) => state.updateOpen);
+  const { update } = useOpenDocument();
   const t = useTranslations("editor.styling");
   const labelId = useId();
 
   function setColor(hex: string | undefined) {
-    updateOpen((resume) => withColor(resume, props.part, hex));
+    update((document) => withColor(document, props.part, hex));
   }
 
   function onValueChange(values: ReadonlyArray<string>) {

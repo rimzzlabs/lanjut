@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useOpenDocument } from "@/hooks/use-open-document";
 import { SECTION_TITLE_MAX_LENGTH } from "@/lib/forms/section";
 import {
   type EntryAddress,
@@ -30,9 +31,7 @@ import {
   lineDocument,
   printedText,
 } from "@/lib/page-text-print";
-import { useResumeStore } from "@/lib/store";
-import { takeBackPageText, writePageText } from "@/lib/store/page-text-store";
-import { markUndoHistory } from "@/lib/store/resume-store";
+import type { OpenDocument } from "@/lib/store/open-document";
 import { undoKey } from "@/lib/undo-keys";
 import { RichTextBubbleMenu } from "../rich-text/rich-text-bubble-menu";
 import { PageLineLink } from "./page-line-link";
@@ -62,8 +61,11 @@ const MENU_KEY = "pageTextMenu";
 const CARET_ROOM = { top: 24, right: 0, bottom: 96, left: 0 };
 
 /** The stored text as the page prints it. None when the page lost its place. */
-function storedText(session: PageTextSession): O.Option<JSONContent> {
-  const { open } = useResumeStore.getState();
+function storedText(
+  document: OpenDocument,
+  session: PageTextSession,
+): O.Option<JSONContent> {
+  const { open } = document.store.getState();
   if (!open) return O.None;
   if (session.isLine) {
     return O.map(readPageLine(open, session.address), lineDocument);
@@ -71,13 +73,16 @@ function storedText(session: PageTextSession): O.Option<JSONContent> {
   return O.map(readPageText(open, session.address), printedText);
 }
 
-function initialEditor(session: PageTextSession) {
+function initialEditor(document: OpenDocument, session: PageTextSession) {
   const { isLine } = session;
   return {
     extensions: isLine
       ? buildPageLineExtensions(lineLimit(session.address))
       : buildPageTextExtensions(),
-    content: O.getWithDefault(storedText(session), null as JSONContent | null),
+    content: O.getWithDefault(
+      storedText(document, session),
+      null as JSONContent | null,
+    ),
     attributes: {
       role: "textbox",
       ...(!isLine && { "aria-multiline": "true" }),
@@ -97,19 +102,22 @@ function initialEditor(session: PageTextSession) {
 }
 
 /** What a visit to a text starts with, for a name that goes back to it. */
-function openingName(session: PageTextSession) {
-  const { open } = useResumeStore.getState();
+function openingName(document: OpenDocument, session: PageTextSession) {
+  const { open } = document.store.getState();
   if (!open || session.address.kind !== "name") return null;
   return {
     name: readName(open),
     familyNameFirst: isFamilyNameFirst(open),
     isEmpty: isPrintedEmpty(open, session.address),
-    mark: markUndoHistory(),
+    takeBack: document.startVisit(),
   };
 }
 
-function storedLink(session: PageTextSession): EntryAddress | null {
-  const { open } = useResumeStore.getState();
+function storedLink(
+  document: OpenDocument,
+  session: PageTextSession,
+): EntryAddress | null {
+  const { open } = document.store.getState();
   if (!open || !session.isLine) return null;
   return O.toNullable(pageLinkAddress(open, session.place));
 }
@@ -144,8 +152,9 @@ function selectLinkTarget(editor: Editor): boolean {
  */
 export function PageTextEditor(props: PageTextEditorProps) {
   const { session } = props;
-  const [initial] = useState(() => initialEditor(session));
-  const [opening] = useState(() => openingName(session));
+  const document = useOpenDocument();
+  const [initial] = useState(() => initialEditor(document, session));
+  const [opening] = useState(() => openingName(document, session));
   const [linkOpen, setLinkOpen] = useState(false);
   // The menu needs its place before the link popover can stand on it.
   const linkWaits = useRef(false);
@@ -153,19 +162,19 @@ export function PageTextEditor(props: PageTextEditorProps) {
   const leave = useEffectEvent(() => props.onEnd(session, "leave"));
 
   // The link behind a plain text, such as the website of a company.
-  const [lineLink] = useState(() => storedLink(session));
+  const [lineLink] = useState(() => storedLink(document, session));
 
   const save = (value: JSONContent | string): boolean => {
     const { address } = session;
     if (!opening || typeof value !== "string") {
-      return writePageText({ address, value });
+      return document.writeText({ address, value });
     }
-    const { name: before, familyNameFirst, mark } = opening;
+    const { name: before, familyNameFirst, takeBack } = opening;
     if (goesBack(address, value)) {
-      return takeBackPageText({ address, value: before }, mark);
+      return takeBack({ address, value: before });
     }
     const name = splitRetypedName({ text: value, before, familyNameFirst });
-    return writePageText({ address, value: name });
+    return document.writeText({ address, value: name });
   };
 
   const openLink = (editor: Editor) => {
@@ -196,7 +205,7 @@ export function PageTextEditor(props: PageTextEditorProps) {
       return true;
     }
     if (step) {
-      useResumeStore.getState()[step]();
+      document.store.getState()[step]();
       return true;
     }
     const isLinkKey = (event.metaKey || event.ctrlKey) && event.key === "k";
@@ -215,7 +224,10 @@ export function PageTextEditor(props: PageTextEditorProps) {
     scrollThreshold: CARET_ROOM,
     handleKeyDown: (_: unknown, event: KeyboardEvent) =>
       onKeyDownRef.current(event),
-    handleDOMEvents: { beforeinput: undoFromMenu },
+    handleDOMEvents: {
+      beforeinput: (_: unknown, event: InputEvent) =>
+        undoFromMenu(document, event),
+    },
   }));
 
   const editor = useEditor({
@@ -241,7 +253,7 @@ export function PageTextEditor(props: PageTextEditorProps) {
     goesBack(session.address, current.state.doc.textContent);
 
   const showStoredText = (current: Editor) => {
-    O.tap(storedText(session), (value) =>
+    O.tap(storedText(document, session), (value) =>
       O.tap(showStored({ state: current.state, value }), (change) =>
         current.view.dispatch(change.scrollIntoView()),
       ),
@@ -276,9 +288,9 @@ export function PageTextEditor(props: PageTextEditorProps) {
   // An undo, a redo, or a reload replaces the document in the store.
   useEffect(
     () =>
-      useResumeStore.subscribe((state, before) => {
+      document.store.subscribe((state, before) => {
         if (state.undoEpoch === before.undoEpoch) return;
-        const stored = storedText(session);
+        const stored = storedText(document, session);
         if (O.isNone(stored)) {
           leave();
           return;
@@ -287,7 +299,7 @@ export function PageTextEditor(props: PageTextEditorProps) {
           editor.view.dispatch(change.scrollIntoView()),
         );
       }),
-    [editor, session],
+    [editor, session, document],
   );
 
   const [menuOptions] = useState(() => ({
@@ -340,19 +352,21 @@ function openingSelection(
 }
 
 function bodyElement(): HTMLElement {
-  return document.body;
+  return window.document.body;
 }
 
 function linkPopoverHasFocus(): boolean {
-  return Boolean(document.activeElement?.closest("[data-rich-text-menu]"));
+  return Boolean(
+    window.document.activeElement?.closest("[data-rich-text-menu]"),
+  );
 }
 
 /** The browser's Edit menu asks for an undo with no key press. */
-function undoFromMenu(_: unknown, event: InputEvent): boolean {
+function undoFromMenu(document: OpenDocument, event: InputEvent): boolean {
   const isUndo = event.inputType === "historyUndo";
   if (!isUndo && event.inputType !== "historyRedo") return false;
   event.preventDefault();
-  const store = useResumeStore.getState();
+  const store = document.store.getState();
   if (isUndo) store.undo();
   else store.redo();
   return true;

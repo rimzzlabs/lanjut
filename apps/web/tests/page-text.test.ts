@@ -12,13 +12,12 @@ import {
   pageLinkAddress,
   pageTextAddress,
   pageTextId,
-  pageTextName,
-  pageTextSubject,
   readPageLine,
   readPageText,
   SUMMARY_BLOCK_ID,
   withPageText,
 } from "@/lib/page-text";
+import { pageTextName, pageTextSubject } from "@/lib/page-text-names";
 import {
   isPrintedEmpty,
   isTextEmpty,

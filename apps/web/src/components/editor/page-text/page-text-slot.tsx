@@ -33,18 +33,20 @@ export function PageTextSlot(props: ResumeTextSlotProps) {
   const blockId = use(PageTextBlockContext);
   const words = usePageTextWords();
   const place = { blockId, part: "body" } as const;
-  const address = page ? pageTextAddress(page.resume, place) : O.None;
+  const address = page ? pageTextAddress(page.document, place) : O.None;
 
   if (!page || O.isNone(address)) {
     return <div className={props.className}>{props.children}</div>;
   }
-  const { label } = words(page.resume, place, address);
+  const { label } = words(page.document, place, address);
+  const { placeholder } = props;
   return (
     <PageText
       page={page}
-      target={{ id: pageTextId(place), place, address, label }}
+      target={{ id: pageTextId(place), place, address, label, placeholder }}
       className={props.className}
       isLine={false}
+      ghost={placeholder}
     >
       {props.children}
     </PageText>

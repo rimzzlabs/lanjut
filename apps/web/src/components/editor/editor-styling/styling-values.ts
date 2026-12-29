@@ -1,38 +1,46 @@
-import type { Resume } from "@lanjut/resume";
 import type { ColorPart } from "@lanjut/resume/colors";
 import { D, S } from "@mobily/ts-belt";
+import type { PageDocument } from "@/lib/page-document";
 
-function withRecord(
-  resume: Resume,
+/** The document without these settings, so its template gives them again. */
+export function withoutKeys<T extends PageDocument>(
+  document: T,
+  keys: ReadonlyArray<string>,
+): T {
+  return D.deleteKeys(document, keys as ReadonlyArray<keyof T>) as unknown as T;
+}
+
+function withRecord<T extends PageDocument>(
+  document: T,
   key: "colors" | "contactLabels",
   next: object,
-): Resume {
-  if (D.isEmpty(next)) return D.deleteKey(resume, key);
-  return { ...resume, [key]: next };
+): T {
+  if (D.isEmpty(next)) return withoutKeys(document, [key]);
+  return { ...document, [key]: next };
 }
 
 /** Sets one part's color, or gives it back to the template with `undefined`. */
-export function withColor(
-  resume: Resume,
+export function withColor<T extends PageDocument>(
+  document: T,
   part: ColorPart,
   hex: string | undefined,
-): Resume {
-  const colors = resume.colors ?? {};
+): T {
+  const colors = document.colors ?? {};
   if (hex === undefined) {
-    return withRecord(resume, "colors", D.deleteKey(colors, part));
+    return withRecord(document, "colors", D.deleteKey(colors, part));
   }
-  return withRecord(resume, "colors", D.set(colors, part, hex));
+  return withRecord(document, "colors", D.set(colors, part, hex));
 }
 
 /** Sets one contact's label. An empty label shows the address again. */
-export function withContactLabel(
-  resume: Resume,
+export function withContactLabel<T extends PageDocument>(
+  document: T,
   key: string,
   label: string,
-): Resume {
-  const labels = resume.contactLabels ?? {};
+): T {
+  const labels = document.contactLabels ?? {};
   if (S.isEmpty(S.trim(label))) {
-    return withRecord(resume, "contactLabels", D.deleteKey(labels, key));
+    return withRecord(document, "contactLabels", D.deleteKey(labels, key));
   }
-  return withRecord(resume, "contactLabels", D.set(labels, key, label));
+  return withRecord(document, "contactLabels", D.set(labels, key, label));
 }

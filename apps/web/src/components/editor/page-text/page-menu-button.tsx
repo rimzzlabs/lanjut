@@ -32,9 +32,10 @@ function isDateEmpty(
   place: PageTextPlace,
   part: "startDate" | "endDate",
 ): boolean {
-  const { resume } = page;
-  const date = O.flatMap(pageTextAddress(resume, { ...place, part }), (found) =>
-    readPageLine(resume, found),
+  const { document } = page;
+  const date = O.flatMap(
+    pageTextAddress(document, { ...place, part }),
+    (found) => readPageLine(document, found),
   );
   return S.isEmpty(S.trim(O.getWithDefault(date, "")));
 }

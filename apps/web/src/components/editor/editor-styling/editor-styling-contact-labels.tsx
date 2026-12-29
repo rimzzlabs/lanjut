@@ -8,7 +8,7 @@ import { FieldDescription } from "@lanjut/ui/components/field";
 import { A, D, S } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
 import { useLinkPlatformName } from "@/hooks/use-link-platform-name";
-import { useResumeStore } from "@/lib/store";
+import { useOpenState } from "@/hooks/use-open-document";
 import { EditorStylingContactLabel } from "./editor-styling-contact-label";
 import { EditorStylingContactLabelsWarning } from "./editor-styling-contact-labels-warning";
 
@@ -43,13 +43,13 @@ function useLabelRows(header: Header): ReadonlyArray<LabelRow> {
 
 /** A label input for the email and for each link that holds an address. */
 export function EditorStylingContactLabels() {
-  const header = useResumeStore((state) => state.open?.header);
+  const header = useOpenState((state) => state.open?.header);
   if (header === undefined) return null;
   return <EditorStylingContactLabelList header={header} />;
 }
 
 function EditorStylingContactLabelList(props: { header: Header }) {
-  const labels = useResumeStore((state) => state.open?.contactLabels);
+  const labels = useOpenState((state) => state.open?.contactLabels);
   const t = useTranslations("editor.styling");
   const rows = useLabelRows(props.header);
 

@@ -45,13 +45,13 @@ export function PageFieldSlot(props: ResumeFieldProps) {
     part: props.part,
     itemId: props.itemId,
   };
-  const address = page ? pageTextAddress(page.resume, place) : O.None;
+  const address = page ? pageTextAddress(page.document, place) : O.None;
 
   if (!page || O.isNone(address)) return <PrintedField {...props} />;
 
   const id = pageTextId(place);
   const isMenu = isMenuPart(props.part);
-  const { kind, label } = words(page.resume, place, address);
+  const { kind, label } = words(page.document, place, address);
   const placeholder = hasPlaceholder(props.part) ? kind : undefined;
   const target = { id, place, address, label, placeholder };
   if (!isMenu && page.open?.id !== id && isBlank(props.children)) {

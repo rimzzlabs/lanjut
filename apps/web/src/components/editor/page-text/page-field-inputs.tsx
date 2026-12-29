@@ -9,13 +9,12 @@ import { type ReactNode, useId, useState } from "react";
 import { useTranslations } from "use-intl";
 import { HeaderLinksRow } from "@/components/shared/header-links-row";
 import { PhoneNumberInput } from "@/components/shared/phone-number-input";
+import { useOpenDocument, useOpenState } from "@/hooks/use-open-document";
 import {
   type PageTextAddress,
   readPageLine,
   readPageLink,
 } from "@/lib/page-text";
-import { useResumeStore } from "@/lib/store";
-import { writePageText } from "@/lib/store/page-text-store";
 import { withContactLabel } from "../editor-styling/styling-values";
 import type { PageTextTarget } from "./page-text-context";
 
@@ -79,7 +78,8 @@ function EmailInputs() {
 
 function LinkInputs(props: { linkId: string }) {
   const { linkId } = props;
-  const open = useResumeStore((state) => state.open);
+  const open = useOpenState((state) => state.open);
+  const { writeText } = useOpenDocument();
   if (!open) return null;
   const link = readPageLink(open, linkId);
   if (O.isNone(link)) return null;
@@ -89,7 +89,7 @@ function LinkInputs(props: { linkId: string }) {
         <HeaderLinksRow
           link={link}
           onChange={(value) =>
-            writePageText({ address: { kind: "link", linkId }, value })
+            writeText({ address: { kind: "link", linkId }, value })
           }
         />
       </ul>
@@ -103,10 +103,10 @@ function LabelInput(props: { labelKey: string }) {
   const { labelKey } = props;
   const t = useTranslations("editor.pageText");
   const id = useId();
-  const label = useResumeStore(
+  const label = useOpenState(
     (state) => state.open?.contactLabels?.[labelKey] ?? "",
   );
-  const updateOpen = useResumeStore((state) => state.updateOpen);
+  const { update } = useOpenDocument();
   // It stays while the person empties it to write another.
   const [wasSet] = useState(label !== "");
   if (!wasSet) return null;
@@ -121,7 +121,7 @@ function LabelInput(props: { labelKey: string }) {
         autoComplete="off"
         onChange={(event) => {
           const next = event.target.value;
-          updateOpen((resume) => withContactLabel(resume, labelKey, next));
+          update((document) => withContactLabel(document, labelKey, next));
         }}
       />
     </Field>
@@ -145,12 +145,13 @@ interface StoredInputProps {
 export function StoredInput(props: StoredInputProps) {
   const { address } = props;
   const id = useId();
-  const value = useResumeStore((state) => {
+  const { writeText } = useOpenDocument();
+  const value = useOpenState((state) => {
     if (!state.open) return "";
     return O.getWithDefault(readPageLine(state.open, address), "");
   });
   const onChange = (next: string) => {
-    writePageText({ address, value: next });
+    writeText({ address, value: next });
   };
 
   return (

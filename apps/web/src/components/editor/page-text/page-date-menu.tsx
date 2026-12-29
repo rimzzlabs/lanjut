@@ -9,9 +9,8 @@ import {
 import { O } from "@mobily/ts-belt";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
+import { useOpenDocument, useOpenState } from "@/hooks/use-open-document";
 import { type EntryAddress, entryPlace, readPageLine } from "@/lib/page-text";
-import { useResumeStore } from "@/lib/store";
-import { writePageText } from "@/lib/store/page-text-store";
 import { MonthYearMenuColumns } from "../month-year-menu/month-year-menu-columns";
 import { PRESENT_DATE } from "../month-year-menu/month-year-menu-data";
 import { buildMenuAnchor } from "./page-anchor";
@@ -33,7 +32,7 @@ const PRESENT_LABELS = {
 
 function usePresentLabel(address: EntryAddress): string {
   const t = useTranslations("editor");
-  const type = useResumeStore((state) => {
+  const type = useOpenState((state) => {
     if (!state.open) return undefined;
     return O.toUndefined(
       O.map(entryPlace(state.open, address), (found) => found.section.type),
@@ -53,14 +52,15 @@ export function PageDateMenu(props: PageDateMenuProps) {
   const [open, setOpen] = useState(true);
   const [anchor] = useState(() => buildMenuAnchor(props.find));
   usePaperScrollLock(open, props.find);
+  const { writeText } = useOpenDocument();
   const presentLabel = usePresentLabel(address);
-  const value = useResumeStore((state) => {
+  const value = useOpenState((state) => {
     if (!state.open) return "";
     return O.getWithDefault(readPageLine(state.open, address), "");
   });
   const isPresent = value === PRESENT_DATE;
   const write = (date: string) => {
-    writePageText({ address, value: date });
+    writeText({ address, value: date });
   };
 
   return (

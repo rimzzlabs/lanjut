@@ -2369,5 +2369,19 @@
       "restore": "Öffne das Profilmenü, wähle Aus Backup wiederherstellen und wähle die Datei. Auf diesem Gerät wird nichts gelöscht."
     },
     "cta": "Editor öffnen"
+  },
+  "letter": {
+    "fields": {
+      "date": "Datum",
+      "recipientName": "Name der Empfängerin oder des Empfängers",
+      "recipientRole": "Position",
+      "recipientCompany": "Unternehmen",
+      "recipientAddress": "Adresse oder Ort",
+      "subject": "Betreff",
+      "greeting": "Anrede",
+      "body": "Brieftext",
+      "closing": "Grußformel",
+      "signature": "Name unter dem Brief"
+    }
   }
 }

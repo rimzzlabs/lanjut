@@ -2,7 +2,7 @@ import { CONTACT_LABEL_MAX } from "@lanjut/resume/contact-labels";
 import { Field, FieldLabel } from "@lanjut/ui/components/field";
 import { Input } from "@lanjut/ui/components/input";
 import { useId } from "react";
-import { useResumeStore } from "@/lib/store";
+import { useOpenDocument } from "@/hooks/use-open-document";
 import { withContactLabel } from "./styling-values";
 
 interface EditorStylingContactLabelProps {
@@ -18,7 +18,7 @@ interface EditorStylingContactLabelProps {
 export function EditorStylingContactLabel(
   props: EditorStylingContactLabelProps,
 ) {
-  const updateOpen = useResumeStore((state) => state.updateOpen);
+  const { update } = useOpenDocument();
   const id = useId();
 
   return (
@@ -34,8 +34,8 @@ export function EditorStylingContactLabel(
         value={props.label}
         onChange={(event) => {
           const label = event.target.value;
-          updateOpen((resume) =>
-            withContactLabel(resume, props.labelKey, label),
+          update((document) =>
+            withContactLabel(document, props.labelKey, label),
           );
         }}
       />

@@ -2369,5 +2369,19 @@
       "restore": "Open the profile menu, choose Restore from backup, and pick the file. Nothing on this device is deleted."
     },
     "cta": "Open the editor"
+  },
+  "letter": {
+    "fields": {
+      "date": "Date",
+      "recipientName": "Recipient’s name",
+      "recipientRole": "Recipient’s role",
+      "recipientCompany": "Company",
+      "recipientAddress": "Address or city",
+      "subject": "Subject line",
+      "greeting": "Greeting",
+      "body": "Letter text",
+      "closing": "Closing",
+      "signature": "Name under the letter"
+    }
   }
 }

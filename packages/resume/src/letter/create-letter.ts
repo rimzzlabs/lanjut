@@ -95,6 +95,17 @@ function translated(
   return LETTER_LABELS[languages.to][part];
 }
 
+/** Signs with the name of the header again, until the person writes their own. */
+export function withSignedName(
+  before: CoverLetter,
+  after: CoverLetter,
+): CoverLetter {
+  if (before.header === after.header) return after;
+  const signed = headerName(before.header, before.language);
+  if (S.trim(after.signature) !== signed) return after;
+  return { ...after, signature: headerName(after.header, after.language) };
+}
+
 /** The letter in another language: its date, its greeting, and its closing. */
 export function withLetterLanguage(
   letter: CoverLetter,

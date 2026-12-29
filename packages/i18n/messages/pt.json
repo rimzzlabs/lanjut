@@ -2369,5 +2369,19 @@
       "restore": "Abra o menu do perfil, escolha Restaurar backup e selecione o arquivo. Nada neste dispositivo é apagado."
     },
     "cta": "Abrir o editor"
+  },
+  "letter": {
+    "fields": {
+      "date": "Data",
+      "recipientName": "Nome do destinatário",
+      "recipientRole": "Cargo do destinatário",
+      "recipientCompany": "Empresa",
+      "recipientAddress": "Endereço ou cidade",
+      "subject": "Assunto",
+      "greeting": "Saudação",
+      "body": "Texto da carta",
+      "closing": "Despedida",
+      "signature": "Nome no fim da carta"
+    }
   }
 }

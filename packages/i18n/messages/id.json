@@ -2369,5 +2369,19 @@
       "restore": "Buka menu profil, pilih Pulihkan dari cadangan, lalu pilih filenya. Nggak ada yang terhapus di perangkat ini."
     },
     "cta": "Buka editor"
+  },
+  "letter": {
+    "fields": {
+      "date": "Tanggal",
+      "recipientName": "Nama penerima",
+      "recipientRole": "Jabatan penerima",
+      "recipientCompany": "Perusahaan",
+      "recipientAddress": "Alamat atau kota",
+      "subject": "Baris perihal",
+      "greeting": "Salam pembuka",
+      "body": "Isi surat",
+      "closing": "Salam penutup",
+      "signature": "Nama di bawah surat"
+    }
   }
 }

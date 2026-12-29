@@ -8,7 +8,8 @@ import {
 import { O, pipe } from "@mobily/ts-belt";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
-import { type PageTextAddress, pageTextName } from "@/lib/page-text";
+import type { PageTextAddress } from "@/lib/page-text";
+import { pageTextName } from "@/lib/page-text-names";
 import { useResumeStore } from "@/lib/store";
 import { RichTextField } from "../../rich-text/rich-text-field";
 import {

@@ -2369,5 +2369,19 @@
       "restore": "打开档案菜单，选择“从备份恢复”，然后选这个文件。这台设备上的内容不会被删除。"
     },
     "cta": "打开编辑器"
+  },
+  "letter": {
+    "fields": {
+      "date": "日期",
+      "recipientName": "收件人姓名",
+      "recipientRole": "收件人职位",
+      "recipientCompany": "公司",
+      "recipientAddress": "地址或城市",
+      "subject": "主题",
+      "greeting": "称呼",
+      "body": "正文",
+      "closing": "结尾敬语",
+      "signature": "落款姓名"
+    }
   }
 }

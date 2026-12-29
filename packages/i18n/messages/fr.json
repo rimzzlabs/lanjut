@@ -2369,5 +2369,19 @@
       "restore": "Ouvrez le menu du profil, choisissez Restaurer une sauvegarde et choisissez le fichier. Rien n'est supprimé sur cet appareil."
     },
     "cta": "Ouvrir l'éditeur"
+  },
+  "letter": {
+    "fields": {
+      "date": "Date",
+      "recipientName": "Nom du destinataire",
+      "recipientRole": "Fonction du destinataire",
+      "recipientCompany": "Entreprise",
+      "recipientAddress": "Adresse ou ville",
+      "subject": "Objet",
+      "greeting": "Formule d’appel",
+      "body": "Texte de la lettre",
+      "closing": "Formule de politesse",
+      "signature": "Nom sous la lettre"
+    }
   }
 }

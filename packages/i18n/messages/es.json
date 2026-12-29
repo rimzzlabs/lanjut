@@ -2369,5 +2369,19 @@
       "restore": "Abre el menú del perfil, elige Restaurar copia de seguridad y selecciona el archivo. No se borra nada de este dispositivo."
     },
     "cta": "Abrir el editor"
+  },
+  "letter": {
+    "fields": {
+      "date": "Fecha",
+      "recipientName": "Nombre del destinatario",
+      "recipientRole": "Puesto del destinatario",
+      "recipientCompany": "Empresa",
+      "recipientAddress": "Dirección o ciudad",
+      "subject": "Asunto",
+      "greeting": "Saludo",
+      "body": "Texto de la carta",
+      "closing": "Despedida",
+      "signature": "Nombre al pie de la carta"
+    }
   }
 }

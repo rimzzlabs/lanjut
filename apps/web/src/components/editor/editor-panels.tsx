@@ -4,6 +4,7 @@ import {
   ResizablePanelGroup,
 } from "@lanjut/ui/components/resizable";
 import type { ReactNode } from "react";
+import { useTranslations } from "use-intl";
 import { EditLockFrame } from "@/components/shared/edit-lock-frame";
 import { useDocumentStage } from "@/hooks/use-document-stage";
 import type { useEditLock } from "@/hooks/use-edit-lock";
@@ -16,6 +17,7 @@ import { EditorPreviewScroll } from "./editor-preview-scroll";
 import { EditorResumeNotFound } from "./editor-resume-not-found";
 import { EditorSheet } from "./editor-sheet";
 import { EditorSidebar } from "./editor-sidebar";
+import { EditorSidebarContent } from "./editor-sidebar-content";
 import { EditorUndoShortcuts } from "./editor-undo-shortcuts";
 import { ResumeTabStrip } from "./resume-tabs/resume-tab-strip";
 
@@ -64,7 +66,7 @@ export function EditorPanels(props: EditorPanelsProps) {
           <EditorDocumentHold>
             {forms && (
               <EditorPreviewScroll
-                edit={isDesktop === false && <EditorSheet />}
+                edit={isDesktop === false && <EditorEditSheet />}
               >
                 {children}
               </EditorPreviewScroll>
@@ -92,9 +94,25 @@ export function EditorPanels(props: EditorPanelsProps) {
             {column}
           </ResizablePanel>
           {forms && <ResizableHandle withHandle />}
-          {forms && <EditorSidebar frozen={lock.frozen} />}
+          {forms && (
+            <EditorSidebar frozen={lock.frozen}>
+              <EditorSidebarContent />
+            </EditorSidebar>
+          )}
         </ResizablePanelGroup>
       )}
     </div>
+  );
+}
+
+function EditorEditSheet() {
+  const t = useTranslations("editor.chrome");
+
+  return (
+    <EditorSheet title={t("editorTitle")} description={t("editorDescription")}>
+      {/* The tabs start 8px below the close button: beside it, a narrow
+          phone has no room for all four. */}
+      <EditorSidebarContent className="pt-14" />
+    </EditorSheet>
   );
 }

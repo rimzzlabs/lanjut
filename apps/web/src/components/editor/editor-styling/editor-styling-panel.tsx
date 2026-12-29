@@ -6,6 +6,7 @@ import {
   TextAaIcon,
 } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
+import { useOpenDocument } from "@/hooks/use-open-document";
 import { EditorPanelSection } from "../editor-panel-section";
 import { sectionAnchorId } from "../editor-sections/section-anchor";
 import { EditorStylingColors } from "./editor-styling-colors";
@@ -26,6 +27,8 @@ import { EditorStylingSectionSpacing } from "./editor-styling-section-spacing";
  */
 export function EditorStylingPanel() {
   const t = useTranslations("editor.styling");
+  // A letter has no sections to set apart.
+  const hasSections = useOpenDocument().kind === "resume";
 
   return (
     <div className="flex flex-col divide-y px-4">
@@ -58,8 +61,8 @@ export function EditorStylingPanel() {
           <EditorStylingReset group="spacing" label={t("resetSpacing")} />
         }
       >
-        <EditorStylingDensity />
-        <EditorStylingSectionSpacing />
+        {hasSections && <EditorStylingDensity />}
+        {hasSections && <EditorStylingSectionSpacing />}
         <EditorStylingLineHeight />
         <EditorStylingLetterSpacing />
       </EditorPanelSection>
