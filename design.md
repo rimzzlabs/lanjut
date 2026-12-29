@@ -653,7 +653,8 @@ column is `w-11/12 max-w-5xl` centered.
 - Reduced motion turns all of them off, and a block that waits shows at once.
 - Inside React islands and the app, `motion/react` carries the motion.
 - The animation setting (System, On, Off) lives in the navbar settings menu on the
-  landing page (`SiteSettingsMenu`) and under More settings in the app. The head
+  landing page (`SiteSettingsMenu`, where Language is a submenu whose row names the
+  current language) and under More settings in the app. The head
   script and `useMotionStore` write it to `data-motion` on `<html>`. System follows
   `prefers-reduced-motion`.
 - Reduced motion collapses spatial motion to opacity only. CSS reads `data-motion`
@@ -804,8 +805,8 @@ it at `56ch`.
   parts, never a skeleton. Below `lg` the tiles stack in two columns, the lead tile
   across both. Under the tiles, the smaller features as one row of plain text with
   rules between them, no cards (`landing-feature-extras.astro`): offline (a no-connection mark and what
-  still works, with no download), languages (each by its own name, the page's first in
-  `primary-ink`), and the photo. Last, the open-source strip
+  still works, with no download), languages (the first three by their own names, the page's first in
+  `primary-ink`, then "+N" for the rest), and the photo. Last, the open-source strip
   (`landing-open-source.astro`): on the left the claim, a filled GitHub button, the
   star count, and the license, each fact with its icon (a star, the scales); on the right "Built in the open" with the
   contributors row (`landing-contributors.tsx`): faces from the build, then
@@ -869,7 +870,9 @@ it at `56ch`.
   templates, download, changelog), Resources (all guides and privacy: the Guides
   section names each guide), and Open source (GitHub, contributing, bug report,
   feature request). The foot holds the copyright and plain links to the home page
-  in each language, the current one marked. An arrow marks a link that leaves the
+  in each language (`landing-footer-languages.astro`): the current one first and
+  marked, two more, then "+N", a native `<details>` that holds the rest. It opens in
+  the flow below `lg`, and upward as a small two-column panel from `lg`. An arrow marks a link that leaves the
   site. Below `sm` the groups stack in one column, and every link spans the full
   width; below `lg` every link is 44px tall.
 

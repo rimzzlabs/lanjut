@@ -17,7 +17,7 @@ export interface ChangelogHighlight {
  * with dots replaced by underscores, as a list of { title, description }.
  */
 export const CHANGELOG: ReadonlyArray<ChangelogEntry> = [
-  { version: "2.0.0", date: "2026-12-28" },
+  { version: "2.0.0", date: "2026-12-30" },
   { version: "1.8.4", date: "2026-12-25" },
   { version: "1.8.3", date: "2026-12-24" },
   { version: "1.8.2", date: "2026-11-23" },

@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Un nouveau look",
-            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil, plus rapide à charger et fluide au défilement, même sur téléphone. Les pages changent plus en douceur pendant que vous travaillez. La page d’accueil montre aussi comment Lanjut se compare aux outils payants typiques."
+            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil, plus rapide à charger et fluide au défilement, même sur téléphone. Les pages changent plus en douceur pendant que vous travaillez. La page d’accueil montre aussi comment Lanjut se compare aux outils payants typiques. Ses listes de langues sont plus courtes : quelques langues s’affichent, et les autres sont à un clic."
           },
           {
             "title": "Des modèles pour votre métier",
@@ -2038,6 +2038,7 @@
       "languages": "Langues",
       "resources": "Ressources",
       "openSource": "Open source",
+      "moreLanguages": "{count, plural, one {autre langue} other {autres langues}}",
       "supportNote": "Lanjut est gratuit. Un don aide à le garder gratuit.",
       "allGuides": "Tous les guides",
       "contribute": "Contribuer"

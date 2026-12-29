@@ -10,6 +10,7 @@ import {
   WORKSPACE_PATHNAME,
 } from "@/lib/routes";
 import { CONTRIBUTING_URL, DONATION_LINKS, REPO_URL } from "@/lib/site";
+import LandingFooterLanguages from "./landing-footer-languages.astro";
 import LandingGithubStars from "./landing-github-stars.astro";
 
 interface Props {
@@ -24,18 +25,6 @@ const tSidebar = getTranslator(locale, "platform.sidebar");
 const year = new Date().getFullYear();
 
 const feedbackHref = localizePath("/feedback", locale);
-
-// Plain links to the home page in each language. The language menu sets a
-// cookie and reloads, which a crawler cannot follow.
-const LANGUAGES: ReadonlyArray<{ locale: Locale; name: string }> = [
-  { locale: "en", name: "English" },
-  { locale: "id", name: "Bahasa Indonesia" },
-  { locale: "fr", name: "Français" },
-  { locale: "es", name: "Español" },
-  { locale: "de", name: "Deutsch" },
-  { locale: "pt", name: "Português" },
-  { locale: "zh", name: "中文" },
-];
 
 interface FooterLink {
   label: string;
@@ -177,28 +166,10 @@ const ARROW_CLASS =
     </div>
 
     <div
-      class="flex flex-col gap-1 text-sm text-white/55 sm:flex-row sm:items-center sm:justify-between lg:col-span-12"
+      class="flex flex-col gap-1 text-sm text-white/55 lg:col-span-12 lg:flex-row lg:items-center lg:justify-between"
     >
       <p>{t("rights", { year })}</p>
-      <nav aria-label={t("languages")} class="flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-5">
-        {
-          LANGUAGES.map((language) => (
-            <a
-              href={localizePath("/", language.locale)}
-              hreflang={language.locale}
-              lang={language.locale}
-              aria-current={language.locale === locale ? "true" : undefined}
-              class:list={[
-                LINK_CLASS,
-                "text-white/55 sm:w-auto",
-                language.locale === locale && "font-medium text-white",
-              ]}
-            >
-              {language.name}
-            </a>
-          ))
-        }
-      </nav>
+      <LandingFooterLanguages locale={locale} linkClass={LINK_CLASS} />
     </div>
   </div>
 </footer>

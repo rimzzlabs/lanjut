@@ -1,0 +1,64 @@
+---
+import { type Locale, routing } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { A } from "@mobily/ts-belt";
+import { CaretDownIcon } from "@phosphor-icons/react";
+import { splitLanguages } from "@/lib/language-list";
+import LandingFooterLanguageLink from "./landing-footer-language-link.astro";
+
+interface Props {
+  locale: Locale;
+  linkClass: string;
+}
+
+const { locale, linkClass } = Astro.props;
+const t = getTranslator(locale, "landing.footer");
+const { shown, rest } = splitLanguages(routing.locales, locale);
+const restCount = A.length(rest);
+---
+
+{/* Plain links to the home page in each language. The language menu sets a
+    cookie and reloads, which a crawler cannot follow. The native <details>
+    keeps the folded links in the HTML. It opens in the flow below `lg`, and
+    upward from `lg`, because the footer ends the page. */}
+<nav aria-label={t("languages")} class="flex flex-col lg:flex-row lg:flex-wrap lg:gap-x-5">
+  {
+    shown.map((language) => (
+      <LandingFooterLanguageLink
+        language={language}
+        current={language === locale}
+        linkClass={linkClass}
+      />
+    ))
+  }
+  {
+    restCount > 0 && (
+      <details class="group/languages lg:relative">
+        <summary
+          class:list={[
+            linkClass,
+            "cursor-pointer list-none text-white/55 lg:w-auto [&::-webkit-details-marker]:hidden",
+          ]}
+        >
+          <span>
+            +{restCount}{" "}
+            <span class="sr-only">{t("moreLanguages", { count: restCount })}</span>
+          </span>
+          <CaretDownIcon
+            aria-hidden="true"
+            className="size-3 group-open/languages:rotate-180 lg:rotate-180 lg:group-open/languages:rotate-0"
+          />
+        </summary>
+        <div class="flex flex-col lg:absolute lg:right-0 lg:bottom-full lg:z-10 lg:grid lg:w-max lg:grid-cols-2 lg:gap-x-6 lg:rounded-md lg:bg-(--ink) lg:px-4 lg:py-2 lg:shadow-lg lg:ring-1 lg:ring-white/15">
+          {rest.map((language) => (
+            <LandingFooterLanguageLink
+              language={language}
+              current={false}
+              linkClass={linkClass}
+            />
+          ))}
+        </div>
+      </details>
+    )
+  }
+</nav>
