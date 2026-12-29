@@ -29,10 +29,10 @@ import { useResumeTabs } from "./use-resume-tabs";
 // over a tab.
 const PLACE =
   "relative z-10 mb-1 size-7 shrink-0 rounded-[min(var(--radius-md),8px)] border-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-x-2 pointer-coarse:after:-top-2 pointer-coarse:after:-bottom-1";
-// Each state is one step stronger. The ghost button's own hover is the color of
-// the active tab in one theme and of the strip in the other.
-const FILL =
-  "bg-foreground/6 text-muted-foreground hover:bg-foreground/12 hover:text-foreground focus-visible:bg-foreground/12 focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-foreground/18 aria-expanded:text-foreground dark:hover:bg-foreground/12 dark:aria-expanded:bg-foreground/18";
+// No fill at rest. The shade is the one of an inactive tab, because the ghost
+// button's own is the color of the active tab.
+const SHADE =
+  "text-muted-foreground hover:bg-foreground/6 focus-visible:bg-foreground/6 focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-foreground/6 dark:hover:bg-foreground/6 dark:aria-expanded:bg-foreground/6";
 
 // The trigger always announces a popup. When its click opens the sheet, there
 // is none to announce.
@@ -114,7 +114,7 @@ export function ResumeTabAdd() {
                   <Button
                     size="icon-sm"
                     variant="ghost"
-                    className={cn(PLACE, FILL)}
+                    className={cn(PLACE, SHADE)}
                   />
                 }
               />

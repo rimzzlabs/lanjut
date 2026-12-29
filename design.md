@@ -353,10 +353,10 @@ editorial
   on hover and on keyboard focus, in space that is always kept, and a touch screen
   shows none until the tab is active. A middle click closes a tab. The row scrolls
   sideways with no scroll bar (a plain mouse wheel moves it too), and the active tab
-  scrolls into view, at once under reduced motion. The "+" follows the last tab: a 28px
-  rounded square on the center line of the titles, 9px after the side of the tab in every state,
-  with a soft fill at rest (6% of the text color) and a stronger one on hover and focus (12%) and
-  while its menu is open (18%). It stays visible. The active tab always shows whole, with both curves
+  scrolls into view, at once under reduced motion. The "+" follows the last tab: a plain
+  muted icon in a 28px rounded square, on the center line of the titles, 9px after the side of the
+  tab in every state. The square has no fill at rest, one soft shade on hover, on keyboard focus,
+  and while its menu is open (6% of the text color, as on an inactive tab). It stays visible. The active tab always shows whole, with both curves
   (`useTabRowScroll`): after a move, and after each change of a width (the strip, a title, a
   new or closed tab). A scroll by hand stays where the person leaves it. Where the row goes
   on, it fades out over 16px (`.resume-tab-row`), and at the end it stops 9px before the "+". On
