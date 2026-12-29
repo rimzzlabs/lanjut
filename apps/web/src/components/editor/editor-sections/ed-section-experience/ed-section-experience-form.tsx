@@ -6,14 +6,13 @@ import {
   FieldLegend,
   FieldSet,
 } from "@lanjut/ui/components/field";
-import { O } from "@mobily/ts-belt";
 import { BriefcaseIcon, PlusIcon } from "@phosphor-icons/react";
 import { nanoid } from "nanoid";
 import { useRef } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
-import { entryIndex, type PageTextAddress } from "@/lib/page-text";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import {
   AnimatedEntryList,
@@ -26,7 +25,7 @@ import {
   type ExperienceItemValues,
   toExperienceValues,
 } from "../resume-form-adapter-jobs";
-import { useSectionFormSync } from "../use-section-form-sync";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionExperienceFormItem } from "./ed-section-experience-form-item";
 
 function emptyExperience(): ExperienceItemValues {
@@ -49,9 +48,10 @@ function initialValues(open: Resume | null): ExperienceFormValues {
 }
 
 function textPath(address: PageTextAddress, values: ExperienceFormValues) {
-  return O.map(
-    entryIndex(values.experiences, address),
-    (index) => `experiences.${index}.description` as const,
+  return entryPath<ExperienceFormValues>(
+    "experiences",
+    values.experiences,
+    address,
   );
 }
 

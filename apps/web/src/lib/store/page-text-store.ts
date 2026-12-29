@@ -1,11 +1,14 @@
-import type { JSONContent } from "@tiptap/core";
 import { create } from "zustand";
-import { type PageTextAddress, withPageText } from "../page-text";
+import {
+  type PageTextAddress,
+  type PageTextValue,
+  withPageText,
+} from "../page-text";
 import { useResumeStore } from "./resume-store";
 
 export interface PageTextEdit {
   address: PageTextAddress;
-  value: JSONContent;
+  value: PageTextValue;
 }
 
 interface PageTextState {

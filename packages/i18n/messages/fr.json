@@ -1724,7 +1724,11 @@
       "description": "Description",
       "descriptionOf": "Description, {subject}",
       "details": "Détails",
-      "detailsOf": "Détails, {subject}"
+      "detailsOf": "Détails, {subject}",
+      "fullName": "Nom complet",
+      "sectionTitle": "Titre de la section personnalisée",
+      "of": "{label}, {subject}",
+      "value": "{label} : {value}"
     },
     "custom": {
       "defaultTitle": "Section personnalisée",

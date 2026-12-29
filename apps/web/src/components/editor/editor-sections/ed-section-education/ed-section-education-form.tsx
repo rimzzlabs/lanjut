@@ -6,14 +6,13 @@ import {
   FieldLegend,
   FieldSet,
 } from "@lanjut/ui/components/field";
-import { O } from "@mobily/ts-belt";
 import { GraduationCapIcon, PlusIcon } from "@phosphor-icons/react";
 import { nanoid } from "nanoid";
 import { useRef } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
-import { entryIndex, type PageTextAddress } from "@/lib/page-text";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import {
   AnimatedEntryList,
@@ -26,7 +25,7 @@ import {
   type EducationItemValues,
   toEducationValues,
 } from "../resume-form-adapter-jobs";
-import { useSectionFormSync } from "../use-section-form-sync";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionEducationFormItem } from "./ed-section-education-form-item";
 
 function emptyEducation(): EducationItemValues {
@@ -47,9 +46,10 @@ function initialValues(open: Resume | null): EducationFormValues {
 }
 
 function textPath(address: PageTextAddress, values: EducationFormValues) {
-  return O.map(
-    entryIndex(values.educations, address),
-    (index) => `educations.${index}.details` as const,
+  return entryPath<EducationFormValues>(
+    "educations",
+    values.educations,
+    address,
   );
 }
 

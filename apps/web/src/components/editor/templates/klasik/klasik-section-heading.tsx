@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface KlasikSectionHeadingProps {
@@ -11,7 +12,7 @@ export function KlasikSectionHeading(props: KlasikSectionHeadingProps) {
         level={2}
         className="text-center font-serif resume-title-sm uppercase"
       >
-        {props.title}
+        <ResumeField part="heading">{props.title}</ResumeField>
       </ResumeHeading>
     </div>
   );

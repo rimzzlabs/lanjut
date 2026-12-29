@@ -5,7 +5,7 @@ import { useDocumentStage } from "@/hooks/use-document-stage";
 import { useIsEditFrozen } from "@/hooks/use-edit-lock";
 import { useEditorMode } from "@/hooks/use-editor-mode";
 import { MEDIA_XL, useMediaQuery } from "@/hooks/use-media-query";
-import { withHeldLines } from "@/lib/page-text";
+import { withHeldLines } from "@/lib/page-text-print";
 import { PageTextPageContext } from "./page-text/page-text-context";
 import { PageTextFrame } from "./page-text/page-text-frame";
 import { usePageText } from "./page-text/use-page-text";
@@ -30,8 +30,8 @@ export function EditorPaper(props: { resume: Resume }) {
   const { resume } = props;
   const editable = usePageEditable(resume.id);
   const text = usePageText({ resume, editable });
-  const { session, Session } = text;
-  const address = session?.address;
+  const { session, field, parts } = text;
+  const address = session?.address ?? field?.address;
   const preview = useMemo(
     () => resumeToPreview(address ? withHeldLines(resume, address) : resume),
     [resume, address],
@@ -45,21 +45,31 @@ export function EditorPaper(props: { resume: Resume }) {
       data-template={template}
       className="outline-none"
       onPointerEnter={editable ? text.prepare : undefined}
+      onFocusCapture={editable ? text.prepare : undefined}
     >
       <PageTextPageContext value={text.page}>
         <ResumeDocument
           resume={preview}
           template={template}
           BlockFrame={PageTextFrame}
-          liveBlockId={session?.blockId}
+          liveBlockId={(session ?? field)?.place.blockId}
         />
       </PageTextPageContext>
-      {session && Session && (
-        <Session
-          key={session.id}
+      {session && parts && (
+        <parts.Session
+          key={session.sessionId}
           session={session}
           onView={text.setView}
           onEnd={text.end}
+          onStep={text.step}
+        />
+      )}
+      {field && parts && (
+        <parts.Panel
+          key={field.id}
+          target={field}
+          find={() => text.find(field.id)}
+          onEnd={text.closeField}
         />
       )}
     </div>

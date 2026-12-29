@@ -48,7 +48,9 @@ export function EditorSectionCustomBodyForm(
     write: (resume, values) =>
       applyCustomBodyValues(props.sectionId, values)(resume),
     pathOf: (address) =>
-      address.sectionId === props.sectionId ? O.Some("body") : O.None,
+      address.kind === "entry" && address.sectionId === props.sectionId
+        ? O.Some("body")
+        : O.None,
   });
 
   return (

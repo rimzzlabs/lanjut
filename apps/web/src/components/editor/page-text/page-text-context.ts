@@ -1,24 +1,31 @@
 import type { Resume } from "@lanjut/resume";
-import { createContext } from "react";
-import type { PageTextAddress } from "@/lib/page-text";
+import { createContext, type RefObject } from "react";
+import type { PageTextAddress, PageTextPlace } from "@/lib/page-text";
 import type { TextRange } from "@/lib/page-text-document";
 
-/** What the person opened, and where the caret goes. */
-export interface PageTextRequest {
-  blockId: string;
+/** A text of the page that the person opened. */
+export interface PageTextTarget {
+  /** See `pageTextId`. */
+  id: string;
+  place: PageTextPlace;
   address: PageTextAddress;
   label: string;
+}
+
+export interface PageTextRequest extends PageTextTarget {
+  /** A plain text: one line, no formatting. */
+  isLine: boolean;
   /** The classes of the printed text, so the editor looks the same. */
   className: string;
   /** Null puts the caret at the start of the text. */
-  range: TextRange | null;
+  range: TextRange | "end" | null;
   /** The box that scrolls the pages. */
   viewport: HTMLElement | null;
 }
 
 /** The one text in use. */
 export interface PageTextSession extends PageTextRequest {
-  id: number;
+  sessionId: number;
 }
 
 /** The editor of the text in use, once it exists. */
@@ -32,10 +39,15 @@ export interface PageTextView {
 export interface PageTextPage {
   resume: Resume;
   /** Null until the editor of the text in use can take its place. */
-  open: { blockId: string; view: PageTextView } | null;
-  /** The text that Escape left. It holds the focus and shows a ring. */
+  open: { id: string; view: PageTextView } | null;
+  /** The text whose popover or menu is open. */
+  fieldId: string | null;
+  /** The text that Escape or Enter left. It takes the focus back. */
   restingId: string | null;
+  /** True while Tab moves on from a text in use: the next one opens on focus. */
+  opensOnFocus: RefObject<boolean>;
   start: (request: PageTextRequest) => void;
+  openField: (target: PageTextTarget) => void;
   endRest: () => void;
 }
 

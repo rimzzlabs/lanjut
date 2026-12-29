@@ -330,6 +330,23 @@
   display: inline;
   padding: 0;
 }
+/* A value on the page that opens a popover. It shows that by its color only, so
+   no text moves. */
+.page-field {
+  cursor: pointer;
+  border-radius: 2px;
+  outline: none;
+  box-decoration-break: clone;
+}
+.page-field:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  --page-field-fill: color-mix(in oklab, var(--foreground) 8%, transparent);
+  background-color: var(--page-field-fill);
+  box-shadow: 0 0 0 2px var(--page-field-fill);
+}
+.page-field:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
 .page-text-unprinted {
   font-size: 0;
   letter-spacing: 0;

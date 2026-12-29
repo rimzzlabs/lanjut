@@ -2,7 +2,12 @@ import { isRichEmpty, type RichBlock } from "@lanjut/resume/rich-content";
 import type { ReorderableSectionType } from "@lanjut/resume/schema-registry";
 import type { SectionColumns } from "@lanjut/resume/types";
 import { A } from "@mobily/ts-belt";
-import { customBodyBlockId, SUMMARY_BLOCK_ID } from "@/lib/page-text";
+import {
+  customBodyBlockId,
+  customHeadingBlockId,
+  HEADER_BLOCK_ID,
+  SUMMARY_BLOCK_ID,
+} from "@/lib/page-text";
 import type {
   CertificateItemView,
   CustomSectionView,
@@ -237,7 +242,7 @@ function languagesBlocks(params: LanguagesBlocksParams): ResumeBlock[] {
 // (heading + one rich-text block), `list` renders like Experience (heading +
 // entries). Omitted when it has no content, so an empty custom section is hidden.
 function customBlocks(view: CustomSectionView): ResumeBlock[] {
-  const headingId = `custom-${view.id}-heading`;
+  const headingId = customHeadingBlockId(view.id);
   if (view.variant === "list") {
     const entries = A.filter(view.entries, hasExperience);
     if (A.isEmpty(entries)) return [];
@@ -298,7 +303,7 @@ export function buildResumeBlocks(
 ): ReadonlyArray<ResumeBlock> {
   const { headings } = resume;
   const header: ResumeBlock = {
-    id: "header",
+    id: HEADER_BLOCK_ID,
     kind: "header",
     header: resume.header,
     gapBefore: 0,

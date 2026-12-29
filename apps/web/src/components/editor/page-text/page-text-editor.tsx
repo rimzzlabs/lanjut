@@ -1,7 +1,9 @@
 import { PROSE_FEATURES } from "@lanjut/resume/schema-registry";
 import { cn } from "@lanjut/ui/lib/utils";
 import { O } from "@mobily/ts-belt";
-import { TextSelection } from "@tiptap/pm/state";
+import type { JSONContent } from "@tiptap/core";
+import type { Node } from "@tiptap/pm/model";
+import { type Selection, TextSelection } from "@tiptap/pm/state";
 import { type Editor, useEditor } from "@tiptap/react";
 import {
   useEffect,
@@ -10,20 +12,31 @@ import {
   useRef,
   useState,
 } from "react";
-import { printedText, readPageText } from "@/lib/page-text";
+import { SECTION_TITLE_MAX_LENGTH } from "@/lib/forms/section";
+import {
+  type PageTextAddress,
+  readPageLine,
+  readPageText,
+} from "@/lib/page-text";
 import { rangeSelection, showStored } from "@/lib/page-text-document";
+import { lineDocument, printedText } from "@/lib/page-text-print";
 import { useResumeStore } from "@/lib/store";
 import { writePageText } from "@/lib/store/page-text-store";
 import { undoKey } from "@/lib/undo-keys";
 import { RichTextBubbleMenu } from "../rich-text/rich-text-bubble-menu";
 import type { PageTextSession, PageTextView } from "./page-text-context";
-import { buildPageTextExtensions } from "./page-text-extensions";
+import {
+  buildPageLineExtensions,
+  buildPageTextExtensions,
+} from "./page-text-extensions";
 import { usePageTextLeave } from "./use-page-text-leave";
 
 export interface PageTextEditorProps {
   session: PageTextSession;
   onView: (view: PageTextView) => void;
   onEnd: (session: PageTextSession, reason: "leave" | "escape") => void;
+  /** Goes on to the text before or after this one. False when there is none. */
+  onStep: (from: HTMLElement, direction: 1 | -1) => boolean;
 }
 
 const MENU_KEY = "pageTextMenu";
@@ -31,23 +44,41 @@ const MENU_KEY = "pageTextMenu";
 /** The caret stays clear of the résumé tabs and of the floating bar. */
 const CARET_ROOM = { top: 24, right: 0, bottom: 96, left: 0 };
 
-function storedText(session: PageTextSession) {
-  return O.flatMap(O.fromNullable(useResumeStore.getState().open), (open) =>
-    readPageText(open, session.address),
-  );
+/** The stored text as the page prints it. None when the page lost its place. */
+function storedText(session: PageTextSession): O.Option<JSONContent> {
+  const { open } = useResumeStore.getState();
+  if (!open) return O.None;
+  if (session.isLine) {
+    return O.map(readPageLine(open, session.address), lineDocument);
+  }
+  return O.map(readPageText(open, session.address), printedText);
 }
 
 function initialEditor(session: PageTextSession) {
+  const { isLine } = session;
   return {
-    extensions: buildPageTextExtensions(),
-    content: O.mapWithDefault(storedText(session), null, printedText),
+    extensions: isLine
+      ? buildPageLineExtensions(lineLimit(session.address))
+      : buildPageTextExtensions(),
+    content: O.getWithDefault(storedText(session), null as JSONContent | null),
     attributes: {
       role: "textbox",
-      "aria-multiline": "true",
+      ...(!isLine && { "aria-multiline": "true" }),
       "aria-label": session.label,
-      class: cn(session.className, "page-text cursor-text outline-none"),
+      "data-page-text": session.id,
+      class: cn(
+        session.className,
+        "page-text cursor-text outline-none",
+        isLine && "inline",
+      ),
     },
   };
+}
+
+/** The most characters a plain text takes, as in the side panel. */
+function lineLimit(address: PageTextAddress): number {
+  if (address.kind === "sectionTitle") return SECTION_TITLE_MAX_LENGTH;
+  return Number.POSITIVE_INFINITY;
 }
 
 /** Selects the link or the word at the caret, for a shortcut that needs a text. */
@@ -92,17 +123,22 @@ export function PageTextEditor(props: PageTextEditorProps) {
 
   const onKeyDown = (event: KeyboardEvent): boolean => {
     linkWaits.current = false;
-    if (event.key === "Escape") {
+    const isEnter = event.key === "Enter" && !event.isComposing;
+    if (event.key === "Escape" || (session.isLine && isEnter)) {
       props.onEnd(session, "escape");
       return true;
+    }
+    if (event.key === "Tab" && editor) {
+      return props.onStep(editor.view.dom, event.shiftKey ? -1 : 1);
     }
     const step = undoKey(event);
     if (step) {
       useResumeStore.getState()[step]();
       return true;
     }
-    if ((event.metaKey || event.ctrlKey) && event.key === "k" && editor) {
-      openLink(editor);
+    const isLinkKey = (event.metaKey || event.ctrlKey) && event.key === "k";
+    if (isLinkKey && editor) {
+      if (!session.isLine) openLink(editor);
       return true;
     }
     return false;
@@ -126,7 +162,9 @@ export function PageTextEditor(props: PageTextEditorProps) {
     content: initial.content,
     editorProps,
     onUpdate: (context) => {
-      const value = context.editor.getJSON();
+      const value = session.isLine
+        ? context.editor.state.doc.textContent
+        : context.editor.getJSON();
       if (!writePageText({ address: session.address, value })) {
         props.onEnd(session, "leave");
       }
@@ -142,13 +180,11 @@ export function PageTextEditor(props: PageTextEditorProps) {
   useLayoutEffect(() => {
     const { view } = editor;
     const { doc } = view.state;
-    const selection = session.range
-      ? rangeSelection(doc, session.range)
-      : TextSelection.atStart(doc);
+    const selection = openingSelection(doc, session.range);
     view.dispatch(view.state.tr.setSelection(selection));
     let moves = 0;
     announce({
-      sessionId: session.id,
+      sessionId: session.sessionId,
       dom: view.dom,
       placed: () => {
         // The link popover holds the focus. The text gets it back from there.
@@ -188,6 +224,7 @@ export function PageTextEditor(props: PageTextEditorProps) {
     },
   }));
 
+  if (session.isLine) return null;
   return (
     <RichTextBubbleMenu
       editor={editor}
@@ -199,6 +236,15 @@ export function PageTextEditor(props: PageTextEditorProps) {
       onLinkOpenChange={setLinkOpen}
     />
   );
+}
+
+function openingSelection(
+  doc: Node,
+  range: PageTextSession["range"],
+): Selection {
+  if (range === "end") return TextSelection.atEnd(doc);
+  if (range) return rangeSelection(doc, range);
+  return TextSelection.atStart(doc);
 }
 
 function bodyElement(): HTMLElement {

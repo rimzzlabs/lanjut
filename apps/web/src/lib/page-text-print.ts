@@ -1,0 +1,115 @@
+import { emptyRichTextValue } from "@lanjut/resume";
+import type { Resume } from "@lanjut/resume/types";
+import { A, O, pipe, S } from "@mobily/ts-belt";
+import type { JSONContent } from "@tiptap/core";
+import {
+  type PageTextAddress,
+  readPageLine,
+  readPageText,
+  withPageText,
+} from "./page-text";
+
+function nodeText(node: JSONContent): string {
+  if (node.type === "text") return node.text ?? "";
+  return pipe(node.content ?? [], A.map(nodeText), A.join(""));
+}
+
+function hasText(node: JSONContent): boolean {
+  return S.isNotEmpty(S.trim(nodeText(node)));
+}
+
+function isList(node: JSONContent): boolean {
+  return node.type === "bulletList" || node.type === "orderedList";
+}
+
+export function isTextEmpty(value: JSONContent): boolean {
+  return !hasText(value);
+}
+
+/** Whether the page has a place for a text, and prints nothing there. */
+export function isPrintedEmpty(
+  resume: Resume,
+  address: PageTextAddress,
+): boolean {
+  return O.match(readPageText(resume, address), isTextEmpty, () =>
+    O.mapWithDefault(readPageLine(resume, address), false, (line) =>
+      S.isEmpty(S.trim(line)),
+    ),
+  );
+}
+
+/** A plain value as a document of one line, for the editor on the page. */
+export function lineDocument(value: string): JSONContent {
+  const text = S.trim(value);
+  if (S.isEmpty(text)) return { type: "doc", content: [] };
+  return { type: "doc", content: [{ type: "text", text }] };
+}
+
+/** A pasted text as one line of plain text. */
+export function singleLine(text: string): string {
+  return S.trim(S.replaceByRe(text, /\s+/g, " "));
+}
+
+/**
+ * What the page prints of a stored text. The page leaves out empty lines, so
+ * the editor starts without them too, and no line moves when a text opens.
+ */
+export function printedText(value: JSONContent): JSONContent {
+  const blocks = pipe(
+    value.content ?? [],
+    A.filter(hasText),
+    A.map((node) => {
+      if (!isList(node)) return node;
+      return { ...node, content: [...A.filter(node.content ?? [], hasText)] };
+    }),
+  );
+  if (A.isEmpty(blocks)) return emptyRichTextValue();
+  return { ...value, content: [...blocks] };
+}
+
+// It has the height of a line, prints nothing, and `trim` keeps it.
+const ZERO_WIDTH_SPACE = "\u200b";
+
+function heldLine(): JSONContent {
+  return {
+    type: "paragraph",
+    content: [{ type: "text", text: ZERO_WIDTH_SPACE }],
+  };
+}
+
+function holdLines(node: JSONContent): JSONContent {
+  if (isList(node)) {
+    const items = A.map(node.content ?? [], (item) =>
+      hasText(item) ? item : { ...item, content: [heldLine()] },
+    );
+    return { ...node, content: [...items] };
+  }
+  return hasText(node) ? node : heldLine();
+}
+
+/**
+ * The résumé as the page draws it while this text is in use. An empty line
+ * keeps its height, so the page breaks count the line that the person just
+ * started, and a text that becomes empty keeps its place. For the preview
+ * only: never save it.
+ */
+export function withHeldLines(
+  resume: Resume,
+  address: PageTextAddress,
+): Resume {
+  if (address.kind !== "link" && O.isNone(readPageText(resume, address))) {
+    if (!isPrintedEmpty(resume, address)) return resume;
+    return withPageText(resume, address, ZERO_WIDTH_SPACE);
+  }
+  return O.mapWithDefault(readPageText(resume, address), resume, (value) => {
+    const blocks = value.content ?? [];
+    const needsHold =
+      A.isEmpty(blocks) ||
+      A.some(blocks, (node) =>
+        isList(node) ? !A.every(node.content ?? [], hasText) : !hasText(node),
+      );
+    if (!needsHold) return resume;
+    const held = A.isEmpty(blocks) ? [heldLine()] : A.map(blocks, holdLines);
+    return withPageText(resume, address, { ...value, content: [...held] });
+  });
+}

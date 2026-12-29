@@ -7,7 +7,7 @@ import { nanoid } from "nanoid";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
-import { entryIndex, type PageTextAddress } from "@/lib/page-text";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import { AnimatedEntryList } from "../animated-entry-list";
 import {
@@ -16,7 +16,7 @@ import {
   type CustomListItemValues,
   toCustomListValues,
 } from "../resume-form-adapter-custom";
-import { useSectionFormSync } from "../use-section-form-sync";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionCustomListItem } from "./ed-section-custom-list-item";
 
 function emptyEntry(): CustomListItemValues {
@@ -42,10 +42,7 @@ function initialValues(sectionId: string): CustomListFormValues {
 }
 
 function textPath(address: PageTextAddress, values: CustomListFormValues) {
-  return O.map(
-    entryIndex(values.entries, address),
-    (index) => `entries.${index}.description` as const,
-  );
+  return entryPath<CustomListFormValues>("entries", values.entries, address);
 }
 
 interface EditorSectionCustomListFormProps {

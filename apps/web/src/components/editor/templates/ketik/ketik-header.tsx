@@ -1,5 +1,6 @@
 import { A } from "@mobily/ts-belt";
 import { Fragment } from "react";
+import { ResumeField } from "../../resume-field";
 import { ResumeHeaderPhoto } from "../../resume-header-photo";
 import { ResumeHeading } from "../../resume-heading";
 import { ResumeOptionalLink } from "../../resume-optional-link";
@@ -11,11 +12,11 @@ export function KetikHeader(props: HeaderView) {
       <ResumeHeaderPhoto header={props} />
       <div>
         <ResumeHeading level={1} className="resume-name-xl font-bold">
-          {props.fullName}
+          <ResumeField part="name">{props.fullName}</ResumeField>
         </ResumeHeading>
         {props.headline && (
           <p className="mt-0.5 resume-name-sm text-muted-foreground">
-            {props.headline}
+            <ResumeField part="headline">{props.headline}</ResumeField>
           </p>
         )}
         {A.isNotEmpty(props.contacts) && (

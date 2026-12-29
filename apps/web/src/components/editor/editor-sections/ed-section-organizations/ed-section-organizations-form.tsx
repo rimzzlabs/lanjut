@@ -6,14 +6,13 @@ import {
   FieldLegend,
   FieldSet,
 } from "@lanjut/ui/components/field";
-import { O } from "@mobily/ts-belt";
 import { PlusIcon, UsersIcon } from "@phosphor-icons/react";
 import { nanoid } from "nanoid";
 import { useRef } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
-import { entryIndex, type PageTextAddress } from "@/lib/page-text";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import {
   AnimatedEntryList,
@@ -26,7 +25,7 @@ import {
   type OrganizationsFormValues,
   toOrganizationsValues,
 } from "../resume-form-adapter-jobs";
-import { useSectionFormSync } from "../use-section-form-sync";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionOrganizationsFormItem } from "./ed-section-organizations-form-item";
 
 function emptyOrganization(): OrganizationItemValues {
@@ -46,9 +45,10 @@ function initialValues(open: Resume | null): OrganizationsFormValues {
 }
 
 function textPath(address: PageTextAddress, values: OrganizationsFormValues) {
-  return O.map(
-    entryIndex(values.organizations, address),
-    (index) => `organizations.${index}.description` as const,
+  return entryPath<OrganizationsFormValues>(
+    "organizations",
+    values.organizations,
+    address,
   );
 }
 

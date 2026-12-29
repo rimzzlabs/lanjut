@@ -1,5 +1,5 @@
 import type { Resume } from "@lanjut/resume";
-import { F, O } from "@mobily/ts-belt";
+import { A, F, O, pipe } from "@mobily/ts-belt";
 import {
   type ComponentType,
   useLayoutEffect,
@@ -7,20 +7,27 @@ import {
   useRef,
   useState,
 } from "react";
-import { isTextEmpty, readPageText } from "@/lib/page-text";
+import { isPrintedEmpty } from "@/lib/page-text-print";
 import { useResumeStore } from "@/lib/store";
+import type { PageFieldPanelProps } from "./page-field-panel";
 import type {
   PageTextPage,
   PageTextRequest,
   PageTextSession,
+  PageTextTarget,
   PageTextView,
 } from "./page-text-context";
 import type { PageTextEditorProps } from "./page-text-editor";
 
-// TipTap loads when the pointer or the focus comes to the page, never on the
-// editor's first paint.
-function loadEditor() {
-  return import("./page-text-editor");
+// TipTap and the popovers load when the pointer or the focus comes to the
+// page, never on the editor's first paint.
+function loadParts() {
+  return import("./page-text-parts").then((module) => module.PAGE_TEXT_PARTS);
+}
+
+interface PageParts {
+  Session: ComponentType<PageTextEditorProps>;
+  Panel: ComponentType<PageFieldPanelProps>;
 }
 
 /** Stands for the pages as a whole, for a text that the page stops to show. */
@@ -28,12 +35,18 @@ const PAPER = "paper";
 
 function isShown(session: PageTextSession): boolean {
   const { open } = useResumeStore.getState();
-  if (!open) return false;
-  return O.mapWithDefault(
-    readPageText(open, session.address),
-    false,
-    (value) => !isTextEmpty(value),
-  );
+  return open !== null && !isPrintedEmpty(open, session.address);
+}
+
+/** The texts that a person can reach, in reading order. */
+function pageTexts(paper: HTMLElement | null): ReadonlyArray<HTMLElement> {
+  if (!paper) return [];
+  return Array.from(paper.querySelectorAll<HTMLElement>("[data-page-text]"));
+}
+
+function follows(from: HTMLElement, element: HTMLElement): boolean {
+  const place = from.compareDocumentPosition(element);
+  return (place & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
 interface UsePageTextParams {
@@ -50,13 +63,15 @@ export function usePageText(params: UsePageTextParams) {
   const paperRef = useRef<HTMLDivElement>(null);
   // Never used twice, so a late call for a closed text finds no other one.
   const lastId = useRef(0);
-  const [Session, setSession] =
-    useState<ComponentType<PageTextEditorProps> | null>(null);
+  const opensOnFocus = useRef(false);
+  const [parts, setParts] = useState<PageParts | null>(null);
   const [session, setCurrent] = useState<PageTextSession | null>(null);
   const [view, setView] = useState<PageTextView | null>(null);
+  const [field, setField] = useState<PageTextTarget | null>(null);
   const [restingId, setRestingId] = useState<string | null>(null);
 
   if (!editable && session) setCurrent(null);
+  if (!editable && field) setField(null);
 
   // Focus belongs to the browser.
   useLayoutEffect(() => {
@@ -66,47 +81,82 @@ export function usePageText(params: UsePageTextParams) {
   const page = useMemo((): PageTextPage | null => {
     if (!editable) return null;
     const start = (request: PageTextRequest) => {
-      void prepare(setSession);
+      void prepare(setParts);
       setRestingId(null);
       lastId.current += 1;
-      setCurrent({ ...request, id: lastId.current });
+      setCurrent({ ...request, sessionId: lastId.current });
     };
-    const live = session && view?.sessionId === session.id;
+    const openField = (target: PageTextTarget) => {
+      void prepare(setParts);
+      setRestingId(null);
+      setField(target);
+    };
+    const live = session && view?.sessionId === session.sessionId;
     return {
       resume,
-      open: live ? { blockId: session.blockId, view } : null,
+      open: live ? { id: session.id, view } : null,
+      fieldId: field?.id ?? null,
       restingId,
+      opensOnFocus,
       start,
+      openField,
       endRest: () => setRestingId(null),
     };
-  }, [editable, resume, session, view, restingId]);
+  }, [editable, resume, session, view, field, restingId]);
 
   /** Closes the text. A late call for a text that is closed already does nothing. */
   const end = (ended: PageTextSession, reason: "leave" | "escape") => {
-    setCurrent((current) => (current?.id === ended.id ? null : current));
-    if (reason === "escape") {
-      setRestingId(isShown(ended) ? ended.blockId : PAPER);
-    }
+    setCurrent((current) =>
+      current?.sessionId === ended.sessionId ? null : current,
+    );
+    if (reason === "escape") setRestingId(isShown(ended) ? ended.id : PAPER);
   };
+
+  const step = (from: HTMLElement, direction: 1 | -1): boolean => {
+    const others = A.reject(
+      pageTexts(paperRef.current),
+      (element) => element === from,
+    );
+    const next =
+      direction === 1
+        ? A.find(others, (element) => follows(from, element))
+        : pipe(
+            others,
+            A.reject((element) => follows(from, element)),
+            A.last,
+          );
+    return O.mapWithDefault(next, false, (element) => {
+      opensOnFocus.current = true;
+      element.focus();
+      opensOnFocus.current = false;
+      return true;
+    });
+  };
+
+  const find = (id: string): HTMLElement | null =>
+    O.toNullable(
+      A.find(
+        pageTexts(paperRef.current),
+        (element) => element.dataset.pageText === id,
+      ),
+    );
 
   return {
     page,
     session,
-    Session,
+    field,
+    parts,
     paperRef,
     setView,
     end,
-    prepare: () => void prepare(setSession),
+    step,
+    find,
+    closeField: () => setField(null),
+    prepare: () => void prepare(setParts),
   };
 }
 
-type SetSession = (
-  next: () => ComponentType<PageTextEditorProps> | null,
-) => void;
-
 /** Without the editor (offline, before its first load), the text stays printed. */
-function prepare(setSession: SetSession): Promise<void> {
-  return loadEditor()
-    .then((module) => setSession(() => module.PageTextEditor))
-    .catch(F.ignore);
+function prepare(setParts: (parts: PageParts) => void): Promise<void> {
+  return loadParts().then(setParts).catch(F.ignore);
 }

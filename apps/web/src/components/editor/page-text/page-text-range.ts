@@ -3,6 +3,8 @@ import type { TextPoint, TextRange } from "@/lib/page-text-document";
 
 /** The printed lines of a text, in the order that `textLines` reads the document. */
 function printedLines(box: Element): ReadonlyArray<Element> {
+  // A plain text is one line itself, inside a heading or a paragraph.
+  if (box instanceof HTMLSpanElement) return [box];
   return A.filter(Array.from(box.querySelectorAll("p, li")), (line) =>
     S.isNotEmpty(S.trim(line.textContent ?? "")),
   );

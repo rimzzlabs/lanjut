@@ -5,16 +5,26 @@ import { describe, expect, it } from "vitest";
 import {
   customBodyBlockId,
   entryIndex,
-  isTextEmpty,
+  type PagePart,
   type PageTextAddress,
+  pageLinkAddress,
   pageTextAddress,
+  pageTextId,
   pageTextName,
-  printedText,
+  pageTextSubject,
+  readPageLine,
   readPageText,
   SUMMARY_BLOCK_ID,
-  withHeldLines,
   withPageText,
 } from "@/lib/page-text";
+import {
+  isPrintedEmpty,
+  isTextEmpty,
+  lineDocument,
+  printedText,
+  singleLine,
+  withHeldLines,
+} from "@/lib/page-text-print";
 
 const paragraph = (text?: string): JSONContent => ({
   type: "paragraph",
@@ -104,25 +114,36 @@ const RESUME: Resume = {
 };
 
 const addressOf = (blockId: string): PageTextAddress =>
-  O.getExn(pageTextAddress(RESUME, blockId));
+  O.getExn(pageTextAddress(RESUME, { blockId, part: "body" }));
 
 describe("pageTextAddress", () => {
   it("finds the text that each kind of block draws", () => {
     expect(addressOf(SUMMARY_BLOCK_ID)).toEqual({
+      kind: "entry",
       sectionId: "s-summary",
       entryId: "e-sum",
       field: "body",
     });
-    expect(addressOf("job-1").field).toBe("description");
-    expect(addressOf("school").field).toBe("details");
-    expect(addressOf(customBodyBlockId("s-rich")).entryId).toBe("e-rich");
-    expect(addressOf("talk").sectionId).toBe("s-list");
+    expect(addressOf("job-1")).toMatchObject({ field: "description" });
+    expect(addressOf("school")).toMatchObject({ field: "details" });
+    expect(addressOf(customBodyBlockId("s-rich"))).toMatchObject({
+      entryId: "e-rich",
+    });
+    expect(addressOf("talk")).toMatchObject({ sectionId: "s-list" });
   });
 
   it("gives none for a block without a text to edit", () => {
-    expect(O.isNone(pageTextAddress(RESUME, "header"))).toBe(true);
-    expect(O.isNone(pageTextAddress(RESUME, "skill"))).toBe(true);
-    expect(O.isNone(pageTextAddress(RESUME, "summary-heading"))).toBe(true);
+    expect(
+      O.isNone(pageTextAddress(RESUME, { blockId: "header", part: "body" })),
+    ).toBe(true);
+    expect(
+      O.isNone(pageTextAddress(RESUME, { blockId: "skill", part: "body" })),
+    ).toBe(true);
+    expect(
+      O.isNone(
+        pageTextAddress(RESUME, { blockId: "summary-heading", part: "body" }),
+      ),
+    ).toBe(true);
   });
 });
 
@@ -139,7 +160,7 @@ describe("withPageText", () => {
   });
 
   it("changes nothing for a text that is gone or hidden", () => {
-    const gone = { ...addressOf("job-1"), entryId: "other" };
+    const gone = { ...addressOf("job-1"), entryId: "other" } as PageTextAddress;
     expect(withPageText(RESUME, gone, doc())).toBe(RESUME);
     const hidden: Resume = {
       ...RESUME,
@@ -232,5 +253,134 @@ describe("entryIndex", () => {
     const items = [{ entryId: "job-2" }, { entryId: "job-1" }];
     expect(entryIndex(items, addressOf("job-1"))).toBe(1);
     expect(O.isNone(entryIndex([], addressOf("job-1")))).toBe(true);
+  });
+});
+
+describe("the plain texts of the page", () => {
+  const at = (blockId: string, part: PagePart, itemId?: string) =>
+    pageTextAddress(RESUME, { blockId, part, itemId });
+  const line = (resume: Resume, address: PageTextAddress) =>
+    O.getExn(readPageLine(resume, address));
+
+  it("finds the stored field behind each part, whatever its section calls it", () => {
+    const fieldAt = (blockId: string, part: PagePart) => {
+      const address = O.getExn(at(blockId, part));
+      return address.kind === "entry" ? address.field : address.kind;
+    };
+    expect(fieldAt("job-1", "subtitle")).toBe("company");
+    expect(fieldAt("job-1", "context")).toBe("companyContext");
+    expect(fieldAt("school", "title")).toBe("degree");
+    expect(fieldAt("talk", "subtitle")).toBe("subtitle");
+    expect(at("header", "headline")).toEqual({
+      kind: "header",
+      field: "jobTitle",
+    });
+    expect(at("header", "contact", "link-1")).toEqual({
+      kind: "link",
+      linkId: "link-1",
+    });
+    expect(at("skills-body", "itemName", "skill")).toMatchObject({
+      entryId: "skill",
+      field: "name",
+    });
+  });
+
+  it("gives none for a text that the app writes", () => {
+    expect(O.isNone(at("experience-heading", "heading"))).toBe(true);
+    expect(O.isNone(at("school", "context"))).toBe(true);
+    expect(O.isNone(at("skills-body", "itemName", "gone"))).toBe(true);
+  });
+
+  it("gives no level while the section hides its levels", () => {
+    expect(O.isSome(at("skills-body", "level", "skill"))).toBe(true);
+    const hidden: Resume = {
+      ...RESUME,
+      sections: RESUME.sections.map((section) => ({
+        ...section,
+        showProficiency: false,
+      })),
+    };
+    const place = {
+      blockId: "skills-body",
+      part: "level",
+      itemId: "skill",
+    } as const;
+    expect(O.isNone(pageTextAddress(hidden, place))).toBe(true);
+  });
+
+  it("writes the title of a custom section, of either layout", () => {
+    for (const id of ["s-rich", "s-list"]) {
+      const address = O.getExn(at(`custom-${id}-heading`, "heading"));
+      const next = withPageText(RESUME, address, "Prizes ");
+      expect(line(next, address)).toBe("Prizes ");
+    }
+  });
+
+  it("writes a header field, and an older province joins the city", () => {
+    const place = { kind: "header", field: "city" } as const;
+    const old = {
+      ...RESUME,
+      header: {
+        fields: { city: plain("Serang"), province: plain("Banten") },
+      },
+    };
+    expect(line(old, place)).toBe("Serang, Banten");
+    const next = withPageText(old, place, "Bandung");
+    expect(line(next, place)).toBe("Bandung");
+    expect(next.header.fields.province).toEqual(plain(""));
+  });
+
+  it("replaces one link and keeps the others", () => {
+    const link = { id: "a", platform: "website", url: "a.com" } as const;
+    const other = { id: "b", platform: "github", url: "b" } as const;
+    const resume = {
+      ...RESUME,
+      header: { fields: {}, links: [link, other] },
+    };
+    const next = withPageText(
+      resume,
+      { kind: "link", linkId: "a" },
+      { ...link, url: "z.com" },
+    );
+    expect(next.header.links).toEqual([{ ...link, url: "z.com" }, other]);
+    const gone = { kind: "link", linkId: "c" } as const;
+    expect(withPageText(resume, gone, link)).toBe(resume);
+  });
+
+  it("finds the address behind a company, and none behind a job title", () => {
+    const linkOf = (blockId: string, part: PagePart) =>
+      pageLinkAddress(RESUME, { blockId, part });
+    expect(linkOf("job-1", "subtitle")).toMatchObject({ field: "website" });
+    expect(O.isNone(linkOf("job-1", "title"))).toBe(true);
+    expect(O.isNone(linkOf("school", "subtitle"))).toBe(true);
+  });
+
+  it("names a text by the rest of its entry", () => {
+    const company = O.getExn(at("job-1", "subtitle"));
+    expect(pageTextSubject(RESUME, company)).toBe("Senior Software Engineer");
+    const skill = O.getExn(at("skills-body", "level", "skill"));
+    expect(pageTextSubject(RESUME, skill)).toBe("Go");
+  });
+
+  it("gives each contact of the header its own id", () => {
+    const id = (itemId: string) =>
+      pageTextId({ blockId: "header", part: "contact", itemId });
+    expect(id("email")).not.toBe(id("phone"));
+  });
+
+  it("holds the place of a value that became empty", () => {
+    const address = O.getExn(at("job-1", "title"));
+    const empty = withPageText(RESUME, address, " ");
+    expect(isPrintedEmpty(empty, address)).toBe(true);
+    expect(line(withHeldLines(empty, address), address)).toBe("\u200b");
+    expect(withHeldLines(RESUME, address)).toBe(RESUME);
+  });
+
+  it("turns a value and a paste into one line", () => {
+    expect(lineDocument(" Go ").content).toEqual([
+      { type: "text", text: "Go" },
+    ]);
+    expect(lineDocument(" ").content).toEqual([]);
+    expect(singleLine("  a\n\n b\tc ")).toBe("a b c");
   });
 });

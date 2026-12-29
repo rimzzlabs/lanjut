@@ -1724,7 +1724,11 @@
       "description": "描述",
       "descriptionOf": "描述，{subject}",
       "details": "详情",
-      "detailsOf": "详情，{subject}"
+      "detailsOf": "详情，{subject}",
+      "fullName": "姓名",
+      "sectionTitle": "自定义部分标题",
+      "of": "{label}，{subject}",
+      "value": "{label}：{value}"
     },
     "custom": {
       "defaultTitle": "自定义部分",

@@ -42,6 +42,8 @@ function placedChildren(node: Node, start: number): ReadonlyArray<PlacedNode> {
 }
 
 function textLines(doc: Node): ReadonlyArray<PlacedNode> {
+  // The document of a plain text is one line itself.
+  if (doc.isTextblock) return [{ node: doc, pos: -1 }];
   return A.flatMap(placedChildren(doc, 0), (block) =>
     block.node.isTextblock
       ? [block]

@@ -1,4 +1,5 @@
 import { A } from "@mobily/ts-belt";
+import { ResumeField } from "../../resume-field";
 import { ResumeHeaderPhoto } from "../../resume-header-photo";
 import { ResumeHeading } from "../../resume-heading";
 import { ResumeOptionalLink } from "../../resume-optional-link";
@@ -9,10 +10,12 @@ export function MesinHeader(props: HeaderView) {
     <header className="text-center font-mono">
       <ResumeHeaderPhoto header={props} className="mx-auto mb-2" />
       <ResumeHeading level={1} className="resume-name-xl font-bold uppercase">
-        {props.fullName}
+        <ResumeField part="name">{props.fullName}</ResumeField>
       </ResumeHeading>
       {props.headline && (
-        <p className="mt-0.5 resume-name-sm">{props.headline}</p>
+        <p className="mt-0.5 resume-name-sm">
+          <ResumeField part="headline">{props.headline}</ResumeField>
+        </p>
       )}
       {A.isNotEmpty(props.contacts) && (
         <ul className="mt-1 resume-body-xs flex flex-wrap justify-center gap-x-3 gap-y-0.5">

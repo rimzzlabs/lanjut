@@ -21,7 +21,10 @@ const experience = SEED_RESUME.sections.find(
   (section) => section.type === "experience",
 );
 const address = O.getExn(
-  pageTextAddress(SEED_RESUME, experience?.entries[0]?.id ?? ""),
+  pageTextAddress(SEED_RESUME, {
+    blockId: experience?.entries[0]?.id ?? "",
+    part: "body",
+  }),
 );
 const stored = () => {
   const { open } = useResumeStore.getState();

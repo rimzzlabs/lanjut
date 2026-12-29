@@ -8,36 +8,53 @@ import {
   FieldSet,
 } from "@lanjut/ui/components/field";
 import { Input } from "@lanjut/ui/components/input";
-import { F } from "@mobily/ts-belt";
-import { useEffect } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { A, F, O } from "@mobily/ts-belt";
+import { Controller, type Path, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { HeaderLinksField } from "@/components/shared/header-links-field";
 import { PhoneNumberInput } from "@/components/shared/phone-number-input";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
+import type { PageTextEdit } from "@/lib/store/page-text-store";
 import {
   applyPersonalValues,
   type PersonalFormValues,
   toPersonalValues,
 } from "../resume-form-adapter-profile";
+import { useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionPersonalPhoto } from "./ed-section-personal-photo";
+
+function personalPath(
+  address: PageTextAddress,
+): O.Option<Path<PersonalFormValues>> {
+  if (address.kind === "header") {
+    return O.Some(address.field as Path<PersonalFormValues>);
+  }
+  return address.kind === "link" ? O.Some("links") : O.None;
+}
+
+/** One field shows all the links, so an edit of one gives it the whole list. */
+function personalValue(edit: PageTextEdit, values: PersonalFormValues) {
+  const { address, value } = edit;
+  if (address.kind !== "link") return value;
+  return A.map(values.links, (link) =>
+    link.id === address.linkId ? value : link,
+  );
+}
 
 export function EditorSectionPersonalForm() {
   const open = useResumeStore((state) => state.open);
-  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.personal");
   const form = useForm<PersonalFormValues>({
     defaultValues: open ? toPersonalValues(open) : undefined,
   });
 
-  // Mirror every edit into the store as it happens (debounced persist is the
-  // store's job); reading inside the subscription avoids stale form snapshots.
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen((resume) => applyPersonalValues(resume, form.getValues()));
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen]);
+  useSectionFormSync({
+    form,
+    write: applyPersonalValues,
+    pathOf: personalPath,
+    formValue: personalValue,
+  });
 
   if (!open) return null;
 

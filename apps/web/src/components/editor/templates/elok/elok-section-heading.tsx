@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface ElokSectionHeadingProps {
@@ -10,7 +11,7 @@ export function ElokSectionHeading(props: ElokSectionHeadingProps) {
       level={2}
       className="resume-rule border-t border-muted-foreground/40 pt-1.5 resume-title-xs font-semibold uppercase tracking-[0.12em]"
     >
-      {props.title}
+      <ResumeField part="heading">{props.title}</ResumeField>
     </ResumeHeading>
   );
 }

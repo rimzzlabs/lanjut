@@ -8,12 +8,15 @@ import {
 } from "@tiptap/core";
 import Bold from "@tiptap/extension-bold";
 import BulletList from "@tiptap/extension-bullet-list";
+import Document from "@tiptap/extension-document";
 import ListItem from "@tiptap/extension-list-item";
 import OrderedList from "@tiptap/extension-ordered-list";
+import Text from "@tiptap/extension-text";
 import type { Node } from "@tiptap/pm/model";
 import { Plugin } from "@tiptap/pm/state";
-import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { caretInEmptyText, unprintedSpaces } from "@/lib/page-text-document";
+import { singleLine } from "@/lib/page-text-print";
 import { buildRichTextExtensions } from "../rich-text/rich-text-extensions";
 
 function hideUnprinted(doc: Node): DecorationSet {
@@ -102,5 +105,50 @@ export function buildPageTextExtensions(): Extensions {
         O.getWithDefault(D.get(PAGE_EXTENSIONS, extension.name), extension),
       ),
     ),
+  ];
+}
+
+/** The document is the line itself, so it goes inside a heading or a paragraph. */
+const LineDocument = Document.extend({ content: "text*" });
+
+/**
+ * Takes a paste or a drop as one line of plain text, and holds the text to the
+ * length that the side panel allows.
+ */
+function plainLine(limit: number) {
+  const insert = (view: EditorView, data: DataTransfer | null): boolean => {
+    const { from, to } = view.state.selection;
+    const room = limit - (view.state.doc.content.size - (to - from));
+    const text = singleLine(data?.getData("text/plain") ?? "").slice(0, room);
+    view.dispatch(view.state.tr.insertText(text, from, to).scrollIntoView());
+    return true;
+  };
+  return Extension.create({
+    name: "plainLine",
+    addProseMirrorPlugins() {
+      return [
+        new Plugin({
+          filterTransaction: (transaction, state) => {
+            const { size } = transaction.doc.content;
+            return size <= limit || size <= state.doc.content.size;
+          },
+          props: {
+            handlePaste: (view, event) => insert(view, event.clipboardData),
+            handleDrop: (view, event) => insert(view, event.dataTransfer),
+          },
+        }),
+      ];
+    },
+  });
+}
+
+/** One line with no formatting, for a name, a title, or a company. */
+export function buildPageLineExtensions(limit: number): Extensions {
+  return [
+    LineDocument,
+    Text,
+    UnprintedSpaces,
+    CaretInEmptyText,
+    plainLine(limit),
   ];
 }

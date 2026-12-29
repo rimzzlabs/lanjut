@@ -3,45 +3,68 @@ import { O } from "@mobily/ts-belt";
 import {
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
   use,
   useLayoutEffect,
   useRef,
 } from "react";
-import { useTranslations } from "use-intl";
-import {
-  type PageTextAddress,
-  type PageTextName,
-  pageTextAddress,
-  pageTextName,
-} from "@/lib/page-text";
-import type { TextRange } from "@/lib/page-text-document";
+import { flushSync } from "react-dom";
+import { pageTextAddress, pageTextId } from "@/lib/page-text";
 import type { ResumeTextSlotProps } from "../resume-rich-text";
 import {
   PageTextBlockContext,
   type PageTextPage,
   PageTextPageContext,
+  type PageTextRequest,
+  type PageTextTarget,
   type PageTextView,
 } from "./page-text-context";
 import { pointedRange, selectedRange } from "./page-text-range";
+import { usePageTextWords } from "./use-page-text-label";
 
 /** A hand moves a little during a click. More than this is a drag. */
 const CLICK_SLOP_PX = 4;
 
-/** A text of the résumé page: its editor while it is in use, its print otherwise. */
+export const REST_RING =
+  "rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2";
+
+/** A rich text of the page: its editor while it is in use, its print otherwise. */
 export function PageTextSlot(props: ResumeTextSlotProps) {
   const page = use(PageTextPageContext);
   const blockId = use(PageTextBlockContext);
-  const address = page ? pageTextAddress(page.resume, blockId) : O.None;
+  const words = usePageTextWords();
+  const place = { blockId, part: "body" } as const;
+  const address = page ? pageTextAddress(page.resume, place) : O.None;
 
   if (!page || O.isNone(address)) {
     return <div className={props.className}>{props.children}</div>;
   }
-  if (page.open?.blockId === blockId) {
-    return <PageTextHost view={page.open.view} />;
-  }
+  const { label } = words(page.resume, place, address);
   return (
-    <PageTextBox {...props} page={page} blockId={blockId} address={address} />
+    <PageText
+      page={page}
+      target={{ id: pageTextId(place), place, address, label }}
+      className={props.className}
+      isLine={false}
+    >
+      {props.children}
+    </PageText>
   );
+}
+
+interface PageTextProps {
+  page: PageTextPage;
+  target: PageTextTarget;
+  className: string;
+  isLine: boolean;
+  children?: ReactNode;
+}
+
+/** A text that the person types in, rich or plain. */
+export function PageText(props: PageTextProps) {
+  const { open } = props.page;
+  if (open?.id === props.target.id) return <PageTextHost view={open.view} />;
+  return <PageTextBox {...props} />;
 }
 
 /**
@@ -51,7 +74,7 @@ export function PageTextSlot(props: ResumeTextSlotProps) {
  */
 function PageTextHost(props: { view: PageTextView }) {
   const { view } = props;
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     const host = ref.current;
@@ -64,46 +87,35 @@ function PageTextHost(props: { view: PageTextView }) {
     };
   }, [view]);
 
-  return <div ref={ref} className="contents" />;
+  return <span ref={ref} className="contents" />;
 }
 
-function usePageTextLabel(name: PageTextName): string {
-  const t = useTranslations("editor.pageText");
-  const { kind, subject } = name;
-  if (kind === "summary") return t("summary");
-  if (kind === "custom") return subject || t("custom");
-  return subject ? t(`${kind}Of`, { subject }) : t(kind);
-}
-
-interface PageTextBoxProps extends ResumeTextSlotProps {
-  page: PageTextPage;
-  blockId: string;
-  address: PageTextAddress;
+/** A key that puts a character in a text. */
+function isTyping(event: KeyboardEvent): boolean {
+  if (event.metaKey || event.ctrlKey || event.altKey) return false;
+  return event.key.length === 1;
 }
 
 /**
- * The printed text as a text box that opens on a click or on focus. A press
- * selects like on any page, and the editor takes the selection over when the
- * press ends, so a drag selects at once.
+ * The printed text as a text box. A click, Enter, or the first character opens
+ * it. A press selects like on any page, and the editor takes the selection
+ * over when the press ends, so a drag selects at once.
  */
-function PageTextBox(props: PageTextBoxProps) {
-  const { page, blockId } = props;
-  const label = usePageTextLabel(pageTextName(page.resume, props.address));
-  const ref = useRef<HTMLDivElement>(null);
-  const pressing = useRef(false);
+function PageTextBox(props: PageTextProps) {
+  const { page, target, isLine } = props;
+  const ref = useRef<HTMLElement>(null);
   const pressedAt = useRef({ x: 0, y: 0 });
-  const resting = page.restingId === blockId;
+  const resting = page.restingId === target.id;
 
   // Focus belongs to the browser.
   useLayoutEffect(() => {
     if (resting) ref.current?.focus({ preventScroll: true });
   }, [resting]);
 
-  const open = (range: TextRange | null) => {
+  const open = (range: PageTextRequest["range"]) => {
     page.start({
-      blockId,
-      address: props.address,
-      label,
+      ...target,
+      isLine,
       className: props.className,
       range,
       viewport:
@@ -113,16 +125,7 @@ function PageTextBox(props: PageTextBoxProps) {
     });
   };
 
-  const onMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    pressing.current = true;
-    pressedAt.current = { x: event.clientX, y: event.clientY };
-    const release = () => {
-      pressing.current = false;
-    };
-    window.addEventListener("mouseup", release, { once: true });
-  };
-
-  const onClick = (event: MouseEvent<HTMLDivElement>) => {
+  const onClick = (event: MouseEvent<HTMLElement>) => {
     // A link in the text is edited here, not opened.
     event.preventDefault();
     const box = event.currentTarget;
@@ -142,34 +145,44 @@ function PageTextBox(props: PageTextBoxProps) {
     if (range !== "across") open(range ?? pointedRange(box, at));
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Enter") return;
-    event.preventDefault();
-    open(null);
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      open(null);
+      return;
+    }
+    // The editor takes the focus before the browser writes the character, so
+    // the character goes into the text.
+    if (isTyping(event)) flushSync(() => open("end"));
   };
 
+  const Box = isLine ? "span" : "div";
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a textarea cannot print bold, links, and lists.
-    <div
-      ref={ref}
+    // biome-ignore lint/a11y/useSemanticElements: a textarea cannot print bold, links, and lists, or stand in a line.
+    <Box
+      ref={ref as never}
       role="textbox"
-      aria-multiline
-      aria-label={label}
+      aria-multiline={isLine ? undefined : true}
+      aria-label={target.label}
+      data-page-text={target.id}
       tabIndex={0}
       className={cn(
         props.className,
-        "cursor-text rounded-xs outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 [&_a]:cursor-text",
+        REST_RING,
+        "cursor-text [&_a]:cursor-text",
       )}
-      onMouseDown={onMouseDown}
+      onMouseDown={(event) => {
+        pressedAt.current = { x: event.clientX, y: event.clientY };
+      }}
       onClick={onClick}
       onAuxClick={(event) => event.preventDefault()}
       onKeyDown={onKeyDown}
       onFocus={() => {
-        if (!pressing.current && !resting) open(null);
+        if (page.opensOnFocus.current) open(null);
       }}
       onBlur={page.endRest}
     >
       {props.children}
-    </div>
+    </Box>
   );
 }

@@ -1,3 +1,4 @@
+import { ResumeField } from "./resume-field";
 import { ResumeHeaderContact } from "./resume-header-contact";
 import { ResumeHeaderPhoto } from "./resume-header-photo";
 import { ResumeHeading } from "./resume-heading";
@@ -13,10 +14,10 @@ export function ResumeHeader(props: HeaderView) {
             level={1}
             className="resume-name-xl font-bold tracking-tight"
           >
-            {props.fullName}
+            <ResumeField part="name">{props.fullName}</ResumeField>
           </ResumeHeading>
           <p className="mt-1 text-muted-foreground resume-name-sm">
-            {props.headline}
+            <ResumeField part="headline">{props.headline}</ResumeField>
           </p>
         </div>
       </div>

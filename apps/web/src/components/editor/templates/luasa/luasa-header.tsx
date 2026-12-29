@@ -1,5 +1,6 @@
 import { A } from "@mobily/ts-belt";
 import { Fragment } from "react";
+import { ResumeField } from "../../resume-field";
 import { ResumeHeaderPhoto } from "../../resume-header-photo";
 import { ResumeHeading } from "../../resume-heading";
 import { ResumeOptionalLink } from "../../resume-optional-link";
@@ -14,11 +15,11 @@ export function LuasaHeader(props: HeaderView) {
           level={1}
           className="font-serif resume-name-2xl uppercase tracking-[0.08em]"
         >
-          {props.fullName}
+          <ResumeField part="name">{props.fullName}</ResumeField>
         </ResumeHeading>
         {props.headline && (
           <p className="mt-0.5 font-serif resume-name-sm text-muted-foreground">
-            {props.headline}
+            <ResumeField part="headline">{props.headline}</ResumeField>
           </p>
         )}
         {A.isNotEmpty(props.contacts) && (
