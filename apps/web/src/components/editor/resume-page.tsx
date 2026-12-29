@@ -1,3 +1,4 @@
+import { cn } from "@lanjut/ui/lib/utils";
 import type { CSSProperties, ReactNode } from "react";
 import { A4 } from "./resume-geometry";
 
@@ -7,6 +8,8 @@ interface ResumePageProps {
   total: number;
   /** The counter as a screen reader hears it. Thumbnails, which are inert, omit it. */
   label?: string;
+  /** The person types on this page, and a caret must not scroll its content. */
+  fixed?: boolean;
 }
 
 /**
@@ -31,7 +34,10 @@ export function ResumePage(props: ResumePageProps) {
   return (
     <div
       data-slot="resume-page"
-      className="relative mx-auto overflow-hidden rounded border bg-white text-left text-foreground shadow-sm"
+      className={cn(
+        "relative mx-auto overflow-hidden rounded border bg-white text-left text-foreground shadow-sm",
+        props.fixed && "overflow-clip",
+      )}
       style={PAPER_STYLE}
     >
       {props.children}

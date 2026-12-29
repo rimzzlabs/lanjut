@@ -7,7 +7,6 @@ import {
   FieldLabel,
 } from "@lanjut/ui/components/field";
 import { A, O } from "@mobily/ts-belt";
-import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { useResumeStore } from "@/lib/store";
@@ -17,6 +16,7 @@ import {
   type CustomBodyFormValues,
   toCustomBodyValues,
 } from "../resume-form-adapter-custom";
+import { useSectionFormSync } from "../use-section-form-sync";
 
 // Read the section once at mount (via getState, not a subscription): the form
 // owns its state afterward and the store is synced through the watch below.
@@ -37,19 +37,19 @@ interface EditorSectionCustomBodyFormProps {
 export function EditorSectionCustomBodyForm(
   props: EditorSectionCustomBodyFormProps,
 ) {
-  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.custom");
 
   const form = useForm<CustomBodyFormValues>({
     defaultValues: initialValues(props.sectionId),
   });
 
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen(applyCustomBodyValues(props.sectionId, form.getValues()));
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen, props.sectionId]);
+  useSectionFormSync({
+    form,
+    write: (resume, values) =>
+      applyCustomBodyValues(props.sectionId, values)(resume),
+    pathOf: (address) =>
+      address.sectionId === props.sectionId ? O.Some("body") : O.None,
+  });
 
   return (
     <form>

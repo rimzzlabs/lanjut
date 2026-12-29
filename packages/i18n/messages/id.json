@@ -240,6 +240,10 @@
             "description": "Lanjut sekarang juga ada dalam bahasa Mandarin sederhana. Pilih 中文 di menu bahasa, atau ganti bahasa CV ke Mandarin: judul bagian dan tanggalnya ikut berubah, PDF-nya pakai font Mandarin, dan tiap bidang kerja punya contoh CV dalam bahasa Mandarin."
           },
           {
+            "title": "Edit teks langsung di halaman",
+            "description": "Klik ringkasan atau deskripsi di halaman CV, lalu langsung ketik di situ, di layar lebar. Pilih teksnya untuk tebal, miring, daftar, dan tautan. Panel samping ikut berubah, dan urungkan berlaku untuk keduanya."
+          },
+          {
             "title": "Perbaikan bug",
             "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Di mode kode, teks tebal dan miring tepat sebelum huruf Mandarin sekarang terbaca lagi sebagai tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya."
           }
@@ -1713,6 +1717,14 @@
       "linkPlaceholder": "https://example.com",
       "apply": "Terapkan",
       "removeLink": "Hapus tautan"
+    },
+    "pageText": {
+      "summary": "Ringkasan",
+      "custom": "Bagian kustom",
+      "description": "Deskripsi",
+      "descriptionOf": "Deskripsi, {subject}",
+      "details": "Detail",
+      "detailsOf": "Detail, {subject}"
     },
     "custom": {
       "defaultTitle": "Bagian khusus",

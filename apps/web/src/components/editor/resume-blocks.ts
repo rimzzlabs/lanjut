@@ -2,6 +2,7 @@ import { isRichEmpty, type RichBlock } from "@lanjut/resume/rich-content";
 import type { ReorderableSectionType } from "@lanjut/resume/schema-registry";
 import type { SectionColumns } from "@lanjut/resume/types";
 import { A } from "@mobily/ts-belt";
+import { customBodyBlockId, SUMMARY_BLOCK_ID } from "@/lib/page-text";
 import type {
   CertificateItemView,
   CustomSectionView,
@@ -258,7 +259,7 @@ function customBlocks(view: CustomSectionView): ResumeBlock[] {
   return [
     heading(headingId, view.title),
     {
-      id: `custom-${view.id}-body`,
+      id: customBodyBlockId(view.id),
       kind: "summary",
       body: view.body,
       gapBefore: GAP.body,
@@ -272,7 +273,7 @@ function summaryBlocks(resume: ResumePreview): ReadonlyArray<ResumeBlock> {
   return [
     heading("summary-heading", resume.headings.summary),
     {
-      id: "summary-body",
+      id: SUMMARY_BLOCK_ID,
       kind: "summary",
       body: resume.summary,
       gapBefore: GAP.body,

@@ -451,6 +451,16 @@ editorial
   edge and a soft lift replace the page border, in light and dark. The border
   stays transparent, so the page keeps its measured width. While the résumé
   loads, the preview shows `PlatformPaperSkeleton` in the same sheet.
+- From `xl`, the rich texts of the preview are editable in place: the summary, the
+  descriptions, the education details, and the body of a custom section. The
+  pointer is the text cursor over them, and a click puts the caret at that place.
+  A text in use shows the caret only: no border, no ring, no background, and no
+  change of its line breaks or height. The caret takes the ink of the paper, so
+  it is dark in both themes. Selecting text opens the bubble menu of the side
+  panel, on `body`, so the scale and the clip of the page do not reach it. Escape
+  closes the text and keeps focus on it, with a focus ring, and Enter opens it
+  again. Each text is a named text box, such as "Description, Senior Software
+  Engineer, Acme". A text that the page does not print is edited in the panel.
 - The Content tab lists the sections as accordion rows (`SECTION_ROW`): an icon,
   the title, the readiness mark, the eye toggle, and one caret that turns 180°
   as the row opens. A row does not underline on hover. The open section's icon

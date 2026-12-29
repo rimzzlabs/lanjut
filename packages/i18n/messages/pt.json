@@ -240,6 +240,10 @@
             "description": "O Lanjut agora também está em chinês simplificado. Escolha 中文 no menu de idioma, ou defina o idioma de um currículo como chinês: os títulos das seções e as datas mudam junto, o PDF leva uma fonte chinesa, e cada área tem um currículo de exemplo em chinês."
           },
           {
+            "title": "Edite o texto na página",
+            "description": "Em uma tela larga, clique no resumo ou em uma descrição na página do currículo e escreva ali mesmo. Selecione o texto para usar negrito, itálico, listas e links. O painel lateral acompanha, e desfazer vale para os dois."
+          },
+          {
             "title": "Correções",
             "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. No modo código, o texto em negrito ou itálico logo antes de um caractere chinês agora é lido de volta em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo."
           }
@@ -1713,6 +1717,14 @@
       "linkPlaceholder": "https://exemplo.com",
       "apply": "Aplicar",
       "removeLink": "Remover link"
+    },
+    "pageText": {
+      "summary": "Resumo",
+      "custom": "Seção personalizada",
+      "description": "Descrição",
+      "descriptionOf": "Descrição, {subject}",
+      "details": "Detalhes",
+      "detailsOf": "Detalhes, {subject}"
     },
     "custom": {
       "defaultTitle": "Seção própria",

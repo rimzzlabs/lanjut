@@ -5,9 +5,10 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@lanjut/ui/components/field";
-import { useEffect } from "react";
+import { O, pipe } from "@mobily/ts-belt";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
+import { type PageTextAddress, pageTextName } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import { RichTextField } from "../../rich-text/rich-text-field";
 import {
@@ -15,23 +16,24 @@ import {
   type SummaryFormValues,
   toSummaryValues,
 } from "../resume-form-adapter-profile";
+import { useSectionFormSync } from "../use-section-form-sync";
+
+function textPath(address: PageTextAddress) {
+  return pipe(
+    O.fromNullable(useResumeStore.getState().open),
+    O.filter((open) => pageTextName(open, address).kind === "summary"),
+    O.map(() => "summary" as const),
+  );
+}
 
 export function EditorSectionSummaryForm() {
   const open = useResumeStore((state) => state.open);
-  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.summary");
   const form = useForm<SummaryFormValues>({
     defaultValues: open ? toSummaryValues(open) : undefined,
   });
 
-  // Mirror every edit into the store as it happens (debounced persist is the
-  // store's job); reading inside the subscription avoids stale form snapshots.
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen((resume) => applySummaryValues(resume, form.getValues()));
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen]);
+  useSectionFormSync({ form, write: applySummaryValues, pathOf: textPath });
 
   if (!open) return null;
 

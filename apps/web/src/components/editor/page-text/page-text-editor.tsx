@@ -1,0 +1,221 @@
+import { PROSE_FEATURES } from "@lanjut/resume/schema-registry";
+import { cn } from "@lanjut/ui/lib/utils";
+import { O } from "@mobily/ts-belt";
+import { TextSelection } from "@tiptap/pm/state";
+import { type Editor, useEditor } from "@tiptap/react";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { printedText, readPageText } from "@/lib/page-text";
+import { rangeSelection, showStored } from "@/lib/page-text-document";
+import { useResumeStore } from "@/lib/store";
+import { writePageText } from "@/lib/store/page-text-store";
+import { undoKey } from "@/lib/undo-keys";
+import { RichTextBubbleMenu } from "../rich-text/rich-text-bubble-menu";
+import type { PageTextSession, PageTextView } from "./page-text-context";
+import { buildPageTextExtensions } from "./page-text-extensions";
+import { usePageTextLeave } from "./use-page-text-leave";
+
+export interface PageTextEditorProps {
+  session: PageTextSession;
+  onView: (view: PageTextView) => void;
+  onEnd: (session: PageTextSession, reason: "leave" | "escape") => void;
+}
+
+const MENU_KEY = "pageTextMenu";
+
+/** The caret stays clear of the résumé tabs and of the floating bar. */
+const CARET_ROOM = { top: 24, right: 0, bottom: 96, left: 0 };
+
+function storedText(session: PageTextSession) {
+  return O.flatMap(O.fromNullable(useResumeStore.getState().open), (open) =>
+    readPageText(open, session.address),
+  );
+}
+
+function initialEditor(session: PageTextSession) {
+  return {
+    extensions: buildPageTextExtensions(),
+    content: O.mapWithDefault(storedText(session), null, printedText),
+    attributes: {
+      role: "textbox",
+      "aria-multiline": "true",
+      "aria-label": session.label,
+      class: cn(session.className, "page-text cursor-text outline-none"),
+    },
+  };
+}
+
+/** Selects the link or the word at the caret, for a shortcut that needs a text. */
+function selectLinkTarget(editor: Editor): boolean {
+  if (!editor.state.selection.empty) return true;
+  if (editor.isActive("link")) {
+    return editor.chain().extendMarkRange("link").run();
+  }
+  const { $from } = editor.state.selection;
+  const text = $from.parent.textBetween(0, $from.parent.content.size);
+  const before = /\S*$/.exec(text.slice(0, $from.parentOffset))?.[0] ?? "";
+  const after = /^\S*/.exec(text.slice($from.parentOffset))?.[0] ?? "";
+  if (!before && !after) return false;
+  return editor.commands.setTextSelection({
+    from: $from.pos - before.length,
+    to: $from.pos + after.length,
+  });
+}
+
+/**
+ * The editor of the text in use. It draws nothing here: `PageTextHost` puts
+ * its element on the page, and only the menu is outside, on `body`, where the
+ * page's scale and clip do not reach it.
+ */
+export function PageTextEditor(props: PageTextEditorProps) {
+  const { session } = props;
+  const [initial] = useState(() => initialEditor(session));
+  const [linkOpen, setLinkOpen] = useState(false);
+  // The menu needs its place before the link popover can stand on it.
+  const linkWaits = useRef(false);
+
+  const leave = useEffectEvent(() => props.onEnd(session, "leave"));
+
+  const openLink = (editor: Editor) => {
+    if (!selectLinkTarget(editor)) return;
+    linkWaits.current = true;
+    const { view } = editor;
+    // The menu hides while its text is out of view.
+    view.dispatch(view.state.tr.setMeta(MENU_KEY, "show").scrollIntoView());
+    view.dispatch(view.state.tr.setMeta(MENU_KEY, "updatePosition"));
+  };
+
+  const onKeyDown = (event: KeyboardEvent): boolean => {
+    linkWaits.current = false;
+    if (event.key === "Escape") {
+      props.onEnd(session, "escape");
+      return true;
+    }
+    const step = undoKey(event);
+    if (step) {
+      useResumeStore.getState()[step]();
+      return true;
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key === "k" && editor) {
+      openLink(editor);
+      return true;
+    }
+    return false;
+  };
+  const onKeyDownRef = useRef(onKeyDown);
+  onKeyDownRef.current = onKeyDown;
+
+  const [editorProps] = useState(() => ({
+    attributes: initial.attributes,
+    scrollMargin: CARET_ROOM,
+    scrollThreshold: CARET_ROOM,
+    handleKeyDown: (_: unknown, event: KeyboardEvent) =>
+      onKeyDownRef.current(event),
+    handleDOMEvents: { beforeinput: undoFromMenu },
+  }));
+
+  const editor = useEditor({
+    immediatelyRender: true,
+    shouldRerenderOnTransaction: false,
+    extensions: initial.extensions,
+    content: initial.content,
+    editorProps,
+    onUpdate: (context) => {
+      const value = context.editor.getJSON();
+      if (!writePageText({ address: session.address, value })) {
+        props.onEnd(session, "leave");
+      }
+    },
+  });
+
+  usePageTextLeave(editor, leave);
+
+  const announce = useEffectEvent((view: PageTextView) => props.onView(view));
+
+  // The editor's element, its selection, and its focus belong to the browser.
+  // A layout effect puts them on the page before the next paint.
+  useLayoutEffect(() => {
+    const { view } = editor;
+    const { doc } = view.state;
+    const selection = session.range
+      ? rangeSelection(doc, session.range)
+      : TextSelection.atStart(doc);
+    view.dispatch(view.state.tr.setSelection(selection));
+    let moves = 0;
+    announce({
+      sessionId: session.id,
+      dom: view.dom,
+      placed: () => {
+        // The link popover holds the focus. The text gets it back from there.
+        if (moves > 0 && linkPopoverHasFocus()) return;
+        view.focus();
+        if (moves > 0) view.dispatch(view.state.tr.scrollIntoView());
+        moves += 1;
+      },
+    });
+  }, [editor, session]);
+
+  // An undo, a redo, or a reload replaces the document in the store.
+  useEffect(
+    () =>
+      useResumeStore.subscribe((state, before) => {
+        if (state.undoEpoch === before.undoEpoch) return;
+        const stored = storedText(session);
+        if (O.isNone(stored)) {
+          leave();
+          return;
+        }
+        O.tap(showStored({ state: editor.state, value: stored }), (change) =>
+          editor.view.dispatch(change.scrollIntoView()),
+        );
+      }),
+    [editor, session],
+  );
+
+  const [menuOptions] = useState(() => ({
+    strategy: "fixed" as const,
+    hide: true,
+    scrollTarget: session.viewport ?? undefined,
+    onUpdate: () => {
+      if (!linkWaits.current) return;
+      linkWaits.current = false;
+      setLinkOpen(true);
+    },
+  }));
+
+  return (
+    <RichTextBubbleMenu
+      editor={editor}
+      features={PROSE_FEATURES}
+      pluginKey={MENU_KEY}
+      appendTo={bodyElement}
+      options={menuOptions}
+      linkOpen={linkOpen}
+      onLinkOpenChange={setLinkOpen}
+    />
+  );
+}
+
+function bodyElement(): HTMLElement {
+  return document.body;
+}
+
+function linkPopoverHasFocus(): boolean {
+  return Boolean(document.activeElement?.closest("[data-rich-text-menu]"));
+}
+
+/** The browser's Edit menu asks for an undo with no key press. */
+function undoFromMenu(_: unknown, event: InputEvent): boolean {
+  const isUndo = event.inputType === "historyUndo";
+  if (!isUndo && event.inputType !== "historyRedo") return false;
+  event.preventDefault();
+  const store = useResumeStore.getState();
+  if (isUndo) store.undo();
+  else store.redo();
+  return true;
+}

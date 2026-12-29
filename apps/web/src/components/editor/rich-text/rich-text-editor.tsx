@@ -1,8 +1,10 @@
 import { emptyRichTextValue } from "@lanjut/resume";
 import type { RichTextFeature } from "@lanjut/resume/schema-registry";
+import { O } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { showStored } from "@/lib/page-text-document";
 import { RichTextBubbleMenu } from "./rich-text-bubble-menu";
 import { buildRichTextExtensions } from "./rich-text-extensions";
 import { RichTextToolbar } from "./rich-text-toolbar";
@@ -16,17 +18,17 @@ interface RichTextEditorProps {
   id?: string;
 }
 
-/**
- * Restricted rich-text control. Uncontrolled after mount: `value` seeds the
- * initial document once, then edits flow out through `onChange`. The editor's
- * live document is never re-synced from `value` (that would reset the caret);
- * to load a different document, remount with a fresh `key`.
- */
 function idAttribute(id: string | undefined): Record<string, string> {
   if (!id) return {};
   return { id };
 }
 
+/**
+ * Restricted rich-text control. `value` seeds the document, then edits flow out
+ * through `onChange`. While the person types here, `value` never flows back,
+ * because that would move the caret. A `value` that changes at another time is
+ * an edit of the same text on the résumé page, and the document follows it.
+ */
 export function RichTextEditor(props: RichTextEditorProps) {
   // The editor is created once; keep the change handlers current through refs so
   // a re-render with new callbacks (e.g. an experience entry shifting index) is
@@ -53,6 +55,12 @@ export function RichTextEditor(props: RichTextEditorProps) {
     },
     onBlur: () => onBlurRef.current?.(),
   });
+
+  const { value } = props;
+  useEffect(() => {
+    if (!editor || editor.isFocused || !value) return;
+    O.tap(showStored({ state: editor.state, value }), editor.view.dispatch);
+  }, [editor, value]);
 
   if (!editor) return null;
 

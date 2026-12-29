@@ -307,6 +307,34 @@
   }
 }
 
+/* A text of the résumé page while the person edits it. It must break its lines
+   where the printed text does, so it undoes what TipTap injects for its editors
+   (no ligatures, spaces that take room at the end of a line). Unlayered on
+   purpose: TipTap's rules are, too. */
+.ProseMirror.page-text {
+  white-space: pre-wrap;
+  overflow-wrap: inherit;
+  font-variant-ligatures: inherit;
+  font-feature-settings: inherit;
+  caret-color: var(--foreground);
+}
+.page-text a {
+  text-decoration-line: underline;
+}
+[data-link-color] .page-text a {
+  color: var(--resume-link-color);
+}
+/* The page prints a list item with several paragraphs, or a list in it, as one run. */
+.page-text li > p:not(:only-child),
+.page-text li :is(ul, ol, li) {
+  display: inline;
+  padding: 0;
+}
+.page-text-unprinted {
+  font-size: 0;
+  letter-spacing: 0;
+}
+
 /* Fit sonner's fixed icon slot to the countdown ring and add a gap. Unlayered on
    purpose: sonner injects [data-icon] unlayered, which beats any @layer rule. */
 [data-sonner-toast][data-styled="true"].resume-delete-toast [data-icon] {

@@ -4,7 +4,6 @@ import { A, F, O, pipe } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import { byRecency } from "../resume-sort";
 import {
-  entryId,
   plain,
   plainValue,
   rich,
@@ -13,6 +12,7 @@ import {
 } from "./resume-form-adapter-shared";
 
 export interface ExperienceItemValues {
+  entryId: string;
   title: string;
   company: string;
   location: string;
@@ -28,6 +28,7 @@ export interface ExperienceFormValues {
 }
 
 export interface InternshipItemValues {
+  entryId: string;
   title: string;
   company: string;
   location: string;
@@ -43,6 +44,7 @@ export interface InternshipFormValues {
 }
 
 export interface ProjectItemValues {
+  entryId: string;
   title: string;
   company: string;
   website: string;
@@ -56,6 +58,7 @@ export interface ProjectsFormValues {
 }
 
 export interface OrganizationItemValues {
+  entryId: string;
   role: string;
   organization: string;
   startDate: string;
@@ -68,6 +71,7 @@ export interface OrganizationsFormValues {
 }
 
 export interface EducationItemValues {
+  entryId: string;
   institution: string;
   degree: string;
   location: string;
@@ -94,6 +98,7 @@ export function toExperienceValues(resume: Resume): ExperienceFormValues {
     experiences: pipe(
       experienceEntries(resume),
       A.map((entry) => ({
+        entryId: entry.id,
         title: plainValue(entry.fields.title),
         company: plainValue(entry.fields.company),
         location: plainValue(entry.fields.location),
@@ -118,8 +123,8 @@ export function applyExperienceValues(
   if (O.isNone(section)) return resume;
   const entries = pipe(
     values.experiences,
-    A.mapWithIndex((index, item) => ({
-      id: entryId(section, index),
+    A.map((item) => ({
+      id: item.entryId,
       fields: {
         title: plain(item.title),
         company: plain(item.company),
@@ -152,6 +157,7 @@ export function toInternshipValues(resume: Resume): InternshipFormValues {
     internships: pipe(
       internshipEntries(resume),
       A.map((entry) => ({
+        entryId: entry.id,
         title: plainValue(entry.fields.title),
         company: plainValue(entry.fields.company),
         location: plainValue(entry.fields.location),
@@ -175,8 +181,8 @@ export function applyInternshipValues(
   if (O.isNone(section)) return resume;
   const entries = pipe(
     values.internships,
-    A.mapWithIndex((index, item) => ({
-      id: entryId(section, index),
+    A.map((item) => ({
+      id: item.entryId,
       fields: {
         title: plain(item.title),
         company: plain(item.company),
@@ -209,6 +215,7 @@ export function toProjectsValues(resume: Resume): ProjectsFormValues {
     projects: pipe(
       projectEntries(resume),
       A.map((entry) => ({
+        entryId: entry.id,
         title: plainValue(entry.fields.title),
         company: plainValue(entry.fields.company),
         website: plainValue(entry.fields.website),
@@ -230,8 +237,8 @@ export function applyProjectsValues(
   if (O.isNone(section)) return resume;
   const entries = pipe(
     values.projects,
-    A.mapWithIndex((index, item) => ({
-      id: entryId(section, index),
+    A.map((item) => ({
+      id: item.entryId,
       fields: {
         title: plain(item.title),
         company: plain(item.company),
@@ -262,6 +269,7 @@ export function toOrganizationsValues(resume: Resume): OrganizationsFormValues {
     organizations: pipe(
       organizationEntries(resume),
       A.map((entry) => ({
+        entryId: entry.id,
         role: plainValue(entry.fields.role),
         organization: plainValue(entry.fields.organization),
         startDate: plainValue(entry.fields.startDate),
@@ -282,8 +290,8 @@ export function applyOrganizationsValues(
   if (O.isNone(section)) return resume;
   const entries = pipe(
     values.organizations,
-    A.mapWithIndex((index, item) => ({
-      id: entryId(section, index),
+    A.map((item) => ({
+      id: item.entryId,
       fields: {
         role: plain(item.role),
         organization: plain(item.organization),
@@ -313,6 +321,7 @@ export function toEducationValues(resume: Resume): EducationFormValues {
     educations: pipe(
       educationEntries(resume),
       A.map((entry) => ({
+        entryId: entry.id,
         institution: plainValue(entry.fields.institution),
         degree: plainValue(entry.fields.degree),
         location: plainValue(entry.fields.location),
@@ -334,8 +343,8 @@ export function applyEducationValues(
   if (O.isNone(section)) return resume;
   const entries = pipe(
     values.educations,
-    A.mapWithIndex((index, item) => ({
-      id: entryId(section, index),
+    A.map((item) => ({
+      id: item.entryId,
       fields: {
         institution: plain(item.institution),
         degree: plain(item.degree),

@@ -240,6 +240,10 @@
             "description": "Lanjut existe maintenant en chinois simplifié. Choisissez 中文 dans le menu des langues, ou passez la langue d'un CV en chinois : ses titres de section et ses dates changent avec elle, le PDF embarque une police chinoise, et chaque domaine a son exemple de CV en chinois."
           },
           {
+            "title": "Modifiez le texte sur la page",
+            "description": "Sur un grand écran, cliquez sur votre résumé professionnel ou sur une description dans la page du CV et écrivez directement dessus. Sélectionnez du texte pour le gras, l’italique, les listes et les liens. Le panneau latéral suit, et l’annulation couvre les deux."
+          },
+          {
             "title": "Corrections de bugs",
             "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Dans le mode code, le texte en gras ou en italique juste avant un caractère chinois se relit maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place."
           }
@@ -1713,6 +1717,14 @@
       "linkPlaceholder": "https://example.com",
       "apply": "Appliquer",
       "removeLink": "Retirer le lien"
+    },
+    "pageText": {
+      "summary": "Résumé professionnel",
+      "custom": "Section personnalisée",
+      "description": "Description",
+      "descriptionOf": "Description, {subject}",
+      "details": "Détails",
+      "detailsOf": "Détails, {subject}"
     },
     "custom": {
       "defaultTitle": "Section personnalisée",

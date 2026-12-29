@@ -1,27 +1,24 @@
-import { resolveTemplateId } from "@lanjut/resume/templates";
 import { AnimatePresence, motion } from "motion/react";
 import {
   type PropsWithChildren,
   type ReactNode,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
 import { useDocumentStage } from "@/hooks/use-document-stage";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
 import { useResumeStore } from "@/lib/store";
+import { EditorPaper } from "./editor-paper";
 import { EditorPreviewSkeleton } from "./editor-preview-skeleton";
-import { ResumeDocument } from "./resume-document";
-import { resumeToPreview } from "./resume-to-preview";
 
 const FADE_FROM = { opacity: 0 };
 const ENTER_FROM = { opacity: 0, y: 32 };
 
 /**
  * The paper preview, driven by the open résumé in the store. `EditorPanels`
- * owns loading the document (`useEditorResume`), so this only reads `open` and
- * projects it through the `resumeToPreview` adapter into the résumé's template.
+ * owns loading the document (`useEditorResume`), so this only reads `open`, and
+ * `EditorPaper` draws it.
  *
  * The first résumé enters with a rise. After that the paper stays on the desk:
  * another résumé takes its place in one frame, and in-place edits never
@@ -30,7 +27,6 @@ const ENTER_FROM = { opacity: 0, y: 32 };
 export function EditorResumePreview() {
   const open = useResumeStore((state) => state.open);
   const loading = useDocumentStage() === "loading";
-  const preview = useMemo(() => (open ? resumeToPreview(open) : null), [open]);
   const [entered, setEntered] = useState(false);
 
   return (
@@ -46,14 +42,9 @@ export function EditorResumePreview() {
           first={!entered}
           onEntered={() => setEntered(true)}
         >
-          {open && preview && (
+          {open && (
             <PreviewPaper key={open.id}>
-              <div data-template={resolveTemplateId(open.templateId)}>
-                <ResumeDocument
-                  resume={preview}
-                  template={resolveTemplateId(open.templateId)}
-                />
-              </div>
+              <EditorPaper resume={open} />
             </PreviewPaper>
           )}
         </PreviewEnter>

@@ -6,11 +6,14 @@ import {
   FieldLegend,
   FieldSet,
 } from "@lanjut/ui/components/field";
+import { O } from "@mobily/ts-belt";
 import { PlusIcon, UsersIcon } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { nanoid } from "nanoid";
+import { useRef } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
+import { entryIndex, type PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import {
   AnimatedEntryList,
@@ -23,10 +26,12 @@ import {
   type OrganizationsFormValues,
   toOrganizationsValues,
 } from "../resume-form-adapter-jobs";
+import { useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionOrganizationsFormItem } from "./ed-section-organizations-form-item";
 
 function emptyOrganization(): OrganizationItemValues {
   return {
+    entryId: nanoid(),
     role: "",
     organization: "",
     startDate: "",
@@ -40,9 +45,15 @@ function initialValues(open: Resume | null): OrganizationsFormValues {
   return toOrganizationsValues(open);
 }
 
+function textPath(address: PageTextAddress, values: OrganizationsFormValues) {
+  return O.map(
+    entryIndex(values.organizations, address),
+    (index) => `organizations.${index}.description` as const,
+  );
+}
+
 export function EditorSectionOrganizationsForm() {
   const open = useResumeStore((state) => state.open);
-  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.organizations");
   const tc = useTranslations("editor.common");
 
@@ -55,18 +66,11 @@ export function EditorSectionOrganizationsForm() {
   });
   const listRef = useRef<AnimatedEntryListHandle>(null);
 
-  // The field array owns the list; every form change (including add/remove)
-  // rebuilds the store entries. Subscribing to the form and writing to the
-  // store is a valid external-system sync; the store debounces the IndexedDB
-  // write. Reading getValues() inside the callback avoids stale-value timing.
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen((resume) =>
-        applyOrganizationsValues(resume, form.getValues()),
-      );
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen]);
+  useSectionFormSync({
+    form,
+    write: applyOrganizationsValues,
+    pathOf: textPath,
+  });
 
   const handleDatesCommit = (index: number) => {
     requestAnimationFrame(() => {
