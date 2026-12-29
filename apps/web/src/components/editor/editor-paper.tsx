@@ -1,16 +1,22 @@
 import type { Resume } from "@lanjut/resume";
 import { resolveTemplateId } from "@lanjut/resume/templates";
+import { A } from "@mobily/ts-belt";
 import { useMemo } from "react";
+import { useTranslations } from "use-intl";
 import { useDocumentStage } from "@/hooks/use-document-stage";
 import { useIsEditFrozen } from "@/hooks/use-edit-lock";
 import { useEditorMode } from "@/hooks/use-editor-mode";
 import { MEDIA_XL, useMediaQuery } from "@/hooks/use-media-query";
 import { isMenuPart } from "@/lib/page-text";
-import { withHeldLines } from "@/lib/page-text-print";
-import { PageTextPageContext } from "./page-text/page-text-context";
+import { heldText, isEntryBlank, withHeldLines } from "@/lib/page-text-print";
+import {
+  PAGE_TEXT_HINT_ID,
+  PageTextPageContext,
+} from "./page-text/page-text-context";
 import { PageTextFrame } from "./page-text/page-text-frame";
 import { usePageText } from "./page-text/use-page-text";
 import { ResumeDocument } from "./resume-document";
+import type { HeaderView } from "./resume-preview";
 import { resumeToPreview } from "./resume-to-preview";
 
 /**
@@ -26,9 +32,15 @@ function usePageEditable(resumeId: string): boolean {
   return stage === "ready" && mode === "form" && isDesktop === true && !frozen;
 }
 
+/** Every template leaves an empty job title out, and its placeholder needs the line. */
+function withHeldHeadline(header: HeaderView): HeaderView {
+  return { ...header, headline: heldText(header.headline) };
+}
+
 /** The pages of the open résumé, with texts that the person can edit in place. */
 export function EditorPaper(props: { resume: Resume }) {
   const { resume } = props;
+  const t = useTranslations("editor.pageText");
   const editable = usePageEditable(resume.id);
   const text = usePageText({ resume, editable });
   const { session, field, parts } = text;
@@ -36,9 +48,15 @@ export function EditorPaper(props: { resume: Resume }) {
   const held =
     session ?? (field && !isMenuPart(field.place.part) ? field : null);
   const address = held?.address;
-  const preview = useMemo(
-    () => resumeToPreview(address ? withHeldLines(resume, address) : resume),
-    [resume, address],
+  const { blanked } = text;
+  const preview = useMemo(() => {
+    const kept = A.filter(blanked, (item) => isEntryBlank(resume, item));
+    const addresses = address ? A.append(kept, address) : kept;
+    return resumeToPreview(A.reduce(addresses, resume, withHeldLines));
+  }, [resume, address, blanked]);
+  const screenHeader = useMemo(
+    () => (editable ? withHeldHeadline(preview.header) : undefined),
+    [editable, preview.header],
   );
   const template = resolveTemplateId(resume.templateId);
 
@@ -56,9 +74,15 @@ export function EditorPaper(props: { resume: Resume }) {
           resume={preview}
           template={template}
           BlockFrame={PageTextFrame}
+          screenHeader={screenHeader}
           liveBlockId={(session ?? field)?.place.blockId}
         />
       </PageTextPageContext>
+      {editable && (
+        <p id={PAGE_TEXT_HINT_ID} hidden>
+          {t("moveHint")}
+        </p>
+      )}
       {session && parts && (
         <parts.Session
           key={session.sessionId}

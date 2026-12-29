@@ -32,7 +32,7 @@ import { RichTextBubbleMenu } from "../rich-text/rich-text-bubble-menu";
 import { PageLineLink } from "./page-line-link";
 import { PageTextCaret } from "./page-text-caret";
 import type {
-  PageTextArrival,
+  PageTextMove,
   PageTextSession,
   PageTextView,
 } from "./page-text-context";
@@ -48,14 +48,6 @@ export interface PageTextEditorProps {
   onEnd: (session: PageTextSession, reason: "leave" | "escape") => void;
   /** Goes on to the text before or after this one. False when there is none. */
   onStep: (move: PageTextMove) => boolean;
-}
-
-export interface PageTextMove {
-  from: HTMLElement;
-  direction: 1 | -1;
-  arrival: PageTextArrival;
-  /** Go no further than the element that this selector finds. */
-  within?: string;
 }
 
 const MENU_KEY = "pageTextMenu";
@@ -93,6 +85,7 @@ function initialEditor(session: PageTextSession) {
         session.className,
         "page-text cursor-text outline-none",
         isLine && "inline",
+        isNamePart(session.place.part) && "page-text-name",
       ),
     },
   };

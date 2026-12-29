@@ -12,10 +12,12 @@ import { flushSync } from "react-dom";
 import { pageTextAddress, pageTextId } from "@/lib/page-text";
 import type { ResumeTextSlotProps } from "../resume-rich-text";
 import {
+  PAGE_TEXT_HINT_ID,
   PageTextBlockContext,
   type PageTextPage,
   PageTextPageContext,
   type PageTextRequest,
+  PageTextStopContext,
   type PageTextTarget,
   type PageTextView,
 } from "./page-text-context";
@@ -57,8 +59,8 @@ interface PageTextProps {
   target: PageTextTarget;
   className: string;
   isLine: boolean;
-  /** Nothing is stored, and the placeholder of the target stands here. */
-  isEmpty?: boolean;
+  /** The placeholder of an empty text. */
+  ghost?: string;
   children?: ReactNode;
 }
 
@@ -104,7 +106,9 @@ function isTyping(event: KeyboardEvent): boolean {
  * over when the press ends, so a drag selects at once.
  */
 function PageTextBox(props: PageTextProps) {
-  const { page, target, isLine, isEmpty } = props;
+  const { page, target, isLine, ghost } = props;
+  const isEmpty = ghost !== undefined;
+  const stopId = use(PageTextStopContext);
   const ref = useRef<HTMLElement>(null);
   const pressedAt = useRef({ x: 0, y: 0 });
   const resting = page.restingId === target.id;
@@ -168,10 +172,11 @@ function PageTextBox(props: PageTextProps) {
       aria-multiline={isLine ? undefined : true}
       aria-label={target.label}
       data-page-text={target.id}
-      data-placeholder={isEmpty ? target.placeholder : undefined}
-      aria-placeholder={isEmpty ? target.placeholder : undefined}
+      data-placeholder={ghost}
+      aria-placeholder={ghost}
+      aria-describedby={PAGE_TEXT_HINT_ID}
       data-quiet={page.quietId === target.id || undefined}
-      tabIndex={0}
+      tabIndex={stopId === target.id ? 0 : -1}
       className={cn(
         props.className,
         REST_RING,

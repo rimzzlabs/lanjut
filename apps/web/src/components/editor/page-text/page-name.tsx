@@ -30,37 +30,57 @@ export function PageName(props: { page: PageTextPage }) {
   const isOpen = (place: PageTextPlace) => page.open?.id === pageTextId(place);
   const first = plainText(header.fields.firstName);
   const last = plainText(header.fields.lastName);
-  const hasFirst = first !== "" || isOpen(FIRST);
-  const hasLast = last !== "" || isOpen(LAST);
+  const isBlank = first === "" && last === "";
+  const hasFirst = isBlank || first !== "" || isOpen(FIRST);
+  const hasLast = isBlank || last !== "" || isOpen(LAST);
+  const { familyNameFirst } = RESUME_LABELS[language];
+  const isInUse = isNameInUse(page);
   const firstPart = hasFirst && (
-    <NameHalf page={page} place={FIRST} value={first} />
+    <NameHalf
+      page={page}
+      place={FIRST}
+      value={first}
+      isLast={Boolean(familyNameFirst) || !hasLast}
+    />
   );
   const lastPart = hasLast && (
-    <NameHalf page={page} place={LAST} value={last} />
+    <NameHalf
+      page={page}
+      place={LAST}
+      value={last}
+      isLast={!familyNameFirst || !hasFirst}
+    />
   );
-  // After the name in each language, where it covers no printed text.
-  const missing = isNameInUse(page) && !(hasFirst && hasLast) && (
-    <span className="relative">
-      <NameHalf page={page} place={hasFirst ? LAST : FIRST} value="" />
-    </span>
+  const missingFirst = !hasFirst && isInUse && (
+    <MissingHalf page={page} place={FIRST} />
+  );
+  const missingLast = !hasLast && isInUse && (
+    <MissingHalf page={page} place={LAST} />
   );
 
-  if (RESUME_LABELS[language].familyNameFirst) {
-    return (
-      <>
-        {lastPart}
-        {firstPart}
-        {missing}
-      </>
-    );
-  }
+  // The frame of a missing half, which stands at the end of the whole name.
   return (
-    <>
-      {firstPart}
-      {hasFirst && hasLast && " "}
-      {lastPart}
-      {missing}
-    </>
+    <span className="relative">
+      {familyNameFirst ? lastPart || missingLast : firstPart || missingFirst}
+      {hasFirst && hasLast && (isBlank || !familyNameFirst) && " "}
+      {familyNameFirst ? firstPart || missingFirst : lastPart || missingLast}
+    </span>
+  );
+}
+
+/**
+ * An empty half, in its reading order for the arrow keys. On the screen it
+ * stands after the name, where it covers no printed text.
+ */
+function MissingHalf(props: { page: PageTextPage; place: PageTextPlace }) {
+  return (
+    <NameHalf
+      page={props.page}
+      place={props.place}
+      value=""
+      isLast={false}
+      className="page-text-aside"
+    />
   );
 }
 
@@ -68,6 +88,9 @@ interface NameHalfProps {
   page: PageTextPage;
   place: PageTextPlace;
   value: string;
+  /** Nothing stands after it, so its placeholder covers no text. */
+  isLast: boolean;
+  className?: string;
 }
 
 function NameHalf(props: NameHalfProps) {
@@ -85,11 +108,11 @@ function NameHalf(props: NameHalfProps) {
         place,
         address,
         label,
-        placeholder: label,
+        placeholder: props.isLast ? label : undefined,
       }}
-      className=""
+      className={props.className ?? ""}
       isLine
-      isEmpty={value === ""}
+      ghost={value === "" ? label : undefined}
     >
       {value}
     </PageText>

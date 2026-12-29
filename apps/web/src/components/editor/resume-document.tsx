@@ -11,7 +11,7 @@ import {
 } from "react";
 import { useTranslations } from "use-intl";
 import { ResumeAnimatedBlock } from "./resume-animated-block";
-import { buildResumeBlocks } from "./resume-blocks";
+import { buildResumeBlocks, type ResumeBlock } from "./resume-blocks";
 import { resumeColorAttributes } from "./resume-colors";
 import {
   ResumeFontFaces,
@@ -21,7 +21,7 @@ import {
 import { A4, CONTENT_HEIGHT_PX, CONTENT_WIDTH_PX } from "./resume-geometry";
 import { ResumePage } from "./resume-page";
 import { paginate } from "./resume-paginate";
-import type { ResumePreview } from "./resume-preview";
+import type { HeaderView, ResumePreview } from "./resume-preview";
 import { TEMPLATE_BLOCK_VIEWS } from "./templates/template-block-view";
 
 interface ResumeDocumentProps {
@@ -29,6 +29,8 @@ interface ResumeDocumentProps {
   template: TemplateId;
   /** Goes around each block on the visible pages, never in the measure layer. */
   BlockFrame?: ComponentType<{ blockId: string; children: ReactNode }>;
+  /** The header on the visible pages. The measure layer and the breaks keep the résumé's. */
+  screenHeader?: HeaderView;
   /** The block that the person types in. It changes page with no motion. */
   liveBlockId?: string;
 }
@@ -113,6 +115,11 @@ export function ResumeDocument(props: ResumeDocumentProps) {
     [blocks, heights],
   );
 
+  const onScreen = (block: ResumeBlock): ResumeBlock => {
+    if (block.kind !== "header" || !props.screenHeader) return block;
+    return { ...block, header: props.screenHeader };
+  };
+
   const scale =
     availableWidth > 0 ? Math.min(1, availableWidth / A4.widthPx) : 1;
   const naturalHeight =
@@ -175,7 +182,7 @@ export function ResumeDocument(props: ResumeDocumentProps) {
                 label={t("pageOf", { page: index + 1, total: A.length(pages) })}
               >
                 <AnimatePresence initial={false} mode="popLayout">
-                  {pageBlocks.map((block, blockIndex) => (
+                  {A.map(pageBlocks, onScreen).map((block, blockIndex) => (
                     <ResumeAnimatedBlock
                       key={block.id}
                       layoutDependency={signature}

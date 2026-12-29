@@ -3,6 +3,7 @@ import { O, S } from "@mobily/ts-belt";
 import { type ReactNode, use } from "react";
 import { useTranslations } from "use-intl";
 import {
+  hasPlaceholder,
   isMenuPart,
   type PagePart,
   type PageTextPlace,
@@ -13,9 +14,11 @@ import { PrintedField, type ResumeFieldProps } from "../resume-field";
 import { PageMenuAdd, PageMenuButton } from "./page-menu-button";
 import { PageName } from "./page-name";
 import {
+  PAGE_TEXT_HINT_ID,
   PageTextBlockContext,
   type PageTextPage,
   PageTextPageContext,
+  PageTextStopContext,
   type PageTextTarget,
 } from "./page-text-context";
 import { PageText } from "./page-text-slot";
@@ -50,11 +53,21 @@ export function PageFieldSlot(props: ResumeFieldProps) {
 
   const id = pageTextId(place);
   const isMenu = isMenuPart(props.part);
+  const { kind, label } = words(page.resume, place, address);
+  const placeholder = hasPlaceholder(props.part) ? kind : undefined;
+  const target = { id, place, address, label, placeholder };
   if (!isMenu && page.open?.id !== id && isBlank(props.children)) {
-    return <PrintedField {...props} />;
+    if (!placeholder) return <PrintedField {...props} />;
+    return (
+      <PageText
+        page={page}
+        target={target}
+        className=""
+        isLine
+        ghost={placeholder}
+      />
+    );
   }
-  const { label } = words(page.resume, place, address);
-  const target = { id, place, address, label };
   if (isMenu) {
     const value = String(props.children ?? "");
     const Button = isBlank(value) ? PageMenuAdd : PageMenuButton;
@@ -88,6 +101,7 @@ interface PageFieldButtonProps {
 function PageFieldButton(props: PageFieldButtonProps) {
   const { page, target } = props;
   const t = useTranslations("editor.pageText");
+  const stopId = use(PageTextStopContext);
   const value = String(props.children ?? "");
   const open = (byPointer: boolean) => page.openField(target, byPointer);
 
@@ -95,7 +109,8 @@ function PageFieldButton(props: PageFieldButtonProps) {
     // biome-ignore lint/a11y/useSemanticElements: a button cannot break over two lines of text.
     <span
       role="button"
-      tabIndex={0}
+      tabIndex={stopId === target.id ? 0 : -1}
+      aria-describedby={PAGE_TEXT_HINT_ID}
       data-page-text={target.id}
       data-quiet={page.quietId === target.id || undefined}
       aria-haspopup="dialog"

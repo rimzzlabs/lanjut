@@ -6,14 +6,19 @@ import {
 import { cn } from "@lanjut/ui/lib/utils";
 import { O, S } from "@mobily/ts-belt";
 import { PlusIcon } from "@phosphor-icons/react";
-import type { ComponentProps } from "react";
+import { type ComponentProps, use } from "react";
 import { useTranslations } from "use-intl";
 import {
   type PageTextPlace,
   pageTextAddress,
   readPageLine,
 } from "@/lib/page-text";
-import type { PageTextPage, PageTextTarget } from "./page-text-context";
+import {
+  PAGE_TEXT_HINT_ID,
+  type PageTextPage,
+  PageTextStopContext,
+  type PageTextTarget,
+} from "./page-text-context";
 
 interface PageMenuButtonProps {
   page: PageTextPage;
@@ -38,11 +43,13 @@ function isDateEmpty(
 function useMenuButton(props: PageMenuButtonProps, shown: string) {
   const { page, target } = props;
   const t = useTranslations("editor.pageText");
+  const stopId = use(PageTextStopContext);
   const open = (byPointer: boolean) => page.openField(target, byPointer);
 
   return {
     role: "button",
-    tabIndex: 0,
+    tabIndex: stopId === target.id ? 0 : -1,
+    "aria-describedby": PAGE_TEXT_HINT_ID,
     "data-page-text": target.id,
     "data-quiet": page.quietId === target.id || undefined,
     "aria-haspopup": target.place.part === "level" ? "listbox" : "menu",
@@ -62,7 +69,14 @@ function useMenuButton(props: PageMenuButtonProps, shown: string) {
 export function PageMenuButton(props: PageMenuButtonProps) {
   const button = useMenuButton(props, props.value);
   return (
-    <span {...button} className="page-field page-field-menu">
+    <span
+      {...button}
+      className={cn(
+        "page-field page-field-menu",
+        // The separator stands after a start date, and the person reads it.
+        props.target.place.part === "startDate" && "page-field-menu-before",
+      )}
+    >
       {props.value}
     </span>
   );

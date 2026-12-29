@@ -349,11 +349,35 @@
 .ProseMirror.page-text.inline:has(> br.ProseMirror-trailingBreak:only-child) {
   display: inline-block;
 }
-/* The placeholder takes no room, so nothing moves when it shows. */
-.page-text-empty {
+.ProseMirror.page-text.inline[data-placeholder]:has(
+    > br.ProseMirror-trailingBreak:only-child
+  ) {
+  text-align: start;
+  white-space: nowrap;
+}
+.ProseMirror.page-text.inline[data-placeholder]:has(
+    > br.ProseMirror-trailingBreak:only-child
+  )::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--color-neutral-500);
+  pointer-events: none;
+}
+/* The other half of the name stays where it is, also in a centered header. */
+.ProseMirror.page-text-name.page-text.inline[data-placeholder]:has(
+    > br.ProseMirror-trailingBreak:only-child
+  )::before {
+  position: absolute;
+  left: 0;
+  float: none;
+}
+.page-text-empty.page-text-aside {
   position: absolute;
   left: 100%;
   margin-left: 0.25em;
+}
+.page-text-empty {
   white-space: nowrap;
 }
 .page-text-empty::before {
@@ -417,6 +441,12 @@
     var(--page-field-chevron) center / 0.75em no-repeat,
     linear-gradient(var(--page-field-fill), var(--page-field-fill)),
     white;
+}
+/* As specific as the rule above, which it changes. */
+.page-field.page-field-menu.page-field-menu-before::after {
+  right: 100%;
+  left: auto;
+  border-radius: 2px 0 0 2px;
 }
 /* Adds a date or a level that the entry does not have. It takes no room. */
 .page-field-add {

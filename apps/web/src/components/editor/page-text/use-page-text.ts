@@ -2,24 +2,26 @@ import type { Resume } from "@lanjut/resume";
 import { A, F, O, pipe } from "@mobily/ts-belt";
 import {
   type ComponentType,
+  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { isNamePart, plainText } from "@/lib/page-text";
-import { isPrintedEmpty } from "@/lib/page-text-print";
+import { hasPlaceholder, type PageTextAddress } from "@/lib/page-text";
+import { isEntryBlank, isPrintedEmpty } from "@/lib/page-text-print";
 import { useResumeStore } from "@/lib/store";
 import type { PageFieldPanelProps } from "./page-field-panel";
 import type {
   PageTextArrival,
+  PageTextMove,
   PageTextPage,
   PageTextRequest,
   PageTextSession,
   PageTextTarget,
   PageTextView,
 } from "./page-text-context";
-import type { PageTextEditorProps, PageTextMove } from "./page-text-editor";
+import type { PageTextEditorProps } from "./page-text-editor";
 
 // TipTap and the popovers load when the pointer or the focus comes to the
 // page, never on the editor's first paint.
@@ -39,10 +41,7 @@ function isShown(session: PageTextSession): boolean {
   const { open } = useResumeStore.getState();
   if (!open) return false;
   if (!isPrintedEmpty(open, session.address)) return true;
-  // An empty half of the name keeps its place while the person is at the name.
-  const { fields } = open.header;
-  const hasName = plainText(fields.firstName) || plainText(fields.lastName);
-  return isNamePart(session.place.part) && hasName !== "";
+  return hasPlaceholder(session.place.part);
 }
 
 /** The texts that a person can reach, in reading order. */
@@ -75,6 +74,8 @@ export function usePageText(params: UsePageTextParams) {
   // Never used twice, so a late call for a closed text finds no other one.
   const lastId = useRef(0);
   const opensOnFocus = useRef<PageTextArrival | null>(null);
+  const tabbedId = useRef<string | null>(null);
+  const [blanked, setBlanked] = useState<ReadonlyArray<PageTextAddress>>([]);
   const [parts, setParts] = useState<PageParts | null>(null);
   const [session, setCurrent] = useState<PageTextSession | null>(null);
   const [view, setView] = useState<PageTextView | null>(null);
@@ -89,6 +90,30 @@ export function usePageText(params: UsePageTextParams) {
   useLayoutEffect(() => {
     if (restingId === PAPER) paperRef.current?.focus({ preventScroll: true });
   }, [restingId]);
+
+  const step = useCallback((move: PageTextMove): boolean => {
+    const { from, direction } = move;
+    const others = A.reject(
+      pageTexts(paperRef.current),
+      (element) => element === from,
+    );
+    const next =
+      direction === 1
+        ? A.find(others, (element) => follows(from, element))
+        : pipe(
+            others,
+            A.reject((element) => follows(from, element)),
+            A.last,
+          );
+    return O.mapWithDefault(next, false, (element) => {
+      if (move.within && element.closest(move.within) === null) return false;
+      tabbedId.current = element.dataset.pageText ?? null;
+      opensOnFocus.current = move.arrival;
+      element.focus();
+      opensOnFocus.current = null;
+      return true;
+    });
+  }, []);
 
   const page = useMemo((): PageTextPage | null => {
     if (!editable) return null;
@@ -111,6 +136,8 @@ export function usePageText(params: UsePageTextParams) {
       restingId,
       quietId: field?.byPointer ? field.id : quietId,
       opensOnFocus,
+      step,
+      tabbedId,
       start,
       openField,
       endRest: () => {
@@ -118,39 +145,21 @@ export function usePageText(params: UsePageTextParams) {
         setQuietId(null);
       },
     };
-  }, [editable, resume, session, view, field, restingId, quietId]);
+  }, [editable, resume, session, view, field, restingId, quietId, step]);
 
   /** Closes the text. A late call for a text that is closed already does nothing. */
   const end = (ended: PageTextSession, reason: "leave" | "escape") => {
     setCurrent((current) =>
       current?.sessionId === ended.sessionId ? null : current,
     );
+    const { open } = useResumeStore.getState();
+    // An entry that the person just emptied keeps its place on the screen.
+    if (open && isEntryBlank(open, ended.address)) {
+      setBlanked(A.append(ended.address));
+    }
     if (reason !== "escape") return;
     setRestingId(isShown(ended) ? ended.id : PAPER);
     setQuietId(ended.byPointer ? ended.id : null);
-  };
-
-  const step = (move: PageTextMove): boolean => {
-    const { from, direction } = move;
-    const others = A.reject(
-      pageTexts(paperRef.current),
-      (element) => element === from,
-    );
-    const next =
-      direction === 1
-        ? A.find(others, (element) => follows(from, element))
-        : pipe(
-            others,
-            A.reject((element) => follows(from, element)),
-            A.last,
-          );
-    return O.mapWithDefault(next, false, (element) => {
-      if (move.within && element.closest(move.within) === null) return false;
-      opensOnFocus.current = move.arrival;
-      element.focus();
-      opensOnFocus.current = null;
-      return true;
-    });
   };
 
   const find = (id: string): HTMLElement | null =>
@@ -163,6 +172,7 @@ export function usePageText(params: UsePageTextParams) {
 
   return {
     page,
+    blanked,
     session,
     field,
     parts,

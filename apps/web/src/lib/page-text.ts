@@ -40,6 +40,23 @@ export function isNamePart(part: PagePart): boolean {
   return part === "firstName" || part === "lastName";
 }
 
+const PLACEHOLDER_PARTS: ReadonlySet<PagePart> = new Set([
+  "firstName",
+  "lastName",
+  "headline",
+  "heading",
+  "title",
+  "itemName",
+]);
+
+/**
+ * The texts that leave a placeholder on the screen when they are empty, so the
+ * person finds the way back. Every other text is optional and leaves nothing.
+ */
+export function hasPlaceholder(part: PagePart): boolean {
+  return PLACEHOLDER_PARTS.has(part);
+}
+
 /** Where a text is on the page. */
 export interface PageTextPlace {
   blockId: string;
@@ -445,7 +462,7 @@ export function pageLinkAddress(
 }
 
 /** The fields that name an entry, without the one that the text itself shows. */
-function entrySubject(place: EntryPlace, own?: FieldKey): string {
+export function entrySubject(place: EntryPlace, own?: FieldKey): string {
   const fields = ENTRY_FIELDS[place.section.type];
   const keys = fields ? [fields.title, fields.subtitle] : ["name"];
   return pipe(

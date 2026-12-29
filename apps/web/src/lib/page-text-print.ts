@@ -3,6 +3,8 @@ import type { Resume } from "@lanjut/resume/types";
 import { A, O, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import {
+  entryPlace,
+  entrySubject,
   type PageTextAddress,
   readPageLine,
   readPageText,
@@ -38,6 +40,26 @@ export function isPrintedEmpty(
   );
 }
 
+/**
+ * Whether an entry has nothing left that the page prints, so the page leaves
+ * the whole entry out. Dates, a location, and a level do not keep it.
+ */
+export function isEntryBlank(
+  resume: Resume,
+  address: PageTextAddress,
+): boolean {
+  // A summary or a custom text is no entry. When it is empty, it is gone.
+  if (address.kind !== "entry" || address.field === "body") return false;
+  return O.mapWithDefault(entryPlace(resume, address), false, (found) => {
+    const { section, entry } = found;
+    if (S.isNotEmpty(entrySubject(found))) return false;
+    // The page asks an education entry for a title, not for its details.
+    if (section.type === "education") return true;
+    const body = entry.fields.description;
+    return body?.kind !== "richtext" || isTextEmpty(body.value);
+  });
+}
+
 /** A plain value as a document of one line, for the editor on the page. */
 export function lineDocument(value: string): JSONContent {
   const text = S.trim(value);
@@ -69,6 +91,11 @@ export function printedText(value: JSONContent): JSONContent {
 
 // It has the height of a line, prints nothing, and `trim` keeps it.
 const ZERO_WIDTH_SPACE = "\u200b";
+
+/** A value that keeps its line on the screen when it is empty. */
+export function heldText(value: string): string {
+  return S.isEmpty(S.trim(value)) ? ZERO_WIDTH_SPACE : value;
+}
 
 function heldLine(): JSONContent {
   return {
