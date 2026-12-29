@@ -1728,7 +1728,8 @@
       "fullName": "Vollständiger Name",
       "sectionTitle": "Titel des eigenen Abschnitts",
       "of": "{label}, {subject}",
-      "value": "{label}: {value}"
+      "value": "{label}: {value}",
+      "shownText": "Text auf der Seite"
     },
     "custom": {
       "defaultTitle": "Eigener Abschnitt",

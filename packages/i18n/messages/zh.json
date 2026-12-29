@@ -1728,7 +1728,8 @@
       "fullName": "姓名",
       "sectionTitle": "自定义部分标题",
       "of": "{label}，{subject}",
-      "value": "{label}：{value}"
+      "value": "{label}：{value}",
+      "shownText": "页面上显示的文字"
     },
     "custom": {
       "defaultTitle": "自定义部分",

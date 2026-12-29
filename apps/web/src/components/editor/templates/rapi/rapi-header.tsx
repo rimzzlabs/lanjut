@@ -3,7 +3,6 @@ import { Fragment } from "react";
 import { ResumeField } from "../../resume-field";
 import { ResumeHeaderPhoto } from "../../resume-header-photo";
 import { ResumeHeading } from "../../resume-heading";
-import { ResumeOptionalLink } from "../../resume-optional-link";
 import type { HeaderView } from "../../resume-preview";
 
 export function RapiHeader(props: HeaderView) {
@@ -25,9 +24,14 @@ export function RapiHeader(props: HeaderView) {
               <Fragment key={contact.id}>
                 {index > 0 && <span aria-hidden> • </span>}
                 <span className="whitespace-nowrap">
-                  <ResumeOptionalLink href={contact.href} className="underline">
+                  <ResumeField
+                    part="contact"
+                    itemId={contact.id}
+                    href={contact.href}
+                    className="underline"
+                  >
                     {contact.value}
-                  </ResumeOptionalLink>
+                  </ResumeField>
                 </span>
               </Fragment>
             ))}

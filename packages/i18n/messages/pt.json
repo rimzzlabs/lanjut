@@ -1728,7 +1728,8 @@
       "fullName": "Nome completo",
       "sectionTitle": "Título da seção personalizada",
       "of": "{label}, {subject}",
-      "value": "{label}: {value}"
+      "value": "{label}: {value}",
+      "shownText": "Texto na página"
     },
     "custom": {
       "defaultTitle": "Seção própria",

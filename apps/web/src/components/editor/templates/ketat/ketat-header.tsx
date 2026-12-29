@@ -2,15 +2,20 @@ import { ResumeContactIcon } from "../../resume-contact-icon";
 import { ResumeField } from "../../resume-field";
 import { ResumeHeaderPhoto } from "../../resume-header-photo";
 import { ResumeHeading } from "../../resume-heading";
-import { ResumeOptionalLink } from "../../resume-optional-link";
 import type { ContactView, HeaderView } from "../../resume-preview";
 
 function KetatHeaderContact(props: ContactView & { showIcons: boolean }) {
   return (
     <li className="flex items-center justify-end gap-2">
-      <ResumeOptionalLink href={props.href} className="underline" wrapPlain>
+      <ResumeField
+        part="contact"
+        itemId={props.id}
+        href={props.href}
+        className="underline"
+        wrapPlain
+      >
         {props.value}
-      </ResumeOptionalLink>
+      </ResumeField>
       <ResumeContactIcon
         kind={props.kind}
         platform={props.platform}

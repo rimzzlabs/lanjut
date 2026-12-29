@@ -1728,7 +1728,8 @@
       "fullName": "Nom complet",
       "sectionTitle": "Titre de la section personnalisée",
       "of": "{label}, {subject}",
-      "value": "{label} : {value}"
+      "value": "{label} : {value}",
+      "shownText": "Texte sur la page"
     },
     "custom": {
       "defaultTitle": "Section personnalisée",

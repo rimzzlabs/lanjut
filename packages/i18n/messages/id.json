@@ -1728,7 +1728,8 @@
       "fullName": "Nama lengkap",
       "sectionTitle": "Judul bagian kustom",
       "of": "{label}, {subject}",
-      "value": "{label}: {value}"
+      "value": "{label}: {value}",
+      "shownText": "Teks di halaman"
     },
     "custom": {
       "defaultTitle": "Bagian khusus",
