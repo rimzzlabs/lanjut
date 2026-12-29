@@ -33,11 +33,10 @@ const TABS = [
 ];
 
 /**
- * The tabs share the width. Each label starts at the panel's 1rem inset, and a
- * long one takes more room than its share before it is cut.
+ * The tabs share the width, each with its label in the middle. A label that is
+ * longer than its share takes more room before it is cut.
  */
-const PANEL_TAB =
-  "min-w-fit flex-1 justify-start pr-0 pl-4 last:pr-1 @max-xs/tools:pl-2";
+const PANEL_TAB = "min-w-fit flex-1 px-1";
 
 export function EditorSidebarContent(props: { className?: string }) {
   const t = useTranslations("editor.chrome");
@@ -57,7 +56,7 @@ export function EditorSidebarContent(props: { className?: string }) {
     // the tour, which drags the tabs out of sight.
     <div
       className={cn(
-        "@container/tools grid h-full grid-rows-[auto_minmax(0,1fr)]",
+        "grid h-full grid-rows-[auto_minmax(0,1fr)]",
         props.className,
       )}
     >

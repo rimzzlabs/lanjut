@@ -334,7 +334,8 @@ editorial
   holds a width in rem, so a wide screen gives its extra room to the page preview.
   It opens at 29% of the window, from 22rem to 28rem, and drags from 22rem to 40rem.
   It keeps its width when the window resizes. The tabs are Content, Layout,
-  Styling, and Document, and fill the panel's width.
+  Styling, and Document. They share the panel's width equally, each with its label in the
+  middle, and only a label longer than its share takes more.
 - The résumé tabs (`ResumeTabStrip`) are a 40px strip above the document, with 36px tabs at its bottom. In the forms
   from `xl` it is as wide as the preview, and the side panel stands beside it at full
   height. In the code mode it spans the editor. The strip is the darker surface
@@ -432,8 +433,7 @@ editorial
   as the row opens. A row does not underline on hover. The open section's icon
   takes `primary-ink`. A section hidden from the résumé greys its title. A
   dragged row lifts on a shadow and a hairline ring and folds to its header.
-  The first tab's label, the section icons, and the Custom Section button share one 1rem
-  inset. The drag grip sits inside that inset. It shows on hover and on keyboard focus,
+  The section icons and the Custom Section button share one 1rem inset. The drag grip sits inside that inset. It shows on hover and on keyboard focus,
   and always on a touch screen.
 - The Content tab's forms follow the panel's width, not the window's. When a
   form is 28rem wide or more (the panel at about 30rem), paired fields sit side

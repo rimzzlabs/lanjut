@@ -15,7 +15,7 @@ export function EditorSidebarSkeleton() {
     <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
       <div className="flex h-10 items-center border-b">
         {TAB_LABELS.map((tab) => (
-          <div key={tab.id} className="flex-1 pl-4">
+          <div key={tab.id} className="flex flex-1 justify-center">
             <Skeleton className={cn("h-4", tab.width)} />
           </div>
         ))}
