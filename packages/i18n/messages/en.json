@@ -226,6 +226,10 @@
           {
             "title": "Lanjut in Chinese",
             "description": "Lanjut is now in Simplified Chinese too. Pick 中文 from the language menu, or set a résumé's language to Chinese: its section headings and dates change with it, the PDF carries a Chinese font, and every field of work has a Chinese sample résumé."
+          },
+          {
+            "title": "Bug fixes",
+            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line."
           }
         ],
         "1_8_4": [

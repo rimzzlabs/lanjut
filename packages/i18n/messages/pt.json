@@ -226,6 +226,10 @@
           {
             "title": "Lanjut em chinês",
             "description": "O Lanjut agora também está em chinês simplificado. Escolha 中文 no menu de idioma, ou defina o idioma de um currículo como chinês: os títulos das seções e as datas mudam junto, o PDF leva uma fonte chinesa, e cada área tem um currículo de exemplo em chinês."
+          },
+          {
+            "title": "Correções",
+            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas."
           }
         ],
         "1_8_4": [

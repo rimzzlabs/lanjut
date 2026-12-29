@@ -226,6 +226,10 @@
           {
             "title": "Lanjut en chino",
             "description": "Lanjut ya está en chino simplificado. Elige 中文 en el menú de idioma, o cambia el idioma de un CV a chino: los títulos de sección y las fechas cambian con él, el PDF lleva una fuente china, y cada área de trabajo tiene su CV de ejemplo en chino."
+          },
+          {
+            "title": "Corrección de errores",
+            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas."
           }
         ],
         "1_8_4": [

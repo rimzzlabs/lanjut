@@ -226,6 +226,10 @@
           {
             "title": "Lanjut auf Chinesisch",
             "description": "Lanjut gibt es jetzt auch auf vereinfachtem Chinesisch. Wähle 中文 im Sprachmenü oder stelle die Sprache eines Lebenslaufs auf Chinesisch: Abschnittsüberschriften und Datumsangaben ändern sich mit, das PDF bringt eine chinesische Schrift mit, und jedes Fachgebiet hat einen chinesischen Beispiel-Lebenslauf."
+          },
+          {
+            "title": "Fehlerbehebungen",
+            "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um."
           }
         ],
         "1_8_4": [
