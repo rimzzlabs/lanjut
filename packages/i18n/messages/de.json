@@ -1935,54 +1935,41 @@
     "compare": {
       "heading": "Was du anderswo bezahlst, hier kostenlos",
       "body": "Viele Lebenslauf-Tools lassen dich kostenlos schreiben und verlangen Geld beim Download. Lanjut nicht.",
-      "note": "Die Angebote unterscheiden sich von Tool zu Tool. Die Tabelle zeigt, was üblich ist.",
-      "columns": {
-        "feature": "Funktion",
-        "lanjut": "Lanjut",
-        "others": "Typische Bezahl-Tools"
+      "others": {
+        "title": "Mit einem typischen Bezahl-Tool",
+        "items": {
+          "one": "Verlangt meist ein Konto, bevor du anfängst",
+          "two": "Speichert deinen Lebenslauf meist auf seinen Servern",
+          "three": "Verlangt beim Download oft ein Bezahl-Abo",
+          "four": "Setzt im Gratis-Tarif oft ein Wasserzeichen",
+          "five": "Verlängert sich oft jeden Monat"
+        }
       },
-      "rows": {
-        "account": {
-          "label": "Konto",
-          "lanjut": "Nicht nötig",
-          "others": "Meist Pflicht"
-        },
-        "pdf": {
-          "label": "PDF-Download",
-          "lanjut": "Kostenlos, jedes Mal",
-          "others": "Oft nur im Bezahl-Abo"
+      "lanjut": {
+        "title": "Mit Lanjut",
+        "items": {
+          "one": "Seite öffnen und losschreiben, ohne Konto",
+          "two": "Dein Lebenslauf bleibt auf deinem Gerät",
+          "three": "PDF, Word oder reiner Text, jedes Mal kostenlos",
+          "four": "Nie ein Wasserzeichen",
+          "five": "Kostenlos, mit Code, den jeder auf GitHub lesen kann"
+        }
+      },
+      "stats": {
+        "accounts": {
+          "value": "0",
+          "label": "Konten anzulegen"
         },
         "formats": {
-          "label": "Word und reiner Text",
-          "lanjut": "Kostenlos",
-          "others": "Oft kostenpflichtig oder fehlt"
+          "value": "3",
+          "label": "Dateiformate, alle kostenlos"
         },
-        "watermark": {
-          "label": "Wasserzeichen",
-          "lanjut": "Nie",
-          "others": "Häufig im Gratis-Tarif"
-        },
-        "storage": {
-          "label": "Wo dein Lebenslauf liegt",
-          "lanjut": "Auf deinem Gerät",
-          "others": "Meist auf ihren Servern"
-        },
-        "offline": {
-          "label": "Offline nutzbar",
-          "lanjut": "Ja, nach dem ersten Besuch",
-          "others": "Selten"
-        },
-        "source": {
-          "label": "Quellcode",
-          "lanjut": "Offen (AGPL)",
-          "others": "Meist geschlossen"
-        },
-        "price": {
-          "label": "Preis",
-          "lanjut": "Kostenlos",
-          "others": "Oft ein Abo"
+        "languages": {
+          "value": "7",
+          "label": "Sprachen"
         }
-      }
+      },
+      "note": "Die Angebote unterscheiden sich von Tool zu Tool. Der Vergleich zeigt, was üblich ist."
     },
     "closeHeading": "Lanjut?",
     "closeNote": "Auf Indonesisch heißt „lanjut“: weitermachen.",

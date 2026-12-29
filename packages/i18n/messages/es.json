@@ -1935,54 +1935,41 @@
     "compare": {
       "heading": "Lo que pagas en otros sitios, gratis aquí",
       "body": "Muchos creadores te dejan escribir gratis y te cobran al descargar. Lanjut no.",
-      "note": "Los planes cambian de un creador a otro. Esta tabla muestra lo habitual.",
-      "columns": {
-        "feature": "Función",
-        "lanjut": "Lanjut",
-        "others": "Creadores de pago típicos"
+      "others": {
+        "title": "Con un creador de pago típico",
+        "items": {
+          "one": "Suele pedirte una cuenta antes de empezar",
+          "two": "Normalmente guarda tu CV en sus servidores",
+          "three": "A menudo pide un plan de pago al descargar",
+          "four": "A menudo añade una marca de agua en el plan gratuito",
+          "five": "A menudo se renueva cada mes"
+        }
       },
-      "rows": {
-        "account": {
-          "label": "Cuenta",
-          "lanjut": "No hace falta",
-          "others": "Normalmente obligatoria"
-        },
-        "pdf": {
-          "label": "Descarga en PDF",
-          "lanjut": "Gratis, siempre",
-          "others": "Suele requerir un plan de pago"
+      "lanjut": {
+        "title": "Con Lanjut",
+        "items": {
+          "one": "Abre la página y empieza a escribir, sin cuenta",
+          "two": "Tu CV se queda en tu dispositivo",
+          "three": "Descarga un PDF, un archivo Word o texto plano, gratis siempre",
+          "four": "Sin marca de agua, nunca",
+          "five": "Gratis, con un código que cualquiera puede leer en GitHub"
+        }
+      },
+      "stats": {
+        "accounts": {
+          "value": "0",
+          "label": "cuentas que crear"
         },
         "formats": {
-          "label": "Word y texto plano",
-          "lanjut": "Gratis",
-          "others": "A menudo de pago, o no existe"
+          "value": "3",
+          "label": "formatos de archivo, todos gratis"
         },
-        "watermark": {
-          "label": "Marca de agua",
-          "lanjut": "Nunca",
-          "others": "Habitual en los planes gratuitos"
-        },
-        "storage": {
-          "label": "Dónde se guarda tu CV",
-          "lanjut": "En tu dispositivo",
-          "others": "Normalmente en sus servidores"
-        },
-        "offline": {
-          "label": "Sin conexión",
-          "lanjut": "Sí, tras la primera visita",
-          "others": "Pocas veces"
-        },
-        "source": {
-          "label": "Código fuente",
-          "lanjut": "Abierto (AGPL)",
-          "others": "Normalmente cerrado"
-        },
-        "price": {
-          "label": "Precio",
-          "lanjut": "Gratis",
-          "others": "A menudo, una suscripción"
+        "languages": {
+          "value": "7",
+          "label": "idiomas"
         }
-      }
+      },
+      "note": "Los planes cambian de un creador a otro. La comparación muestra lo habitual."
     },
     "closeHeading": "¿Lanjut?",
     "closeNote": "En indonesio, lanjut significa seguir adelante.",

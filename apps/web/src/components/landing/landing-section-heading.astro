@@ -23,7 +23,7 @@ const center = props.align === "center";
   </h2>
   {
     props.body && (
-      <p class="max-w-[56ch] text-base text-pretty text-muted-foreground sm:text-lg">
+      <p class={cn("max-w-[56ch] text-base text-pretty text-muted-foreground sm:text-lg", center && "text-balance")}>
         {props.body}
       </p>
     )

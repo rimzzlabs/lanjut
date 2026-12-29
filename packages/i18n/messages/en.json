@@ -1935,54 +1935,41 @@
     "compare": {
       "heading": "What you pay for elsewhere, free here",
       "body": "Many builders let you write for free and charge at the download. Lanjut does not.",
-      "note": "Plans differ from one builder to the next. This table shows what is common.",
-      "columns": {
-        "feature": "Feature",
-        "lanjut": "Lanjut",
-        "others": "Typical paid builders"
+      "others": {
+        "title": "With a typical paid builder",
+        "items": {
+          "one": "Usually asks you to sign up before you start",
+          "two": "Usually keeps your CV on its servers",
+          "three": "Often asks for a paid plan at the download",
+          "four": "Often adds a watermark on the free plan",
+          "five": "Often renews as a monthly subscription"
+        }
       },
-      "rows": {
-        "account": {
-          "label": "Account",
-          "lanjut": "Not needed",
-          "others": "Usually required"
-        },
-        "pdf": {
-          "label": "PDF download",
-          "lanjut": "Free, every time",
-          "others": "Often needs a paid plan"
+      "lanjut": {
+        "title": "With Lanjut",
+        "items": {
+          "one": "Open the page and start writing, with no account",
+          "two": "Your CV stays on your device",
+          "three": "Download a PDF, a Word file, or plain text, free every time",
+          "four": "No watermark, ever",
+          "five": "Free, with code anyone can read on GitHub"
+        }
+      },
+      "stats": {
+        "accounts": {
+          "value": "0",
+          "label": "accounts to create"
         },
         "formats": {
-          "label": "Word and plain text",
-          "lanjut": "Free",
-          "others": "Often paid, or missing"
+          "value": "3",
+          "label": "file formats, all free"
         },
-        "watermark": {
-          "label": "Watermark",
-          "lanjut": "Never",
-          "others": "Common on free plans"
-        },
-        "storage": {
-          "label": "Where your CV lives",
-          "lanjut": "On your device",
-          "others": "Usually on their servers"
-        },
-        "offline": {
-          "label": "Works offline",
-          "lanjut": "Yes, after the first visit",
-          "others": "Rarely"
-        },
-        "source": {
-          "label": "Source code",
-          "lanjut": "Open (AGPL)",
-          "others": "Usually closed"
-        },
-        "price": {
-          "label": "Price",
-          "lanjut": "Free",
-          "others": "Often a subscription"
+        "languages": {
+          "value": "7",
+          "label": "languages"
         }
-      }
+      },
+      "note": "Plans differ from one builder to the next. The comparison shows what is common."
     },
     "closeHeading": "Lanjut?",
     "closeNote": "In Indonesian, lanjut means keep going.",

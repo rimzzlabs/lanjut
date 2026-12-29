@@ -1,0 +1,36 @@
+---
+import type { Locale } from "@lanjut/i18n/routing";
+import { getTranslator } from "@lanjut/i18n/translator";
+import { cn } from "@lanjut/ui/lib/utils";
+import { CheckIcon, MinusIcon } from "@phosphor-icons/react";
+
+interface Props {
+  locale: Locale;
+  side: "others" | "lanjut";
+}
+
+const { locale, side } = Astro.props;
+const t = getTranslator(locale, "landing.compare");
+const lanjut = side === "lanjut";
+const ITEMS = ["one", "two", "three", "four", "five"] as const;
+---
+
+<div class={cn("flex flex-col gap-5 p-6 sm:p-8", lanjut ? "bg-card max-md:border-t md:border-l" : "bg-muted/50")}>
+  <h3 class={cn("text-sm font-medium", lanjut ? "text-primary-ink" : "text-muted-foreground")}>
+    {t(`${side}.title`)}
+  </h3>
+  <ul class="flex flex-col gap-3.5">
+    {
+      ITEMS.map((item) => (
+        <li class={cn("flex gap-3 text-[15px] leading-snug", !lanjut && "text-muted-foreground")}>
+          {lanjut ? (
+            <CheckIcon weight="bold" className="mt-0.5 size-4 shrink-0 text-primary-ink" />
+          ) : (
+            <MinusIcon className="mt-0.5 size-4 shrink-0 opacity-60" />
+          )}
+          <span>{t(`${side}.items.${item}`)}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
