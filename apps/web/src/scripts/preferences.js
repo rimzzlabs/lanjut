@@ -1,7 +1,7 @@
 // Runs inline in <head>, before the first paint, so the static HTML shows the
 // saved preferences instead of the defaults. Keep it small and dependency free.
-// The storage keys match next-themes, the sidebar and motion stores, and
-// library-memory.ts.
+// The storage keys match next-themes, library-memory.ts, and the sidebar,
+// motion, library view, and Developer mode stores.
 (() => {
   const root = document.documentElement;
 
@@ -10,6 +10,15 @@
       return localStorage.getItem(key);
     } catch {
       return null;
+    }
+  };
+
+  // The state that zustand's persist saved, or an empty one.
+  const readState = (key) => {
+    try {
+      return JSON.parse(read(key)).state ?? {};
+    } catch {
+      return {};
     }
   };
 
@@ -50,6 +59,18 @@
   const recent = read("lanjut:recent-rows") ?? "";
   if (/^[0-6]$/.test(recent)) root.dataset.recent = recent;
 
+  // Library view: the static shell holds the grid and the list, and globals.css
+  // shows the grid without this mark.
+  if (readState("lanjut:library-view").view === "list") {
+    root.dataset.libraryView = "list";
+  }
+
+  // Developer mode: the static shell holds the Form/Code switch, and globals.css
+  // hides it without this mark.
+  if (readState("lanjut:developer-mode").enabled === true) {
+    root.dataset.developerMode = "";
+  }
+
   // One file answers /workspace and /workspace/<id> and holds a static shell for
   // each. globals.css shows the one for this address.
   const inEditor = /\/workspace\/[^/]+\/?$/.test(window.location.pathname);
@@ -63,15 +84,8 @@
 
   // Motion: "system" follows prefers-reduced-motion.
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const motionSetting = () => {
-    try {
-      return JSON.parse(read("lanjut:motion")).state.setting;
-    } catch {
-      return "system";
-    }
-  };
   const applyMotion = () => {
-    const setting = motionSetting();
+    const { setting } = readState("lanjut:motion");
     const reduce =
       setting === "off" || (setting !== "on" && motionQuery.matches);
     root.dataset.motion = reduce ? "reduce" : "full";

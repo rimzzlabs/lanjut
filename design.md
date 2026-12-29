@@ -363,7 +363,7 @@ editorial
   a strip with less room than a tab, the tab gets narrower. The Form/Code switch, the icons, the titles, the close buttons, and the "+"
   share one center line. After a close the focus goes to the neighbor, right first, then
   left, and to the page after the last tab. The static shell and the loading state
-  show one blank tab.
+  show one blank tab, after the Form/Code switch when Developer mode is on.
 - A drag moves a tab along the row (`ResumeTabSortable`). It starts after 5px sideways, with the
   mouse only, because a finger scrolls the row and a long press opens the menu. The tab stays in the
   row, clear of the fades and the "+", and the others move aside once its front edge passes their

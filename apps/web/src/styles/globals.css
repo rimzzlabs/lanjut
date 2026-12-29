@@ -357,6 +357,22 @@ html:not([data-recent]) [data-library-loading="some"] {
   display: none;
 }
 
+/* The static shell holds the loading résumés as a grid and as a list. The head
+   script marks a saved list on <html>, and with no mark the grid shows. The
+   mark is as old as the page load, so it counts only inside the static shell. */
+html[data-library-view="list"] [data-static-shell] [data-library-items="grid"],
+html:not([data-library-view="list"])
+  [data-static-shell]
+  [data-library-items="list"] {
+  display: none;
+}
+
+/* The static shell holds the Form/Code switch of the editor. The head script
+   marks <html> while Developer mode is on, and with no mark the switch is out. */
+html:not([data-developer-mode]) [data-static-shell] [data-editor-mode-switch] {
+  display: none;
+}
+
 /* /workspace and /workspace/<id> are one file with a static shell for each route.
    The head script names the route on <html>, and the other shell stays out.
    With no script, the library shows. */
