@@ -56,7 +56,8 @@ function createAppRouter(locale: Locale, navigate: Navigate): AppRouter {
         isAppPathname(stripLocale(url.pathname))
       );
     },
-    // A move to another document waits until the open one is saved.
+    leave: (proceed) => guardSwitch(undefined, proceed),
+    // A move away from an open document waits until it is saved.
     go(href, replace) {
       const url = new URL(href, window.location.href);
       const pathname = stripLocale(url.pathname);

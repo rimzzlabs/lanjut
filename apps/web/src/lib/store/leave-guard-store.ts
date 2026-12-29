@@ -1,4 +1,4 @@
-import { A } from "@mobily/ts-belt";
+import { A, O } from "@mobily/ts-belt";
 import { create } from "zustand";
 import { isItemShown } from "../edit-lock";
 import type { DocumentRef } from "../routes";
@@ -11,6 +11,7 @@ import {
 import { useLetterStore } from "./letter-store";
 import { discardOpenLetter } from "./letter-store-windows";
 import {
+  flushOpenDocuments,
   letterPersistence,
   pauseOpenResumePersist,
   resumeOpenResumePersist,
@@ -62,7 +63,7 @@ const DOCUMENTS: Record<DocumentKind, GuardedDocument> = {
 
 /** What the person was about to do when unsaved work stopped them. */
 export interface LeaveRequest {
-  /** `close` closes the tab of the open résumé. `switch` opens another document. */
+  /** `close` closes the tab of the open résumé. `switch` goes to another document or page. */
   kind: "close" | "switch";
   item: DocumentKind;
   title: string;
@@ -117,38 +118,72 @@ function ask(request: Omit<LeaveRequest, "title">) {
   });
 }
 
-/** Whether a move puts another document in the place of the open one of its kind. */
-function replacesOpen(to: DocumentRef | undefined): to is DocumentRef {
-  if (!to) return false;
-  const open = DOCUMENTS[to.kind].open();
-  return open !== null && open.id !== to.id;
+const KINDS: ReadonlyArray<DocumentKind> = ["resume", "letter"];
+
+/** The open documents that a move to this place leaves. A page leaves both. */
+function leftBehind(to: DocumentRef | undefined): ReadonlyArray<DocumentKind> {
+  return A.filter(KINDS, (kind) => {
+    const open = DOCUMENTS[kind].open();
+    return open !== null && !(to?.kind === kind && to.id === open.id);
+  });
+}
+
+function isUnsaved(kind: DocumentKind): boolean {
+  return leaveStep(readOpenWork(kind)) !== "go";
+}
+
+/** Whether a question about unsaved work is on screen. */
+export function isAskingToLeave(): boolean {
+  return useLeaveGuardStore.getState().request !== null;
+}
+
+/** Whether a document of either kind holds work that is not saved. */
+export function hasUnsavedWork(): boolean {
+  return A.some(KINDS, isUnsaved);
 }
 
 /**
- * Whether Back or Forward to this page must wait: it puts another document
- * in the place of unsaved work, or the person has a question to answer first.
+ * Whether Back or Forward to this place must wait: it leaves unsaved work, or
+ * the person has a question to answer first.
  */
 export function mustHoldMove(to: DocumentRef | undefined): boolean {
-  if (useLeaveGuardStore.getState().request !== null) return true;
-  return replacesOpen(to) && leaveStep(readOpenWork(to.kind)) !== "go";
+  return isAskingToLeave() || A.some(leftBehind(to), isUnsaved);
 }
 
 /**
- * Runs before another document takes the place of the open one. The open work
- * is saved first. If that does not work, the person decides, and `proceed`
- * waits for their choice.
+ * Runs before a move away from an open document, to another one or to a page
+ * that shows none (`undefined`). The open work is saved first. If that does
+ * not work, the person decides, and `proceed` waits for their choice.
  */
 export async function guardSwitch(
   to: DocumentRef | undefined,
   proceed: LeaveRequest["proceed"],
 ): Promise<void> {
-  if (!replacesOpen(to)) {
+  const left = leftBehind(to);
+  await Promise.all(A.map(left, (kind) => DOCUMENTS[kind].settle()));
+  const held = A.find(left, isUnsaved);
+  if (O.isNone(held)) {
     await proceed();
     return;
   }
-  const step = await settleOpenWork(to.kind);
-  if (step === "go") await proceed();
-  if (step === "ask") ask({ kind: "switch", item: to.kind, proceed });
+  if (leaveStep(readOpenWork(held)) === "conflict") return;
+  // The document of the other kind can be unsaved too. It asks next.
+  const next = () => guardSwitch(to, proceed);
+  ask({ kind: "switch", item: held, proceed: next });
+}
+
+/**
+ * Warns before a reload or a close of the window drops unsaved work, and saves
+ * what still waits. Returns a cleanup.
+ */
+export function registerUnloadWarning(): () => void {
+  const warn = (event: BeforeUnloadEvent) => {
+    if (!hasUnsavedWork()) return;
+    event.preventDefault();
+    void flushOpenDocuments();
+  };
+  window.addEventListener("beforeunload", warn);
+  return () => window.removeEventListener("beforeunload", warn);
 }
 
 /**

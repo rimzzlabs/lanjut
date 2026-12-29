@@ -420,7 +420,8 @@ editorial
   Delete. It does not open the résumé. A copy opens in a tab beside its original.
   Delete uses the library's dialog and Undo toast, and the next tab takes over.
 - Unsaved work opens an `AlertDialog` (`EditorLeaveDialog`): when its tab closes, or
-  when another résumé would replace it and the save failed. The first button keeps
+  when the person goes to another document or page and the save failed. A reload or a
+  close of the window then gets the browser's own warning. The first button keeps
   the work and has the focus, then a destructive one drops the edits, then the
   primary one saves and goes on. The save button stays out where a save cannot work.
   One line says why the work is not saved, and a failed save says so in the dialog.
@@ -714,7 +715,7 @@ column is `w-11/12 max-w-5xl` centered.
   open résumé carries the state in its icon (`ResumeTabIcon`): the document icon at rest, a
   spinner from an edit until its write lands, then a check for 2 seconds. A write that does
   not land gives a destructive warning. Only then does the navbar show a destructive
-  "Not saved" button, before the GitHub link, whose popover names the recovery.
+  "Not saved" button on every page, before the GitHub link, whose popover names the recovery.
 - Focus is a first-class state: visible ring, shown instantly, never animated.
 - Hover tooltips delay ~800ms; focus tooltips 0ms.
 

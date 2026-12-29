@@ -8,8 +8,8 @@ const guard = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/store/leave-guard-store", () => ({
-  mustHoldMove: (to: object | undefined) =>
-    guard.asked !== null || (guard.hold && to !== undefined),
+  isAskingToLeave: () => guard.asked !== null,
+  mustHoldMove: () => guard.asked !== null || guard.hold,
   guardSwitch: async (_to: object, proceed: () => unknown) => {
     guard.asked = proceed;
   },
@@ -113,12 +113,13 @@ describe("Back and Forward", () => {
     expect(fake.where().paths).toHaveLength(3);
   });
 
-  it("lets the library through, because the open résumé stays in memory", async () => {
+  it("asks on the way to the library too", async () => {
     const { fake, history } = await start(true);
     await fake.back();
     guard.hold = true;
     await fake.back();
-    expect(history.guardedPath()).toBe("/workspace");
+    await vi.waitFor(() => expect(guard.asked).not.toBeNull());
+    expect(history.guardedPath()).toBe("/workspace/a");
   });
 
   it("guards the page without the Navigation API too", async () => {

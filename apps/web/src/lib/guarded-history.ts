@@ -1,7 +1,11 @@
 import { stripLocale } from "@lanjut/i18n/routing";
 import { A } from "@mobily/ts-belt";
 import { documentOf } from "./routes";
-import { guardSwitch, mustHoldMove } from "./store/leave-guard-store";
+import {
+  guardSwitch,
+  isAskingToLeave,
+  mustHoldMove,
+} from "./store/leave-guard-store";
 
 // Back and Forward change the address before any code can stop them. The app
 // therefore follows the place it accepted, not the address bar. A move that
@@ -70,7 +74,7 @@ async function hold(place: Place): Promise<void> {
   await goTo(place);
   restoring = false;
   // A question is already on screen. It comes first.
-  if (mustHoldMove(undefined)) return;
+  if (isAskingToLeave()) return;
   await guardSwitch(documentOf(stripLocale(target.path)), () => goTo(target));
 }
 

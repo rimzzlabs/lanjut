@@ -2,7 +2,6 @@ import { buttonVariants } from "@lanjut/ui/components/button";
 import { SidebarTrigger } from "@lanjut/ui/components/sidebar";
 import { cn } from "@lanjut/ui/lib/utils";
 import { useTranslations } from "use-intl";
-import { useWorkspaceView } from "@/hooks/use-workspace-view";
 import { REPO_URL } from "@/lib/site";
 import { EditorSaveStatus } from "../editor/editor-save-status";
 import { LetterSaveStatus } from "../letter/editor/letter-save-status";
@@ -12,7 +11,6 @@ import { ExternalLink } from "../shared/external-link";
 import { PlatformNavbarBreadcrumb } from "./platform-navbar-breadcrumb";
 
 export function PlatformNavbar() {
-  const view = useWorkspaceView();
   const t = useTranslations("platform.navbar");
 
   return (
@@ -26,8 +24,9 @@ export function PlatformNavbar() {
         </div>
 
         <div className="inline-flex items-center gap-2 ml-auto">
-          {view === "editor" && <EditorSaveStatus />}
-          {view === "letter" && <LetterSaveStatus />}
+          {/* On every page: a document stays open behind the others. */}
+          <EditorSaveStatus />
+          <LetterSaveStatus />
           <ExternalLink
             href={REPO_URL}
             className={cn(

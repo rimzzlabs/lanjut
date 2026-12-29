@@ -46,8 +46,8 @@ function returnsFocus(): boolean {
 }
 
 /**
- * Asks before unsaved work leaves the screen: when its tab closes, or when
- * another document would take its place and the save did not land.
+ * Asks before unsaved work leaves the screen: when its tab closes, or when the
+ * person goes to another document or page and the save did not land.
  */
 export function EditorLeaveDialog() {
   const request = useLeaveGuardStore((state) => state.request);

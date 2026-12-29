@@ -26,6 +26,8 @@ export interface AppRouter {
   owns(href: string): boolean;
   /** Resolves once the move happened, or once unsaved work holds it back. */
   go(href: string, replace: boolean): Promise<void>;
+  /** Runs a move out of the app, once no unsaved work holds it back. */
+  leave(proceed: () => void): Promise<void>;
 }
 
 /**
@@ -50,8 +52,12 @@ async function navigate(
     await router.go(href, replace);
     return;
   }
-  if (replace) window.location.replace(href);
-  else window.location.assign(href);
+  const load = () => {
+    if (replace) window.location.replace(href);
+    else window.location.assign(href);
+  };
+  if (router) await router.leave(load);
+  else load();
 }
 
 export function useRouter() {
