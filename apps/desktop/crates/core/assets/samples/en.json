@@ -1,0 +1,1293 @@
+{
+  "id": "seed",
+  "schemaVersion": 28,
+  "title": "Untitled resume",
+  "templateId": "awal",
+  "language": "en",
+  "showIcons": true,
+  "sectionSpacing": 0,
+  "letterSpacing": 0,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "header": {
+    "fields": {
+      "firstName": {
+        "kind": "plain",
+        "value": "John"
+      },
+      "lastName": {
+        "kind": "plain",
+        "value": "Doe"
+      },
+      "jobTitle": {
+        "kind": "plain",
+        "value": "Software Engineer"
+      },
+      "email": {
+        "kind": "plain",
+        "value": "john.doe@example.com"
+      },
+      "phone": {
+        "kind": "plain",
+        "value": "+15550101234"
+      },
+      "city": {
+        "kind": "plain",
+        "value": "San Francisco"
+      },
+      "province": {
+        "kind": "plain",
+        "value": "California"
+      },
+      "country": {
+        "kind": "plain",
+        "value": "United States"
+      }
+    },
+    "links": [
+      {
+        "id": "seed-link-website",
+        "platform": "website",
+        "url": "johndoe.dev"
+      },
+      {
+        "id": "seed-link-linkedin",
+        "platform": "linkedin",
+        "url": "linkedin.com/in/johndoe"
+      },
+      {
+        "id": "seed-link-github",
+        "platform": "github",
+        "url": "github.com/johndoe"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "seed-summary",
+      "type": "summary",
+      "title": "Summary",
+      "entries": [
+        {
+          "id": "seed-summary-1",
+          "fields": {
+            "body": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Software engineer with "
+                      },
+                      {
+                        "type": "text",
+                        "text": "8+ years",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " building reliable web services and applications for fintech and SaaS. Deep experience with "
+                      },
+                      {
+                        "type": "text",
+                        "text": "TypeScript",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", "
+                      },
+                      {
+                        "type": "text",
+                        "text": "Go",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", and PostgreSQL, with a focus on "
+                      },
+                      {
+                        "type": "text",
+                        "text": "system reliability",
+                        "marks": [
+                          {
+                            "type": "italic"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " and shipping measurable outcomes. Comfortable leading projects end to end and mentoring teams."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-experience",
+      "type": "experience",
+      "title": "Experience",
+      "entries": [
+        {
+          "id": "seed-experience-1",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "Senior Software Engineer"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "Acme Corp"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "San Francisco, CA"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": "B2B payments platform serving 2M merchants"
+            },
+            "website": {
+              "kind": "plain",
+              "value": "acme.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Mar 2022"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Present"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Led migration of a 200k-line monolith to typed services, cutting production incidents by "
+                              },
+                              {
+                                "type": "text",
+                                "text": "40%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Designed the payment reconciliation pipeline, reaching "
+                              },
+                              {
+                                "type": "text",
+                                "text": "99.99%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " match accuracy across every settlement run."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Cut p95 API latency "
+                              },
+                              {
+                                "type": "text",
+                                "text": "55%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " with query tuning and caching, bringing it from 480ms to "
+                              },
+                              {
+                                "type": "text",
+                                "text": "210ms",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Built a real-time event service on Kafka that powers dashboards for "
+                              },
+                              {
+                                "type": "text",
+                                "text": "12k weekly",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " active users."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Maintain "
+                              },
+                              {
+                                "type": "text",
+                                "text": "pg-jobs",
+                                "marks": [
+                                  {
+                                    "type": "link",
+                                    "attrs": {
+                                      "href": "https://github.com/johndoe/pg-jobs"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": ", an open-source job queue for PostgreSQL with "
+                              },
+                              {
+                                "type": "text",
+                                "text": "2k+ stars",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Mentored four engineers and set the team's code-review, testing, and release standards."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-experience-2",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "Software Engineer"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "Globex"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "Remote"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": ""
+            },
+            "website": {
+              "kind": "plain",
+              "value": "globex.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Jul 2018"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Feb 2022"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Built the reporting API behind the customer analytics dashboard, used by "
+                              },
+                              {
+                                "type": "text",
+                                "text": "12k",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " weekly active users."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Introduced CI pipelines and shared service templates, cutting feature delivery time by ~"
+                              },
+                              {
+                                "type": "text",
+                                "text": "30%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Added feature flags and A/B testing (GrowthBook) so every change shipped behind a measured rollout."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Raised core service uptime to "
+                              },
+                              {
+                                "type": "text",
+                                "text": "99.95%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " with health checks, retries, and on-call runbooks."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-experience-3",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "Junior Software Developer"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "Initech"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "Austin, TX"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": ""
+            },
+            "website": {
+              "kind": "plain",
+              "value": "initech.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Aug 2016"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Jun 2018"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Built internal tools and REST APIs in Node.js and PostgreSQL for enterprise clients."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Automated regression test suites, reducing manual testing time by "
+                              },
+                              {
+                                "type": "text",
+                                "text": "20%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Shipped a reusable data-validation library still used across three internal apps."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-internship",
+      "type": "internship",
+      "title": "Internship",
+      "entries": [
+        {
+          "id": "seed-internship-1",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "Software Engineering Intern"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "Hooli"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "Palo Alto, CA"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": "Consumer technology company building connected products"
+            },
+            "website": {
+              "kind": "plain",
+              "value": "hooli.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Jun 2015"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Aug 2015"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Shipped a device-settings API in "
+                              },
+                              {
+                                "type": "text",
+                                "text": "Go",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": ", used by the full beta cohort by the end of the summer."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Wrote the team's first integration tests, lifting coverage on the shared API package to "
+                              },
+                              {
+                                "type": "text",
+                                "text": "70%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-projects",
+      "type": "projects",
+      "title": "Projects",
+      "entries": [
+        {
+          "id": "seed-projects-1",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "pg-jobs"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "Creator & maintainer"
+            },
+            "website": {
+              "kind": "plain",
+              "value": "github.com/johndoe/pg-jobs"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2020"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Present"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Open-source job queue for Node.js on PostgreSQL with "
+                              },
+                              {
+                                "type": "text",
+                                "text": "2k+ stars",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " and 40+ contributors."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Runs background work in production at several payment and SaaS teams."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-organizations",
+      "type": "organizations",
+      "title": "Organizations",
+      "entries": [
+        {
+          "id": "seed-organizations-1",
+          "fields": {
+            "role": {
+              "kind": "plain",
+              "value": "Organizer"
+            },
+            "organization": {
+              "kind": "plain",
+              "value": "SF Backend Engineers Meetup"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Jan 2021"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Present"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Curate monthly talks for a "
+                              },
+                              {
+                                "type": "text",
+                                "text": "1,800-member",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " community and coordinate speakers, venues, and sponsors."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Launched a lightning-talk track that has given 30+ first-time speakers a stage."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-organizations-2",
+          "fields": {
+            "role": {
+              "kind": "plain",
+              "value": "President"
+            },
+            "organization": {
+              "kind": "plain",
+              "value": "Web Development Club, State University"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2016"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "2018"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Grew the club from 30 to "
+                              },
+                              {
+                                "type": "text",
+                                "text": "120 members",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " and ran weekly hands-on workshops."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-education",
+      "type": "education",
+      "title": "Education",
+      "entries": [
+        {
+          "id": "seed-education-1",
+          "fields": {
+            "institution": {
+              "kind": "plain",
+              "value": "State University"
+            },
+            "degree": {
+              "kind": "plain",
+              "value": "B.Sc. Computer Science"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "Boston, MA"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2014"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "2018"
+            },
+            "details": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Graduated with honors (GPA 3.8). Coursework in HCI, distributed systems, and algorithms; led the campus Web Development Club."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-education-2",
+          "fields": {
+            "institution": {
+              "kind": "plain",
+              "value": "Recurse Center"
+            },
+            "degree": {
+              "kind": "plain",
+              "value": "Software Residency"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "New York, NY"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2019"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "2019"
+            },
+            "details": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "A self-directed residency focused on systems programming, compilers, and open-source contribution."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-certifications",
+      "type": "certifications",
+      "title": "Certifications",
+      "entries": [
+        {
+          "id": "seed-certifications-1",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "AWS Certified Solutions Architect – Associate"
+            },
+            "issuer": {
+              "kind": "plain",
+              "value": "Amazon Web Services"
+            },
+            "url": {
+              "kind": "plain",
+              "value": "aws.amazon.com/verification"
+            }
+          }
+        },
+        {
+          "id": "seed-certifications-2",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Certified Kubernetes Application Developer (CKAD)"
+            },
+            "issuer": {
+              "kind": "plain",
+              "value": "The Linux Foundation"
+            },
+            "url": {
+              "kind": "plain",
+              "value": "training.linuxfoundation.org/certification/verify"
+            }
+          }
+        },
+        {
+          "id": "seed-certifications-3",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "HashiCorp Certified: Terraform Associate"
+            },
+            "issuer": {
+              "kind": "plain",
+              "value": "HashiCorp"
+            },
+            "url": {
+              "kind": "plain",
+              "value": "hashicorp.com/certification"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-skills",
+      "type": "skills",
+      "title": "Skills",
+      "columns": 2,
+      "showProficiency": true,
+      "entries": [
+        {
+          "id": "seed-skills-1",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "TypeScript"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Expert"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-2",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Go"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Expert"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-3",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "PostgreSQL"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Expert"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-4",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Node.js"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-5",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "GraphQL & REST APIs"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-6",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "React"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-7",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Testing (Playwright, Vitest)"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-8",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Kafka & event streaming"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-9",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "AWS (ECS, RDS, S3)"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-10",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "CI/CD & Docker"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Intermediate"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-languages",
+      "type": "languages",
+      "title": "Languages",
+      "columns": 2,
+      "showProficiency": true,
+      "entries": [
+        {
+          "id": "seed-languages-1",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "English"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Native"
+            }
+          }
+        },
+        {
+          "id": "seed-languages-2",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Spanish"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Professional"
+            }
+          }
+        },
+        {
+          "id": "seed-languages-3",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "French"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Conversational"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

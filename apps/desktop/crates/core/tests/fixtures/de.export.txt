@@ -1,0 +1,80 @@
+Lena Schneider
+Softwareentwicklerin
++4915112345678
+lena.schneider@example.com
+https://lenaschneider.dev
+https://linkedin.com/in/lenaschneider
+https://github.com/lenaschneider
+Berlin, Berlin, Deutschland
+
+PROFIL
+Softwareentwicklerin mit über 8 Jahren Erfahrung in der Entwicklung zuverlässiger Webdienste und Anwendungen für Fintech und SaaS. Fundierte Kenntnisse in TypeScript, Go und PostgreSQL, mit Fokus auf Systemzuverlässigkeit und messbare Ergebnisse. Erfahren in der Leitung von Projekten von der Idee bis zum Betrieb und in der Begleitung von Teams.
+
+BERUFSERFAHRUNG
+Senior-Softwareentwicklerin - Acme Corp, Berlin, Deutschland - März 2022 - heute
+B2B-Zahlungsplattform für 2 Millionen Händler
+- Leitung der Migration eines Monolithen mit 200.000 Codezeilen zu typisierten Diensten, mit einem Rückgang der Produktionsstörungen um 40 %.
+- Entwurf der Pipeline zum Zahlungsabgleich, mit einer Genauigkeit von 99,99 % in jedem Abrechnungszyklus.
+- Senkung der p95-Latenz der API um 55 % durch Abfrageoptimierung und Caching, von 480 ms auf 210 ms.
+- Entwicklung eines Echtzeit-Ereignisdienstes auf Basis von Kafka, der Dashboards für 12.000 wöchentlich aktive Nutzer speist.
+- Pflege von pg-jobs, einer Open-Source-Job-Queue für PostgreSQL mit über 2.000 Sternen.
+- Mentoring von vier Entwicklern und Festlegung der Teamstandards für Code-Reviews, Tests und Deployments.
+
+Softwareentwicklerin - Globex, Remote - Juli 2018 - Feb 2022
+- Entwicklung der Reporting-API hinter dem Analyse-Dashboard für Kunden, genutzt von 12.000 wöchentlich aktiven Nutzern.
+- Einführung von CI-Pipelines und gemeinsamen Service-Vorlagen, mit rund 30 % schnelleren Feature-Releases.
+- Einbindung von Feature-Flags und A/B-Tests (GrowthBook), sodass jede Änderung schrittweise und messbar ausgerollt wurde.
+- Steigerung der Verfügbarkeit kritischer Dienste auf 99,95 % mit Health-Checks, Wiederholungsversuchen und Bereitschafts-Handbüchern.
+
+Junior-Softwareentwicklerin - Initech, Hamburg, Deutschland - Aug 2016 - Juni 2018
+- Entwicklung interner Werkzeuge und REST-APIs in Node.js und PostgreSQL für Großkunden.
+- Automatisierung der Regressionstests, mit einer Verkürzung der manuellen Testzeit um 20 %.
+- Veröffentlichung einer Bibliothek zur Datenvalidierung, die weiterhin in drei internen Anwendungen im Einsatz ist.
+
+PRAKTIKA
+Praktikantin in der Softwareentwicklung - Hooli, Stuttgart, Deutschland - Juni 2015 - Aug 2015
+Unternehmen für Unterhaltungselektronik mit vernetzten Produkten
+- Entwicklung einer API für Geräteeinstellungen in Go, die zum Ende des Sommers die gesamte Beta-Gruppe nutzte.
+- Verfassen der ersten Integrationstests des Teams, mit einer Abdeckung des gemeinsamen API-Pakets von 70 %.
+
+PROJEKTE
+pg-jobs - Gründerin und Maintainerin - 2020 - heute
+- Open-Source-Job-Queue für Node.js auf PostgreSQL mit über 2.000 Sternen und mehr als 40 Mitwirkenden.
+- Führt Hintergrundaufgaben produktiv in mehreren Zahlungs- und SaaS-Teams aus.
+
+ENGAGEMENT
+Organisatorin - Berlin Backend Engineers Meetup - Jan 2021 - heute
+- Organisation monatlicher Vorträge für eine Community mit 1.800 Mitgliedern und Koordination von Sprechern, Räumen und Sponsoren.
+- Aufbau eines Lightning-Talk-Formats, das mehr als 30 Erstrednern eine Bühne gab.
+
+Vorsitzende - Programmierclub, TU Berlin - 2016 - 2018
+- Wachstum des Clubs von 30 auf 120 Mitglieder und wöchentliche praktische Workshops.
+
+AUSBILDUNG
+Residency in Softwareentwicklung - Recurse Center, New York, NY - 2019 - 2019
+Selbstgesteuerte Residency mit Schwerpunkt auf Systemprogrammierung, Compilern und Open-Source-Beiträgen.
+
+B.Sc. Informatik - Technische Universität Berlin, Berlin, Deutschland - 2014 - 2018
+Abschluss mit Auszeichnung (Note 1,3). Schwerpunkte: Mensch-Computer-Interaktion, verteilte Systeme und Algorithmen. Vorsitzende des Webentwicklungs-Clubs auf dem Campus.
+
+ZERTIFIKATE
+AWS Certified Solutions Architect – Associate - Amazon Web Services
+Certified Kubernetes Application Developer (CKAD) - The Linux Foundation
+HashiCorp Certified: Terraform Associate - HashiCorp
+
+KENNTNISSE
+TypeScript - Experte
+Go - Experte
+PostgreSQL - Experte
+Node.js - Erfahren
+GraphQL- und REST-APIs - Erfahren
+React - Erfahren
+Testen (Playwright, Vitest) - Erfahren
+Kafka und Event-Streaming - Erfahren
+AWS (ECS, RDS, S3) - Erfahren
+CI/CD und Docker - Fortgeschritten
+
+SPRACHEN
+Deutsch - Muttersprache
+Englisch - Verhandlungssicher
+Französisch - Gut

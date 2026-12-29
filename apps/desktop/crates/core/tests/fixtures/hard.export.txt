@@ -1,0 +1,38 @@
+Zoë O'Neill-Núñez
+R&D <Lead>
++33 6 12 34 56 78
+zoe@example.com
+https://orcid.org/0000-0001
+https://zoe.example.com
+Paris, France
+
+À PROPOS
+Text with * stars, [brackets], a \ slash and bold  italicbold italic link
+- not a list
+1. not a list either
+unsafe stays text
+
+AWARDS
+Best paper - ICML - Août 2024 - 
+- First
+- Second item
+
+COMPÉTENCES
+Rust
+
+EXPÉRIENCE
+New job - Lyon - Août 2020 - Présent
+A company
+- Did
+After
+
+Old job - First - Févr 2010 - 2012
+
+HOBBIES
+Climbing 🧗 and 山登り
+
+LANGUES
+Français - Langue maternelle
+
+CERTIFICATIONS
+Cert

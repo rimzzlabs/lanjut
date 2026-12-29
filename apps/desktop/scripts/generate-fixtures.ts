@@ -1,0 +1,211 @@
+/**
+ * Writes the samples, icons, and test fixtures of the desktop app from the web
+ * code, so the Rust tests compare against what the web app really does.
+ * Run from the repository root, after an install:
+ * `bun apps/desktop/scripts/generate-fixtures.ts && pnpm biome check --write apps/desktop`.
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { createApplication } from "../../../packages/resume/src/application";
+import { profileBackupToJson } from "../../../packages/resume/src/backup/profile-backup";
+import { resumeToJson } from "../../../packages/resume/src/interchange/json";
+import {
+  markdownToTiptap,
+  tiptapToMarkdown,
+} from "../../../packages/resume/src/interchange/markdown";
+import { validateInterchange } from "../../../packages/resume/src/interchange/validate";
+import { createProfile } from "../../../packages/resume/src/profile";
+import { SAMPLE_RESUMES } from "../../../packages/resume/src/samples";
+import type { Resume } from "../../../packages/resume/src/types";
+import { resumeToPreview } from "../../web/src/components/editor/resume-to-preview";
+import { resumeToText } from "../../web/src/components/editor/resume-to-text";
+import { LINK_PLATFORM_ICONS } from "../../web/src/components/shared/link-platform-icons";
+import { HARD_RESUME } from "./hard-resume";
+
+const CORE = join(import.meta.dirname, "../crates/core");
+const SAMPLES = join(CORE, "assets/samples");
+const ICONS = join(CORE, "assets/icons");
+const FIXTURES = join(CORE, "tests/fixtures");
+
+const webRequire = createRequire(
+  join(import.meta.dirname, "../../web/package.json"),
+);
+const { createElement } = webRequire("react");
+const { renderToStaticMarkup } = webRequire("react-dom/server");
+const { EnvelopeSimpleIcon, LinkIcon, MapPinIcon, PhoneIcon } = webRequire(
+  "@phosphor-icons/react",
+);
+
+for (const folder of [SAMPLES, ICONS, FIXTURES]) {
+  mkdirSync(folder, { recursive: true });
+}
+
+function writeJson(path: string, value: unknown): void {
+  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
+}
+
+// The exports are compared byte for byte, so they end in `.txt`: Biome would
+// format a `.json` file.
+function writeCase(name: string, resume: Resume): void {
+  writeFileSync(
+    join(FIXTURES, `${name}.interchange.txt`),
+    resumeToJson(resume),
+  );
+  writeFileSync(
+    join(FIXTURES, `${name}.export.txt`),
+    resumeToText(resumeToPreview(resume)),
+  );
+}
+
+for (const [language, resume] of Object.entries(SAMPLE_RESUMES)) {
+  writeJson(join(SAMPLES, `${language}.json`), resume);
+  writeCase(language, resume);
+}
+writeJson(join(FIXTURES, "hard.json"), HARD_RESUME);
+writeCase("hard", HARD_RESUME);
+
+const icons = {
+  ...LINK_PLATFORM_ICONS,
+  phone: PhoneIcon,
+  email: EnvelopeSimpleIcon,
+  link: LinkIcon,
+  location: MapPinIcon,
+};
+for (const [name, icon] of Object.entries(icons)) {
+  const svg = renderToStaticMarkup(createElement(icon, { color: "#000" }));
+  writeFileSync(join(ICONS, `${name}.svg`), `${svg}\n`);
+}
+
+const MARKDOWN = [
+  "",
+  "plain",
+  "**bold** and *italic* and ***both***",
+  "**bold *nested* bold**",
+  "*italic **nested** italic*",
+  "[link](example.com) then [bad](javascript:alert) then [mail](mailto:a@b.c)",
+  "[**bold link**](https://a.b/c\\)d)",
+  "a \\* star, \\[brackets\\], \\\\ slash, 2 * 3",
+  "open **never closed and *this too",
+  "- one\n- two **b**\n\npara\n\n1. first\n2) second\n- third",
+  "* star bullet\n+ not a bullet",
+  "\\- not a list",
+  "1\\. not a list",
+  "  - indented\n\t- tabbed",
+  "-no space",
+  "line one\nline two\r\nline three",
+  "- \n- filled\n-  ",
+  "**a****b**",
+  "****",
+  "** spaced **",
+  "[text](unclosed",
+  "[a](b) [c]",
+  "ümlaut **日本語** émoji 🎉 *ok*",
+  "[](https://empty.example)",
+  "trailing backslash \\",
+  "\\q unknown escape \\!",
+];
+writeJson(
+  join(FIXTURES, "markdown.json"),
+  MARKDOWN.map((markdown) => {
+    const doc = markdownToTiptap(markdown);
+    return { markdown, doc, back: tiptapToMarkdown(doc) };
+  }),
+);
+
+const base = { format: "lanjut-resume", version: 1 };
+const INVALID: ReadonlyArray<unknown> = [
+  { ...base, version: 2 },
+  { ...base, titel: "typo" },
+  { ...base, language: "xx" },
+  { ...base, sectionSpacing: 1.5 },
+  { ...base, sectionSpacing: 61 },
+  { ...base, letterSpacing: 0.6 },
+  { ...base, lineHeight: "1.4" },
+  { ...base, colors: { name: "#ffffff" } },
+  { ...base, colors: { rule: "red" } },
+  { ...base, contactLabels: { email: "  " } },
+  { ...base, header: { nickname: "x" } },
+  { ...base, header: { links: [{ platform: "myspace", url: "x" }] } },
+  {
+    ...base,
+    header: {
+      links: Array.from({ length: 6 }, () => ({ platform: "x", url: "x.com" })),
+    },
+  },
+  { ...base, photo: "data:image/gif;base64,AAAA" },
+  { ...base, photoAlign: "left" },
+  { ...base, sections: [{ type: "hobbies" }] },
+  { ...base, sections: [{ type: "skills", columns: 3 }] },
+  { ...base, sections: [{ type: "skills" }, { type: "skills" }] },
+  { ...base, sections: [{ type: "summary", entries: [] }] },
+  { ...base, sections: [{ type: "custom", entries: [] }] },
+  { ...base, sections: [{ type: "custom", variant: "list", body: "x" }] },
+  { ...base, sections: [{ type: "projects", entries: [{ location: "x" }] }] },
+  { ...base, sections: [{ type: "education", entries: [{ degree: true }] }] },
+];
+writeJson(
+  join(FIXTURES, "invalid.json"),
+  INVALID.map((document) => {
+    const result = validateInterchange(document);
+    if (result.ok || result.kind !== "schema") {
+      throw new Error(`expected a schema error: ${JSON.stringify(document)}`);
+    }
+    return { document, paths: result.issues.map((issue) => issue.path) };
+  }),
+);
+
+const WHEN = "2026-05-01T08:00:00.000Z";
+const profile = {
+  ...createProfile("John", "profile-one"),
+  createdAt: WHEN,
+  updatedAt: WHEN,
+  header: HARD_RESUME.header,
+  summary: markdownToTiptap("Profile **summary**"),
+};
+const second = {
+  ...createProfile("Second", "profile-two"),
+  createdAt: WHEN,
+  updatedAt: WHEN,
+};
+const application = {
+  ...createApplication("profile-one"),
+  id: "application-one",
+  company: "Acme",
+  role: "Engineer",
+  postingText: "We need Rust.",
+  createdAt: WHEN,
+  updatedAt: WHEN,
+};
+const backup = JSON.parse(
+  profileBackupToJson(
+    [
+      {
+        profile,
+        resumes: [HARD_RESUME, SAMPLE_RESUMES.id],
+        applications: [application],
+      },
+      { profile: second, resumes: [], applications: [] },
+    ],
+    WHEN,
+  ),
+);
+writeJson(join(FIXTURES, "backup-v3.json"), backup);
+const v2Profiles = backup.profiles.map((item: { applications?: unknown }) => ({
+  ...item,
+  applications: undefined,
+}));
+writeJson(join(FIXTURES, "backup-v2.json"), {
+  ...backup,
+  version: 2,
+  profiles: v2Profiles,
+});
+const { resumes, ...onlyProfile } = v2Profiles[0];
+writeJson(join(FIXTURES, "backup-v1.json"), {
+  format: backup.format,
+  version: 1,
+  exportedAt: backup.exportedAt,
+  profile: onlyProfile,
+  photos: backup.photos,
+  resumes,
+});

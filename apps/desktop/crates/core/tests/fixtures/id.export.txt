@@ -1,0 +1,80 @@
+Budi Santoso
+Software Engineer
++6281200001234
+budi.santoso@example.com
+https://budisantoso.dev
+https://linkedin.com/in/budisantoso
+https://github.com/budisantoso
+Jakarta, DKI Jakarta, Indonesia
+
+RINGKASAN
+Software engineer dengan pengalaman 8+ tahun membangun layanan web dan aplikasi yang andal untuk fintech dan SaaS. Menguasai TypeScript, Go, dan PostgreSQL, dengan fokus pada keandalan sistem dan hasil yang terukur. Terbiasa memimpin proyek dari awal sampai akhir dan membimbing tim.
+
+PENGALAMAN
+Senior Software Engineer - Acme Corp, Jakarta, Indonesia - Mar 2022 - Sekarang
+Platform pembayaran B2B untuk 2 juta merchant
+- Memimpin migrasi monolit 200 ribu baris ke layanan-layanan TypeScript yang lebih kecil, menurunkan insiden produksi sebesar 40%.
+- Merancang pipeline rekonsiliasi pembayaran dengan akurasi 99,99% di setiap proses settlement.
+- Memangkas latensi API p95 sebesar 55% lewat query tuning dan caching, dari 480 ms menjadi 210 ms.
+- Membangun layanan event real-time di Kafka untuk dashboard yang dipakai 12 ribu pengguna aktif mingguan.
+- Mengelola pg-jobs, job queue open source untuk PostgreSQL dengan 2 ribu+ bintang.
+- Membimbing empat engineer dan menetapkan standar code review, pengujian, dan rilis tim.
+
+Software Engineer - Globex, Remote - Jul 2018 - Feb 2022
+- Membangun API pelaporan di balik dashboard analitik pelanggan, dipakai 12 ribu pengguna aktif mingguan.
+- Memperkenalkan pipeline CI dan template layanan bersama, mempercepat pengiriman fitur sekitar 30%.
+- Menambahkan feature flag dan A/B testing (GrowthBook) agar setiap perubahan rilis secara bertahap dan terukur.
+- Menaikkan uptime layanan inti menjadi 99,95% dengan health check, retry, dan runbook on-call.
+
+Junior Software Developer - Initech, Bandung, Indonesia - Agu 2016 - Jun 2018
+- Membangun alat internal dan REST API dengan Node.js dan PostgreSQL untuk klien enterprise.
+- Mengotomatiskan regression test, mengurangi waktu pengujian manual sebesar 20%.
+- Merilis library validasi data yang masih dipakai di tiga aplikasi internal.
+
+MAGANG
+Software Engineering Intern - Hooli, Yogyakarta, Indonesia - Jun 2015 - Agu 2015
+Perusahaan teknologi produk konsumen
+- Merilis API pengaturan perangkat dengan Go, dipakai seluruh peserta beta di akhir masa magang.
+- Menulis integration test pertama tim, menaikkan coverage paket API bersama menjadi 70%.
+
+PROYEK
+pg-jobs - Pembuat dan maintainer - 2020 - Sekarang
+- Job queue open source untuk Node.js di PostgreSQL dengan 2 ribu+ bintang dan 40+ kontributor.
+- Dipakai untuk menjalankan background job di produksi oleh beberapa tim pembayaran dan SaaS.
+
+ORGANISASI
+Penyelenggara - Jakarta Backend Engineers Meetup - Jan 2021 - Sekarang
+- Menyusun sesi bulanan untuk komunitas 1.800 anggota serta mengatur pembicara, tempat, dan sponsor.
+- Memulai sesi lightning talk yang sudah memberi panggung bagi 30+ pembicara pemula.
+
+Ketua - Klub Pengembangan Web, Universitas Contoh - 2016 - 2018
+- Mengembangkan klub dari 30 menjadi 120 anggota dan mengadakan workshop praktik setiap minggu.
+
+PENDIDIKAN
+Program Residensi Software - Recurse Center, New York, NY - 2019 - 2019
+Residensi mandiri dengan fokus pada pemrograman sistem, compiler, dan kontribusi open source.
+
+S1 Teknik Informatika - Universitas Contoh, Bandung, Indonesia - 2014 - 2018
+Lulus cum laude (IPK 3,80). Mata kuliah yang diambil: interaksi manusia dan komputer, sistem terdistribusi, dan algoritma. Ketua Klub Pengembangan Web kampus.
+
+SERTIFIKAT
+AWS Certified Solutions Architect – Associate - Amazon Web Services
+Certified Kubernetes Application Developer (CKAD) - The Linux Foundation
+HashiCorp Certified: Terraform Associate - HashiCorp
+
+KEAHLIAN
+TypeScript - Ahli
+Go - Ahli
+PostgreSQL - Ahli
+Node.js - Mahir
+GraphQL & REST API - Mahir
+React - Mahir
+Pengujian (Playwright, Vitest) - Mahir
+Kafka & event streaming - Mahir
+AWS (ECS, RDS, S3) - Mahir
+CI/CD & Docker - Menengah
+
+BAHASA
+Bahasa Indonesia - Penutur asli
+Bahasa Inggris - Profesional
+Bahasa Jepang - Dasar

@@ -1,0 +1,80 @@
+Camille Martin
+Ingénieure logiciel
++33612345678
+camille.martin@example.com
+https://camillemartin.dev
+https://linkedin.com/in/camillemartin
+https://github.com/camillemartin
+Lyon, Rhône, France
+
+PROFIL
+Ingénieure logiciel avec plus de 8 ans d'expérience dans la conception de services web et d'applications fiables pour la fintech et le SaaS. Solide maîtrise de TypeScript, Go et PostgreSQL, avec un accent sur la fiabilité des systèmes et des résultats mesurables. À l'aise pour piloter des projets de bout en bout et accompagner des équipes.
+
+EXPÉRIENCE PROFESSIONNELLE
+Ingénieure logiciel senior - Acme Corp, Lyon, France - Mars 2022 - Présent
+Plateforme de paiement B2B pour 2 millions de commerçants
+- Pilotage de la migration d'un monolithe de 200 000 lignes vers des services TypeScript plus petits, avec une baisse des incidents en production de 40 %.
+- Conception d'un pipeline de rapprochement des paiements avec une précision de 99,99 % sur chaque règlement.
+- Réduction de la latence p95 de l'API de 55 % grâce à l'optimisation des requêtes et au cache, de 480 ms à 210 ms.
+- Développement d'un service d'événements en temps réel sur Kafka pour des tableaux de bord utilisés par 12 000 utilisateurs actifs par semaine.
+- Maintenance de pg-jobs, une file de tâches open source pour PostgreSQL avec plus de 2 000 étoiles.
+- Encadrement de quatre ingénieurs et définition des standards de revue de code, de tests et de mise en production de l'équipe.
+
+Ingénieure logiciel - Globex, Télétravail - Juil 2018 - Févr 2022
+- Développement de l'API de reporting derrière les tableaux de bord analytiques clients, utilisés par 12 000 utilisateurs actifs par semaine.
+- Mise en place de pipelines CI et de modèles de services partagés, avec des livraisons de fonctionnalités environ 30 % plus rapides.
+- Ajout de feature flags et de tests A/B (GrowthBook) pour déployer chaque changement de façon progressive et mesurable.
+- Disponibilité des services critiques portée à 99,95 % grâce aux health checks, aux retries et aux runbooks d'astreinte.
+
+Développeuse logiciel junior - Initech, Grenoble, France - Août 2016 - Juin 2018
+- Développement d'outils internes et d'API REST en Node.js et PostgreSQL pour des clients grands comptes.
+- Automatisation des tests de non-régression, avec une réduction du temps de test manuel de 20 %.
+- Publication d'une bibliothèque de validation de données toujours utilisée dans trois applications internes.
+
+STAGES
+Stagiaire en ingénierie logicielle - Hooli, Toulouse, France - Juin 2015 - Août 2015
+Entreprise de produits tech grand public
+- Livraison d'une API de paramètres d'appareils en Go, utilisée par tous les bêta-testeurs à la fin du stage.
+- Écriture des premiers tests d'intégration de l'équipe, avec une couverture du paquet d'API partagé portée à 70 %.
+
+PROJETS
+pg-jobs - Créatrice et mainteneuse - 2020 - Présent
+- File de tâches open source pour Node.js sur PostgreSQL, avec plus de 2 000 étoiles et plus de 40 contributeurs.
+- Utilisée en production par plusieurs équipes paiement et SaaS pour exécuter leurs tâches de fond.
+
+ENGAGEMENT ASSOCIATIF
+Organisatrice - Lyon Backend Engineers Meetup - Janv 2021 - Présent
+- Organisation de rencontres mensuelles pour une communauté de 1 800 membres, avec la gestion des intervenants, des lieux et des sponsors.
+- Création d'une session de lightning talks qui a déjà offert une scène à plus de 30 nouveaux intervenants.
+
+Présidente - Club de développement web, Université Exemple - 2016 - 2018
+- Croissance du club de 30 à 120 membres et animation d'ateliers pratiques chaque semaine.
+
+FORMATION
+Résidence en développement logiciel - Recurse Center, New York, NY - 2019 - 2019
+Résidence en autonomie axée sur la programmation système, les compilateurs et la contribution open source.
+
+Licence en informatique - Université Exemple, Grenoble, France - 2014 - 2018
+Diplômée avec mention très bien. Cours suivis : interaction homme-machine, systèmes distribués et algorithmique. Présidente du club de développement web du campus.
+
+CERTIFICATIONS
+AWS Certified Solutions Architect – Associate - Amazon Web Services
+Certified Kubernetes Application Developer (CKAD) - The Linux Foundation
+HashiCorp Certified: Terraform Associate - HashiCorp
+
+COMPÉTENCES
+TypeScript - Expert
+Go - Expert
+PostgreSQL - Expert
+Node.js - Avancé
+API GraphQL et REST - Avancé
+React - Avancé
+Tests (Playwright, Vitest) - Avancé
+Kafka et event streaming - Avancé
+AWS (ECS, RDS, S3) - Avancé
+CI/CD et Docker - Intermédiaire
+
+LANGUES
+Français - Langue maternelle
+Anglais - Professionnel
+Espagnol - Notions

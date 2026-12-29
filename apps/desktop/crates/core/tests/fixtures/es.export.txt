@@ -1,0 +1,80 @@
+Lucía Fernández
+Ingeniera de software
++34612345678
+lucia.fernandez@example.com
+https://luciafernandez.dev
+https://linkedin.com/in/luciafernandez
+https://github.com/luciafernandez
+Madrid, Comunidad de Madrid, España
+
+PERFIL
+Ingeniera de software con más de 8 años de experiencia en el desarrollo de servicios y aplicaciones web fiables para fintech y SaaS. Sólida experiencia en TypeScript, Go y PostgreSQL, con foco en la fiabilidad de los sistemas y en resultados medibles. Cómoda liderando proyectos de principio a fin y mentorizando equipos.
+
+EXPERIENCIA
+Ingeniera de software sénior - Acme Corp, Madrid, España - Mar 2022 - Actualidad
+Plataforma de pagos B2B para 2 millones de comercios
+- Liderazgo de la migración de un monolito de 200.000 líneas a servicios tipados, con una reducción de las incidencias en producción del 40%.
+- Diseño del pipeline de conciliación de pagos, con una precisión del 99,99% en cada ciclo de liquidación.
+- Reducción de la latencia p95 de la API en un 55% mediante optimización de consultas y caché, de 480 ms a 210 ms.
+- Desarrollo de un servicio de eventos en tiempo real sobre Kafka que alimenta paneles para 12.000 usuarios activos semanales.
+- Mantenimiento de pg-jobs, una cola de trabajos de código abierto para PostgreSQL con más de 2.000 estrellas.
+- Mentoría de cuatro ingenieros y definición de los estándares del equipo para revisión de código, pruebas y despliegues.
+
+Ingeniera de software - Globex, Remoto - Jul 2018 - Feb 2022
+- Desarrollo de la API de reportes detrás del panel de analítica de clientes, utilizado por 12.000 usuarios activos semanales.
+- Implantación de pipelines de CI y plantillas de servicios compartidas, con entregas de funcionalidades un ~30% más rápidas.
+- Incorporación de feature flags y pruebas A/B (GrowthBook) para que cada cambio se desplegara de forma gradual y medible.
+- Mejora de la disponibilidad de los servicios críticos hasta el 99,95% con health checks, reintentos y guías de guardia.
+
+Desarrolladora de software junior - Initech, Barcelona, España - Ago 2016 - Jun 2018
+- Desarrollo de herramientas internas y APIs REST en Node.js y PostgreSQL para grandes clientes.
+- Automatización de las pruebas de regresión, con una reducción del tiempo de pruebas manuales del 20%.
+- Publicación de una librería de validación de datos que sigue en uso en tres aplicaciones internas.
+
+PRÁCTICAS
+Becaria de ingeniería de software - Hooli, Valencia, España - Jun 2015 - Ago 2015
+Empresa de tecnología de consumo que desarrolla productos conectados
+- Entrega de una API de ajustes de dispositivos en Go, usada por todo el grupo beta al terminar el verano.
+- Redacción de las primeras pruebas de integración del equipo, con una cobertura del paquete de API compartido del 70%.
+
+PROYECTOS
+pg-jobs - Creadora y mantenedora - 2020 - Actualidad
+- Cola de trabajos de código abierto para Node.js sobre PostgreSQL con más de 2.000 estrellas y más de 40 colaboradores.
+- Ejecuta tareas en segundo plano en producción en varios equipos de pagos y SaaS.
+
+ORGANIZACIONES
+Organizadora - Madrid Backend Engineers Meetup - Ene 2021 - Actualidad
+- Organización de charlas mensuales para una comunidad de 1.800 miembros y coordinación de ponentes, espacios y patrocinadores.
+- Creación de un formato de charlas relámpago que ha dado escenario a más de 30 ponentes primerizos.
+
+Presidenta - Club de Programación, Universidad Politécnica de Madrid - 2016 - 2018
+- Crecimiento del club de 30 a 120 miembros y talleres prácticos semanales.
+
+EDUCACIÓN
+Residencia de desarrollo de software - Recurse Center, Nueva York, NY - 2019 - 2019
+Residencia autodirigida centrada en programación de sistemas, compiladores y contribuciones a código abierto.
+
+Grado en Ingeniería Informática - Universidad Politécnica de Madrid, Madrid, España - 2014 - 2018
+Graduada con honores (nota media 9,2 sobre 10). Asignaturas de interacción persona-ordenador, sistemas distribuidos y algoritmos. Presidenta del club de desarrollo web del campus.
+
+CERTIFICACIONES
+AWS Certified Solutions Architect – Associate - Amazon Web Services
+Certified Kubernetes Application Developer (CKAD) - The Linux Foundation
+HashiCorp Certified: Terraform Associate - HashiCorp
+
+HABILIDADES
+TypeScript - Experto
+Go - Experto
+PostgreSQL - Experto
+Node.js - Avanzado
+APIs GraphQL y REST - Avanzado
+React - Avanzado
+Pruebas (Playwright, Vitest) - Avanzado
+Kafka y streaming de eventos - Avanzado
+AWS (ECS, RDS, S3) - Avanzado
+CI/CD y Docker - Intermedio
+
+IDIOMAS
+Español - Nativo
+Inglés - Profesional
+Francés - Conversacional

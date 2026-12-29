@@ -1,0 +1,277 @@
+[
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 2
+    },
+    "paths": ["version"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "titel": "typo"
+    },
+    "paths": ["document"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "language": "xx"
+    },
+    "paths": ["language"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "sectionSpacing": 1.5
+    },
+    "paths": ["sectionSpacing"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "sectionSpacing": 61
+    },
+    "paths": ["sectionSpacing"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "letterSpacing": 0.6
+    },
+    "paths": ["letterSpacing"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "lineHeight": "1.4"
+    },
+    "paths": ["lineHeight"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "colors": {
+        "name": "#ffffff"
+      }
+    },
+    "paths": ["colors.name"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "colors": {
+        "rule": "red"
+      }
+    },
+    "paths": ["colors.rule"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "contactLabels": {
+        "email": "  "
+      }
+    },
+    "paths": ["contactLabels.email"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "header": {
+        "nickname": "x"
+      }
+    },
+    "paths": ["header"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "header": {
+        "links": [
+          {
+            "platform": "myspace",
+            "url": "x"
+          }
+        ]
+      }
+    },
+    "paths": ["header.links[0].platform"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "header": {
+        "links": [
+          {
+            "platform": "x",
+            "url": "x.com"
+          },
+          {
+            "platform": "x",
+            "url": "x.com"
+          },
+          {
+            "platform": "x",
+            "url": "x.com"
+          },
+          {
+            "platform": "x",
+            "url": "x.com"
+          },
+          {
+            "platform": "x",
+            "url": "x.com"
+          },
+          {
+            "platform": "x",
+            "url": "x.com"
+          }
+        ]
+      }
+    },
+    "paths": ["header.links"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "photo": "data:image/gif;base64,AAAA"
+    },
+    "paths": ["photo"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "photoAlign": "left"
+    },
+    "paths": ["photoAlign"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "sections": [
+        {
+          "type": "hobbies"
+        }
+      ]
+    },
+    "paths": ["sections[0].type"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "sections": [
+        {
+          "type": "skills",
+          "columns": 3
+        }
+      ]
+    },
+    "paths": ["sections[0].columns"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "sections": [
+        {
+          "type": "skills"
+        },
+        {
+          "type": "skills"
+        }
+      ]
+    },
+    "paths": ["sections[1].type"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "sections": [
+        {
+          "type": "summary",
+          "entries": []
+        }
+      ]
+    },
+    "paths": ["sections[0]"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "sections": [
+        {
+          "type": "custom",
+          "entries": []
+        }
+      ]
+    },
+    "paths": ["sections[0].entries"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "sections": [
+        {
+          "type": "custom",
+          "variant": "list",
+          "body": "x"
+        }
+      ]
+    },
+    "paths": ["sections[0].body"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "sections": [
+        {
+          "type": "projects",
+          "entries": [
+            {
+              "location": "x"
+            }
+          ]
+        }
+      ]
+    },
+    "paths": ["sections[0].entries[0]"]
+  },
+  {
+    "document": {
+      "format": "lanjut-resume",
+      "version": 1,
+      "sections": [
+        {
+          "type": "education",
+          "entries": [
+            {
+              "degree": true
+            }
+          ]
+        }
+      ]
+    },
+    "paths": ["sections[0].entries[0].degree"]
+  }
+]

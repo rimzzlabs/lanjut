@@ -1,0 +1,247 @@
+{
+  "format": "lanjut-resume",
+  "version": 1,
+  "title": "Untitled resume",
+  "template": "awal",
+  "language": "en",
+  "showIcons": true,
+  "sectionSpacing": 0,
+  "letterSpacing": 0,
+  "header": {
+    "firstName": "John",
+    "lastName": "Doe",
+    "jobTitle": "Software Engineer",
+    "email": "john.doe@example.com",
+    "phone": "+15550101234",
+    "city": "San Francisco",
+    "province": "California",
+    "country": "United States",
+    "links": [
+      {
+        "platform": "website",
+        "url": "johndoe.dev"
+      },
+      {
+        "platform": "linkedin",
+        "url": "linkedin.com/in/johndoe"
+      },
+      {
+        "platform": "github",
+        "url": "github.com/johndoe"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "type": "summary",
+      "title": "Summary",
+      "hidden": false,
+      "body": "Software engineer with **8+ years** building reliable web services and applications for fintech and SaaS. Deep experience with **TypeScript**, **Go**, and PostgreSQL, with a focus on *system reliability* and shipping measurable outcomes. Comfortable leading projects end to end and mentoring teams."
+    },
+    {
+      "type": "experience",
+      "title": "Experience",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Senior Software Engineer",
+          "company": "Acme Corp",
+          "location": "San Francisco, CA",
+          "companyContext": "B2B payments platform serving 2M merchants",
+          "website": "acme.example.com",
+          "startDate": "Mar 2022",
+          "endDate": "Present",
+          "description": "- Led migration of a 200k-line monolith to typed services, cutting production incidents by **40%**.\n- Designed the payment reconciliation pipeline, reaching **99.99%** match accuracy across every settlement run.\n- Cut p95 API latency **55%** with query tuning and caching, bringing it from 480ms to **210ms**.\n- Built a real-time event service on Kafka that powers dashboards for **12k weekly** active users.\n- Maintain [pg-jobs](https://github.com/johndoe/pg-jobs), an open-source job queue for PostgreSQL with **2k+ stars**.\n- Mentored four engineers and set the team's code-review, testing, and release standards."
+        },
+        {
+          "title": "Software Engineer",
+          "company": "Globex",
+          "location": "Remote",
+          "companyContext": "",
+          "website": "globex.example.com",
+          "startDate": "Jul 2018",
+          "endDate": "Feb 2022",
+          "description": "- Built the reporting API behind the customer analytics dashboard, used by **12k** weekly active users.\n- Introduced CI pipelines and shared service templates, cutting feature delivery time by ~**30%**.\n- Added feature flags and A/B testing (GrowthBook) so every change shipped behind a measured rollout.\n- Raised core service uptime to **99.95%** with health checks, retries, and on-call runbooks."
+        },
+        {
+          "title": "Junior Software Developer",
+          "company": "Initech",
+          "location": "Austin, TX",
+          "companyContext": "",
+          "website": "initech.example.com",
+          "startDate": "Aug 2016",
+          "endDate": "Jun 2018",
+          "description": "- Built internal tools and REST APIs in Node.js and PostgreSQL for enterprise clients.\n- Automated regression test suites, reducing manual testing time by **20%**.\n- Shipped a reusable data-validation library still used across three internal apps."
+        }
+      ]
+    },
+    {
+      "type": "internship",
+      "title": "Internship",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Software Engineering Intern",
+          "company": "Hooli",
+          "location": "Palo Alto, CA",
+          "companyContext": "Consumer technology company building connected products",
+          "website": "hooli.example.com",
+          "startDate": "Jun 2015",
+          "endDate": "Aug 2015",
+          "description": "- Shipped a device-settings API in **Go**, used by the full beta cohort by the end of the summer.\n- Wrote the team's first integration tests, lifting coverage on the shared API package to **70%**."
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "title": "Projects",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "pg-jobs",
+          "company": "Creator & maintainer",
+          "website": "github.com/johndoe/pg-jobs",
+          "startDate": "2020",
+          "endDate": "Present",
+          "description": "- Open-source job queue for Node.js on PostgreSQL with **2k+ stars** and 40+ contributors.\n- Runs background work in production at several payment and SaaS teams."
+        }
+      ]
+    },
+    {
+      "type": "organizations",
+      "title": "Organizations",
+      "hidden": false,
+      "entries": [
+        {
+          "role": "Organizer",
+          "organization": "SF Backend Engineers Meetup",
+          "startDate": "Jan 2021",
+          "endDate": "Present",
+          "description": "- Curate monthly talks for a **1,800-member** community and coordinate speakers, venues, and sponsors.\n- Launched a lightning-talk track that has given 30+ first-time speakers a stage."
+        },
+        {
+          "role": "President",
+          "organization": "Web Development Club, State University",
+          "startDate": "2016",
+          "endDate": "2018",
+          "description": "- Grew the club from 30 to **120 members** and ran weekly hands-on workshops."
+        }
+      ]
+    },
+    {
+      "type": "education",
+      "title": "Education",
+      "hidden": false,
+      "entries": [
+        {
+          "institution": "State University",
+          "degree": "B.Sc. Computer Science",
+          "location": "Boston, MA",
+          "startDate": "2014",
+          "endDate": "2018",
+          "details": "Graduated with honors (GPA 3.8). Coursework in HCI, distributed systems, and algorithms; led the campus Web Development Club."
+        },
+        {
+          "institution": "Recurse Center",
+          "degree": "Software Residency",
+          "location": "New York, NY",
+          "startDate": "2019",
+          "endDate": "2019",
+          "details": "A self-directed residency focused on systems programming, compilers, and open-source contribution."
+        }
+      ]
+    },
+    {
+      "type": "certifications",
+      "title": "Certifications",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "AWS Certified Solutions Architect – Associate",
+          "issuer": "Amazon Web Services",
+          "url": "aws.amazon.com/verification"
+        },
+        {
+          "name": "Certified Kubernetes Application Developer (CKAD)",
+          "issuer": "The Linux Foundation",
+          "url": "training.linuxfoundation.org/certification/verify"
+        },
+        {
+          "name": "HashiCorp Certified: Terraform Associate",
+          "issuer": "HashiCorp",
+          "url": "hashicorp.com/certification"
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "title": "Skills",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "TypeScript",
+          "level": "Expert"
+        },
+        {
+          "name": "Go",
+          "level": "Expert"
+        },
+        {
+          "name": "PostgreSQL",
+          "level": "Expert"
+        },
+        {
+          "name": "Node.js",
+          "level": "Advanced"
+        },
+        {
+          "name": "GraphQL & REST APIs",
+          "level": "Advanced"
+        },
+        {
+          "name": "React",
+          "level": "Advanced"
+        },
+        {
+          "name": "Testing (Playwright, Vitest)",
+          "level": "Advanced"
+        },
+        {
+          "name": "Kafka & event streaming",
+          "level": "Advanced"
+        },
+        {
+          "name": "AWS (ECS, RDS, S3)",
+          "level": "Advanced"
+        },
+        {
+          "name": "CI/CD & Docker",
+          "level": "Intermediate"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    },
+    {
+      "type": "languages",
+      "title": "Languages",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "English",
+          "level": "Native"
+        },
+        {
+          "name": "Spanish",
+          "level": "Professional"
+        },
+        {
+          "name": "French",
+          "level": "Conversational"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    }
+  ]
+}

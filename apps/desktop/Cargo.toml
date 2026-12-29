@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+authors = ["Rizki Citra"]
+publish = false
+
+[workspace.dependencies]
+gpui = { version = "=0.3.0", default-features = false }
+gpui_platform = "=0.3.0"
+gpui-component = "=1.2.0"
+gpui-kit-assets = "=1.2.0"
+jiff = "1"
+krilla = { version = "0.8.2", default-features = false, features = ["raster-images"] }
+lanjut-core = { path = "crates/core" }
+nanoid = "0.5"
+rustybuzz = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+unicode-linebreak = "0.1"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+# The dependencies do the layout, shaping and drawing, so a debug build
+# without this is too slow to use.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.release]
+strip = "symbols"
+lto = "thin"
+codegen-units = 4

@@ -1,0 +1,247 @@
+{
+  "format": "lanjut-resume",
+  "version": 1,
+  "title": "Untitled resume",
+  "template": "awal",
+  "language": "zh",
+  "showIcons": true,
+  "sectionSpacing": 0,
+  "letterSpacing": 0,
+  "header": {
+    "firstName": "晓雯",
+    "lastName": "林",
+    "jobTitle": "软件工程师",
+    "email": "linxiaowen@example.com",
+    "phone": "+8613812345678",
+    "city": "北京",
+    "province": "北京",
+    "country": "中国",
+    "links": [
+      {
+        "platform": "website",
+        "url": "linxiaowen.dev"
+      },
+      {
+        "platform": "linkedin",
+        "url": "linkedin.com/in/linxiaowen"
+      },
+      {
+        "platform": "github",
+        "url": "github.com/linxiaowen"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "type": "summary",
+      "title": "个人简介",
+      "hidden": false,
+      "body": "拥有 **8 年以上**经验的软件工程师，长期为金融科技和 SaaS 产品构建可靠的 Web 服务与应用。精通 **TypeScript**、**Go** 和 PostgreSQL，专注于*系统可靠性*和可量化的业务成果。擅长带领项目从构想走到上线运维，并指导团队成员成长。"
+    },
+    {
+      "type": "experience",
+      "title": "工作经历",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "高级软件工程师",
+          "company": "星河支付",
+          "location": "北京",
+          "companyContext": "服务 200 万商户的 B2B 支付平台",
+          "website": "acme.example.com",
+          "startDate": "Mar 2022",
+          "endDate": "Present",
+          "description": "- 主导将 20 万行代码的单体应用迁移为带类型的服务，线上事故减少 **40%**。\n- 设计支付对账流水线，每个结算周期的准确率达 **99.99%**。\n- 通过查询调优和缓存，将 API 的 p95 延迟降低 **55%**，从 480 ms 降至 **210 ms**。\n- 使用 Kafka 搭建实时事件服务，为每周 **1.2 万**活跃用户的数据看板提供数据。\n- 维护开源项目 [pg-jobs](https://github.com/linxiaowen/pg-jobs)，一个基于 PostgreSQL 的任务队列，获得 **2000 多**个 Star。\n- 指导 4 名工程师，并制定团队的代码评审、测试和发布规范。"
+        },
+        {
+          "title": "软件工程师",
+          "company": "远景数据",
+          "location": "远程",
+          "companyContext": "",
+          "website": "globex.example.com",
+          "startDate": "Jul 2018",
+          "endDate": "Feb 2022",
+          "description": "- 搭建客户分析看板背后的报表 API，每周服务 **1.2 万**活跃用户。\n- 引入 CI 流水线和共享服务模板，功能交付速度提升约 **30%**。\n- 推行功能开关和 A/B 测试（GrowthBook），让每次变更都能灰度发布并衡量效果。\n- 通过健康检查、重试机制和值班手册，将核心服务可用性提升至 **99.95%**。"
+        },
+        {
+          "title": "初级软件工程师",
+          "company": "新锐软件",
+          "location": "杭州",
+          "companyContext": "",
+          "website": "initech.example.com",
+          "startDate": "Aug 2016",
+          "endDate": "Jun 2018",
+          "description": "- 使用 Node.js 和 PostgreSQL 为大客户开发内部工具和 REST API。\n- 实现回归测试自动化，手工测试时间减少 **20%**。\n- 发布一个数据校验库，至今仍被 3 个内部应用使用。"
+        }
+      ]
+    },
+    {
+      "type": "internship",
+      "title": "实习经历",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "软件工程师（实习）",
+          "company": "极光科技",
+          "location": "深圳",
+          "companyContext": "生产互联消费设备的科技公司",
+          "website": "hooli.example.com",
+          "startDate": "Jun 2015",
+          "endDate": "Aug 2015",
+          "description": "- 使用 **Go** 开发设备配置 API，到暑期结束时已被整个内测组使用。\n- 编写团队首批集成测试，使共享 API 包的覆盖率达到 **70%**。"
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "title": "项目经历",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "pg-jobs",
+          "company": "创建者兼维护者",
+          "website": "github.com/linxiaowen/pg-jobs",
+          "startDate": "2020",
+          "endDate": "Present",
+          "description": "- 基于 PostgreSQL 的 Node.js 开源任务队列，获得 **2000 多**个 Star，超过 40 位贡献者。\n- 已在多个支付和 SaaS 团队的生产环境中运行后台任务。"
+        }
+      ]
+    },
+    {
+      "type": "organizations",
+      "title": "社团经历",
+      "hidden": false,
+      "entries": [
+        {
+          "role": "组织者",
+          "organization": "北京后端技术沙龙",
+          "startDate": "Jan 2021",
+          "endDate": "Present",
+          "description": "- 为拥有 **1800 名成员**的社区策划每月分享，并协调讲者、场地和赞助商。\n- 设计闪电演讲形式，让 30 多位首次演讲的新人登台。"
+        },
+        {
+          "role": "主席",
+          "organization": "清华大学编程俱乐部",
+          "startDate": "2016",
+          "endDate": "2018",
+          "description": "- 将俱乐部成员从 30 人发展到 **120 人**，并每周举办实践工作坊。"
+        }
+      ]
+    },
+    {
+      "type": "education",
+      "title": "教育背景",
+      "hidden": false,
+      "entries": [
+        {
+          "institution": "清华大学",
+          "degree": "计算机科学学士",
+          "location": "北京",
+          "startDate": "2014",
+          "endDate": "2018",
+          "details": "以优异成绩毕业（绩点 3.8/4.0）。修读人机交互、分布式系统和算法课程，担任校园 Web 开发社团负责人。"
+        },
+        {
+          "institution": "Recurse Center",
+          "degree": "软件工程驻留计划",
+          "location": "纽约",
+          "startDate": "2019",
+          "endDate": "2019",
+          "details": "自主驱动的驻留计划，专注于系统编程、编译器和开源贡献。"
+        }
+      ]
+    },
+    {
+      "type": "certifications",
+      "title": "证书",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "AWS Certified Solutions Architect – Associate",
+          "issuer": "Amazon Web Services",
+          "url": "aws.amazon.com/verification"
+        },
+        {
+          "name": "Certified Kubernetes Application Developer (CKAD)",
+          "issuer": "The Linux Foundation",
+          "url": "training.linuxfoundation.org/certification/verify"
+        },
+        {
+          "name": "HashiCorp Certified: Terraform Associate",
+          "issuer": "HashiCorp",
+          "url": "hashicorp.com/certification"
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "title": "技能",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "TypeScript",
+          "level": "Expert"
+        },
+        {
+          "name": "Go",
+          "level": "Expert"
+        },
+        {
+          "name": "PostgreSQL",
+          "level": "Expert"
+        },
+        {
+          "name": "Node.js",
+          "level": "Advanced"
+        },
+        {
+          "name": "GraphQL 与 REST API",
+          "level": "Advanced"
+        },
+        {
+          "name": "React",
+          "level": "Advanced"
+        },
+        {
+          "name": "测试（Playwright、Vitest）",
+          "level": "Advanced"
+        },
+        {
+          "name": "Kafka 与事件流",
+          "level": "Advanced"
+        },
+        {
+          "name": "AWS（ECS、RDS、S3）",
+          "level": "Advanced"
+        },
+        {
+          "name": "CI/CD 与 Docker",
+          "level": "Intermediate"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    },
+    {
+      "type": "languages",
+      "title": "语言能力",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "普通话",
+          "level": "Native"
+        },
+        {
+          "name": "英语",
+          "level": "Professional"
+        },
+        {
+          "name": "日语",
+          "level": "Conversational"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    }
+  ]
+}
