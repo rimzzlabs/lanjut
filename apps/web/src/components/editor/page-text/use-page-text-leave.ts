@@ -22,8 +22,11 @@ export function usePageTextLeave(editor: Editor, onLeave: () => void): void {
       if (!(target instanceof Element)) return false;
       return text.contains(target) || target.closest(PART_OF_TEXT) !== null;
     };
-    const onFocusIn = (event: FocusEvent) => {
-      if (!isInside(event.target)) leave();
+    // Asks where the focus is, not what the event names. When focus opens the
+    // text, React mounts it while that same event is on its way up, so this
+    // listener hears it too, with the replaced printed text as its target.
+    const onFocusIn = () => {
+      if (!isInside(document.activeElement)) leave();
     };
     const onPointerDown = (event: PointerEvent) => {
       pressedInside = isInside(event.target);

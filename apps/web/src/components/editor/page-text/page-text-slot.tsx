@@ -22,7 +22,10 @@ import {
   PageTextPageContext,
   type PageTextView,
 } from "./page-text-context";
-import { selectedRange } from "./page-text-range";
+import { pointedRange, selectedRange } from "./page-text-range";
+
+/** A hand moves a little during a click. More than this is a drag. */
+const CLICK_SLOP_PX = 4;
 
 /** A text of the résumé page: its editor while it is in use, its print otherwise. */
 export function PageTextSlot(props: ResumeTextSlotProps) {
@@ -88,6 +91,7 @@ function PageTextBox(props: PageTextBoxProps) {
   const label = usePageTextLabel(pageTextName(page.resume, props.address));
   const ref = useRef<HTMLDivElement>(null);
   const pressing = useRef(false);
+  const pressedAt = useRef({ x: 0, y: 0 });
   const resting = page.restingId === blockId;
 
   // Focus belongs to the browser.
@@ -109,8 +113,9 @@ function PageTextBox(props: PageTextBoxProps) {
     });
   };
 
-  const onMouseDown = () => {
+  const onMouseDown = (event: MouseEvent<HTMLDivElement>) => {
     pressing.current = true;
+    pressedAt.current = { x: event.clientX, y: event.clientY };
     const release = () => {
       pressing.current = false;
     };
@@ -120,8 +125,21 @@ function PageTextBox(props: PageTextBoxProps) {
   const onClick = (event: MouseEvent<HTMLDivElement>) => {
     // A link in the text is edited here, not opened.
     event.preventDefault();
-    const range = selectedRange(event.currentTarget);
-    if (range !== "across") open(range);
+    const box = event.currentTarget;
+    const at = { x: event.clientX, y: event.clientY };
+    // A browser sets no caret for a click on a link, and it can keep an older
+    // selection, so there the pointer tells the place.
+    const onLink =
+      event.target instanceof Element && event.target.closest("a") !== null;
+    const isDrag =
+      Math.hypot(at.x - pressedAt.current.x, at.y - pressedAt.current.y) >
+      CLICK_SLOP_PX;
+    if (onLink && !isDrag && !event.shiftKey) {
+      open(pointedRange(box, at));
+      return;
+    }
+    const range = selectedRange(box);
+    if (range !== "across") open(range ?? pointedRange(box, at));
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

@@ -2,7 +2,7 @@
  * The ProseMirror side of the texts on the résumé page. It loads with TipTap,
  * so import only its types from code that runs on the first paint.
  */
-import { A, O, R } from "@mobily/ts-belt";
+import { A, O, R, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import { type Node, Slice } from "@tiptap/pm/model";
 import {
@@ -105,6 +105,23 @@ export function unprintedSpaces(doc: Node): ReadonlyArray<TextSpan> {
 function textBlocks(place: PlacedNode): ReadonlyArray<PlacedNode> {
   if (place.node.isTextblock) return [place];
   return A.flatMap(placedChildren(place.node, place.pos + 1), textBlocks);
+}
+
+/** Whether the person selected characters, not only a place or an empty text. */
+export function hasSelectedText(state: EditorState): boolean {
+  const { from, to } = state.selection;
+  return S.isNotEmpty(state.doc.textBetween(from, to));
+}
+
+/**
+ * A caret for a text that became empty while all of it was selected. That
+ * selection still covers the whole document, so no caret shows. None when
+ * there is text, or a caret already.
+ */
+export function caretInEmptyText(state: EditorState): O.Option<Transaction> {
+  if (state.selection instanceof TextSelection) return O.None;
+  if (S.isNotEmpty(state.doc.textContent)) return O.None;
+  return O.Some(state.tr.setSelection(Selection.atStart(state.doc)));
 }
 
 interface ShowStoredParams {

@@ -22,6 +22,21 @@ function pointIn(
   return { line: index, offset: before.toString().length };
 }
 
+interface PagePoint {
+  x: number;
+  y: number;
+}
+
+/** The place in a printed text under the pointer. Older Safari has its own call. */
+export function pointedRange(box: Element, at: PagePoint): TextRange | null {
+  const place = document.caretPositionFromPoint?.(at.x, at.y);
+  const old = place ? null : document.caretRangeFromPoint?.(at.x, at.y);
+  const point = place
+    ? pointIn(box, place.offsetNode, place.offset)
+    : pointIn(box, old?.startContainer ?? null, old?.startOffset ?? 0);
+  return point && { anchor: point, head: point };
+}
+
 /**
  * What the person selected in a printed text, as places in its document.
  * `"across"` when the selection goes on outside this text: it is there to be
@@ -30,9 +45,13 @@ function pointIn(
 export function selectedRange(box: Element): TextRange | "across" | null {
   const selection = window.getSelection();
   if (!selection || selection.rangeCount === 0) return null;
-  const { anchorNode, focusNode, isCollapsed } = selection;
+  const { anchorNode, focusNode } = selection;
   const inside = box.contains(anchorNode) && box.contains(focusNode);
-  if (!inside) return isCollapsed ? null : "across";
+  if (!inside) {
+    // An older selection in another part of the page has no say here.
+    const across = !selection.isCollapsed && selection.containsNode(box, true);
+    return across ? "across" : null;
+  }
   const anchor = pointIn(box, anchorNode, selection.anchorOffset);
   const head = pointIn(box, focusNode, selection.focusOffset);
   if (!anchor || !head) return null;

@@ -1,9 +1,11 @@
 import { O } from "@mobily/ts-belt";
 import { getSchema, type JSONContent } from "@tiptap/core";
-import { EditorState, TextSelection } from "@tiptap/pm/state";
+import { AllSelection, EditorState, TextSelection } from "@tiptap/pm/state";
 import { describe, expect, it } from "vitest";
 import { buildPageTextExtensions } from "@/components/editor/page-text/page-text-extensions";
 import {
+  caretInEmptyText,
+  hasSelectedText,
   pointPosition,
   rangeSelection,
   showStored,
@@ -90,6 +92,40 @@ describe("unprintedSpaces", () => {
     );
     expect(spans(value).map(([, space]) => space)).toEqual([" ", " "]);
     expect(spans(json(paragraph(text("a b"))))).toEqual([]);
+  });
+});
+
+describe("a text with all of it selected", () => {
+  const allSelected = (value: JSONContent) => {
+    const state = EditorState.create({ doc: parse(value) });
+    return state.apply(state.tr.setSelection(new AllSelection(state.doc)));
+  };
+
+  it("counts as selected text only while it has characters", () => {
+    expect(hasSelectedText(allSelected(json(paragraph(text("a")))))).toBe(true);
+    expect(hasSelectedText(allSelected(json(paragraph())))).toBe(false);
+    expect(hasSelectedText(allSelected(json(list(paragraph()))))).toBe(false);
+    const caret = EditorState.create({
+      doc: parse(json(paragraph(text("a")))),
+    });
+    expect(hasSelectedText(caret)).toBe(false);
+  });
+
+  it("gets a caret once it is empty", () => {
+    for (const value of [json(paragraph()), json(list(paragraph()))]) {
+      const { selection } = O.getExn(caretInEmptyText(allSelected(value)));
+      expect(selection).toBeInstanceOf(TextSelection);
+      expect(selection.empty).toBe(true);
+    }
+  });
+
+  it("keeps the selection while there is text, and a caret that is there", () => {
+    const full = allSelected(json(paragraph(text("a"))));
+    expect(O.isNone(caretInEmptyText(full))).toBe(true);
+    const settled = allSelected(json(paragraph())).apply(
+      O.getExn(caretInEmptyText(allSelected(json(paragraph())))),
+    );
+    expect(O.isNone(caretInEmptyText(settled))).toBe(true);
   });
 });
 

@@ -13,7 +13,7 @@ import OrderedList from "@tiptap/extension-ordered-list";
 import type { Node } from "@tiptap/pm/model";
 import { Plugin } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { unprintedSpaces } from "@/lib/page-text-document";
+import { caretInEmptyText, unprintedSpaces } from "@/lib/page-text-document";
 import { buildRichTextExtensions } from "../rich-text/rich-text-extensions";
 
 function hideUnprinted(doc: Node): DecorationSet {
@@ -42,6 +42,18 @@ const UnprintedSpaces = Extension.create({
       },
     });
     return [plugin];
+  },
+});
+
+const CaretInEmptyText = Extension.create({
+  name: "caretInEmptyText",
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        appendTransaction: (_transactions, _before, state) =>
+          caretInEmptyText(state),
+      }),
+    ];
   },
 });
 
@@ -82,6 +94,7 @@ const PAGE_EXTENSIONS: Readonly<Record<string, AnyExtension>> = {
 export function buildPageTextExtensions(): Extensions {
   return [
     UnprintedSpaces,
+    CaretInEmptyText,
     ...pipe(
       buildRichTextExtensions(PROSE_FEATURES),
       A.reject((extension) => extension.name === "undoRedo"),
