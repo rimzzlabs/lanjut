@@ -30,7 +30,7 @@ export function ResumeTabStrip(props: ResumeTabStripProps) {
   return (
     <div
       className={cn(
-        "flex h-11 min-w-0 items-end bg-border pr-2 dark:bg-background",
+        "group/strip flex h-10 min-w-0 items-end bg-border pr-2 dark:bg-background",
         UNDER[surface],
         !frozen && "[--tab-surface:var(--tab-under)]",
         // The same mix as the scrim of EditLockFrame, bg-background/70.

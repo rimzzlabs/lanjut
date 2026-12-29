@@ -334,7 +334,7 @@ editorial
   It opens at 29% of the window, from 22rem to 28rem, and drags from 22rem to 40rem.
   It keeps its width when the window resizes. The tabs are Content, Layout,
   Styling, and Document, and fill the panel's width.
-- The résumé tabs (`ResumeTabStrip`) are a 44px strip above the document. In the forms
+- The résumé tabs (`ResumeTabStrip`) are a 40px strip above the document, with 36px tabs at its bottom. In the forms
   from `xl` it is as wide as the preview, and the side panel stands beside it at full
   height. In the code mode it spans the editor. The strip is the darker surface
   (`border` in light, `background` in dark). The tab on screen has the exact color of
@@ -350,8 +350,9 @@ editorial
   on hover and on keyboard focus, in space that is always kept, and a touch screen
   shows none until the tab is active. A middle click closes a tab. The row scrolls
   sideways with no scroll bar (a plain mouse wheel moves it too), and the active tab
-  scrolls into view, at once under reduced motion. A plain "+" follows the last tab
-  and stays visible. After a close the focus goes to the neighbor, right first, then
+  scrolls into view, at once under reduced motion. A plain "+" follows the last tab,
+  about 11px from its edge (from the end of the row once it scrolls), and stays visible. The Form/Code switch, the icons, the titles, the close buttons, and the "+"
+  share one center line. After a close the focus goes to the neighbor, right first, then
   left, and to the page after the last tab. The static shell and the loading state
   show one blank tab.
 - A double click on a tab, or F2 on a focused one, turns its title into a text field with

@@ -11,7 +11,7 @@ import {
 
 /**
  * Form or Code, before the first tab in both modes. It keeps its place while a
- * résumé loads, so the tabs beside it do not move.
+ * résumé loads, so the tabs beside it do not move. It shares their center line.
  */
 export function EditorModeSwitch(props: { frozen: boolean }) {
   const t = useTranslations("editor.code");
@@ -30,13 +30,13 @@ export function EditorModeSwitch(props: { frozen: boolean }) {
   return (
     <div
       inert={!ready || props.frozen}
-      className={cn("shrink-0 self-center pl-3", props.frozen && "opacity-50")}
+      className={cn("mb-0.75 shrink-0 pl-3", props.frozen && "opacity-50")}
     >
       <SegmentedControl
         aria-label={t("modeLabel")}
         value={mode}
         onValueChange={onModeChange}
-        className="h-8"
+        className="h-7.5"
         items={[
           { value: "form", label: t("modeForm") },
           { value: "code", label: t("modeCode") },

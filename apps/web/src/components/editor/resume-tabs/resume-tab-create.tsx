@@ -4,10 +4,20 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@lanjut/ui/components/tooltip";
+import { cn } from "@lanjut/ui/lib/utils";
 import { PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { PlatformResumeCreateSheet } from "@/components/platform/platform-resume-create/platform-resume-create-sheet";
+
+// The button reaches into the empty end of the tab row, so the plus stands about
+// 11px from the last tab and keeps its 32px hit area. The box that shows on
+// hover and focus is smaller, so it clears the tab and its curve. Once the row
+// scrolls, a tab can lie at that end, and the button stays outside.
+const PLACE =
+  "relative z-10 mb-0.5 -ml-2.25 shrink-0 group-has-[[data-has-overflow-x]]/strip:ml-px";
+const BOX =
+  "text-muted-foreground before:absolute before:inset-1 before:rounded-sm before:transition-colors hover:bg-transparent hover:before:bg-foreground/6 focus-visible:border-transparent focus-visible:ring-0 focus-visible:before:ring-2 focus-visible:before:ring-ring dark:hover:bg-transparent [&_svg]:relative";
 
 /** Makes a new résumé, which opens in a new tab. */
 export function ResumeTabCreate() {
@@ -22,7 +32,7 @@ export function ResumeTabCreate() {
             <Button
               size="icon-sm"
               variant="ghost"
-              className="mb-0.5 shrink-0 text-muted-foreground"
+              className={cn(PLACE, BOX)}
               onClick={() => setOpen(true)}
             />
           }
