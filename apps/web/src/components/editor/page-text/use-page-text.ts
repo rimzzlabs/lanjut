@@ -7,10 +7,12 @@ import {
   useRef,
   useState,
 } from "react";
+import { isNamePart, plainText } from "@/lib/page-text";
 import { isPrintedEmpty } from "@/lib/page-text-print";
 import { useResumeStore } from "@/lib/store";
 import type { PageFieldPanelProps } from "./page-field-panel";
 import type {
+  PageTextArrival,
   PageTextPage,
   PageTextRequest,
   PageTextSession,
@@ -35,7 +37,12 @@ const PAPER = "paper";
 
 function isShown(session: PageTextSession): boolean {
   const { open } = useResumeStore.getState();
-  return open !== null && !isPrintedEmpty(open, session.address);
+  if (!open) return false;
+  if (!isPrintedEmpty(open, session.address)) return true;
+  // An empty half of the name keeps its place while the person is at the name.
+  const { fields } = open.header;
+  const hasName = plainText(fields.firstName) || plainText(fields.lastName);
+  return isNamePart(session.place.part) && hasName !== "";
 }
 
 /** The texts that a person can reach, in reading order. */
@@ -67,7 +74,7 @@ export function usePageText(params: UsePageTextParams) {
   const paperRef = useRef<HTMLDivElement>(null);
   // Never used twice, so a late call for a closed text finds no other one.
   const lastId = useRef(0);
-  const opensOnFocus = useRef<PageTextPage["opensOnFocus"]["current"]>(null);
+  const opensOnFocus = useRef<PageTextArrival | null>(null);
   const [parts, setParts] = useState<PageParts | null>(null);
   const [session, setCurrent] = useState<PageTextSession | null>(null);
   const [view, setView] = useState<PageTextView | null>(null);
@@ -139,7 +146,7 @@ export function usePageText(params: UsePageTextParams) {
           );
     return O.mapWithDefault(next, false, (element) => {
       if (move.within && element.closest(move.within) === null) return false;
-      opensOnFocus.current = move.caret;
+      opensOnFocus.current = move.arrival;
       element.focus();
       opensOnFocus.current = null;
       return true;

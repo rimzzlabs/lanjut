@@ -1,4 +1,3 @@
-import { RESUME_LABELS } from "@lanjut/resume/labels";
 import { cn } from "@lanjut/ui/lib/utils";
 import { O, S } from "@mobily/ts-belt";
 import { type ReactNode, use } from "react";
@@ -9,10 +8,10 @@ import {
   type PageTextPlace,
   pageTextAddress,
   pageTextId,
-  plainText,
 } from "@/lib/page-text";
 import { PrintedField, type ResumeFieldProps } from "../resume-field";
 import { PageMenuAdd, PageMenuButton } from "./page-menu-button";
+import { PageName } from "./page-name";
 import {
   PageTextBlockContext,
   type PageTextPage,
@@ -75,33 +74,6 @@ export function PageFieldSlot(props: ResumeFieldProps) {
     <PageText page={page} target={target} className={className} isLine>
       {props.children}
     </PageText>
-  );
-}
-
-/**
- * The name as two texts, because the résumé stores its two halves. They stand
- * where the one printed name does, in the order of the résumé's language.
- */
-function PageName(props: { page: PageTextPage }) {
-  const { header, language } = props.page.resume;
-  const first = plainText(header.fields.firstName);
-  const last = plainText(header.fields.lastName);
-  const firstPart = <PageFieldSlot part="firstName">{first}</PageFieldSlot>;
-  const lastPart = <PageFieldSlot part="lastName">{last}</PageFieldSlot>;
-  if (RESUME_LABELS[language].familyNameFirst) {
-    return (
-      <>
-        {lastPart}
-        {firstPart}
-      </>
-    );
-  }
-  return (
-    <>
-      {firstPart}
-      {first && last && " "}
-      {lastPart}
-    </>
   );
 }
 

@@ -15,6 +15,8 @@ import {
 import { SECTION_TITLE_MAX_LENGTH } from "@/lib/forms/section";
 import {
   type EntryAddress,
+  goesBack,
+  isNamePart,
   type PageTextAddress,
   pageLinkAddress,
   readPageLine,
@@ -23,12 +25,17 @@ import {
 import { rangeSelection, showStored } from "@/lib/page-text-document";
 import { lineDocument, printedText } from "@/lib/page-text-print";
 import { useResumeStore } from "@/lib/store";
-import { writePageText } from "@/lib/store/page-text-store";
+import { takeBackPageText, writePageText } from "@/lib/store/page-text-store";
+import { markUndoHistory } from "@/lib/store/resume-store";
 import { undoKey } from "@/lib/undo-keys";
 import { RichTextBubbleMenu } from "../rich-text/rich-text-bubble-menu";
 import { PageLineLink } from "./page-line-link";
 import { PageTextCaret } from "./page-text-caret";
-import type { PageTextSession, PageTextView } from "./page-text-context";
+import type {
+  PageTextArrival,
+  PageTextSession,
+  PageTextView,
+} from "./page-text-context";
 import {
   buildPageLineExtensions,
   buildPageTextExtensions,
@@ -46,8 +53,7 @@ export interface PageTextEditorProps {
 export interface PageTextMove {
   from: HTMLElement;
   direction: 1 | -1;
-  /** Where the caret goes in the next text. */
-  caret: "start" | "end";
+  arrival: PageTextArrival;
   /** Go no further than the element that this selector finds. */
   within?: string;
 }
@@ -79,6 +85,10 @@ function initialEditor(session: PageTextSession) {
       ...(!isLine && { "aria-multiline": "true" }),
       "aria-label": session.label,
       "data-page-text": session.id,
+      ...(session.placeholder && {
+        "data-placeholder": session.placeholder,
+        "aria-placeholder": session.placeholder,
+      }),
       class: cn(
         session.className,
         "page-text cursor-text outline-none",
@@ -99,12 +109,19 @@ function crossesName(
   event: KeyboardEvent,
 ): boolean {
   const { part } = session.place;
-  if (part !== "firstName" && part !== "lastName") return false;
+  if (!isNamePart(part)) return false;
   const isPlain = !event.shiftKey && !event.metaKey && !event.ctrlKey;
   const { selection, doc } = editor.state;
   if (!isPlain || event.altKey || !selection.empty) return false;
   if (event.key === "ArrowRight") return selection.head === doc.content.size;
   return event.key === "ArrowLeft" && selection.head === 0;
+}
+
+/** The value and the undo steps that a visit to a plain text starts with. */
+function openingLine(session: PageTextSession) {
+  const { open } = useResumeStore.getState();
+  const value = open ? readPageLine(open, session.address) : O.None;
+  return { value: O.getWithDefault(value, ""), mark: markUndoHistory() };
 }
 
 function storedLink(session: PageTextSession): EntryAddress | null {
@@ -144,6 +161,7 @@ function selectLinkTarget(editor: Editor): boolean {
 export function PageTextEditor(props: PageTextEditorProps) {
   const { session } = props;
   const [initial] = useState(() => initialEditor(session));
+  const [opening] = useState(() => openingLine(session));
   const [linkOpen, setLinkOpen] = useState(false);
   // The menu needs its place before the link popover can stand on it.
   const linkWaits = useRef(false);
@@ -152,6 +170,18 @@ export function PageTextEditor(props: PageTextEditorProps) {
 
   // The link behind a plain text, such as the website of a company.
   const [lineLink] = useState(() => storedLink(session));
+
+  const save = (value: JSONContent | string): boolean => {
+    const { address } = session;
+    const { value: opened, mark } = opening;
+    if (
+      typeof value === "string" &&
+      goesBack({ address, opened, typed: value })
+    ) {
+      return takeBackPageText({ address, value: opened }, mark);
+    }
+    return writePageText({ address, value });
+  };
 
   const openLink = (editor: Editor) => {
     if (session.isLine && !lineLink) return;
@@ -173,18 +203,30 @@ export function PageTextEditor(props: PageTextEditorProps) {
     if (event.key === "Tab" && editor) {
       const direction = event.shiftKey ? -1 : 1;
       const from = editor.view.dom;
-      return props.onStep({ from, direction, caret: "start" });
+      return props.onStep({
+        from,
+        direction,
+        arrival: { caret: "start", byPointer: false },
+      });
     }
     if (editor && crossesName(session, editor, event)) {
       const forward = event.key === "ArrowRight";
       return props.onStep({
         from: editor.view.dom,
         direction: forward ? 1 : -1,
-        caret: forward ? "start" : "end",
+        // The caret goes on in one name, so a mouse start stays one.
+        arrival: {
+          caret: forward ? "start" : "end",
+          byPointer: session.byPointer,
+        },
         within: NAME_PART,
       });
     }
     const step = undoKey(event);
+    if (step === "undo" && editor && isTakenBack(editor)) {
+      showStoredText(editor);
+      return true;
+    }
     if (step) {
       useResumeStore.getState()[step]();
       return true;
@@ -218,11 +260,28 @@ export function PageTextEditor(props: PageTextEditorProps) {
       const value = session.isLine
         ? context.editor.state.doc.textContent
         : context.editor.getJSON();
-      if (!writePageText({ address: session.address, value })) {
+      if (!save(value)) {
         props.onEnd(session, "leave");
       }
     },
   });
+
+  // An emptied first name is in the store already: only the editor lacks it.
+  const isTakenBack = (current: Editor): boolean =>
+    session.isLine &&
+    goesBack({
+      address: session.address,
+      opened: opening.value,
+      typed: current.state.doc.textContent,
+    });
+
+  const showStoredText = (current: Editor) => {
+    O.tap(storedText(session), (value) =>
+      O.tap(showStored({ state: current.state, value }), (change) =>
+        current.view.dispatch(change.scrollIntoView()),
+      ),
+    );
+  };
 
   usePageTextLeave(editor, leave);
 

@@ -10,6 +10,8 @@ export interface PageTextTarget {
   place: PageTextPlace;
   address: PageTextAddress;
   label: string;
+  /** Shows on screen, never in the résumé, while the text is empty. */
+  placeholder?: string;
 }
 
 export interface PageTextRequest extends PageTextTarget {
@@ -38,6 +40,12 @@ export interface PageTextView {
   placed: () => void;
 }
 
+/** How a key brings the person into the next text. */
+export interface PageTextArrival {
+  caret: "start" | "end";
+  byPointer: boolean;
+}
+
 export interface PageTextPage {
   resume: Resume;
   /** Null until the editor of the text in use can take its place. */
@@ -49,7 +57,7 @@ export interface PageTextPage {
   /** The text that takes the focus back with no ring, after a mouse opened it. */
   quietId: string | null;
   /** Set while a key moves on from a text in use: the next one opens there. */
-  opensOnFocus: RefObject<"start" | "end" | null>;
+  opensOnFocus: RefObject<PageTextArrival | null>;
   start: (request: PageTextRequest) => void;
   openField: (target: PageTextTarget, byPointer: boolean) => void;
   endRest: () => void;

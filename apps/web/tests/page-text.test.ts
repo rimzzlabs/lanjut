@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   customBodyBlockId,
   entryIndex,
+  goesBack,
   isMenuPart,
   type PagePart,
   type PageTextAddress,
@@ -399,5 +400,24 @@ describe("the plain texts of the page", () => {
     ]);
     expect(lineDocument(" ").content).toEqual([]);
     expect(singleLine("  a\n\n b\tc ")).toBe("a b c");
+  });
+});
+
+describe("goesBack", () => {
+  const first = { kind: "header", field: "firstName" } as const;
+
+  it("takes an emptied first name back, and one with spaces only", () => {
+    expect(goesBack({ address: first, opened: "Ana", typed: "" })).toBe(true);
+    expect(goesBack({ address: first, opened: "Ana", typed: "  " })).toBe(true);
+  });
+
+  it("keeps a first name with text, and one that opened empty", () => {
+    expect(goesBack({ address: first, opened: "Ana", typed: "A" })).toBe(false);
+    expect(goesBack({ address: first, opened: "", typed: "" })).toBe(false);
+  });
+
+  it("lets a last name stay empty", () => {
+    const address = { kind: "header", field: "lastName" } as const;
+    expect(goesBack({ address, opened: "Lee", typed: "" })).toBe(false);
   });
 });

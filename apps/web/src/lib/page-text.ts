@@ -35,6 +35,11 @@ export function isMenuPart(part: PagePart): boolean {
   return part === "startDate" || part === "endDate" || part === "level";
 }
 
+/** The two halves of the name, which stand side by side in one heading. */
+export function isNamePart(part: PagePart): boolean {
+  return part === "firstName" || part === "lastName";
+}
+
 /** Where a text is on the page. */
 export interface PageTextPlace {
   blockId: string;
@@ -492,4 +497,22 @@ export function entryIndex(
 ): O.Option<number> {
   if (address.kind !== "entry") return O.None;
   return A.getIndexBy(items, (item) => item.entryId === address.entryId);
+}
+
+interface TypedLine {
+  address: PageTextAddress;
+  /** The stored value when the person opened the text. */
+  opened: string;
+  typed: string;
+}
+
+/**
+ * Whether the text goes back to the value that it opened with. A résumé needs
+ * a first name, so an emptied one never reaches the store. A last name can
+ * stay empty: many people have one name only.
+ */
+export function goesBack(line: TypedLine): boolean {
+  const { address, opened, typed } = line;
+  if (address.kind !== "header" || address.field !== "firstName") return false;
+  return S.isEmpty(S.trim(typed)) && S.isNotEmpty(S.trim(opened));
 }

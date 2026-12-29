@@ -344,6 +344,22 @@
     background-color: CanvasText;
   }
 }
+/* An empty text shares its line with others. The break that the editor keeps in
+   it would start a new line, so the text becomes a box with that break inside. */
+.ProseMirror.page-text.inline:has(> br.ProseMirror-trailingBreak:only-child) {
+  display: inline-block;
+}
+/* The placeholder takes no room, so nothing moves when it shows. */
+.page-text-empty {
+  position: absolute;
+  left: 100%;
+  margin-left: 0.25em;
+  white-space: nowrap;
+}
+.page-text-empty::before {
+  content: attr(data-placeholder);
+  color: var(--color-neutral-500);
+}
 .page-text a {
   text-decoration-line: underline;
 }

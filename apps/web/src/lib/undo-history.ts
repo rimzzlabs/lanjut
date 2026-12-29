@@ -39,6 +39,25 @@ export function recordEdit(
   return { past, future: [], groupUntil: now + UNDO_GROUP_MS };
 }
 
+/**
+ * Forgets the steps recorded since `mark`, for an edit that was taken back. A
+ * mark that an undo went behind has no such steps left, only ones to redo.
+ */
+export function dropStepsSince(
+  history: UndoHistory,
+  mark: UndoHistory,
+): UndoHistory {
+  if (history === mark) return history;
+  const past = O.mapWithDefault(A.last(mark.past), [], (last) =>
+    O.mapWithDefault(
+      A.getIndexBy(history.past, (step) => step === last),
+      history.past,
+      (index) => A.slice(history.past, 0, index + 1),
+    ),
+  );
+  return { past, future: [], groupUntil: 0 };
+}
+
 interface HistoryStep {
   resume: Resume;
   history: UndoHistory;

@@ -57,6 +57,8 @@ interface PageTextProps {
   target: PageTextTarget;
   className: string;
   isLine: boolean;
+  /** Nothing is stored, and the placeholder of the target stands here. */
+  isEmpty?: boolean;
   children?: ReactNode;
 }
 
@@ -102,7 +104,7 @@ function isTyping(event: KeyboardEvent): boolean {
  * over when the press ends, so a drag selects at once.
  */
 function PageTextBox(props: PageTextProps) {
-  const { page, target, isLine } = props;
+  const { page, target, isLine, isEmpty } = props;
   const ref = useRef<HTMLElement>(null);
   const pressedAt = useRef({ x: 0, y: 0 });
   const resting = page.restingId === target.id;
@@ -166,22 +168,30 @@ function PageTextBox(props: PageTextProps) {
       aria-multiline={isLine ? undefined : true}
       aria-label={target.label}
       data-page-text={target.id}
+      data-placeholder={isEmpty ? target.placeholder : undefined}
+      aria-placeholder={isEmpty ? target.placeholder : undefined}
       data-quiet={page.quietId === target.id || undefined}
       tabIndex={0}
       className={cn(
         props.className,
         REST_RING,
+        isEmpty && "page-text-empty",
         "cursor-text [&_a]:cursor-text",
       )}
       onMouseDown={(event) => {
         pressedAt.current = { x: event.clientX, y: event.clientY };
+        if (!isEmpty) return;
+        // The press ends the visit that shows this placeholder, so it opens now.
+        event.preventDefault();
+        open(null, true);
       }}
       onClick={onClick}
       onAuxClick={(event) => event.preventDefault()}
       onKeyDown={onKeyDown}
       onFocus={() => {
-        const place = page.opensOnFocus.current;
-        if (place) open(place === "end" ? "end" : null);
+        const arrival = page.opensOnFocus.current;
+        if (!arrival) return;
+        open(arrival.caret === "end" ? "end" : null, arrival.byPointer);
       }}
       onBlur={page.endRest}
     >
