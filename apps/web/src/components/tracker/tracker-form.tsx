@@ -80,8 +80,8 @@ function hasName(values: ApplicationForm): boolean {
 
 interface TrackerFormProps {
   application: Application | null;
-  /** Called once, when a new application is first saved. */
-  onCreated: (id: string) => void;
+  /** Called once, when a new application is first saved. Later saves wait for it. */
+  onCreated: (id: string) => Promise<void>;
   onDone: () => void;
 }
 
@@ -127,15 +127,16 @@ export function TrackerForm(props: TrackerFormProps) {
     const id = `application-save-${draft.id}`;
     toast.loading(t("autoSaving"), { id });
     const result = await save(fromForm(base, values), expected);
-    R.match(
+    await R.match(
       result,
-      (application) => {
+      async (application) => {
         toast.success(t("autoSaved"), { id });
-        if (written.current === null) props.onCreated(application.id);
+        const isFirst = written.current === null;
         written.current = application;
         setSaved(true);
+        if (isFirst) await props.onCreated(application.id);
       },
-      () => {
+      async () => {
         toast.error(t("conflict"), { id });
         props.onDone();
       },

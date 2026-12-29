@@ -6,23 +6,13 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@lanjut/ui/components/sheet";
-import { A, O } from "@mobily/ts-belt";
+import { O } from "@mobily/ts-belt";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
-import {
-  NEW_APPLICATION,
-  useTrackerSelection,
-} from "@/hooks/use-tracker-selection";
+import { useTrackerSelection } from "@/hooks/use-tracker-selection";
+import { NEW_APPLICATION, trackerSheet } from "@/lib/tracker-sheet";
 import { TrackerCompanyMark } from "./tracker-company-mark";
 import { TrackerForm } from "./tracker-form";
-
-/** The application the `application` param names, None for a new one. */
-function selected(
-  applications: ReadonlyArray<Application>,
-  selection: string,
-): O.Option<Application> {
-  return A.find(applications, (item) => item.id === selection);
-}
 
 /** An open application leads with its role and company; a new one says where it is kept. */
 function TrackerSheetHeader(props: { application: O.Option<Application> }) {
@@ -72,14 +62,22 @@ export function TrackerSheet(props: {
   applications: ReadonlyArray<Application>;
 }) {
   const [selection, setSelection] = useTrackerSelection();
-  const isNew = selection === NEW_APPLICATION;
-  // A new application keeps its form after its first save; the header
-  // follows the saved copy.
   const [createdId, setCreatedId] = useState("");
-  const shown = isNew ? createdId : selection;
-  const application = selected(props.applications, shown);
-  const open = isNew || O.isSome(application);
-  const editing = isNew ? null : O.toNullable(application);
+  const { open, application, formKey } = trackerSheet({
+    applications: props.applications,
+    selection,
+    createdId,
+  });
+
+  // The form waits for the address: a move to the letter must find the id in
+  // the entry that Back returns to.
+  async function onCreated(id: string) {
+    setCreatedId(id);
+    // The save of a sheet that closes must not open it again.
+    await setSelection((now) => (now === NEW_APPLICATION ? id : now), {
+      history: "replace",
+    });
+  }
 
   function close() {
     setCreatedId("");
@@ -89,15 +87,15 @@ export function TrackerSheet(props: {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && close()}>
       <SheetContent
-        initialFocus={isNew ? focusRole : true}
+        initialFocus={formKey === NEW_APPLICATION ? focusRole : true}
         className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
       >
         <TrackerSheetHeader application={application} />
         {open && (
           <TrackerForm
-            key={selection}
-            application={editing}
-            onCreated={setCreatedId}
+            key={formKey}
+            application={O.toNullable(application) ?? null}
+            onCreated={onCreated}
             onDone={close}
           />
         )}
