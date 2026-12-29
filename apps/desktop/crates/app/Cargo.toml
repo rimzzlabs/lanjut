@@ -19,6 +19,7 @@ screenshots = ["gpui_platform/test-support"]
 workspace = true
 
 [dependencies]
+serde_json.workspace = true
 gpui.workspace = true
 gpui_platform.workspace = true
 gpui-component.workspace = true

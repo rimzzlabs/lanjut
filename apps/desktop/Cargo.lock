@@ -3448,6 +3448,7 @@ dependencies = [
  "jiff 1.1.1",
  "lanjut-core",
  "raw-window-handle",
+ "serde_json",
  "windows 0.62.2",
  "winresource",
 ]

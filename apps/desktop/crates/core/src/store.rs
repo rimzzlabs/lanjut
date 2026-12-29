@@ -145,6 +145,17 @@ fn is_newer(candidate: &str, current: &str) -> bool {
     }
 }
 
+impl Library {
+    /// The profile that a résumé shows under: its own, or the first one when it
+    /// names none that is here.
+    pub fn owner(&self, resume: &Resume) -> Option<&Profile> {
+        self.profiles
+            .iter()
+            .find(|profile| Some(&profile.id) == resume.profile_id.as_ref())
+            .or(self.profiles.first())
+    }
+}
+
 impl Store {
     pub fn open(root: impl Into<PathBuf>) -> io::Result<Self> {
         let root = root.into();

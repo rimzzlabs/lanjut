@@ -18,6 +18,7 @@ pub mod model;
 mod paragraph;
 pub mod pdf;
 pub mod photo;
+pub mod readiness;
 pub mod registry;
 pub mod rich;
 pub mod scene;

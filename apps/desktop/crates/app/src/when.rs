@@ -12,9 +12,11 @@ fn since_at(moment: &str, now: Timestamp) -> String {
     let Ok(then) = moment.parse::<Timestamp>() else {
         return copy::time::NOW.into();
     };
-    let minutes = (now.as_second() - then.as_second()) / 60;
+    let seconds = now.as_second() - then.as_second();
+    let minutes = seconds / 60;
     let (count, unit) = match minutes {
-        ..1 => return copy::time::NOW.into(),
+        ..1 if seconds < 1 => return copy::time::NOW.into(),
+        ..1 => (seconds, "second"),
         1..60 => (minutes, "minute"),
         60..1440 => (minutes / 60, "hour"),
         1440..43_200 => (minutes / 1440, "day"),
@@ -32,12 +34,12 @@ mod tests {
     fn a_past_moment_reads_in_its_largest_unit() {
         let now: Timestamp = "2026-12-30T12:00:00.000Z".parse().unwrap();
         let cases = [
-            ("2026-12-30T11:59:30.000Z", "just now"),
+            ("2026-12-30T11:59:30.000Z", "30 seconds ago"),
             ("2026-12-30T11:59:00.000Z", "1 minute ago"),
             ("2026-12-30T09:00:00.000Z", "3 hours ago"),
             ("2026-12-28T12:00:00.000Z", "2 days ago"),
             ("2024-12-28T12:00:00.000Z", "2 years ago"),
-            ("2027-01-01T00:00:00.000Z", "just now"),
+            ("2027-01-01T00:00:00.000Z", "now"),
         ];
         for (moment, expected) in cases {
             assert_eq!(since_at(moment, now), expected);

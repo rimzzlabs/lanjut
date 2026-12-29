@@ -31,6 +31,14 @@ impl Format {
         }
     }
 
+    pub const fn hint(self) -> &'static str {
+        match self {
+            Self::Pdf => copy::export::PDF_HINT,
+            Self::Text => copy::export::TEXT_HINT,
+            Self::Json => copy::export::JSON_HINT,
+        }
+    }
+
     pub const fn extension(self) -> &'static str {
         match self {
             Self::Pdf => "pdf",
@@ -82,8 +90,8 @@ fn documents() -> PathBuf {
 }
 
 /// Asks for a place, writes the file there, and tells the person.
-pub fn export(resume: Resume, format: Format, window: &mut Window, cx: &mut App) {
-    let suggestion = file_name(&resume.title, format);
+pub fn export(resume: Resume, name: &str, format: Format, window: &mut Window, cx: &mut App) {
+    let suggestion = file_name(name, format);
     let answer = cx.prompt_for_new_path(&documents(), Some(&suggestion));
     window
         .spawn(cx, async move |cx| {
@@ -139,6 +147,34 @@ pub struct Imported {
     pub notes: Vec<String>,
 }
 
+fn parse(text: &str, name: &str) -> Result<Resume, String> {
+    from_json(text, name).map_err(|error| match error {
+        ReadError::Syntax(_) => copy::import::NOT_JSON.into(),
+        ReadError::Schema(issues) => copy::import::invalid_resume(
+            &issues
+                .iter()
+                .take(3)
+                .map(|issue| format!("{}: {}", issue.path, issue.message))
+                .collect::<Vec<_>>()
+                .join("; "),
+        ),
+    })
+}
+
+/// The text of a file and its name without the extension.
+fn read(path: &Path) -> Result<(String, String), String> {
+    let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
+    let text = String::from_utf8(bytes).map_err(|_| copy::import::NOT_JSON.to_string())?;
+    let name = path.file_stem().unwrap_or_default().to_string_lossy();
+    Ok((text, name.into()))
+}
+
+/// Reads one résumé from a file, and saves nothing.
+pub fn read_resume(path: &Path) -> Result<Resume, String> {
+    let (text, name) = read(path)?;
+    parse(&text, &name)
+}
+
 /// Reads a résumé file or a profile backup into the library.
 pub fn import_text(store: &Store, text: &str, name: &str) -> Result<Imported, String> {
     match parse_backup(text) {
@@ -162,17 +198,7 @@ pub fn import_text(store: &Store, text: &str, name: &str) -> Result<Imported, St
         Err(BackupError::Invalid) => Err(copy::import::INVALID.into()),
         Err(BackupError::Syntax) => Err(copy::import::NOT_JSON.into()),
         Err(BackupError::ResumeFile | BackupError::NotBackup) => {
-            let resume = from_json(text, name).map_err(|error| match error {
-                ReadError::Syntax(_) => copy::import::NOT_JSON.into(),
-                ReadError::Schema(issues) => copy::import::invalid_resume(
-                    &issues
-                        .iter()
-                        .take(3)
-                        .map(|issue| format!("{}: {}", issue.path, issue.message))
-                        .collect::<Vec<_>>()
-                        .join("; "),
-                ),
-            })?;
+            let resume = parse(text, name)?;
             store
                 .save_resume(&resume, None)
                 .map_err(|error| problems::save_error(&error))?;
@@ -185,9 +211,7 @@ pub fn import_text(store: &Store, text: &str, name: &str) -> Result<Imported, St
 }
 
 pub fn import_file(store: &Store, path: &Path) -> Result<Imported, String> {
-    let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
-    let text = String::from_utf8(bytes).map_err(|_| copy::import::NOT_JSON.to_string())?;
-    let name = path.file_stem().unwrap_or_default().to_string_lossy();
+    let (text, name) = read(path)?;
     import_text(store, &text, &name)
 }
 

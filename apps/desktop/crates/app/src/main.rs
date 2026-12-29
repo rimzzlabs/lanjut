@@ -4,17 +4,25 @@
 
 mod copy;
 mod create;
+mod download;
 mod editor;
 mod faces;
 mod field;
 mod files;
 mod form;
+mod icons;
 mod library;
+mod library_view;
+mod links;
+mod motion;
 mod page;
+mod preferences;
 mod preview;
 mod problems;
+mod shell;
 mod smoke;
 mod theme;
+mod ui;
 mod when;
 mod workspace;
 
@@ -25,7 +33,6 @@ use gpui::{
     size,
 };
 use gpui_component::Root;
-use gpui_kit_assets::AllAssets;
 use lanjut_core::store::Store;
 
 use crate::editor::{Bold, CONTEXT, Italic, Redo, Save, Undo};
@@ -42,6 +49,7 @@ fn data_dir() -> Option<PathBuf> {
 
 fn init(cx: &mut App) {
     gpui_component::init(cx);
+    theme::load_fonts(cx);
     faces::load_family(theme::FONT, cx);
     let in_editor = Some(CONTEXT);
     let in_field = format!("{CONTEXT} > Input");
@@ -62,7 +70,7 @@ fn init(cx: &mut App) {
 }
 
 fn window_options(visible: bool, cx: &App) -> WindowOptions {
-    let bounds = Bounds::centered(None, size(px(1280.0), px(820.0)), cx);
+    let bounds = Bounds::centered(None, size(px(1440.0), px(900.0)), cx);
     WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(bounds)),
         window_min_size: Some(size(px(900.0), px(600.0))),
@@ -81,7 +89,7 @@ fn run() -> Result<(), String> {
     let folder = data_dir().ok_or("Windows gave no folder for the data")?;
     let store = Store::open(folder).map_err(|error| error.to_string())?;
     gpui_platform::application()
-        .with_assets(AllAssets)
+        .with_assets(icons::Assets)
         .run(move |cx| {
             init(cx);
             cx.on_window_closed(|cx, _| {

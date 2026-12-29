@@ -1,0 +1,391 @@
+//! The controls of the web app (`packages/ui`), with its sizes, corners, and
+//! shades. The views use these, so a control looks the same everywhere.
+
+use std::rc::Rc;
+
+use gpui::{
+    App, BoxShadow, Div, ElementId, Entity, FontWeight, Hsla, IntoElement, ParentElement as _,
+    SharedString, Styled, Window, div, linear_color_stop, linear_gradient, point,
+    prelude::FluentBuilder as _, px, relative,
+};
+use gpui_component::{
+    ActiveTheme as _, Icon,
+    button::{Button, ButtonCustomVariant, ButtonVariants as _},
+    h_flex,
+    input::{Input, InputState},
+    v_flex,
+};
+
+use crate::{icons, theme};
+
+/// `rounded-md`, `rounded-lg`, and `rounded-xl` of the web app.
+pub const RADIUS_MD: f32 = 12.8;
+pub const RADIUS_LG: f32 = 16.0;
+pub const RADIUS_XL: f32 = 22.4;
+
+pub fn shadow(y: f32, blur: f32, spread: f32, opacity: f32) -> BoxShadow {
+    BoxShadow {
+        color: gpui::black().opacity(opacity),
+        offset: point(px(0.0), px(y)),
+        blur_radius: px(blur),
+        spread_radius: px(spread),
+        inset: false,
+    }
+}
+
+pub fn ring(color: Hsla) -> BoxShadow {
+    BoxShadow {
+        color,
+        offset: point(px(0.0), px(0.0)),
+        blur_radius: px(0.0),
+        spread_radius: px(1.0),
+        inset: false,
+    }
+}
+
+pub fn shadow_xs() -> Vec<BoxShadow> {
+    vec![shadow(1.0, 2.0, 0.0, 0.05)]
+}
+
+/// The surface of menus and popovers: a hairline ring and a soft shadow.
+pub fn popover(cx: &App) -> Div {
+    v_flex()
+        .bg(theme::card(cx))
+        .rounded(px(RADIUS_LG))
+        .shadow(vec![
+            ring(cx.theme().foreground.opacity(0.1)),
+            shadow(4.0, 6.0, -1.0, 0.1),
+            shadow(2.0, 4.0, -2.0, 0.1),
+        ])
+        .overflow_hidden()
+}
+
+/// White paper with a paper's corners, a hairline edge, and a soft shadow.
+pub fn paper(child: impl IntoElement) -> Div {
+    div()
+        .w_full()
+        .rounded(px(3.0))
+        .overflow_hidden()
+        .bg(gpui::white())
+        .shadow(vec![
+            ring(gpui::black().opacity(0.06)),
+            shadow(1.0, 2.0, 0.0, 0.06),
+            shadow(6.0, 16.0, -8.0, 0.18),
+        ])
+        .child(child)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Look {
+    Primary,
+    Outline,
+    Ghost,
+    Danger,
+    Link,
+}
+
+/// A button 36px high, with the content that the caller puts in it.
+pub fn button(id: impl Into<ElementId>, look: Look, cx: &App) -> Button {
+    let colors = theme::extra(cx);
+    let theme = cx.theme();
+    let clear = gpui::transparent_black();
+    let variant = ButtonCustomVariant::new(cx);
+    let variant = match look {
+        Look::Primary => variant
+            .color(theme.primary)
+            .foreground(gpui::white())
+            .hover_foreground(gpui::white())
+            .hover(theme.primary)
+            .active(theme.primary),
+        Look::Outline => variant
+            .color(colors.outline)
+            .foreground(theme.foreground)
+            .hover_foreground(theme.foreground)
+            .hover(colors.outline_hover)
+            .active(colors.outline_hover),
+        Look::Ghost => variant
+            .color(clear)
+            .foreground(theme.foreground)
+            .hover_foreground(theme.foreground)
+            .hover(colors.ghost_hover)
+            .active(colors.ghost_hover),
+        Look::Danger => variant
+            .color(theme.danger.opacity(0.1))
+            .foreground(theme.danger)
+            .hover_foreground(theme.danger)
+            .hover(theme.danger.opacity(0.2))
+            .active(theme.danger.opacity(0.2)),
+        Look::Link => variant
+            .color(clear)
+            .foreground(theme.link)
+            .hover_foreground(theme.link)
+            .hover(clear)
+            .active(clear),
+    };
+    Button::new(id)
+        .custom(variant)
+        .rounded(px(RADIUS_MD))
+        .h(px(36.0))
+        .px(px(10.0))
+        .gap(px(6.0))
+        .text_size(px(14.0))
+        .font_weight(FontWeight::MEDIUM)
+        .when(look == Look::Primary, |this| {
+            this.bg(linear_gradient(
+                180.0,
+                linear_color_stop(colors.primary_top, 0.0),
+                linear_color_stop(theme.primary, 1.0),
+            ))
+            .shadow(shadow_xs())
+        })
+        .when(look == Look::Outline, |this| {
+            this.bg(colors.outline)
+                .border_1()
+                .border_color(colors.outline_border)
+                .shadow(shadow_xs())
+        })
+}
+
+/// The content of a button. The button centers it, so a row that starts at the
+/// left takes the full width.
+pub fn content() -> Div {
+    h_flex()
+        .min_w_0()
+        .gap(px(6.0))
+        .text_size(px(14.0))
+        .line_height(px(20.0))
+}
+
+fn ink(look: Look, cx: &App) -> Hsla {
+    match look {
+        Look::Primary => gpui::white(),
+        Look::Outline | Look::Ghost => cx.theme().foreground,
+        Look::Danger => cx.theme().danger,
+        Look::Link => cx.theme().link,
+    }
+}
+
+/// A button with an icon before its label.
+pub fn labeled(
+    id: impl Into<ElementId>,
+    look: Look,
+    icon: &str,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> Button {
+    let label = label.into();
+    button(id, look, cx)
+        .pl(px(8.0))
+        .accessibility_label(label.clone())
+        .child(
+            content()
+                .child(icons::icon(icon).text_color(ink(look, cx)))
+                .child(label),
+        )
+}
+
+/// A button without an icon.
+pub fn plain(
+    id: impl Into<ElementId>,
+    look: Look,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> Button {
+    let label = label.into();
+    button(id, look, cx)
+        .accessibility_label(label.clone())
+        .child(content().child(label))
+}
+
+/// A square ghost button that holds one icon. Its name is its tooltip too.
+pub fn icon_button(
+    id: impl Into<ElementId>,
+    icon: &str,
+    label: impl Into<SharedString>,
+    size: f32,
+    cx: &App,
+) -> Button {
+    let label = label.into();
+    let radius = if size < 28.0 {
+        8.0
+    } else if size < 36.0 {
+        10.0
+    } else {
+        RADIUS_MD
+    };
+    button(id, Look::Ghost, cx)
+        .size(px(size))
+        .px(px(0.0))
+        .rounded(px(radius))
+        .accessibility_label(label.clone())
+        .tooltip(label)
+        .child(icons::icon(icon).text_color(cx.theme().foreground))
+}
+
+/// A row of a menu that this app draws itself.
+pub fn menu_row(
+    id: impl Into<ElementId>,
+    icon: impl IntoElement,
+    label: impl Into<SharedString>,
+    cx: &App,
+) -> Button {
+    let label = label.into();
+    button(id, Look::Ghost, cx)
+        .w_full()
+        .accessibility_label(label.clone())
+        .child(content().w_full().child(icon).child(label))
+}
+
+pub fn component_icon(name: &str) -> Icon {
+    Icon::default().path(icons::path(name))
+}
+
+/// A title in the brand face.
+pub fn brand(text: impl Into<SharedString>, size: f32) -> Div {
+    div()
+        .font_family(theme::BRAND)
+        .font_weight(FontWeight::BOLD)
+        .text_size(px(size))
+        .line_height(relative(1.33))
+        .child(text.into())
+}
+
+pub fn muted(text: impl Into<SharedString>, size: f32, cx: &App) -> Div {
+    div()
+        .text_size(px(size))
+        .line_height(px(if size < 13.0 { 16.0 } else { 20.0 }))
+        .text_color(cx.theme().muted_foreground)
+        .child(text.into())
+}
+
+pub fn separator(cx: &App) -> Div {
+    div().w_full().h(px(1.0)).flex_none().bg(cx.theme().border)
+}
+
+/// An icon in the text color, or in the quiet one.
+pub fn quiet_icon(name: &str, cx: &App) -> gpui::Svg {
+    icons::icon(name).text_color(cx.theme().muted_foreground)
+}
+
+pub fn plain_icon(name: &str, cx: &App) -> gpui::Svg {
+    icons::icon(name).text_color(cx.theme().foreground)
+}
+
+/// The first letter of a name in a tinted circle.
+pub fn avatar(name: &str, size: f32, cx: &App) -> Div {
+    let letter: String = name
+        .split_whitespace()
+        .filter_map(|word| word.chars().next())
+        .take(2)
+        .flat_map(char::to_uppercase)
+        .collect();
+    h_flex()
+        .size(px(size))
+        .flex_none()
+        .justify_center()
+        .rounded_full()
+        .border_1()
+        .border_color(cx.theme().primary.opacity(0.15))
+        .bg(cx.theme().primary.opacity(0.12))
+        .text_size(px(size * 0.36))
+        .line_height(relative(1.0))
+        .font_weight(FontWeight::MEDIUM)
+        .text_color(cx.theme().link)
+        .child(letter)
+}
+
+/// How much of something is done, as a ring.
+pub fn progress_ring(percent: u32, size: f32, cx: &App) -> impl IntoElement {
+    use std::f32::consts::{FRAC_PI_2, TAU};
+    let (track, ink) = (cx.theme().muted, cx.theme().primary);
+    gpui::canvas(
+        |_, _, _| (),
+        move |bounds, (), window, _| {
+            let center = bounds.center();
+            let stroke = size / 8.0;
+            let radius = (size - stroke) / 2.0;
+            let mut arc = |share: f32, color: Hsla| {
+                let steps = (share * 48.0).ceil().max(1.0) as usize;
+                let at = |step: usize| {
+                    let angle = share * TAU * step as f32 / steps as f32 - FRAC_PI_2;
+                    center + point(px(angle.cos() * radius), px(angle.sin() * radius))
+                };
+                let mut path = gpui::PathBuilder::stroke(px(stroke));
+                path.move_to(at(0));
+                for step in 1..=steps {
+                    path.line_to(at(step));
+                }
+                if let Ok(path) = path.build() {
+                    window.paint_path(path, color);
+                }
+            };
+            arc(1.0, track);
+            if percent > 0 {
+                arc(percent as f32 / 100.0, ink);
+            }
+        },
+    )
+    .size(px(size))
+    .flex_none()
+}
+
+/// A row of choices of which one is on.
+pub fn segmented(
+    id: &'static str,
+    labels: &[&'static str],
+    selected: usize,
+    pick: impl Fn(usize, &mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Div {
+    let pick = Rc::new(pick);
+    let raised = if theme::extra(cx).dark {
+        cx.theme().foreground.opacity(0.12)
+    } else {
+        cx.theme().background
+    };
+    h_flex()
+        .flex_none()
+        .h(px(36.0))
+        .p(px(3.0))
+        .rounded(px(RADIUS_MD))
+        .bg(cx.theme().muted)
+        .children(labels.iter().enumerate().map(|(index, label)| {
+            let (on, pick) = (index == selected, pick.clone());
+            button((id, index), Look::Ghost, cx)
+                .accessibility_label(*label)
+                .child(content().text_size(px(12.0)).child(*label))
+                .flex_1()
+                .h(px(30.0))
+                .rounded(px(10.0))
+                .toggled(on)
+                .when(!on, |this| this.text_color(cx.theme().muted_foreground))
+                .when(on, |this| this.bg(raised).shadow(shadow_xs()))
+                .on_click(move |_, window, cx| pick(index, window, cx))
+        }))
+}
+
+/// A text field of the web app: 36px high, with the corners of a button.
+pub fn field(state: &Entity<InputState>, label: impl Into<SharedString>, cx: &App) -> Input {
+    let input = Input::new(state)
+        .aria_label(label)
+        .rounded(px(RADIUS_MD))
+        .border_color(cx.theme().input)
+        .bg(theme::extra(cx).field)
+        .text_size(px(14.0));
+    // `Input::h` is for a field with more than one line.
+    Styled::h(input, px(36.0))
+}
+
+/// A control under its label.
+pub fn labeled_field(label: &'static str, control: impl IntoElement) -> Div {
+    v_flex()
+        .gap(px(8.0))
+        .child(
+            div()
+                .text_size(px(14.0))
+                .line_height(px(14.0))
+                .font_weight(FontWeight::MEDIUM)
+                .child(label),
+        )
+        .child(control)
+}

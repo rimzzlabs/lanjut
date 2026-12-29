@@ -41,6 +41,15 @@ pub struct Profile {
 }
 
 impl Profile {
+    /// Whether it holds no personal information and no summary.
+    pub fn is_empty(&self) -> bool {
+        let plain = |key: &String| !self.header.fields.plain(key).trim().is_empty();
+        self.header.photo.as_deref().is_none_or(str::is_empty)
+            && crate::links::printed_links(&self.header).is_empty()
+            && !self.header.fields.0.keys().any(plain)
+            && crate::rich::is_empty(&crate::rich::blocks_of(Some(&self.summary)))
+    }
+
     /// The person's name, or the name the profile was given.
     pub fn display_name(&self) -> String {
         let fields = &self.header.fields;

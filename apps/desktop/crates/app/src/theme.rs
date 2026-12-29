@@ -1,11 +1,21 @@
 //! The Lanjut palette (`design.md`, Theme) on the component theme.
 
-use gpui::{App, Hsla, Rgba, Window, WindowAppearance, px};
+use std::borrow::Cow;
+
+use gpui::{App, Global, Hsla, Rgba, Window, WindowAppearance, px};
 use gpui_component::{ActiveTheme as _, Theme, ThemeMode};
 
 use crate::copy;
 
 pub const FONT: &str = "Inter";
+/// The face of the wordmark and the titles.
+pub const BRAND: &str = "Plus Jakarta Sans";
+/// The faces of the interface that no résumé uses. Inter Medium loads with the
+/// rest of Inter, because the text system keeps the faces that it finds first.
+pub const INTERFACE_FACES: [&[u8]; 2] = [
+    include_bytes!("../assets/fonts/Inter-Medium.ttf"),
+    include_bytes!("../assets/fonts/PlusJakartaSans-Bold.ttf"),
+];
 /// The key in the settings file.
 pub const SETTING: &str = "theme";
 
@@ -43,7 +53,7 @@ impl Choice {
             .unwrap_or_default()
     }
 
-    fn is_dark(self, window: &Window) -> bool {
+    pub fn is_dark(self, window: &Window) -> bool {
         match self {
             Self::Light => false,
             Self::Dark => true,
@@ -131,6 +141,68 @@ fn palette(dark: bool) -> Palette {
     }
 }
 
+/// The shades of the web app that the component theme has no name for.
+#[derive(Clone, Copy)]
+pub struct Extra {
+    pub dark: bool,
+    pub sidebar: Hsla,
+    pub sidebar_hover: Hsla,
+    /// The raised mark of the active sidebar item.
+    pub sidebar_mark: Hsla,
+    pub primary_top: Hsla,
+    pub outline: Hsla,
+    pub outline_hover: Hsla,
+    pub outline_border: Hsla,
+    pub ghost_hover: Hsla,
+    /// The fill of a text field.
+    pub field: Hsla,
+    /// The strip behind the résumé tabs.
+    pub strip: Hsla,
+}
+
+impl Global for Extra {}
+
+fn extra_of(dark: bool, p: &Palette) -> Extra {
+    if dark {
+        return Extra {
+            dark,
+            sidebar: gray(0.19),
+            sidebar_hover: gray(0.269),
+            sidebar_mark: gpui::white().opacity(0.08),
+            primary_top: oklch(0.558, 0.179, 262.0),
+            outline: gpui::white().opacity(0.048),
+            outline_hover: gpui::white().opacity(0.08),
+            outline_border: p.input,
+            ghost_hover: p.muted.opacity(0.5),
+            field: gpui::white().opacity(0.048),
+            strip: p.background,
+        };
+    }
+    Extra {
+        dark,
+        sidebar: gray(0.975),
+        sidebar_hover: gray(0.935),
+        sidebar_mark: gpui::white(),
+        primary_top: oklch(0.558, 0.184, 262.0),
+        outline: p.card,
+        outline_hover: p.muted,
+        outline_border: p.border,
+        ghost_hover: p.muted,
+        field: p.background,
+        strip: p.border,
+    }
+}
+
+pub fn extra(cx: &App) -> Extra {
+    *cx.global::<Extra>()
+}
+
+pub fn load_fonts(cx: &App) {
+    let faces = INTERFACE_FACES.map(Cow::Borrowed).to_vec();
+    // Without them the window falls back to the next weight.
+    cx.text_system().add_fonts(faces).ok();
+}
+
 pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
     let dark = choice.is_dark(window);
     let mode = if dark {
@@ -140,12 +212,13 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
     };
     Theme::change(mode, Some(window), cx);
     let p = palette(dark);
+    cx.set_global(extra_of(dark, &p));
     let primary = oklch(0.52, if dark { 0.195 } else { 0.2 }, 262.0);
     Theme::update(cx, |theme| {
         theme.font_family = FONT.into();
         theme.font_size = px(14.0);
-        theme.radius = px(8.0);
-        theme.radius_lg = px(12.0);
+        theme.radius = px(12.8);
+        theme.radius_lg = px(16.0);
         theme.shadow = false;
         let c = &mut theme.colors;
         c.background = p.background;
@@ -182,10 +255,16 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
         c.ring = p.primary_ink;
         c.caret = p.foreground;
         c.selection = primary.opacity(0.3);
+        c.switch = p.input;
         c.switch_thumb = gpui::white();
         c.danger = p.danger;
         c.drag_border = p.primary_ink;
     });
+}
+
+/// The brand blue, the same in both themes.
+pub fn accent() -> Hsla {
+    oklch(0.52, 0.2, 262.0)
 }
 
 /// The surface of cards, menus and dialogs.

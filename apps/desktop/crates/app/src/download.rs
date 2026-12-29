@@ -1,0 +1,103 @@
+//! The download form: a format, a file name, and a button. The library shows
+//! it in a dialog.
+
+use gpui::{
+    AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window,
+    px,
+};
+use gpui_component::{WindowExt as _, input::InputState, v_flex};
+use lanjut_core::model::Resume;
+
+use crate::copy::download as text;
+use crate::files::{self, Format};
+use crate::theme;
+use crate::ui::{self, Look};
+
+pub struct DownloadForm {
+    resume: Resume,
+    format: usize,
+    name: Entity<InputState>,
+}
+
+impl DownloadForm {
+    pub fn new(resume: Resume, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let title = resume.title.clone();
+        Self {
+            resume,
+            format: 0,
+            name: cx.new(|cx| {
+                InputState::new(window, cx)
+                    .placeholder(text::PLACEHOLDER)
+                    .default_value(title)
+            }),
+        }
+    }
+}
+
+pub fn open(resume: &Resume, window: &mut Window, cx: &mut gpui::App) {
+    let title = text::title(&resume.title);
+    let form = cx.new(|cx| DownloadForm::new(resume.clone(), window, cx));
+    window.open_dialog(cx, move |dialog, _, cx| {
+        dialog
+            .w(px(384.0))
+            .bg(theme::card(cx))
+            .title(title.clone())
+            .child(form.clone())
+    });
+}
+
+impl Render for DownloadForm {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let format = Format::ALL[self.format];
+        let view = cx.entity();
+        v_flex()
+            .gap(px(20.0))
+            .child(ui::muted(text::HINT, 14.0, cx))
+            .child(ui::labeled_field(
+                text::FORMAT,
+                v_flex()
+                    .gap(px(8.0))
+                    .child(ui::segmented(
+                        "download-format",
+                        &Format::ALL.map(Format::label),
+                        self.format,
+                        move |index, _, cx| {
+                            view.update(cx, |this, cx| {
+                                this.format = index;
+                                cx.notify();
+                            });
+                        },
+                        cx,
+                    ))
+                    .child(ui::muted(format.hint(), 12.0, cx)),
+            ))
+            .child(ui::labeled_field(
+                text::NAME,
+                ui::field(&self.name, text::NAME, cx).suffix(ui::muted(
+                    format!(".{}", format.extension()),
+                    14.0,
+                    cx,
+                )),
+            ))
+            .child(
+                ui::labeled(
+                    "download",
+                    Look::Primary,
+                    "download-simple",
+                    text::submit(format.label()),
+                    cx,
+                )
+                .w_full()
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let name = this.name.read(cx).value();
+                    let name = if name.trim().is_empty() {
+                        this.resume.title.clone()
+                    } else {
+                        name.to_string()
+                    };
+                    window.close_dialog(cx);
+                    files::export(this.resume.clone(), &name, format, window, cx);
+                })),
+            )
+    }
+}

@@ -132,3 +132,19 @@ pub fn remove_link(resume: &mut Resume, id: &str) {
         links.retain(|link| !link_has_id(link, id));
     }
 }
+
+/// A new résumé with the header and the summary of the profile. An empty
+/// profile changes nothing, so a sample keeps its own.
+pub fn apply_profile(resume: &mut Resume, profile: &crate::backup::Profile) {
+    if profile.is_empty() {
+        return;
+    }
+    resume.header = profile.header.clone();
+    for section in &mut resume.sections {
+        if section.kind() == Some(crate::registry::SectionKind::Summary) {
+            let mut entry = crate::model::Entry::empty(section.entry_fields());
+            entry.fields.set_rich("body", profile.summary.clone());
+            section.entries = vec![entry];
+        }
+    }
+}

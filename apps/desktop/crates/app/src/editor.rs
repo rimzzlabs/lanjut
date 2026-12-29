@@ -503,7 +503,13 @@ impl Editor {
                             menu.item(PopupMenuItem::new(format.label()).on_click(
                                 move |_, window, cx| {
                                     let resume = editor.read(cx).resume().clone();
-                                    files::export(resume, format, window, cx);
+                                    files::export(
+                                        resume.clone(),
+                                        &resume.title,
+                                        format,
+                                        window,
+                                        cx,
+                                    );
                                 },
                             ))
                         })

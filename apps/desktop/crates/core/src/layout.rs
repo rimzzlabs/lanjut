@@ -50,6 +50,15 @@ impl Template {
         }
     }
 
+    /// The name of a template by its id, also of one that this app cannot draw:
+    /// each id is its name in lower case.
+    pub fn name_of(id: &str) -> String {
+        let mut letters = id.chars();
+        letters.next().map_or_else(String::new, |first| {
+            first.to_uppercase().chain(letters).collect()
+        })
+    }
+
     /// The template that draws a résumé. Awal stands in for the others.
     pub fn of(resume: &Resume) -> Self {
         Self::parse(&resume.template_id).unwrap_or(Self::Awal)

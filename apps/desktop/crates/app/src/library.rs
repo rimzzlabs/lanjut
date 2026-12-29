@@ -1,4 +1,5 @@
-//! The list of résumés, with what a person does to a whole résumé.
+//! The résumés of the active profile, with what a person does to a whole one.
+//! How it looks is in `library_view.rs`.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -6,54 +7,66 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, AppContext as _, Context, EventEmitter, ExternalPaths, Image, ImageFormat,
-    InteractiveElement as _, IntoElement, ParentElement as _, PathPromptOptions, Render,
-    SharedString, Styled as _, Window, div, img, prelude::FluentBuilder as _, px,
+    AppContext as _, Context, Entity, EventEmitter, ParentElement as _, PathPromptOptions,
+    Styled as _, Subscription, Window, px,
 };
 use gpui_component::{
-    ActiveTheme as _, Sizable as _, WindowExt as _,
-    alert::Alert,
-    button::{Button, ButtonVariant, ButtonVariants as _},
+    WindowExt as _,
+    button::{Button, ButtonVariant},
     dialog::DialogFooter,
-    h_flex,
-    input::{Input, InputState},
-    menu::{DropdownMenu as _, PopupMenuItem},
+    input::{InputEvent, InputState},
     notification::Notification,
-    scroll::ScrollableElement as _,
     v_flex,
 };
-use gpui_kit_assets::IconName;
+use lanjut_core::backup::Profile;
 use lanjut_core::layout::{Template, pages};
 use lanjut_core::model::{Resume, now_iso};
+use lanjut_core::readiness;
 use lanjut_core::scene::Scene;
-use lanjut_core::store::{BadFile, Library, SaveError, Store};
+use lanjut_core::store::{Library, SaveError, Store};
 
 use crate::copy::{self, library as text};
-use crate::create::CreateForm;
-use crate::files::{self, Format};
-use crate::theme::Choice;
-use crate::{faces, page, problems, theme, when};
+use crate::ui::{self, Look};
+use crate::{download, faces, files, problems, theme};
 
-static LOGO: &[u8] = include_bytes!("../../../../web/public/favicon.svg");
+const ACTIVE: &str = "activeProfile";
+const LAYOUT: &str = "libraryView";
+const SORT: &str = "librarySort";
+const TITLE_MIN: usize = 3;
+const TITLE_MAX: usize = 100;
 
 pub enum LibraryEvent {
     Open(String),
-    Theme(Choice),
+    /// Opens the create sheet, with a name for the résumé when there is one.
+    Create(Option<String>),
+}
+
+/// What a card shows of a résumé, measured once for each edit.
+#[derive(Clone)]
+pub struct Card {
+    edited: String,
+    pub first: Arc<Scene>,
+    pub ready: u32,
 }
 
 pub struct LibraryView {
-    store: Rc<Store>,
+    pub(crate) store: Rc<Store>,
     library: Library,
-    error: Option<String>,
-    /// The first page of each résumé, by id, with the edit that it shows.
-    thumbnails: HashMap<String, (String, Arc<Scene>)>,
-    theme: Choice,
-    logo: Arc<Image>,
+    pub(crate) error: Option<String>,
+    cards: HashMap<String, Card>,
+    active: Option<String>,
+    pub(crate) search: Entity<InputState>,
+    pub(crate) list: bool,
+    pub(crate) by_name: bool,
+    /// The width that the page has.
+    pub(crate) room: f32,
+    importing: bool,
+    _search: Subscription,
 }
 
 impl EventEmitter<LibraryEvent> for LibraryView {}
 
-fn shown_title(resume: &Resume) -> &str {
+pub fn shown_title(resume: &Resume) -> &str {
     let title = resume.title.trim();
     if title.is_empty() {
         text::UNTITLED
@@ -63,21 +76,103 @@ fn shown_title(resume: &Resume) -> &str {
 }
 
 impl LibraryView {
-    pub fn new(store: Rc<Store>, theme: Choice, cx: &mut Context<Self>) -> Self {
+    pub fn new(store: Rc<Store>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+        let settings = store.settings();
+        let is = |key: &str, value: &str| {
+            settings.get(key).and_then(|value| value.as_str()) == Some(value)
+        };
+        let search = cx.new(|cx| InputState::new(window, cx).placeholder(text::SEARCH));
         let mut view = Self {
-            store,
+            list: is(LAYOUT, "list"),
+            by_name: is(SORT, "name"),
+            active: settings
+                .get(ACTIVE)
+                .and_then(|value| value.as_str())
+                .map(Into::into),
             library: Library::default(),
             error: None,
-            thumbnails: HashMap::new(),
-            theme,
-            logo: Arc::new(Image::from_bytes(ImageFormat::Svg, LOGO.to_vec())),
+            cards: HashMap::new(),
+            _search: cx.subscribe(&search, |_, _, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    cx.notify();
+                }
+            }),
+            search,
+            room: 0.0,
+            importing: false,
+            store,
         };
         view.reload(cx);
         view
     }
 
-    pub fn library(&self) -> &Library {
+    pub const fn library(&self) -> &Library {
         &self.library
+    }
+
+    pub fn set_room(&mut self, room: f32) {
+        self.room = room;
+    }
+
+    pub const fn busy(&self) -> bool {
+        self.importing
+    }
+
+    /// The profile that the library is on: the one picked last, or the first.
+    pub fn active(&self) -> Option<&Profile> {
+        let profiles = &self.library.profiles;
+        profiles
+            .iter()
+            .find(|profile| Some(&profile.id) == self.active.as_ref())
+            .or(profiles.first())
+    }
+
+    pub fn profile_name(&self) -> String {
+        self.active()
+            .map(Profile::display_name)
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| copy::shell::GUEST.into())
+    }
+
+    fn of<'a>(&'a self, profile: Option<&'a Profile>) -> impl Iterator<Item = &'a Resume> {
+        let id = profile.map(|profile| &profile.id);
+        self.library
+            .resumes
+            .iter()
+            .filter(move |resume| self.library.owner(resume).map(|owner| &owner.id) == id)
+    }
+
+    /// The résumés of the active profile, the one edited last first.
+    pub fn resumes(&self) -> Vec<Resume> {
+        self.of(self.active()).cloned().collect()
+    }
+
+    pub fn count_of(&self, profile: &Profile) -> usize {
+        self.of(Some(profile)).count()
+    }
+
+    pub fn switch_to(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.active = Some(id.into());
+        self.remember(ACTIVE, id, window, cx);
+        cx.notify();
+    }
+
+    fn remember(&self, key: &str, value: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if let Err(error) = self.store.save_setting(key, value.into()) {
+            files::failed(copy::save::FAILED, error.to_string(), window, cx);
+        }
+    }
+
+    pub fn set_list(&mut self, list: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.list = list;
+        self.remember(LAYOUT, if list { "list" } else { "grid" }, window, cx);
+        cx.notify();
+    }
+
+    pub fn set_by_name(&mut self, by_name: bool, window: &mut Window, cx: &mut Context<Self>) {
+        self.by_name = by_name;
+        self.remember(SORT, if by_name { "name" } else { "edited" }, window, cx);
+        cx.notify();
     }
 
     pub fn reload(&mut self, cx: &mut Context<Self>) {
@@ -89,29 +184,30 @@ impl LibraryView {
             Err(error) => self.error = Some(error.to_string()),
         }
         let resumes = &self.library.resumes;
-        self.thumbnails.retain(|id, (edited, _)| {
+        self.cards.retain(|id, card| {
             resumes
                 .iter()
-                .any(|resume| resume.id == *id && resume.updated_at == *edited)
+                .any(|resume| resume.id == *id && resume.updated_at == card.edited)
         });
         cx.notify();
     }
 
-    fn thumbnail(&mut self, resume: &Resume, cx: &mut Context<Self>) -> Arc<Scene> {
-        if let Some((_, scene)) = self.thumbnails.get(&resume.id) {
-            return scene.clone();
+    pub(crate) fn card(&mut self, resume: &Resume, cx: &mut Context<Self>) -> Card {
+        if let Some(card) = self.cards.get(&resume.id) {
+            return card.clone();
         }
         let first = pages(resume, Template::of(resume))
             .into_iter()
             .next()
             .unwrap_or_default();
         faces::load([&first], cx);
-        let scene = Arc::new(first);
-        self.thumbnails.insert(
-            resume.id.clone(),
-            (resume.updated_at.clone(), scene.clone()),
-        );
-        scene
+        let card = Card {
+            edited: resume.updated_at.clone(),
+            first: Arc::new(first),
+            ready: readiness::measure(resume).percent,
+        };
+        self.cards.insert(resume.id.clone(), card.clone());
+        card
     }
 
     fn after(
@@ -119,64 +215,83 @@ impl LibraryView {
         result: Result<(), SaveError>,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) {
+    ) -> bool {
+        let done = result.is_ok();
         if let Err(error) = result {
             files::failed(copy::save::FAILED, problems::save_error(&error), window, cx);
         }
         self.reload(cx);
+        done
     }
 
-    pub fn ask_create(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let form = cx.new(|cx| CreateForm::new(window, cx));
-        let view = cx.entity();
-        window.open_dialog(cx, move |dialog, _, _| {
-            let (submit, view) = (form.clone(), view.clone());
-            let create = Rc::new(move |window: &mut Window, cx: &mut App| {
-                let resume = submit.read(cx).resume(cx);
-                view.update(cx, |view, cx| view.create(&resume, window, cx));
-            });
-            let confirm = create.clone();
-            dialog
-                .title(copy::create::TITLE)
-                .child(form.clone())
-                .on_ok(move |_, window, cx| {
-                    confirm(window, cx);
-                    true
-                })
-                .footer(footer(copy::create::CREATE, create))
-        });
-    }
-
+    /// Saves a new résumé in the active profile and opens it.
     pub fn create(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
-        let result = self.store.save_resume(resume, None).map(|_| ());
-        let created = result.is_ok();
-        self.after(result, window, cx);
-        if created {
-            cx.emit(LibraryEvent::Open(resume.id.clone()));
+        let mut resume = resume.clone();
+        resume.profile_id = self.active().map(|profile| profile.id.clone());
+        let result = self.store.save_resume(&resume, None).map(|_| ());
+        if self.after(result, window, cx) {
+            cx.emit(LibraryEvent::Open(resume.id));
         }
     }
 
-    fn ask_rename(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn ask_rename(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
         let title = resume.title.clone();
-        let input = cx.new(|cx| InputState::new(window, cx).default_value(title));
+        let input = cx.new(|cx| {
+            InputState::new(window, cx)
+                .placeholder(copy::rename::PLACEHOLDER)
+                .default_value(title)
+        });
         let (view, id) = (cx.entity(), resume.id.clone());
-        window.open_dialog(cx, move |dialog, _, _| {
+        window.open_dialog(cx, move |dialog, _, cx| {
             let (state, view, id) = (input.clone(), view.clone(), id.clone());
-            let rename = Rc::new(move |window: &mut Window, cx: &mut App| {
+            // Gives whether the name is one that the dialog can close with.
+            let rename = Rc::new(move |window: &mut Window, cx: &mut gpui::App| {
                 let title = state.read(cx).value().trim().to_string();
-                if !title.is_empty() {
+                let fits = (TITLE_MIN..=TITLE_MAX).contains(&title.chars().count());
+                if fits {
                     view.update(cx, |view, cx| view.rename(&id, &title, window, cx));
                 }
+                fits
             });
             let confirm = rename.clone();
             dialog
+                .w(px(448.0))
+                .bg(theme::card(cx))
                 .title(copy::rename::TITLE)
-                .child(Input::new(&input).aria_label(copy::create::NAME))
-                .on_ok(move |_, window, cx| {
-                    confirm(window, cx);
-                    true
-                })
-                .footer(footer(copy::rename::SAVE, rename))
+                .child(
+                    v_flex()
+                        .gap(px(20.0))
+                        .child(ui::muted(copy::rename::HINT, 14.0, cx))
+                        .child(ui::labeled_field(
+                            copy::rename::LABEL,
+                            v_flex()
+                                .gap(px(8.0))
+                                .child(ui::field(&input, copy::rename::LABEL, cx))
+                                .child(ui::muted(copy::rename::LIMITS, 14.0, cx)),
+                        )),
+                )
+                .on_ok(move |_, window, cx| confirm(window, cx))
+                .footer(
+                    DialogFooter::new()
+                        .child(
+                            ui::labeled("cancel", Look::Outline, "x", copy::create::CANCEL, cx)
+                                .on_click(|_, window, cx| window.close_dialog(cx)),
+                        )
+                        .child(
+                            ui::labeled(
+                                "confirm",
+                                Look::Primary,
+                                "floppy-disk",
+                                copy::rename::SAVE,
+                                cx,
+                            )
+                            .on_click(move |_, window, cx| {
+                                if rename(window, cx) {
+                                    window.close_dialog(cx);
+                                }
+                            }),
+                        ),
+                )
         });
     }
 
@@ -184,6 +299,9 @@ impl LibraryView {
         let Some(resume) = self.library.resumes.iter().find(|resume| resume.id == id) else {
             return;
         };
+        if resume.title == title {
+            return;
+        }
         let mut next = resume.clone();
         next.title = title.into();
         next.updated_at = now_iso();
@@ -192,51 +310,87 @@ impl LibraryView {
         self.after(result, window, cx);
     }
 
-    fn duplicate(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn duplicate(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
         let copy = resume.duplicate(&text::copy_of(shown_title(resume)));
         let result = self.store.save_resume(&copy, None).map(|_| ());
         self.after(result, window, cx);
     }
 
+    pub fn download(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
+        download::open(resume, window, cx);
+    }
+
     pub fn ask_delete(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
-        let (view, id) = (cx.entity(), resume.id.clone());
-        let title = text::delete_title(shown_title(resume));
-        window.open_alert_dialog(cx, move |alert, _, _| {
-            let (view, id) = (view.clone(), id.clone());
+        let (view, resume) = (cx.entity(), resume.clone());
+        window.open_alert_dialog(cx, move |alert, _, cx| {
+            let (view, resume) = (view.clone(), resume.clone());
+            let title = shown_title(&resume);
             alert
-                .title(title.clone())
-                .description(text::DELETE_BODY)
+                .bg(theme::card(cx))
+                .title(text::delete_title(title))
+                .description(text::delete_body(title))
                 .show_cancel(true)
                 .cancel_text(copy::create::CANCEL)
                 .ok_text(text::DELETE)
                 .ok_variant(ButtonVariant::Danger)
                 .on_ok(move |_, window, cx| {
-                    view.update(cx, |view, cx| {
-                        let result = view.store.delete_resume(&id);
-                        view.after(result, window, cx);
-                    });
+                    view.update(cx, |view, cx| view.delete(&resume, window, cx));
                     true
                 })
         });
     }
 
-    fn ask_import(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// Deletes a résumé and offers it back for a few seconds.
+    pub fn delete(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
+        // What the undo puts back is the file as it is now.
+        let stored = match self.store.read_resume(&resume.id) {
+            Ok(Some(Ok(stored))) => stored,
+            _ => resume.clone(),
+        };
+        let result = self.store.delete_resume(&resume.id);
+        if !self.after(result, window, cx) {
+            return;
+        }
+        let view = cx.entity();
+        let note =
+            Notification::info(text::deleted(shown_title(resume))).action(move |_, _, cx| {
+                let (view, stored) = (view.clone(), stored.clone());
+                Button::new("undo-delete")
+                    .label(text::UNDO)
+                    .on_click(cx.listener(move |note, _, window, cx| {
+                        view.update(cx, |view, cx| {
+                            let result = view.store.save_resume(&stored, None).map(|_| ());
+                            view.after(result, window, cx);
+                        });
+                        note.dismiss(window, cx);
+                    }))
+            });
+        window.push_notification(note, cx);
+    }
+
+    pub fn ask_import(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let answer = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
             multiple: true,
             prompt: None,
         });
+        self.importing = true;
         cx.spawn_in(window, async move |this, cx| {
-            if let Ok(Ok(Some(paths))) = answer.await {
-                this.update_in(cx, |this, window, cx| this.import(&paths, window, cx))
-                    .ok();
-            }
+            let answer = answer.await;
+            this.update_in(cx, |this, window, cx| {
+                this.importing = false;
+                if let Ok(Ok(Some(paths))) = answer {
+                    this.import(&paths, window, cx);
+                }
+                cx.notify();
+            })
+            .ok();
         })
         .detach();
     }
 
-    fn import(&mut self, paths: &[PathBuf], window: &mut Window, cx: &mut Context<Self>) {
+    pub fn import(&mut self, paths: &[PathBuf], window: &mut Window, cx: &mut Context<Self>) {
         for path in paths {
             match files::import_file(&self.store, path) {
                 Ok(imported) => {
@@ -249,320 +403,5 @@ impl LibraryView {
             }
         }
         self.reload(cx);
-    }
-
-    fn top_bar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let view = cx.entity();
-        let current = self.theme;
-        h_flex()
-            .h(px(60.0))
-            .flex_none()
-            .px_6()
-            .gap_2()
-            .border_b_1()
-            .border_color(cx.theme().border)
-            .child(img(self.logo.clone()).size(px(28.0)))
-            .child(
-                div()
-                    .flex_1()
-                    .text_lg()
-                    .font_weight(gpui::FontWeight::BOLD)
-                    .child(copy::APP),
-            )
-            .child(
-                Button::new("theme")
-                    .ghost()
-                    .icon(IconName::SunMoon)
-                    .accessibility_label(copy::theme::LABEL)
-                    .tooltip(copy::theme::LABEL)
-                    .dropdown_menu(move |menu, _, _| {
-                        Choice::ALL.into_iter().fold(menu, |menu, choice| {
-                            let view = view.clone();
-                            menu.item(
-                                PopupMenuItem::new(choice.label())
-                                    .checked(choice == current)
-                                    .on_click(move |_, _, cx| {
-                                        view.update(cx, |view, cx| {
-                                            view.theme = choice;
-                                            cx.emit(LibraryEvent::Theme(choice));
-                                            cx.notify();
-                                        });
-                                    }),
-                            )
-                        })
-                    }),
-            )
-            .child(
-                Button::new("import")
-                    .outline()
-                    .icon(IconName::Upload)
-                    .label(text::IMPORT)
-                    .tooltip(text::IMPORT_HINT)
-                    .on_click(cx.listener(|this, _, window, cx| this.ask_import(window, cx))),
-            )
-            .child(
-                Button::new("new")
-                    .primary()
-                    .icon(IconName::Plus)
-                    .label(text::NEW)
-                    .on_click(cx.listener(|this, _, window, cx| this.ask_create(window, cx))),
-            )
-    }
-
-    fn details(&self, resume: &Resume) -> String {
-        let edited = text::edited(&when::since(&resume.updated_at));
-        let owner = (self.library.profiles.len() > 1)
-            .then(|| {
-                self.library
-                    .profiles
-                    .iter()
-                    .find(|profile| Some(&profile.id) == resume.profile_id.as_ref())
-                    .map(lanjut_core::backup::Profile::display_name)
-            })
-            .flatten();
-        match owner {
-            Some(owner) => format!("{owner} · {edited}"),
-            None => edited,
-        }
-    }
-
-    fn menu(&self, resume: &Resume, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        type Act = fn(&mut LibraryView, &Resume, &mut Window, &mut Context<LibraryView>);
-        let (view, resume) = (cx.entity(), resume.clone());
-        Button::new(SharedString::from(format!("more-{}", resume.id)))
-            .ghost()
-            .small()
-            .icon(IconName::Ellipsis)
-            .accessibility_label(text::MORE)
-            .dropdown_menu(move |menu, window, cx| {
-                let item = |label: &'static str, act: Act| {
-                    let (view, resume) = (view.clone(), resume.clone());
-                    PopupMenuItem::new(label).on_click(move |_, window, cx| {
-                        view.update(cx, |view, cx| act(view, &resume, window, cx));
-                    })
-                };
-                let exported = resume.clone();
-                menu.item(item(text::RENAME, Self::ask_rename))
-                    .item(item(text::DUPLICATE, Self::duplicate))
-                    .submenu(copy::editor::EXPORT, window, cx, move |menu, _, _| {
-                        Format::ALL.into_iter().fold(menu, |menu, format| {
-                            let resume = exported.clone();
-                            menu.item(PopupMenuItem::new(format.label()).on_click(
-                                move |_, window, cx| {
-                                    files::export(resume.clone(), format, window, cx);
-                                },
-                            ))
-                        })
-                    })
-                    .separator()
-                    .item(item(text::DELETE, Self::ask_delete).danger())
-            })
-    }
-
-    fn card(&mut self, resume: &Resume, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let scene = self.thumbnail(resume, cx);
-        let title = shown_title(resume).to_string();
-        let id = resume.id.clone();
-        let open = Button::new(SharedString::from(format!("open-{id}")))
-            .ghost()
-            .w_full()
-            .h_auto()
-            .p_0()
-            .accessibility_label(text::open(&title))
-            .child(page::page(scene))
-            .on_click(cx.listener(move |_, _, _, cx| {
-                cx.emit(LibraryEvent::Open(id.clone()));
-            }));
-        v_flex()
-            .w(px(232.0))
-            .flex_none()
-            .rounded(cx.theme().radius_lg)
-            .border_1()
-            .border_color(cx.theme().border)
-            .bg(theme::card(cx))
-            .overflow_hidden()
-            .child(div().p_2().bg(cx.theme().muted).child(open))
-            .child(
-                h_flex()
-                    .p_2()
-                    .pl_3()
-                    .gap_1()
-                    .child(
-                        v_flex()
-                            .flex_1()
-                            .min_w_0()
-                            .child(
-                                div()
-                                    .truncate()
-                                    .text_sm()
-                                    .font_weight(gpui::FontWeight::SEMIBOLD)
-                                    .child(title),
-                            )
-                            .child(
-                                div()
-                                    .truncate()
-                                    .text_xs()
-                                    .text_color(cx.theme().muted_foreground)
-                                    .child(self.details(resume)),
-                            ),
-                    )
-                    .child(self.menu(resume, cx)),
-            )
-    }
-
-    fn empty(&self, cx: &mut Context<Self>) -> AnyElement {
-        v_flex()
-            .py(px(96.0))
-            .items_center()
-            .gap_3()
-            .child(
-                div()
-                    .text_xl()
-                    .font_weight(gpui::FontWeight::SEMIBOLD)
-                    .child(text::EMPTY_TITLE),
-            )
-            .child(
-                div()
-                    .max_w(px(440.0))
-                    .text_center()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(text::EMPTY_BODY),
-            )
-            .child(
-                h_flex()
-                    .pt_2()
-                    .gap_2()
-                    .child(
-                        Button::new("empty-new")
-                            .primary()
-                            .label(text::NEW)
-                            .on_click(
-                                cx.listener(|this, _, window, cx| this.ask_create(window, cx)),
-                            ),
-                    )
-                    .child(
-                        Button::new("empty-import")
-                            .outline()
-                            .label(text::IMPORT)
-                            .on_click(
-                                cx.listener(|this, _, window, cx| this.ask_import(window, cx)),
-                            ),
-                    ),
-            )
-            .into_any_element()
-    }
-
-    fn bad_files(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
-        let files = &self.library.bad_files;
-        if files.is_empty() {
-            return None;
-        }
-        let row = |(index, file): (usize, &BadFile)| {
-            let path = file.path.clone();
-            let name = path.file_name().unwrap_or_default().to_string_lossy();
-            h_flex()
-                .gap_3()
-                .child(
-                    v_flex()
-                        .flex_1()
-                        .min_w_0()
-                        .child(div().truncate().text_sm().child(name.to_string()))
-                        .child(
-                            div()
-                                .text_xs()
-                                .text_color(cx.theme().muted_foreground)
-                                .child(problems::problem(&file.problem)),
-                        ),
-                )
-                .child(
-                    Button::new(("show-file", index))
-                        .outline()
-                        .small()
-                        .label(text::SHOW_FILE)
-                        .on_click(move |_, _, cx| cx.reveal_path(&path)),
-                )
-        };
-        Some(
-            v_flex()
-                .gap_3()
-                .child(Alert::warning("bad-files", text::BAD_FILES_BODY).title(text::BAD_FILES))
-                .children(files.iter().enumerate().map(row)),
-        )
-    }
-}
-
-/// The two buttons under a dialog.
-fn footer(
-    label: &'static str,
-    act: Rc<impl Fn(&mut Window, &mut App) + 'static>,
-) -> impl IntoElement {
-    DialogFooter::new()
-        .child(
-            Button::new("cancel")
-                .outline()
-                .label(copy::create::CANCEL)
-                .on_click(|_, window, cx| window.close_dialog(cx)),
-        )
-        .child(
-            Button::new("confirm")
-                .primary()
-                .label(label)
-                .on_click(move |_, window, cx| {
-                    window.close_dialog(cx);
-                    act(window, cx);
-                }),
-        )
-}
-
-impl Render for LibraryView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let resumes = self.library.resumes.clone();
-        let mut grid = h_flex().flex_wrap().items_start().gap_4();
-        for resume in &resumes {
-            grid = grid.child(self.card(resume, cx));
-        }
-        let content = v_flex()
-            .w_full()
-            .max_w(px(1024.0))
-            .mx_auto()
-            .p_6()
-            .gap_6()
-            .when_some(self.error.clone(), |this, error| {
-                this.child(Alert::error("load-failed", error).title(text::LOAD_FAILED))
-                    .child(
-                        h_flex().child(
-                            Button::new("load-again")
-                                .outline()
-                                .label(text::TRY_AGAIN)
-                                .on_click(cx.listener(|this, _, _, cx| this.reload(cx))),
-                        ),
-                    )
-            })
-            .children(self.bad_files(cx))
-            .when(resumes.is_empty() && self.error.is_none(), |this| {
-                this.child(self.empty(cx))
-            })
-            .when(!resumes.is_empty(), |this| {
-                this.child(
-                    div()
-                        .text_xl()
-                        .font_weight(gpui::FontWeight::SEMIBOLD)
-                        .child(text::TITLE),
-                )
-                .child(grid)
-            });
-        v_flex()
-            .id("library")
-            .size_full()
-            .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
-                this.import(paths.paths(), window, cx);
-            }))
-            .child(self.top_bar(cx))
-            .child(
-                div()
-                    .flex_1()
-                    .min_h_0()
-                    .child(div().size_full().child(content).overflow_y_scrollbar()),
-            )
     }
 }

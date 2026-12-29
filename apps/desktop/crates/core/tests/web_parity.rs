@@ -146,3 +146,18 @@ fn a_backup_that_is_not_whole_is_refused() {
         assert_eq!(change(edit).unwrap_err(), BackupError::Invalid);
     }
 }
+
+#[test]
+fn readiness_counts_what_the_web_app_counts() {
+    let cases: Vec<Value> = serde_json::from_str(&read("tests/fixtures/readiness.json")).unwrap();
+    for (index, case) in cases.iter().enumerate() {
+        let measured = lanjut_core::readiness::measure(&parse(&case["resume"].to_string()));
+        let checks: Vec<_> = measured
+            .checks
+            .iter()
+            .map(|(check, done)| json!({ "id": check.id(), "done": done }))
+            .collect();
+        assert_eq!(json!(checks), case["checks"], "case {index}");
+        assert_eq!(json!(measured.percent), case["percent"], "case {index}");
+    }
+}

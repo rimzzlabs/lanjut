@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { createApplication } from "../../../packages/resume/src/application";
 import { profileBackupToJson } from "../../../packages/resume/src/backup/profile-backup";
+import { FIELD_SAMPLES } from "../../../packages/resume/src/field-samples";
 import { resumeToJson } from "../../../packages/resume/src/interchange/json";
 import {
   markdownToTiptap,
@@ -16,6 +17,7 @@ import {
 } from "../../../packages/resume/src/interchange/markdown";
 import { validateInterchange } from "../../../packages/resume/src/interchange/validate";
 import { createProfile } from "../../../packages/resume/src/profile";
+import { measureReadiness } from "../../../packages/resume/src/readiness";
 import { SAMPLE_RESUMES } from "../../../packages/resume/src/samples";
 import type { Resume } from "../../../packages/resume/src/types";
 import { resumeToPreview } from "../../web/src/components/editor/resume-to-preview";
@@ -64,6 +66,55 @@ for (const [language, resume] of Object.entries(SAMPLE_RESUMES)) {
 }
 writeJson(join(FIXTURES, "hard.json"), HARD_RESUME);
 writeCase("hard", HARD_RESUME);
+
+// Every sample person by field of work and language, one line, because the
+// readiness check reads them all. It ends in `.txt` to stay as it is.
+writeFileSync(
+  join(SAMPLES, "fields.txt"),
+  `${JSON.stringify(FIELD_SAMPLES)}\n`,
+);
+
+const own = (resume: Resume, fields: Record<string, string>): Resume => ({
+  ...resume,
+  header: {
+    ...resume.header,
+    fields: {
+      ...resume.header.fields,
+      ...Object.fromEntries(
+        Object.entries(fields).map(([key, value]) => [
+          key,
+          { kind: "plain" as const, value },
+        ]),
+      ),
+    },
+  },
+});
+const READINESS: ReadonlyArray<Resume> = [
+  SAMPLE_RESUMES.en,
+  SAMPLE_RESUMES.zh,
+  HARD_RESUME,
+  own(SAMPLE_RESUMES.en, { firstName: "Ana" }),
+  own(SAMPLE_RESUMES.en, { firstName: "Ana", email: "ana@site.dev" }),
+  {
+    ...SAMPLE_RESUMES.en,
+    contactLabels: { email: "Email" },
+    sections: SAMPLE_RESUMES.en.sections.map((section) => ({
+      ...section,
+      hidden: section.type === "skills",
+    })),
+  },
+];
+writeJson(
+  join(FIXTURES, "readiness.json"),
+  READINESS.map((resume) => {
+    const { percent, checks } = measureReadiness(resume);
+    return {
+      resume,
+      percent,
+      checks: checks.map((check) => ({ id: check.id, done: check.done })),
+    };
+  }),
+);
 
 const icons = {
   ...LINK_PLATFORM_ICONS,

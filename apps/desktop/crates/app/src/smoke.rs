@@ -12,24 +12,25 @@ use gpui::{
     Window, px,
 };
 use gpui_component::{Root, WindowExt as _, input::InputState};
-use gpui_kit_assets::AllAssets;
 use lanjut_core::fonts::{FILES, FaceId};
 use lanjut_core::layout::{Template, pages};
 use lanjut_core::model::{Resume, sample};
 use lanjut_core::store::Store;
 
+use crate::create::Start;
 use crate::editor::{Editor, Input, Panel};
 use crate::field::Field;
 use crate::files::Format;
 use crate::library::LibraryView;
 use crate::theme::Choice;
-use crate::workspace::Workspace;
+use crate::workspace::{Sheet, Workspace};
 use crate::{faces, init, window_options};
 
 type Check<T = ()> = Result<T, String>;
 
-const WIDTH: i32 = 1360;
-const HEIGHT: i32 = 900;
+/// The frame of the window takes 16 by 39 of it.
+const WIDTH: i32 = 1456;
+const HEIGHT: i32 = 939;
 const ANIMATION: Duration = Duration::from_millis(400);
 const TIMEOUT: Duration = Duration::from_secs(50);
 
@@ -182,24 +183,37 @@ impl Smoke {
         ensure(count == 3, "the library does not list the new résumés")
     }
 
+    /// Shows one thing over the library and gives it time to come in.
+    async fn overlay(
+        &self,
+        name: &str,
+        cx: &mut AsyncApp,
+        show: impl FnOnce(&mut Workspace, &mut Window, &mut Context<Workspace>),
+    ) -> Check {
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| show(workspace, window, cx));
+        })?;
+        // It comes in with an animation that starts with a frame.
+        self.draw(name, cx).await?;
+        cx.background_executor().timer(ANIMATION).await;
+        self.draw(name, cx).await
+    }
+
     async fn dialogs(&self, cx: &mut AsyncApp) -> Check {
-        type Ask = fn(&mut LibraryView, &mut Window, &mut Context<LibraryView>);
-        let asks: [(&str, Ask); 2] = [
-            ("dialog-create", LibraryView::ask_create),
-            ("dialog-delete", |library, window, cx| {
-                let resume = library.library().resumes[0].clone();
-                library.ask_delete(&resume, window, cx);
-            }),
+        type Ask = fn(&mut LibraryView, &Resume, &mut Window, &mut Context<LibraryView>);
+        let asks: [(&str, Ask); 3] = [
+            ("dialog-rename", LibraryView::ask_rename),
+            ("dialog-download", LibraryView::download),
+            ("dialog-delete", LibraryView::ask_delete),
         ];
         for (name, ask) in asks {
-            self.update(cx, |workspace, window, cx| {
-                let library = workspace.read(cx).library.clone();
-                library.update(cx, |library, cx| ask(library, window, cx));
-            })?;
-            // The dialog comes in with an animation that starts with a frame.
-            self.draw(name, cx).await?;
-            cx.background_executor().timer(ANIMATION).await;
-            self.draw(name, cx).await?;
+            self.overlay(name, cx, |workspace, window, cx| {
+                workspace.library.update(cx, |library, cx| {
+                    let resume = library.resumes()[0].clone();
+                    ask(library, &resume, window, cx);
+                });
+            })
+            .await?;
             let open = self.update(cx, |_, window, cx| {
                 let open = window.has_active_dialog(cx);
                 window.close_all_dialogs(cx);
@@ -207,36 +221,81 @@ impl Smoke {
             })?;
             ensure(open, "a dialog did not open")?;
         }
-        self.create_by_keyboard(cx).await
+        self.overlay("menu-settings", cx, |workspace, window, cx| {
+            workspace.show_settings(window, cx);
+        })
+        .await?;
+        self.overlay("menu-profile", cx, |workspace, window, cx| {
+            workspace.close_settings(window, cx);
+            workspace.profile_open = true;
+            cx.notify();
+        })
+        .await?;
+        self.overlay("sheet-preferences", cx, |workspace, window, cx| {
+            workspace.profile_open = false;
+            workspace.show_sheet(Sheet::Preferences, window, cx);
+        })
+        .await?;
+        let escape = Keystroke::parse("escape").map_err(text)?;
+        self.update(cx, |_, window, cx| window.dispatch_keystroke(escape, cx))?;
+        let closed = self.update(cx, |workspace, _, cx| workspace.read(cx).sheet.is_none())?;
+        ensure(closed, "Escape did not close the sheet")?;
+        self.overlay("library-folded", cx, |workspace, window, cx| {
+            workspace.folded = true;
+            workspace
+                .library
+                .update(cx, |library, cx| library.set_list(true, window, cx));
+        })
+        .await?;
+        self.overlay("library-again", cx, |workspace, window, cx| {
+            workspace.folded = false;
+            workspace
+                .library
+                .update(cx, |library, cx| library.set_list(false, window, cx));
+        })
+        .await?;
+        self.create_with_sheet(cx).await
     }
 
-    /// Enter in the dialog makes the résumé, and the editor takes the focus, so
-    /// its keys work at once.
-    async fn create_by_keyboard(&self, cx: &mut AsyncApp) -> Check {
-        self.update(cx, |workspace, window, cx| {
-            let library = workspace.read(cx).library.clone();
-            library.update(cx, |library, cx| library.ask_create(window, cx));
+    /// The two steps of the sheet make a résumé, and the editor takes the
+    /// focus, so its keys work at once.
+    async fn create_with_sheet(&self, cx: &mut AsyncApp) -> Check {
+        self.overlay("sheet-create", cx, |workspace, window, cx| {
+            workspace.create(Start::Sample, None, window, cx);
+        })
+        .await?;
+        let sheet = self.update(cx, |workspace, _, cx| match &workspace.read(cx).sheet {
+            Some(Sheet::Create(sheet)) => Some(sheet.clone()),
+            _ => None,
         })?;
-        self.draw("dialog-opening", cx).await?;
-        let enter = Keystroke::parse("enter").map_err(text)?;
-        self.update(cx, |_, window, cx| window.dispatch_keystroke(enter, cx))?;
-        self.draw("dialog-closing", cx).await?;
-        cx.background_executor().timer(ANIMATION).await;
+        let sheet = sheet.ok_or("the create sheet did not open")?;
+        self.update(cx, |_, _, cx| {
+            sheet.update(cx, |sheet, cx| sheet.go(true, cx));
+        })?;
+        self.draw("sheet-content", cx).await?;
+        self.update(cx, |_, _, cx| {
+            sheet.update(cx, |sheet, cx| sheet.submit(cx));
+        })?;
         self.draw("editor-created", cx).await?;
         let editor = self.editor(cx)?;
-        let focused = self.update(cx, |_, window, cx| {
+        let (focused, closed) = self.update(cx, |workspace, window, cx| {
             let focused = editor.focus_handle(cx).contains_focused(window, cx);
-            let closed = !window.has_active_dialog(cx);
-            (focused, closed)
+            (focused, workspace.read(cx).sheet.is_none())
         })?;
-        ensure(focused.1, "the dialog did not close")?;
-        ensure(focused.0, "a new résumé opens without the focus")?;
-        let id = self.update(cx, |_, _, cx| editor.read(cx).resume().id.clone())?;
-        let store = Store::open(&self.folder).map_err(text)?;
-        store.delete_resume(&id).map_err(|_| "could not delete")?;
+        ensure(closed, "the sheet did not close")?;
+        ensure(focused, "a new résumé opens without the focus")?;
+        let resume = self.update(cx, |_, _, cx| editor.read(cx).resume().clone())?;
         self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
-        })
+            workspace.update(cx, |workspace, cx| {
+                workspace.close(window, cx);
+                workspace
+                    .library
+                    .update(cx, |library, cx| library.delete(&resume, window, cx));
+            });
+        })?;
+        let store = Store::open(&self.folder).map_err(text)?;
+        let gone = store.read_resume(&resume.id).map_err(text)?.is_none();
+        ensure(gone, "the résumé was not deleted")
     }
 
     /// A damaged file, a template that this app cannot draw, and a file that
@@ -510,7 +569,7 @@ pub fn run() -> i32 {
     let outcome = result.clone();
     let data = folder.clone();
     gpui_platform::application()
-        .with_assets(AllAssets)
+        .with_assets(crate::icons::Assets)
         .run(move |cx| {
             init(cx);
             let workspace = Rc::new(Cell::new(None));

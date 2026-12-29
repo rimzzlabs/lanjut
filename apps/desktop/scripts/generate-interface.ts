@@ -1,0 +1,48 @@
+/**
+ * Writes the Phosphor icons of the interface from the package that the web app
+ * draws with, so both apps show the same shapes. Run from the repository root:
+ * `bun apps/desktop/scripts/generate-interface.ts`.
+ */
+import { mkdirSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { join } from "node:path";
+import { GithubMarkIcon } from "../../web/src/components/shared/brand-icons";
+
+const OUT = join(import.meta.dirname, "../crates/app/assets/icons");
+const webRequire = createRequire(
+  join(import.meta.dirname, "../../web/package.json"),
+);
+const { createElement } = webRequire("react");
+const { renderToStaticMarkup } = webRequire("react-dom/server");
+const phosphor = webRequire("@phosphor-icons/react");
+
+const REGULAR =
+  "ArrowCounterClockwise ArrowLeft ArrowRight ArrowSquareOut ArrowUUpLeft ArrowUUpRight ArrowUpRight ArrowsDownUp ArrowsLeftRight ArrowsOutLineVertical Backpack Briefcase CaretDown CaretLeft CaretRight CaretUp Certificate ChatCircleText Check CheckCircle CircleDashed CircleHalf ClipboardText Copy DotsSixVertical DotsThree DownloadSimple EnvelopeSimple Eye EyeClosed FileArrowUp FileDashed FilePlus FileText FloppyDisk FolderSimple FunnelSimple GearSix Globe GraduationCap Image Info Kanban Laptop Layout Link ListBullets ListNumbers MagnifyingGlass MapPin Moon Newspaper Palette PencilSimple Plus Question Scroll ShareNetwork SidebarSimple SlidersHorizontal Sparkle SquaresFour Stack Sun Tag TextAa TextB TextItalic Translate Trash TrayArrowDown TrayArrowUp UploadSimple User UserCircle UserPlus Users Warning WarningCircle X".split(
+    " ",
+  );
+const BOLD = ["Check", "DotsThreeVertical", "ArrowsLeftRight", "PencilSimple", "GearSix"];
+
+const fileName = (name: string) =>
+  name.replace(/(?<!^)([A-Z])/g, "-$1").toLowerCase();
+
+function write(name: string, icon: unknown, props: object) {
+  const svg = renderToStaticMarkup(createElement(icon, props)).replaceAll(
+    "currentColor",
+    "#000000",
+  );
+  writeFileSync(join(OUT, `${name}.svg`), `${svg}\n`);
+}
+
+mkdirSync(OUT, { recursive: true });
+for (const name of REGULAR) {
+  const icon = phosphor[`${name}Icon`];
+  if (!icon) throw new Error(`Phosphor has no ${name}`);
+  write(fileName(name), icon, { size: 16 });
+}
+for (const name of BOLD) {
+  write(`${fileName(name)}-bold`, phosphor[`${name}Icon`], {
+    size: 16,
+    weight: "bold",
+  });
+}
+write("github-mark", GithubMarkIcon, { width: 16, height: 16 });
