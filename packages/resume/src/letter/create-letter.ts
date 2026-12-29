@@ -76,6 +76,7 @@ export function createLetter(params: NewLetter): CoverLetter {
       address: "",
     },
     subject: S.isEmpty(role) ? "" : labels.subject(role),
+    subjectRole: S.isEmpty(role) ? undefined : role,
     greeting: labels.greeting,
     body: emptyRichTextValue(),
     closing: labels.closing,
@@ -95,35 +96,38 @@ function translated(
   return LETTER_LABELS[languages.to][part];
 }
 
-/** Signs with the name of the header again, until the person writes their own. */
-export function withSignedName(
-  before: CoverLetter,
-  after: CoverLetter,
-): CoverLetter {
-  if (before.header === after.header) return after;
-  const signed = headerName(before.header, before.language);
-  if (S.trim(after.signature) !== signed) return after;
-  return { ...after, signature: headerName(after.header, after.language) };
+/** The subject that Lanjut wrote, in the new language. The person's own stays. */
+function translatedSubject(
+  letter: CoverLetter,
+  language: ResumeLanguage,
+): string {
+  const { subject, subjectRole } = letter;
+  if (!subjectRole) return subject;
+  const own = LETTER_LABELS[letter.language].subject(subjectRole);
+  if (S.trim(subject) !== own) return subject;
+  return LETTER_LABELS[language].subject(subjectRole);
 }
 
-/** The letter in another language: its date, its greeting, and its closing. */
+/** The letter signed with the name in its header, unless the person signed it. */
+export function withSignedName(letter: CoverLetter): CoverLetter {
+  if (letter.ownSignature) return letter;
+  return { ...letter, signature: headerName(letter.header, letter.language) };
+}
+
+/** The letter in another language: its date, and the words that Lanjut wrote. */
 export function withLetterLanguage(
   letter: CoverLetter,
   language: ResumeLanguage,
 ): CoverLetter {
   if (letter.language === language) return letter;
   const languages = { from: letter.language, to: language };
-  const signed = headerName(letter.header, letter.language);
-  return {
+  return withSignedName({
     ...letter,
     language,
+    subject: translatedSubject(letter, language),
     greeting: translated(letter.greeting, "greeting", languages),
     closing: translated(letter.closing, "closing", languages),
-    signature:
-      S.trim(letter.signature) === signed
-        ? headerName(letter.header, language)
-        : letter.signature,
-  };
+  });
 }
 
 /**
@@ -131,21 +135,14 @@ export function withLetterLanguage(
  * words of the letter stay, except the ones that the letter gave itself.
  */
 export function matchResume(letter: CoverLetter, resume: Resume): CoverLetter {
-  const signed = headerName(letter.header, letter.language);
-  const header = structuredClone(resume.header);
   const inLanguage = withLetterLanguage(letter, resume.language);
-  const isOwnName =
-    S.trim(letter.signature) === signed || S.isEmpty(S.trim(letter.signature));
-  return {
+  return withSignedName({
     // A setting that the résumé leaves unset must go, not stay behind.
     ...D.deleteKeys(inLanguage, LETTER_LOOK_KEYS),
     ...letterLookOf(resume),
-    header,
+    header: structuredClone(resume.header),
     resumeId: resume.id,
-    signature: isOwnName
-      ? headerName(header, resume.language)
-      : letter.signature,
-  };
+  });
 }
 
 /** A copy with an id of its own. It goes to the same job, so all text stays. */

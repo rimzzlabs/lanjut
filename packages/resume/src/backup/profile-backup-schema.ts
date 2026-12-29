@@ -61,10 +61,12 @@ const backupLetterSchema = z.strictObject({
     address: z.string(),
   }),
   subject: z.string(),
+  subjectRole: optionalText,
   greeting: z.string(),
   body: z.string(),
   closing: z.string(),
   signature: z.string(),
+  ownSignature: z.boolean().optional(),
 });
 
 /** The version 3 application, from before the cover letters. */

@@ -4,12 +4,19 @@ import {
   applicationTitle,
   cloneLetterAsNew,
   createLetter,
+  headerName,
   letterFileName,
   matchResume,
   withLetterLanguage,
+  withSignedName,
 } from "../src/letter/create-letter";
 import { type CoverLetter, CURRENT_LETTER_VERSION } from "../src/letter/letter";
-import { isoDay, letterDate, parseIsoDay } from "../src/letter/letter-labels";
+import {
+  isoDay,
+  LETTER_LABELS,
+  letterDate,
+  parseIsoDay,
+} from "../src/letter/letter-labels";
 import {
   letterNeedsMigration,
   runLetterMigrations,
@@ -130,7 +137,7 @@ describe("matching the résumé again", () => {
   });
 
   it("keeps a signature that the person wrote", () => {
-    const letter = { ...fromResume(), signature: "J." };
+    const letter = { ...fromResume(), signature: "J.", ownSignature: true };
     expect(matchResume(letter, SEED_RESUME_FR).signature).toBe("J.");
   });
 });
@@ -207,5 +214,57 @@ describe("the letter ladder", () => {
     };
     expect(R.isError(runLetterMigrations(newer))).toBe(true);
     expect(R.isError(runLetterMigrations({ id: "x" }))).toBe(true);
+  });
+});
+
+describe("the words that Lanjut wrote", () => {
+  const named = (letter: ReturnType<typeof fromResume>, firstName: string) => {
+    const field = { kind: "plain" as const, value: firstName };
+    const fields = { ...letter.header.fields, firstName: field };
+    return withSignedName({
+      ...letter,
+      header: { ...letter.header, fields },
+    });
+  };
+  const forJob = () => ({
+    ...fromResume(),
+    subject: "Application for Platform engineer",
+    subjectRole: "Platform engineer",
+  });
+
+  it("signs with the name of the header while the person did not sign", () => {
+    const renamed = named(named(fromResume(), "J"), "Jo");
+    expect(renamed.signature).toMatch(/^Jo /);
+  });
+
+  it("keeps the person's signature when the name passes through it", () => {
+    const own = {
+      ...fromResume(),
+      signature: headerName(fromResume().header, "en"),
+      ownSignature: true,
+    };
+    expect(named(own, "Jo").signature).toBe(own.signature);
+  });
+
+  it("leaves a signature empty that the person emptied", () => {
+    const empty = { ...fromResume(), signature: "", ownSignature: true };
+    expect(named(empty, "Jo").signature).toBe("");
+    expect(matchResume(empty, SEED_RESUME_FR).signature).toBe("");
+    expect(withLetterLanguage(empty, "zh").signature).toBe("");
+  });
+
+  it("writes its subject again in the new language", () => {
+    const french = LETTER_LABELS.fr.subject("Platform engineer");
+    expect(withLetterLanguage(forJob(), "fr").subject).toBe(french);
+    expect(matchResume(forJob(), SEED_RESUME_FR).subject).toBe(french);
+    expect(
+      withLetterLanguage(withLetterLanguage(forJob(), "zh"), "en").subject,
+    ).toBe(forJob().subject);
+  });
+
+  it("keeps a subject that the person changed", () => {
+    const own = { ...forJob(), subject: "Application for Platform engineer 2" };
+    expect(withLetterLanguage(own, "fr").subject).toBe(own.subject);
+    expect(matchResume(own, SEED_RESUME_FR).subject).toBe(own.subject);
   });
 });

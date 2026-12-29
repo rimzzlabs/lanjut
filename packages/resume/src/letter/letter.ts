@@ -67,11 +67,15 @@ export interface CoverLetter extends LetterLook {
   recipient: LetterRecipient;
   /** The subject line, or empty. */
   subject: string;
+  /** The role that Lanjut wrote into the subject, to write that line again in another language. */
+  subjectRole?: string;
   greeting: string;
   /** Restricted rich text, like every text of a résumé. */
   body: JSONContent;
   closing: string;
   signature: string;
+  /** The person wrote or emptied the signature, so it no longer follows the name. */
+  ownSignature?: boolean;
   /** How many times the stored copy was written; see `Resume.revision`. */
   revision?: number;
   /** ISO 8601. */

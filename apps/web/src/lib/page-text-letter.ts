@@ -68,5 +68,9 @@ export function withLetterText(
     const recipient = { ...letter.recipient, [address.field]: value };
     return { ...letter, recipient };
   }
+  if (address.field === "signature") {
+    if (value === letter.signature) return letter;
+    return { ...letter, signature: value, ownSignature: true };
+  }
   return { ...letter, [address.field]: value };
 }

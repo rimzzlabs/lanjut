@@ -496,8 +496,8 @@ export function withPageText<T extends PageDocument>(
 
 /** The name under a letter follows the name in its header. */
 function signedAs<T extends PageDocument>(before: T, after: T): T {
-  if (!isLetter(before) || !isLetter(after)) return after;
-  return withSignedName(before, after) as T & typeof after;
+  if (before === after || !isLetter(after)) return after;
+  return withSignedName(after) as T & typeof after;
 }
 
 function withSectionText(

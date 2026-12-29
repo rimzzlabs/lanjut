@@ -4,6 +4,7 @@ import { createProfile } from "@lanjut/resume/profile";
 import { describe, expect, it } from "vitest";
 import { recipientRows, withHeldPlaces } from "@/components/letter/letter-held";
 import { letterToPreview } from "@/components/letter/letter-to-preview";
+import { withPageText } from "@/lib/page-text";
 import { withHeldLetter } from "@/lib/page-text-print";
 
 const LETTER: CoverLetter = {
@@ -51,5 +52,28 @@ describe("withHeldLetter", () => {
     expect(
       withHeldLetter(LETTER, { kind: "recipient", field: "company" }),
     ).toBe(LETTER);
+  });
+});
+
+describe("the signature", () => {
+  const signature = { kind: "letter", field: "signature" } as const;
+  const name = { kind: "name" } as const;
+  const type = (letter: CoverLetter, firstName: string) =>
+    withPageText(letter, name, { firstName, lastName: "" });
+
+  it("follows each letter of the name until the person signs", () => {
+    expect(type(type(LETTER, "A"), "Ana").signature).toBe("Ana");
+    const signed = withPageText(LETTER, signature, "Ana");
+    expect(type(type(signed, "Ana"), "Anabel").signature).toBe("Ana");
+  });
+
+  it("stays empty after the person emptied it", () => {
+    const emptied = withPageText(type(LETTER, "Ana"), signature, "");
+    expect(type(type(emptied, ""), "Jo").signature).toBe("");
+  });
+
+  it("is not the person's own after a visit that changed nothing", () => {
+    const named = type(LETTER, "Ana");
+    expect(withPageText(named, signature, "Ana")).toBe(named);
   });
 });

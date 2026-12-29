@@ -215,6 +215,19 @@ describe("profile backup letters", () => {
     );
   });
 
+  it("remembers who wrote the subject and the signature", () => {
+    const own = { ...letter("l-1"), signature: "", ownSignature: true };
+    const read = A.getUnsafe(
+      readBack({ ...backup, letters: [own] }).letters,
+      0,
+    );
+    expect(read).toMatchObject({
+      subjectRole: "Platform engineer",
+      signature: "",
+      ownSignature: true,
+    });
+  });
+
   it("keeps the link from an application to its letter", () => {
     const linked = { ...application("a-1"), letterId: "l-1" };
     const read = readBack({ ...backup, applications: [linked] });

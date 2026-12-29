@@ -37,10 +37,12 @@ export function encodeLetter(
     date: letter.date,
     recipient: letter.recipient,
     subject: letter.subject,
+    subjectRole: letter.subjectRole,
     greeting: letter.greeting,
     body: tiptapToMarkdown(letter.body),
     closing: letter.closing,
     signature: letter.signature,
+    ownSignature: letter.ownSignature,
   };
 }
 
@@ -70,10 +72,12 @@ export function decodeLetter(
     date: item.date,
     recipient: item.recipient,
     subject: item.subject,
+    subjectRole: item.subjectRole,
     greeting: item.greeting,
     body: markdownToTiptap(item.body),
     closing: item.closing,
     signature: item.signature,
+    ownSignature: item.ownSignature,
     createdAt: item.createdAt,
     updatedAt: item.updatedAt,
   };
