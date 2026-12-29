@@ -735,6 +735,13 @@ it at `56ch`.
   GitHub call, its button. Every picture frame on the page takes
   `pointer-events-none select-none`, so a drawn switch, tab, or field never takes a
   click.
+- Compare (`landing-compare.astro`, `landing-compare-row.astro`): Lanjut beside
+  "typical paid builders", with no company named. The heading sits on the left,
+  centered against the table from `lg`. The table is a real `<table>` of eight rows.
+  The Lanjut column is the one tinted part (`bg-primary/6`, rounded at its top and
+  bottom), and each of its cells starts with the checklist's filled check in
+  `primary-ink`. The other column is muted text with no icon, and every claim in it
+  is hedged ("often", "usually"). A note under the table says that plans differ.
 - Local (`landing-local.astro`): the one dark band on the page, full width, on
   `--ink` in both themes. On the left the promise ("The only sign-up form is your
   CV."), its body at 70% white, and an outline button to `/privacy` with no icon. On

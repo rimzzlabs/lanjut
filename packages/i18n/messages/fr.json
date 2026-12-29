@@ -185,7 +185,7 @@
         "2_0_0": [
           {
             "title": "Un nouveau look",
-            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil, plus rapide à charger et fluide au défilement, même sur téléphone. Les pages changent plus en douceur pendant que vous travaillez."
+            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil, plus rapide à charger et fluide au défilement, même sur téléphone. Les pages changent plus en douceur pendant que vous travaillez. La page d’accueil montre aussi comment Lanjut se compare aux outils payants typiques."
           },
           {
             "title": "Des modèles pour votre métier",
@@ -1931,6 +1931,58 @@
         "license": "Licence AGPL-3.0"
       },
       "openSourceCta": "Voir le code sur GitHub"
+    },
+    "compare": {
+      "heading": "Ce que vous payez ailleurs, gratuit ici",
+      "body": "Beaucoup d’outils vous laissent rédiger gratuitement, puis font payer le téléchargement. Pas Lanjut.",
+      "note": "Les offres varient d’un outil à l’autre. Ce tableau montre ce qui est courant.",
+      "columns": {
+        "feature": "Fonction",
+        "lanjut": "Lanjut",
+        "others": "Outils payants typiques"
+      },
+      "rows": {
+        "account": {
+          "label": "Compte",
+          "lanjut": "Inutile",
+          "others": "Souvent obligatoire"
+        },
+        "pdf": {
+          "label": "Téléchargement PDF",
+          "lanjut": "Gratuit, à chaque fois",
+          "others": "Souvent réservé à l’offre payante"
+        },
+        "formats": {
+          "label": "Word et texte brut",
+          "lanjut": "Gratuit",
+          "others": "Souvent payant, ou absent"
+        },
+        "watermark": {
+          "label": "Filigrane",
+          "lanjut": "Jamais",
+          "others": "Fréquent sur les offres gratuites"
+        },
+        "storage": {
+          "label": "Où vit votre CV",
+          "lanjut": "Sur votre appareil",
+          "others": "En général sur leurs serveurs"
+        },
+        "offline": {
+          "label": "Hors ligne",
+          "lanjut": "Oui, après la première visite",
+          "others": "Rarement"
+        },
+        "source": {
+          "label": "Code source",
+          "lanjut": "Ouvert (AGPL)",
+          "others": "Généralement fermé"
+        },
+        "price": {
+          "label": "Prix",
+          "lanjut": "Gratuit",
+          "others": "Souvent un abonnement"
+        }
+      }
     },
     "closeHeading": "Lanjut ?",
     "closeNote": "En indonésien, lanjut veut dire « on continue ».",

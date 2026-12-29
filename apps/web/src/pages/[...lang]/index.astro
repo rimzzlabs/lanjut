@@ -3,6 +3,7 @@ import { type Locale, localeStaticPaths } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
 import LandingAtsRead from "@/components/landing/landing-ats-read.astro";
 import LandingClosure from "@/components/landing/landing-closure.astro";
+import LandingCompare from "@/components/landing/landing-compare.astro";
 import LandingFaq from "@/components/landing/landing-faq.astro";
 import LandingFeatures from "@/components/landing/landing-features.astro";
 import LandingFooter from "@/components/landing/landing-footer.astro";
@@ -56,6 +57,7 @@ const structuredData = homeStructuredData(
     <LandingMarquee locale={locale} />
     <LandingAtsRead locale={locale} />
     <LandingFeatures locale={locale} pathname={pathname} />
+    <LandingCompare locale={locale} />
     <LandingLocal locale={locale} />
     <LandingMarkdown locale={locale} />
     <LandingGuides locale={locale} />

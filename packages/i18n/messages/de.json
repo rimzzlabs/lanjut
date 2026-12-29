@@ -185,7 +185,7 @@
         "2_0_0": [
           {
             "title": "Ein frischer neuer Look",
-            "description": "Lanjut hat ein neues Blau, ein neues Logo und eine neue Startseite, die schneller lädt und auch auf dem Handy flüssig scrollt. Auch beim Arbeiten bewegen sich die Seiten geschmeidiger."
+            "description": "Lanjut hat ein neues Blau, ein neues Logo und eine neue Startseite, die schneller lädt und auch auf dem Handy flüssig scrollt. Auch beim Arbeiten bewegen sich die Seiten geschmeidiger. Die Startseite zeigt außerdem, wie sich Lanjut von typischen Bezahl-Tools unterscheidet."
           },
           {
             "title": "Vorlagen für dein Fachgebiet",
@@ -1931,6 +1931,58 @@
         "license": "AGPL-3.0-Lizenz"
       },
       "openSourceCta": "Code auf GitHub ansehen"
+    },
+    "compare": {
+      "heading": "Was du anderswo bezahlst, hier kostenlos",
+      "body": "Viele Lebenslauf-Tools lassen dich kostenlos schreiben und verlangen Geld beim Download. Lanjut nicht.",
+      "note": "Die Angebote unterscheiden sich von Tool zu Tool. Die Tabelle zeigt, was üblich ist.",
+      "columns": {
+        "feature": "Funktion",
+        "lanjut": "Lanjut",
+        "others": "Typische Bezahl-Tools"
+      },
+      "rows": {
+        "account": {
+          "label": "Konto",
+          "lanjut": "Nicht nötig",
+          "others": "Meist Pflicht"
+        },
+        "pdf": {
+          "label": "PDF-Download",
+          "lanjut": "Kostenlos, jedes Mal",
+          "others": "Oft nur im Bezahl-Abo"
+        },
+        "formats": {
+          "label": "Word und reiner Text",
+          "lanjut": "Kostenlos",
+          "others": "Oft kostenpflichtig oder fehlt"
+        },
+        "watermark": {
+          "label": "Wasserzeichen",
+          "lanjut": "Nie",
+          "others": "Häufig im Gratis-Tarif"
+        },
+        "storage": {
+          "label": "Wo dein Lebenslauf liegt",
+          "lanjut": "Auf deinem Gerät",
+          "others": "Meist auf ihren Servern"
+        },
+        "offline": {
+          "label": "Offline nutzbar",
+          "lanjut": "Ja, nach dem ersten Besuch",
+          "others": "Selten"
+        },
+        "source": {
+          "label": "Quellcode",
+          "lanjut": "Offen (AGPL)",
+          "others": "Meist geschlossen"
+        },
+        "price": {
+          "label": "Preis",
+          "lanjut": "Kostenlos",
+          "others": "Oft ein Abo"
+        }
+      }
     },
     "closeHeading": "Lanjut?",
     "closeNote": "Auf Indonesisch heißt „lanjut“: weitermachen.",

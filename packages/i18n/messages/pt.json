@@ -185,7 +185,7 @@
         "2_0_0": [
           {
             "title": "Um visual todo novo",
-            "description": "O Lanjut tem uma nova cor azul, um novo logotipo e uma nova página inicial, que carrega mais rápido e rola com fluidez, até no celular. As páginas se movem com mais suavidade enquanto você trabalha."
+            "description": "O Lanjut tem uma nova cor azul, um novo logotipo e uma nova página inicial, que carrega mais rápido e rola com fluidez, até no celular. As páginas se movem com mais suavidade enquanto você trabalha. A página inicial também mostra como o Lanjut se compara aos criadores pagos típicos."
           },
           {
             "title": "Modelos para a sua área",
@@ -1931,6 +1931,58 @@
         "license": "Licença AGPL-3.0"
       },
       "openSourceCta": "Ver o código no GitHub"
+    },
+    "compare": {
+      "heading": "O que você paga em outros lugares, grátis aqui",
+      "body": "Muitos criadores deixam você escrever de graça e cobram no download. O Lanjut não.",
+      "note": "Os planos mudam de um criador para outro. Esta tabela mostra o que é comum.",
+      "columns": {
+        "feature": "Recurso",
+        "lanjut": "Lanjut",
+        "others": "Criadores pagos típicos"
+      },
+      "rows": {
+        "account": {
+          "label": "Conta",
+          "lanjut": "Não precisa",
+          "others": "Geralmente obrigatória"
+        },
+        "pdf": {
+          "label": "Download em PDF",
+          "lanjut": "Grátis, sempre",
+          "others": "Muitas vezes exige um plano pago"
+        },
+        "formats": {
+          "label": "Word e texto simples",
+          "lanjut": "Grátis",
+          "others": "Muitas vezes pago, ou inexistente"
+        },
+        "watermark": {
+          "label": "Marca d’água",
+          "lanjut": "Nunca",
+          "others": "Comum nos planos grátis"
+        },
+        "storage": {
+          "label": "Onde seu currículo fica",
+          "lanjut": "No seu dispositivo",
+          "others": "Geralmente nos servidores deles"
+        },
+        "offline": {
+          "label": "Funciona offline",
+          "lanjut": "Sim, após a primeira visita",
+          "others": "Raramente"
+        },
+        "source": {
+          "label": "Código-fonte",
+          "lanjut": "Aberto (AGPL)",
+          "others": "Geralmente fechado"
+        },
+        "price": {
+          "label": "Preço",
+          "lanjut": "Grátis",
+          "others": "Muitas vezes, uma assinatura"
+        }
+      }
     },
     "closeHeading": "Lanjut?",
     "closeNote": "Em indonésio, lanjut significa seguir em frente.",

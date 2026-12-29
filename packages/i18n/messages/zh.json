@@ -185,7 +185,7 @@
         "2_0_0": [
           {
             "title": "全新的外观",
-            "description": "Lanjut 换上了新的蓝色、新的标志和新的首页。首页加载更快，滚动更流畅，手机上也一样。你操作时，页面切换也更顺滑。"
+            "description": "Lanjut 换上了新的蓝色、新的标志和新的首页。首页加载更快，滚动更流畅，手机上也一样。你操作时，页面切换也更顺滑。首页还列出了 Lanjut 与常见付费工具的对比。"
           },
           {
             "title": "适合你所在领域的模板",
@@ -1931,6 +1931,58 @@
         "license": "AGPL-3.0 许可证"
       },
       "openSourceCta": "在 GitHub 上查看代码"
+    },
+    "compare": {
+      "heading": "别处收费，这里免费。",
+      "body": "许多简历工具让你免费编辑，到下载时才收费。Lanjut 不会。",
+      "note": "各家工具的方案不尽相同，本表列出的是常见情况。",
+      "columns": {
+        "feature": "功能",
+        "lanjut": "Lanjut",
+        "others": "常见付费工具"
+      },
+      "rows": {
+        "account": {
+          "label": "账号",
+          "lanjut": "无需注册",
+          "others": "通常必须注册"
+        },
+        "pdf": {
+          "label": "下载 PDF",
+          "lanjut": "每次都免费",
+          "others": "常需付费方案"
+        },
+        "formats": {
+          "label": "Word 和纯文本",
+          "lanjut": "免费",
+          "others": "常需付费，或不提供"
+        },
+        "watermark": {
+          "label": "水印",
+          "lanjut": "从不添加",
+          "others": "免费方案中常见"
+        },
+        "storage": {
+          "label": "简历存放位置",
+          "lanjut": "你的设备上",
+          "others": "通常在对方服务器上"
+        },
+        "offline": {
+          "label": "离线使用",
+          "lanjut": "可以，首次访问之后",
+          "others": "很少支持"
+        },
+        "source": {
+          "label": "源代码",
+          "lanjut": "开源（AGPL）",
+          "others": "通常不公开"
+        },
+        "price": {
+          "label": "价格",
+          "lanjut": "免费",
+          "others": "常为订阅制"
+        }
+      }
     },
     "closeHeading": "Lanjut？",
     "closeNote": "在印尼语中，lanjut 的意思是继续前进。",

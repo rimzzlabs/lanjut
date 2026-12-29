@@ -185,7 +185,7 @@
         "2_0_0": [
           {
             "title": "A fresh new look",
-            "description": "Lanjut has a new blue color, a new logo, and a new home page that loads faster and scrolls smoothly, even on a phone. Pages move more smoothly as you work."
+            "description": "Lanjut has a new blue color, a new logo, and a new home page that loads faster and scrolls smoothly, even on a phone. Pages move more smoothly as you work. The home page also shows how Lanjut compares with typical paid builders."
           },
           {
             "title": "Templates for your field",
@@ -1931,6 +1931,58 @@
         "license": "AGPL-3.0 license"
       },
       "openSourceCta": "See the code on GitHub"
+    },
+    "compare": {
+      "heading": "What you pay for elsewhere, free here",
+      "body": "Many builders let you write for free and charge at the download. Lanjut does not.",
+      "note": "Plans differ from one builder to the next. This table shows what is common.",
+      "columns": {
+        "feature": "Feature",
+        "lanjut": "Lanjut",
+        "others": "Typical paid builders"
+      },
+      "rows": {
+        "account": {
+          "label": "Account",
+          "lanjut": "Not needed",
+          "others": "Usually required"
+        },
+        "pdf": {
+          "label": "PDF download",
+          "lanjut": "Free, every time",
+          "others": "Often needs a paid plan"
+        },
+        "formats": {
+          "label": "Word and plain text",
+          "lanjut": "Free",
+          "others": "Often paid, or missing"
+        },
+        "watermark": {
+          "label": "Watermark",
+          "lanjut": "Never",
+          "others": "Common on free plans"
+        },
+        "storage": {
+          "label": "Where your CV lives",
+          "lanjut": "On your device",
+          "others": "Usually on their servers"
+        },
+        "offline": {
+          "label": "Works offline",
+          "lanjut": "Yes, after the first visit",
+          "others": "Rarely"
+        },
+        "source": {
+          "label": "Source code",
+          "lanjut": "Open (AGPL)",
+          "others": "Usually closed"
+        },
+        "price": {
+          "label": "Price",
+          "lanjut": "Free",
+          "others": "Often a subscription"
+        }
+      }
     },
     "closeHeading": "Lanjut?",
     "closeNote": "In Indonesian, lanjut means keep going.",
