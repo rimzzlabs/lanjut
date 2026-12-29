@@ -1,4 +1,5 @@
-import type { Entry, Field, Resume } from "@lanjut/resume";
+import type { Entry, Field, Resume, Section } from "@lanjut/resume";
+import { FIELD_SAMPLES } from "@lanjut/resume/field-samples";
 import { headerLinks } from "@lanjut/resume/header-links";
 import { importResumeFromPdf } from "@lanjut/resume/import";
 import { SAMPLE_RESUMES } from "@lanjut/resume/samples";
@@ -17,6 +18,8 @@ const NOT_PRINTED: Partial<Record<TemplateId, ReadonlyArray<string>>> = {
 };
 
 type FieldTexts = Record<string, string>;
+
+const CJK = "[\\p{Script=Han}\\u3000-\\u303f\\uff00-\\uffef]";
 
 function richText(node: unknown): string {
   if (!G.isObject(node)) return "";
@@ -38,6 +41,8 @@ function comparable(field: Field | undefined): string {
     S.replaceByRe(/https?:\/\//g, ""),
     S.replaceByRe(/\/(?=\s|$)/g, ""),
     S.replaceByRe(/\s+/g, " "),
+    // Chinese sets paragraphs apart with no space between characters.
+    S.replaceByRe(new RegExp(`(?<=${CJK}) (?=${CJK})`, "gu"), ""),
     S.trim,
     S.toLowerCase,
   );
@@ -156,7 +161,15 @@ function linkErrors(
   return [`${label}: header links "${want}" came back as "${got}"`];
 }
 
-async function roundTrip(
+// A résumé holds one section of each type, except custom sections, which go
+// by their title. Templates may print a heading in capitals.
+function sameSection(expected: Section, actual: Section): boolean {
+  if (expected.type !== actual.type) return false;
+  if (expected.type !== "custom") return true;
+  return S.toLowerCase(expected.title) === S.toLowerCase(actual.title);
+}
+
+async function importErrors(
   takumi: TakumiRenderer,
   template: TemplateId,
   sample: Resume,
@@ -182,7 +195,7 @@ async function roundTrip(
         expected: section.entries,
         actual: pipe(
           result.resume.sections,
-          A.find((other) => other.type === section.type),
+          A.find((other) => sameSection(section, other)),
           O.mapWithDefault(
             [] as ReadonlyArray<Entry>,
             (other) => other.entries,
@@ -193,6 +206,16 @@ async function roundTrip(
       }),
     ),
   );
+  return errors;
+}
+
+async function roundTrip(
+  takumi: TakumiRenderer,
+  template: TemplateId,
+  sample: Resume,
+): Promise<ReadonlyArray<string>> {
+  const errors = await importErrors(takumi, template, sample);
+  const label = `IMPORT round trip (${template}, ${sample.language})`;
   console.log(
     `${label}: ${A.isEmpty(errors) ? "every printed field comes back" : "FAILED"}`,
   );
@@ -204,6 +227,36 @@ async function roundTrip(
  * compares every field the template prints. Text formatting such as bold is
  * not compared: a PDF's text layer does not carry it.
  */
+// The PDFs of the other fields' samples that must import whole. The importer
+// still misses a few of their sections, so this counts instead of failing on
+// each gap. Raise it when the count goes up. Never lower it.
+const FIELD_IMPORT_FLOOR = 893;
+
+const FIELD_SAMPLE_LIST: ReadonlyArray<Resume> = pipe(
+  D.toPairs(FIELD_SAMPLES),
+  A.reject(([field]) => field === "software"),
+  A.flatMap(([, samples]) => D.values(samples)),
+);
+
+async function fieldImportFailure(
+  takumi: TakumiRenderer,
+): Promise<ReadonlyArray<string>> {
+  const results = await Promise.all(
+    A.flatMap(TEMPLATES, (summary) =>
+      A.map(FIELD_SAMPLE_LIST, (sample) =>
+        importErrors(takumi, summary.id, sample),
+      ),
+    ),
+  );
+  const whole = pipe(results, A.filter(A.isEmpty), A.length);
+  const total = A.length(results);
+  console.log(`IMPORT field samples: ${whole} of ${total} PDFs import whole`);
+  if (whole >= FIELD_IMPORT_FLOOR) return [];
+  return [
+    `IMPORT field samples: ${whole} of ${total} PDFs import whole, below the floor of ${FIELD_IMPORT_FLOOR}`,
+  ];
+}
+
 export async function runImportChecks(): Promise<ReadonlyArray<string>> {
   const takumi = await loadTakumiRenderer();
   try {
@@ -214,7 +267,7 @@ export async function runImportChecks(): Promise<ReadonlyArray<string>> {
         ),
       ),
     );
-    return A.flat(errors);
+    return A.concat(A.flat(errors), await fieldImportFailure(takumi));
   } finally {
     await takumi.close();
   }

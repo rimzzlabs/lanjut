@@ -229,7 +229,7 @@
           },
           {
             "title": "Fehlerbehebungen",
-            "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Im Code-Modus wird fetter oder kursiver Text direkt vor einem chinesischen Zeichen jetzt wieder fett oder kursiv gelesen."
+            "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Im Code-Modus wird fetter oder kursiver Text direkt vor einem chinesischen Zeichen jetzt wieder fett oder kursiv gelesen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz."
           }
         ],
         "1_8_4": [

@@ -27,6 +27,7 @@ export async function importResumeFromPdf(
       options,
       extracted.links,
       extracted.source,
+      extracted.lineStyles,
     ),
   };
 }

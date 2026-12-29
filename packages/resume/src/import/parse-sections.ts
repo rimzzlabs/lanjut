@@ -22,6 +22,7 @@ import type { TemplateId } from "../templates";
 import type { HeadingMatch } from "./headings";
 import { findUrls, type PdfLink, urlKey } from "./links";
 import {
+  CUSTOM_LIST_KEYS,
   type DatedKeys,
   datedEntry,
   EDUCATION_KEYS,
@@ -30,7 +31,11 @@ import {
   plainIfPresent,
   subjectDated,
 } from "./parse-entry-fields";
-import { splitExperienceEntries, splitItems } from "./parse-entry-split";
+import {
+  findDateRange,
+  splitExperienceEntries,
+  splitItems,
+} from "./parse-entry-split";
 import {
   BULLET_RE,
   isLinkLine,
@@ -372,12 +377,16 @@ function attachUrl(acc: CertificateFill, line: string): CertificateFill {
 const CERTIFICATE_WORDS =
   /\b(?:certified|certificate|certification|associate|professional|specialist|developer|engineer|architect|administrator|practitioner|fundamentals|expert)\b/i;
 
+// Words of a body that issues certificates. They win over a certificate word:
+// "TensorFlow Certification Program" issues the certificate.
+const ISSUER_WORDS =
+  /\b(?:program|programme|programa|programm|institute|instituto|institut|board|council|academy|association|asociación|society|sociedad|colegio|foundation|alliance|department|ministry|authority)\b|项目|协会|学会/iu;
+
 function looksLikeIssuer(text: string): boolean {
-  return (
-    !/\d/.test(text) &&
-    !CERTIFICATE_WORDS.test(text) &&
-    pipe(text, S.splitByRe(/\s+/), A.length) <= 6
-  );
+  const words = pipe(text, S.splitByRe(/\s+/), A.length);
+  if (/\d/.test(text)) return false;
+  if (ISSUER_WORDS.test(text)) return words <= 10;
+  return !CERTIFICATE_WORDS.test(text) && words <= 6;
 }
 
 /**
@@ -516,11 +525,11 @@ function fillSection(
 }
 
 // A custom section keeps its link lines: a "Links" section is all links.
-function customSection(
+function richCustomSection(
   heading: HeadingMatch,
   lines: ReadonlyArray<string>,
   links: ReadonlyArray<PdfLink>,
-) {
+): Section {
   const custom = createCustomSection("rich", heading.title);
   const entries = A.updateAt(custom.entries, 0, (entry) => ({
     ...entry,
@@ -529,14 +538,38 @@ function customSection(
   return { ...custom, entries };
 }
 
+/**
+ * A custom section with dates is the list variant: awards, publications,
+ * talks, each with a title, a subtitle, and dates, as an experience entry. One
+ * with no dates stays one block of text. Its leftovers are the link lines
+ * that no entry took.
+ */
+function customSection(
+  heading: HeadingMatch,
+  lines: ReadonlyArray<string>,
+  context: ParseContext,
+): SectionFill {
+  if (findDateRange(lines) === null) {
+    return {
+      section: richCustomSection(heading, lines, context.links),
+      leftovers: [],
+    };
+  }
+  const list = { ...createCustomSection("list", heading.title), entries: [] };
+  return fillDated(list, lines, CUSTOM_LIST_KEYS, context);
+}
+
 export function fillBlock(context: ParseContext) {
   return (state: ParseState, block: Block): ParseState => {
     const { heading, lines } = block;
     if (heading === null) return state;
     if (heading.type === "custom") {
-      const custom = customSection(heading, lines, context.links);
-      const sections = A.append(state.resume.sections, custom);
-      return { ...state, resume: { ...state.resume, sections } };
+      const custom = customSection(heading, lines, context);
+      const sections = A.append(state.resume.sections, custom.section);
+      return {
+        resume: { ...state.resume, sections },
+        leftovers: A.concat(state.leftovers, custom.leftovers),
+      };
     }
     const type = heading.type;
     const target = A.find(state.resume.sections, (s) => s.type === type);

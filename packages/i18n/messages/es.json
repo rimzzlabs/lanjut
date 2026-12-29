@@ -229,7 +229,7 @@
           },
           {
             "title": "Corrección de errores",
-            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. En el modo código, el texto en negrita o cursiva justo antes de un carácter chino ahora se vuelve a leer en negrita o cursiva."
+            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. En el modo código, el texto en negrita o cursiva justo antes de un carácter chino ahora se vuelve a leer en negrita o cursiva. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio."
           }
         ],
         "1_8_4": [

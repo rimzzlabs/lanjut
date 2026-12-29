@@ -1,4 +1,4 @@
-import { A, G, O, pipe, S } from "@mobily/ts-belt";
+import { A, D, G, O, pipe, S } from "@mobily/ts-belt";
 import { getDocumentProxy } from "unpdf";
 import { templateOfCreator } from "../pdf-source";
 import type { TemplateId } from "../templates";
@@ -9,6 +9,11 @@ export type ExtractResult =
       ok: true;
       text: string;
       links: ReadonlyArray<PdfLink>;
+      /**
+       * Each line's font and size, as `lineStyle` writes it, by its text. A
+       * text printed in two styles maps to "", since its style is unknown.
+       */
+      lineStyles: Readonly<Record<string, string>>;
       /** The template that made the PDF, when Lanjut made it. */
       source?: TemplateId;
     }
@@ -25,16 +30,18 @@ interface PlacedText {
   right: number;
   y: number;
   hasEOL: boolean;
+  /** The run's font and size, such as `g_d0_f1 12`. */
+  style: string;
 }
 
-/** A line as textLines writes it, with the runs it is made of. */
+/** A line of text, with the runs it is made of. */
 interface PlacedLine {
   text: string;
   runs: ReadonlyArray<PlacedText>;
 }
 
 interface PageRead {
-  lines: ReadonlyArray<string>;
+  lines: ReadonlyArray<PlacedLine>;
   links: ReadonlyArray<PdfLink>;
 }
 
@@ -44,6 +51,8 @@ function placedText(item: unknown): PlacedText | undefined {
   }
   const { str, transform } = item as { str: string; transform: number[] };
   const width = Number((item as { width?: number }).width ?? 0);
+  const font = String((item as { fontName?: unknown }).fontName ?? "");
+  const size = Math.round(Math.hypot(transform[0], transform[1]) * 10) / 10;
   return {
     str,
     // The middle of the run's baseline, which lies inside a link's rectangle.
@@ -52,6 +61,7 @@ function placedText(item: unknown): PlacedText | undefined {
     right: transform[4] + width,
     y: transform[5] + 1,
     hasEOL: Boolean((item as { hasEOL?: boolean }).hasEOL),
+    style: `${font} ${size}`,
   };
 }
 
@@ -59,25 +69,12 @@ function lineText(text: string): string {
   return pipe(text, S.replaceByRe(/\s+/g, " "), S.trim);
 }
 
-function textLines(items: ReadonlyArray<PlacedText>): ReadonlyArray<string> {
-  return pipe(
-    A.reduce(
-      items,
-      "",
-      (acc, item) => acc + item.str + (item.hasEOL ? "\n" : ""),
-    ),
-    S.split("\n"),
-    A.map(lineText),
-    A.reject(S.isEmpty),
-  );
-}
-
 interface LineGroups {
   done: ReadonlyArray<ReadonlyArray<PlacedText>>;
   open: ReadonlyArray<PlacedText>;
 }
 
-/** The same lines as textLines, each with its runs. */
+/** The page's lines, split where pdf.js ends one, each with its runs. */
 function placedLines(
   items: ReadonlyArray<PlacedText>,
 ): ReadonlyArray<PlacedLine> {
@@ -201,7 +198,32 @@ async function readPage(page: PdfPage): Promise<PageRead> {
     page.getAnnotations(),
   ]);
   const items = A.filterMap(content.items, placedText);
-  return { lines: textLines(items), links: pageLinks(annotations, items) };
+  return { lines: placedLines(items), links: pageLinks(annotations, items) };
+}
+
+/** The style of a line's longest run, which carries most of its text. */
+function lineStyle(line: PlacedLine): string {
+  return pipe(
+    line.runs,
+    A.sort((a, b) => S.length(b.str) - S.length(a.str)),
+    A.head,
+    O.mapWithDefault("", (run) => run.style),
+  );
+}
+
+function stylesByText(
+  lines: ReadonlyArray<PlacedLine>,
+): Readonly<Record<string, string>> {
+  return D.map(
+    A.groupBy(lines, (line) => line.text) as Record<
+      string,
+      ReadonlyArray<PlacedLine>
+    >,
+    (group) => {
+      const styles = A.uniq(A.map(group, lineStyle));
+      return A.length(styles) === 1 ? O.getWithDefault(A.head(styles), "") : "";
+    },
+  );
 }
 
 async function creatorOf(pdf: PdfDocument): Promise<string | undefined> {
@@ -220,9 +242,10 @@ async function readDocument(pdf: PdfDocument): Promise<ExtractResult> {
     ),
     creatorOf(pdf),
   ]);
+  const lines = A.flatMap(pages, (page) => page.lines);
   const text = pipe(
-    pages,
-    A.flatMap((page) => page.lines),
+    lines,
+    A.map((line) => line.text),
     A.join("\n"),
     S.trim,
   );
@@ -231,6 +254,7 @@ async function readDocument(pdf: PdfDocument): Promise<ExtractResult> {
     ok: true,
     text,
     links: A.flatMap(pages, (page) => page.links),
+    lineStyles: stylesByText(lines),
     source: templateOfCreator(creator),
   };
 }

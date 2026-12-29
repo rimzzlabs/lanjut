@@ -1,5 +1,6 @@
-import { A, O, pipe, S } from "@mobily/ts-belt";
+import { A, G, O, pipe, S } from "@mobily/ts-belt";
 import {
+  createCustomEntry,
   createEmptyEntry,
   type Entry,
   type FieldKey,
@@ -27,8 +28,24 @@ function isSubtitleLine(line: O.Option<string>): line is string {
     return false;
   }
   const stripped = stripDateRange(line);
+  const words = pipe(stripped, S.splitByRe(/\s+/), A.length);
+  // A long name still reads as a name, not a sentence: a school with its
+  // place, "Midwest School of Art and Design, Chicago, IL", or a conference,
+  // "Annual Meeting of the Society for Aquatic Sciences".
   return (
-    S.isNotEmpty(stripped) && pipe(stripped, S.splitByRe(/\s+/), A.length) <= 7
+    S.isNotEmpty(stripped) &&
+    (words <= 7 ||
+      (words <= 12 &&
+        (hasLocationTail(stripped) || !/[.!?。！？]$/.test(stripped))))
+  );
+}
+
+function isTitleLine(line: O.Option<string>): line is string {
+  return (
+    O.isSome(line) &&
+    S.isNotEmpty(S.trim(line)) &&
+    !BULLET_RE.test(line) &&
+    !DATE_RANGE_RE.test(line)
   );
 }
 
@@ -66,8 +83,10 @@ export function entryLayout(
 export function subjectDated(layout: EntryLayout): SubjectDated {
   return (line, above) => {
     const stripped = stripDateRange(line);
-    if (S.isEmpty(stripped) || !isSubtitleLine(above)) return false;
-    if (layout.datesOnSubject) return true;
+    if (S.isEmpty(stripped)) return false;
+    // The title above can run long, as a publication's does.
+    if (layout.datesOnSubject) return isTitleLine(above);
+    if (!isSubtitleLine(above)) return false;
     return (
       layout.withLocation &&
       hasLocationTail(stripped) &&
@@ -124,6 +143,19 @@ function extractEntryHeader(
   );
   const before = A.get(lines, dateIdx - 1);
   const after = A.get(lines, dateIdx + 1);
+  // A title that wraps pushes its dates onto a line of their own, below it.
+  if (title === undefined && isTitleLine(before)) {
+    const subtitle = isSubtitleLine(after) ? S.trim(after) : undefined;
+    const taken = subtitle === undefined ? 1 : 2;
+    return {
+      title: S.trim(before),
+      subtitle,
+      descLines: A.filterWithIndex(
+        lines,
+        (idx) => idx < dateIdx - 1 || idx > dateIdx + taken - 1,
+      ),
+    };
+  }
   const dated = A.get(lines, dateIdx);
   const datedIsSubject =
     title !== undefined &&
@@ -193,18 +225,44 @@ const WORKPLACE_WORDS = new Set([
   "现场办公",
 ]);
 
-// A Chinese place name: "北京", "纽约", "乌鲁木齐".
-const CHINESE_PLACE_RE = /^\p{Script=Han}{2,4}$/u;
+// A Chinese place name, alone or with its province after a full-width comma:
+// "北京", "乌鲁木齐", "广州，广东".
+const CHINESE_PLACE_RE = /^\p{Script=Han}{2,4}(?:，\p{Script=Han}{2,4})*$/u;
+
+// "Co." ends a company name, but "CO" in capitals is Colorado.
+function isCompanySuffix(segment: string): boolean {
+  const word = pipe(segment, S.toLowerCase, S.replaceByRe(/\./g, ""));
+  if (word === "co") return segment !== "CO";
+  return COMPANY_SUFFIXES.has(word);
+}
+
+// Words of an institution or its part, never of a place: "Unicamp, Instituto
+// de Geociências, Campinas, Brasil" ends in a two-part place.
+const INSTITUTION_WORDS =
+  /\b(?:institute|instituto|institut|department|departamento|departement|faculty|facultad|faculdade|fakultät|faculté|school|escuela|escola|schule|university|universidad|universidade|universität|université|college|laboratory|laboratorio|labor|hospital|klinik|clinic|clínica)\b/iu;
 
 function isLocationSegment(segment: string): boolean {
   return (
-    /^[A-Z\p{Script=Han}]/u.test(segment) &&
+    !INSTITUTION_WORDS.test(segment) &&
+    /^[\p{Lu}\p{Script=Han}]/u.test(segment) &&
     !/\d/.test(segment) &&
     !S.includes(segment, "&") &&
     pipe(segment, S.splitByRe(/\s+/), A.length) <= 3 &&
-    !COMPANY_SUFFIXES.has(
-      pipe(segment, S.toLowerCase, S.replaceByRe(/\./g, "")),
-    )
+    !isCompanySuffix(segment)
+  );
+}
+
+/**
+ * A city alone after the company: one or two words, each capitalized, as in
+ * "Studio Elbe, Hamburg" or "Agencia Palermo, Buenos Aires". A part of the
+ * company has more words or a small word between them: "Unicamp, Instituto
+ * de Geociências".
+ */
+function isCity(segment: string): boolean {
+  const words = S.splitByRe(segment, /\s+/);
+  return (
+    A.length(words) <= 2 &&
+    A.every(words, (word) => G.isString(word) && /^\p{Lu}/u.test(word))
   );
 }
 
@@ -213,10 +271,14 @@ function isLocationSegment(segment: string): boolean {
  * Exports join the company or institution with its location by ", ", but both
  * halves can hold commas themselves, so a tail is only taken when it clearly
  * reads as a place: a multi-part "City, Region[, Country]" tail, a region
- * code, or a workplace word such as Remote. Anything ambiguous stays in the
- * subject, which is the pre-split behavior.
+ * code, or a workplace word such as Remote. With `takesCity`, a city alone
+ * counts too. Anything ambiguous stays in the subject, which is the pre-split
+ * behavior.
  */
-function splitSubtitleLocation(subtitle: string): {
+function splitSubtitleLocation(
+  subtitle: string,
+  takesCity = false,
+): {
   subject: string;
   location?: string;
 } {
@@ -236,7 +298,10 @@ function splitSubtitleLocation(subtitle: string): {
       const isWorkplaceWord = WORKPLACE_WORDS.has(S.toLowerCase(only));
       const isRegionCode = /^[A-Z]{2,3}$/.test(only);
       const isChinesePlace = CHINESE_PLACE_RE.test(only);
-      if (!isWorkplaceWord && !isRegionCode && !isChinesePlace) continue;
+      const cityAlone = takesCity && isCity(only);
+      if (!isWorkplaceWord && !isRegionCode && !isChinesePlace && !cityAlone) {
+        continue;
+      }
     }
     return {
       subject: pipe(segments, A.take(A.length(segments) - take), A.join(", ")),
@@ -255,7 +320,8 @@ interface SubtitleTarget {
 function subtitleFields(target: SubtitleTarget): Fields {
   const { key, subtitle, withLocation } = target;
   if (!withLocation) return { [key]: plain(subtitle) };
-  const { subject, location } = splitSubtitleLocation(subtitle);
+  // The subject line is known here, so a city alone after it is its place.
+  const { subject, location } = splitSubtitleLocation(subtitle, true);
   if (!location) return { [key]: plain(subject) };
   return { [key]: plain(subject), location: plain(location) };
 }
@@ -322,7 +388,9 @@ export function datedEntry(
   source?: TemplateId,
 ) {
   return (lines: ReadonlyArray<string>): Entry => {
-    const base = createEmptyEntry(type);
+    // A dated custom section is the list variant, laid out like experience.
+    const base =
+      type === "custom" ? createCustomEntry("list") : createEmptyEntry(type);
     const { title, subtitle, descLines } = extractEntryHeader(
       lines,
       entryLayout(keys, source),
@@ -361,6 +429,13 @@ export function experienceKeys(type: SectionType): DatedKeys {
     ...(employer && { context: "companyContext" }),
   };
 }
+
+export const CUSTOM_LIST_KEYS: DatedKeys = {
+  title: "title",
+  subject: "subtitle",
+  body: "description",
+  withLocation: false,
+};
 
 export const EDUCATION_KEYS: DatedKeys = {
   title: "degree",

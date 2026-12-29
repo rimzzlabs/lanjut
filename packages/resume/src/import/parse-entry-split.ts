@@ -3,9 +3,106 @@ import { BULLET_RE, isLinkLine } from "./parse-rich-lines";
 
 // --- sections --------------------------------------------------------------
 
-// A month starts a word, so "mantenedora 2020" holds no "ene 2020".
-const MONTH =
-  "(?<!\\p{L})(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|agu|okt|des|januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember|ene|abr|ago|dic|dez)[a-z]*|m[äa]rz|fev(?:ereiro)?|mar[çc]o|maio|set(?:embro)?|out(?:ubro)?|(?:janv(?:ier)?|f[ée]vr(?:ier)?|mars|avr(?:il)?|mai|juin|juil(?:let)?|ao[uû]t|sept(?:embre)?|octobre|novembre|d[ée]c(?:embre)?))\\.?";
+// Every month word that a résumé prints: the abbreviations each language's
+// labels print, and the full names in English, Indonesian, French, Spanish,
+// German, and Portuguese, with and without accents.
+const MONTH_WORDS: ReadonlyArray<string> = [
+  "jan",
+  "feb",
+  "mar",
+  "apr",
+  "may",
+  "jun",
+  "jul",
+  "aug",
+  "sep",
+  "sept",
+  "oct",
+  "nov",
+  "dec",
+  "mei",
+  "agu",
+  "okt",
+  "des",
+  "janv",
+  "f[ée]vr",
+  "avr",
+  "juil",
+  "ao[uû]",
+  "d[ée]c",
+  "ene",
+  "abr",
+  "ago",
+  "dic",
+  "m[äa]r",
+  "mrz",
+  "dez",
+  "fev",
+  "set",
+  "out",
+  "january",
+  "february",
+  "march",
+  "april",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+  "januari",
+  "februari",
+  "maret",
+  "juni",
+  "juli",
+  "agustus",
+  "oktober",
+  "desember",
+  "janvier",
+  "f[ée]vrier",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "ao[uû]t",
+  "septembre",
+  "octobre",
+  "novembre",
+  "d[ée]cembre",
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "setiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+  "januar",
+  "februar",
+  "m[äa]rz",
+  "maerz",
+  "dezember",
+  "janeiro",
+  "fevereiro",
+  "mar[çc]o",
+  "maio",
+  "junho",
+  "julho",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
+];
+// A month is a whole word, so neither "mantenedora 2020" nor "Packaging
+// Design 2023" holds a month.
+const MONTH = `(?<!\\p{L})(?:${A.join(MONTH_WORDS, "|")})\\.?(?!\\p{L})`;
 // Chinese writes the year first: "2019年8月", "2019年", or "2019.08".
 const CHINESE_DATE = "\\d{4}(?:年(?:\\d{1,2}月)?|[./]\\d{1,2}(?!\\d))";
 const DATE_TOKEN = `(?:${CHINESE_DATE}|(?:${MONTH}\\s*)?\\d{4})`;
@@ -142,6 +239,11 @@ function splitEntries(lines: ReadonlyArray<string>): EntryLines {
   return closeEntry(split);
 }
 
+// A title that wraps pushes its dates onto a line of their own, below it.
+function isDateOnly(line: string): boolean {
+  return DATE_RANGE_RE.test(line) && S.isEmpty(S.trim(stripDateRange(line)));
+}
+
 /**
  * Split a dated section (experience, education) into entries. When several lines
  * carry a date range, each begins a new entry (the common one-role-per-block
@@ -166,7 +268,7 @@ function splitDatedEntries(
       return { entries: acc.entries, current: A.append(acc.current, line) };
     }
     const above = A.last(acc.current);
-    if (O.isSome(above) && subjectDated(line, above)) {
+    if (O.isSome(above) && (isDateOnly(line) || subjectDated(line, above))) {
       const kept = A.take(acc.current, A.length(acc.current) - 1);
       return {
         entries: closeEntry({ ...acc, current: kept }),
@@ -229,6 +331,25 @@ export function splitExperienceEntries(
       acc.seenBullet &&
       A.isNotEmpty(acc.current) &&
       looksLikeEntryHeader(line);
+    if (startsEntry && isDateOnly(line)) {
+      const above = A.last(acc.current);
+      const titled = O.mapWithDefault(
+        above,
+        false,
+        (prev) => !BULLET_RE.test(prev),
+      );
+      if (titled) {
+        const kept = A.take(acc.current, A.length(acc.current) - 1);
+        return {
+          entries: closeEntry({ ...acc, current: kept }),
+          current: A.concat(
+            O.mapWithDefault(above, [], (prev) => [prev]),
+            [line],
+          ),
+          seenBullet: false,
+        };
+      }
+    }
     if (startsEntry) {
       return { entries: closeEntry(acc), current: [line], seenBullet: false };
     }

@@ -136,7 +136,7 @@ export const PERSONA_BUSINESS_ID: Resume = {
               "Perusahaan angkutan barang dengan 1.200 truk",
             ),
             website: plain("samudralogistik.example.com"),
-            startDate: plain("Agu 2018"),
+            startDate: plain("Aug 2018"),
             endDate: plain("Mar 2021"),
             description: prose(
               ul(
