@@ -316,7 +316,33 @@
   overflow-wrap: inherit;
   font-variant-ligatures: inherit;
   font-feature-settings: inherit;
-  caret-color: var(--foreground);
+  caret-color: var(--primary);
+}
+.ProseMirror.page-text[data-caret-drawn] {
+  caret-color: transparent;
+}
+/* The caret of a text on the page. A native one has no width to set. */
+.page-caret {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2.5px;
+  border-radius: 1px;
+  background-color: var(--primary);
+  pointer-events: none;
+}
+:root:not([data-motion="reduce"]) .page-caret {
+  animation: page-caret 1.06s step-end infinite;
+}
+@keyframes page-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@media (forced-colors: active) {
+  .page-caret {
+    background-color: CanvasText;
+  }
 }
 .page-text a {
   text-decoration-line: underline;

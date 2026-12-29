@@ -43,7 +43,7 @@ export function EditorPaper(props: { resume: Resume }) {
       ref={text.paperRef}
       tabIndex={editable ? -1 : undefined}
       data-template={template}
-      className="outline-none"
+      className="relative outline-none"
       onPointerEnter={editable ? text.prepare : undefined}
       onFocusCapture={editable ? text.prepare : undefined}
     >

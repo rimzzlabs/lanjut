@@ -27,6 +27,7 @@ import { writePageText } from "@/lib/store/page-text-store";
 import { undoKey } from "@/lib/undo-keys";
 import { RichTextBubbleMenu } from "../rich-text/rich-text-bubble-menu";
 import { PageLineLink } from "./page-line-link";
+import { PageTextCaret } from "./page-text-caret";
 import type { PageTextSession, PageTextView } from "./page-text-context";
 import {
   buildPageLineExtensions,
@@ -108,9 +109,9 @@ function selectLinkTarget(editor: Editor): boolean {
 }
 
 /**
- * The editor of the text in use. It draws nothing here: `PageTextHost` puts
- * its element on the page, and only the menu is outside, on `body`, where the
- * page's scale and clip do not reach it.
+ * The editor of the text in use. `PageTextHost` puts its element on the page.
+ * Only the caret is drawn here, beside the pages, and the menu is on `body`,
+ * where the page's scale and clip do not reach it.
  */
 export function PageTextEditor(props: PageTextEditorProps) {
   const { session } = props;
@@ -238,29 +239,31 @@ export function PageTextEditor(props: PageTextEditorProps) {
     },
   }));
 
-  if (lineLink) {
-    return (
-      <PageLineLink
-        editor={editor}
-        address={lineLink}
-        pluginKey={MENU_KEY}
-        options={menuOptions}
-        open={linkOpen}
-        onOpenChange={setLinkOpen}
-      />
-    );
-  }
-  if (session.isLine) return null;
   return (
-    <RichTextBubbleMenu
-      editor={editor}
-      features={PROSE_FEATURES}
-      pluginKey={MENU_KEY}
-      appendTo={bodyElement}
-      options={menuOptions}
-      linkOpen={linkOpen}
-      onLinkOpenChange={setLinkOpen}
-    />
+    <>
+      <PageTextCaret editor={editor} />
+      {lineLink && (
+        <PageLineLink
+          editor={editor}
+          address={lineLink}
+          pluginKey={MENU_KEY}
+          options={menuOptions}
+          open={linkOpen}
+          onOpenChange={setLinkOpen}
+        />
+      )}
+      {!session.isLine && (
+        <RichTextBubbleMenu
+          editor={editor}
+          features={PROSE_FEATURES}
+          pluginKey={MENU_KEY}
+          appendTo={bodyElement}
+          options={menuOptions}
+          linkOpen={linkOpen}
+          onLinkOpenChange={setLinkOpen}
+        />
+      )}
+    </>
   );
 }
 
