@@ -86,7 +86,7 @@ editorial
 - The app shell: from `md` the sidebar and the page fill the window edge to edge,
   with no outer padding, border, or rounding. The sidebar is on `--sidebar`, and
   a 1px border line, the resize handle, parts it from the page column. It stays a neutral grey and lightens a little on hover, drag, or keyboard focus. The navbar heads the page column
-  with a bottom border and holds the sidebar toggle. Its height follows the viewport, from 3rem up to 4rem on a 2560px screen. Below `md` the page fills the
+  with a bottom border and holds the sidebar toggle. Its height follows the viewport, from 3rem up to 4rem on a 2560px screen. In the editor the résumé tabs take the navbar's place at the same height. Below `md` the page fills the
   screen, and the toggle opens the sidebar sheet. The page scrolls
   inside the panel (`PlatformPageScroll`), not the window. After a move inside the
   app, the new page rises 6px and fades in over `--motion-3` (`app-page-enter`, on
@@ -102,11 +102,11 @@ editorial
   id, so the mark slides to the next item with a spring.
 - The sidebar is one column of labeled groups. On the library and the template
   page: the wordmark, then Pages (Workspace and Templates). Profiles has no sidebar item, because the navbar's profile menu covers it.
-  In the editor the sidebar narrows to the task: "My Resume" with every résumé of the active profile, newest first. With no résumé
+  In the editor the sidebar narrows to the task: "Back to workspace", which stays on the icon rail and in the phone sheet, then "My Resume" with every résumé of the active profile, newest first. With no résumé
   saved, that list is left out, not shown empty. Under them, in the same flow:
   Other (Guide and Send feedback). A résumé's menu
-  offers Delete even while it is open; deleting the open résumé returns to the
-  library first.
+  offers Delete even while it is open; deleting the open résumé moves to the next
+  tab, or to the library after the last one.
 - The sidebar footer holds Settings on every page (`PlatformSidebarSettings`): a
   large `SidebarMenuButton` with a primary gear tile, "Settings", the version under
   it, and a vertical dots icon. It opens a popover to its right (above it in the
@@ -122,7 +122,7 @@ editorial
   opens. A tour only points. The spotlight blocks clicks on its target, and the page
   under the card is inert, sheets included, so no step can open a sheet or a menu.
   Focus moves to the card's primary button on each step. The editor tour walks the
-  preview, the readiness bar, then the four tabs; below `xl` it shows the Edit
+  preview, the résumé tabs, the readiness bar, then the four tabs of the side panel; below `xl` it shows the Edit
   button before the tabs. Below `md`, where the
   sidebar is a sheet, the library tour's two sidebar steps point at the menu
   button in the navbar and leave the sheet closed. The profiles tour walks the
@@ -336,9 +336,25 @@ editorial
   It opens at 29% of the window, from 22rem to 28rem, and drags from 22rem to 40rem.
   It keeps its width when the window resizes. The tabs are Content, Layout,
   Styling, and Document, and fill the panel's width.
+- The bar of the editor (`ResumeTabBar`) holds the sidebar toggle, one tab per open
+  résumé, a "+" that opens the create sheet, and at its right edge the save state
+  and the profile menu. It has no breadcrumb and no GitHub link. A tab is a link in
+  a labeled `nav`, with `aria-current` on the one on screen, because each résumé has
+  an address. Its close button sits beside the link, never inside it. The tab on
+  screen has the `accent` fill, and the others are muted text. A tab is 12rem wide (10rem
+  below `sm`) and shrinks to 7rem, then the row scrolls sideways and the tab on
+  screen scrolls into view, at once under reduced motion. A middle click closes a
+  tab. After a close the focus goes to the neighbor, right first, then left, and to
+  the page after the last tab. The static shell and the loading state show one blank
+  tab. Below `sm` the padding is 0.5rem, so a 360px screen fits the whole bar.
+- Unsaved work opens an `AlertDialog` (`EditorLeaveDialog`): when its tab closes, or
+  when another résumé would replace it and the save failed. The first button keeps
+  the work and has the focus, then a destructive one drops the edits, then the
+  primary one saves and goes on. The save button stays out where a save cannot work.
+  One line says why the work is not saved, and a failed save says so in the dialog.
 - With Developer mode on, the editor has a code mode. A Form/Code `SegmentedControl`
   is the first item of the bar at the top left of the editor: the preview bar in the
-  forms, and the code toolbar in the code mode. It is never in the navbar, and
+  forms, and the code toolbar in the code mode. It is never in the bar of the résumé tabs, and
   nothing that changes width comes before it, so it does not move. The code toolbar
   spans the editor. After the Form/Code switch it holds the view switch, three icon
   segments with a tooltip each (code, split, preview), and at its right edge the
@@ -587,9 +603,11 @@ column is `w-11/12 max-w-5xl` centered.
 - Silent success over celebratory toasts. A toast is for something the person must
   act on: Undo after a delete, closing another tab so a database upgrade can run,
   or refreshing a tab that a newer build took over.
-- The editor navbar carries the save state of the open résumé: "Saved on this device",
-  "Saving…", or a destructive "Not saved" button whose popover names the recovery.
-  No toast, no animation beyond a 150ms fade.
+- The bar of the editor carries the save state of the open résumé: "Saved on this device"
+  ("Saved" below `xl`), "Saving…", or a destructive "Not saved" button whose popover
+  names the recovery. The two labels share one width, so the tabs do not move with a
+  save. Below `sm` an icon carries the state (a check, or a drive while it saves), and
+  the words stay for screen readers. No toast, no animation beyond a 150ms fade.
 - Focus is a first-class state: visible ring, shown instantly, never animated.
 - Hover tooltips delay ~800ms; focus tooltips 0ms.
 
