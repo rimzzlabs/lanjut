@@ -365,11 +365,12 @@ editorial
 - The "+" opens a popover under it (`ResumeTabAdd`), with the quiet look of the tab menu: one
   surface, one inset, hairlines between the parts, and no accent but the focus ring. It
   holds "New résumé", which opens the create sheet, then the saved résumés of the active profile that
-  have no tab, the last edited first: a document icon, the title, and a short time. A click opens one in
+  have no tab, the last edited first: a document icon, the title, and
+  "Last edited 28m ago" under it in small muted text, 44px for the two lines. A click opens one in
   a new tab at the end. With more than seven to choose from, a search field comes first. A search
-  finds open résumés too, marked "Open", and a click goes to their tab. One muted line says when
+  finds open résumés too, with "Open" in the second line, and a click goes to their tab. One muted line says when
   nothing matches. When every résumé is open, or none is saved, there is no popover: a click
-  opens the create sheet, and the name of the "+" says "New résumé". The list is at most 18rem high and scrolls. The arrow keys
+  opens the create sheet, and the name of the "+" says "New résumé". The popover is 14rem wide. The list shows five rows and a half, then it scrolls. The arrow keys
   move through the field and the rows. After a pick the focus goes to the tab of the résumé, and
   Escape gives it back to the "+". The "+" works while the résumé is frozen or missing.
 - A switch between résumés changes the document and nothing around it. The navbar, the strip, the

@@ -128,7 +128,7 @@ export function ResumeTabAdd() {
           ref={popup}
           align="start"
           initialFocus={initialFocus}
-          className="max-w-[calc(100vw-1rem)] gap-0 p-1"
+          className="w-56 max-w-[calc(100vw-1rem)] gap-0 p-1"
         >
           <PopoverTitle className="sr-only">{t("add")}</PopoverTitle>
           <ResumeTabOpenList

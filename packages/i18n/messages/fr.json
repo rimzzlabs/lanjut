@@ -1826,6 +1826,7 @@
       "new": "Nouveau CV",
       "search": "Rechercher un CV",
       "saved": "CV enregistrés",
+      "lastEdited": "Modifié {time}",
       "isOpen": "Ouvert",
       "noMatch": "Aucun CV ne correspond à « {query} ».",
       "renameFailed": "Le nouveau nom n'a pas été enregistré. L'ancien reste donc en place.",

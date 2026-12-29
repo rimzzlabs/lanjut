@@ -1826,6 +1826,7 @@
       "new": "新建简历",
       "search": "搜索简历",
       "saved": "已保存的简历",
+      "lastEdited": "最近编辑：{time}",
       "isOpen": "已打开",
       "noMatch": "没有与“{query}”匹配的简历。",
       "renameFailed": "新名称没有保存成功，所以仍然使用原来的名称。",

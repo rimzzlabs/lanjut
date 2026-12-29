@@ -1826,6 +1826,7 @@
       "new": "Novo currículo",
       "search": "Buscar currículos",
       "saved": "Currículos salvos",
+      "lastEdited": "Última edição {time}",
       "isOpen": "Aberto",
       "noMatch": "Nenhum currículo corresponde a \"{query}\".",
       "renameFailed": "O novo nome não foi salvo, então o antigo continua.",

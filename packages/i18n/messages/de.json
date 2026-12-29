@@ -1826,6 +1826,7 @@
       "new": "Neuer Lebenslauf",
       "search": "Lebensläufe suchen",
       "saved": "Gespeicherte Lebensläufe",
+      "lastEdited": "Bearbeitet {time}",
       "isOpen": "Offen",
       "noMatch": "Kein Lebenslauf passt zu „{query}“.",
       "renameFailed": "Der neue Name wurde nicht gespeichert, der alte bleibt also.",

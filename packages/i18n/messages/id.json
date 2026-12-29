@@ -1826,6 +1826,7 @@
       "new": "CV baru",
       "search": "Cari CV",
       "saved": "CV tersimpan",
+      "lastEdited": "Terakhir diedit {time}",
       "isOpen": "Terbuka",
       "noMatch": "Nggak ada CV yang cocok dengan \"{query}\".",
       "renameFailed": "Nama baru gagal disimpan, jadi nama lama tetap dipakai.",

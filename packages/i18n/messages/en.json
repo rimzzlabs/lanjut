@@ -1826,6 +1826,7 @@
       "new": "New resume",
       "search": "Search resumes",
       "saved": "Saved resumes",
+      "lastEdited": "Last edited {time}",
       "isOpen": "Open",
       "noMatch": "No resume matches \"{query}\".",
       "renameFailed": "The new name was not saved, so the old one stays.",

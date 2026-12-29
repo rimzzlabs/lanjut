@@ -14,7 +14,7 @@ import {
   PlusIcon,
 } from "@phosphor-icons/react";
 import { type KeyboardEvent, type MouseEvent, useState } from "react";
-import { useFormatter, useTranslations } from "use-intl";
+import { useFormatter, useLocale, useTranslations } from "use-intl";
 import { TruncatedLabel } from "@/components/shared/truncated-label";
 import { useProfileResumes } from "@/hooks/use-profile-resumes";
 import { Link } from "@/i18n/navigation";
@@ -32,6 +32,9 @@ const STOP = "[data-open-list-stop]";
 // A row of the tab menu: one inset, and a fill for hover and focus.
 const ROW =
   "h-8 w-full justify-start gap-2 rounded-sm border-0 px-2 font-normal hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset dark:hover:bg-accent";
+
+// Two lines make 44px. The icon keeps the center line of the title.
+const RESUME_ROW = "h-auto items-start py-1";
 
 const NOTE = "px-2 py-1.5 text-sm text-muted-foreground";
 
@@ -116,7 +119,8 @@ export function ResumeTabOpenList(props: ResumeTabOpenListProps) {
         <Separator className="-mx-1 my-1 w-auto!" />
       )}
       {ready && A.isNotEmpty(list.items) && (
-        <ScrollArea className="*:data-[slot=scroll-area-viewport]:max-h-[min(18rem,calc(var(--available-height)-7rem))]">
+        // Five rows and a half: the cut one says that the list goes on.
+        <ScrollArea className="*:data-[slot=scroll-area-viewport]:max-h-[min(15.125rem,calc(var(--available-height)-7rem))]">
           <ul aria-label={t("saved")}>
             {list.items.map((item) => (
               <ResumeTabOpenItem
@@ -149,7 +153,6 @@ interface ResumeTabOpenItemProps {
 function ResumeTabOpenItem(props: ResumeTabOpenItemProps) {
   const { entry, open } = props.item;
   const t = useTranslations("editor.resumeTabs");
-  const formatter = useFormatter();
 
   // With a modifier the browser opens its own tab, and this list stays.
   function onClick(event: MouseEvent) {
@@ -169,22 +172,30 @@ function ResumeTabOpenItem(props: ResumeTabOpenItemProps) {
         aria-current={props.active ? "page" : undefined}
         draggable={false}
         onClick={onClick}
-        className={cn(buttonVariants({ variant: "ghost" }), ROW)}
+        className={cn(buttonVariants({ variant: "ghost" }), ROW, RESUME_ROW)}
       >
-        <FileTextIcon aria-hidden className="text-muted-foreground" />
-        <TruncatedLabel text={entry.title} className="min-w-0 flex-1" />
-        <span className="shrink-0 text-xs text-muted-foreground">
-          {open && t("isOpen")}
-          {!open && (
-            <time dateTime={entry.updatedAt}>
-              {formatter.relativeTime(new Date(entry.updatedAt), {
-                now: Date.now(),
-                style: "narrow",
-              })}
-            </time>
-          )}
+        <FileTextIcon aria-hidden className="mt-0.5 text-muted-foreground" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <TruncatedLabel text={entry.title} className="leading-5" />
+          <span className="truncate text-xs leading-4 text-muted-foreground">
+            {open && t("isOpen")}
+            {!open && <LastEdited at={entry.updatedAt} />}
+          </span>
         </span>
       </Link>
     </li>
   );
+}
+
+function LastEdited(props: { at: string }) {
+  const t = useTranslations("editor.resumeTabs");
+  const formatter = useFormatter();
+  // The narrow form of French is a bare "-28 min".
+  const style = useLocale() === "fr" ? "short" : "narrow";
+  const time = formatter.relativeTime(new Date(props.at), {
+    now: Date.now(),
+    style,
+  });
+
+  return <time dateTime={props.at}>{t("lastEdited", { time })}</time>;
 }
