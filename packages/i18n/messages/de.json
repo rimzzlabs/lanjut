@@ -248,6 +248,10 @@
             "description": "Im Arbeitsbereich gibt es jetzt eine Liste für Anschreiben. Ein neues Anschreiben übernimmt Kontaktdaten, Vorlage, Schrift und Farben eines Lebenslaufs und beginnt mit Anrede und Grußformel. Den Rest schreibst du, direkt auf der Seite oder im Seitenbereich, und lädst es als PDF, Word oder reinen Text herunter. Du kannst auch mit einer deiner Bewerbungen beginnen, und dein Backup enthält auch deine Anschreiben."
           },
           {
+            "title": "Einheitliche Abschnittsüberschriften",
+            "description": "Berufserfahrung, Ausbildung, Kenntnisse und die anderen Standardabschnitte zeigen jetzt immer ihre Standardüberschrift, in der Sprache deines Lebenslaufs. Wenn einer deiner Abschnitte anders hieß, ändert sich nur die Überschrift: Der gesamte Inhalt bleibt. Für eine eigene Überschrift fügst du einen eigenen Abschnitt hinzu."
+          },
+          {
             "title": "Fehlerbehebungen",
             "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Im Code-Modus wird fetter oder kursiver Text direkt vor einem chinesischen Zeichen jetzt wieder fett oder kursiv gelesen. Wenn du deine Bibliothek als Liste anzeigst, öffnet sie sich jetzt sofort als Liste, ohne vorher das Raster zu zeigen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz. Wenn sich deine letzten Änderungen nicht speichern lassen, fragt Lanjut jetzt nach, bevor du die Seite wechselst, und warnt dich, bevor du das Fenster schließt."
           }
@@ -1832,6 +1836,7 @@
       "statusPending": "Prüfe",
       "moreIssues": "+{count} weitere",
       "ignored": "{count, plural, one {Übernommen, aber # Block hat kein Feld in seinem Abschnitt und bleibt außen vor} other {Übernommen, aber # Blöcke haben kein Feld in ihrem Abschnitt und bleiben außen vor}}",
+      "fixedHeading": "Übernommen, aber Standardüberschriften sind fest: „{title}“ erscheint als „{heading}“",
       "discardTitle": "Diesen Text verwerfen?",
       "discardDescription": "Der Text hat einen Fehler, deshalb hat Lanjut ihn nicht übernommen. Der Lebenslauf behält seine letzte gültige Version.",
       "discardCancel": "Weiter bearbeiten",

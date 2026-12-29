@@ -439,7 +439,8 @@ editorial
   then Tab, leaves the code: from `lg` the right end of the line says so in `Kbd`
   keys. One
   line of fixed height under it says "Applied", or "Not applied" with the first
-  error, so the code does not move as the person types. The page follows a valid
+  error, or a note when a part of the text does not reach the page (a block with
+  no field, or another title on a standard section), so the code does not move as the person types. The page follows a valid
   text at once and keeps the last valid version while the text has an error. A
   format change or the switch back to Form asks first when it drops a text with an
   error. Layout, Styling, and Document stay in Form.

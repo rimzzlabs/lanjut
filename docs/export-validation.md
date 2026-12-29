@@ -42,6 +42,11 @@ date, recipient, subject, greeting, body, closing, and name. It checks:
 `apps/web/scripts/letter-page-checks.tsx` draws a letter as the editor does, in every template.
 Each text must have exactly one place to click, also in a letter with nothing in it.
 
+`apps/web/scripts/heading-checks.ts` gives every core section an old title of its own
+and exports the samples as `.txt` and `.docx`, and one sample as a PDF from every
+template. Each export must print the standard headings and the title of a custom
+section, and never an old title.
+
 `apps/web/scripts/markdown-checks.ts` checks the Markdown of the code mode
 (`docs/markdown-dialect.md`). The Markdown of the sample and of a hard case must read
 back as the same résumé, with no text left out. It also fails when more than one

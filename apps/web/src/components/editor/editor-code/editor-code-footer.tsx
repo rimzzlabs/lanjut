@@ -56,19 +56,27 @@ function CodeStatus(props: { draft: CodeDraft | null }) {
   // The first read of Markdown waits for comark to load.
   if (draft && draft.parsed === null) return t("statusPending");
   if (draft && draft.ignored > 0) {
-    return (
-      <>
-        <InfoIcon weight="fill" className="shrink-0" />
-        <span className="truncate">
-          {t("ignored", { count: draft.ignored })}
-        </span>
-      </>
-    );
+    return <CodeNote text={t("ignored", { count: draft.ignored })} />;
+  }
+  if (draft?.fixedHeading) {
+    const { title, heading } = draft.fixedHeading;
+    return <CodeNote text={t("fixedHeading", { title, heading })} />;
   }
   return (
     <>
       <CheckCircleIcon weight="fill" className="shrink-0 text-primary-ink" />
       {t("statusValid")}
+    </>
+  );
+}
+
+function CodeNote(props: { text: string }) {
+  return (
+    <>
+      <InfoIcon weight="fill" className="shrink-0" />
+      <span className="truncate" title={props.text}>
+        {props.text}
+      </span>
     </>
   );
 }

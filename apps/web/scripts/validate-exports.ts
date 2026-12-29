@@ -18,6 +18,7 @@ import {
   extractPdfPages,
   extractPdfText,
 } from "./extract-text";
+import { runHeadingChecks } from "./heading-checks";
 import { runImportChecks } from "./import-checks";
 import { runLetterChecks } from "./letter-checks";
 import { runLetterPageChecks } from "./letter-page-checks";
@@ -254,6 +255,7 @@ async function main(): Promise<void> {
   errors.push(...takumiErrors);
   errors.push(...(await runLetterChecks()));
   errors.push(...runLetterPageChecks());
+  errors.push(...(await runHeadingChecks({ extractPdfText, extractDocxText })));
   errors.push(...(await runImportChecks()));
   errors.push(...(await runMarkdownChecks()));
   errors.push(...runBackupChecks());

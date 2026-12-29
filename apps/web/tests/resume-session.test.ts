@@ -390,6 +390,7 @@ describe("renaming from a tab", () => {
       resume: open,
       parsed: null,
       ignored: 0,
+      fixedHeading: null,
     } as const;
     code.useEditorCodeStore.getState().setDraft(draft);
     await changes.renameTab("a", "New a");

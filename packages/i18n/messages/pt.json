@@ -248,6 +248,10 @@
             "description": "O espaço de trabalho agora tem uma lista de cartas de apresentação. Uma carta nova usa os contatos, o modelo, a fonte e as cores de um currículo, e começa com uma saudação e uma despedida. Você escreve o resto, na página ou no painel lateral, e baixa em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
           },
           {
+            "title": "Títulos de seção padrão",
+            "description": "Experiência, Formação, Habilidades e as outras seções padrão agora sempre mostram o título padrão, no idioma do seu currículo. Se alguma das suas tinha outro nome, só o título muda: todo o conteúdo continua lá. Para usar um título seu, adicione uma seção personalizada."
+          },
+          {
             "title": "Correções",
             "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. No modo código, o texto em negrito ou itálico logo antes de um caractere chinês agora é lido de volta em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela."
           }
@@ -1832,6 +1836,7 @@
       "statusPending": "Verificando",
       "moreIssues": "+{count} mais",
       "ignored": "{count, plural, one {Aplicado, mas # bloco não tem campo na seção e ficou de fora} other {Aplicado, mas # blocos não têm campo na seção e ficaram de fora}}",
+      "fixedHeading": "Aplicado, mas os títulos padrão são fixos: “{title}” aparece como “{heading}”",
       "discardTitle": "Descartar este texto?",
       "discardDescription": "O texto tem um erro, então o Lanjut não o aplicou. O currículo mantém a última versão válida.",
       "discardCancel": "Continuar editando",

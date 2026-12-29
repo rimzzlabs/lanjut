@@ -72,9 +72,17 @@ order:
    résumé language: `Experience`, `Pengalaman`, and `Expérience` are all the experience section.
 3. If the two steps above find nothing, the section is a custom section.
 
-The title stays as written. `## Work History {type=experience}` is the experience
-section with the title "Work History". The writer adds the attribute only when the
-title does not name the type.
+The heading of a core section is fixed: it is the label in the résumé's language, as
+on the page. The writer always writes that label, so a core section needs no
+attribute. The reader ignores any other title. `## Work History {type=experience}` is
+the experience section, its entries stay, and it prints as "Experience". The typed
+text does not change, and the line under the code says which heading prints.
+
+Only a custom section keeps its title as written. `## Work History` with no attribute
+is a custom section with that title. If the title of a custom section is a core
+heading, the writer adds `{type=custom}`.
+
+YAML and JSON follow the same rule: the `title` of a core section does not count.
 
 A custom section with `###` entries is a list. Without entries it is text. An empty
 list writes `{variant=list}`, because nothing else shows its kind.

@@ -248,6 +248,10 @@
             "description": "Ruang kerja sekarang punya daftar Surat lamaran. Surat baru mengambil kontak, templat, font, dan warna dari CV-mu, lalu mulai dengan salam pembuka dan penutup. Sisanya kamu yang tulis, langsung di halaman atau di panel samping, lalu unduh sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
           },
           {
+            "title": "Judul bagian standar",
+            "description": "Pengalaman, Pendidikan, Keahlian, dan bagian standar lainnya sekarang selalu memakai judul standar, sesuai bahasa CV kamu. Kalau ada yang tadinya pakai nama lain, cuma judulnya yang berubah: semua isinya tetap ada. Mau pakai judul sendiri? Tambahkan bagian kustom."
+          },
+          {
             "title": "Perbaikan bug",
             "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Di mode kode, teks tebal dan miring tepat sebelum huruf Mandarin sekarang terbaca lagi sebagai tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya. Kalau perubahan terakhirmu gagal tersimpan, Lanjut sekarang bertanya dulu sebelum kamu pindah halaman dan memberi peringatan sebelum kamu menutup jendela."
           }
@@ -1832,6 +1836,7 @@
       "statusPending": "Mengecek",
       "moreIssues": "+{count} lagi",
       "ignored": "Diterapkan, tapi {count} blok nggak punya kolom di bagiannya, jadi nggak ikut tersimpan",
+      "fixedHeading": "Diterapkan, tapi judul bagian standar nggak bisa diubah: “{title}” tampil sebagai “{heading}”",
       "discardTitle": "Buang teks ini?",
       "discardDescription": "Teksnya masih ada kesalahan, jadi Lanjut belum menerapkannya. CV tetap pakai versi valid terakhir.",
       "discardCancel": "Terus edit",

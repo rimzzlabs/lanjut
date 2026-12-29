@@ -248,6 +248,10 @@
             "description": "L’espace de travail a maintenant une liste de lettres de motivation. Une nouvelle lettre reprend les coordonnées, le modèle, la police et les couleurs d’un CV, avec une formule d’appel et une formule de politesse. Vous écrivez le reste, sur la page ou dans le panneau latéral, puis vous la téléchargez en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
           },
           {
+            "title": "Des titres de section standard",
+            "description": "Expérience, Formation, Compétences et les autres sections standard affichent maintenant toujours leur titre standard, dans la langue de votre CV. Si l’une des vôtres portait un autre nom, seul le titre change : tout son contenu reste. Pour utiliser votre propre titre, ajoutez une section personnalisée."
+          },
+          {
             "title": "Corrections de bugs",
             "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Dans le mode code, le texte en gras ou en italique juste avant un caractère chinois se relit maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre."
           }
@@ -1832,6 +1836,7 @@
       "statusPending": "Vérification",
       "moreIssues": "+{count} de plus",
       "ignored": "{count, plural, one {Appliqué, mais # bloc n'a pas de champ dans sa section et il est ignoré} other {Appliqué, mais # blocs n'ont pas de champ dans leur section et ils sont ignorés}}",
+      "fixedHeading": "Appliqué, mais les titres standard sont fixes : « {title} » s’affiche comme « {heading} »",
       "discardTitle": "Abandonner ce texte ?",
       "discardDescription": "Le texte contient une erreur, donc Lanjut ne l'a pas appliqué. Le CV garde sa dernière version valide.",
       "discardCancel": "Continuer à modifier",
