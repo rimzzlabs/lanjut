@@ -872,7 +872,7 @@ it at `56ch`.
   feature request). The foot holds the copyright and plain links to the home page
   in each language (`landing-footer-languages.astro`): the current one first and
   marked, two more, then "+N", a native `<details>` that holds the rest. It opens in
-  the flow below `sm`, and upward as a small two-column panel from `sm`. An arrow marks a link that leaves the
+  the flow below `lg`, and upward as a small two-column panel from `lg`. An arrow marks a link that leaves the
   site. Below `sm` the groups stack in one column, and every link spans the full
   width; below `lg` every link is 44px tall.
 

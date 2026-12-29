@@ -16,7 +16,7 @@ const { language, current, linkClass } = Astro.props;
   hreflang={language}
   lang={language}
   aria-current={current ? "true" : undefined}
-  class:list={[linkClass, "text-white/55 sm:w-auto", current && "font-medium text-white"]}
+  class:list={[linkClass, "text-white/55 lg:w-auto", current && "font-medium text-white"]}
 >
   {getTranslator(language, "language")(language)}
 </a>
