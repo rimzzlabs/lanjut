@@ -12,6 +12,12 @@ runs:
       with:
         auto-install: true
 
+    # proto already installed every tool above, so moon uses those. Without
+    # this, moon installs its own proto through a plugin on ghcr.io, which
+    # refuses moon's plugins since 2026-12-29.
+    - shell: bash
+      run: echo "MOON_TOOLCHAIN_FORCE_GLOBALS=true" >> "$GITHUB_ENV"
+
     # `--frozen-lockfile` fails the job when package.json and pnpm-lock.yaml
     # do not agree.
     - shell: bash
