@@ -19,7 +19,6 @@ import {
   ACTIVE_MARK_BUTTON,
   PlatformSidebarActiveMark,
 } from "./platform-sidebar-active-mark";
-import { PlatformSidebarCollapsedCreate } from "./platform-sidebar-collapsed-create";
 
 export function PlatformSidebarPlatform() {
   const pathname = usePathname();
@@ -71,7 +70,6 @@ export function PlatformSidebarPlatform() {
             <KanbanIcon /> {t("tracker")}
           </SidebarMenuButton>
         </SidebarMenuItem>
-        <PlatformSidebarCollapsedCreate />
       </SidebarMenu>
     </SidebarGroup>
   );

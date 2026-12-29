@@ -90,8 +90,8 @@ editorial
   inside the panel (`PlatformPageScroll`), not the window. After a move inside the
   app, the new page rises 6px and fades in over `--motion-3` (`app-page-enter`, on
   the panel's `data-navigated`); a document load does not play it. Collapsed on
-  desktop, the sidebar folds to a rail of icons with tooltips. A create button
-  joins the Pages group there. Open, the sidebar is as wide as the
+  desktop, the sidebar folds to a rail of icons with tooltips, the same items as the open
+  sidebar. Open, the sidebar is as wide as the
   viewport allows: 13rem on a small laptop up to 18rem on a wide screen. Drag its
   edge to widen it, up to a quarter of the window (30rem at most), or drag it past
   its smallest width to fold it.
