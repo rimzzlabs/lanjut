@@ -164,7 +164,7 @@ impl Workspace {
         };
         if self.add_letter(&copy, window, cx) && has_text {
             let company = source.recipient.company.trim();
-            let note = toast::info(text::check(company))
+            let note = toast::plain(text::check(company))
                 .title(text::COPIED)
                 .timeout(Some(UNDO_SHOWS));
             toast::show(note, window, cx);
@@ -329,22 +329,17 @@ impl Workspace {
         }
         self.go_on_without_letter(id, next.as_deref(), window, cx);
         let this = cx.entity();
-        let note = toast::info(copy::library::deleted(name))
-            .action(move |_, _, cx| {
-                let (this, letter) = (this.clone(), letter.clone());
-                toast::action("undo-delete", copy::library::UNDO, cx).on_click(cx.listener(
-                    move |note, _, window, cx| {
-                        this.update(cx, |this, cx| {
-                            let result = this.store.save_letter(&letter, None).map(|_| ());
-                            let library = this.library.clone();
-                            library.update(cx, |library, cx| library.after(result, window, cx));
-                            this.show_tabs(cx);
-                        });
-                        note.dismiss(window, cx);
-                    },
-                ))
-            })
-            .timeout(Some(UNDO_SHOWS));
+        let note = toast::undo(copy::library::deleted(name), UNDO_SHOWS).action(
+            copy::library::UNDO,
+            move |window, cx| {
+                this.update(cx, |this, cx| {
+                    let result = this.store.save_letter(&letter, None).map(|_| ());
+                    let library = this.library.clone();
+                    library.update(cx, |library, cx| library.after(result, window, cx));
+                    this.show_tabs(cx);
+                });
+            },
+        );
         toast::show(note, window, cx);
     }
 

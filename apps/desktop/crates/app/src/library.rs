@@ -527,20 +527,15 @@ impl LibraryView {
         }
         cx.emit(LibraryEvent::Deleted(resume.id.clone()));
         let view = cx.entity();
-        let note = toast::info(text::deleted(shown_title(resume)))
-            .action(move |_, _, cx| {
-                let (view, stored, letters) = (view.clone(), stored.clone(), letters.clone());
-                toast::action("undo-delete", text::UNDO, cx).on_click(cx.listener(
-                    move |note, _, window, cx| {
-                        view.update(cx, |view, cx| {
-                            let result = view.store.restore_resume(&stored, &letters);
-                            view.after(result, window, cx);
-                        });
-                        note.dismiss(window, cx);
-                    },
-                ))
-            })
-            .timeout(Some(UNDO_SHOWS));
+        let note = toast::undo(text::deleted(shown_title(resume)), UNDO_SHOWS).action(
+            text::UNDO,
+            move |window, cx| {
+                view.update(cx, |view, cx| {
+                    let result = view.store.restore_resume(&stored, &letters);
+                    view.after(result, window, cx);
+                });
+            },
+        );
         toast::show(note, window, cx);
     }
 }

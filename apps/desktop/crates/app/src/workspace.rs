@@ -33,7 +33,7 @@ use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
 use crate::tracker::{self, ApplicationSheet, OpenLetter, TrackerEvent, TrackerView};
 use crate::word::Word;
-use crate::{copy, files, motion, moving, placement, titlebar};
+use crate::{copy, files, motion, moving, placement, titlebar, toast};
 
 const SIDEBAR: &str = "sidebarWidth";
 const PLACE_REST: std::time::Duration = std::time::Duration::from_millis(400);
@@ -533,6 +533,7 @@ impl Render for Workspace {
         let pages = self.pages(room, window, cx);
         let language = lanjut_core::words::language();
         let words = moving::entrance("language", &language, false, window, cx).opacity();
+        let covered = self.sheet.is_some() || self.tours.shown().is_some();
         v_flex()
             .id("workspace")
             .relative()
@@ -580,6 +581,7 @@ impl Render for Workspace {
             .children(crate::asks::backdrop(window, cx))
             .child(titlebar::layer(window, cx))
             .children(crate::grab::layer(window, cx))
+            .child(toast::layer(covered, window, cx))
             .child(crate::wheel::catcher())
     }
 }

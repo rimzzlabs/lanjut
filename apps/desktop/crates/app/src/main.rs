@@ -93,6 +93,7 @@ fn data_dir() -> Option<PathBuf> {
 
 fn init(cx: &mut App) {
     gpui_component::init(cx);
+    toast::init(cx);
     theme::load_fonts(cx);
     faces::load_family(theme::FONT, cx);
     let in_editor = Some(CONTEXT);

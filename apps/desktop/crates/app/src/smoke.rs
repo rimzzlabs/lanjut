@@ -43,6 +43,7 @@ mod run;
 mod slides;
 mod speed;
 mod splash;
+mod toasts;
 mod tours;
 mod tracker;
 mod unsaved;
@@ -123,6 +124,7 @@ const PARTS: [&str; 32] = [
     "looks",
     "names",
     "drags",
+    "toasts",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -295,6 +297,7 @@ impl Smoke {
             "looks" => self.looks(cx).await,
             "names" => self.names(cx).await,
             "drags" => self.drags(cx).await,
+            "toasts" => self.toasts_part(cx).await,
             "words" => self.words(cx).await,
             "code" => {
                 self.open_sample(cx).await?;
