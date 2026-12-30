@@ -2,13 +2,13 @@
 //! its own thread, because a page has some thousand glyphs and a library shows
 //! many of them. The full-size pages stay real text (`page.rs`).
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::{Arc, Weak};
 use std::time::{Duration, Instant};
 
 use gpui::{
-    App, AsyncApp, Bounds, Corners, Div, EntityId, Global, ParentElement as _, Pixels, RenderImage,
-    Styled as _, Window, canvas, div, fill, point, px, size,
+    App, AsyncApp, Bounds, Corners, Div, EntityId, Global, ImageId, ParentElement as _, Pixels,
+    RenderImage, Styled as _, Window, canvas, div, fill, point, px, size,
 };
 use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
 use lanjut_core::raster;
@@ -44,6 +44,10 @@ struct Sheets {
     all: HashMap<Key, Sheet>,
     queue: VecDeque<Key>,
     busy: usize,
+    /// The images that the graphics card has.
+    sent: HashSet<ImageId>,
+    /// One went there in this frame.
+    sends: bool,
 }
 
 impl Global for Sheets {}
@@ -149,6 +153,7 @@ fn done(key: Key, image: Option<Arc<RenderImage>>, cx: &mut App) {
     }
     let old = sheets.trim(now);
     for image in old {
+        cx.default_global::<Sheets>().sent.remove(&image.id);
         cx.drop_image(image, None);
     }
     if let Some(view) = view {
@@ -160,6 +165,24 @@ fn done(key: Key, image: Option<Arc<RenderImage>>, cx: &mut App) {
 fn enqueue(key: Key, cx: &mut App) {
     cx.default_global::<Sheets>().queue.push_back(key);
     work(cx);
+}
+
+/// Whether an image can go into this frame. A new one must first go to the
+/// graphics card, and a whole row of them would hold the frame. So one that is
+/// not in view yet waits for a frame of its own.
+fn may_go(image: ImageId, is_seen: bool, cx: &mut App) -> bool {
+    let sheets = cx.default_global::<Sheets>();
+    if sheets.sent.contains(&image) {
+        return true;
+    }
+    if sheets.sends && !is_seen {
+        return false;
+    }
+    sheets.sent.insert(image);
+    if !std::mem::replace(&mut sheets.sends, true) {
+        cx.defer(|cx| cx.default_global::<Sheets>().sends = false);
+    }
+    true
 }
 
 /// Asks for the image of a page that shows and has none in this width.
@@ -274,6 +297,11 @@ fn paint(
     let Some((image, exact)) = sheets.image(key) else {
         return;
     };
+    let is_seen = window.content_mask().bounds.intersects(&bounds);
+    if !may_go(image.id, is_seen, cx) {
+        crate::moving::next_frame(window);
+        return;
+    }
     // One pixel of the image is one of the screen, or the text blurs.
     let place = if exact {
         let height = raster::height_of(width) as f32 / scale;
