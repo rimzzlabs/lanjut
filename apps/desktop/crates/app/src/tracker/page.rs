@@ -17,9 +17,11 @@ use lanjut_core::application::{Application, Stage, count_at, filtered};
 
 use super::{card, stage_icon};
 use crate::copy::tracker as text;
+use crate::leaving::{Leaving, fades};
 use crate::library::{LibraryView, shown_title};
 use crate::library_view::padding;
 use crate::menu::{self, Menu, Row};
+use crate::moving;
 use crate::settle::places;
 use crate::ui::{self, Look};
 
@@ -37,6 +39,8 @@ pub struct TrackerView {
     pub search: Entity<InputState>,
     pub stage: Option<Stage>,
     room: f32,
+    /// The cards of the last frame, in their order.
+    drawn: Vec<String>,
     scroll: ScrollHandle,
     _search: Subscription,
     _library: Subscription,
@@ -72,6 +76,7 @@ impl TrackerView {
             library,
             stage: None,
             room: 0.0,
+            drawn: Vec::new(),
             scroll: ScrollHandle::new(),
         }
     }
@@ -131,21 +136,58 @@ impl TrackerView {
             )
     }
 
-    fn cards(&self, all: &[Application], window: &mut Window, cx: &mut Context<Self>) -> gpui::Div {
+    /// Puts a deleted card back where it was, until it is away.
+    fn with_leaving(
+        &self,
+        found: &mut Vec<Application>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<(String, f32)> {
+        let leaving = self.library.read(cx).leaving_job.clone()?;
+        let id = leaving.item.id.clone();
+        let at = self.drawn.iter().position(|drawn| *drawn == id);
+        let is_back = found.iter().any(|application| application.id == id);
+        let share = at.filter(|_| !is_back).and_then(|at| {
+            let leaving = Leaving { at, ..leaving };
+            leaving.join(&id, found, window, cx)
+        });
+        if share.is_none() {
+            self.library
+                .update(cx, |library, _| library.leaving_job = None);
+        }
+        Some((id, share?))
+    }
+
+    fn cards(
+        &mut self,
+        all: &[Application],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
         let query = self.search.read(cx).value().trim().to_string();
-        let found = filtered(all, self.stage, &query);
+        let mut found: Vec<Application> = filtered(all, self.stage, &query)
+            .into_iter()
+            .cloned()
+            .collect();
+        let gone = self.with_leaving(&mut found, window, cx);
+        let share = |id: &str| gone.as_ref().filter(|gone| gone.0 == id).map(|gone| gone.1);
+        self.drawn = found.iter().map(|item| item.id.clone()).collect();
+        let words = moving::entrance("no-job", &found.is_empty(), false, window, cx).opacity();
         if found.is_empty() {
             let line = if query.is_empty() {
                 text::NONE_AT_STAGE.into()
             } else {
                 text::no_match(&query)
             };
-            return ui::muted(line, 14.0, cx).py(px(40.0)).text_center();
+            return ui::muted(line, 14.0, cx)
+                .py(px(40.0))
+                .text_center()
+                .opacity(words);
         }
         let width = 2.0f32.mul_add(-padding(self.room), self.room);
         let places = places("job-places", false, window, cx);
         let resumes = &self.library.read(cx).library().resumes;
-        let cards = found.into_iter().map(|application| {
+        let cards = found.iter().map(|application| {
             let key = application.id.clone();
             let sent = resumes
                 .iter()
@@ -157,6 +199,7 @@ impl TrackerView {
                     .ok();
             };
             let card = card::card(application, sent, open, cx);
+            let card = fades(div().child(card), share(&key));
             places.item(key, card, window, cx)
         });
         let cards: Vec<_> = cards.collect();
@@ -170,7 +213,7 @@ impl TrackerView {
     }
 }
 
-fn nothing(cx: &App) -> impl IntoElement {
+fn nothing(cx: &App) -> gpui::Div {
     v_flex()
         .py(px(80.0))
         .items_center()
@@ -197,6 +240,8 @@ impl Render for TrackerView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let library = self.library.read(cx);
         let (all, unknown) = (library.applications(), library.unknown_applications());
+        let is_empty = all.is_empty() && self.library.read(cx).leaving_job.is_none();
+        let shown = moving::entrance("tracker-body", &is_empty, false, window, cx).opacity();
         let content = v_flex()
             .w_full()
             .p(px(padding(self.room)))
@@ -206,8 +251,8 @@ impl Render for TrackerView {
                 this.child(Alert::warning("unknown-stage", text::unknown(unknown)))
             })
             .map(|this| {
-                if all.is_empty() {
-                    this.child(nothing(cx))
+                if is_empty {
+                    this.child(nothing(cx).opacity(shown))
                 } else {
                     this.child(self.cards(&all, window, cx))
                 }

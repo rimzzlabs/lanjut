@@ -147,7 +147,8 @@ impl Smoke {
         self.letter_for_job(cx).await?;
         self.several(cx).await?;
         self.gone_and_back(&id, cx).await?;
-        self.changed_there(&id, cx).await
+        self.changed_there(&id, cx).await?;
+        self.cards_leave(cx).await
     }
 
     async fn matched(&self, form: &Entity<ApplicationSheet>, cx: &mut AsyncApp) -> Check {
@@ -321,6 +322,47 @@ impl Smoke {
             }
         })?;
         self.draw("tracker-interview", cx).await
+    }
+
+    /// A deleted card fades in its place, and the others take that place. After
+    /// the last one, the words of an empty tracker come in.
+    async fn cards_leave(&self, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |workspace, _, cx| {
+            if let Some(view) = &workspace.read(cx).tracker.clone() {
+                view.update(cx, |view, cx| {
+                    view.stage = None;
+                    cx.notify();
+                });
+            }
+        })?;
+        self.settled(cx).await?;
+        let delete = |job: Application, cx: &mut AsyncApp| {
+            self.update(cx, |workspace, window, cx| {
+                let library = workspace.read(cx).library.clone();
+                library.update(cx, |library, cx| {
+                    library.delete_application(&job, window, cx)
+                });
+            })
+        };
+        let left = |cx: &mut AsyncApp| {
+            self.update(cx, |workspace, _, cx| {
+                let library = workspace.read(cx).library.read(cx);
+                (library.applications().len(), library.leaving_job.is_some())
+            })
+        };
+        let all = self.listed(cx)?;
+        delete(all[1].clone(), cx)?;
+        ensure(left(cx)?.1, "a deleted card is gone at once")?;
+        self.film("job-gone", 34, cx).await?;
+        self.rest(cx).await?;
+        ensure(left(cx)? == (all.len() - 1, false), "a deleted card stays")?;
+        for job in self.listed(cx)? {
+            delete(job, cx)?;
+        }
+        self.film("jobs-empty", 40, cx).await?;
+        self.rest(cx).await?;
+        ensure(left(cx)? == (0, false), "the last card stays")?;
+        self.update(cx, |_, window, cx| crate::toast::check::clear(window, cx))
     }
 
     async fn gone_and_back(&self, id: &str, cx: &mut AsyncApp) -> Check {

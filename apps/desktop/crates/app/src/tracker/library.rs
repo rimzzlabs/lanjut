@@ -5,6 +5,7 @@ use lanjut_core::application::Application;
 use lanjut_core::store::SaveError;
 
 use crate::copy::{self, tracker as text};
+use crate::leaving::Leaving;
 use crate::library::{LibraryView, UNDO_SHOWS};
 use crate::toast;
 use crate::{files, problems};
@@ -62,9 +63,17 @@ impl LibraryView {
         let result = self
             .store
             .delete_application(&stored.profile_id, &stored.id);
+        // The page of the tracker knows where its card is.
+        self.leaving_job = (!cx.reduce_motion()).then(|| Leaving::new(stored.clone(), 0));
         if !self.after(result, window, cx) {
+            self.leaving_job = None;
             return;
         }
+        Self::let_go(cx, |this| {
+            if let Some(leaving) = &mut this.leaving_job {
+                leaving.goes = true;
+            }
+        });
         let view = cx.entity();
         let note = toast::plain(text::deleted(&stored.company))
             .action(text::UNDO, move |window, cx| {

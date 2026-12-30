@@ -24,12 +24,12 @@ use lanjut_core::templates::Template;
 use crate::copy::library as text;
 use crate::flight::{self, Place, Skin};
 use crate::glow::glow;
+use crate::leaving::fades;
 use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
 use crate::menu::{self, Menu, Row};
 use crate::settle::places;
 use crate::sheet::sheet;
 use crate::shell::BAR;
-use crate::slide::ghost;
 use crate::splash;
 use crate::titlebar::STRIP;
 use crate::tours::{self, steps::Spot};
@@ -74,14 +74,6 @@ fn ready_line(percent: u32, cx: &App) -> Div {
         .gap(px(6.0))
         .child(ui::progress_ring(percent, 16.0, cx))
         .child(ui::muted(text::ready(percent), 12.0, cx))
-}
-
-/// A card that goes takes no press any more.
-fn fades(item: gpui::Div, id: &str, gone: Option<&(String, f32)>) -> gpui::Div {
-    match gone.filter(|(gone, _)| gone == id) {
-        Some((_, share)) => div().opacity(*share).child(ghost(item, true)),
-        None => item,
-    }
 }
 
 impl LibraryView {
@@ -368,20 +360,15 @@ impl LibraryView {
         cx: &mut Context<Self>,
     ) -> Option<(String, f32)> {
         let leaving = self.leaving.clone()?;
-        let id = leaving.resume.id.clone();
+        let id = leaving.item.id.clone();
         // The undo can bring it back before it is away.
-        if found.iter().any(|resume| resume.id == id) {
+        let is_back = found.iter().any(|resume| resume.id == id);
+        let share = (!is_back).then(|| leaving.join(&id, found, window, cx));
+        let share = share.flatten();
+        if share.is_none() {
             self.leaving = None;
-            return None;
         }
-        let key = SharedString::from(format!("leaving-{id}"));
-        let share = motion::fade(key, !leaving.goes, motion::ASK_OUT, window, cx);
-        if share <= 0.0 {
-            self.leaving = None;
-            return None;
-        }
-        found.insert(leaving.at.min(found.len()), leaving.resume);
-        Some((id, share))
+        Some((id, share?))
     }
 
     fn collection(
@@ -392,11 +379,14 @@ impl LibraryView {
     ) -> AnyElement {
         let latest = resumes.first().map(|resume| resume.id.clone());
         let mut found = self.found(resumes, cx);
+        let gone = self.with_leaving(&mut found, window, cx);
+        let share = |id: &str| gone.as_ref().filter(|gone| gone.0 == id).map(|gone| gone.1);
+        let words = moving::entrance("no-match", &found.is_empty(), false, window, cx).opacity();
         if found.is_empty() {
             let query = self.search.read(cx).value().trim().to_string();
-            return self.no_match(query, cx).into_any_element();
+            let words = self.no_match(query, cx).opacity(words);
+            return words.into_any_element();
         }
-        let gone = self.with_leaving(&mut found, window, cx);
         let is_latest = |resume: &Resume| Some(&resume.id) == latest.as_ref();
         if self.list {
             let places = places("list-places", false, window, cx);
@@ -408,7 +398,7 @@ impl LibraryView {
             for (index, resume) in found.iter().enumerate() {
                 let item = self.list_item(resume, is_latest(resume), cx);
                 let item = splash::rise(div().w_full(), 2 + index, cx).child(item);
-                let item = fades(item, &resume.id, gone.as_ref());
+                let item = fades(item, share(&resume.id));
                 list = list.child(places.item(resume.id.clone(), item, window, cx));
             }
             return list.into_any_element();
@@ -435,13 +425,13 @@ impl LibraryView {
             } else {
                 div().h(px(row - 40.0))
             };
-            let item = fades(item, &resume.id, gone.as_ref());
+            let item = fades(item, share(&resume.id));
             grid = grid.child(places.item(resume.id.clone(), item, window, cx));
         }
         grid.into_any_element()
     }
 
-    fn no_match(&self, query: String, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn no_match(&self, query: String, cx: &mut Context<Self>) -> gpui::Div {
         v_flex()
             .py(px(64.0))
             .gap(px(16.0))
@@ -496,6 +486,8 @@ impl Render for LibraryView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         flight::forget(|place| matches!(place, Place::Card(_)), cx);
         let resumes = self.resumes();
+        let is_empty = resumes.is_empty() && self.leaving.is_none();
+        let shown = moving::entrance("library-body", &is_empty, false, window, cx).opacity();
         let body = if let Some(error) = self.error.clone() {
             v_flex()
                 .gap(px(12.0))
@@ -506,7 +498,7 @@ impl Render for LibraryView {
                         .on_click(cx.listener(|this, _, _, cx| this.reload(cx))),
                 )
                 .into_any_element()
-        } else if resumes.is_empty() {
+        } else if is_empty {
             splash::rise(div().w_full(), 2, cx)
                 .child(self.empty(cx))
                 .into_any_element()
@@ -532,7 +524,7 @@ impl Render for LibraryView {
             .p(px(padding(self.room)))
             .gap(px(32.0))
             .children(self.bad_files(cx))
-            .child(body)
+            .child(div().w_full().opacity(shown).child(body))
             .child(div().flex_1())
             .child(splash::rise(div().w_full(), 8, cx).child(Self::thanks(cx)));
         div()

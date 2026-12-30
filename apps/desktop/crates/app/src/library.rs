@@ -27,6 +27,7 @@ use lanjut_core::templates::Template;
 
 use crate::asks;
 use crate::copy::{self, library as text};
+use crate::leaving::Leaving;
 use crate::toast;
 use crate::ui::{self, Look};
 use crate::{avatar, download, files, limit, problems};
@@ -60,22 +61,15 @@ pub struct Card {
     pub ready: u32,
 }
 
-/// A résumé that is gone from the disk. Its card stays until the question that
-/// deleted it is away, and then fades.
-#[derive(Clone)]
-pub struct Leaving {
-    pub at: usize,
-    pub resume: Arc<Resume>,
-    pub goes: bool,
-}
-
 pub struct LibraryView {
     pub(crate) store: Rc<Store>,
     library: Library,
     pub(crate) error: Option<String>,
     cards: HashMap<String, Card>,
     /// The one that was deleted a moment ago, while its card still goes.
-    pub(crate) leaving: Option<Leaving>,
+    pub(crate) leaving: Option<Leaving<Arc<Resume>>>,
+    /// The same for an application of the job tracker.
+    pub(crate) leaving_job: Option<Leaving<Application>>,
     /// The résumés of the active profile, the one edited last first.
     rows: Vec<Arc<Resume>>,
     /// Its applications that this version can read, and how many it cannot.
@@ -143,6 +137,7 @@ impl LibraryView {
             scroll: ScrollHandle::new(),
             importing: false,
             leaving: None,
+            leaving_job: None,
             guest: Profile::guest(),
             store,
         };
@@ -262,7 +257,7 @@ impl LibraryView {
             Err(error) => self.error = Some(error.to_string()),
         }
         let resumes = &self.library.resumes;
-        let leaving = self.leaving.as_ref().map(|leaving| &leaving.resume.id);
+        let leaving = self.leaving.as_ref().map(|leaving| &leaving.item.id);
         self.cards
             .retain(|id, _| leaving == Some(id) || resumes.iter().any(|resume| resume.id == *id));
         self.list_rows();
@@ -487,14 +482,10 @@ impl LibraryView {
         });
     }
 
-    fn leaves(&self, id: &str, cx: &gpui::App) -> Option<Leaving> {
+    fn leaves(&self, id: &str, cx: &gpui::App) -> Option<Leaving<Arc<Resume>>> {
         let found = self.found(&self.resumes(), cx);
         let at = found.iter().position(|resume| resume.id == id)?;
-        (!cx.reduce_motion()).then(|| Leaving {
-            at,
-            resume: found[at].clone(),
-            goes: false,
-        })
+        (!cx.reduce_motion()).then(|| Leaving::new(found[at].clone(), at))
     }
 
     /// Deletes a résumé and offers it back for ten seconds.
@@ -514,16 +505,11 @@ impl LibraryView {
             return;
         }
         if self.leaving.is_some() {
-            cx.spawn(async move |this, cx| {
-                cx.background_executor().timer(crate::motion::ASK_OUT).await;
-                this.update(cx, |this, cx| {
-                    if let Some(leaving) = &mut this.leaving {
-                        leaving.goes = true;
-                        cx.notify();
-                    }
-                })
-            })
-            .detach();
+            Self::let_go(cx, |this| {
+                if let Some(leaving) = &mut this.leaving {
+                    leaving.goes = true;
+                }
+            });
         }
         cx.emit(LibraryEvent::Deleted(resume.id.clone()));
         let view = cx.entity();
