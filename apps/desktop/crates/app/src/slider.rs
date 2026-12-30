@@ -11,8 +11,8 @@ use gpui::{
 };
 use gpui_component::ActiveTheme as _;
 
-use crate::ui;
 use crate::word::Word;
+use crate::{motion, ui};
 
 /// What moves while a thumb is dragged. Nothing shows at the pointer.
 struct Thumb(SharedString);
@@ -108,7 +108,12 @@ pub fn slider(
         .read(cx)
         .clone();
     let measured = place.clone();
-    let focused = focus.is_focused(window);
+    let key = |part: &str| SharedString::from(format!("{id}-{part}"));
+    let hovered = window.use_keyed_state(key("over"), cx, |_, _| false);
+    let is_focused = focus.is_focused(window);
+    let ringed = change.is_some() && *hovered.read(cx) || is_focused;
+    let ring = motion::fade(key("ring"), ringed, motion::TOUCH, window, cx);
+    let number = motion::fade(key("number"), is_focused, motion::TOUCH, window, cx);
     let share = scale.share(value);
     let blue = cx.theme().primary;
     div()
@@ -162,16 +167,28 @@ pub fn slider(
                 .h_full()
                 .child(
                     div()
+                        .id("thumb")
                         .absolute()
                         .left(relative(share))
                         .size(px(THUMB))
-                        .rounded_full()
-                        .border_1()
-                        .border_color(blue)
-                        .bg(gpui::white())
-                        .shadow(ui::shadow_xs())
-                        .when(focused, |this| {
-                            this.shadow(ui::focus_ring(cx)).child(bubble(value, cx))
+                        .when(ring > 0.0, |this| this.child(halo(ring, cx)))
+                        .child(
+                            div()
+                                .size_full()
+                                .rounded_full()
+                                .border_1()
+                                .border_color(blue)
+                                .bg(gpui::white())
+                                .shadow(ui::shadow_xs()),
+                        )
+                        .when(number > 0.0, |this| {
+                            this.child(bubble(value, cx).opacity(number))
+                        })
+                        .on_hover(move |on, _, cx| {
+                            hovered.update(cx, |hovered, cx| {
+                                *hovered = *on;
+                                cx.notify();
+                            });
                         }),
                 ),
         )
@@ -237,7 +254,20 @@ fn hold(
 }
 
 /// The value over the thumb while the slider has the focus.
-fn bubble(value: f64, cx: &App) -> impl IntoElement + use<> {
+/// The ring around the thumb, which grows out of it. A shadow would keep the
+/// corners of the thumb and so become a square.
+fn halo(share: f32, cx: &App) -> Div {
+    let room = 4.0 * share;
+    div()
+        .absolute()
+        .left(px(-room))
+        .top(px(-room))
+        .size(px(THUMB + 2.0 * room))
+        .rounded_full()
+        .bg(cx.theme().ring.opacity(0.5 * share))
+}
+
+fn bubble(value: f64, cx: &App) -> Div {
     div()
         .absolute()
         .left(px(-24.0))

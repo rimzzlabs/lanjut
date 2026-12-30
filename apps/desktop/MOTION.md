@@ -73,22 +73,22 @@ row says "done" only when frame pictures of the hidden window were looked at.
 
 ## Interactions
 
-| What                                         | Motion                                                                                                                    | State |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----- |
-| Segmented pills, tracker tabs, stage stepper | The mark slides                                                                                                           | done  |
-| Menus and popovers                           | A short fade and slide in, a short fade out                                                                               | to do |
-| Sheets from the right                        | `PAPER`, a short way and a fade, with the backdrop; turns around in the middle                                            | done  |
-| Drawers from below                           | `PAPER`, the full height, with the backdrop; a drag pulls one down and a throw closes it                                  | done  |
-| Dialogs                                      | In the middle of the window. A short fade and slide in; none out                                                          | to do |
-| Hover, press, and release                    | Buttons, rows, tabs, and cards: the color fades. A press moves a button 1 px down                                         | done  |
-| Switches, checkboxes, and sliders            | A switch slides, as the component library moves it. The others change at once                                             | to do |
-| Side panel that shows an entry or a check    | The panel glides to it                                                                                                    | done  |
-| Toasts                                       | Slide in and fade out, as the component library moves them                                                                | done  |
-| Tooltips                                     | Shows at once                                                                                                             | to do |
-| Accordions of the sections                   | The height opens and closes, the caret turns, and it turns around in the middle                                           | done  |
-| Cards and rows that come, go, or move        | Library, job tracker, and dragged sections: they glide to their places, and new ones fade in. One that goes, goes at once | done  |
-| Save state, validation, empty states         | Changes at once                                                                                                           | to do |
-| Progress of import and export                | A spinner                                                                                                                 | to do |
+| What                                         | Motion                                                                                                                                    | State |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Segmented pills, tracker tabs, stage stepper | The mark slides                                                                                                                           | done  |
+| Menus and popovers                           | A short fade and slide in, a short fade out                                                                                               | to do |
+| Sheets from the right                        | `PAPER`, a short way and a fade, with the backdrop; turns around in the middle                                                            | done  |
+| Drawers from below                           | `PAPER`, the full height, with the backdrop; a drag pulls one down and a throw closes it                                                  | done  |
+| Dialogs                                      | In the middle of the window. A short fade and slide in, and back out, as the component library moves them                                 | done  |
+| Hover, press, and release                    | Buttons, rows, tabs, and cards: the color fades. A press moves a button 1 px down                                                         | done  |
+| Switches, checkboxes, and sliders            | A switch slides and a check fades, as the component library moves them. The ring of a slider grows out of its thumb, and its number fades | done  |
+| Side panel that shows an entry or a check    | The panel glides to it                                                                                                                    | done  |
+| Toasts                                       | Slide in and fade out, as the component library moves them                                                                                | done  |
+| Tooltips                                     | Fade in and rise by 4 px, as the component library moves them                                                                             | done  |
+| Accordions of the sections                   | The height opens and closes, the caret turns, and it turns around in the middle                                                           | done  |
+| Cards and rows that come, go, or move        | Library, job tracker, and dragged sections: they glide to their places, and new ones fade in. One that goes, goes at once                 | done  |
+| Save state, validation, empty states         | Changes at once                                                                                                                           | to do |
+| Progress of import and export                | A spinner                                                                                                                                 | to do |
 
 ## What GPUI cannot do here
 
