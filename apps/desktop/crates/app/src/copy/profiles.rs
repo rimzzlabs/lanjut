@@ -1,5 +1,6 @@
 //! The words of the profiles, as in the web app.
 
+use lanjut_core::backup_plan::ImportPlan;
 use lanjut_core::words::fill;
 
 use crate::word::Word::{self, Key, Own};
@@ -117,25 +118,24 @@ pub fn refused(count: usize) -> String {
 }
 
 /// What restoring a profile changes.
-pub fn plan(status: &str, new: usize, newer: usize, same: usize, applications: usize) -> String {
-    let mut parts = vec![status.to_owned()];
-    if new > 0 {
-        parts.push(fill("profile.restore.countNew", &[("count", &new)]));
-    }
-    if newer > 0 {
-        parts.push(fill("profile.restore.countNewer", &[("count", &newer)]));
-    }
-    if same > 0 {
-        parts.push(fill("profile.restore.countSame", &[("count", &same)]));
-    }
-    if applications > 0 {
-        parts.push(fill(
-            "profile.restore.countApplications",
-            &[("count", &applications)],
-        ));
-    }
+pub fn plan(status: &str, plan: &ImportPlan) -> String {
+    let counts = [
+        ("profile.restore.countNew", plan.add.len()),
+        ("profile.restore.countNewer", plan.update.len()),
+        ("profile.restore.countSame", plan.keep),
+        ("profile.restore.countLetters", plan.letters.len()),
+        ("profile.restore.countApplications", plan.applications.len()),
+    ];
+    let counts = counts.into_iter().filter(|(_, count)| *count > 0);
+    let parts: Vec<_> = std::iter::once(status.to_owned())
+        .chain(counts.map(|(key, count)| fill(key, &[("count", &count)])))
+        .collect();
     parts.join(" · ")
 }
+
+/// Until the app has a screen for the cover letters.
+pub const LETTERS_KEPT: Word =
+    Own("Lanjut keeps the cover letters. This version cannot show them yet.");
 
 pub const STATUS_ADD: Word = Key("profile.restore.statusAdd");
 pub const STATUS_UPDATE: Word = Key("profile.restore.statusUpdate");

@@ -13,6 +13,7 @@ mod keys;
 mod limits;
 mod locks;
 
+mod letters;
 mod marks;
 mod menus;
 mod morph;
@@ -77,7 +78,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 20] = [
+const PARTS: [&str; 21] = [
     "pages",
     "editor",
     "profiles",
@@ -94,6 +95,7 @@ const PARTS: [&str; 20] = [
     "words",
     "rows",
     "marks",
+    "letters",
     "morph",
     "splash",
     "changes",
@@ -241,6 +243,7 @@ impl Smoke {
             "keys" => self.keys(cx).await,
             "rows" => self.rows(cx).await,
             "marks" => self.marks(cx).await,
+            "letters" => self.letters(cx).await,
             "morph" => self.morph(cx).await,
             "splash" => self.splash(cx).await,
             "changes" => self.changes(cx).await,

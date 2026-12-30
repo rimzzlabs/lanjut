@@ -167,14 +167,16 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 
 ## Cover letters
 
-The web app has them since #322. This app has none of it yet.
+The web app has them since #322. This app keeps them and has no screen for them yet.
 
-| Flow                                                                   | State   | Note                                                                |
-| ---------------------------------------------------------------------- | ------- | ------------------------------------------------------------------- |
-| Letters of a résumé: write, rename, duplicate, delete, download        | missing |                                                                     |
-| The letter of a job in the tracker                                     | missing | A `letterId` that a file holds stays in it.                         |
-| Backup of version 4, which holds the letters                           | missing | The app refuses it as made by a newer version, and changes nothing. |
-| Fixed headings of the core sections, in each file and in the code mode | same    | A test compares the text with the web code.                         |
+| Flow                                                                   | State     | Note                                                                                                       |
+| ---------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| Letters of a résumé: write, rename, duplicate, delete, download        | missing   |                                                                                                            |
+| The letter of a job in the tracker                                     | missing   | A `letterId` that a file holds stays in it.                                                                |
+| Backup of version 4, which holds the letters                           | same      | The restore brings them, and an export holds them.                                                         |
+| Delete a résumé with its letters, and undo                             | same      | The question says how many letters go too.                                                                 |
+| A restore that brings letters                                          | different | A line says that Lanjut keeps them and cannot show them yet. It goes when the screen of the letters comes. |
+| Fixed headings of the core sections, in each file and in the code mode | same      | A test compares the text with the web code.                                                                |
 
 ## Look, still open
 

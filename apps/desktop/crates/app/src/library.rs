@@ -460,13 +460,14 @@ impl LibraryView {
 
     pub fn ask_delete(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
         let (view, resume) = (cx.entity(), resume.clone());
+        let letters = self.library().letters_of(&resume.id).len();
         window.open_alert_dialog(cx, move |alert, _, cx| {
             let (view, resume) = (view.clone(), resume.clone());
             let title = shown_title(&resume);
             alert
                 .bg(theme::card(cx))
                 .title(text::delete_title(title))
-                .description(text::delete_body(title))
+                .description(text::delete_body(title, letters))
                 .show_cancel(true)
                 .cancel_text(copy::create::CANCEL)
                 .ok_text(text::DELETE)

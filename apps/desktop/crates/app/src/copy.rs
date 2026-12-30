@@ -183,10 +183,10 @@ pub mod library {
         fill("forms.delete.title", &[("title", &title)])
     }
 
-    pub fn delete_body(title: &str) -> String {
+    pub fn delete_body(title: &str, letters: usize) -> String {
         fill(
             "forms.delete.description",
-            &[("title", &title), ("letters", &0)],
+            &[("title", &title), ("letters", &letters)],
         )
     }
 
@@ -344,4 +344,17 @@ pub mod theme {
     pub const SYSTEM: Word = Key("profile.themeSystem");
     pub const LIGHT: Word = Key("profile.themeLight");
     pub const DARK: Word = Key("profile.themeDark");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::library::delete_body;
+
+    #[test]
+    fn the_question_before_a_delete_names_the_letters_that_go_too() {
+        let body = |letters| delete_body("Mine", letters);
+        assert!(!body(0).contains("letter"), "{}", body(0));
+        assert!(body(1).contains("and its cover letter"), "{}", body(1));
+        assert!(body(2).contains("its 2 cover letters"), "{}", body(2));
+    }
 }
