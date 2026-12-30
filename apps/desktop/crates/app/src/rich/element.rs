@@ -9,6 +9,7 @@ use gpui::{
     TextAlign, TextRun, UnderlineStyle, Window, WrappedLine, fill, font, point, px, size,
 };
 use gpui_component::ActiveTheme as _;
+use lanjut_core::letter_words::placeholder_spans;
 use lanjut_core::rich_edit::{Kind, RichText};
 
 use super::RichField;
@@ -19,6 +20,8 @@ pub const LINE: Pixels = px(20.0);
 const INDENT: Pixels = px(20.0);
 const AROUND_LIST: Pixels = px(4.0);
 const BETWEEN_ITEMS: Pixels = px(2.0);
+/// The height of what stands behind a word, as a browser draws it.
+const BEHIND: Pixels = px(17.0);
 const BULLET: Pixels = px(5.0);
 
 struct Row {
@@ -190,6 +193,45 @@ impl Layout {
         row.range.start + index
     }
 
+    /// The boxes behind some letters, one for each line on the screen. Each is as
+    /// wide as the letters there.
+    fn behind(&self, text: &str, span: Range<usize>) -> Vec<Bounds<Pixels>> {
+        // The line of each letter, and its two sides. The place before the first
+        // letter of a line that wraps is at the end of the line above it.
+        let sides = text[span.clone()].char_indices().map(|(index, letter)| {
+            let at = span.start + index;
+            let (from, to) = (self.position(at), self.position(at + letter.len_utf8()));
+            let row = self.rows.iter().rfind(|row| row.range.start <= at);
+            let start = row.map_or(px(0.0), |row| row.x);
+            (
+                letter,
+                to.y,
+                if from.y == to.y { from.x } else { start },
+                to.x,
+            )
+        });
+        let mut boxes: Vec<Bounds<Pixels>> = Vec::new();
+        let mut last = None;
+        for (letter, y, left, right) in sides {
+            let next = Bounds::new(
+                point(left, y + (LINE - BEHIND) / 2.0),
+                size(right - left, BEHIND),
+            );
+            match boxes.last_mut() {
+                Some(area) if area.origin.y == next.origin.y => *area = area.union(&next),
+                before => {
+                    // A browser draws no space at the end of a line.
+                    if let (Some(area), Some((' ', width))) = (before, last) {
+                        area.size.width -= width;
+                    }
+                    boxes.push(next);
+                }
+            }
+            last = Some((letter, right - left));
+        }
+        boxes
+    }
+
     /// The boxes that a selection covers, one for each line on the screen.
     fn covered(&self, range: &Range<usize>, width: Pixels) -> Vec<Bounds<Pixels>> {
         let mut boxes = Vec::new();
@@ -319,6 +361,15 @@ impl Element for RichElement {
             cx,
         );
         let ink = cx.theme().foreground;
+        if field.placeholders {
+            let ground = cx.theme().primary.opacity(0.16);
+            let text = field.text.text();
+            let spans = placeholder_spans(text).into_iter();
+            for mut area in spans.flat_map(|span| layout.behind(text, span)) {
+                area.origin += bounds.origin;
+                window.paint_quad(fill(area, ground).corner_radii(px(3.0)));
+            }
+        }
         if !selection.is_empty() {
             for mut area in layout.covered(&selection, bounds.size.width) {
                 area.origin += bounds.origin;

@@ -2,7 +2,8 @@
 
 use gpui::{
     AnyElement, App, Context, InteractiveElement as _, IntoElement, MouseButton,
-    ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div, px,
+    ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div,
+    prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, h_flex,
@@ -178,18 +179,27 @@ impl Editor {
     /// The tabs and the open one, without the edge.
     pub(super) fn panel_body(&mut self, window: &mut Window, cx: &mut Context<Self>) -> gpui::Div {
         let body: AnyElement = match self.tab {
+            Tab::Content if self.shows_letter() => self.letter_form(window, cx).into_any_element(),
             Tab::Content => self.content_tab(window, cx).into_any_element(),
             Tab::Layout => self.layout_tab(cx).into_any_element(),
             Tab::Styling => self.styling_tab(window, cx).into_any_element(),
             Tab::Document => self.document_tab(window, cx).into_any_element(),
         };
-        let tab = moving::entrance("panel-tab", &(self.tab as usize), false, window, cx);
+        let tab = moving::entrance(
+            "panel-tab",
+            &(self.tab as usize, self.shows_letter()),
+            false,
+            window,
+            cx,
+        );
         v_flex()
             .w(px(self.panel_width(window) - 1.0))
             .h_full()
             .bg(cx.theme().background)
             .child(tours::marked(Spot::PanelTabs, self.tab_list(cx)))
-            .children(self.leftovers_bar(cx))
+            .when(!self.shows_letter(), |this| {
+                this.children(self.leftovers_bar(cx))
+            })
             .child(
                 div()
                     .relative()

@@ -13,14 +13,15 @@ use gpui::{
 };
 use gpui_component::ActiveTheme as _;
 use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
+use lanjut_core::letter_words::LetterField;
 use lanjut_core::page_text::Address;
 use lanjut_core::scene::Scene;
 use lanjut_core::spot::{Part, Place};
 
 use super::{Editor, words};
-use crate::page;
 use crate::preview::Printed;
 use crate::rich::{self, RichField};
+use crate::{copy, motion, page};
 
 const CARET: Pixels = px(2.5);
 
@@ -137,19 +138,72 @@ impl Editor {
         open.is_none_or(|open| open.field.read(cx).text().is_blank())
     }
 
-    fn ghosts(&self, texts: &[Printed], index: usize, cx: &App) -> Option<AnyElement> {
-        let mut scene = Scene::default();
-        for text in texts.iter().filter(|text| text.page == index) {
-            if let Some(ghost) = text.ghost.as_ref().filter(|_| self.is_empty_now(text, cx)) {
-                scene.marks.extend(ghost.marks.iter().cloned());
+    /// What a button of the page says that it is now.
+    fn printed_value(&self, address: &Address) -> Option<String> {
+        if *address != Address::Letter(LetterField::Date) {
+            return self.read_text(address);
+        }
+        let day = self.printed_day();
+        Some(if day.is_empty() {
+            copy::letter::ADD_DATE.into()
+        } else {
+            day
+        })
+    }
+
+    /// Whether the person is at the part of the document that a text is in.
+    fn is_at_part(&self, text: &Printed, window: &Window) -> bool {
+        let block = block_of(&text.spot.place);
+        let stop = self.page.stops.get(&block);
+        let open = self.page.open.as_ref();
+        self.page.hover_block.as_ref() == Some(&block)
+            || stop.is_some_and(|stop| stop.is_focused(window))
+            || open.is_some_and(|open| block_of(&open.place) == block)
+    }
+
+    fn ghosts(
+        &self,
+        texts: &[Printed],
+        index: usize,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Vec<AnyElement> {
+        let on_page = texts.iter().filter(|text| text.page == index);
+        let shown = on_page.filter(|text| self.is_empty_now(text, cx));
+        let (extra, always): (Vec<_>, Vec<_>) = shown
+            .filter(|text| text.ghost.is_some())
+            .partition(|text| text.ghost.as_ref().is_some_and(|ghost| ghost.is_optional));
+        let mut layers = vec![(always, 1.0)];
+        let mut blocks: Vec<(Place, Vec<&Printed>)> = Vec::new();
+        for text in extra {
+            let block = block_of(&text.spot.place);
+            match blocks.iter_mut().find(|(other, _)| *other == block) {
+                Some((_, texts)) => texts.push(text),
+                None => blocks.push((block, vec![text])),
             }
+        }
+        for (block, texts) in blocks {
+            let on = self.is_at_part(texts[0], window);
+            let id = SharedString::from(format!("optional-{index}-{}", block.section));
+            layers.push((texts, motion::fade(id, on, motion::POP, window, cx)));
+        }
+        let layers = layers.into_iter().filter(|(_, share)| *share > 0.0);
+        layers
+            .filter_map(|(texts, share)| Some(Self::ghost_layer(&texts, cx)?.opacity(share)))
+            .map(IntoElement::into_any_element)
+            .collect()
+    }
+
+    fn ghost_layer(texts: &[&Printed], cx: &App) -> Option<gpui::Div> {
+        let mut scene = Scene::default();
+        for ghost in texts.iter().filter_map(|text| text.ghost.as_ref()) {
+            scene.marks.extend(ghost.marks.iter().cloned());
         }
         (!scene.marks.is_empty()).then(|| {
             div()
                 .absolute()
                 .inset_0()
                 .child(page::over(scene.into(), cx))
-                .into_any_element()
         })
     }
 
@@ -184,7 +238,7 @@ impl Editor {
             };
             (role, label)
         } else {
-            let value = lanjut_core::page_text::read_line(resume, &current.address);
+            let value = self.printed_value(&current.address);
             let value = value.filter(|_| !current.spot.stops.is_empty());
             let value =
                 value.unwrap_or_else(|| words::add(resume, &current.spot.place, &current.address));
@@ -255,7 +309,7 @@ impl Editor {
         index: usize,
         texts: &[Printed],
         boxes: &Rc<RefCell<Vec<Bounds<Pixels>>>>,
-        window: &Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         if !self.page.on {
@@ -280,7 +334,7 @@ impl Editor {
                 self.stop((block, on_page), (index, texts), ring.as_ref(), cx)
             })
             .collect();
-        let ghosts = self.ghosts(texts, index, cx);
+        let ghosts = self.ghosts(texts, index, window, cx);
         let width = boxes.borrow().get(index).map(|page| page.size.width);
         let scale = width.map_or(1.0, |width| width / px(PAGE_WIDTH));
         let values = self.values(texts, (index, scale), window, cx);
@@ -295,6 +349,10 @@ impl Editor {
                 Self::place_page(&placing, index, window, cx);
             },
             move |_, (), window, cx| {
+                let ground = cx.theme().primary.opacity(0.16);
+                for area in painting.read(cx).placeholders_on(index, cx) {
+                    window.paint_quad(fill(area, ground).corner_radii(px(3.0)));
+                }
                 if let Some(field) = painting.read(cx).page_field() {
                     paint_field(&field, index, window, cx);
                 }

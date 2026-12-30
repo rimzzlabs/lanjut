@@ -113,7 +113,9 @@ impl Editor {
 
     pub fn page_up(&mut self, event: &MouseUpEvent, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(open) = &self.page.open {
-            open.field.clone().update(cx, |field, _| field.release());
+            open.field
+                .clone()
+                .update(cx, |field, cx| field.clicked(window, cx));
         }
         let Some(press) = self.page.press.take() else {
             return;
@@ -173,6 +175,9 @@ impl Editor {
         };
         if let Some((text, at)) = near {
             self.open_text(&text, Arrival::Point(at), true, window, cx);
+            if let Some(field) = self.page_field() {
+                field.update(cx, |field, cx| field.take_placeholder(window, cx));
+            }
         }
     }
 }

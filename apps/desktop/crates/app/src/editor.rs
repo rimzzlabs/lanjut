@@ -418,6 +418,7 @@ impl Editor {
         for inputs in [&mut self.inputs, &mut self.page.inputs] {
             inputs::follow(inputs, resume, window, cx);
         }
+        self.follow_letter_inputs(window, cx);
     }
 
     pub(crate) fn line(

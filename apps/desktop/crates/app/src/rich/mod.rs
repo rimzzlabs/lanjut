@@ -6,6 +6,7 @@ mod clipboard;
 mod element;
 mod history;
 mod input;
+pub mod lines;
 pub mod page;
 mod toolbar;
 
@@ -19,6 +20,7 @@ use gpui::{
     Subscription, Task, Window, actions, point, px,
 };
 use gpui_component::input::InputState;
+use lanjut_core::letter_words::placeholder_spans;
 use lanjut_core::rich_edit::{Kind, Mark, RichText, Style};
 use serde_json::Value;
 use unicode_segmentation::UnicodeSegmentation as _;
@@ -64,6 +66,10 @@ pub struct RichField {
     /// The caret is at the end of a line that wraps, not at the next start.
     ends_line: bool,
     dragging: bool,
+    /// Whether the text can hold placeholders of a letter.
+    pub(super) placeholders: bool,
+    /// The press of now had no Shift, so a click takes a whole placeholder.
+    takes_whole: bool,
     pub(super) caret_shows: bool,
     blink: Option<Task<()>>,
     /// The column that the arrow keys keep over short lines.
@@ -123,6 +129,8 @@ impl RichField {
             layout: None,
             ends_line: false,
             dragging: false,
+            placeholders: false,
+            takes_whole: false,
             caret_shows: true,
             blink: None,
             column: None,
@@ -131,6 +139,33 @@ impl RichField {
             link_open: None,
             rule: None,
             _events: events,
+        }
+    }
+
+    /// Marks each placeholder that is left. A click in one takes all of it.
+    pub const fn marks_placeholders(mut self) -> Self {
+        self.placeholders = true;
+        self
+    }
+
+    /// The whole placeholder for a caret in it, so the person can type over it.
+    pub fn take_placeholder(&mut self, window: &Window, cx: &mut Context<Self>) {
+        if !self.placeholders || !self.selection.is_empty() {
+            return;
+        }
+        let at = self.head();
+        let mut spans = placeholder_spans(self.text.text()).into_iter();
+        if let Some(span) = spans.find(|span| span.start < at && at < span.end) {
+            self.selection = span;
+            self.reversed = false;
+            self.moved(window, cx);
+        }
+    }
+
+    /// The end of a press on the text.
+    pub fn clicked(&mut self, window: &Window, cx: &mut Context<Self>) {
+        if std::mem::take(&mut self.dragging) && self.takes_whole {
+            self.take_placeholder(window, cx);
         }
     }
 
@@ -533,6 +568,7 @@ impl RichField {
             }
             _ => {
                 self.dragging = true;
+                self.takes_whole = !event.modifiers.shift;
                 self.go(at, event.modifiers.shift, window, cx);
                 self.ends_line = self.offset_at(event.position).1;
             }

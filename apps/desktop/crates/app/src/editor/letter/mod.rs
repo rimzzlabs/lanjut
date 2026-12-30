@@ -3,20 +3,25 @@
 //! own, with its own undo steps and its own save. Its header and its look are
 //! those of the résumé, which stays open beside it.
 
+pub mod calendar;
 mod control;
+mod form;
 mod length;
 pub mod page;
 mod saving;
+pub mod text;
 
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-use gpui::{Context, Task, Window};
+use gpui::{Context, Entity, Subscription, Task, Window};
 use lanjut_core::letter::Letter;
-use lanjut_core::letter_words::ResolvedLetter;
+use lanjut_core::letter_words::{LetterField, ResolvedLetter};
 use lanjut_core::session::{LetterSession, StepKind, StepOwner, step_owner};
 
-use super::{Editor, SaveState};
+use self::calendar::DayCalendar;
+use super::{Editor, Input, SaveState};
 use crate::conflict::Kind;
 use crate::rescue;
 
@@ -80,6 +85,11 @@ pub struct Letters {
     pub(crate) open: Option<OpenLetter>,
     /// The letter that showed last, with its undo steps.
     last: Option<LetterSession>,
+    /// The inputs of the form of the letter on screen.
+    pub(crate) inputs: HashMap<LetterField, (Input, Subscription)>,
+    /// The calendar that opened last, of the form or of the page.
+    days: Option<(Entity<DayCalendar>, Subscription)>,
+    pub(crate) days_open: bool,
 }
 
 impl Editor {
@@ -127,6 +137,9 @@ impl Editor {
 
     /// Takes the letter off the screen. Its undo steps stay for the way back.
     pub(super) fn put_letter_away(&mut self) {
+        self.letters.inputs.clear();
+        self.letters.days = None;
+        self.letters.days_open = false;
         if let Some(open) = self.letters.open.take() {
             rescue::forget(&open.session.letter().id);
             if !open.session.is_dirty() {
@@ -147,9 +160,6 @@ impl Editor {
         self.show_page(true, cx);
         cx.notify();
     }
-
-    /// A new letter starts in its first field.
-    pub fn start_letter(&mut self, _: &mut Window, _: &mut Context<Self>) {}
 
     /// Changes the letter as it prints. Only what differs from the words of
     /// Lanjut becomes the person's own. Gives whether something changed.

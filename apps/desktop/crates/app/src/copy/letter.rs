@@ -13,6 +13,10 @@ pub const NEW: Word = Key("letter.menu.new");
 pub const DUPLICATE: Word = Key("letter.duplicate.action");
 pub const COPIED: Word = Key("letter.duplicate.done");
 pub const NOT_FOUND: Word = Key("letter.editor.notFound");
+pub const TODAY: Word = Key("letter.editor.today");
+pub const CLEAR_DATE: Word = Key("letter.editor.clearDate");
+pub const NO_DATE: Word = Key("letter.editor.noDate");
+pub const ADD_DATE: Word = Key("editor.pageText.addDate");
 pub const PAGES_HINT: Word = Key("letter.editor.pagesHint");
 
 pub fn rename(name: &str) -> String {
@@ -33,6 +37,21 @@ pub fn check(company: &str) -> String {
         return Key("letter.duplicate.checkAny").into();
     }
     fill("letter.duplicate.check", &[("company", &company)])
+}
+
+/// The words of the side panel.
+pub mod panel {
+    use super::{Key, Word};
+
+    pub const TO: Word = Key("letter.panel.to");
+    pub const TO_HINT: Word = Key("letter.panel.toHint");
+    pub const LETTER: Word = Key("letter.panel.letter");
+    pub const LETTER_HINT: Word = Key("letter.panel.letterHint");
+    pub const FROM: Word = Key("letter.panel.from");
+    pub const FROM_HINT: Word = Key("letter.panel.fromHint");
+    pub const EDIT_RESUME: Word = Key("letter.panel.editResume");
+    pub const OPTIONAL: Word = Key("letter.panel.optional");
+    pub const IDEAS: Word = Key("letter.panel.ideas");
 }
 
 /// The words of the rename dialog for a letter.

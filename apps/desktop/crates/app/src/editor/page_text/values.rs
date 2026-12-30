@@ -10,8 +10,8 @@ use gpui::{
 };
 use gpui_component::{ActiveTheme as _, h_flex, input::Enter, v_flex};
 use lanjut_core::layout::PAGE_WIDTH;
+use lanjut_core::letter_words::LetterField;
 use lanjut_core::links::is_unusable;
-use lanjut_core::model::Resume;
 use lanjut_core::page_text::{Address, kind_of, read_line};
 use lanjut_core::registry::SectionKind;
 use lanjut_core::spot::Part;
@@ -54,8 +54,8 @@ impl Value {
         is_contact.then_some(&self.text.address)
     }
 
-    pub fn is_gone(&self, resume: &Resume) -> bool {
-        read_line(resume, &self.text.address).is_none()
+    pub const fn address(&self) -> &Address {
+        &self.text.address
     }
 }
 
@@ -66,6 +66,11 @@ fn label_key(address: &Address) -> Option<String> {
         Address::Link(id) => Some(id.clone()),
         _ => None,
     }
+}
+
+/// The date of a letter opens a calendar.
+fn is_day(address: &Address) -> bool {
+    *address == Address::Letter(LetterField::Date)
 }
 
 impl Editor {
@@ -111,7 +116,7 @@ impl Editor {
         cx: &mut Context<Self>,
     ) {
         self.end_text(false, window, cx);
-        if !self.page.on || read_line(self.session.resume(), &text.address).is_none() {
+        if !self.page.on || self.read_text(&text.address).is_none() {
             return;
         }
         let boxes = self.preview.read(cx).boxes().clone();
@@ -133,7 +138,7 @@ impl Editor {
         };
         let key = label_key(&text.address);
         let label = key.map(|key| styling::label_of(self.session.resume(), &key));
-        self.session.end_step();
+        self.end_step();
         self.page.at = Some((*text.spot.place).clone());
         self.page.visit += 1;
         self.page.quiet = by_pointer;
@@ -165,6 +170,9 @@ impl Editor {
                 open.at = None;
             }
         }
+        if is_day(&text.address) {
+            self.open_days(window, cx);
+        }
         if text.spot.place.part == Part::Contact {
             // The form makes its fields, and the first one takes the focus.
             self.contact_form(window, cx);
@@ -186,7 +194,7 @@ impl Editor {
         };
         self.page.inputs.clear();
         self.hide_page_date();
-        self.session.end_step();
+        self.end_step();
         if value.contact().is_some() {
             self.show_page(false, cx);
         }
@@ -404,6 +412,7 @@ impl Editor {
             return Some(Self::list_of_levels(value, languages, cx).into_any_element());
         }
         let is_contact = value.text.spot.place.part == Part::Contact;
+        let is_day = is_day(address);
         let (editor, content, address) = (cx.entity(), cx.entity(), address.clone());
         let id = SharedString::from(format!("page-value-{}", value.visit));
         let popup = Popup::new(id)
@@ -418,7 +427,9 @@ impl Editor {
             })
             .content(move |window, cx| {
                 content.update(cx, |this, cx| {
-                    if is_contact {
+                    if is_day {
+                        div().children(this.days()).into_any_element()
+                    } else if is_contact {
                         this.contact_form(window, cx)
                             .unwrap_or_else(div)
                             .into_any_element()
@@ -428,7 +439,7 @@ impl Editor {
                 })
             });
         let keys = cx.entity();
-        let popup = if is_contact {
+        let popup = if is_contact || is_day {
             popup.focuses_itself()
         } else {
             popup.on_key(move |event, window, cx| {

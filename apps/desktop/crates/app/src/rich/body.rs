@@ -43,7 +43,7 @@ impl RichField {
             .on_mouse_move(cx.listener(Self::on_drag))
             .on_mouse_up(
                 MouseButton::Left,
-                cx.listener(|this, _, _, _| this.dragging = false),
+                cx.listener(|this, _, window, cx| this.clicked(window, cx)),
             )
             .on_mouse_up_out(
                 MouseButton::Left,

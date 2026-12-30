@@ -14,7 +14,9 @@ impl Smoke {
         let line = self.printed(address, cx)?;
         let line = line.first().ok_or("the value is not on the page")?;
         let spot = &line.spot;
-        let (x, y) = (spot.x + spot.width / 2.0, spot.y + spot.height / 2.0);
+        // A value with no words shows a button at its place.
+        let x = spot.x + (spot.width / 2.0).max(4.0);
+        let y = spot.y + spot.height / 2.0;
         let place = self.on_window(line.page, x, y, cx)?;
         self.click(place.x.into(), place.y.into(), cx).await?;
         self.settled(cx).await?;

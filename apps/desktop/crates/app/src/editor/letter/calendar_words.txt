@@ -1,0 +1,7 @@
+en	0	Go to the Previous Month	Go to the Next Month	January	February	March	April	May	June	July	August	September	October	November	December	Su	Mo	Tu	We	Th	Fr	Sa
+id	1	Ke bulan sebelumnya	Ke bulan berikutnya	Januari	Februari	Maret	April	Mei	Juni	Juli	Agustus	September	Oktober	November	Desember	Min	Sen	Sel	Rab	Kam	Jum	Sab
+fr	1	Aller au mois précédent	Aller au mois suivant	janvier	février	mars	avril	mai	juin	juillet	août	septembre	octobre	novembre	décembre	di	lu	ma	me	je	ve	sa
+es	1	Ir al mes anterior	Ir al mes siguiente	enero	febrero	marzo	abril	mayo	junio	julio	agosto	septiembre	octubre	noviembre	diciembre	do	lu	ma	mi	ju	vi	sá
+de	1	Zum vorherigen Monat	Zum nächsten Monat	Januar	Februar	März	April	Mai	Juni	Juli	August	September	Oktober	November	Dezember	So	Mo	Di	Mi	Do	Fr	Sa
+pt	0	Ir para o mês anterior	Ir para o próximo mês	janeiro	fevereiro	março	abril	maio	junho	julho	agosto	setembro	outubro	novembro	dezembro	dom	seg	ter	qua	qui	sex	sab
+zh	1	前往上个月	前往下个月	一月	二月	三月	四月	五月	六月	七月	八月	九月	十月	十一月	十二月	日	一	二	三	四	五	六

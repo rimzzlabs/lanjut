@@ -2,7 +2,7 @@
 //! the next.
 
 use gpui::{Context, KeyDownEvent, Window};
-use lanjut_core::page_text::{Address, block_stop, is_printed_empty, read_line, read_rich};
+use lanjut_core::page_text::{Address, block_stop, is_printed_empty};
 use lanjut_core::spot::Place;
 
 use super::{Arrival, Editor, view};
@@ -70,8 +70,7 @@ impl Editor {
     /// Whether the résumé has something at a text of the page.
     fn is_shown(&self, text: &Printed) -> bool {
         let (resume, part) = (self.resume(), text.spot.place.part);
-        if read_line(resume, &text.address).is_none() && read_rich(resume, &text.address).is_none()
-        {
+        if !self.has_text(&text.address) {
             return false;
         }
         // The line of a location stays for its country.

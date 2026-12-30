@@ -22,9 +22,10 @@ use gpui::{
     Bounds, Context, Entity, FocusHandle, Pixels, Point, Subscription, Window, point, px, size,
 };
 use lanjut_core::layout::PAGE_WIDTH;
+use lanjut_core::letter_words::LetterField;
 use lanjut_core::page_text::{
-    Address, family_name_first, goes_back, is_entry_blank, is_rich, opened, read_line, read_name,
-    read_rich, write_line, write_name, write_rich,
+    Address, family_name_first, goes_back, is_entry_blank, opened, read_line, read_name, read_rich,
+    write_line, write_name, write_rich,
 };
 use lanjut_core::person_name::{PersonName, split_retyped};
 use lanjut_core::spot::Place;
@@ -32,8 +33,10 @@ use lanjut_core::spot::Place;
 use self::values::Value;
 use super::Editor;
 use super::inputs::Inputs;
+use super::letter::text::opened_in;
 use crate::preview::{Drawn, Printed, Request};
-use crate::rich::page::{PageLine, PageLines, PageMode, field_on_page};
+use crate::rich::lines::{PageLine, PageLines};
+use crate::rich::page::{PageMode, field_on_page};
 use crate::rich::{RichEvent, RichField};
 
 /// The page is too small to edit on below this width, as in the web app.
@@ -127,7 +130,6 @@ impl Editor {
             && self.conflict.is_none()
             && !self.is_frozen()
             && !self.is_coding(cx)
-            && !self.shows_letter()
             && window.viewport_size().width >= WIDE
     }
 
@@ -193,11 +195,11 @@ impl Editor {
     }
 
     /// The lines of the open text on the pages that show now.
-    fn lines_of(&self, open: &Open, drawn: &Drawn, boxes: &[Bounds<Pixels>]) -> PageLines {
+    fn lines_of(&self, address: &Address, drawn: &Drawn, boxes: &[Bounds<Pixels>]) -> PageLines {
         let lines = drawn
             .texts
             .iter()
-            .filter(|text| text.address == open.address && !text.spot.stops.is_empty())
+            .filter(|text| text.address == *address && !text.spot.stops.is_empty())
             .filter_map(|text| {
                 let page = boxes.get(text.page)?;
                 let scale = page.size.width / px(PAGE_WIDTH);
@@ -217,12 +219,25 @@ impl Editor {
             });
         let lines = lines.collect();
         let printed = drawn.open.as_ref();
-        let printed = printed.filter(|(address, _)| *address == open.address);
+        let printed = printed.filter(|(open, _)| open == address);
         let printed = match printed {
             Some((_, text)) => text.clone(),
-            None => opened(&drawn.resume, &open.address).unwrap_or_default(),
+            None => opened_in(&drawn.resume, drawn.letter.as_deref(), address).unwrap_or_default(),
         };
-        PageLines::new(&printed, open.one_line, lines)
+        PageLines::new(&printed, !self.is_rich_text(address), lines)
+    }
+
+    /// The placeholders that a letter still has on a page.
+    fn placeholders_on(&self, index: usize, cx: &gpui::App) -> Vec<Bounds<Pixels>> {
+        if !self.shows_letter() {
+            return Vec::new();
+        }
+        let preview = self.preview.read(cx);
+        let body = Address::Letter(LetterField::Body);
+        let lines = self.lines_of(&body, preview.drawn(), &preview.boxes().borrow());
+        let boxes = lines.placeholders().into_iter();
+        let here = boxes.filter(|(page, _)| *page == index);
+        here.map(|(_, area)| area).collect()
     }
 
     /// Tells the open text where its letters are, once the pages have their
@@ -232,7 +247,7 @@ impl Editor {
             return;
         };
         let preview = self.preview.read(cx);
-        let lines = self.lines_of(open, preview.drawn(), &preview.boxes().borrow());
+        let lines = self.lines_of(&open.address, preview.drawn(), &preview.boxes().borrow());
         let is_new = preview
             .drawn()
             .open
@@ -276,17 +291,18 @@ impl Editor {
         self.end_text(false, window, cx);
         let resume = self.session.resume();
         let (place, address) = (&printed.spot.place, &printed.address);
-        let Some(text) = opened(resume, address).filter(|_| self.page.on) else {
+        let Some(text) = self.opened_text(address).filter(|_| self.page.on) else {
             return false;
         };
-        let one_line = !is_rich(resume, address);
+        let one_line = !self.is_rich_text(address);
         let mode = PageMode {
             one_line,
             most: matches!(address, Address::SectionTitle(_)).then_some(LONGEST_TITLE),
+            placeholders: *address == Address::Letter(LetterField::Body),
         };
         let label = words::label(resume, place.part, address);
         let name = (*address == Address::Name).then(|| read_name(resume));
-        self.session.end_step();
+        self.end_step();
         let name = name.map(|name| (name, self.session.mark()));
         let field = field_on_page(text, mode, label, window, cx);
         let events = cx.subscribe_in(&field, window, Self::on_page_event);
@@ -322,7 +338,7 @@ impl Editor {
         if std::mem::take(&mut self.page.link_open) {
             self.page.inputs.clear();
         }
-        self.session.end_step();
+        self.end_step();
         if is_entry_blank(self.session.resume(), &open.address) {
             self.page.blanked.push(open.address.clone());
         }
@@ -389,6 +405,17 @@ impl Editor {
         };
         let text = open.field.read(cx).text().clone();
         let address = open.address.clone();
+        if let Address::Letter(field) = address {
+            let changed = if open.one_line {
+                self.write_letter_line(field, text.text(), window, cx)
+            } else {
+                self.write_letter_body(&text, window, cx)
+            };
+            if !changed {
+                self.show_page(false, cx);
+            }
+            return;
+        }
         let changed = match &open.name {
             // A résumé needs a name, so an emptied one never reaches it.
             Some((before, mark)) if goes_back(&address, text.text()) => {
@@ -422,6 +449,9 @@ impl Editor {
     fn holds_page_text(&self, open: &Open, cx: &gpui::App) -> bool {
         let resume = self.session.resume();
         let text = open.field.read(cx).text();
+        if let Address::Letter(field) = open.address {
+            return self.holds_letter_text(field, text);
+        }
         if let Some((before, _)) = &open.name {
             let family_first = family_name_first(resume);
             let name = split_retyped(text.text(), before, family_first);
@@ -437,7 +467,7 @@ impl Editor {
     /// Shows what an undo, a redo, or a control changed in the open text.
     pub(super) fn follow_document(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let value = self.page.value.as_ref();
-        if value.is_some_and(|value| value.is_gone(self.session.resume())) {
+        if value.is_some_and(|value| self.read_text(value.address()).is_none()) {
             self.page.value = None;
             self.hide_page_date();
             self.page.inputs.clear();
@@ -449,7 +479,7 @@ impl Editor {
         if self.holds_page_text(open, cx) {
             return;
         }
-        let Some(text) = opened(self.session.resume(), &open.address) else {
+        let Some(text) = self.opened_text(&open.address) else {
             return self.end_text(false, window, cx);
         };
         let field = open.field.clone();

@@ -140,11 +140,11 @@ impl Editor {
             text::PHOTO_SIZE,
             size,
             SIZE,
-            Rc::new(move |value, window, cx| {
+            Some(Rc::new(move |value, window, cx| {
                 sizes.update(cx, |this, cx| {
                     this.adjust(window, cx, |resume| resume.photo_size = whole(value));
                 });
-            }),
+            })),
             window,
             cx,
         );
@@ -153,11 +153,11 @@ impl Editor {
             text::PHOTO_RADIUS,
             radius,
             RADIUS,
-            Rc::new(move |value, window, cx| {
+            Some(Rc::new(move |value, window, cx| {
                 corners.update(cx, |this, cx| {
                     this.adjust(window, cx, |resume| resume.photo_radius = whole(value));
                 });
-            }),
+            })),
             window,
             cx,
         );

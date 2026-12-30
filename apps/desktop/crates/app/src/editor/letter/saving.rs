@@ -237,6 +237,8 @@ impl Editor {
             timer: None,
             since: Instant::now(),
         });
+        self.letters.inputs.clear();
+        self.letters.days_open = false;
         self.leave_page();
         self.show_page(false, cx);
         cx.notify();

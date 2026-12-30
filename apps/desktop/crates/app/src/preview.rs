@@ -49,6 +49,9 @@ pub struct Ghost {
     pub marks: Vec<Mark>,
     pub left: f32,
     pub width: f32,
+    /// A line that the document can do without. The words show only while the
+    /// person is at that part of it.
+    pub is_optional: bool,
 }
 
 /// One printed line of a text of the résumé.
@@ -71,7 +74,7 @@ pub struct Drawn {
     pub printed: usize,
 }
 
-fn ghost(spot: &Spot, words: &str) -> Ghost {
+pub fn ghost(spot: &Spot, words: &str) -> Ghost {
     let ghost = |spot: &Spot| {
         let marks = spot.placeholder(words).marks;
         let right = marks.iter().filter_map(|mark| match mark {
@@ -97,6 +100,7 @@ fn ghost(spot: &Spot, words: &str) -> Ghost {
             marks,
             left: spot.x,
             width,
+            is_optional: false,
         };
     }
     let left = spot.x - width * share;
@@ -108,6 +112,7 @@ fn ghost(spot: &Spot, words: &str) -> Ghost {
         marks: ghost(&moved).0,
         left,
         width,
+        is_optional: false,
     }
 }
 

@@ -25,7 +25,7 @@ use super::panel::block_head;
 use crate::copy::editor::{personal, styling as text};
 use crate::field::Field;
 use crate::menu::{self, Menu, Row};
-use crate::slider::{Scale, slider};
+use crate::slider::{Change, Scale, slider};
 use crate::theme;
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -103,16 +103,19 @@ impl Editor {
         let value = measure.read(self.resume());
         let (low, high, step) = measure.range();
         let editor = cx.entity();
+        // A letter has no sections, and no titles of entries.
+        let rests = self.shows_letter() && matches!(measure, Measure::Sections | Measure::Title);
+        let change: Change = Rc::new(move |value, window, cx| {
+            editor.update(cx, |this, cx| {
+                this.adjust(window, cx, |resume| measure.write(resume, value));
+            });
+        });
         let control = slider(
             id,
             label,
             value,
             Scale { low, high, step },
-            Rc::new(move |value, window, cx| {
-                editor.update(cx, |this, cx| {
-                    this.adjust(window, cx, |resume| measure.write(resume, value));
-                });
-            }),
+            (!rests).then_some(change),
             window,
             cx,
         );

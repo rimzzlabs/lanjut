@@ -50,6 +50,9 @@ pub fn kind(resume: &Resume, part: Part, address: &Address) -> String {
 
 /// What a text is and what it belongs to, such as "Company, Senior Engineer".
 pub fn label(resume: &Resume, part: Part, address: &Address) -> String {
+    if let Address::Letter(field) = address {
+        return Key(field.label_key()).into();
+    }
     let subject = subject(resume, address);
     if part != Part::Body {
         let kind = kind(resume, part, address);
