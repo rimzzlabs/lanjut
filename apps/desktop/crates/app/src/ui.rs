@@ -17,6 +17,7 @@ use gpui_component::{
 };
 
 use crate::{icons, limit, theme};
+use lanjut_core::words::Piece;
 
 /// `rounded-md`, `rounded-lg`, and `rounded-xl` of the web app.
 pub const RADIUS_MD: f32 = 12.8;
@@ -327,7 +328,7 @@ pub fn progress_ring(percent: u32, size: f32, cx: &App) -> impl IntoElement {
 /// A row of choices of which one is on.
 pub fn segmented(
     id: &'static str,
-    labels: &[&'static str],
+    labels: &[impl Copy + Into<SharedString>],
     selected: usize,
     pick: impl Fn(usize, &mut Window, &mut App) + 'static,
     cx: &App,
@@ -346,16 +347,17 @@ pub fn segmented(
         .rounded(px(RADIUS_MD))
         .bg(cx.theme().muted)
         .children(labels.iter().enumerate().map(|(index, label)| {
+            let label: SharedString = (*label).into();
             let (on, pick) = (index == selected, pick.clone());
             button((id, index), Look::Ghost, cx)
-                .accessibility_label(*label)
+                .accessibility_label(label.clone())
                 .child(
                     content()
                         .text_size(px(12.0))
                         .when(!on, |this| {
                             this.text_color(cx.theme().foreground.opacity(0.6))
                         })
-                        .child(*label),
+                        .child(label),
                 )
                 .flex_grow(1.0)
                 .flex_shrink_0()
@@ -387,7 +389,7 @@ pub fn field(state: &Entity<InputState>, label: impl Into<SharedString>, cx: &Ap
 }
 
 /// A control under its label.
-pub fn labeled_field(label: &'static str, control: impl IntoElement) -> Div {
+pub fn labeled_field(label: impl IntoElement, control: impl IntoElement) -> Div {
     v_flex()
         .gap(px(8.0))
         .child(
@@ -398,6 +400,25 @@ pub fn labeled_field(label: &'static str, control: impl IntoElement) -> Div {
                 .child(label),
         )
         .child(control)
+}
+
+/// A message whose marked parts stand out.
+pub fn with_bold(pieces: &[Piece], cx: &App) -> gpui::StyledText {
+    let bold = gpui::HighlightStyle {
+        color: Some(cx.theme().foreground),
+        font_weight: Some(FontWeight::MEDIUM),
+        ..gpui::HighlightStyle::default()
+    };
+    let mut text = String::new();
+    let mut marked = Vec::new();
+    for piece in pieces {
+        let start = text.len();
+        text.push_str(&piece.text);
+        if piece.tag.is_some() {
+            marked.push((start..text.len(), bold));
+        }
+    }
+    gpui::StyledText::new(text).with_highlights(marked)
 }
 
 /// The 3px ring around a control that has the focus.
@@ -502,7 +523,7 @@ pub fn label(text: impl Into<SharedString>) -> Div {
 }
 
 /// The title and the one-line purpose at the top of a sheet.
-pub fn heading(title: &'static str, hint: &'static str, cx: &App) -> Div {
+pub fn heading(title: impl IntoElement, hint: impl Into<SharedString>, cx: &App) -> Div {
     v_flex()
         .gap(px(4.0))
         .child(

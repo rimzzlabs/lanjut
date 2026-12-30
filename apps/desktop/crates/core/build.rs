@@ -1,5 +1,5 @@
-//! Puts the guides of the web app, the copy that their pages add, and the words
-//! of the feedback form into the library. The Markdown is read again when the
+//! Puts the guides of the web app, the copy that their pages add, the words of
+//! the feedback form, and the words of the interface into the library. The Markdown is read again when the
 //! app shows a guide.
 
 use std::fs;
@@ -24,6 +24,36 @@ fn list(path: &Path, start: &str) -> Vec<String> {
     found
 }
 
+/// The parts of the web's messages that the app shows through its own code.
+const INTERFACE: [&str; 11] = [
+    "conflict",
+    "contributors",
+    "editor",
+    "forms",
+    "language",
+    "nav",
+    "platform",
+    "profile",
+    "tour",
+    "tracker",
+    "ui",
+];
+
+/// Each text under its whole key, such as `profile.theme`.
+fn flatten(key: &str, value: &Value, found: &mut Map<String, Value>) {
+    match value {
+        Value::Object(parts) => {
+            for (name, part) in parts {
+                flatten(&format!("{key}.{name}"), part, found);
+            }
+        }
+        Value::String(_) if !key.starts_with("platform.changelog.") => {
+            found.insert(key.to_owned(), value.clone());
+        }
+        _ => {}
+    }
+}
+
 fn main() {
     let root = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../../..");
     let web = root.join("apps/web/src");
@@ -36,9 +66,15 @@ fn main() {
 
     let mut found = Map::new();
     let mut feedback = Map::new();
+    let mut interface = Map::new();
     for language in &languages {
         let path = root.join(format!("packages/i18n/messages/{language}.json"));
         let messages: Value = serde_json::from_str(&read(&path)).expect("the messages are JSON");
+        let mut words = Map::new();
+        for part in INTERFACE {
+            flatten(part, &messages[part], &mut words);
+        }
+        interface.insert(language.clone(), Value::Object(words));
         let validation = &messages["forms"]["validation"];
         assert!(validation["feedbackRequired"].is_string());
         feedback.insert(
@@ -74,6 +110,7 @@ fn main() {
     }
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
     fs::write(out.join("guides.json"), Value::Object(found).to_string()).unwrap();
+    fs::write(out.join("words.json"), Value::Object(interface).to_string()).unwrap();
     fs::write(
         out.join("feedback.json"),
         Value::Object(feedback).to_string(),

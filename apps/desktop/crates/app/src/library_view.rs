@@ -26,6 +26,7 @@ use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
 use crate::menu::{self, Menu, Row};
 use crate::sheet::sheet;
 use crate::ui::{self, Look};
+use crate::word::Word;
 use crate::{icons, problems, when};
 
 const GAP: f32 = 24.0;
@@ -127,7 +128,7 @@ impl LibraryView {
         );
         let id = SharedString::from(format!("menu-{}", resume.id));
         Menu::new(id, button, move |_| {
-            let item = |label: &'static str, icon: &'static str, act: Act| {
+            let item = |label: Word, icon: &'static str, act: Act| {
                 let (view, resume) = (view.clone(), resume.clone());
                 menu::item(label, move |window, cx| {
                     view.update(cx, |view, cx| act(view, &resume, window, cx));

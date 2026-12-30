@@ -112,7 +112,7 @@ impl Render for DownloadForm {
                     "download",
                     Look::Primary,
                     "download-simple",
-                    text::submit(format.label()),
+                    text::submit(&format.label()),
                     cx,
                 )
                 .w_full()

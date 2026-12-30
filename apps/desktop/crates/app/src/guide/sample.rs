@@ -40,7 +40,7 @@ impl SampleView {
         label: String,
         cx: &mut Context<Self>,
     ) -> Self {
-        let resume = model::sample(copy::LANGUAGE, "");
+        let resume = model::sample(copy::language(), "");
         let paging = cx.spawn(async move |this, cx| {
             let scenes = cx
                 .background_spawn(async move { pages_on_screen(&resume, template) })

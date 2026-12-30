@@ -125,7 +125,7 @@ impl PasteForm {
                 );
             }
             Err(ReadError::Syntax(why)) => (
-                text::paste_syntax(format).into(),
+                text::paste_syntax(&format).into(),
                 vec![why.lines().next().unwrap_or("").into()],
             ),
             Err(ReadError::Schema(issues)) => {

@@ -99,7 +99,7 @@ impl Editor {
     pub fn create_from(&mut self, mut imported: Imported, cx: &mut Context<Self>) {
         let look = self.resume().template_id.clone();
         imported.resume.template_id = look;
-        imported.resume.language = copy::LANGUAGE.into();
+        imported.resume.language = copy::language().into();
         cx.emit(EditorEvent::Import(Box::new(imported)));
     }
 
@@ -241,7 +241,7 @@ impl Editor {
                     "download",
                     Look::Primary,
                     "download-simple",
-                    download::submit(format.label()),
+                    download::submit(&format.label()),
                     cx,
                 )
                 .w_full()

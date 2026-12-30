@@ -232,6 +232,26 @@ mod tests {
     }
 
     #[test]
+    fn one_undo_brings_the_stored_order_of_an_unsorted_import_back() {
+        let mut resume = sample("en", "Import");
+        let mut jobs = resume.sections.iter_mut();
+        let jobs = jobs
+            .find(|section| section.type_id == "experience")
+            .unwrap();
+        jobs.entries.reverse();
+        let (section, first) = (jobs.id.clone(), jobs.entries[0].id.clone());
+        let stored = resume.sections.clone();
+        let mut session = Session::stored(resume);
+        session.edit(Instant::now(), |resume| {
+            crate::edit::set_plain(resume, (&section, &first), "title", "Lead");
+        });
+        assert_ne!(session.resume().sections, stored);
+        assert!(session.undo());
+        assert_eq!(session.resume().sections, stored);
+        assert!(!session.can_undo());
+    }
+
+    #[test]
     fn a_rename_from_the_library_keeps_the_undo_steps_and_is_one_itself() {
         let mut session = saved();
         let mut written = session.resume().clone();

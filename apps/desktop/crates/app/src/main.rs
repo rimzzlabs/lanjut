@@ -44,6 +44,7 @@ mod tile;
 mod tracker;
 mod ui;
 mod when;
+mod word;
 mod workspace;
 
 use std::path::PathBuf;

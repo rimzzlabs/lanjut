@@ -21,6 +21,7 @@ use super::{Developer, FORMATS, View, format_name, words};
 use crate::editor::Editor;
 use crate::menu::{self, Menu};
 use crate::ui::{self, Look};
+use crate::word::Word;
 use crate::{icons, theme};
 
 /// The narrowest window with room for the code beside the page (`xl`).
@@ -52,14 +53,14 @@ fn shown_view(view: View, room: f32) -> View {
 
 struct Choice<T> {
     value: T,
-    label: &'static str,
+    label: Word,
     icon: Option<&'static str>,
 }
 
 /// A row of choices of which one is on, as text or as icons.
 fn switch<T: Copy + PartialEq + 'static>(
     id: &'static str,
-    label: &'static str,
+    label: Word,
     height: f32,
     choices: Vec<Choice<T>>,
     current: T,

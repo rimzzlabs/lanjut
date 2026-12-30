@@ -62,7 +62,7 @@ pub enum Sent {
 }
 
 fn words() -> &'static Words {
-    feedback::words(copy::LANGUAGE)
+    feedback::words(copy::language())
 }
 
 pub struct FeedbackView {
@@ -98,7 +98,7 @@ impl FeedbackView {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let language = WordingLanguage::parse(copy::LANGUAGE).unwrap_or_default();
+        let language = WordingLanguage::parse(copy::language()).unwrap_or_default();
         let mut view = Self {
             form: Form::new(Kind::Bug, page.area(), language),
             account: Account::None,

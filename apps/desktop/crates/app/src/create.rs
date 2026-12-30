@@ -9,8 +9,8 @@ use std::sync::Arc;
 use gpui::{
     App, AppContext as _, Context, Div, EventEmitter, ExternalPaths, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement as _, PathPromptOptions, Render,
-    StatefulInteractiveElement as _, Styled as _, Task, Window, div, prelude::FluentBuilder as _,
-    px,
+    SharedString, StatefulInteractiveElement as _, Styled as _, Task, Window, div,
+    prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable as _, h_flex, scroll::ScrollableElement as _, v_flex,
@@ -26,6 +26,7 @@ use lanjut_core::templates::Template;
 
 use crate::copy::{self, create as text};
 use crate::ui::{self, Look};
+use crate::word::Word;
 use crate::{faces, files, icons, import_box, page, theme, tile};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -117,7 +118,7 @@ impl CreateSheet {
 
     /// The résumé that the sheet makes, or nothing while it waits for a file.
     pub fn resume(&self) -> Option<Resume> {
-        let title = self.title.as_deref().unwrap_or(copy::library::UNTITLED);
+        let title = self.title.as_deref().unwrap_or(&copy::library::UNTITLED);
         let mut resume = match self.start {
             Start::Sample => self.sample(title),
             Start::Blank => Resume::blank(title),
@@ -126,7 +127,7 @@ impl CreateSheet {
                 let mut resume = file.content.resume.clone();
                 let named = files::usable_title(&files::title_of(Path::new(&file.name)));
                 resume.title = named.unwrap_or_else(|| title.into());
-                resume.language = copy::LANGUAGE.into();
+                resume.language = copy::language().into();
                 resume
             }
         };
@@ -142,7 +143,7 @@ impl CreateSheet {
     fn draw_tiles(&mut self, cx: &mut Context<Self>) {
         let shown = self
             .resume()
-            .unwrap_or_else(|| self.sample(copy::library::UNTITLED));
+            .unwrap_or_else(|| self.sample(&copy::library::UNTITLED));
         let worn: Vec<_> = Template::ALL
             .into_iter()
             .map(|template| {
@@ -174,7 +175,7 @@ impl CreateSheet {
         // is there.
         let resume = self
             .resume()
-            .or_else(|| (!self.on_content).then(|| self.sample(copy::library::UNTITLED)));
+            .or_else(|| (!self.on_content).then(|| self.sample(&copy::library::UNTITLED)));
         let template = self.template;
         self.paging = resume.map(|resume| {
             cx.spawn(async move |this, cx| {
@@ -274,7 +275,7 @@ impl CreateSheet {
         }
     }
 
-    fn step(&self, number: usize, label: &'static str, cx: &mut Context<Self>) -> Div {
+    fn step(&self, number: usize, label: Word, cx: &mut Context<Self>) -> Div {
         let current = usize::from(self.on_content) + 1;
         let (done, on) = (number < current, number == current);
         let badge = h_flex()
@@ -365,7 +366,7 @@ impl CreateSheet {
             )
     }
 
-    fn heading(title: &'static str, hint: &'static str, cx: &App) -> Div {
+    fn heading(title: Word, hint: impl Into<SharedString>, cx: &App) -> Div {
         v_flex()
             .gap(px(4.0))
             .child(

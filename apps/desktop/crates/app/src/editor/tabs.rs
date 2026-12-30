@@ -390,7 +390,7 @@ impl Editor {
                                     .min_w_0()
                                     .child(div().truncate().child(shown(&resume.title)))
                                     .child(ui::muted(
-                                        text::edited(&when::since(&resume.edited)),
+                                        text::edited(&when::short_since(&resume.edited)),
                                         12.0,
                                         cx,
                                     )),

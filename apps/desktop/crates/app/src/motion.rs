@@ -10,6 +10,7 @@ use gpui::{App, Div, ElementId, ParentElement as _, Styled as _, Window, div, px
 use gpui_base::motion::{ReducedMotion, Transition, transition};
 
 use crate::copy::preferences as text;
+use crate::word::Word;
 
 pub const SETTING: &str = "animation";
 
@@ -39,7 +40,7 @@ impl Choice {
             .unwrap_or_default()
     }
 
-    pub const fn label(self) -> &'static str {
+    pub const fn label(self) -> Word {
         match self {
             Self::System => text::SYSTEM,
             Self::On => text::ON,

@@ -66,15 +66,15 @@ impl EventEmitter<GuideEvent> for GuideView {}
 impl GuideView {
     pub fn new(cx: &mut Context<Self>) -> Self {
         let mut view = Self {
-            words: guide::words(copy::LANGUAGE),
-            guides: guide::guides(copy::LANGUAGE)
+            words: guide::words(copy::language()),
+            guides: guide::guides(copy::language())
                 .into_iter()
                 .map(Rc::new)
                 .collect(),
             open: None,
             tiles: HashMap::new(),
-            plain: guide::sample_text(copy::LANGUAGE).into(),
-            cover: guide::cover_text(copy::LANGUAGE).into(),
+            plain: guide::sample_text(copy::language()).into(),
+            cover: guide::cover_text(copy::language()).into(),
             sample: None,
             list_scroll: ScrollHandle::new(),
             page_scroll: ScrollHandle::new(),
@@ -121,7 +121,7 @@ impl GuideView {
     }
 
     fn draw_tiles(&mut self, cx: &mut Context<Self>) {
-        let resume = sample(copy::LANGUAGE, "");
+        let resume = sample(copy::language(), "");
         let ids = self.templates();
         self.drawing = Some(cx.spawn(async move |this, cx| {
             for id in ids {

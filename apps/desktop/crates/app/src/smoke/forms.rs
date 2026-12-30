@@ -4,9 +4,19 @@
 use gpui::KeyDownEvent;
 use lanjut_core::readiness::Target;
 use lanjut_core::registry::SectionKind;
+use lanjut_core::session::Session;
 
 use super::*;
+use crate::edit_lock::Hold;
 use crate::editor::drag::SECTIONS;
+
+fn press(key: &'static str) -> gpui::Result<KeyDownEvent> {
+    Ok(KeyDownEvent {
+        keystroke: Keystroke::parse(key)?,
+        is_held: false,
+        prefer_character_input: false,
+    })
+}
 
 impl Smoke {
     pub(super) async fn forms(&self, cx: &mut AsyncApp) -> Check {
@@ -124,12 +134,7 @@ impl Smoke {
         key: &'static str,
         cx: &mut AsyncApp,
     ) -> Check {
-        let keystroke = Keystroke::parse(key).map_err(text)?;
-        let event = KeyDownEvent {
-            keystroke,
-            is_held: false,
-            prefer_character_input: false,
-        };
+        let event = press(key).map_err(text)?;
         self.update(cx, |_, window, cx| {
             editor.update(cx, |editor, cx| {
                 editor.on_grip_key(row.0, row.1, &event, window, cx);
@@ -169,6 +174,26 @@ impl Smoke {
             after[1] == before[0] && after[0] == before[1],
             "the arrows did not move a row by one place",
         )?;
+        // A held row does not stay held in a frozen editor or another résumé.
+        self.grip(editor, row, "space", cx)?;
+        self.update(cx, |_, window, cx| {
+            editor.update(cx, |editor, cx| {
+                let held = editor.holds_a_row();
+                editor.set_hold(Hold::Frozen, window, cx);
+                let frozen = editor.holds_a_row();
+                editor.set_hold(Hold::None, window, cx);
+                editor.on_grip_key(row.0, row.1, &press("space").map_err(text)?, window, cx);
+                let again = editor.holds_a_row();
+                let other = sample("fr", "Other");
+                let before = editor.open(Session::stored(other), cx);
+                let opened = editor.holds_a_row();
+                editor.open(before, cx);
+                ensure(held && again, "the space bar did not pick a row up")?;
+                ensure(!frozen, "a row stayed held in a frozen editor")?;
+                ensure(!opened, "a row stayed held in another résumé")
+            })
+        })??;
+        ensure(order(cx)? == after, "a row that was let go moved")?;
         let titles = |cx: &mut AsyncApp| {
             self.update(cx, |_, _, cx| {
                 let sections = editor.read(cx).resume().sections.iter();

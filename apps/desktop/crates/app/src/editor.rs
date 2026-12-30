@@ -306,6 +306,7 @@ impl Editor {
             self.close_page(cx);
             self.resizing = false;
             self.date_open = None;
+            self.let_go();
             self.readiness_open = false;
         } else {
             self.refresh_inputs(window, cx);
@@ -508,6 +509,7 @@ impl Editor {
         self.looks_old = true;
         self.part = None;
         self.date_open = None;
+        self.let_go();
         self.readiness_open = false;
         self.document = None;
         self.code = code::Code::default();

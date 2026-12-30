@@ -29,6 +29,7 @@ use crate::shell::sidebar_width;
 use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
 use crate::tracker::{self, ApplicationSheet, TrackerEvent, TrackerView};
+use crate::word::Word;
 use crate::{copy, files, motion, preferences, ui};
 
 static LOGO: &[u8] = include_bytes!("../../../../web/public/favicon.svg");
@@ -46,7 +47,7 @@ pub enum Page {
 }
 
 impl Page {
-    pub const fn name(self) -> &'static str {
+    pub const fn name(self) -> Word {
         match self {
             Self::Library => copy::shell::WORKSPACE,
             Self::Editor => copy::shell::EDITOR,

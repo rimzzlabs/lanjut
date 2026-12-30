@@ -11,6 +11,7 @@ use lanjut_core::application::{Application, Stage, is_web_address};
 
 use super::stage_icon;
 use crate::copy::tracker as text;
+use crate::word::Word;
 use crate::{icons, theme, ui, when};
 
 const STEPS: usize = 4;
@@ -49,9 +50,9 @@ fn track(application: &Application, cx: &App) -> impl IntoElement + use<> {
     let name = text::stage(stage);
     let (closed, steps) = (stage == Stage::Rejected, reached(stage));
     let label = if closed {
-        name.to_owned()
+        name.into()
     } else {
-        text::progress(steps, name)
+        text::progress(steps, &name)
     };
     let ink = if closed {
         cx.theme().danger
@@ -87,7 +88,7 @@ fn track(application: &Application, cx: &App) -> impl IntoElement + use<> {
                 .gap(px(6.0))
                 .child(icons::icon(stage_icon(stage)).text_color(ink))
                 .child(
-                    ui::muted(text::since(name, &when::since(&since)), 14.0, cx)
+                    ui::muted(text::since(&name, &when::since(&since)), 14.0, cx)
                         .text_color(ink)
                         .truncate(),
                 )
@@ -100,7 +101,7 @@ fn track(application: &Application, cx: &App) -> impl IntoElement + use<> {
 fn page_link(
     id: &'static str,
     icon: &str,
-    label: &'static str,
+    label: Word,
     address: Option<&str>,
     cx: &App,
 ) -> Option<AnyElement> {

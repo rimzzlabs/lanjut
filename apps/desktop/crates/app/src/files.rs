@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use gpui::{App, Window};
+use gpui::{App, SharedString, Window};
 use gpui_component::{WindowExt as _, button::Button, notification::Notification};
 use lanjut_core::docx::to_docx;
 use lanjut_core::export_text::to_text;
@@ -14,6 +14,7 @@ use lanjut_core::store::write_atomic;
 use lanjut_core::yaml::{from_yaml, to_yaml};
 
 use crate::copy;
+use crate::word::Word;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Format {
@@ -27,7 +28,7 @@ pub enum Format {
 impl Format {
     pub const ALL: [Self; 5] = [Self::Pdf, Self::Docx, Self::Text, Self::Json, Self::Yaml];
 
-    pub const fn label(self) -> &'static str {
+    pub const fn label(self) -> Word {
         match self {
             Self::Pdf => copy::export::PDF,
             Self::Docx => copy::export::DOCX,
@@ -37,7 +38,7 @@ impl Format {
         }
     }
 
-    pub const fn hint(self) -> &'static str {
+    pub const fn hint(self) -> Word {
         match self {
             Self::Pdf => copy::export::PDF_HINT,
             Self::Docx => copy::export::DOCX_HINT,
@@ -168,7 +169,7 @@ fn exported(path: PathBuf, window: &mut Window, cx: &mut App) {
     window.push_notification(note, cx);
 }
 
-pub fn failed(title: &'static str, message: String, window: &mut Window, cx: &mut App) {
+pub fn failed(title: impl Into<SharedString>, message: String, window: &mut Window, cx: &mut App) {
     let note = Notification::error(message).title(title).autohide(false);
     window.push_notification(note, cx);
 }
@@ -206,7 +207,7 @@ pub fn read_resume(path: &Path) -> Result<Imported, String> {
     let Some(read) = read else {
         let options = Options {
             title,
-            language: copy::LANGUAGE.into(),
+            language: copy::language().into(),
             template_id: "awal".into(),
         };
         return import_pdf(bytes, &options).map_err(|failure| {
@@ -291,16 +292,16 @@ mod tests {
             assert_eq!(write(&name, &bytes).unwrap().resume.title, "My résumé");
         }
         let error = |name, bytes: &[u8]| write(name, bytes).unwrap_err();
-        assert_eq!(error("a.json", b"{}"), copy::import::INVALID);
-        assert_eq!(error("a.yml", b"a: ["), copy::import::INVALID);
-        assert_eq!(error("a.txt", b"{}"), copy::import::UNSUPPORTED);
-        assert_eq!(error("a.pdf", b"no pdf"), copy::import::PDF_BROKEN);
+        assert_eq!(error("a.json", b"{}"), copy::import::INVALID.text());
+        assert_eq!(error("a.yml", b"a: ["), copy::import::INVALID.text());
+        assert_eq!(error("a.txt", b"{}"), copy::import::UNSUPPORTED.text());
+        assert_eq!(error("a.pdf", b"no pdf"), copy::import::PDF_BROKEN.text());
         let pdf = Format::Pdf.bytes(&sample("en", "x")).unwrap();
         let read = write("Ada.PDF", &pdf).unwrap().resume;
         let name = |resume: &Resume| resume.header.fields.plain("lastName").to_owned();
         assert_eq!(name(&read), name(&sample("en", "x")));
         let large = vec![b' '; 10 * 1024 * 1024 + 1];
-        assert_eq!(error("b.json", &large), copy::import::TOO_LARGE);
+        assert_eq!(error("b.json", &large), copy::import::TOO_LARGE.text());
         std::fs::remove_dir_all(folder).unwrap();
     }
 

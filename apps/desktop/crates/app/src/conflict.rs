@@ -14,7 +14,7 @@ use crate::ui::{self, Look};
 pub type Act = Rc<dyn Fn(&mut Window, &mut App)>;
 
 pub struct Choice {
-    pub label: &'static str,
+    pub label: crate::word::Word,
     pub act: Act,
 }
 

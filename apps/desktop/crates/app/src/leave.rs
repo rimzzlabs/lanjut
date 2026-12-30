@@ -74,7 +74,7 @@ fn ask(leaving: Leaving, editor: &Entity<Editor>, go: Go, window: &mut Window, c
             ));
         }
         let reason = unsaved.as_ref().map_or_else(
-            || text::SAVED.to_owned(),
+            || text::SAVED.into(),
             |unsaved| format!("{} {}", text::reason(unsaved), text::DROP),
         );
         dialog

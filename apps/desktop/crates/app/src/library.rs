@@ -89,7 +89,7 @@ impl EventEmitter<LibraryEvent> for LibraryView {}
 pub fn shown_title(resume: &Resume) -> &str {
     let title = resume.title.trim();
     if title.is_empty() {
-        text::UNTITLED
+        text::UNTITLED.text()
     } else {
         title
     }

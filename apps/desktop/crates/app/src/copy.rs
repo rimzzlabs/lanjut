@@ -1,236 +1,255 @@
-//! Every text that the interface shows, in English. Keep new copy here, so a
-//! translation has one file to work from. Field labels and placeholders come
-//! from the section registry of `lanjut-core`.
+//! Every text that the interface shows, by its key in the messages of the web
+//! app, so each language has the web's own words. `Own` marks a text that only
+//! this app has: it stays in English.
+
+use lanjut_core::words::{self, Piece, Value, fill, pieces};
+
+use crate::word::Word::{self, Key, Own};
 
 pub const APP: &str = "Lanjut";
+
 /// The language of the interface, which a new résumé takes.
-pub const LANGUAGE: &str = "en";
+pub fn language() -> &'static str {
+    words::language()
+}
 
 pub mod conflict {
-    pub const CHANGED: &str = "Your last changes in this window are not saved. Keep the version from the other window, or save yours as a copy.";
-    pub const DELETED: &str =
-        "Your changes in this window are not saved. Restore it with your changes, or close it.";
-    pub const KEEP_OTHER: &str = "Keep the other version";
-    pub const SAVE_COPY: &str = "Save mine as a copy";
-    pub const RESTORE: &str = "Restore it";
-    pub const CLOSE: &str = "Close";
+    use super::{Key, Word, fill};
+
+    pub const CHANGED: Word = Key("conflict.changedDescription");
+    pub const DELETED: Word = Key("conflict.deletedDescription");
+    pub const KEEP_OTHER: Word = Key("conflict.keepOther");
+    pub const SAVE_COPY: Word = Key("conflict.saveCopy");
+    pub const RESTORE: Word = Key("conflict.restore");
+    pub const CLOSE: Word = Key("conflict.close");
+    /// The names of the items in the messages.
     pub const PROFILE: &str = "profile";
     pub const RESUME: &str = "resume";
 
-    pub const FROZEN: &str = "Only one window edits it at a time, so no change is lost. What you see here can be out of date.";
-    pub const EDIT_HERE: &str = "Edit here";
+    pub const FROZEN: Word = Key("conflict.frozenDescription");
+    pub const EDIT_HERE: Word = Key("conflict.editHere");
 
     pub fn frozen(item: &str) -> String {
-        format!("This {item} is open in another window")
+        fill("conflict.frozenTitle", &[("item", &item)])
     }
 
     pub fn changed(item: &str) -> String {
-        format!("Another window changed this {item}")
+        fill("conflict.changedTitle", &[("item", &item)])
     }
 
     pub fn deleted(item: &str) -> String {
-        format!("This {item} was deleted in another window")
+        fill("conflict.deletedTitle", &[("item", &item)])
     }
 }
 
 pub mod shell {
-    pub const TAGLINE: &str = "ATS Resume Builder";
-    pub const PAGES: &str = "Pages";
-    pub const OTHER: &str = "Other";
-    pub const WORKSPACE: &str = "Workspace";
-    pub const EDITOR: &str = "Editor";
-    pub const BROWSE: &str = "Browse Template";
-    pub const TEMPLATES: &str = "Browse Templates";
-    pub const TRACKER: &str = "Job tracker";
-    pub const GUIDE: &str = "Guide";
-    pub const FEEDBACK: &str = "Send feedback";
-    pub const SETTINGS: &str = "Settings";
-    pub const DARK: &str = "Dark theme";
-    pub const MORE: &str = "More settings";
-    pub const CHANGELOG: &str = "Changelog";
-    pub const SUPPORT: &str = "Support";
-    pub const STAR: &str = "Star on GitHub";
-    pub const FOLD: &str = "Toggle sidebar";
-    pub const GUEST: &str = "Guest";
-    pub const NO_JOB: &str = "No job title";
-    pub const NO_EMAIL: &str = "No email";
-    pub const NO_PLACE: &str = "No location";
-    pub const SWITCH: &str = "Switch to";
-    pub const RESTORE: &str = "Restore from backup";
+    use super::{Key, Word, fill};
+
+    pub const TAGLINE: Word = Key("platform.sidebar.tagline");
+    pub const PAGES: Word = Key("platform.sidebar.pages");
+    pub const OTHER: Word = Key("platform.sidebar.other");
+    pub const WORKSPACE: Word = Key("platform.sidebar.workspace");
+    pub const EDITOR: Word = Key("platform.breadcrumb.editor");
+    pub const BROWSE: Word = Key("platform.sidebar.browseTemplate");
+    pub const TEMPLATES: Word = Key("platform.breadcrumb.browseTemplates");
+    pub const TRACKER: Word = Key("platform.sidebar.tracker");
+    pub const GUIDE: Word = Key("platform.sidebar.guide");
+    pub const FEEDBACK: Word = Key("platform.sidebar.feedback");
+    pub const SETTINGS: Word = Key("platform.sidebar.settings");
+    pub const DARK: Word = Key("platform.sidebar.darkTheme");
+    pub const MORE: Word = Key("platform.sidebar.moreSettings");
+    pub const CHANGELOG: Word = Key("platform.sidebar.changelog");
+    pub const SUPPORT: Word = Key("platform.sidebar.support");
+    pub const STAR: Word = Key("platform.navbar.starOnGithub");
+    pub const FOLD: Word = Key("ui.toggleSidebar");
+    pub const GUEST: Word = Key("profile.guest");
+    pub const NO_JOB: Word = Key("profile.details.noJobTitle");
+    pub const NO_EMAIL: Word = Key("profile.details.noEmail");
+    pub const NO_PLACE: Word = Key("profile.details.noPlace");
+    pub const SWITCH: Word = Key("profile.switchTo");
+    pub const RESTORE: Word = Key("platform.emptyState.restoreButton");
 
     pub fn version() -> String {
-        format!("Version {}", env!("CARGO_PKG_VERSION"))
+        fill(
+            "platform.sidebar.version",
+            &[("version", &env!("CARGO_PKG_VERSION"))],
+        )
     }
 
     pub fn profile_menu(name: &str) -> String {
-        format!("Profile menu for {name}")
+        fill("profile.menuLabel", &[("name", &name)])
     }
 
     pub fn resumes(count: usize) -> String {
-        match count {
-            0 => "No resumes".into(),
-            1 => "1 resume".into(),
-            _ => format!("{count} resumes"),
-        }
+        fill("profile.resumeCount", &[("count", &count)])
     }
 }
 
 pub mod preferences {
-    pub const TITLE: &str = "Preferences";
-    pub const HINT: &str = "How Lanjut looks and moves on this device.";
-    pub const THEME: &str = "Theme";
-    pub const THEME_HINT: &str = "Light, dark, or the same as your device.";
-    pub const ANIMATION: &str = "Animation";
-    pub const ANIMATION_HINT: &str = "Off stops movement on screen. System follows your device.";
-    pub const SYSTEM: &str = "System";
-    pub const ON: &str = "On";
-    pub const OFF: &str = "Off";
-    pub const CLOSE: &str = "Close";
+    use super::{Key, Word};
+
+    pub const TITLE: Word = Key("profile.preferences");
+    pub const HINT: Word = Key("profile.preferencesDescription");
+    pub const THEME: Word = Key("profile.theme");
+    pub const THEME_HINT: Word = Key("profile.themeDescription");
+    pub const ANIMATION: Word = Key("nav.animation");
+    pub const ANIMATION_HINT: Word = Key("profile.animationDescription");
+    pub const SYSTEM: Word = Key("nav.animationSystem");
+    pub const ON: Word = Key("nav.animationOn");
+    pub const OFF: Word = Key("nav.animationOff");
+    pub const CLOSE: Word = Key("ui.close");
 }
 
 pub mod library {
-    pub const SEARCH: &str = "Search your resume";
-    pub const NEW: &str = "New resume";
-    pub const VIEW: &str = "View";
-    pub const SORT: &str = "Sort by";
-    pub const LAYOUT: &str = "Layout";
-    pub const BY_EDIT: &str = "Last edited";
-    pub const BY_NAME: &str = "Name (A–Z)";
-    pub const GRID: &str = "Grid";
-    pub const LIST: &str = "List";
-    pub const EMPTY_TITLE: &str = "No resumes yet";
-    pub const EMPTY_BODY: &str = "Nothing is saved on this device yet. Start from an example filled with your profile, or pick a template first.";
-    pub const START_SAMPLE: &str = "Start from an example";
-    pub const BROWSE: &str = "Browse templates";
-    pub const RESTORE_TITLE: &str = "Used Lanjut on another device?";
-    pub const RESTORE_HINT: &str = "Drop the backup file to restore it.";
-    pub const NO_MATCH: &str = "No resumes match";
-    pub const RENAME: &str = "Rename";
-    pub const DUPLICATE: &str = "Duplicate";
-    pub const DOWNLOAD: &str = "Download";
-    pub const DELETE: &str = "Delete";
-    pub const MORE: &str = "Menu";
-    pub const UNTITLED: &str = "Untitled resume";
-    pub const THANKS: &str = "Thanks to everyone building Lanjut";
-    pub const THANKS_BODY: &str = "Lanjut is free and open source, and it grows with every contribution. Translate it into your language, fix a bug, or build the feature you wish it had.";
-    pub const CONTRIBUTE: &str = "Contribute on GitHub";
-    pub const BAD_FILES: &str = "Some files could not be opened";
-    pub const BAD_FILES_BODY: &str = "Lanjut left them as they are.";
-    pub const SHOW_FILE: &str = "Show in folder";
-    pub const MISSING: &str = "This resume is not on this computer any more.";
-    pub const LOAD_FAILED: &str = "Couldn't load your resumes";
-    pub const TRY_AGAIN: &str = "Try again";
-    pub const UNDO: &str = "Undo";
+    use super::{Key, Own, Word, fill};
+
+    pub const SEARCH: Word = Key("platform.toolbar.searchResume");
+    pub const NEW: Word = Key("platform.toolbar.newResume");
+    pub const VIEW: Word = Key("platform.library.view");
+    pub const SORT: Word = Key("platform.library.sortBy");
+    pub const LAYOUT: Word = Key("platform.library.layout");
+    pub const BY_EDIT: Word = Key("platform.library.lastEdited");
+    pub const BY_NAME: Word = Key("platform.toolbar.sortNameAsc");
+    pub const GRID: Word = Key("platform.library.viewGrid");
+    pub const LIST: Word = Key("platform.library.viewList");
+    pub const EMPTY_TITLE: Word = Key("platform.emptyState.title");
+    pub const EMPTY_BODY: Word = Key("platform.emptyState.description");
+    pub const START_SAMPLE: Word = Key("platform.emptyState.startSample");
+    pub const BROWSE: Word = Key("platform.emptyState.browseTemplates");
+    pub const RESTORE_TITLE: Word = Key("platform.emptyState.restoreTitle");
+    pub const RESTORE_HINT: Word = Key("platform.emptyState.restoreDrop");
+    pub const NO_MATCH: Word = Key("platform.grid.emptyTitle");
+    pub const RENAME: Word = Key("platform.grid.rename");
+    pub const DUPLICATE: Word = Key("platform.grid.duplicate");
+    pub const DOWNLOAD: Word = Key("platform.grid.download");
+    pub const DELETE: Word = Key("platform.grid.delete");
+    pub const MORE: Word = Key("platform.grid.menu");
+    pub const UNTITLED: Word = Key("forms.create.untitled");
+    pub const THANKS: Word = Key("contributors.title");
+    pub const THANKS_BODY: Word = Key("contributors.description");
+    pub const CONTRIBUTE: Word = Key("contributors.contribute");
+    pub const BAD_FILES: Word = Own("Some files could not be opened");
+    pub const BAD_FILES_BODY: Word = Own("Lanjut left them as they are.");
+    pub const SHOW_FILE: Word = Own("Show in folder");
+    pub const MISSING: Word = Own("This resume is not on this computer any more.");
+    pub const LOAD_FAILED: Word = Key("platform.grid.errorTitle");
+    pub const TRY_AGAIN: Word = Own("Try again");
+    pub const UNDO: Word = Key("forms.common.undo");
 
     pub fn empty_title(profile: Option<&str>) -> String {
         profile.map_or_else(
             || EMPTY_TITLE.into(),
-            |name| format!("No resumes in {name} yet"),
+            |name| fill("platform.emptyState.profileTitle", &[("name", &name)]),
         )
     }
 
-    pub const EMPTY_PROFILE: &str = "Each profile keeps its own resumes. Start one below, or switch profiles from your avatar in the top bar.";
+    pub const EMPTY_PROFILE: Word = Key("platform.emptyState.profileDescription");
 
     pub fn create(query: &str) -> String {
-        format!("Create “{query}”")
+        fill("platform.grid.create", &[("query", &query)])
     }
 
     pub fn open(title: &str) -> String {
-        format!("Open {title}")
+        fill("platform.grid.open", &[("title", &title)])
     }
 
     pub fn copy_of(title: &str) -> String {
-        format!("Copy of {title}")
+        fill("platform.grid.copyOf", &[("title", &title)])
     }
 
     pub fn ready(percent: u32) -> String {
-        format!("{percent}% ready")
+        fill("editor.readiness.percent", &[("percent", &percent)])
     }
 
     pub fn facts(template: &str, when: &str) -> String {
-        format!("{template} · Edited {when}")
+        format!("{template} · {} {when}", Key("platform.grid.edited"))
     }
 
     pub fn delete_title(title: &str) -> String {
-        format!("Delete {title}?")
+        fill("forms.delete.title", &[("title", &title)])
     }
 
     pub fn delete_body(title: &str) -> String {
-        format!("This will delete {title}. You'll have a few seconds to undo. Are you sure?")
+        fill("forms.delete.description", &[("title", &title)])
     }
 
     pub fn deleted(title: &str) -> String {
-        format!("Deleting \"{title}\"...")
-    }
-}
-
-pub mod time {
-    pub const NOW: &str = "now";
-
-    pub fn ago(count: i64, unit: &str) -> String {
-        let plural = if count == 1 { "" } else { "s" };
-        format!("{count} {unit}{plural} ago")
+        fill("forms.delete.toast", &[("title", &title)])
     }
 }
 
 pub mod create {
-    pub const TITLE: &str = "Create a new resume";
-    pub const HINT: &str = "Pick a look first, then choose what fills it.";
-    pub const TEMPLATE: &str = "Template";
-    pub const TEMPLATE_HINT: &str =
-        "Every template shows your content. You can switch any time in the editor.";
-    pub const CONTENT: &str = "Content";
-    pub const CONTENT_TITLE: &str = "What goes in it?";
-    pub const CONTENT_HINT: &str =
-        "Your new resume opens as \"Untitled resume\". Rename it from the library or the editor.";
-    pub const SAMPLE: &str = "Sample";
-    pub const SAMPLE_HINT: &str = "A filled-in example that you edit into your own.";
-    pub const BLANK: &str = "Blank";
-    pub const BLANK_HINT: &str = "Every section, empty and ready for your words.";
-    pub const IMPORT: &str = "Import a file";
-    pub const IMPORT_HINT: &str = "Bring a PDF, JSON, or YAML resume.";
-    pub const WAITING: &str = "Drop a file to see your resume here.";
-    pub const CREATE: &str = "Create resume";
-    pub const CANCEL: &str = "Cancel";
-    pub const BACK: &str = "Back";
-    pub const NEXT: &str = "Next";
+    use super::{Key, Piece, Value, Word, fill, pieces};
 
-    /// The words around the name of the profile.
-    pub const PROFILE: &str = "This resume goes into the profile ";
-    pub const PROFILE_FILLS: &str = " and starts with its personal information and summary.";
+    pub const TITLE: Word = Key("forms.create.title");
+    pub const HINT: Word = Key("forms.create.description");
+    pub const TEMPLATE: Word = Key("forms.create.stepTemplate");
+    pub const TEMPLATE_HINT: Word = Key("forms.create.templateHint");
+    pub const CONTENT: Word = Key("forms.create.stepContent");
+    pub const CONTENT_TITLE: Word = Key("forms.create.contentTitle");
+    pub const SAMPLE: Word = Key("forms.create.sourceSample");
+    pub const SAMPLE_HINT: Word = Key("forms.create.sourceSampleHint");
+    pub const BLANK: Word = Key("forms.create.sourceEmpty");
+    pub const BLANK_HINT: Word = Key("forms.create.sourceEmptyHint");
+    pub const IMPORT: Word = Key("forms.create.sourceImport");
+    pub const IMPORT_HINT: Word = Key("forms.create.sourceImportHint");
+    pub const WAITING: Word = Key("forms.create.previewImport");
+    pub const CREATE: Word = Key("forms.create.submit");
+    pub const CANCEL: Word = Key("forms.common.cancel");
+    pub const BACK: Word = Key("forms.common.back");
+    pub const NEXT: Word = Key("forms.common.next");
+
+    pub fn content_hint() -> String {
+        let untitled = super::library::UNTITLED;
+        fill("forms.create.contentHint", &[("untitled", &untitled)])
+    }
+
+    /// Which profile the résumé goes into, and whether that one fills it.
+    pub fn profile_note(name: &str, fills: bool) -> Vec<Piece> {
+        let values: [Value; 1] = [("name", &name)];
+        if fills {
+            pieces("profile.prefillNote", &values)
+        } else {
+            pieces("profile.joinNote", &values)
+        }
+    }
 }
 
 pub mod templates;
 
 pub mod rename {
-    pub const TITLE: &str = "Rename";
-    pub const HINT: &str = "You can rename this resume label to whatever you want. If the value of the label is same as before, it won't be saved.";
-    pub const LABEL: &str = "Resume label";
-    pub const PLACEHOLDER: &str = "e.g: Software Engineer";
+    use super::{Key, Word, fill};
+
+    pub const TITLE: Word = Key("forms.rename.title");
+    pub const HINT: Word = Key("forms.rename.description");
+    pub const LABEL: Word = Key("forms.rename.label");
+    pub const PLACEHOLDER: Word = Key("forms.rename.placeholder");
     pub fn too_short(least: usize) -> String {
-        format!("Use at least {least} characters.")
+        fill("forms.validation.titleMin", &[("min", &least)])
     }
 
     pub fn too_long(most: usize) -> String {
-        format!("Keep it to {most} characters or fewer.")
+        fill("forms.validation.titleMax", &[("max", &most)])
     }
 
-    pub const LIMITS: &str = "At least 3 characters or up. Max 100 characters.";
-    pub const SAVE: &str = "Save";
+    pub const LIMITS: Word = Key("forms.rename.fieldDescription");
+    pub const SAVE: Word = Key("forms.common.save");
 }
 
 pub mod download {
-    pub const HINT: &str = "Pick a format and name your file.";
-    pub const FORMAT: &str = "Format";
-    pub const NAME: &str = "File name";
-    pub const PLACEHOLDER: &str = "Software Engineer";
+    use super::{Key, Word, fill};
+
+    pub const HINT: Word = Key("platform.download.description");
+    pub const FORMAT: Word = Key("forms.download.format");
+    pub const NAME: Word = Key("forms.download.fileName");
+    pub const PLACEHOLDER: Word = Key("forms.download.fileNamePlaceholder");
 
     pub fn title(title: &str) -> String {
-        format!("Download {title}")
+        fill("forms.download.title", &[("title", &title)])
     }
 
     pub fn submit(format: &str) -> String {
-        format!("Download {format}")
+        fill("forms.download.downloadAs", &[("format", &format)])
     }
 }
 
@@ -240,18 +259,20 @@ pub mod profiles;
 pub mod tracker;
 
 pub mod export {
-    pub const PDF: &str = "PDF";
-    pub const DOCX: &str = "DOCX";
-    pub const TEXT: &str = "TXT";
-    pub const YAML: &str = "YAML";
-    pub const JSON: &str = "JSON";
-    pub const PDF_HINT: &str = "Keeps your layout. Best for email and most job sites.";
-    pub const DOCX_HINT: &str = "For job sites and forms that ask for a Word file.";
-    pub const YAML_HINT: &str = "Structured text that is easy to read and edit by hand.";
-    pub const TEXT_HINT: &str = "Plain text with no layout, for pasting into application forms.";
-    pub const JSON_HINT: &str = "Structured data, for a backup or for another app.";
-    pub const FAILED: &str = "The export did not finish";
-    pub const SHOW: &str = "Show in folder";
+    use super::{Key, Own, Word};
+
+    pub const PDF: Word = Own("PDF");
+    pub const DOCX: Word = Own("DOCX");
+    pub const TEXT: Word = Own("TXT");
+    pub const YAML: Word = Own("YAML");
+    pub const JSON: Word = Own("JSON");
+    pub const PDF_HINT: Word = Key("forms.download.formatHint.pdf");
+    pub const DOCX_HINT: Word = Key("forms.download.formatHint.docx");
+    pub const YAML_HINT: Word = Key("forms.download.formatHint.yaml");
+    pub const TEXT_HINT: Word = Key("forms.download.formatHint.txt");
+    pub const JSON_HINT: Word = Key("forms.download.formatHint.json");
+    pub const FAILED: Word = Own("The export did not finish");
+    pub const SHOW: Word = Own("Show in folder");
 
     pub fn done(name: &str) -> String {
         format!("Downloaded {name}")
@@ -259,40 +280,50 @@ pub mod export {
 }
 
 pub mod import {
-    pub const PDF_EMPTY: &str =
-        "This PDF has no readable text. It looks scanned; try exporting a text-based PDF.";
-    pub const PDF_LOCKED: &str =
-        "This PDF is password-protected. Remove the password and try again.";
-    pub const PDF_BROKEN: &str = "We couldn't read this PDF. Try a different file.";
-    pub const DISCLAIMER: &str = "Importing is best-effort and can miss or misplace details. If something comes out wrong, it would really help if you";
-    pub const REPORT: &str = "report an issue";
-    pub const DROP: &str = "Drop a PDF, JSON, or YAML file here, or click to browse";
-    pub const DROP_HINT: &str = "Your file is read on your device and never uploaded.";
-    pub const READING: &str = "Reading your resume…";
-    pub const UNSUPPORTED: &str = "Only PDF, JSON, and YAML files are supported.";
-    pub const TOO_LARGE: &str = "That file is too large. The limit is 10 MB.";
-    pub const INVALID: &str = "This file isn't a valid resume export.";
-    pub const READY: &str = "Ready to import";
-    pub const REMOVE: &str = "Remove file";
+    use super::{Key, Word};
+
+    pub const PDF_EMPTY: Word = Key("forms.import.errorEmpty");
+    pub const PDF_LOCKED: Word = Key("forms.import.errorEncrypted");
+    pub const PDF_BROKEN: Word = Key("forms.import.errorGeneric");
+    pub const DISCLAIMER: Word = Key("forms.import.disclaimer");
+    pub const REPORT: Word = Key("forms.import.reportIssue");
+    pub const DROP: Word = Key("forms.import.dropPrompt");
+    pub const DROP_HINT: Word = Key("forms.import.hint");
+    pub const READING: Word = Key("forms.import.parsing");
+    pub const UNSUPPORTED: Word = Key("forms.import.errorUnsupported");
+    pub const TOO_LARGE: Word = Key("forms.import.errorTooLarge");
+    pub const INVALID: Word = Key("forms.import.errorInvalidData");
+    pub const READY: Word = Key("forms.import.parsed");
+    pub const REMOVE: Word = Key("forms.import.remove");
 }
 
 pub mod save {
-    pub const FAILED: &str = "Not saved";
-    pub const CONFLICT_BODY: &str = "Another window or program changed or deleted the file, so Lanjut did not save over it. Which version do you want to keep?";
+    use super::{Key, Own, Word};
+
+    pub const FAILED: Word = Key("editor.saveStatus.failed");
+    pub const CONFLICT_BODY: Word = Own(
+        "Another window or program changed or deleted the file, so Lanjut did not save over it. Which version do you want to keep?",
+    );
 }
 
 pub mod problem {
+    use super::{Own, Word};
+
     pub fn unreadable(reason: &str) -> String {
         format!("The file is damaged: {reason}")
     }
 
-    pub const NEWER: &str = "A newer version of Lanjut saved this file. Update the app to open it.";
-    pub const OLDER: &str =
-        "An old version of Lanjut saved this file. Open it in the web app, then export it again.";
+    pub const NEWER: Word =
+        Own("A newer version of Lanjut saved this file. Update the app to open it.");
+    pub const OLDER: Word = Own(
+        "An old version of Lanjut saved this file. Open it in the web app, then export it again.",
+    );
 }
 
 pub mod theme {
-    pub const SYSTEM: &str = "System";
-    pub const LIGHT: &str = "Light";
-    pub const DARK: &str = "Dark";
+    use super::{Key, Word};
+
+    pub const SYSTEM: Word = Key("profile.themeSystem");
+    pub const LIGHT: Word = Key("profile.themeLight");
+    pub const DARK: Word = Key("profile.themeDark");
 }

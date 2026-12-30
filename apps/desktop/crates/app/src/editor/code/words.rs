@@ -1,38 +1,34 @@
 //! The words of the code mode, as in `editor.code` of the web copy.
 
-pub const MODE: &str = "Editor mode";
-pub const FORM: &str = "Form";
-pub const CODE: &str = "Code";
-pub const VIEW: &str = "View";
-pub const SPLIT: &str = "Split";
-pub const PREVIEW: &str = "Preview";
-pub const FORMAT: &str = "Format";
-pub const VALID: &str = "Applied";
-pub const INVALID: &str = "Not applied";
-pub const PENDING: &str = "Checking";
-pub const DISCARD_TITLE: &str = "Discard this text?";
-pub const DISCARD_HINT: &str =
-    "The text has an error, so Lanjut did not apply it. The resume keeps its last valid version.";
-pub const KEEP: &str = "Keep editing";
-pub const DISCARD: &str = "Discard";
-pub const UNAPPLIED: &str =
-    "The code holds a text that Lanjut did not apply, because it has an error.";
-pub const DEVELOPER: &str = "Developer mode";
-pub const DEVELOPER_HINT: &str =
-    "Adds a Form and Code switch to the editor. Edit a resume as Markdown, YAML, or JSON.";
+use lanjut_core::words::fill;
+
+use crate::word::Word::{self, Key};
+
+pub const MODE: Word = Key("editor.code.modeLabel");
+pub const FORM: Word = Key("editor.code.modeForm");
+pub const CODE: Word = Key("editor.code.modeCode");
+pub const VIEW: Word = Key("editor.code.viewLabel");
+pub const SPLIT: Word = Key("editor.code.viewSplit");
+pub const PREVIEW: Word = Key("editor.code.viewPreview");
+pub const FORMAT: Word = Key("editor.code.formatLabel");
+pub const VALID: Word = Key("editor.code.statusValid");
+pub const INVALID: Word = Key("editor.code.statusInvalid");
+pub const PENDING: Word = Key("editor.code.statusPending");
+pub const DISCARD_TITLE: Word = Key("editor.code.discardTitle");
+pub const DISCARD_HINT: Word = Key("editor.code.discardDescription");
+pub const KEEP: Word = Key("editor.code.discardCancel");
+pub const DISCARD: Word = Key("editor.code.discardConfirm");
+pub const DEVELOPER: Word = Key("profile.developerMode");
+pub const DEVELOPER_HINT: Word = Key("profile.developerModeDescription");
 
 pub fn label(format: &str) -> String {
-    format!("Resume as {format}")
+    fill("editor.code.label", &[("format", &format)])
 }
 
 pub fn more(count: usize) -> String {
-    format!("+{count} more")
+    fill("editor.code.moreIssues", &[("count", &count)])
 }
 
 pub fn ignored(count: usize) -> String {
-    if count == 1 {
-        "Applied, but 1 block has no field in its section and is left out".into()
-    } else {
-        format!("Applied, but {count} blocks have no field in their section and are left out")
-    }
+    fill("editor.code.ignored", &[("count", &count)])
 }

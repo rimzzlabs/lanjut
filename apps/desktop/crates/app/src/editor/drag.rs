@@ -203,6 +203,16 @@ impl Editor {
         cx.notify();
     }
 
+    pub(crate) fn holds_a_row(&self) -> bool {
+        self.carried || self.drop.is_some()
+    }
+
+    /// Forgets the row that is on its way, because its list goes or freezes.
+    pub(super) fn let_go(&mut self) {
+        self.carried = false;
+        self.drop = None;
+    }
+
     /// Lets go of a row that the keyboard holds, and moves nothing.
     fn put_back(&mut self, cx: &mut Context<Self>) {
         if std::mem::take(&mut self.carried) {

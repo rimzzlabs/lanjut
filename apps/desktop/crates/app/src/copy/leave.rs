@@ -4,67 +4,64 @@ use crate::conflict::Kind;
 use crate::copy::conflict;
 use crate::editor::Unsaved;
 use crate::leave::Leaving;
+use crate::word::Word::{self, Key, Own};
+use lanjut_core::words::fill;
 
-pub const NOT_SAVED: &str = "Not saved";
-pub const SAVED: &str = "Your changes are saved now.";
-pub const DROP: &str = "If you go on without saving, you lose them. What is already saved stays.";
-pub const SAVE_FAILED: &str = "The save did not work, so the resume stays open.";
+pub const NOT_SAVED: Word = Key("editor.saveStatus.failed");
+pub const SAVED: Word = Key("editor.leave.reason.saved");
+pub const DROP: Word = Key("editor.leave.dropNote");
+pub const SAVE_FAILED: Word = Key("editor.leave.saveFailed");
 
 pub struct Words {
-    pub stay: &'static str,
-    pub drop: &'static str,
-    pub save: &'static str,
-    pub leave: &'static str,
+    pub stay: Word,
+    pub drop: Word,
+    pub save: Word,
+    pub leave: Word,
 }
 
-pub const fn words(leaving: Leaving) -> Words {
+pub fn words(leaving: Leaving) -> Words {
     match leaving {
         Leaving::Close => Words {
-            stay: "Keep the tab open",
-            drop: "Close without saving",
-            save: "Save and close",
-            leave: "Close tab",
+            stay: Key("editor.leave.close.stay"),
+            drop: Key("editor.leave.close.drop"),
+            save: Key("editor.leave.close.save"),
+            leave: Key("editor.leave.close.leave"),
         },
         Leaving::Window => Words {
-            stay: "Keep Lanjut open",
-            drop: "Close without saving",
-            save: "Save and close",
-            leave: "Close Lanjut",
+            stay: Own("Keep Lanjut open"),
+            leave: Own("Close Lanjut"),
+            ..words(Leaving::Close)
         },
         Leaving::Switch => Words {
-            stay: "Keep editing",
-            drop: "Leave without saving",
-            save: "Save and continue",
-            leave: "Continue",
+            stay: Key("editor.leave.switch.stay"),
+            drop: Key("editor.leave.switch.drop"),
+            save: Key("editor.leave.switch.save"),
+            leave: Key("editor.leave.switch.leave"),
         },
     }
 }
 
 pub fn title(leaving: Leaving, title: &str) -> String {
     match leaving {
-        Leaving::Close => format!("Close “{title}”?"),
+        Leaving::Close => fill("editor.leave.close.title", &[("title", &title)]),
         Leaving::Window => format!("Close Lanjut and “{title}”?"),
-        Leaving::Switch => format!("Leave “{title}”?"),
+        Leaving::Switch => fill("editor.leave.switch.title", &[("title", &title)]),
     }
 }
 
 pub fn reason(unsaved: &Unsaved) -> String {
     match unsaved {
-        Unsaved::Waiting => "Your last changes are not saved yet.",
+        Unsaved::Waiting => Key("editor.leave.reason.saving"),
         Unsaved::Failed(_) => {
-            "Lanjut could not save your last changes. The disk can be full or blocked."
+            Own("Lanjut could not save your last changes. The disk can be full or blocked.")
         }
         Unsaved::Refused { newer: true, .. } => {
-            "This is an older version of Lanjut, so it cannot save your last changes."
+            Own("This is an older version of Lanjut, so it cannot save your last changes.")
         }
         Unsaved::Refused { why, .. } => return why.clone(),
-        Unsaved::Code => crate::editor::code::words::UNAPPLIED,
-        Unsaved::Conflict(Kind::Changed) => {
-            "Another window changed this resume, so this one cannot save its last changes."
-        }
-        Unsaved::Conflict(Kind::Deleted) => {
-            "Another window deleted this resume, so this one cannot save its last changes."
-        }
+        Unsaved::Code => Key("editor.leave.reason.code"),
+        Unsaved::Conflict(Kind::Changed) => Key("editor.leave.reason.changed"),
+        Unsaved::Conflict(Kind::Deleted) => Key("editor.leave.reason.deleted"),
     }
     .into()
 }
@@ -81,7 +78,7 @@ pub fn status(unsaved: &Unsaved) -> (String, String) {
             ),
         ),
         Unsaved::Refused { newer: true, .. } => (
-            "A newer version of Lanjut changed this resume".into(),
+            Key("editor.saveStatus.outdatedTitle").into(),
             "This is an older version, so it did not save your last change. That keeps the newer changes safe. Update Lanjut to keep editing.".into(),
         ),
         Unsaved::Refused { why, .. } => (FAILED.into(), why.clone()),

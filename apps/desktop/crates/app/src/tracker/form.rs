@@ -21,6 +21,7 @@ use lanjut_core::model::now_iso;
 use crate::copy::tracker as text;
 use crate::library::LibraryView;
 use crate::limit;
+use crate::word::Word;
 
 /// The pause after the last change before it saves itself.
 const PAUSE: Duration = Duration::from_millis(1500);
@@ -153,7 +154,7 @@ impl ApplicationSheet {
         }
         for (field, rows, hint, most) in [
             (FormField::PostingText, 10, "", POSTING_MAX),
-            (FormField::Notes, 12, text::NOTES_HERE, NOTES_MAX),
+            (FormField::Notes, 12, text::NOTES_HERE.text(), NOTES_MAX),
         ] {
             let value = place(&mut this.values, field).clone();
             let state = cx.new(|cx| {
@@ -270,7 +271,7 @@ impl ApplicationSheet {
     }
 
     /// What is wrong with a field, once the person left it.
-    pub(super) fn problem(&self, field: FormField) -> Option<&'static str> {
+    pub(super) fn problem(&self, field: FormField) -> Option<Word> {
         if !self.tried && !self.touched.contains(&field) {
             return None;
         }

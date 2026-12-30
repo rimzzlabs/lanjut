@@ -23,6 +23,7 @@ use crate::popup::Popup;
 use crate::profiles::Mode;
 use crate::theme::{self, Choice};
 use crate::ui::{self, Look};
+use crate::word::Word;
 use crate::workspace::{Page, Sheet, Workspace};
 use crate::{icons, links};
 
@@ -65,7 +66,7 @@ impl Workspace {
         &self,
         id: &'static str,
         icon: &str,
-        label: &'static str,
+        label: Word,
         active: bool,
         act: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
         cx: &mut Context<Self>,
@@ -106,7 +107,7 @@ impl Workspace {
             .on_click(cx.listener(act))
     }
 
-    fn nav_group(&self, label: &'static str, cx: &App) -> gpui::Div {
+    fn nav_group(&self, label: Word, cx: &App) -> gpui::Div {
         v_flex().p(px(8.0)).gap(px(4.0)).when(!self.folded, |this| {
             this.child(
                 ui::muted(label, 12.0, cx)
@@ -308,7 +309,7 @@ impl Workspace {
 
     fn settings_menu(&self, cx: &mut Context<Self>) -> gpui::Div {
         let dark = theme::extra(cx).dark;
-        let row = |icon: &str, label: &'static str| {
+        let row = |icon: &str, label: Word| {
             h_flex()
                 .h(px(36.0))
                 .px(px(10.0))

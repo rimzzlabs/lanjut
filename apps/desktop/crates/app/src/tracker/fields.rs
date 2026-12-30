@@ -21,6 +21,7 @@ use crate::copy::tracker as text;
 use crate::library::shown_title;
 use crate::menu::{self, Menu};
 use crate::ui::{self, Look};
+use crate::word::Word;
 use crate::{icons, limit, theme};
 
 /// The terms of one group that show.
@@ -29,7 +30,7 @@ const SHOWN: usize = 15;
 impl ApplicationSheet {
     fn title(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let (title, body) = self.written.as_ref().map_or_else(
-            || (text::NEW.to_owned(), text::NEW_HINT.to_owned()),
+            || (text::NEW.into(), text::NEW_HINT.into()),
             |written| (written.role.clone(), written.company.clone()),
         );
         let mark = self.written.as_ref().map(|item| card::mark(item, 44.0, cx));
@@ -206,7 +207,7 @@ impl ApplicationSheet {
             input = ui::prefixed(input, "https://", cx);
             let address = stored_link(link).filter(|address| is_web_address(address));
             input = input.when_some(address, |this, address| {
-                let name = text::open_link(label);
+                let name = text::open_link(&label);
                 this.suffix(
                     ui::icon_button(name.clone(), "arrow-square-out", name, 24.0, cx)
                         .on_click(move |_, _, cx| cx.open_url(&address)),
@@ -232,9 +233,9 @@ impl ApplicationSheet {
             .find(|resume| Some(&resume.id) == chosen.as_ref())
             .map(|resume| shown_title(resume).to_owned());
         let shown = match (&chosen, linked) {
-            (None, _) => text::NO_RESUME.to_owned(),
+            (None, _) => text::NO_RESUME.into(),
             (_, Some(title)) => title,
-            _ => text::MATCH_RESUME_GONE.to_owned(),
+            _ => text::MATCH_RESUME_GONE.into(),
         };
         let choices: Vec<_> = library
             .resumes()
@@ -250,7 +251,7 @@ impl ApplicationSheet {
         .w_full();
         let view = cx.entity();
         let menu = Menu::new("sent-menu", button, move |_| {
-            std::iter::once((None, text::NO_RESUME.to_owned()))
+            std::iter::once((None, text::NO_RESUME.into()))
                 .chain(choices.clone())
                 .map(|(id, title)| {
                     let (view, on) = (view.clone(), id == chosen);
@@ -299,7 +300,7 @@ impl ApplicationSheet {
             )
     }
 
-    fn long_field(&self, field: FormField, label: &'static str, cx: &Context<Self>) -> AnyElement {
+    fn long_field(&self, field: FormField, label: Word, cx: &Context<Self>) -> AnyElement {
         let Some((_, state)) = self.long.iter().find(|(at, _)| *at == field) else {
             return div().into_any_element();
         };

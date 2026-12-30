@@ -1,14 +1,15 @@
 //! The step that asks what fills the new résumé.
 
 use super::*;
+use crate::word::Word;
 
 impl CreateSheet {
     pub(super) fn start_card(
         &self,
         start: Start,
         icon: &str,
-        label: &'static str,
-        hint: &'static str,
+        label: Word,
+        hint: Word,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let on = start == self.start;
@@ -26,7 +27,7 @@ impl CreateSheet {
                 theme.muted_foreground,
             )
         };
-        ui::button(label, Look::Link, cx)
+        ui::button(label.text(), Look::Link, cx)
             .h_auto()
             .w_full()
             .p(px(12.0))
@@ -113,16 +114,7 @@ impl CreateSheet {
                 .profile
                 .as_ref()
                 .is_some_and(|profile| !profile.is_empty());
-        let end = if fills { text::PROFILE_FILLS } else { "" };
-        let start = text::PROFILE.len();
-        let bold = gpui::HighlightStyle {
-            color: Some(cx.theme().foreground),
-            font_weight: Some(FontWeight::MEDIUM),
-            ..gpui::HighlightStyle::default()
-        };
-        let note =
-            gpui::StyledText::new(format!("{}{name}{end}.", text::PROFILE).replace("..", "."))
-                .with_highlights([(start..start + name.len(), bold)]);
+        let note = ui::with_bold(&text::profile_note(&name, fills), cx);
         h_flex()
             .items_start()
             .gap(px(10.0))
@@ -164,7 +156,7 @@ impl CreateSheet {
             .collect();
         v_flex()
             .gap(px(16.0))
-            .child(Self::heading(text::CONTENT_TITLE, text::CONTENT_HINT, cx))
+            .child(Self::heading(text::CONTENT_TITLE, text::content_hint(), cx))
             .child(v_flex().gap(px(8.0)).children(cards))
             .when(self.start == Start::Import, |this| {
                 this.child(self.import_part(cx))

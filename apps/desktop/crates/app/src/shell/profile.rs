@@ -8,6 +8,7 @@ use crate::avatar;
 use crate::copy::profiles as words;
 use crate::library::LibraryView;
 use crate::profiles::{ask_delete, ask_export};
+use crate::word::Word;
 
 /// Rows that show before the list of profiles scrolls.
 const SHOWN: usize = 5;
@@ -107,7 +108,7 @@ impl Workspace {
         let place = [field("city"), field("province"), field("country")];
         let place = lanjut_core::text::join_present(&place.each_ref().map(String::as_str), ", ");
         let count = text::resumes(self.library.read(cx).resumes().len());
-        let detail = |icon: &str, value: String, missing: &'static str| {
+        let detail = |icon: &str, value: String, missing: Word| {
             h_flex()
                 .gap(px(8.0))
                 .min_w_0()
@@ -118,7 +119,7 @@ impl Workspace {
             .gap(px(6.0))
             .child(detail("envelope-simple", field("email"), text::NO_EMAIL))
             .child(detail("map-pin", place, text::NO_PLACE))
-            .child(detail("file-text", count, ""))
+            .child(detail("file-text", count, Word::Own("")))
     }
 
     /// The active profile: its picture edits it, and its buttons delete it and
@@ -287,7 +288,7 @@ impl Workspace {
         } else {
             self.selection_bar(cx)
         };
-        let row = |id: &'static str, icon: &str, label: &'static str, cx: &App| {
+        let row = |id: &'static str, icon: &str, label: Word, cx: &App| {
             ui::menu_row(id, ui::plain_icon(icon, cx), label, cx)
         };
         ui::popover(cx)
@@ -426,7 +427,7 @@ impl Workspace {
 }
 
 /// A fact, or a faint line where the profile does not hold it.
-fn quiet(value: String, missing: &'static str, cx: &App) -> gpui::Div {
+fn quiet(value: String, missing: Word, cx: &App) -> gpui::Div {
     let empty = value.is_empty();
     let muted = cx.theme().muted_foreground;
     div()
@@ -434,5 +435,5 @@ fn quiet(value: String, missing: &'static str, cx: &App) -> gpui::Div {
         .text_size(px(14.0))
         .line_height(px(20.0))
         .text_color(if empty { muted.opacity(0.6) } else { muted })
-        .child(if empty { missing.to_owned() } else { value })
+        .child(if empty { missing.into() } else { value })
 }

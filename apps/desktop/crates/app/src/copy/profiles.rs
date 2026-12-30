@@ -1,125 +1,111 @@
 //! The words of the profiles, as in the web app.
 
-pub const NEW: &str = "New profile";
-pub const NEW_HINT: &str = "Keep one profile for each kind of job or job market. Each profile keeps its own resumes, and new resumes start with its information.";
-pub const ADD: &str = "Add new profile";
-pub const CREATE: &str = "Add profile";
-pub const PROFILE: &str = "Profile";
-pub const PROFILE_HINT: &str =
-    "Your personal information and summary. New resumes in this profile start with them.";
-pub const EDIT: &str = "Edit profile";
-pub const NAME_REQUIRED: &str = "Enter a first name. It names this profile.";
-pub const SAVED: &str = "Profile saved on this device";
-pub const SWITCH: &str = "Switch";
-pub const CANCEL: &str = "Cancel";
+use lanjut_core::words::fill;
 
-pub const DELETE: &str = "Delete profile";
-pub const DELETE_HINT: &str =
-    "Its resumes move to a profile you pick. Only the information saved in this profile goes away.";
-pub const MOVE_TO: &str = "Move resumes to";
+use crate::word::Word::{self, Key, Own};
 
-pub const EXPORT: &str = "Export profile";
-pub const EXPORT_TITLE: &str = "Export profiles";
-pub const EXPORT_HINT: &str = "Pick the profiles to put in the backup. You get one file. Import it on another device to carry on there.";
-pub const ALL: &str = "Select all";
-pub const NONE: &str = "Clear all";
-pub const BACKUP_ALL: &str = "Back up all profiles";
-pub const BACKUP_SAVED: &str = "Backup downloaded";
-pub const BACKUP_FAILED: &str = "Couldn't make the backup. Try again.";
+pub const NEW: Word = Key("profile.newTitle");
+pub const NEW_HINT: Word = Key("profile.newDescription");
+pub const ADD: Word = Key("profile.addProfile");
+pub const CREATE: Word = Key("profile.create");
+pub const PROFILE: Word = Key("profile.profileSection");
+pub const PROFILE_HINT: Word = Key("profile.profileDescription");
+pub const EDIT: Word = Key("profile.editProfile");
+pub const NAME_REQUIRED: Word = Key("forms.validation.profileNameRequired");
+pub const SAVED: Word = Key("profile.autoSaved");
+pub const SWITCH: Word = Key("profile.newSwitch");
+pub const CANCEL: Word = Key("forms.common.cancel");
 
-pub const RESTORE_HINT: &str = "Pick the profiles to restore. Nothing on this device is deleted, and the newer copy of each resume stays. Lanjut switches to the first profile you pick.";
-pub const NOTHING_NEW: &str = "This device already has everything in this file.";
-pub const UP_TO_DATE: &str = "Already up to date";
-pub const RESTORE_FAILED: &str = "Couldn't save the import. Try again.";
-pub const NOT_BACKUP: &str = "This file is not a Lanjut profile backup.";
-pub const ONE_RESUME: &str =
-    "This file holds one resume. Import it from the Document tab in the editor.";
-pub const NEWER: &str =
-    "A newer version of Lanjut made this file. Update Lanjut, then import it again.";
-pub const UNREADABLE: &str = "Couldn't read this file.";
-pub const TOO_LARGE: &str = "This file is too large to be a profile backup.";
+pub const DELETE: Word = Key("profile.deleteTitle");
+pub const DELETE_HINT: Word = Key("profile.deleteDescription");
+pub const MOVE_TO: Word = Key("profile.moveTo");
 
-pub const SELECT_EXPORT: &str = "Export";
-pub const SELECT_DELETE: &str = "Delete";
-pub const CLEAR: &str = "Clear selection";
+pub const EXPORT: Word = Key("profile.export.button");
+pub const EXPORT_TITLE: Word = Key("profile.export.title");
+pub const EXPORT_HINT: Word = Key("profile.export.description");
+pub const ALL: Word = Key("profile.export.all");
+pub const NONE: Word = Key("profile.export.none");
+pub const BACKUP_ALL: Word = Key("profile.backupAll");
+pub const BACKUP_SAVED: Word = Key("profile.backupSaved");
+pub const BACKUP_FAILED: Word = Key("profile.backupFailed");
 
-pub const SAME_HINT: &str = "Two profiles with one name are hard to tell apart in the switcher. Change the name, or keep it.";
-pub const SAME_KEPT: &str = "You kept this name. Both profiles show it.";
-pub const SAME_KEEP: &str = "Keep this name";
-pub const SAME_CONFIRM: &str = "Two profiles with one name are hard to tell apart in the switcher. Save with this name anyway?";
-pub const SAME_CHANGE: &str = "Change name";
-pub const SAME_SAVE: &str = "Save anyway";
+pub const RESTORE_HINT: Word = Key("profile.restore.description");
+pub const NOTHING_NEW: Word = Key("profile.restore.nothingNew");
+pub const UP_TO_DATE: Word = Key("profile.restore.statusSame");
+pub const RESTORE_FAILED: Word = Own("Couldn't save the import. Try again.");
+pub const NOT_BACKUP: Word = Key("profile.importErrorInvalid");
+pub const ONE_RESUME: Word = Key("profile.importErrorResume");
+pub const NEWER: Word = Key("profile.importErrorNewer");
+pub const UNREADABLE: Word = Key("profile.importErrorRead");
+pub const TOO_LARGE: Word = Key("profile.importErrorTooLarge");
 
+pub const SELECT_EXPORT: Word = Key("profile.select.export");
+pub const SELECT_DELETE: Word = Key("profile.select.delete");
+pub const CLEAR: Word = Key("profile.select.clear");
+
+pub const SAME_HINT: Word = Key("profile.sameName.description");
+pub const SAME_KEPT: Word = Key("profile.sameName.kept");
+pub const SAME_KEEP: Word = Key("profile.sameName.keep");
+pub const SAME_CONFIRM: Word = Key("profile.sameName.confirm");
+pub const SAME_CHANGE: Word = Key("profile.sameName.change");
+pub const SAME_SAVE: Word = Key("profile.sameName.save");
+
+/// For the texts that only this app has.
 pub fn plural(count: usize, one: &str, many: &str) -> String {
     format!("{count} {}", if count == 1 { one } else { many })
 }
 
 pub fn same_title(name: &str) -> String {
-    format!("Another profile is named {name}")
+    fill("profile.sameName.title", &[("name", &name)])
 }
 
 pub fn created(name: &str) -> String {
-    format!("{name} is saved on this device.")
+    fill("profile.newCreated", &[("name", &name)])
 }
 
 pub fn select(name: &str) -> String {
-    format!("Select {name}")
+    fill("profile.select.one", &[("name", &name)])
 }
 
 pub fn selected(count: usize) -> String {
-    format!("{count} selected")
+    fill("profile.select.count", &[("count", &count)])
 }
 
 pub fn delete_title(names: &[String]) -> String {
     match names {
-        [name] => format!("Delete {name}?"),
-        _ => format!("Delete {} profiles?", names.len()),
+        [name] => fill("profile.delete.titleOne", &[("name", &name)]),
+        _ => fill("profile.delete.titleMany", &[("count", &names.len())]),
     }
 }
 
 pub fn delete_lost(count: usize) -> String {
-    let what = if count == 1 {
-        "This profile and the information saved in it will be lost".into()
-    } else {
-        format!("These {count} profiles and the information saved in them will be lost")
-    };
-    format!("{what}: the name, contact details, links, photo, and summary. This cannot be undone.")
+    fill("profile.delete.lost", &[("count", &count)])
 }
 
 pub fn delete_move(count: usize) -> String {
-    let what = plural(count, "resume moves", "resumes move");
-    format!("{what} here, so no resume is lost.")
+    fill("profile.delete.move", &[("count", &count)])
 }
 
 pub fn delete_action(count: usize) -> String {
-    match count {
-        1 => DELETE.into(),
-        _ => format!("Delete {count} profiles"),
-    }
+    fill("profile.delete.action", &[("count", &count)])
 }
 
 pub fn download(count: usize) -> String {
-    match count {
-        0 => "Download".into(),
-        _ => format!("Download {}", plural(count, "profile", "profiles")),
-    }
+    fill("profile.export.download", &[("count", &count)])
 }
 
 pub fn restore_title(count: usize) -> String {
-    format!("Restore {}?", plural(count, "profile", "profiles"))
+    fill("profile.restore.title", &[("count", &count)])
 }
 
 pub fn restore_action(count: usize) -> String {
-    match count {
-        0 => "Restore".into(),
-        _ => format!("Restore {}", plural(count, "profile", "profiles")),
-    }
+    fill("profile.restore.confirm", &[("count", &count)])
 }
 
 pub fn restored(names: &[String]) -> String {
     match names {
-        [name] => format!("{name} imported"),
-        _ => format!("{} profiles restored", names.len()),
+        [name] => fill("profile.importDone", &[("name", &name)]),
+        _ => fill("profile.restore.done", &[("count", &names.len())]),
     }
 }
 
@@ -134,20 +120,23 @@ pub fn refused(count: usize) -> String {
 pub fn plan(status: &str, new: usize, newer: usize, same: usize, applications: usize) -> String {
     let mut parts = vec![status.to_owned()];
     if new > 0 {
-        parts.push(plural(new, "new resume", "new resumes"));
+        parts.push(fill("profile.restore.countNew", &[("count", &new)]));
     }
     if newer > 0 {
-        parts.push(format!("{newer} newer"));
+        parts.push(fill("profile.restore.countNewer", &[("count", &newer)]));
     }
     if same > 0 {
-        parts.push(format!("{same} up to date"));
+        parts.push(fill("profile.restore.countSame", &[("count", &same)]));
     }
     if applications > 0 {
-        parts.push(plural(applications, "application", "applications"));
+        parts.push(fill(
+            "profile.restore.countApplications",
+            &[("count", &applications)],
+        ));
     }
     parts.join(" · ")
 }
 
-pub const STATUS_ADD: &str = "New profile";
-pub const STATUS_UPDATE: &str = "Newer details";
-pub const STATUS_HERE: &str = "On this device";
+pub const STATUS_ADD: Word = Key("profile.restore.statusAdd");
+pub const STATUS_UPDATE: Word = Key("profile.restore.statusUpdate");
+pub const STATUS_HERE: Word = Key("profile.restore.statusHere");

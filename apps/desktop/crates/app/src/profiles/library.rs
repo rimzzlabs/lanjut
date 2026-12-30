@@ -15,6 +15,7 @@ use super::restore;
 use crate::conflict::{self, Choice, Kind};
 use crate::copy::{self, profiles as text};
 use crate::library::{LibraryEvent, LibraryView};
+use crate::word::Word;
 use crate::{avatar, files, problems};
 
 /// A backup holds text and a few photos. A file far past this is something
@@ -24,7 +25,7 @@ const MOST_BYTES: u64 = 25 * 1024 * 1024;
 /// Marks the note of a saved profile, so a new one takes its place.
 struct Saved;
 
-fn read_backup(path: &Path) -> Result<String, &'static str> {
+fn read_backup(path: &Path) -> Result<String, Word> {
     let size = std::fs::metadata(path).map_err(|_| text::UNREADABLE)?.len();
     if size > MOST_BYTES {
         return Err(text::TOO_LARGE);

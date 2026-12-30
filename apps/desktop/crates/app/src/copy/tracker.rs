@@ -1,113 +1,119 @@
 //! The words of the job tracker.
 
 use lanjut_core::application::Stage;
+use lanjut_core::words::fill;
 
 use super::profiles::plural;
+use crate::word::Word::{self, Key, Own};
 
-pub const NEW: &str = "New application";
-pub const EMPTY: &str = "No applications yet";
-pub const EMPTY_BODY: &str =
-    "Add a job to follow its stage and check your résumé against the posting.";
-pub const ALL: &str = "All";
-pub const STAGE: &str = "Stage";
-pub const SEARCH: &str = "Search role or company";
-pub const NONE_AT_STAGE: &str = "Nothing at this stage yet.";
-pub const OPEN_POSTING: &str = "Open the job posting";
-pub const OPEN_PORTAL: &str = "Open the application portal";
-pub const NEW_HINT: &str = "Saves as you type, on this device only.";
-pub const COMPANY: &str = "Company";
-pub const COMPANY_HERE: &str = "Acme Corp";
-pub const ROLE: &str = "Role";
-pub const ROLE_HERE: &str = "Frontend Engineer";
-pub const RESUME: &str = "Résumé sent";
-pub const NO_RESUME: &str = "None yet";
-pub const POSTING_URL: &str = "Job posting";
-pub const POSTING_URL_HERE: &str = "company.com/careers/123";
-pub const PORTAL_URL: &str = "Application portal";
-pub const PORTAL_URL_HERE: &str = "jobs.company.com";
-pub const COMPANY_URL: &str = "Company website";
-pub const COMPANY_URL_HERE: &str = "company.com";
-pub const POSTING: &str = "Job description";
-pub const POSTING_HINT: &str = "Paste the posting here to see how well your résumé matches it.";
-pub const NOTES: &str = "Notes";
-pub const NOTES_HERE: &str = "Who you spoke to, what comes next, anything to remember.";
-pub const LINKS: &str = "Links";
-pub const COMPANY_REQUIRED: &str = "Enter the company name.";
-pub const ROLE_REQUIRED: &str = "Enter the role.";
-pub const NOT_A_LINK: &str = "Enter a link that starts with http:// or https://.";
-pub const CONFLICT: &str =
-    "Another window changed this application. The list shows the saved copy now.";
-pub const SAVED: &str = "Application saved on this device";
-pub const NOT_SAVED: &str = "Not saved: add a role and a company.";
-pub const MATCH_BODY: &str = "The share of the posting’s keywords that your résumé holds. Words the posting repeats count more.";
-pub const MATCH_NO_RESUME: &str = "Link a résumé to compare it with the posting.";
-pub const MATCH_NO_POSTING: &str = "Paste the job description to compare it with your résumé.";
-pub const MATCH_NO_WORDS: &str = "The posting has no keywords to compare yet.";
-pub const MATCH_RESUME_GONE: &str = "The linked résumé was deleted.";
-pub const MATCH_ALL: &str = "Your résumé holds every keyword of the posting.";
-pub const DELETE: &str = "Delete";
-pub const UNDO: &str = "Undo";
-pub const LINK_DROPPED: &str =
-    "A link is not a web address, so it was not saved. Everything else was.";
+pub const NEW: Word = Key("tracker.newApplication");
+pub const EMPTY: Word = Key("tracker.emptyTitle");
+pub const EMPTY_BODY: Word = Key("tracker.emptyDescription");
+pub const ALL: Word = Key("tracker.allStages");
+pub const STAGE: Word = Key("tracker.form.stage");
+pub const SEARCH: Word = Key("tracker.toolbar.search");
+pub const NONE_AT_STAGE: Word = Key("tracker.list.noneAtStage");
+pub const OPEN_POSTING: Word = Key("tracker.list.openPosting");
+pub const OPEN_PORTAL: Word = Key("tracker.list.openPortal");
+pub const NEW_HINT: Word = Key("tracker.form.newDescription");
+pub const COMPANY: Word = Key("tracker.form.company");
+pub const COMPANY_HERE: Word = Key("tracker.form.companyPlaceholder");
+pub const ROLE: Word = Key("tracker.form.role");
+pub const ROLE_HERE: Word = Key("tracker.form.rolePlaceholder");
+pub const RESUME: Word = Key("tracker.form.resume");
+pub const NO_RESUME: Word = Key("tracker.form.resumeNone");
+pub const POSTING_URL: Word = Key("tracker.form.postingUrl");
+pub const POSTING_URL_HERE: Word = Key("tracker.form.postingUrlPlaceholder");
+pub const PORTAL_URL: Word = Key("tracker.form.portalUrl");
+pub const PORTAL_URL_HERE: Word = Key("tracker.form.portalUrlPlaceholder");
+pub const COMPANY_URL: Word = Key("tracker.form.companyUrl");
+pub const COMPANY_URL_HERE: Word = Key("tracker.form.companyUrlPlaceholder");
+pub const POSTING: Word = Key("tracker.form.postingText");
+pub const POSTING_HINT: Word = Key("tracker.form.postingTextHint");
+pub const NOTES: Word = Key("tracker.form.notes");
+pub const NOTES_HERE: Word = Key("tracker.form.notesPlaceholder");
+pub const LINKS: Word = Key("tracker.form.linksSection");
+pub const COMPANY_REQUIRED: Word = Key("tracker.form.companyRequired");
+pub const ROLE_REQUIRED: Word = Key("tracker.form.roleRequired");
+pub const NOT_A_LINK: Word = Key("tracker.form.urlInvalid");
+pub const CONFLICT: Word = Key("tracker.form.conflict");
+pub const SAVED: Word = Key("tracker.form.autoSaved");
+pub const NOT_SAVED: Word = Key("tracker.form.notSaved");
+pub const MATCH_BODY: Word = Key("tracker.match.description");
+pub const MATCH_NO_RESUME: Word = Key("tracker.match.noResume");
+pub const MATCH_NO_POSTING: Word = Key("tracker.match.noPosting");
+pub const MATCH_NO_WORDS: Word = Key("tracker.match.noWords");
+pub const MATCH_RESUME_GONE: Word = Key("tracker.match.resumeGone");
+pub const MATCH_ALL: Word = Key("tracker.match.allFound");
+pub const DELETE: Word = Key("platform.grid.delete");
+pub const UNDO: Word = Key("forms.common.undo");
+pub const LINK_DROPPED: Word =
+    Own("A link is not a web address, so it was not saved. Everything else was.");
 
-pub const fn stage(stage: Stage) -> &'static str {
+pub const fn stage(stage: Stage) -> Word {
     match stage {
-        Stage::Saved => "Saved",
-        Stage::Applied => "Applied",
-        Stage::Interview => "Interview",
-        Stage::Offer => "Offer",
-        Stage::Rejected => "Rejected",
+        Stage::Saved => Key("tracker.stages.saved"),
+        Stage::Applied => Key("tracker.stages.applied"),
+        Stage::Interview => Key("tracker.stages.interview"),
+        Stage::Offer => Key("tracker.stages.offer"),
+        Stage::Rejected => Key("tracker.stages.rejected"),
     }
 }
 
-pub const fn meaning(stage: Stage) -> &'static str {
+pub const fn meaning(stage: Stage) -> Word {
     match stage {
-        Stage::Saved => "Bookmarked. Not sent yet.",
-        Stage::Applied => "Sent. Waiting for a reply.",
-        Stage::Interview => "In talks: screening or interviews.",
-        Stage::Offer => "They made you an offer.",
-        Stage::Rejected => "Closed with no offer.",
+        Stage::Saved => Key("tracker.stageMeanings.saved"),
+        Stage::Applied => Key("tracker.stageMeanings.applied"),
+        Stage::Interview => Key("tracker.stageMeanings.interview"),
+        Stage::Offer => Key("tracker.stageMeanings.offer"),
+        Stage::Rejected => Key("tracker.stageMeanings.rejected"),
     }
 }
 
 pub fn no_match(query: &str) -> String {
-    format!("No application matches “{query}”.")
+    fill("tracker.toolbar.noMatch", &[("query", &query)])
 }
 
 pub fn deleted(company: &str) -> String {
-    format!("Deleted {company}.")
+    fill("tracker.form.deleted", &[("company", &company)])
 }
 
 pub fn open_link(label: &str) -> String {
-    format!("Open {label}")
+    fill("tracker.form.openLink", &[("label", &label)])
 }
 
 pub fn since(stage: &str, date: &str) -> String {
-    format!("{stage} · {date}")
+    fill("tracker.list.since", &[("stage", &stage), ("date", &date)])
 }
 
 pub fn open(role: &str, company: &str) -> String {
-    format!("Open {role} at {company}")
+    fill(
+        "tracker.list.open",
+        &[("role", &role), ("company", &company)],
+    )
 }
 
 pub fn progress(step: usize, stage: &str) -> String {
-    format!("Stage {step} of 4: {stage}")
+    fill(
+        "tracker.list.progress",
+        &[("step", &step), ("stage", &stage)],
+    )
 }
 
 pub fn score(score: u8) -> String {
-    format!("{score}% match")
+    fill("tracker.match.scoreLabel", &[("score", &score)])
 }
 
 pub fn missing(count: usize) -> String {
-    format!("Missing ({count})")
+    fill("tracker.match.missing", &[("count", &count)])
 }
 
 pub fn matched(count: usize) -> String {
-    format!("Found ({count})")
+    fill("tracker.match.matched", &[("count", &count)])
 }
 
 pub fn more(count: usize) -> String {
-    format!("+{count} more")
+    fill("tracker.match.more", &[("count", &count)])
 }
 
 /// Applications whose stage is from a newer version.

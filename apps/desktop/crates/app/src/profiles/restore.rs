@@ -53,7 +53,7 @@ fn detail(plan: &ImportPlan) -> String {
         ProfileAction::Keep | ProfileAction::Same => text::STATUS_HERE,
     };
     text::plan(
-        status,
+        &status,
         plan.add.len(),
         plan.update.len(),
         plan.keep,

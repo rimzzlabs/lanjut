@@ -100,7 +100,7 @@ impl TemplatesView {
         let shown = self
             .source
             .as_ref()
-            .map_or(text::SAMPLE, |resume| shown_title(resume));
+            .map_or(text::SAMPLE.text(), |resume| shown_title(resume));
         let shown = div()
             .min_w_0()
             .truncate()
@@ -123,7 +123,7 @@ impl TemplatesView {
             let saved = resumes
                 .iter()
                 .map(|resume| item(shown_title(resume), Some(resume.clone())));
-            std::iter::once(item(text::SAMPLE, None))
+            std::iter::once(item(&text::SAMPLE, None))
                 .chain(line)
                 .chain(saved)
                 .collect()

@@ -147,7 +147,7 @@ fn theme_tile(
         )
 }
 
-fn heading(title: &'static str, hint: &'static str, cx: &gpui::App) -> Div {
+fn heading(title: impl IntoElement, hint: impl Into<gpui::SharedString>, cx: &gpui::App) -> Div {
     v_flex()
         .gap(px(2.0))
         .child(

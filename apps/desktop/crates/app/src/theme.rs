@@ -6,6 +6,7 @@ use gpui::{App, Global, Hsla, Rgba, Window, WindowAppearance, px};
 use gpui_component::{ActiveTheme as _, Theme, ThemeMode};
 
 use crate::copy;
+use crate::word::Word;
 
 pub const FONT: &str = "Inter";
 /// The face of the wordmark and the titles.
@@ -38,7 +39,7 @@ impl Choice {
         }
     }
 
-    pub const fn label(self) -> &'static str {
+    pub const fn label(self) -> Word {
         match self {
             Self::System => copy::theme::SYSTEM,
             Self::Light => copy::theme::LIGHT,
