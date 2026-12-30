@@ -13,6 +13,7 @@ pub mod edit;
 pub mod export_text;
 pub mod fonts;
 pub mod icons;
+pub mod import;
 pub mod interchange;
 pub mod interchange_check;
 pub mod job_match;

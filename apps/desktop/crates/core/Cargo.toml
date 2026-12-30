@@ -12,10 +12,13 @@ workspace = true
 
 [dependencies]
 base64 = "0.22"
+fancy-regex = "0.22"
+hayro-syntax = { version = "0.10", default-features = false, features = ["std"] }
 image.workspace = true
 jiff.workspace = true
 krilla.workspace = true
 kurbo = "0.13"
+miniz_oxide = { version = "0.9", features = ["with-alloc"] }
 nanoid.workspace = true
 regex = "1"
 rustybuzz.workspace = true

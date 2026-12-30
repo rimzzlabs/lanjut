@@ -1,11 +1,11 @@
 /**
- * Writes the fixtures of the tracker, the exports, the interchange texts, the
- * code mode, and the PDF import from the web code. The large outputs are kept
+ * Writes the fixtures of the tracker, the exports, the interchange texts, and
+ * the code mode from the web code. The large outputs are kept
  * as hashes. Set `PARITY_OUT` to a folder to also get each one whole.
  * Run from the repository root, after an install:
  * `bun apps/desktop/scripts/generate-parity-fixtures.ts`.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import {
@@ -30,6 +30,15 @@ import { buildAwalDocx } from "../../web/src/components/editor/docx/resume-to-do
 import { resumeToPreview } from "../../web/src/components/editor/resume-to-preview";
 import { resumeToText } from "../../web/src/components/editor/resume-to-text";
 import { HARD_RESUME } from "./hard-resume";
+import {
+  CASES,
+  CORE,
+  createRandom,
+  hashOf,
+  kept,
+  OUT,
+  writeLines,
+} from "./parity-files";
 
 const webRequire = createRequire(
   join(import.meta.dirname, "../../web/package.json"),
@@ -39,47 +48,6 @@ const JSZip = webRequire("jszip");
 const YAML = createRequire(
   join(import.meta.dirname, "../../../packages/resume/package.json"),
 )("yaml");
-
-const CORE = join(import.meta.dirname, "../crates/core");
-const PARITY = join(CORE, "tests/fixtures/parity");
-const OUT = process.env.PARITY_OUT;
-mkdirSync(PARITY, { recursive: true });
-
-/** One value to a line, in a `.txt` file that Biome leaves alone. */
-export function writeLines(name: string, values: ReadonlyArray<unknown>): void {
-  const lines = values.map((value) => `${JSON.stringify(value)}\n`);
-  writeFileSync(join(PARITY, `${name}.txt`), lines.join(""));
-}
-
-/** FNV-1a over the UTF-8 bytes, as `tests/common` counts it. */
-export function hashOf(text: string): string {
-  const mask = (1n << 64n) - 1n;
-  let hash = 0xcbf29ce484222325n;
-  for (const byte of new TextEncoder().encode(text)) {
-    hash = ((hash ^ BigInt(byte)) * 0x100000001b3n) & mask;
-  }
-  return hash.toString(16).padStart(16, "0");
-}
-
-/** The hash for the fixture, and the text itself for a person who debugs. */
-export function kept(folder: string, name: string, text: string): string {
-  if (OUT) {
-    mkdirSync(join(OUT, folder), { recursive: true });
-    writeFileSync(join(OUT, folder, name), text);
-  }
-  return hashOf(text);
-}
-
-/** Every résumé that the tests read, by the name that they give it. */
-export const CASES: ReadonlyArray<readonly [string, Resume]> = [
-  ...Object.entries(SAMPLE_RESUMES),
-  ["hard", HARD_RESUME] as const,
-  ...Object.entries(FIELD_SAMPLES).flatMap(([field, people]) =>
-    Object.entries(people).map(
-      ([language, resume]) => [`${field}.${language}`, resume] as const,
-    ),
-  ),
-];
 
 const textOf = (resume: Resume) => resumeToText(resumeToPreview(resume));
 
@@ -319,15 +287,6 @@ writeLines(
     hash: kept("yaml", `${name}.yaml`, resumeToYaml(resume)),
   })),
 );
-
-/** The same numbers on each run, so the fixtures do not change by themselves. */
-export function createRandom(seed: number): (below: number) => number {
-  let state = seed;
-  return (below) => {
-    state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff;
-    return Math.floor((state / 0x80000000) * below);
-  };
-}
 
 const PIECES = [
   ..." \n\t'\"#:-?!&*|>%@`,[]{}a0.\\~",
