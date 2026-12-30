@@ -108,6 +108,7 @@ pub struct Workspace {
     pub tabs: Vec<String>,
     /// The tabs as the settings hold them.
     pub(crate) saved_tabs: Vec<String>,
+    pub(crate) tabs_timer: Option<gpui::Task<()>>,
     /// The undo steps of the tabs that are not on screen.
     pub(crate) parked: HashMap<String, Session>,
     pub(crate) editor_events: Option<Subscription>,
@@ -158,6 +159,7 @@ impl Workspace {
                 return true;
             };
             this.update(cx, |this, cx| {
+                this.save_tabs();
                 if this.place_timer.take().is_some() {
                     this.save_place(window);
                 }
@@ -202,6 +204,7 @@ impl Workspace {
             picked: Vec::new(),
             store,
             saved_tabs: tabs.clone(),
+            tabs_timer: None,
             tabs,
             asks_which: false,
             unsaved_open: false,

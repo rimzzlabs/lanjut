@@ -90,6 +90,33 @@ impl Paper {
         share
     }
 
+    /// Text that is out of `view` costs as much as text in it, so it stays out.
+    fn is_seen(&self, mark: &Mark, view: Bounds<Pixels>) -> bool {
+        let Mark::Text { y, size, .. } = mark else {
+            return true;
+        };
+        let line = self.at(0.0, *y).y;
+        let room = px(size * self.scale * 2.0);
+        line + room > view.top() && line - room < view.bottom()
+    }
+
+    /// One layer for all marks spares the window the search for the place of
+    /// each letter among the others. A layer draws its rules under its text. A
+    /// photo has a shade over it, so it stays out.
+    fn paint_all(&self, scene: &Scene, window: &mut Window, cx: &mut App) {
+        let view = window.content_mask().bounds;
+        let photo = |mark: &&Mark| matches!(mark, Mark::Photo { .. });
+        window.paint_layer(|window| {
+            let marks = scene.marks.iter().filter(|mark| !photo(mark));
+            for mark in marks.filter(|mark| self.is_seen(mark, view)) {
+                self.paint(mark, window, cx);
+            }
+        });
+        for mark in scene.marks.iter().filter(photo) {
+            self.paint(mark, window, cx);
+        }
+    }
+
     fn paint(&self, mark: &Mark, window: &mut Window, cx: &mut App) {
         match mark {
             Mark::Text {
@@ -223,9 +250,7 @@ pub fn over(scene: Arc<Scene>, cx: &App) -> impl IntoElement + use<> {
                 scale: f32::from(bounds.size.width) / PAGE_WIDTH,
                 light,
             };
-            for mark in &scene.marks {
-                paper.paint(mark, window, cx);
-            }
+            paper.paint_all(&scene, window, cx);
         },
     )
     .size_full()

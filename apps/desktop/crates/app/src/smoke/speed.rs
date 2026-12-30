@@ -64,6 +64,11 @@ impl Smoke {
         cx: &mut AsyncApp,
         mut step: impl FnMut(usize, &Entity<Workspace>, &mut Window, &mut App),
     ) -> Check {
+        // `--measure typing` draws the other gestures only as far as this one
+        // needs them.
+        let mut only = std::env::args().skip_while(|arg| arg != MEASURE).skip(1);
+        let wanted = only.next().is_none_or(|part| name.contains(&part));
+        let frames = if wanted { frames } else { frames.min(2) };
         let mut times = Vec::with_capacity(frames);
         let mut acts = 0.0;
         for frame in 0..frames {
@@ -80,6 +85,9 @@ impl Smoke {
             cx.background_executor()
                 .timer(Duration::from_millis(4))
                 .await;
+        }
+        if !wanted {
+            return Ok(());
         }
         let first = times[0];
         times.sort_by(f32::total_cmp);

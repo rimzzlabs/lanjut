@@ -377,6 +377,7 @@ impl Smoke {
             workspace.update(cx, |workspace, cx| {
                 workspace.close(window, cx);
                 let all = workspace.library.read(cx).resumes();
+                workspace.save_tabs();
                 let shown = workspace.store.settings()["openTabs"].clone();
                 let other = all.iter().map(|resume| resume.id.clone());
                 let other = other

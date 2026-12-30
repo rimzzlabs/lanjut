@@ -132,6 +132,8 @@ pub struct Editor {
     of_profile: bool,
     preview: Entity<Preview>,
     readiness: Readiness,
+    /// Reads the readiness of the last edit away from the window's thread.
+    reading_readiness: Option<Task<()>>,
     /// The first page in each template, for the Layout tab.
     looks: Vec<Option<Arc<Scene>>>,
     /// Whether they still show the résumé before its last edit.
@@ -192,9 +194,13 @@ impl Editor {
     pub fn new(store: Rc<Store>, session: Session, cx: &mut Context<Self>) -> Self {
         let editor = cx.weak_entity();
         let preview = cx.new(|cx| Preview::new(session.resume(), Some(editor), cx));
-        Self {
+        let mut this = Self {
             store,
-            readiness: readiness::measure(session.resume()),
+            readiness: Readiness {
+                percent: 0,
+                checks: Vec::new(),
+            },
+            reading_readiness: None,
             session,
             inputs: HashMap::new(),
             tab: Tab::Content,
@@ -232,7 +238,9 @@ impl Editor {
             inside: [cx.focus_handle(), cx.focus_handle()],
             page: page_text::PageText::default(),
             arrival: 1.0,
-        }
+        };
+        this.read_readiness(cx);
+        this
     }
 
     /// The fields of a profile, in the shape of a résumé that is never saved.
@@ -286,7 +294,8 @@ impl Editor {
     }
 
     pub fn is_drawn(&self, cx: &gpui::App) -> bool {
-        self.looks_task.is_none() && self.preview.read(cx).is_drawn() && self.code.is_read()
+        let read = self.looks_task.is_none() && self.reading_readiness.is_none();
+        read && self.preview.read(cx).is_drawn() && self.code.is_read()
     }
 
     pub fn preview(&self) -> &Entity<Preview> {
@@ -380,10 +389,26 @@ impl Editor {
             return cx.notify();
         }
         self.show_page(false, cx);
-        self.readiness = readiness::measure(self.session.resume());
+        self.read_readiness(cx);
         self.looks_old = true;
         self.schedule_save(cx);
         cx.notify();
+    }
+
+    fn read_readiness(&mut self, cx: &mut Context<Self>) {
+        let resume = self.session.resume().clone();
+        self.reading_readiness = Some(cx.spawn(async move |this, cx| {
+            let read = cx.background_spawn(async move { readiness::measure(&resume) });
+            let readiness = read.await;
+            this.update(cx, |this, cx| {
+                this.reading_readiness = None;
+                if this.readiness != readiness {
+                    this.readiness = readiness;
+                    cx.notify();
+                }
+            })
+            .ok();
+        }));
     }
 
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -560,7 +585,7 @@ impl Editor {
         self.timer = None;
         self.waiting_since = None;
         self.panel_scroll.set_offset(gpui::Point::default());
-        self.readiness = readiness::measure(self.session.resume());
+        self.read_readiness(cx);
         self.show_page(true, cx);
         cx.notify();
         before

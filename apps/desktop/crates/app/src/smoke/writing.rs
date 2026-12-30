@@ -22,7 +22,10 @@ impl Smoke {
     /// A new window on the same folder has the same tabs.
     async fn restart(&self, cx: &mut AsyncApp) -> Check {
         self.update(cx, |workspace, window, cx| {
-            let tabs = workspace.read(cx).tabs.clone();
+            let tabs = workspace.update(cx, |workspace, _| {
+                workspace.save_tabs();
+                workspace.tabs.clone()
+            });
             let store = Store::open(&self.folder).map_err(text)?;
             let again = cx.new(|cx| Workspace::new(store, window, cx));
             let same = tabs.len() > 1 && again.read(cx).tabs == tabs;

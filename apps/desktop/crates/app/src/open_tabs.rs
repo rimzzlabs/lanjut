@@ -2,6 +2,7 @@
 //! their undo steps, as long as nobody else changes their files.
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use gpui::{AppContext as _, Context, Entity, Focusable as _, Window};
 use gpui_component::{WindowExt as _, notification::Notification};
@@ -47,6 +48,8 @@ fn rename_failed(window: &mut Window, cx: &mut Context<Workspace>) {
 }
 
 const TABS: &str = "openTabs";
+/// A motion is over by then.
+const PAUSE: Duration = Duration::from_millis(600);
 
 impl Workspace {
     /// The résumé that the editor holds.
@@ -67,8 +70,21 @@ impl Workspace {
     }
 
     /// The tabs come back at the next start. The window shows them already, so
-    /// a failure only costs that.
-    fn remember_tabs(&mut self) {
+    /// a failure only costs that. The write waits until the new tab is in.
+    fn remember_tabs(&mut self, cx: &mut Context<Self>) {
+        if self.saved_tabs == self.tabs {
+            self.tabs_timer = None;
+        } else if self.tabs_timer.is_none() {
+            self.tabs_timer = Some(cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(PAUSE).await;
+                this.update(cx, |this, _| this.save_tabs()).ok();
+            }));
+        }
+    }
+
+    /// Writes the tabs now, if they changed.
+    pub(crate) fn save_tabs(&mut self) {
+        self.tabs_timer = None;
         if self.saved_tabs != self.tabs {
             self.saved_tabs.clone_from(&self.tabs);
             self.store.save_setting(TABS, self.tabs.clone().into()).ok();
@@ -94,7 +110,7 @@ impl Workspace {
 
     /// Gives the strip its tabs, and its list of the saved résumés.
     pub fn show_tabs(&mut self, cx: &mut Context<Self>) {
-        self.remember_tabs();
+        self.remember_tabs(cx);
         let Some(editor) = self.editor.clone() else {
             return;
         };
