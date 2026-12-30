@@ -208,8 +208,13 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
 ## Documentation
 
 - Docs are part of the change, not a follow-up. So is the changelog entry (see Changelog). Before opening a PR, check whether the change makes any of these stale and update the affected ones in the same PR:
-  - `README.md`: user-facing features, template list, tech stack table, scripts.
-  - `AGENTS.md`: tech stack, section types, architecture rules, conventions.
+  - `README.md`: what Lanjut is, the main results for a person (maximum seven bullets), and how to run it locally. Keep it short, at most 110 lines. Put every other fact in the document that owns it, and link to that document.
+  - `docs/README.md`: the index of the documents, by reader. A new document gets one line here.
+  - `docs/features.md`: every user-facing feature, by task.
+  - `docs/templates.md`: the template list, the gallery, and its fields of work.
+  - `docs/development.md`: the two layers in short, the workspace table, the tech stack table, and the scripts table.
+  - `CONTRIBUTING.md`: the process for a change: branches, commits, sign-off, pull requests, and releases.
+  - `AGENTS.md`: how the app uses each library, section types, architecture rules, conventions.
   - `design.md`: design system, tokens, routes, page-type families.
   - `docs/schema-migrations.md`: any document-shape or `DB_VERSION` change.
   - `docs/export-validation.md`: any change to the PDF/docx/txt export path.
@@ -217,7 +222,10 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
   - `docs/multi-window.md`: any change to the edit lock, the messages between windows, or the revision check.
   - `docs/markdown-dialect.md`: any change to the Markdown of the code mode: a label, a heading rule, an escape, or a downgrade.
   - `apps/web/FONTS.md` and `apps/web/public/fonts/OFL.txt`: any font that is added, removed, or updated, in `public/` or in the Astro `fonts` config. A family with a Reserved Font Name ships as its unmodified upstream files, never as a subset (`FONTS.md` says why).
-- Common triggers: adding or removing a dependency (tech stack lists), a new section type or field shape (section-type lists), a new user-facing capability (README features), a new script (scripts tables), a new route or server surface (`design.md`, the data-flow rule).
+- Each fact has one home. Move a fact or link to it. Do not copy it into a second document.
+- Start each document in `docs/` with one sentence that says what it covers and for whom.
+- Two changelogs exist, for two readers. `lanjut.org/changelog` is for people who use Lanjut (see Changelog). `CHANGELOG.md` is for developers, and release-please writes it. Never edit `CHANGELOG.md` by hand.
+- Common triggers: adding or removing a dependency (the table in `docs/development.md` and the Tech Stack list here), a new section type or field shape (`docs/features.md` and the section-type lists here), a new user-facing capability (`docs/features.md`), a new template (`docs/templates.md`), a new script (`docs/development.md`), a new route or server surface (`design.md`, the data-flow rule).
 - Verify every documented claim against the code before writing it. Describe what ships, not intended behavior. A doc that overstates the product is worse than a missing line.
 
 ## Changelog

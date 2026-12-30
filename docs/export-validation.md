@@ -1,5 +1,8 @@
 # Export validation
 
+This page is for developers who change an export or a template. It describes the checks that each
+export must pass.
+
 The résumé exports (PDF, `.docx`, `.txt`) must stay **ATS-parseable**: real, selectable
 text in linear reading order, with every field mappable by a parser. Two layers of
 verification back this up.
