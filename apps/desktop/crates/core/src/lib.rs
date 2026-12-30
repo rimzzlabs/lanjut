@@ -39,3 +39,4 @@ pub mod styling;
 pub mod templates;
 pub mod text;
 pub mod view;
+pub mod yaml;

@@ -20,6 +20,7 @@ import {
 import { planBackupImport } from "../../../packages/resume/src/backup/profile-import-plan";
 import { createEmptyResume } from "../../../packages/resume/src/factory";
 import { FIELD_SAMPLES } from "../../../packages/resume/src/field-samples";
+import { resumeToYaml } from "../../../packages/resume/src/interchange/yaml";
 import { matchPosting } from "../../../packages/resume/src/match";
 import { MATCH_STOP_WORDS } from "../../../packages/resume/src/match-stop-words";
 import { createProfile } from "../../../packages/resume/src/profile";
@@ -35,6 +36,9 @@ const webRequire = createRequire(
 );
 const { Packer } = webRequire("docx");
 const JSZip = webRequire("jszip");
+const YAML = createRequire(
+  join(import.meta.dirname, "../../../packages/resume/package.json"),
+)("yaml");
 
 const CORE = join(import.meta.dirname, "../crates/core");
 const PARITY = join(CORE, "tests/fixtures/parity");
@@ -304,4 +308,139 @@ writeLines(
       rels: kept("docx", `${item.name}.rels`, rels),
     };
   }),
+);
+
+// --- YAML -------------------------------------------------------------------
+
+writeLines(
+  "yaml-resumes",
+  CASES.map(([name, resume]) => ({
+    name,
+    hash: kept("yaml", `${name}.yaml`, resumeToYaml(resume)),
+  })),
+);
+
+/** The same numbers on each run, so the fixtures do not change by themselves. */
+export function createRandom(seed: number): (below: number) => number {
+  let state = seed;
+  return (below) => {
+    state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff;
+    return Math.floor((state / 0x80000000) * below);
+  };
+}
+
+const PIECES = [
+  ..." \n\t'\"#:-?!&*|>%@`,[]{}a0.\\~",
+  "\n\n",
+  "  ",
+  "- ",
+  ": ",
+  "---",
+  "...",
+  "true",
+  "null",
+  "word",
+  "é",
+  "🎉",
+  "\u0000",
+  "\u0085",
+  "\u00a0",
+  "\u2028",
+  "\u001b",
+  "\r",
+];
+const random = createRandom(7);
+const STRINGS = [
+  "",
+  ...["1", "-1.5", "1e3", "0x1F", "0o7", ".5", "5.", "+1", "1_000", "012", "."],
+  ...[
+    "yes",
+    "True",
+    "NULL",
+    "~",
+    ".inf",
+    "-.INF",
+    ".NaN",
+    "+.nan",
+    "2020-01-01",
+  ],
+  "a line that is much longer than forty characters\nand one more \n line\n",
+  "a long one with a control \u0007 character\n\n\nand  \n more lines \n",
+  ...Array.from({ length: 1500 }, () =>
+    Array.from(
+      { length: 1 + random(8) },
+      () => PIECES[random(PIECES.length)],
+    ).join(""),
+  ),
+];
+const YAML_OPTIONS = { lineWidth: 0, blockQuote: "literal" } as const;
+writeLines(
+  "yaml-strings",
+  STRINGS.map((text) => ({
+    text,
+    yaml: YAML.stringify({ a: text, b: [{ c: text }] }, YAML_OPTIONS),
+  })),
+);
+
+const YAML_TEXTS = [
+  "",
+  "# only a comment\n",
+  "---\n",
+  "a: 1\n...\n",
+  "---\na: 1\n---\nb: 2\n",
+  "%YAML 1.2\n---\na: yes\n",
+  "\ufeffa: 1\n",
+  "a: 1\r\nb: [x, 'y', \"z\\n\\x41\\u00e9\"]\r\n",
+  "a: 1\na: 2\n",
+  "1: a\n'1': b\n~: c\ntrue: d\n1.50: e\n",
+  "? a\n: b\n? c\n",
+  "a: &x {b: 1}\nc: *x\nd: *x\n",
+  "a: *nope\n",
+  "<<: {a: 1}\nb: 2\n",
+  "a: !!str 5\nb: !!int '5'\nc: !!float 5\nd: !foo bar\ne: !!bool x\nf: ! 7\n",
+  "a: 0o17\nb: 0x1f\nc: 012\nd: +15550101234\ne: 6281234567890123456\nf: 1e3\ng: -0\nh: .5\ni: 5.\nj: 1.50\nk: -.5e-3\n",
+  "a: yes\nb: No\nc: 2020-01-01\nd: 12:30\ne: 1_000\nf: 0b1\ng: NULL\nh: ~\ni:\nj: TRUE\n",
+  "a: |\n  one\n   two\n\n  three\n\nb: >\n  one\n  two\n\n  three\n",
+  "a: |-\n  x\n\n\nb: |+\n  x\n\nc: >-\n  a\n   b\n  c\n",
+  "a: |2\n    x\n   y\n",
+  "a: one\n  two\n\n  three\n",
+  "a: 'it''s'\nb: \"a\n  b\"\n",
+  "a:\n- 1\n- - 2\n  - 3\n- b: 1\n  c: 2\n",
+  "a: {b: 1, c, d: [e, {f: g}], 'h':1}\n",
+  "a: b: c\n",
+  "a:\n\t- b\n",
+  "a: 'open\n",
+  "a: [1, 2\n",
+  "a: {b: 1\n",
+  " a: 1\nb: 2\n",
+  "a: 1\n  b: 2\n",
+  "a: @x\n",
+  "a: `x`\n",
+  "a: %x\n",
+  "- a\nb: 1\n",
+  "just text\n",
+  "[1, 2, 3]\n",
+  'a: "\\q"\n',
+  "a: 1 # note\nb: x#y\nc: 'x' # y\n",
+  "a: x: y\n",
+  "a:b\n",
+  "a: -\n",
+  "a: - b\n",
+  "a: ? b\n",
+  "a: 1\n\n\n# end",
+  "{a: 1}\n{b: 2}\n",
+  'a: "x" y\n',
+  "\"a\": 1\n'b' : 2\n",
+  "a: https://x.dev/a#b\nb: x, y\nc: [https://x.dev]\n",
+];
+const jsonOf = (text: string): string | null => {
+  try {
+    return JSON.stringify(YAML.parse(text, { logLevel: "error" }) ?? null);
+  } catch {
+    return null;
+  }
+};
+writeLines(
+  "yaml-reads",
+  YAML_TEXTS.map((text) => ({ text, json: jsonOf(text) })),
 );

@@ -19,6 +19,7 @@ kurbo = "0.13"
 nanoid.workspace = true
 regex = "1"
 rustybuzz.workspace = true
+saphyr-parser = "0.5"
 serde.workspace = true
 serde_json.workspace = true
 tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
