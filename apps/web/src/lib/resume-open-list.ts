@@ -1,4 +1,5 @@
 import type { ResumeIndexEntry } from "@lanjut/resume";
+import { searchable } from "@lanjut/resume/text";
 import { A, N, pipe, S } from "@mobily/ts-belt";
 import type { TabIds } from "./resume-tabs";
 
@@ -39,7 +40,7 @@ export function hasUnopened(
  */
 export function openList(params: OpenListParams): OpenList {
   const { resumes, tabs } = params;
-  const query = pipe(params.query, S.trim, S.toLowerCase);
+  const query = pipe(params.query, S.trim, searchable);
   const searching = S.isNotEmpty(query);
   const all = pipe(
     resumes,
@@ -48,7 +49,7 @@ export function openList(params: OpenListParams): OpenList {
   );
   const closed = A.reject(all, (item) => item.open);
   const found = A.filter(all, (item) =>
-    pipe(item.entry.title, S.toLowerCase, S.includes(query)),
+    pipe(item.entry.title, searchable, S.includes(query)),
   );
   const items = searching ? found : closed;
   return {

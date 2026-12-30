@@ -6,7 +6,7 @@ import { CURRENT_SCHEMA_VERSION } from "../types";
 export const PERSONA_HEALTHCARE_PT: Resume = {
   id: "persona-healthcare-pt",
   schemaVersion: CURRENT_SCHEMA_VERSION,
-  title: "Untitled resume",
+  title: "Untitled résumé",
   templateId: "awal",
   language: "pt",
   showIcons: true,

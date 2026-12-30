@@ -1,11 +1,12 @@
 import type { Application } from "@lanjut/resume";
+import { searchable } from "@lanjut/resume/text";
 import { A, pipe, S } from "@mobily/ts-belt";
 import type { StageFilter } from "@/hooks/use-tracker-stage";
 
 function matchesQuery(application: Application, query: string): boolean {
   return pipe(
     `${application.role} ${application.company}`,
-    S.toLowerCase,
+    searchable,
     S.includes(query),
   );
 }
@@ -16,7 +17,7 @@ export function filterApplications(
   stage: StageFilter,
   rawQuery: string,
 ): ReadonlyArray<Application> {
-  const query = pipe(rawQuery, S.trim, S.toLowerCase);
+  const query = pipe(rawQuery, S.trim, searchable);
   return A.filter(
     applications,
     (item) =>

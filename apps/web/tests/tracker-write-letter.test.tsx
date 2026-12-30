@@ -148,7 +148,7 @@ afterEach(() => act(() => root.unmount()));
 
 it("asks for the résumé before it writes a letter", async () => {
   openJob({ resumeId: undefined, letterId: undefined });
-  expect(document.body.textContent).toContain("Pick the resume first");
+  expect(document.body.textContent).toContain("Pick the résumé first");
   // The sheet takes the focus first, a moment after it opens.
   await act(async () => new Promise((resolve) => setTimeout(resolve, 100)));
   await act(async () => buttonOf(/write/i)?.click());

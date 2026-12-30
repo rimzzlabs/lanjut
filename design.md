@@ -75,7 +75,7 @@ editorial
   block. The avatar is a grey circle until the profiles load. Creating a résumé
   opens a wide Sheet in two steps (Template, Content). The look comes first, so
   the person sees the résumé before choosing a sample, a blank start, or an
-  import. The résumé takes the default name "Untitled resume" (or the imported
+  import. The résumé takes the default name "Untitled résumé" (or the imported
   file's name), so no text field stands before the editor. From `lg` small
   template pages on a muted desk sit beside a preview of every page of the
   résumé being created, so the person browses and reads the detail at once,
@@ -766,6 +766,17 @@ column is `w-11/12 max-w-5xl` centered.
   `bg-primary/80`: it lowers the contrast of the white text on it.
 - Secondary CTA: `Button variant="outline"`, leading `MagnifyingGlassIcon`.
 - Copy is verb-led and drawn from `packages/i18n/messages/*.json` (i18n); never hard-code English.
+
+## Spelling: résumé
+
+- The English text of the app writes résumé, résumés, Résumé, and Résumés, with the accents.
+  This covers the workspace, the editor, the letters, the tracker, the profiles, the tour, the
+  feedback, and the downloads.
+- The text that search engines read keeps "resume": the meta titles and descriptions, the
+  landing page, and the guides. People search without accents.
+- Released changelog entries, message keys, select values, and code keep "resume".
+- Each other language keeps its own word (CV, Lebenslauf, currículo, 简历).
+- A search ignores accents and case (`searchable`), so "resume" also finds "Résumé".
 
 ## Per-page allowances
 

@@ -238,9 +238,9 @@ const OF_LETTER = ["Duplicate for another company", "Rename", "Delete"];
 
 it("lists the documents, and offers the actions of a letter on a letter only", async () => {
   await open("/workspace/r");
-  const items = await openMenu(/^Document: Resume/);
+  const items = await openMenu(/^Document: Résumé/);
   const names = items.map((item) => item.textContent?.trim());
-  expect(names).toEqual(["Resume", "Letter b", "Letter a", NEW]);
+  expect(names).toEqual(["Résumé", "Letter b", "Letter a", NEW]);
   expect(items[0]?.getAttribute("aria-checked")).toBe("true");
 
   await act(async () => items[2]?.click());
@@ -248,7 +248,7 @@ it("lists the documents, and offers the actions of a letter on a letter only", a
   expect(path).toBe("/workspace/r/letter/a");
   const onLetter = await openMenu(/^Document: Letter a/);
   expect(onLetter.map((item) => item.textContent?.trim())).toEqual([
-    "Resume",
+    "Résumé",
     "Letter b",
     "Letter a",
     NEW,
@@ -284,8 +284,8 @@ const icons = (element: Element | undefined) =>
 
 it("gives each document one icon, on the button and in the menu", async () => {
   await open("/workspace/r");
-  const onResume = icons(button(/^Document: Resume/));
-  const items = await openMenu(/^Document: Resume/);
+  const onResume = icons(button(/^Document: Résumé/));
+  const items = await openMenu(/^Document: Résumé/);
   // The check of the current document comes first in the markup.
   expect(icons(items[0]).at(-1)).toBe(onResume[0]);
   const [letterIcon] = icons(items[1]);
@@ -301,7 +301,7 @@ it("gives each document one icon, on the button and in the menu", async () => {
 
 it("has the letter icon and no plus on the button of the first letter", async () => {
   await open("/workspace/r");
-  const [, letter] = await openMenu(/^Document: Resume/);
+  const [, letter] = await openMenu(/^Document: Résumé/);
   const [letterIcon] = icons(letter);
   act(() => root.unmount());
   disk.letters.clear();
@@ -320,7 +320,7 @@ it("numbers the letters that have no name and no company", async () => {
   await open("/workspace/r/letter/b");
   const items = await openMenu(/^Document: Cover letter 2/);
   const names = items.slice(0, 3).map((item) => item.textContent?.trim());
-  expect(names).toEqual(["Resume", "Cover letter 2", "Cover letter 1"]);
+  expect(names).toEqual(["Résumé", "Cover letter 2", "Cover letter 1"]);
   expect(useLetterStore.getState().open?.title).toBe("");
 });
 
