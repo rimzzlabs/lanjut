@@ -27,24 +27,24 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | Mouse wheel           | Steps glide, add up, and turn around. A touchpad stays direct                                                                                                                                                                           | done  |
 | Scrollbars            | They fade out at rest                                                                                                                                                                                                                   | to do |
 | Sidebar mark          | Slides to the new page                                                                                                                                                                                                                  | done  |
-| Sidebar fold          | The width goes to the new size                                                                                                                                                                                                          | to do |
+| Sidebar fold          | The width goes to the new size, the names fade, and it turns around in the middle                                                                                                                                                       | done  |
 
 ## Pages
 
-| What                              | Motion                                                      | State |
-| --------------------------------- | ----------------------------------------------------------- | ----- |
-| Between pages of the sidebar      | The old page leaves and the new one comes, in sidebar order | done  |
-| Grid card to editor, and back     | The page of the card becomes the page on the desk           | done  |
-| List row to editor, and back      | The same, from the small page of the row                    | done  |
-| Card out of view, on the way back | The library first scrolls to the card, at once              | done  |
-| Card that is gone                 | The page change without the sheet                           | done  |
-| Create sheet to the new résumé    | The page of the sheet becomes the page on the desk          | done  |
-| Template tile to preview and back | The page of the tile becomes the first page of the preview  | done  |
-| Another résumé tab                | The new pages and the panel fade in                         | done  |
-| Tab opens, closes, or moves       | Makes room, closes the gap                                  | to do |
-| Panel tabs                        | The line slides, and the content comes from its side        | done  |
-| Form and Code                     | The pill slides, and the new view fades in                  | done  |
-| Grid and list                     | The new view fades in and rises                             | done  |
+| What                              | Motion                                                                   | State |
+| --------------------------------- | ------------------------------------------------------------------------ | ----- |
+| Between pages of the sidebar      | The old page leaves and the new one comes, in sidebar order              | done  |
+| Grid card to editor, and back     | The page of the card becomes the page on the desk                        | done  |
+| List row to editor, and back      | The same, from the small page of the row                                 | done  |
+| Card out of view, on the way back | The library first scrolls to the card, at once                           | done  |
+| Card that is gone                 | The page change without the sheet                                        | done  |
+| Create sheet to the new résumé    | The page of the sheet becomes the page on the desk                       | done  |
+| Template tile to preview and back | The page of the tile becomes the first page of the preview               | done  |
+| Another résumé tab                | The new pages and the panel fade in                                      | done  |
+| Tab opens, closes, or moves       | The other tabs and the "+" glide to their places, and a new tab fades in | done  |
+| Panel tabs                        | The line slides, and the content comes from its side                     | done  |
+| Form and Code                     | The pill slides, and the new view fades in                               | done  |
+| Grid and list                     | The new view fades in and rises                                          | done  |
 
 ## The tour
 
@@ -60,21 +60,21 @@ row says "done" only when frame pictures of the hidden window were looked at.
 
 ## Interactions
 
-| What                                         | Motion                                                                                   | State |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- | ----- |
-| Segmented pills, tracker tabs, stage stepper | The mark slides                                                                          | done  |
-| Menus and popovers                           | Fade and a short slide in; none out                                                      | to do |
-| Sheets from the right                        | `PAPER`, a short way and a fade, with the backdrop; turns around in the middle           | done  |
-| Drawers from below                           | `PAPER`, the full height, with the backdrop; a drag pulls one down and a throw closes it | done  |
-| Dialogs                                      | A short fade in; none out                                                                | to do |
-| Hover, press, and release                    | Changes at once                                                                          | to do |
-| Switches, checkboxes, and sliders            | Changes at once                                                                          | to do |
-| Toasts                                       | As the component library moves them                                                      | to do |
-| Tooltips                                     | Shows at once                                                                            | to do |
-| Accordions of the sections                   | Opens at once                                                                            | to do |
-| Cards and rows that come, go, or move        | Changes at once                                                                          | to do |
-| Save state, validation, empty states         | Changes at once                                                                          | to do |
-| Progress of import and export                | A spinner                                                                                | to do |
+| What                                         | Motion                                                                                                                    | State |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Segmented pills, tracker tabs, stage stepper | The mark slides                                                                                                           | done  |
+| Menus and popovers                           | A short fade and slide in, a short fade out                                                                               | to do |
+| Sheets from the right                        | `PAPER`, a short way and a fade, with the backdrop; turns around in the middle                                            | done  |
+| Drawers from below                           | `PAPER`, the full height, with the backdrop; a drag pulls one down and a throw closes it                                  | done  |
+| Dialogs                                      | In the middle of the window. A short fade and slide in; none out                                                          | to do |
+| Hover, press, and release                    | Buttons: the color fades and a press moves them 1 px down. Other controls change at once                                  | to do |
+| Switches, checkboxes, and sliders            | A switch slides, as the component library moves it. The others change at once                                             | to do |
+| Toasts                                       | As the component library moves them                                                                                       | to do |
+| Tooltips                                     | Shows at once                                                                                                             | to do |
+| Accordions of the sections                   | The height opens and closes, the caret turns, and it turns around in the middle                                           | done  |
+| Cards and rows that come, go, or move        | Library, job tracker, and dragged sections: they glide to their places, and new ones fade in. One that goes, goes at once | done  |
+| Save state, validation, empty states         | Changes at once                                                                                                           | to do |
+| Progress of import and export                | A spinner                                                                                                                 | to do |
 
 ## What GPUI cannot do here
 

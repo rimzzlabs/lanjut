@@ -20,6 +20,7 @@ use crate::copy::tracker as text;
 use crate::library::{LibraryView, shown_title};
 use crate::library_view::padding;
 use crate::menu::{self, Menu, Row};
+use crate::settle::places;
 use crate::ui::{self, Look};
 
 const GAP: f32 = 12.0;
@@ -130,7 +131,7 @@ impl TrackerView {
             )
     }
 
-    fn cards(&self, all: &[Application], cx: &mut Context<Self>) -> gpui::Div {
+    fn cards(&self, all: &[Application], window: &mut Window, cx: &mut Context<Self>) -> gpui::Div {
         let query = self.search.read(cx).value().trim().to_string();
         let found = filtered(all, self.stage, &query);
         if found.is_empty() {
@@ -142,8 +143,10 @@ impl TrackerView {
             return ui::muted(line, 14.0, cx).py(px(40.0)).text_center();
         }
         let width = 2.0f32.mul_add(-padding(self.room), self.room);
+        let places = places("job-places", false, window, cx);
         let resumes = &self.library.read(cx).library().resumes;
         let cards = found.into_iter().map(|application| {
+            let key = application.id.clone();
             let sent = resumes
                 .iter()
                 .find(|resume| Some(&resume.id) == application.resume_id.as_ref())
@@ -153,10 +156,13 @@ impl TrackerView {
                 view.update(cx, |_, cx| cx.emit(TrackerEvent::Open(Some(id.clone()))))
                     .ok();
             };
-            card::card(application, sent, open, cx)
+            let card = card::card(application, sent, open, cx);
+            places.item(key, card, window, cx)
         });
         let cards: Vec<_> = cards.collect();
         div()
+            .relative()
+            .child(places.frame(false))
             .grid()
             .grid_cols(columns(width, cards.len()))
             .gap(px(GAP))
@@ -188,7 +194,7 @@ fn nothing(cx: &App) -> impl IntoElement {
 }
 
 impl Render for TrackerView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let library = self.library.read(cx);
         let (all, unknown) = (library.applications(), library.unknown_applications());
         let content = v_flex()
@@ -203,7 +209,7 @@ impl Render for TrackerView {
                 if all.is_empty() {
                     this.child(nothing(cx))
                 } else {
-                    this.child(self.cards(&all, cx))
+                    this.child(self.cards(&all, window, cx))
                 }
             });
         div()

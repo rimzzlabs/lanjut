@@ -25,6 +25,7 @@ use crate::feedback::FeedbackView;
 use crate::flight;
 use crate::leave::Leaving;
 use crate::library::{LibraryEvent, LibraryView};
+use crate::moving::Moving;
 use crate::passage::Passage;
 use crate::profiles::{Closing, EditHere, Mode, ProfileForm};
 use crate::shell::sidebar_width;
@@ -90,6 +91,8 @@ pub struct Workspace {
     before_layer: Option<FocusHandle>,
     pub sidebar: Option<f32>,
     pub folded: bool,
+    /// 1 when the sidebar is open, and 0 when it is folded.
+    pub(crate) unfolded: Moving,
     pub dragging: bool,
     pub settings_open: bool,
     pub settings_focus: FocusHandle,
@@ -166,6 +169,9 @@ impl Workspace {
             });
             false
         });
+        let folded = settings.get(FOLDED).and_then(serde_json::Value::as_bool);
+        let folded = folded.unwrap_or(false);
+        let open_sidebar = if folded { 0.0 } else { 1.0 };
         Self {
             theme: choice,
             motion,
@@ -186,10 +192,8 @@ impl Workspace {
                 .get(SIDEBAR)
                 .and_then(serde_json::Value::as_f64)
                 .map(|width| width as f32),
-            folded: settings
-                .get(FOLDED)
-                .and_then(serde_json::Value::as_bool)
-                .unwrap_or(false),
+            folded,
+            unfolded: Moving::new(open_sidebar, motion::PAGE, 0.002),
             dragging: false,
             settings_open: false,
             settings_focus: cx.focus_handle(),
@@ -518,6 +522,7 @@ impl Render for Workspace {
         if self.page != Page::Feedback && self.waiting_sheet.is_some() {
             cx.defer_in(window, Self::bring_sheet_back);
         }
+        self.step_sidebar(window, cx);
         let room = f32::from(window.viewport_size().width) - self.sidebar_space(window) - 1.0;
         theme::step(window, cx);
         let pages = self.pages(room, window, cx);

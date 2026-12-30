@@ -15,8 +15,10 @@ use lanjut_core::sections::is_movable;
 use super::drag::SECTIONS;
 use super::{Editor, Part, Tab};
 use crate::copy::editor as text;
+use crate::fold::{Fold, fold};
 use crate::icons;
 use crate::menu::{self, Menu, Row};
+use crate::settle::places;
 use crate::ui::{self, Look};
 
 /// The height of a closed row, with the line under it.
@@ -116,10 +118,10 @@ impl Editor {
     fn head(
         &self,
         part: Part,
-        icon: &str,
-        title: SharedString,
+        (icon, title): (&str, SharedString),
         target: Option<Target>,
         hidden: bool,
+        fold: &Fold,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let open = self.part.as_ref() == Some(&part);
@@ -146,10 +148,7 @@ impl Editor {
             }))
             .children(target.and_then(|target| self.mark(target, cx)))
             .child(div().flex_1())
-            .child(ui::plain_icon(
-                if open { "caret-up" } else { "caret-down" },
-                cx,
-            ))
+            .child(fold.turn(ui::plain_icon("caret-down", cx)))
             .on_click(cx.listener(move |this, _, _, cx| {
                 let next = (this.part.as_ref() != Some(&part)).then(|| part.clone());
                 this.show_part(next, cx);
@@ -157,19 +156,24 @@ impl Editor {
     }
 
     fn item(
-        open: bool,
+        fold: Fold,
         head: impl IntoElement,
         form: Option<AnyElement>,
         cx: &Context<Self>,
     ) -> gpui::Div {
+        let form = form.map(|form| {
+            let form = div().w_full().px(px(16.0)).pb(px(16.0)).child(form);
+            form.into_any_element()
+        });
+        let ground = cx.theme().muted.opacity(0.5 * fold.share());
         v_flex()
             .relative()
             .w_full()
             .border_b_1()
             .border_color(cx.theme().border)
-            .when(open, |this| this.bg(cx.theme().muted.opacity(0.5)))
+            .bg(ground)
             .child(head)
-            .children(form.map(|form| div().w_full().px(px(16.0)).pb(px(16.0)).child(form)))
+            .children(form.map(|form| fold.content(form)))
     }
 
     fn custom_menu(&self, section: &Section, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -216,10 +220,13 @@ impl Editor {
         let hidden = section.is_hidden();
         let title = title_of(section);
         let target = kind.map(Target::Section);
-        let head = self.head(part, icon_of(kind), title.clone(), target, hidden, cx);
         // A row on its way shows its head only.
-        let form = (open && !self.is_dragged(&section.id, cx))
-            .then(|| self.section_form(section, window, cx));
+        let dragged = self.is_dragged(&section.id, cx);
+        let key = SharedString::from(format!("fold-{}", section.id));
+        let fold = fold(key, open && !dragged, dragged, window, cx);
+        let icon = icon_of(kind);
+        let head = self.head(part, (icon, title.clone()), target, hidden, &fold, cx);
+        let form = fold.shows().then(|| self.section_form(section, window, cx));
         let id = section.id.clone();
         let (icon, label) = if hidden {
             ("eye-closed", text::SHOW)
@@ -268,7 +275,7 @@ impl Editor {
             );
             Self::drags(handle, SECTIONS, &section.id, title, cx)
         });
-        let item = Self::item(open, head, form, cx)
+        let item = Self::item(fold, head, form, cx)
             .id(group.clone())
             .group(group)
             .child(tools)
@@ -288,25 +295,39 @@ impl Editor {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let open = self.part == Some(Part::Personal);
+        let fold = fold("fold-personal", open, false, window, cx);
         let head = self.head(
             Part::Personal,
-            "user",
-            text::personal::TITLE.into(),
+            ("user", text::personal::TITLE.into()),
             Some(Target::Personal),
             false,
+            &fold,
             cx,
         );
-        let form = open.then(|| self.personal_form(None, window, cx).into_any_element());
-        let personal = Self::item(open, head, form, cx).id("personal");
+        let form = fold
+            .shows()
+            .then(|| self.personal_form(None, window, cx).into_any_element());
+        let personal = Self::item(fold, head, form, cx).id("personal");
         let sections = self.resume().sections.clone();
         let ids = sections.iter().map(|section| section.id.clone()).collect();
+        // A part that opens or closes moves the rows under it already.
+        let places = places("section-places", !self.holds_a_row(), window, cx);
         let rows: Vec<_> = self
             .drawn_order(ids, cx)
             .iter()
             .filter_map(|id| sections.iter().find(|section| section.id == *id))
-            .map(|section| self.section_item(section, window, cx).into_any_element())
+            .map(|section| {
+                let row = self.section_item(section, window, cx);
+                let row = div().w_full().child(row);
+                places.item(section.id.clone(), row, window, cx)
+            })
             .collect();
-        let list = v_flex().w_full().child(personal).children(rows);
+        let list = v_flex()
+            .relative()
+            .w_full()
+            .child(places.frame(false))
+            .child(personal)
+            .children(rows);
         v_flex().w_full().child(Self::takes_drops(list, cx)).child(
             div().w_full().p(px(16.0)).child(
                 ui::labeled("add-section", Look::Outline, "plus", text::ADD_SECTION, cx)

@@ -8,6 +8,7 @@ mod changes;
 mod code;
 mod editing;
 mod first;
+mod folds;
 mod forms;
 mod imports;
 mod keys;
@@ -80,7 +81,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 23] = [
+const PARTS: [&str; 24] = [
     "pages",
     "editor",
     "profiles",
@@ -99,6 +100,7 @@ const PARTS: [&str; 23] = [
     "marks",
     "slides",
     "buttons",
+    "folds",
     "letters",
     "morph",
     "splash",
@@ -249,6 +251,7 @@ impl Smoke {
             "marks" => self.marks(cx).await,
             "slides" => self.slides(cx).await,
             "buttons" => self.buttons(cx).await,
+            "folds" => self.folds(cx).await,
             "letters" => self.letters(cx).await,
             "morph" => self.morph(cx).await,
             "splash" => self.splash(cx).await,

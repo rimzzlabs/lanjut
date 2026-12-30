@@ -25,6 +25,7 @@ use crate::copy::library as text;
 use crate::flight::{self, Place, Skin};
 use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
 use crate::menu::{self, Menu, Row};
+use crate::settle::places;
 use crate::sheet::sheet;
 use crate::shell::BAR;
 use crate::splash;
@@ -348,7 +349,7 @@ impl LibraryView {
     fn collection(
         &mut self,
         resumes: &[Arc<Resume>],
-        window: &Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let latest = resumes.first().map(|resume| resume.id.clone());
@@ -359,19 +360,28 @@ impl LibraryView {
         }
         let is_latest = |resume: &Resume| Some(&resume.id) == latest.as_ref();
         if self.list {
-            let mut list = v_flex().mx(px(-8.0)).gap(px(4.0));
+            let places = places("list-places", false, window, cx);
+            let mut list = v_flex()
+                .relative()
+                .mx(px(-8.0))
+                .gap(px(4.0))
+                .child(places.frame(false));
             for (index, resume) in found.iter().enumerate() {
                 let item = self.list_item(resume, is_latest(resume), cx);
-                list = list.child(splash::rise(div().w_full(), 2 + index, cx).child(item));
+                let item = splash::rise(div().w_full(), 2 + index, cx).child(item);
+                list = list.child(places.item(resume.id.clone(), item, window, cx));
             }
             return list.into_any_element();
         }
         let width = 2.0f32.mul_add(-padding(self.room), self.room);
+        let places = places("grid-places", false, window, cx);
         let mut grid = div()
+            .relative()
             .grid()
             .grid_cols(columns(width))
             .gap_x(px(GAP))
-            .gap_y(px(40.0));
+            .gap_y(px(40.0))
+            .child(places.frame(false));
         let (count, row) = self.rows_of_grid();
         let view = f32::from(window.viewport_size().height);
         let top = -f32::from(self.scroll.offset().y);
@@ -379,14 +389,13 @@ impl LibraryView {
             // A card far from the screen only keeps its place.
             let at = (index / count) as f32 * row;
             let near = at + row > top - view && at < top + view * 2.0;
-            grid = grid.child(if near {
+            let item = if near {
                 let item = self.grid_item(resume, is_latest(resume), cx);
-                splash::rise(div().w_full(), 2 + index, cx)
-                    .child(item)
-                    .into_any_element()
+                splash::rise(div().w_full(), 2 + index, cx).child(item)
             } else {
-                div().h(px(row - 40.0)).into_any_element()
-            });
+                div().h(px(row - 40.0))
+            };
+            grid = grid.child(places.item(resume.id.clone(), item, window, cx));
         }
         grid.into_any_element()
     }

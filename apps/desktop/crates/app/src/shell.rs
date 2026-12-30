@@ -47,13 +47,25 @@ pub fn sidebar_width(picked: Option<f32>, window: f32) -> f32 {
 }
 
 impl Workspace {
-    /// The width that the sidebar takes now.
+    /// The width that the sidebar takes in this frame, also while it folds.
     pub fn sidebar_space(&self, window: &Window) -> f32 {
-        if self.folded {
-            RAIL
-        } else {
-            sidebar_width(self.sidebar, window.viewport_size().width.into())
+        let full = sidebar_width(self.sidebar, window.viewport_size().width.into());
+        (full - RAIL).mul_add(self.unfolded.value(), RAIL).round()
+    }
+
+    /// Call it once in each frame, before anything asks for the space.
+    pub(crate) fn step_sidebar(&mut self, window: &Window, cx: &gpui::App) {
+        self.unfolded.to(if self.folded { 0.0 } else { 1.0 });
+        if cx.reduce_motion() {
+            self.unfolded.finish();
         }
+        self.unfolded.frame(window, cx);
+    }
+
+    /// How visible the names in the sidebar are, or nothing when it is folded.
+    fn names(&self) -> Option<f32> {
+        let share = self.unfolded.value();
+        (share > 0.0).then_some((share * 2.0 - 1.0).clamp(0.0, 1.0))
     }
 
     pub fn drag_sidebar(&mut self, x: f32, window: &Window, cx: &mut Context<Self>) {
@@ -113,7 +125,9 @@ impl Workspace {
                     .w_full()
                     .gap(px(8.0))
                     .child(icons::icon(icon).text_color(ink))
-                    .when(!self.folded, |this| this.child(label)),
+                    .when_some(self.names(), |this, shown| {
+                        this.child(div().opacity(shown).child(label))
+                    }),
             )
             .on_click(cx.listener(act))
     }
@@ -132,16 +146,22 @@ impl Workspace {
     }
 
     fn nav_group(&self, label: Word, cx: &App) -> gpui::Div {
-        v_flex().p(px(8.0)).gap(px(4.0)).when(!self.folded, |this| {
-            this.child(
-                ui::muted(label, 12.0, cx)
-                    .h(px(32.0))
-                    .px(px(8.0))
-                    .py(px(8.0))
-                    .mb(px(-4.0))
-                    .font_weight(FontWeight::MEDIUM),
-            )
-        })
+        let share = self.unfolded.value();
+        v_flex()
+            .p(px(8.0))
+            .gap(px(4.0))
+            .when_some(self.names(), |this, shown| {
+                this.child(
+                    ui::muted(label, 12.0, cx)
+                        .h(px((32.0 * share).round()))
+                        .opacity(shown)
+                        .overflow_hidden()
+                        .px(px(8.0))
+                        .pt(px((8.0 * share).round()))
+                        .mb(px(-4.0))
+                        .font_weight(FontWeight::MEDIUM),
+                )
+            })
     }
 
     pub fn sidebar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -161,13 +181,15 @@ impl Workspace {
             .window_control_area(WindowControlArea::Drag)
             .h(px(BAR))
             .flex_none()
-            .px(px(if self.folded { 10.0 } else { 8.0 }))
+            .overflow_hidden()
+            .px(px(2.0f32.mul_add(-self.unfolded.value(), 10.0)))
             .gap(px(8.0))
             .child(splash::home(Part::Mark, img(self.logo.clone()).size(px(28.0)), cx).flex_none())
-            .when(!self.folded, |this| {
+            .when_some(self.names(), |this, shown| {
                 this.child(
                     v_flex()
                         .min_w_0()
+                        .opacity(shown)
                         .child(splash::home(
                             Part::Name,
                             ui::brand(copy::APP, NAME).line_height(px(17.5)),
@@ -273,7 +295,7 @@ impl Workspace {
             )
     }
 
-    fn settings_tile(&self, named: bool, cx: &App) -> gpui::Div {
+    fn settings_tile(&self, names: Option<f32>, cx: &App) -> gpui::Div {
         h_flex()
             .flex_1()
             .min_w_0()
@@ -287,10 +309,11 @@ impl Workspace {
                     .bg(cx.theme().primary)
                     .child(icons::icon("gear-six-bold").text_color(gpui::white())),
             )
-            .when(named, |this| {
+            .when_some(names, |this, shown| {
                 this.child(
                     v_flex()
                         .min_w_0()
+                        .opacity(shown)
                         .items_start()
                         .child(
                             div()
@@ -309,21 +332,21 @@ impl Workspace {
     }
 
     fn settings(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let folded = self.folded;
+        let (folded, names) = (self.folded, self.names());
         ui::button("settings", Look::Ghost, cx)
             .track_focus(&self.settings_focus)
             .h(px(48.0))
             .w_full()
-            .px(px(if folded { 0.0 } else { 8.0 }))
+            .px(px(8.0 * self.unfolded.value()))
             .accessibility_label(text::SETTINGS)
             .opens(self.settings_open)
             .when(folded, |this| this.tooltip(text::SETTINGS))
             .when(self.settings_open, |this| {
                 this.bg(theme::extra(cx).sidebar_hover)
             })
-            .child(self.settings_tile(!folded, cx))
-            .when(!folded, |this| {
-                this.child(ui::plain_icon("dots-three-vertical-bold", cx))
+            .child(self.settings_tile(names, cx))
+            .when_some(names, |this, shown| {
+                this.child(ui::plain_icon("dots-three-vertical-bold", cx).opacity(shown))
             })
             .on_click(cx.listener(|this, _, window, cx| {
                 this.show_settings(!this.settings_open, window, cx);
@@ -372,7 +395,7 @@ impl Workspace {
         ];
         ui::popover(cx)
             .w(px(320.0))
-            .child(div().p(px(12.0)).child(self.settings_tile(true, cx)))
+            .child(div().p(px(12.0)).child(self.settings_tile(Some(1.0), cx)))
             .child(ui::separator(cx))
             .child(
                 v_flex()

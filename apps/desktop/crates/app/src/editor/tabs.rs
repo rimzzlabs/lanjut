@@ -21,6 +21,7 @@ use lanjut_core::search::searchable;
 use crate::copy::editor::tabs as text;
 use crate::menu::{self, ContextMenu, Row};
 use crate::popup::Popup;
+use crate::settle::places;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -448,7 +449,7 @@ impl Editor {
             })
     }
 
-    fn add_tab(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn add_tab(&self, cx: &mut Context<Self>) -> gpui::Div {
         let (editor, content, keys) = (cx.entity(), cx.entity(), cx.entity());
         let list = Popup::new("open-list");
         // The search takes the focus. A short list has none.
@@ -480,19 +481,27 @@ impl Editor {
 
     pub(super) fn strip(
         &mut self,
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
+        let places = places("tab-places", false, window, cx);
+        let ends = self::places("strip-places", false, window, cx);
         let ids = self.tabs.open.iter().map(|tab| tab.id.clone()).collect();
         let tabs: Vec<_> = self
             .drawn_order(ids, cx)
             .iter()
             .filter_map(|id| self.tabs.open.iter().find(|tab| tab.id == *id).cloned())
             .enumerate()
-            .map(|(index, tab)| self.tab_view(index, &tab, cx))
+            .map(|(index, tab)| {
+                let view = div().flex_none().child(self.tab_view(index, &tab, cx));
+                places.item(tab.id, view, window, cx)
+            })
             .collect();
+        let scrolls = self.tabs.scroll.max_offset().x > px(CORNER);
         let list = h_flex()
             .id("tabs")
+            .relative()
+            .child(places.frame(true))
             .role(gpui::Role::TabList)
             .min_w_0()
             .h_full()
@@ -500,13 +509,16 @@ impl Editor {
             .gap(px(4.0))
             .pl(px(10.0))
             .pr(px(9.0))
-            .overflow_x_scroll()
+            // With room for every tab nothing cuts off one that glides in from
+            // the right.
+            .when(scrolls, |this| this.overflow_x_scroll())
             .track_scroll(&self.tabs.scroll)
             .children(tabs);
         h_flex()
             .w_full()
             .relative()
             .child(tours::mark(Spot::Tabs))
+            .child(ends.frame(false))
             .h(px(40.0))
             .flex_none()
             .items_end()
@@ -516,7 +528,7 @@ impl Editor {
             .on_mouse_down(MouseButton::Middle, |_, _, _| {})
             .children(self.mode_switch(cx))
             .child(Self::takes_drops(list, cx))
-            .child(self.add_tab(cx))
+            .child(ends.item("add", self.add_tab(cx), window, cx))
     }
 }
 

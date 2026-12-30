@@ -101,6 +101,11 @@ impl Moving {
         self.at = None;
     }
 
+    /// Its target goes away from it by this much, and it keeps its speed.
+    pub fn shift(&mut self, by: f32) {
+        self.state.position += by;
+    }
+
     /// Gives it a speed, in values a second.
     pub const fn push(&mut self, speed: f32) {
         self.state.velocity = speed;

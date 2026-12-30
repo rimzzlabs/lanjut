@@ -75,13 +75,15 @@ impl Smoke {
 
     pub(super) async fn marks(&self, cx: &mut AsyncApp) -> Check {
         self.update(cx, |_, _, cx| cx.set_global(Drawn::default()))?;
-        for folded in [false, true] {
+        for folded in [true, false] {
+            self.go(cx, |workspace, _, cx| {
+                workspace.folded = folded;
+                cx.notify();
+            })?;
+            self.film(&format!("sidebar-{folded}"), 24, cx).await?;
+            self.rest(cx).await?;
             let space = self.update(cx, |workspace, window, cx| {
-                workspace.update(cx, |workspace, cx| {
-                    workspace.folded = folded;
-                    cx.notify();
-                    workspace.sidebar_space(window)
-                })
+                workspace.read(cx).sidebar_space(window)
             })?;
             for page in PAGES {
                 self.mark_is_the_row(page, space, cx).await?;
@@ -89,11 +91,6 @@ impl Smoke {
                 self.picture(&name, cx)?;
             }
         }
-        self.update(cx, |workspace, _, cx| {
-            workspace.update(cx, |workspace, cx| {
-                workspace.folded = false;
-                cx.notify();
-            });
-        })
+        Ok(())
     }
 }

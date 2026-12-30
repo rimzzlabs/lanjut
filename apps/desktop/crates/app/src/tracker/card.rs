@@ -121,7 +121,7 @@ pub fn card<F: Fn(&mut Window, &mut App) + 'static>(
     resume: Option<String>,
     open: F,
     cx: &App,
-) -> impl IntoElement + use<F> {
+) -> gpui::Stateful<gpui::Div> {
     let theme = cx.theme();
     let (edge, over) = (
         theme.foreground.opacity(0.08),
