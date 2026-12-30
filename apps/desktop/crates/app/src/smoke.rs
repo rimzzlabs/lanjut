@@ -11,6 +11,7 @@ mod keys;
 mod limits;
 mod locks;
 mod menus;
+mod narrow;
 mod page;
 mod page_contacts;
 mod page_gone;
@@ -228,6 +229,10 @@ impl Smoke {
             "writing" => {
                 self.open_sample(cx).await?;
                 self.writing(cx).await
+            }
+            "narrow" => {
+                self.open_sample(cx).await?;
+                self.narrow(cx).await
             }
             _ if part.starts_with("page") && part != "pages" => {
                 self.open_sample(cx).await?;

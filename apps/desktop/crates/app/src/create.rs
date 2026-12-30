@@ -2,12 +2,13 @@
 //! it. The pages beside the steps show the résumé that will open.
 
 mod content;
+mod narrow;
 
 use std::path::Path;
 use std::sync::Arc;
 
 use gpui::{
-    App, AppContext as _, Context, Div, EventEmitter, ExternalPaths, FontWeight,
+    App, AppContext as _, Context, Div, EventEmitter, ExternalPaths, FocusHandle, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement as _, PathPromptOptions, Render,
     SharedString, StatefulInteractiveElement as _, Styled as _, Task, Window, div,
     prelude::FluentBuilder as _, px,
@@ -25,6 +26,7 @@ use lanjut_core::scene::Scene;
 use lanjut_core::templates::Template;
 
 use crate::copy::{self, create as text};
+use crate::drawer::{LG, Layer, is_below};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::{faces, files, icons, import_box, page, theme, tile};
@@ -68,6 +70,10 @@ pub struct CreateSheet {
     tiles: Vec<Option<Arc<Scene>>>,
     tiling: Option<Task<()>>,
     paging: Option<Task<()>>,
+    /// Every page of the template shows in a drawer.
+    zoomed: bool,
+    layer: Layer,
+    carousel: FocusHandle,
 }
 
 impl EventEmitter<CreateEvent> for CreateSheet {}
@@ -95,6 +101,9 @@ impl CreateSheet {
             tiles: Vec::new(),
             tiling: None,
             paging: None,
+            zoomed: false,
+            layer: Layer::new(cx),
+            carousel: cx.focus_handle(),
         };
         sheet.draw_tiles(cx);
         sheet.draw(cx);
@@ -478,6 +487,27 @@ impl CreateSheet {
             )
     }
 
+    /// The step, with every page of the résumé beside it.
+    fn wide_body(&self, cx: &mut Context<Self>) -> Div {
+        let step = if self.on_content {
+            self.content_step(cx)
+        } else {
+            self.template_step(cx)
+        };
+        h_flex()
+            .size_full()
+            .items_start()
+            .child(
+                div().w(px(480.0)).flex_none().h_full().child(
+                    div()
+                        .size_full()
+                        .child(div().p(px(24.0)).child(step))
+                        .overflow_y_scrollbar(),
+                ),
+            )
+            .child(self.preview(cx))
+    }
+
     fn footer(&self, cx: &mut Context<Self>) -> Div {
         let (back, next) = if self.on_content {
             (
@@ -513,14 +543,16 @@ impl CreateSheet {
 }
 
 impl Render for CreateSheet {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let step = if self.on_content {
-            self.content_step(cx)
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let zoom = self.zoom_layer(window, cx);
+        let body = if is_below(LG, window) {
+            self.narrow_body(window, cx)
         } else {
-            self.template_step(cx)
+            self.wide_body(cx).into_any_element()
         };
         v_flex()
             .id("create")
+            .relative()
             .size_full()
             .on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| {
                 if let Some(path) = paths.paths().first() {
@@ -530,21 +562,8 @@ impl Render for CreateSheet {
                 }
             }))
             .child(self.header(cx))
-            .child(
-                h_flex()
-                    .flex_1()
-                    .min_h_0()
-                    .items_start()
-                    .child(
-                        div().w(px(480.0)).flex_none().h_full().child(
-                            div()
-                                .size_full()
-                                .child(div().p(px(24.0)).child(step))
-                                .overflow_y_scrollbar(),
-                        ),
-                    )
-                    .child(self.preview(cx)),
-            )
+            .child(div().flex_1().min_h_0().w_full().child(body))
             .child(self.footer(cx))
+            .children(zoom)
     }
 }

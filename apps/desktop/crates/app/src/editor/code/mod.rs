@@ -469,6 +469,8 @@ impl Editor {
     /// Shows where a check of the readiness is fixed. From the code it goes to
     /// the forms first, where the field is.
     pub fn jump_to_form(&mut self, target: Target, window: &mut Window, cx: &mut Context<Self>) {
+        // The forms are in a sheet when the window is narrow.
+        self.forms_open = Self::is_narrow(window);
         if !self.is_coding(cx) {
             return self.jump(target, cx);
         }

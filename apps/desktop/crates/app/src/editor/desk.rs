@@ -141,7 +141,7 @@ impl Editor {
         .least(176.0)
     }
 
-    fn bar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn bar(&self, cx: &mut Context<Self>) -> gpui::Div {
         let share = self.readiness.percent as f32 / 100.0;
         h_flex()
             .h(px(40.0))
@@ -202,9 +202,10 @@ impl Editor {
 
     pub(super) fn desk(
         &mut self,
-        _: &mut Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
+        let edit = self.edit_button(window, cx);
         div()
             .relative()
             .flex_1()
@@ -223,8 +224,10 @@ impl Editor {
                     .bottom(px(16.0))
                     .left(px(16.0))
                     .right(px(16.0))
-                    .justify_center()
-                    .child(self.bar(cx)),
+                    .gap(px(8.0))
+                    .child(div().flex_1())
+                    .child(self.bar(cx).flex_none())
+                    .child(h_flex().flex_1().justify_end().children(edit)),
             )
     }
 }

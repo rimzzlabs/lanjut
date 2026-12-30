@@ -14,6 +14,7 @@ mod inputs;
 mod layout;
 mod leftovers;
 mod links;
+mod narrow;
 pub mod page_text;
 mod panel;
 mod paste;
@@ -50,6 +51,7 @@ use lanjut_core::session::Session;
 use lanjut_core::store::{SaveError, Store};
 
 use crate::conflict::Kind;
+use crate::drawer::Layer;
 use crate::edit_lock::{self, Hold};
 use crate::field::Field;
 use crate::limit;
@@ -142,6 +144,9 @@ pub struct Editor {
     resizing: bool,
     panel_scroll: ScrollHandle,
     readiness_open: bool,
+    /// The sheet with the forms, in a window with no room for the panel.
+    forms_open: bool,
+    forms_layer: Layer,
     date_open: Option<dates::Open>,
     /// What a row that is dragged goes over.
     drop: Option<(String, String)>,
@@ -201,6 +206,8 @@ impl Editor {
             resizing: false,
             panel_scroll: ScrollHandle::new(),
             readiness_open: false,
+            forms_open: false,
+            forms_layer: Layer::new(cx),
             date_open: None,
             drop: None,
             carried: false,
@@ -539,7 +546,7 @@ impl Render for Editor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.settle_page(window, cx);
         let coding = self.is_coding(cx);
-        let panel = (!coding).then(|| {
+        let panel = (!coding && !Self::is_narrow(window)).then(|| {
             let panel = self.panel(window, cx).into_any_element();
             self.frozen_part(1, panel, window, cx).h_full().flex_none()
         });

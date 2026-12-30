@@ -48,6 +48,9 @@ fn panel_width(dragged: Option<f32>, window: f32) -> f32 {
 
 impl Editor {
     pub fn panel_width(&self, window: &Window) -> f32 {
+        if Self::is_narrow(window) && !self.of_profile {
+            return super::narrow::SHEET;
+        }
         panel_width(self.width, window.viewport_size().width.into())
     }
 
@@ -165,35 +168,43 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
+        let body = self.panel_body(window, cx);
+        h_flex()
+            .h_full()
+            .flex_none()
+            .child(self.edge(cx))
+            .child(body)
+    }
+
+    /// The tabs and the open one, without the edge.
+    pub(super) fn panel_body(&mut self, window: &mut Window, cx: &mut Context<Self>) -> gpui::Div {
         let body: AnyElement = match self.tab {
             Tab::Content => self.content_tab(window, cx).into_any_element(),
             Tab::Layout => self.layout_tab(cx).into_any_element(),
             Tab::Styling => self.styling_tab(window, cx).into_any_element(),
             Tab::Document => self.document_tab(window, cx).into_any_element(),
         };
-        h_flex().h_full().flex_none().child(self.edge(cx)).child(
-            v_flex()
-                .w(px(self.panel_width(window) - 1.0))
-                .h_full()
-                .bg(cx.theme().background)
-                .child(self.tab_list(cx))
-                .children(self.leftovers_bar(cx))
-                .child(
-                    div()
-                        .relative()
-                        .flex_1()
-                        .min_h_0()
-                        .child(
-                            div()
-                                .id(self.tab.label())
-                                .size_full()
-                                .overflow_y_scroll()
-                                .track_scroll(&self.panel_scroll)
-                                .child(body),
-                        )
-                        .scrollbar(&self.panel_scroll, ScrollbarAxis::Vertical),
-                ),
-        )
+        v_flex()
+            .w(px(self.panel_width(window) - 1.0))
+            .h_full()
+            .bg(cx.theme().background)
+            .child(self.tab_list(cx))
+            .children(self.leftovers_bar(cx))
+            .child(
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_h_0()
+                    .child(
+                        div()
+                            .id(self.tab.label())
+                            .size_full()
+                            .overflow_y_scroll()
+                            .track_scroll(&self.panel_scroll)
+                            .child(body),
+                    )
+                    .scrollbar(&self.panel_scroll, ScrollbarAxis::Vertical),
+            )
     }
 }
 

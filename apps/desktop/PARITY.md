@@ -102,11 +102,24 @@ true: change the row in the commit that changes the behavior.
 
 ## Templates
 
-| Web behavior                                             | State   | Note |
-| -------------------------------------------------------- | ------- | ---- |
-| Gallery by field, split view, field select, Preview with | same    |      |
-| Use the template: new résumé or an open one              | same    |      |
-| Narrow window: the preview in a drawer                   | missing |      |
+| Web behavior                                             | State | Note                |
+| -------------------------------------------------------- | ----- | ------------------- |
+| Gallery by field, split view, field select, Preview with | same  |                     |
+| Use the template: new résumé or an open one              | same  |                     |
+| Narrow window: the preview in a drawer                   | same  | See Narrow windows. |
+
+## Narrow windows
+
+The smallest window is 900 px wide, so only the web's `lg` (1024) and `xl` (1280) widths count.
+
+| Web behavior                                                                                               | State   | Note                                                                                   |
+| ---------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------- |
+| Below 1024: a template opens in a drawer over the gallery                                                  | same    |                                                                                        |
+| Below 1024: the create sheet takes the whole width, with a carousel, dots, and the large pages in a drawer | same    | The arrow keys move the carousel too.                                                  |
+| Below 1024: the profile and the preferences are a drawer                                                   | same    |                                                                                        |
+| Below 1280: no side panel; an Edit button opens the forms in a sheet                                       | same    | A readiness check opens the sheet at its form. It does not put the caret in the field. |
+| A drag closes a drawer, or moves the carousel                                                              | missing | The close button, a click beside, Escape, the dots, and the arrow keys do it.          |
+| A drawer and a sheet slide in                                                                              | missing | They show at once.                                                                     |
 
 ## Job tracker
 

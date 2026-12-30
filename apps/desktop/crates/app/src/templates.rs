@@ -1,6 +1,7 @@
 //! The template page: every preset by field of work, and one of them at full
 //! size beside the others of its field.
 
+mod drawer;
 mod split;
 
 use std::collections::{HashMap, HashSet};
@@ -22,6 +23,7 @@ use lanjut_core::presets::{self, Field, Preset};
 use lanjut_core::scene::Scene;
 
 use crate::copy::templates as text;
+use crate::drawer::Layer;
 use crate::library::LibraryView;
 use crate::{faces, page, tile, ui};
 
@@ -53,6 +55,9 @@ pub struct TemplatesView {
     drawing: Option<Task<()>>,
     paging: Option<Task<()>>,
     room: f32,
+    /// The window has no room for the presets beside the pages.
+    narrow: bool,
+    layer: Layer,
     _library: Subscription,
 }
 
@@ -72,6 +77,8 @@ impl TemplatesView {
             drawing: None,
             paging: None,
             room: 0.0,
+            narrow: false,
+            layer: Layer::new(cx),
             _library: cx.observe(&library, |this: &mut Self, _, cx| this.follow(cx)),
             library,
         };
@@ -142,7 +149,7 @@ impl TemplatesView {
     /// résumé keeps the sample, because every look of it is the same.
     fn worn(&self, preset: Preset, tile: bool) -> Resume {
         match &self.source {
-            Some(resume) if !tile || page::has_content(resume) => {
+            Some(resume) if !tile || !self.narrow && page::has_content(resume) => {
                 let mut resume = Resume::clone(resume);
                 preset.apply(&mut resume);
                 resume
@@ -153,7 +160,10 @@ impl TemplatesView {
 
     fn key(&self, preset: Preset) -> Key {
         let own = self.source.as_ref().map(|resume| resume.id.clone());
-        (own.filter(|_| self.open.is_some()), preset.id())
+        (
+            own.filter(|_| self.open.is_some() && !self.narrow),
+            preset.id(),
+        )
     }
 
     /// Lays the missing tiles out one after the other, away from the window's
@@ -165,7 +175,7 @@ impl TemplatesView {
             .into_iter()
             .chain(Field::ALL)
             .flat_map(presets::of_field)
-            .filter(|preset| self.open.is_none() || shown == Some(preset.field))
+            .filter(|preset| self.narrow || self.open.is_none() || shown == Some(preset.field))
             .map(|preset| (self.key(preset), preset))
             .filter(|(key, _)| !self.tiles.contains_key(key) && seen.insert(key.clone()))
             .map(|(key, preset)| (key, preset, self.worn(preset, true)))
@@ -264,9 +274,10 @@ impl TemplatesView {
 
 impl Render for TemplatesView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.settle_width(window, cx);
         let view = match self.open {
-            Some(preset) => self.split(preset, window, cx).into_any_element(),
-            None => self.gallery(window, cx).into_any_element(),
+            Some(preset) if !self.narrow => self.split(preset, window, cx).into_any_element(),
+            _ => self.gallery(window, cx).into_any_element(),
         };
         div().size_full().child(view)
     }

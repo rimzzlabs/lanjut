@@ -19,6 +19,7 @@ use lanjut_core::store::changes::Changes;
 use lanjut_core::store::edit_lock::{EditKind, EditLocks};
 
 use crate::create::{CreateEvent, CreateSheet, Start};
+use crate::drawer::LG;
 use crate::editor::Editor;
 use crate::feedback::FeedbackView;
 use crate::guide::GuideView;
@@ -445,9 +446,13 @@ impl Workspace {
 
     fn sheet_layer(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let sheet = self.sheet.clone()?;
+        if let Some(low) = self.low_sheet(&sheet, window, cx) {
+            return Some(low);
+        }
         let room = f32::from(window.viewport_size().width);
+        let share = if room < LG { 1.0 } else { 0.96 };
         let (width, content) = match sheet {
-            Sheet::Create(sheet) => ((room * 0.96).min(1344.0), sheet.into_any_element()),
+            Sheet::Create(sheet) => ((room * share).min(1344.0), sheet.into_any_element()),
             Sheet::Profile(form) => ((room * 0.94).min(704.0), form.into_any_element()),
             Sheet::Application(form) => (room.min(576.0), form.into_any_element()),
             Sheet::Preferences => (
@@ -578,6 +583,7 @@ impl Render for Workspace {
                     .child(div().flex_1().min_h_0().w_full().child(view)),
             )
             .child(self.settings_layer(window, cx))
+            .children(self.narrow_layer(window, cx))
             .children(self.sheet_layer(window, cx))
     }
 }

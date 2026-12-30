@@ -50,7 +50,11 @@ fn remove(folder: &Path) {
 /// because more windows than that can make Windows reset the graphics card.
 pub fn run_all() -> i32 {
     let mut failed = Vec::new();
-    let parts: Vec<_> = PARTS.into_iter().chain(page_locks::PARTS).collect();
+    let parts: Vec<_> = PARTS
+        .into_iter()
+        .chain(page_locks::PARTS)
+        .chain(narrow::PARTS)
+        .collect();
     for parts in parts.chunks(3) {
         let started = parts.iter().map(|part| {
             let mut program = std::process::Command::new(std::env::current_exe()?);

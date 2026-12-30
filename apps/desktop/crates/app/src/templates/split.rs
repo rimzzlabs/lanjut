@@ -171,7 +171,7 @@ impl TemplatesView {
             )
     }
 
-    fn controls(&self, open: Preset, cx: &mut Context<Self>) -> impl IntoElement {
+    pub(super) fn controls(&self, open: Preset, cx: &mut Context<Self>) -> impl IntoElement {
         let worn = self
             .source
             .as_ref()
