@@ -1,11 +1,10 @@
-import { D } from "@mobily/ts-belt";
+import { A, type O, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
-import type { Header, Resume, ResumeIndexEntry } from "../types";
+import type { Resume } from "../types";
 
 /**
  * The field-shape version of a cover letter. It is the letter's own: a letter
- * and a résumé are two documents, and each has its own ladder. A change to
- * the shape of `Header` needs a step in both.
+ * and a résumé are two stored documents, and each has its own ladder.
  */
 export const CURRENT_LETTER_VERSION = 1;
 
@@ -48,34 +47,31 @@ export const RECIPIENT_FIELDS: ReadonlyArray<RecipientField> = [
 ];
 
 /**
- * A cover letter: a document of its own, in its own IndexedDB store. Its
- * header and look are copies of the résumé it was made from, so an edit or a
- * delete of that résumé never changes a letter that already went out.
+ * A cover letter: the content only. It belongs to one résumé, and it prints
+ * with the header and the look of that résumé (`resolveLetter`), so an edit of
+ * the résumé shows in every letter of it.
+ *
+ * `subject`, `greeting`, `closing`, and `signature` are the person's own words.
+ * While one is unset, Lanjut writes it in the language of the résumé. An empty
+ * string is the person's own choice too, and it stays empty.
  */
-export interface CoverLetter extends LetterLook {
+export interface CoverLetter {
   id: string;
   schemaVersion: number;
-  /** What the person calls it in the library. It never prints. */
+  resumeId: string;
+  /** What the person calls it, or empty. It never prints; see `letterName`. */
   title: string;
-  /** The profile it belongs to; same rule as `Resume.profileId`. */
-  profileId?: string;
-  /** The résumé it was made from. That résumé can be gone. */
-  resumeId?: string;
-  header: Header;
   /** The day on the letter as `YYYY-MM-DD`, or empty. It never moves by itself. */
   date: string;
   recipient: LetterRecipient;
-  /** The subject line, or empty. */
-  subject: string;
-  /** The role that Lanjut wrote into the subject, to write that line again in another language. */
+  subject?: string;
+  /** The role in the subject line that Lanjut writes. */
   subjectRole?: string;
-  greeting: string;
+  greeting?: string;
   /** Restricted rich text, like every text of a résumé. */
   body: JSONContent;
-  closing: string;
-  signature: string;
-  /** The person wrote or emptied the signature, so it no longer follows the name. */
-  ownSignature?: boolean;
+  closing?: string;
+  signature?: string;
   /** How many times the stored copy was written; see `Resume.revision`. */
   revision?: number;
   /** ISO 8601. */
@@ -84,22 +80,32 @@ export interface CoverLetter extends LetterLook {
   updatedAt: string;
 }
 
-/** What the library shows of a letter. */
-export interface LetterIndexEntry extends ResumeIndexEntry {
+/** What a list shows of a letter. */
+export interface LetterIndexEntry {
+  id: string;
+  resumeId: string;
+  title: string;
   company: string;
+  updatedAt: string;
 }
 
 export function letterIndexEntry(letter: CoverLetter): LetterIndexEntry {
   return {
     id: letter.id,
+    resumeId: letter.resumeId,
     title: letter.title,
-    updatedAt: letter.updatedAt,
-    profileId: letter.profileId,
     company: letter.recipient.company,
+    updatedAt: letter.updatedAt,
   };
 }
 
-/** The look of a résumé or a letter, with the settings that it leaves unset. */
-export function letterLookOf(source: LetterLook): LetterLook {
-  return structuredClone(D.selectKeys(source, LETTER_LOOK_KEYS));
+/** The name that the person gave it, else its company. None when it has neither. */
+export function letterName(
+  letter: Pick<LetterIndexEntry, "title" | "company">,
+): O.Option<string> {
+  return pipe(
+    [letter.title, letter.company],
+    A.map(S.trim),
+    A.find(S.isNotEmpty),
+  );
 }

@@ -31,7 +31,7 @@ export interface ProfileBackup {
   profile: Profile;
   /** Full résumés with the file's ids and edit times, owned by `profile`. */
   resumes: ReadonlyArray<Resume>;
-  /** Full letters with the file's ids and edit times, owned by `profile`. */
+  /** The letters of `resumes`. One of another résumé is not written. */
   letters: ReadonlyArray<CoverLetter>;
   /** Owned by `profile`, with no revision: the device that stores one counts. */
   applications: ReadonlyArray<Application>;
@@ -95,12 +95,14 @@ function encodeProfile(backup: ProfileBackup, keys: PhotoKeys): BackupProfile {
         updatedAt: resume.updatedAt,
         photo: photoKeyOf(keys, resume.header.photo),
         resume: D.deleteKey(resumeToInterchange(resume), "photo"),
+        letters: F.toMutable(
+          pipe(
+            backup.letters,
+            A.filter((letter) => letter.resumeId === resume.id),
+            A.map(encodeLetter),
+          ),
+        ),
       })),
-    ),
-    letters: F.toMutable(
-      A.map(backup.letters, (letter) =>
-        encodeLetter(letter, photoKeyOf(keys, letter.header.photo)),
-      ),
     ),
     applications: F.toMutable(A.map(backup.applications, encodeApplication)),
   };
@@ -121,7 +123,6 @@ export function profileBackupToJson(
       A.concatMany([
         [backup.profile.header.photo],
         A.map(backup.resumes, (resume) => resume.header.photo),
-        A.map(backup.letters, (letter) => letter.header.photo),
       ]),
     ),
     A.filter(G.isString),
@@ -196,19 +197,8 @@ function decodeProfile(
   const decoded = A.map(item.resumes, (resume) =>
     decodeResume(resume, photos, item.id),
   );
-  const letters = A.map(item.letters, (letter) =>
-    pipe(
-      photoOf(photos, letter.photo),
-      R.flatMap((photo): R.Result<CoverLetter, ProfileBackupError> => {
-        const read = decodeLetter(letter, photo, item.id);
-        return read ? R.makeOk(read) : R.makeError("invalid");
-      }),
-    ),
-  );
   // One bad document rejects the file, as one bad field rejects a document.
-  if (A.some(decoded, R.isError) || A.some(letters, R.isError)) {
-    return R.makeError("invalid");
-  }
+  if (A.some(decoded, R.isError)) return R.makeError("invalid");
   return pipe(
     photoOf(photos, item.photo),
     R.map(
@@ -222,7 +212,9 @@ function decodeProfile(
           summary: markdownToTiptap(item.summary ?? ""),
         },
         resumes: A.filterMap(decoded, R.toOption),
-        letters: A.filterMap(letters, R.toOption),
+        letters: A.flatMap(item.resumes, (resume) =>
+          A.map(resume.letters, (letter) => decodeLetter(letter, resume.id)),
+        ),
         applications: A.map(
           item.applications,
           (application): Application => ({
@@ -250,7 +242,12 @@ function fromV3(file: ProfileBackupFileV3): ProfileBackupFile {
     ...file,
     version: PROFILE_BACKUP_VERSION,
     profiles: F.toMutable(
-      A.map(file.profiles, (profile) => ({ ...profile, letters: [] })),
+      A.map(file.profiles, (profile) => ({
+        ...profile,
+        resumes: F.toMutable(
+          A.map(profile.resumes, (resume) => ({ ...resume, letters: [] })),
+        ),
+      })),
     ),
   };
 }

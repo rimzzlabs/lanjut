@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createApplication } from "../src/application";
 import {
   deleteLetter,
+  deleteResume,
   getLetter,
   getResume,
   listApplications,
@@ -12,6 +13,7 @@ import {
   listProfiles,
   listResumeIndex,
   putLetter,
+  putResume,
 } from "../src/db";
 import { getDb } from "../src/db/schema";
 import { createLetter } from "../src/letter/create-letter";
@@ -23,17 +25,8 @@ const PROFILE = createProfile("Work", "p-1");
 const RESUME = { ...SEED_RESUME, id: "r-1", profileId: "p-1", revision: 3 };
 const APPLICATION = createApplication("p-1", "a-1");
 
-function letter(id: string) {
-  return {
-    ...createLetter({
-      title: "Letter",
-      date: "2026-12-30",
-      profile: PROFILE,
-      language: "en",
-      resume: RESUME,
-    }),
-    id,
-  };
+function letter(id: string, resumeId = "r-1") {
+  return { ...createLetter({ resumeId, date: "2026-12-30" }), id };
 }
 
 // The stores of version 5, as that build made them.
@@ -113,5 +106,24 @@ describe("the letters store", () => {
       R.makeError("newer-schema"),
     );
     expect(await db.get("letters", "l-new")).toEqual(newer);
+  });
+});
+
+describe("a résumé and its letters", () => {
+  it("refuses a letter whose résumé does not exist", async () => {
+    const orphan = letter("l-orphan", "r-gone");
+    expect(await putLetter(orphan, "new")).toEqual(R.makeError("deleted"));
+    expect(await getLetter("l-orphan")).toBeUndefined();
+  });
+
+  it("deletes the letters with the résumé, and only those", async () => {
+    await putResume({ ...SEED_RESUME, id: "r-2" }, "new");
+    await putLetter(letter("l-a", "r-2"), "new");
+    await putLetter(letter("l-b", "r-2"), "new");
+    const removed = await deleteResume("r-2");
+    expect(A.map(removed, (item) => item.id)).toEqual(["l-a", "l-b"]);
+    expect(await getResume("r-2")).toBeUndefined();
+    expect(await getLetter("l-a")).toBeUndefined();
+    expect(await getLetter("l-1")).toBeDefined();
   });
 });

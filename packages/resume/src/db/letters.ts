@@ -30,26 +30,34 @@ export type PutLetterError = "newer-schema" | RevisionError;
 /** A copy that a newer build migrated stays, as for a résumé. */
 function newerSchema(
   stored: CoverLetter | undefined,
-): O.Option<"newer-schema"> {
+): O.Option<PutLetterError> {
   if (readSchemaVersion(stored) > CURRENT_LETTER_VERSION) {
     return O.Some("newer-schema");
   }
   return O.None;
 }
 
-/** Save a letter with the next revision; see `writeRevised`. */
+/**
+ * Save a letter with the next revision; see `writeRevised`. A letter never
+ * outlives its résumé: with that gone, the write is refused as `deleted`.
+ */
 export async function putLetter(
   letter: CoverLetter,
   expected: ExpectedRevision,
 ): Promise<R.Result<CoverLetter, PutLetterError>> {
   const db = await getDb();
-  const tx = db.transaction("letters", "readwrite");
-  return writeRevised({
-    store: tx.store,
+  const tx = db.transaction(["letters", "resumes"], "readwrite");
+  const resumeId = await tx.objectStore("resumes").getKey(letter.resumeId);
+  return writeRevised<CoverLetter, PutLetterError>({
+    store: tx.objectStore("letters"),
     done: tx.done,
     value: letter,
     expected,
-    refuse: newerSchema,
+    refuse: (stored) => {
+      const refused = newerSchema(stored);
+      if (O.isSome(refused) || resumeId !== undefined) return refused;
+      return O.Some("deleted");
+    },
   });
 }
 

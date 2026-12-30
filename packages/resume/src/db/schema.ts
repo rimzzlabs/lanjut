@@ -83,7 +83,7 @@ export interface LanjutDB extends DBSchema {
     value: Application;
     indexes: { "by-profileId": string };
   };
-  /** Cover letters: documents of their own, with their own ladder. */
+  /** Cover letters. Each belongs to a résumé and has a ladder of its own. */
   letters: {
     key: string;
     value: CoverLetter;

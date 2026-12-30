@@ -71,7 +71,7 @@ describe("profile backup applications", () => {
     const file = JSON.parse(
       profileBackupToJson([backupWith([application("a-1")])], AT),
     );
-    const { applications: _, letters: __, ...profile } = file.profiles[0];
+    const { applications: _, ...profile } = file.profiles[0];
     const v2 = JSON.stringify({ ...file, version: 2, profiles: [profile] });
     const read = A.getUnsafe(R.getExn(parseProfileBackup(v2)), 0);
     expect(read.applications).toEqual([]);
@@ -143,28 +143,27 @@ describe("restoring applications", () => {
   });
 });
 
-const PHOTO = "data:image/png;base64,iVBORw0KGgo=";
+const RESUME = {
+  ...SEED_RESUME,
+  id: "r-1",
+  profileId: "p-1",
+  createdAt: AT,
+  updatedAt: AT,
+};
 
-function letter(id: string, updatedAt = AT): CoverLetter {
+function letter(id: string, updatedAt = AT, resumeId = "r-1"): CoverLetter {
   const made = createLetter({
-    title: "Northwind",
+    resumeId,
     date: "2026-12-30",
-    profile: createProfile("Work", "p-1"),
-    language: "en",
-    resume: {
-      ...SEED_RESUME,
-      id: "r-1",
-      font: "lora",
-      bodyScale: 0.9,
-      colors: { name: "#1e3a8a" },
-      header: { ...SEED_RESUME.header, photo: PHOTO },
-    },
     application: { company: "Northwind", role: "Platform engineer" },
   });
   return {
     ...made,
     id,
+    title: "First try",
     recipient: { ...made.recipient, name: "Ana Díaz", address: "Lisbon" },
+    greeting: "Dear Ana,",
+    signature: "",
     body: {
       type: "doc",
       content: [
@@ -172,60 +171,70 @@ function letter(id: string, updatedAt = AT): CoverLetter {
           type: "paragraph",
           content: [
             { type: "text", text: "I ran the " },
-            { type: "text", marks: [{ type: "bold" }], text: "billing" },
-            { type: "text", text: " move." },
+            { type: "text", text: "platform", marks: [{ type: "bold" }] },
+            { type: "text", text: " team." },
           ],
         },
-        { type: "paragraph", content: [{ type: "text", text: "Call me." }] },
       ],
     },
-    revision: 7,
+    revision: 3,
     createdAt: AT,
     updatedAt,
   };
 }
 
 describe("profile backup letters", () => {
-  const backup = { ...backupWith([]), letters: [letter("l-1")] };
+  const backup = {
+    ...backupWith([]),
+    resumes: [RESUME],
+    letters: [letter("l-1")],
+  };
 
-  it("carries a letter through the file with its look, photo, and text", () => {
+  it("carries a letter through the file, with the words that are the person's", () => {
+    const { revision: _, ...expected } = letter("l-1");
     const read = A.getUnsafe(readBack(backup).letters, 0);
-    const sent = letter("l-1");
-    expect(read).toMatchObject({
-      id: "l-1",
-      title: "Northwind",
-      profileId: "p-1",
-      resumeId: "r-1",
-      font: "lora",
-      bodyScale: 0.9,
-      colors: { name: "#1e3a8a" },
-      date: "2026-12-30",
-      recipient: sent.recipient,
-      subject: "Application for Platform engineer",
-      greeting: sent.greeting,
-      body: sent.body,
-      closing: sent.closing,
-      signature: sent.signature,
-      updatedAt: AT,
-    });
-    expect(read.header.photo).toBe(PHOTO);
-    expect(read.revision).toBeUndefined();
+    expect(read).toEqual(expected);
+    expect(read.closing).toBeUndefined();
+    expect(read.signature).toBe("");
     expect(profileBackupToJson([readBack(backup)], AT)).toBe(
       profileBackupToJson([backup], AT),
     );
   });
 
-  it("remembers who wrote the subject and the signature", () => {
-    const own = { ...letter("l-1"), signature: "", ownSignature: true };
+  it("keeps each letter with its résumé when the résumés get new ids", () => {
+    const two = {
+      ...backup,
+      resumes: [RESUME, { ...RESUME, id: "r-2" }],
+      letters: [letter("l-1"), letter("l-2", AT, "r-2"), letter("l-3")],
+    };
+    const file = JSON.parse(profileBackupToJson([two], AT));
+    const profile = file.profiles[0];
+    const renumbered = {
+      ...file,
+      profiles: [
+        {
+          ...profile,
+          resumes: A.map(
+            profile.resumes as ReadonlyArray<{ id: string }>,
+            (resume) => ({ ...resume, id: `new-${resume.id}` }),
+          ),
+        },
+      ],
+    };
     const read = A.getUnsafe(
-      readBack({ ...backup, letters: [own] }).letters,
+      R.getExn(parseProfileBackup(JSON.stringify(renumbered))),
       0,
     );
-    expect(read).toMatchObject({
-      subjectRole: "Platform engineer",
-      signature: "",
-      ownSignature: true,
-    });
+    expect(A.map(read.letters, (item) => [item.id, item.resumeId])).toEqual([
+      ["l-1", "new-r-1"],
+      ["l-3", "new-r-1"],
+      ["l-2", "new-r-2"],
+    ]);
+  });
+
+  it("leaves out a letter whose résumé is not in the backup", () => {
+    const orphan = letter("l-9", AT, "r-gone");
+    expect(readBack({ ...backup, letters: [orphan] }).letters).toEqual([]);
   });
 
   it("keeps the link from an application to its letter", () => {
@@ -234,34 +243,40 @@ describe("profile backup letters", () => {
     expect(A.getUnsafe(read.applications, 0).letterId).toBe("l-1");
   });
 
-  it("reads a version 3 file as profiles with no letters", () => {
+  it("reads a version 3 file as résumés with no letters", () => {
     const file = JSON.parse(
-      profileBackupToJson([backupWith([application("a-1")])], AT),
+      profileBackupToJson(
+        [{ ...backup, applications: [application("a-1")] }],
+        AT,
+      ),
     );
-    const { letters: _, ...profile } = file.profiles[0];
+    const { letters: _, ...resume } = file.profiles[0].resumes[0];
+    const profile = { ...file.profiles[0], resumes: [resume] };
     const v3 = JSON.stringify({ ...file, version: 3, profiles: [profile] });
     const read = A.getUnsafe(R.getExn(parseProfileBackup(v3)), 0);
     expect(read.letters).toEqual([]);
+    expect(A.length(read.resumes)).toBe(1);
     expect(A.length(read.applications)).toBe(1);
   });
 
-  it("refuses the file when one letter is damaged", () => {
+  it("refuses the file when one letter is damaged or appears twice", () => {
     const file = JSON.parse(profileBackupToJson([backup], AT));
     const profile = file.profiles[0];
-    const damage = (change: object) =>
+    const resume = profile.resumes[0];
+    const withLetters = (letters: ReadonlyArray<object>) =>
       parseProfileBackup(
         JSON.stringify({
           ...file,
-          profiles: [
-            { ...profile, letters: [{ ...profile.letters[0], ...change }] },
-          ],
+          profiles: [{ ...profile, resumes: [{ ...resume, letters }] }],
         }),
       );
+    const sent = resume.letters[0];
     const invalid = R.makeError("invalid");
-    expect(damage({ look: { language: "xx" } })).toEqual(invalid);
-    expect(damage({ photo: "p9" })).toEqual(invalid);
-    expect(damage({ date: "2026-02-31" })).toEqual(invalid);
-    expect(damage({ body: undefined })).toEqual(invalid);
+    expect(R.isOk(withLetters([sent]))).toBe(true);
+    expect(withLetters([sent, sent])).toEqual(invalid);
+    expect(withLetters([{ ...sent, date: "2026-02-31" }])).toEqual(invalid);
+    expect(withLetters([{ ...sent, body: undefined }])).toEqual(invalid);
+    expect(withLetters([{ ...sent, header: {} }])).toEqual(invalid);
   });
 
   it("restores new and newer letters, and keeps the newer copy here", () => {

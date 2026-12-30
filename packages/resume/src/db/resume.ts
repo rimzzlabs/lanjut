@@ -1,4 +1,4 @@
-import { O, R } from "@mobily/ts-belt";
+import { A, O, R } from "@mobily/ts-belt";
 import type { Resume, ResumeIndexEntry } from "..";
 import {
   CURRENT_SCHEMA_VERSION,
@@ -6,6 +6,7 @@ import {
   readSchemaVersion,
   runMigrations,
 } from "..";
+import type { CoverLetter } from "../letter/letter";
 import {
   backupRawDocument,
   type DocumentIndex,
@@ -69,11 +70,27 @@ export async function getResume(id: string): Promise<Resume | undefined> {
   return R.toUndefined(runMigrations(raw));
 }
 
-export async function deleteResume(id: string): Promise<void> {
+/**
+ * Deletes a résumé with its cover letters and its import leftovers, all or
+ * nothing. Resolves to the letters as they were stored, for an undo.
+ */
+export async function deleteResume(
+  id: string,
+): Promise<ReadonlyArray<CoverLetter>> {
   const db = await getDb();
-  await db.delete("resumes", id);
-  // Import leftovers are keyed by the same id; drop them with the document.
-  await db.delete("leftovers", id);
+  const tx = db.transaction(["resumes", "leftovers", "letters"], "readwrite");
+  const store = tx.objectStore("letters");
+  const letters = A.filter(
+    await store.getAll(),
+    (letter) => letter.resumeId === id,
+  );
+  await Promise.all([
+    tx.objectStore("resumes").delete(id),
+    tx.objectStore("leftovers").delete(id),
+    ...A.map(letters, (letter) => store.delete(letter.id)),
+    tx.done,
+  ]);
+  return letters;
 }
 
 /**
