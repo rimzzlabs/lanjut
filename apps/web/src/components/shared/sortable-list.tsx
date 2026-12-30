@@ -2,9 +2,12 @@ import {
   closestCenter,
   DndContext,
   type DragEndEvent,
+  type DragStartEvent,
   KeyboardSensor,
   MeasuringStrategy,
+  MouseSensor,
   PointerSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
@@ -19,8 +22,13 @@ import { cn } from "@lanjut/ui/lib/utils";
 import { A, O } from "@mobily/ts-belt";
 import { DotsSixVerticalIcon } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
+import { swallowRelease } from "@/lib/swallow-click";
 
 const ALWAYS_MEASURE = { droppable: { strategy: MeasuringStrategy.Always } };
+
+// A finger that moves before the hold ends scrolls the panel instead.
+const MOUSE_GRAB = { activationConstraint: { distance: 8 } };
+const TOUCH_GRAB = { activationConstraint: { delay: 250, tolerance: 8 } };
 
 interface SortableListProps {
   items: string[];
@@ -31,16 +39,34 @@ interface SortableListProps {
    * drop targets and layout track the new height instead of the start-of-drag one.
    */
   remeasureWhileDragging?: boolean;
+  /**
+   * Set when a row is its own drag area and also takes a click. The mouse then
+   * drags after a short distance and a finger after a hold, so a swipe scrolls,
+   * and the click that ends a drag is dropped.
+   */
+  grabRow?: boolean;
   children: ReactNode;
 }
 
 export function SortableList(props: SortableListProps) {
+  const pointer = useSensor(PointerSensor, {
+    activationConstraint: { distance: 8 },
+  });
+  const mouse = useSensor(MouseSensor, MOUSE_GRAB);
+  const touch = useSensor(TouchSensor, TOUCH_GRAB);
+  const keyboard = useSensor(KeyboardSensor, {
+    coordinateGetter: sortableKeyboardCoordinates,
+  });
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter: sortableKeyboardCoordinates,
-    }),
+    props.grabRow ? null : pointer,
+    props.grabRow ? mouse : null,
+    props.grabRow ? touch : null,
+    keyboard,
   );
+
+  function handleDragStart(event: DragStartEvent) {
+    if (props.grabRow) swallowRelease(window, event.activatorEvent);
+  }
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -55,6 +81,7 @@ export function SortableList(props: SortableListProps) {
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
+      onDragStart={handleDragStart}
       onDragEnd={handleDragEnd}
       measuring={props.remeasureWhileDragging ? ALWAYS_MEASURE : undefined}
     >

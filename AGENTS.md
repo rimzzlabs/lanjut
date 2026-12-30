@@ -207,6 +207,7 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
 ## Reordering
 
 - Section reordering (drag-to-reorder via @dnd-kit, `reorderSections` in the store) changes ordering metadata only. It does not alter content schema. Summary is pinned below the Header and does not participate; every other section type is reorderable (`REORDERABLE_SECTION_TYPES` in `packages/resume/src/schema-registry.ts`). Entries within a section are not manually reordered; they sort by date.
+- A section row drags by its whole header (`grabRow` on `SortableList`, `startsSectionDrag` in `apps/web/src/lib/section-row-press.ts`). `grabRow` gives the mouse a distance and a finger a hold, and drops the click that ends a drag (`swallowRelease`). Never set `touch-action: none` on the row, because a swipe that starts there must scroll the panel. The other lists drag by their handle, without `grabRow`.
 - The Section order menu applies a whole order in one undoable step (`applySectionOrder`): `experience-first`, the canonical order, or `skills-first`, which moves Skills directly below the Summary (`SECTION_ORDER_PRESETS`). Like a drag, it changes ordering metadata only, and entries keep their date order. A request for a non-chronological résumé gets skills first, never entries out of date order.
 
 ## Export

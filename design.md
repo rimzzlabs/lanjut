@@ -540,8 +540,19 @@ editorial
   as the row opens. A row does not underline on hover. The open section's icon
   takes `primary-ink`. A section hidden from the résumé greys its title. A
   dragged row lifts on a shadow and a hairline ring and folds to its header.
-  The section icons and the Custom Section button share one 1rem inset. The drag grip sits inside that inset. It shows on hover and on keyboard focus,
-  and always on a touch screen.
+  The section icons and the Custom Section button share one 1rem inset. A row
+  drags by its whole header, open or closed. The form, the eye toggle, and the
+  section menu never start a drag. The grip takes the exact place of the section
+  icon on hover of the header, on keyboard focus of the grip, and in a drag, with
+  a short fade, or at once under reduced motion. The mouse drags after 8px. A
+  finger drags after a hold of 250ms, so a swipe scrolls and a tap opens, and at
+  rest a touch screen shows the section icon. The grip is a button of its own for
+  the keyboard and screen readers, and the pointer goes through it to the header.
+  Personal Information and Summary are pinned: they do not drag and show no grip.
+  The header of a row that drags shows the grab cursor. The caret, the eye toggle,
+  the section menu, and the header of a pinned row show the pointer. From the
+  press to the release or Escape, the whole page shows the grabbing cursor,
+  whatever is under the pointer.
 - The Content tab's forms follow the panel's width, not the window's. When a
   form is 28rem wide or more (the panel at about 30rem), paired fields sit side
   by side: company and location, context and website, and issuer and
