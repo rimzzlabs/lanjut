@@ -520,6 +520,7 @@ impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::after::run(window, cx);
         crate::wheel::wake(window, cx);
+        crate::glide::wake(window, cx);
         crate::file_drag::wake(window, cx);
         self.follow_tours(window, cx);
         if self.page != Page::Feedback && self.waiting_sheet.is_some() {

@@ -264,7 +264,8 @@ impl Workspace {
         self.tours.shown = Some((tour, index));
         match tour {
             Tour::Library => {
-                self.library.update(cx, |view, cx| view.scroll_to_top(cx));
+                self.library
+                    .update(cx, |view, cx| view.scroll_to_top(window, cx));
                 // These steps point into the sidebar.
                 if matches!(step.id, "nav" | "replay") && self.folded {
                     self.folded = false;
@@ -273,7 +274,7 @@ impl Workspace {
             }
             Tour::Template => {
                 if let Some(view) = &self.templates {
-                    view.update(cx, |view, cx| view.scroll_to_top(cx));
+                    view.update(cx, |view, cx| view.scroll_to_top(window, cx));
                 }
             }
             Tour::Editor | Tour::EditorSheet => {

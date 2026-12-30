@@ -129,6 +129,44 @@ impl Smoke {
             });
         })?;
         self.fade_film("cards-less", 24, cx).await?;
+        self.rest(cx).await?;
+        self.glides(cx).await
+    }
+
+    /// The tour of the templates brings its page back to the top, and a person
+    /// who scrolls in the meantime keeps their place.
+    async fn glides(&self, cx: &mut AsyncApp) -> Check {
+        self.go(cx, |workspace, window, cx| {
+            workspace.show_templates(window, cx)
+        })?;
+        self.rest(cx).await?;
+        let gallery = self.update(cx, |workspace, _, cx| {
+            let view = workspace.read(cx).templates.clone();
+            view.map(|view| view.read(cx).gallery_scroll.clone())
+        })?;
+        let gallery = gallery.ok_or("the gallery is not there")?;
+        let down = gpui::point(px(0.0), px(-900.0));
+        let view = self.update(cx, |workspace, _, cx| {
+            let view = workspace.read(cx).templates.as_ref();
+            view.map(gpui::Entity::entity_id)
+        })?;
+        let view = view.ok_or("the gallery is not there")?;
+        gallery.set_offset(down);
+        self.rest(cx).await?;
+        self.update(cx, |_, window, cx| {
+            crate::glide::to(&gallery, 0.0, view, window, cx);
+        })?;
+        self.film("glide-stopped", 4, cx).await?;
+        gallery.set_offset(down);
+        self.rest(cx).await?;
+        ensure(gallery.offset() == down, "a glide goes on over a scroll")?;
+        self.go(cx, |workspace, window, cx| {
+            workspace.start_tour(crate::tours::steps::Tour::Template, window, cx);
+        })?;
+        self.film("glide", 40, cx).await?;
+        self.rest(cx).await?;
+        ensure(gallery.offset().y == px(0.0), "the tour is not at the top")?;
+        self.go(cx, |workspace, window, cx| workspace.end_tour(window, cx))?;
         self.rest(cx).await
     }
 }

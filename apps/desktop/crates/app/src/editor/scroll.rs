@@ -4,7 +4,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use gpui::{Context, IntoElement, Pixels, Styled as _, canvas, point, px};
+use gpui::{Context, IntoElement, Pixels, Styled as _, canvas, px};
 
 use super::Editor;
 
@@ -63,9 +63,9 @@ impl Editor {
                     // The panel holds it to its end when it draws: the end that
                     // the handle knows can be the one of the tab before.
                     let y = (offset.y + by).min(px(0.0));
-                    window.defer(cx, move |window, _| {
-                        scroll.set_offset(point(offset.x, y));
-                        window.refresh();
+                    let view = window.current_view();
+                    window.defer(cx, move |window, cx| {
+                        crate::glide::to(&scroll, -f32::from(y), view, window, cx);
                     });
                     window.refresh();
                 }

@@ -19,6 +19,7 @@ mod file_drag;
 mod files;
 mod flight;
 mod fold;
+mod glide;
 mod glow;
 mod icons;
 mod import_box;

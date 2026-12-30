@@ -48,15 +48,15 @@ row says "done" only when frame pictures of the hidden window were looked at.
 
 ## The tour
 
-| What                | Motion                                                            | State |
-| ------------------- | ----------------------------------------------------------------- | ----- |
-| Start               | The light closes in from the whole window, then the card comes in | done  |
-| Next and back       | Light, card, and arrow travel as one, and the words fade over     | done  |
-| Fast presses        | Turn to the newest step from where the light is                   | done  |
-| Step on another tab | The light waits for the layout, then goes to the final place      | done  |
-| End                 | The light opens to the whole window, and the page works at once   | done  |
-| Resize              | The light follows at once                                         | done  |
-| Target out of view  | The page jumps to its top, and does not scroll                    | to do |
+| What                | Motion                                                                                   | State |
+| ------------------- | ---------------------------------------------------------------------------------------- | ----- |
+| Start               | The light closes in from the whole window, then the card comes in                        | done  |
+| Next and back       | Light, card, and arrow travel as one, and the words fade over                            | done  |
+| Fast presses        | Turn to the newest step from where the light is                                          | done  |
+| Step on another tab | The light waits for the layout, then goes to the final place                             | done  |
+| End                 | The light opens to the whole window, and the page works at once                          | done  |
+| Resize              | The light follows at once                                                                | done  |
+| Target out of view  | The page glides to its top, and the light follows. A scroll of the person ends the glide | done  |
 
 ## Interactions
 
@@ -69,7 +69,8 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | Dialogs                                      | In the middle of the window. A short fade and slide in; none out                                                          | to do |
 | Hover, press, and release                    | Buttons, rows, tabs, and cards: the color fades. A press moves a button 1 px down                                         | done  |
 | Switches, checkboxes, and sliders            | A switch slides, as the component library moves it. The others change at once                                             | to do |
-| Toasts                                       | As the component library moves them                                                                                       | to do |
+| Side panel that shows an entry or a check    | The panel glides to it                                                                                                    | done  |
+| Toasts                                       | Slide in and fade out, as the component library moves them                                                                | done  |
 | Tooltips                                     | Shows at once                                                                                                             | to do |
 | Accordions of the sections                   | The height opens and closes, the caret turns, and it turns around in the middle                                           | done  |
 | Cards and rows that come, go, or move        | Library, job tracker, and dragged sections: they glide to their places, and new ones fade in. One that goes, goes at once | done  |

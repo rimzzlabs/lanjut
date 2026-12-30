@@ -143,9 +143,8 @@ impl LibraryView {
         &self.library
     }
 
-    pub fn scroll_to_top(&self, cx: &mut Context<Self>) {
-        self.scroll.scroll_to_top_of_item(0);
-        cx.notify();
+    pub fn scroll_to_top(&self, window: &mut Window, cx: &mut Context<Self>) {
+        crate::glide::to(&self.scroll, 0.0, cx.entity_id(), window, cx);
     }
 
     pub fn set_room(&mut self, room: f32) {

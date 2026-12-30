@@ -52,7 +52,7 @@ pub struct TemplatesView {
     source: Option<Arc<Resume>>,
     tiles: HashMap<Key, Arc<Scene>>,
     pages: Vec<Arc<Scene>>,
-    gallery_scroll: ScrollHandle,
+    pub(crate) gallery_scroll: ScrollHandle,
     list_scroll: ScrollHandle,
     page_scroll: ScrollHandle,
     list_focus: FocusHandle,
@@ -274,9 +274,8 @@ impl TemplatesView {
         }));
     }
 
-    pub fn scroll_to_top(&self, cx: &mut Context<Self>) {
-        self.gallery_scroll.scroll_to_top_of_item(0);
-        cx.notify();
+    pub fn scroll_to_top(&self, window: &mut Window, cx: &mut Context<Self>) {
+        crate::glide::to(&self.gallery_scroll, 0.0, cx.entity_id(), window, cx);
     }
 
     fn section(&self, field: Field, columns: u16, cx: &mut Context<Self>) -> impl IntoElement {

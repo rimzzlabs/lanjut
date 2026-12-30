@@ -27,8 +27,13 @@ pub fn slow_down(step: Option<Duration>) {
 
 /// Asks for one more frame, because something still moves.
 pub fn ask_frame(window: &Window) {
-    FRAMES.set(FRAMES.get() + 1);
+    count_frame();
     window.request_animation_frame();
+}
+
+/// Something moves that gets its frames in another way.
+pub fn count_frame() {
+    FRAMES.set(FRAMES.get() + 1);
 }
 
 /// How many frames were asked for. It stands still when all is at rest.
