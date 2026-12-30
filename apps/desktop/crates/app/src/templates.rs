@@ -46,6 +46,8 @@ type Key = (Option<String>, String);
 pub struct TemplatesView {
     library: Entity<LibraryView>,
     pub(crate) open: Option<Preset>,
+    /// What the drawer shows while it goes.
+    last_open: Option<Preset>,
     /// The saved résumé that the pages show. Without one they show the sample.
     source: Option<Arc<Resume>>,
     tiles: HashMap<Key, Arc<Scene>>,
@@ -78,6 +80,7 @@ impl TemplatesView {
     pub fn new(library: Entity<LibraryView>, cx: &mut Context<Self>) -> Self {
         let mut view = Self {
             open: None,
+            last_open: None,
             source: None,
             tiles: HashMap::new(),
             pages: Vec::new(),

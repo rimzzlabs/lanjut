@@ -60,19 +60,21 @@ row says "done" only when frame pictures of the hidden window were looked at.
 
 ## Interactions
 
-| What                                         | Motion                              | State |
-| -------------------------------------------- | ----------------------------------- | ----- |
-| Segmented pills, tracker tabs, stage stepper | The mark slides                     | done  |
-| Menus and popovers                           | Fade and a short slide in; none out | to do |
-| Dialogs, sheets, and drawers                 | A short fade in; none out           | to do |
-| Hover, press, and release                    | Changes at once                     | to do |
-| Switches, checkboxes, and sliders            | Changes at once                     | to do |
-| Toasts                                       | As the component library moves them | to do |
-| Tooltips                                     | Shows at once                       | to do |
-| Accordions of the sections                   | Opens at once                       | to do |
-| Cards and rows that come, go, or move        | Changes at once                     | to do |
-| Save state, validation, empty states         | Changes at once                     | to do |
-| Progress of import and export                | A spinner                           | to do |
+| What                                         | Motion                                                                                   | State |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------- | ----- |
+| Segmented pills, tracker tabs, stage stepper | The mark slides                                                                          | done  |
+| Menus and popovers                           | Fade and a short slide in; none out                                                      | to do |
+| Sheets from the right                        | `PAPER`, a short way and a fade, with the backdrop; turns around in the middle           | done  |
+| Drawers from below                           | `PAPER`, the full height, with the backdrop; a drag pulls one down and a throw closes it | done  |
+| Dialogs                                      | A short fade in; none out                                                                | to do |
+| Hover, press, and release                    | Changes at once                                                                          | to do |
+| Switches, checkboxes, and sliders            | Changes at once                                                                          | to do |
+| Toasts                                       | As the component library moves them                                                      | to do |
+| Tooltips                                     | Shows at once                                                                            | to do |
+| Accordions of the sections                   | Opens at once                                                                            | to do |
+| Cards and rows that come, go, or move        | Changes at once                                                                          | to do |
+| Save state, validation, empty states         | Changes at once                                                                          | to do |
+| Progress of import and export                | A spinner                                                                                | to do |
 
 ## What GPUI cannot do here
 

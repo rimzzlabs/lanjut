@@ -92,6 +92,20 @@ impl Moving {
         self.state.position == self.target && self.state.velocity == 0.0
     }
 
+    /// Something else, such as the pointer, says where it is.
+    pub const fn hold(&mut self, value: f32) {
+        self.state = SpringState {
+            position: value,
+            velocity: 0.0,
+        };
+        self.at = None;
+    }
+
+    /// Gives it a speed, in values a second.
+    pub const fn push(&mut self, speed: f32) {
+        self.state.velocity = speed;
+    }
+
     /// Goes to the end at once.
     pub const fn finish(&mut self) {
         self.state = SpringState {

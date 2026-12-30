@@ -46,6 +46,7 @@ mod rescue;
 mod rich;
 mod sheet;
 mod shell;
+mod slide;
 mod slider;
 mod smoke;
 mod splash;

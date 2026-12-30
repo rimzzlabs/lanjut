@@ -28,6 +28,7 @@ use crate::library::{LibraryEvent, LibraryView};
 use crate::passage::Passage;
 use crate::profiles::{Closing, EditHere, Mode, ProfileForm};
 use crate::shell::sidebar_width;
+use crate::slide::Slide;
 use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
 use crate::tracker::{self, ApplicationSheet, TrackerEvent, TrackerView};
@@ -81,6 +82,9 @@ pub struct Workspace {
     pub tracker: Option<Entity<TrackerView>>,
     tracker_events: Option<Subscription>,
     pub sheet: Option<Sheet>,
+    /// The sheet that shows, also while it goes.
+    pub(crate) last_sheet: Option<Sheet>,
+    pub(crate) slide: Slide,
     pub layer_focus: FocusHandle,
     /// What had the focus before the sheet or the settings opened.
     before_layer: Option<FocusHandle>,
@@ -174,6 +178,8 @@ impl Workspace {
             tracker: None,
             tracker_events: None,
             sheet: None,
+            last_sheet: None,
+            slide: Slide::default(),
             layer_focus: cx.focus_handle(),
             before_layer: None,
             sidebar: settings

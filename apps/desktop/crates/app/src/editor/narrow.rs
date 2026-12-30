@@ -4,13 +4,13 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, Context, InteractiveElement as _, IntoElement as _, KeyDownEvent,
-    ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div, px,
+    AnyElement, Context, InteractiveElement as _, IntoElement as _, ParentElement as _,
+    Styled as _, Window, div, px,
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 
 use super::{CONTEXT, Editor, Redo, Save, Undo};
-use crate::drawer::{self, Close, XL};
+use crate::drawer::{self, Close, Drawer, XL};
 use crate::ui::{self, Look};
 use crate::word::Word::Key;
 use crate::{icons, theme};
@@ -104,16 +104,13 @@ impl Editor {
                 self.catch_focus(window, cx);
             }
         }
-        if !shows {
-            return None;
-        }
+        let share = self.forms_layer.share(self.forms_open, shows, window, cx)?;
         let editor = cx.weak_entity();
         let close: Close = Rc::new(move |_, cx| {
             editor
                 .update(cx, |this, cx| this.open_forms(false, cx))
                 .ok();
         });
-        let (beside, escape) = (close.clone(), close.clone());
         let panel = v_flex()
             .size_full()
             .border_l_1()
@@ -129,12 +126,6 @@ impl Editor {
                 this.save(cx);
             }))
             .on_action(cx.listener(Self::paste_photo))
-            .on_key_down(move |event: &KeyDownEvent, window, cx| {
-                if event.keystroke.key == "escape" {
-                    cx.stop_propagation();
-                    escape(window, cx);
-                }
-            })
             // The tabs start below the close button, as on the web.
             .child(
                 h_flex()
@@ -151,27 +142,15 @@ impl Editor {
                     .w_full()
                     .child(self.panel_body(window, cx)),
             );
-        let panel =
-            gpui_component::FocusTrapElement::focus_trap(panel, "forms", &self.forms_layer.focus);
-        Some(
-            h_flex()
-                .id("forms-sheet")
-                .role(gpui::Role::Dialog)
-                .aria_label(Key("editor.chrome.editorTitle"))
-                .aria_description(Key("editor.chrome.editorDescription"))
-                .absolute()
-                .inset_0()
-                .occlude()
-                .bg(drawer::backdrop(cx))
-                .child(
-                    div()
-                        .id("forms-backdrop")
-                        .flex_1()
-                        .h_full()
-                        .on_click(move |_, window, cx| beside(window, cx)),
-                )
-                .child(div().w(px(SHEET)).h_full().flex_none().child(panel))
-                .into_any_element(),
-        )
+        let drawer = Drawer {
+            id: "forms-sheet",
+            label: Key("editor.chrome.editorTitle").into(),
+            content: panel.into_any_element(),
+            close,
+            open: shows,
+            share,
+        };
+        let focus = &self.forms_layer.focus;
+        Some(drawer::from_right(drawer, (SHEET, 0.0), focus, cx))
     }
 }

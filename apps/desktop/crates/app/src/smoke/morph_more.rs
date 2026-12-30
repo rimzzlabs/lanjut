@@ -7,7 +7,7 @@ use crate::theme::Choice;
 use crate::workspace::Page;
 
 impl Smoke {
-    fn go(
+    pub(super) fn go(
         &self,
         cx: &mut AsyncApp,
         act: impl FnOnce(&mut Workspace, &mut Window, &mut Context<Workspace>),

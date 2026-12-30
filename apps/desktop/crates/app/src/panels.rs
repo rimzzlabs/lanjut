@@ -1,31 +1,60 @@
 //! The sheets that come over the page from the right: a new résumé, the
-//! preferences, a profile, and an application.
+//! preferences, a profile, and an application. The preferences and a profile
+//! are a drawer in a narrow window.
 
-use gpui::{
-    AnyElement, Context, InteractiveElement as _, IntoElement as _, ParentElement as _,
-    StatefulInteractiveElement as _, Styled as _, Window, div, px,
-};
-use gpui_component::{FocusTrapElement as _, h_flex, v_flex};
+use std::rc::Rc;
 
-use crate::drawer::LG;
+use gpui::{AnyElement, Context, IntoElement as _, Window};
+
+use crate::copy;
+use crate::drawer::{self, Close, Drawer, LG};
 use crate::shell::BAR;
+use crate::word::Word;
 use crate::workspace::{Sheet, Workspace};
-use crate::{preferences, theme, ui};
+use crate::{flight, preferences};
+
+impl Sheet {
+    const fn label(&self) -> Word {
+        match self {
+            Self::Create(_) => copy::create::TITLE,
+            Self::Preferences => copy::preferences::TITLE,
+            Self::Profile(_) => copy::profiles::EDIT,
+            Self::Application(_) => copy::shell::TRACKER,
+        }
+    }
+}
 
 impl Workspace {
+    /// The sheet that is open, or the last one while it goes.
     pub(crate) fn sheet_layer(
-        &self,
+        &mut self,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        let sheet = self.sheet.clone()?;
-        if let Some(low) = self.low_sheet(&sheet, window, cx) {
-            return Some(low);
+        let open = self.sheet.is_some();
+        if open {
+            self.last_sheet.clone_from(&self.sheet);
         }
+        // The page of a new résumé flies out of its sheet, and is all that the
+        // eye follows then.
+        let flies = !open && flight::is_busy(cx);
+        let Some(share) = self.slide.frame(open, flies, window, cx) else {
+            self.last_sheet = None;
+            return None;
+        };
+        let sheet = self.last_sheet.clone()?;
+        let workspace = cx.weak_entity();
+        let close: Close = Rc::new(move |window, cx| {
+            workspace
+                .update(cx, |this, cx| this.close_sheet(window, cx))
+                .ok();
+        });
         let room = f32::from(window.viewport_size().width);
-        let share = if room < LG { 1.0 } else { 0.96 };
+        let share_of = if room < LG { 1.0 } else { 0.96 };
+        let label = sheet.label().into();
+        let is_low = matches!(sheet, Sheet::Profile(_) | Sheet::Preferences);
         let (width, content) = match sheet {
-            Sheet::Create(sheet) => ((room * share).min(1344.0), sheet.into_any_element()),
+            Sheet::Create(sheet) => ((room * share_of).min(1344.0), sheet.into_any_element()),
             Sheet::Profile(form) => ((room * 0.94).min(704.0), form.into_any_element()),
             Sheet::Application(form) => (room.min(576.0), form.into_any_element()),
             Sheet::Preferences => (
@@ -33,34 +62,21 @@ impl Workspace {
                 preferences::view(self, cx).into_any_element(),
             ),
         };
-        let panel = v_flex()
-            .size_full()
-            .bg(theme::card(cx))
-            .shadow(vec![ui::shadow(10.0, 24.0, -4.0, 0.2)])
-            .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, window, cx| {
-                if event.keystroke.key == "escape" {
-                    this.close_sheet(window, cx);
-                }
-            }))
-            .child(content)
-            .focus_trap("sheet", &self.layer_focus);
-        Some(
-            h_flex()
-                .absolute()
-                .inset_0()
-                // Below the bar, where the buttons of the window are.
-                .pt(px(BAR + 1.0))
-                .occlude()
-                .bg(gpui::black().opacity(if theme::extra(cx).dark { 0.4 } else { 0.12 }))
-                .child(
-                    div()
-                        .id("sheet-backdrop")
-                        .flex_1()
-                        .h_full()
-                        .on_click(cx.listener(|this, _, window, cx| this.close_sheet(window, cx))),
-                )
-                .child(div().w(px(width)).h_full().flex_none().child(panel))
-                .into_any_element(),
-        )
+        let low = is_low && drawer::is_below(LG, window);
+        let drawer = Drawer {
+            id: if low { "low-sheet" } else { "sheet" },
+            label,
+            content,
+            close,
+            open,
+            share,
+        };
+        let focus = &self.layer_focus;
+        Some(if low {
+            drawer::from_below(drawer, focus, &self.slide, window, cx)
+        } else {
+            // Below the bar, where the buttons of the window are.
+            drawer::from_right(drawer, (width, BAR + 1.0), focus, cx)
+        })
     }
 }

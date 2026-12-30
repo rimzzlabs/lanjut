@@ -19,7 +19,7 @@ use lanjut_core::words::fill;
 use super::CreateSheet;
 use super::Start;
 use crate::copy::{self, create as text};
-use crate::drawer;
+use crate::drawer::{self, Drawer};
 use crate::preview;
 use crate::sheet::sheet;
 use crate::ui::{self, Look};
@@ -232,9 +232,7 @@ impl CreateSheet {
     ) -> Option<AnyElement> {
         let shows = self.zoomed && !self.on_content && drawer::is_below(drawer::LG, window);
         self.layer.follow(self.zoomed, shows, window, cx);
-        if !shows {
-            return None;
-        }
+        let share = self.layer.share(self.zoomed, shows, window, cx)?;
         let view = cx.weak_entity();
         let close: drawer::Close = Rc::new(move |_, cx| {
             view.update(cx, |this, cx| this.zoom(false, cx)).ok();
@@ -279,15 +277,16 @@ impl CreateSheet {
             );
         let label = copy::templates::preview_of(name);
         let focus = &self.layer.focus;
-        Some(drawer::from_below(
-            "template-zoom",
-            label,
-            content,
-            focus,
+        let drawer = Drawer {
+            id: "template-zoom",
+            label: label.into(),
+            content: content.into_any_element(),
             close,
-            window,
-            cx,
-        ))
+            open: shows,
+            share,
+        };
+        let slide = &self.layer.slide;
+        Some(drawer::from_below(drawer, focus, slide, window, cx))
     }
 }
 

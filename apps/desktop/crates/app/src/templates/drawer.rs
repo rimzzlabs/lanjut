@@ -4,7 +4,7 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, Context, InteractiveElement as _, ParentElement as _,
+    AnyElement, Context, InteractiveElement as _, IntoElement as _, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, Window, div, px,
 };
 use gpui_component::{
@@ -15,7 +15,7 @@ use gpui_component::{
 
 use super::TemplatesView;
 use crate::copy::templates as text;
-use crate::drawer::{self, LG};
+use crate::drawer::{self, Drawer, LG};
 use crate::{preview, ui};
 
 impl TemplatesView {
@@ -46,7 +46,11 @@ impl TemplatesView {
             let is_open = self.open.is_some();
             self.layer.follow(is_open, open.is_some(), window, cx);
         }
-        let open = open?;
+        let shows = open.is_some();
+        let share = self.layer.share(self.open.is_some(), shows, window, cx)?;
+        // On its way out it is still the one that was open.
+        self.last_open = open.or(self.last_open);
+        let open = self.last_open?;
         let view = cx.weak_entity();
         let close: drawer::Close = Rc::new(move |_, cx| {
             view.update(cx, |this, cx| this.pick(None, cx)).ok();
@@ -82,14 +86,15 @@ impl TemplatesView {
             .child(self.controls(open, cx));
         let label = text::preview_of(&open.name());
         let focus = &self.layer.focus;
-        Some(drawer::from_below(
-            "template-drawer",
-            label,
-            content,
-            focus,
+        let drawer = Drawer {
+            id: "template-drawer",
+            label: label.into(),
+            content: content.into_any_element(),
             close,
-            window,
-            cx,
-        ))
+            open: shows,
+            share,
+        };
+        let slide = &self.layer.slide;
+        Some(drawer::from_below(drawer, focus, slide, window, cx))
     }
 }
