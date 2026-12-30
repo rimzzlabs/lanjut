@@ -61,6 +61,11 @@ impl PasteForm {
         }
     }
 
+    fn is_frozen(&self, cx: &Context<Self>) -> bool {
+        let editor = self.editor.upgrade();
+        editor.is_none_or(|editor| editor.read(cx).is_frozen())
+    }
+
     fn check(&mut self, cx: &mut Context<Self>) {
         let value = self.input.read(cx).value();
         self.read = (!value.trim().is_empty()).then(|| from_text(&value, text::PASTED));
@@ -68,6 +73,10 @@ impl PasteForm {
     }
 
     fn import(&mut self, replaces: bool, window: &mut Window, cx: &mut Context<Self>) {
+        // The text stays in the dialog while another window edits the résumé.
+        if replaces && self.is_frozen(cx) {
+            return;
+        }
         let Some(Ok(resume)) = self.read.take() else {
             return;
         };
@@ -154,9 +163,10 @@ impl PasteForm {
 impl Render for PasteForm {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let waits = !matches!(self.read, Some(Ok(_)));
+        let frozen = self.is_frozen(cx);
         let button = |id, look, label, replaces, cx: &mut Context<Self>| {
             ui::plain(id, look, label, cx)
-                .disabled(waits)
+                .disabled(waits || (replaces && frozen))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.import(replaces, window, cx);
                 }))
@@ -214,6 +224,8 @@ impl Editor {
                 .w(px(672.0))
                 .bg(theme::card(cx))
                 .title(text::PASTE)
+                // Enter would close it, and the pasted text would go.
+                .on_ok(|_, _, _| false)
                 .child(form.clone())
         });
         input

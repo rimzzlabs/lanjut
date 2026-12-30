@@ -57,7 +57,12 @@ impl Editor {
             });
             DocumentTab {
                 format: 0,
-                _typing: cx.subscribe(&name, |_, _, _: &InputEvent, cx| cx.notify()),
+                _typing: cx.subscribe_in(&name, window, |this, _, event, window, cx| {
+                    if matches!(event, InputEvent::PressEnter { .. }) {
+                        this.download(window, cx);
+                    }
+                    cx.notify();
+                }),
                 name,
                 backup: 0,
                 pending: None,
@@ -67,16 +72,14 @@ impl Editor {
         })
     }
 
-    /// Puts the words of an import in the open résumé.
+    /// Puts the words of an import in the open résumé. Call it only while the
+    /// résumé is not frozen.
     pub fn replace_with(
         &mut self,
         imported: Imported,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.is_frozen() {
-            return;
-        }
         let Imported { resume, leftovers } = imported;
         self.change(window, cx, |open| replace_content(open, &resume));
         self.keep_leftovers(leftovers, window, cx);
@@ -84,6 +87,9 @@ impl Editor {
 
     /// Replaces the words with the file that waits for the choice.
     pub fn replace_pending(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.is_frozen() {
+            return;
+        }
         if let Some((_, imported)) = self.form(window, cx).pending.take() {
             self.replace_with(imported, window, cx);
         }
@@ -123,7 +129,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let blank = is_blank(self.resume());
+        let fills = is_blank(self.resume()) && !self.is_frozen();
         let form = self.form(window, cx);
         let Some((name, _)) = form.reading.take() else {
             return;
@@ -132,7 +138,7 @@ impl Editor {
         match read {
             Err(problem) => form.problem = Some(problem),
             // A blank résumé has nothing to lose.
-            Ok(imported) if blank => self.replace_with(imported, window, cx),
+            Ok(imported) if fills => self.replace_with(imported, window, cx),
             Ok(imported) => form.pending = Some((name, imported)),
         }
     }
@@ -197,6 +203,16 @@ impl Editor {
             }))
     }
 
+    fn download(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let form = self.form(window, cx);
+        let (format, name) = (FORMATS[form.format], form.name.clone());
+        let name = name.read(cx).value().trim().to_owned();
+        // It waits for a name.
+        if !name.is_empty() {
+            files::export(self.resume().clone(), &name, format, window, cx);
+        }
+    }
+
     fn download_block(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let form = self.form(window, cx);
         let (chosen, name) = (form.format, form.name.clone());
@@ -229,13 +245,8 @@ impl Editor {
                     cx,
                 )
                 .w_full()
-                // It waits for a name.
                 .disabled(empty)
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    let name = name.read(cx).value().trim().to_owned();
-                    let resume = this.resume().clone();
-                    files::export(resume, &name, format, window, cx);
-                })),
+                .on_click(cx.listener(|this, _, window, cx| this.download(window, cx))),
             )
             .into_any_element()
     }

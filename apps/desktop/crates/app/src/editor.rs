@@ -88,6 +88,8 @@ pub enum EditorEvent {
     Conflict,
     /// The person changed the profile that this form is for.
     Edited,
+    /// Enter in a field of one line.
+    Enter,
 }
 
 pub(crate) enum SaveState {
@@ -439,6 +441,7 @@ impl Editor {
                         }
                     }
                     InputEvent::Blur => this.session.end_step(),
+                    InputEvent::PressEnter { .. } => cx.emit(EditorEvent::Enter),
                     _ => {}
                 }
                 cx.notify();

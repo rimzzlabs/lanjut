@@ -177,6 +177,7 @@ impl Smoke {
             "the first window cannot save again",
         )?;
         self.profile_locks(cx).await?;
+        self.untouched(&id, cx).await?;
 
         for _ in 0..500 {
             if let Some(done) = second.0.try_wait().map_err(text)? {
@@ -243,6 +244,98 @@ impl Smoke {
         })
         .await?;
         self.say("end")
+    }
+
+    fn close_sheet(&self, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.close_sheet(window, cx));
+        })
+    }
+
+    fn profile_on_disk(&self, cx: &mut AsyncApp) -> Check<String> {
+        let id = self.update(cx, |workspace, _, cx| {
+            let library = workspace.read(cx).library.read(cx);
+            library.active().map(|profile| profile.id.clone())
+        })?;
+        let store = Store::open(&self.folder).map_err(text)?;
+        let stored = store.read_profile(&id.ok_or("no profile is active")?);
+        let stored = stored.map_err(|_| "the profile cannot be read")?;
+        let stored = stored.ok_or("the profile is not on disk")?;
+        Ok(stored.header.fields.plain("firstName").to_owned())
+    }
+
+    /// This window holds a profile and a résumé, and changes nothing in them.
+    /// It has the paste dialog open as the résumé goes.
+    async fn untouched(&self, id: &str, cx: &mut AsyncApp) -> Check {
+        self.close_sheet(cx)?;
+        self.open_profile(cx)?;
+        let editor = self.editor(cx)?;
+        let name = self.shown_name(cx)?;
+        let input = self.update(cx, |_, window, cx| {
+            window.clear_notifications(cx);
+            editor.update(cx, |editor, cx| editor.ask_paste(window, cx))
+        })?;
+        let pasted = lanjut_core::yaml::to_yaml(&lanjut_core::model::sample("en", "Pasted"));
+        self.update(cx, |_, window, cx| {
+            input.update(cx, |input, cx| input.replace_all(pasted, window, cx));
+        })?;
+        self.still(cx).await?;
+        // Replace has the keyboard before the résumé goes.
+        self.update(cx, |_, window, cx| {
+            input.focus_handle(cx).focus(window, cx);
+            window.focus_next(cx);
+        })?;
+        self.say("untouched")?;
+        self.hear("untouched-took", cx).await?;
+        self.draw("lock-paste", cx).await?;
+        self.key("enter", cx).await?;
+        self.still(cx).await?;
+        let noted = self.update(cx, |_, window, cx| window.notifications(cx).len())?;
+        let (asks, shown) = (self.asks(cx)?, self.shown_name(cx)?);
+        ensure(
+            asks && noted == 0 && shown == name,
+            &format!("a paste into a frozen résumé: {asks}, {noted}, {shown}, not {name}"),
+        )?;
+        self.update(cx, |_, window, cx| window.close_dialog(cx))?;
+        self.close_sheet(cx)?;
+        let saved = self.on_disk(id)?.ok_or("the résumé is not on disk")?;
+        ensure(
+            saved.header.fields.plain("firstName") == "Typed there",
+            "the first window wrote over the second",
+        )
+    }
+
+    /// The second window takes both, and types.
+    async fn take_untouched(&self, id: &str, cx: &mut AsyncApp) -> Check {
+        self.hear("untouched", cx).await?;
+        self.go_to(id, cx)?;
+        let form = self.open_profile(cx)?;
+        self.still(cx).await?;
+        ensure(
+            self.is_frozen(cx)? && self.profile_name(&form, cx)?.0,
+            "the second window can edit what the first one has open",
+        )?;
+        self.update(cx, |_, _, cx| form.update(cx, |_, cx| cx.emit(EditHere)))?;
+        self.edit_here(cx)?;
+        self.until("an untouched profile did not come over", cx, |this, cx| {
+            let is_free = !this.profile_name(&form, cx)?.0;
+            Ok(is_free && !this.is_frozen(cx)?)
+        })
+        .await?;
+        self.name_profile(&form, "Kept", cx)?;
+        self.close_sheet(cx)?;
+        ensure(
+            self.profile_on_disk(cx)? == "Kept",
+            "a profile that came over does not save",
+        )?;
+        self.name_here("Typed there", cx)?;
+        self.settle_here(cx)?;
+        let saved = self.on_disk(id)?.ok_or("the résumé is not on disk")?;
+        ensure(
+            saved.header.fields.plain("firstName") == "Typed there",
+            "a résumé that came over does not save",
+        )?;
+        self.say("untouched-took")
     }
 
     /// What the second program does.
@@ -319,6 +412,8 @@ impl Smoke {
             form.update(cx, |form, cx| form.leave(window, cx));
         })?;
         self.say("profile-took")?;
-        self.hear("end", cx).await
+        self.hear("end", cx).await?;
+        self.close_sheet(cx)?;
+        self.take_untouched(&id, cx).await
     }
 }

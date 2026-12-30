@@ -228,10 +228,17 @@ impl Workspace {
     /// One look at what the other windows want and wrote.
     pub fn look_around(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.follow_locks(window, cx);
-        for event in self.locks.poll() {
+        let events = self.locks.poll();
+        // Every item that goes is frozen by now, so all of them are saved
+        // before the first hold shows.
+        for event in &events {
+            if let LockEvent::LetGo(kind, id) = event {
+                self.save_held(*kind, id, window, cx);
+            }
+        }
+        for event in events {
             match event {
                 LockEvent::LetGo(kind, id) => {
-                    self.save_held(kind, &id, window, cx);
                     self.locks.let_go(kind, &id);
                     self.show_holds(window, cx);
                     self.ask_about_rest(kind, &id, cx);
@@ -278,9 +285,7 @@ impl Workspace {
     /// this window stays, and its save meets the revision check.
     fn read_again(&mut self, kind: EditKind, id: &str, cx: &mut Context<Self>) {
         if kind == EditKind::Profile {
-            if let Some(Sheet::Profile(form)) = &self.sheet {
-                form.update(cx, |form, _| form.thaw());
-            }
+            // The form looks at the library once its hold is gone.
             return self.library.update(cx, |library, cx| library.reload(cx));
         }
         let Some(editor) = self.editor.clone() else {

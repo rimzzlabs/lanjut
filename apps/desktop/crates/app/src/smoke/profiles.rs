@@ -80,9 +80,14 @@ impl Smoke {
         })?;
         ensure(asks, "a second profile with one name did not ask")?;
         self.type_text(&fields, "Alan", cx)?;
+        self.still(cx).await?;
+        // Enter in a field is the button of the form.
+        let name = self.first_name(&fields, cx)?;
+        let name = name.ok_or("the form has no first name")?;
         self.update(cx, |_, window, cx| {
-            form.update(cx, |form, cx| form.submit(window, cx));
+            name.update(cx, |name, cx| name.focus(window, cx));
         })?;
+        self.key("enter", cx).await?;
         self.draw("profile-added", cx).await?;
         let (both, active) = self.profiles(cx)?;
         ensure(

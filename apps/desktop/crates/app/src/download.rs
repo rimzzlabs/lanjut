@@ -35,20 +35,41 @@ impl DownloadForm {
         Self {
             resume,
             format: 0,
-            _typing: cx.subscribe(&name, |_, _, _: &InputEvent, cx| cx.notify()),
+            _typing: cx.subscribe_in(&name, window, |this, _, event, window, cx| {
+                if matches!(event, InputEvent::PressEnter { .. }) {
+                    this.submit(window, cx);
+                }
+                cx.notify();
+            }),
             name,
         }
+    }
+
+    fn submit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let name = self.name.read(cx).value().trim().to_owned();
+        // It waits for a name.
+        if name.is_empty() {
+            return;
+        }
+        window.close_dialog(cx);
+        let format = Format::ALL[self.format];
+        files::export(self.resume.clone(), &name, format, window, cx);
     }
 }
 
 pub fn open(resume: &Resume, window: &mut Window, cx: &mut gpui::App) {
     let title = text::title(&resume.title);
     let form = cx.new(|cx| DownloadForm::new(resume.clone(), window, cx));
+    form.read(cx)
+        .name
+        .clone()
+        .update(cx, |name, cx| name.focus(window, cx));
     window.open_dialog(cx, move |dialog, _, cx| {
         dialog
             .w(px(384.0))
             .bg(theme::card(cx))
             .title(title.clone())
+            .on_ok(|_, _, _| false)
             .child(form.clone())
     });
 }
@@ -95,13 +116,8 @@ impl Render for DownloadForm {
                     cx,
                 )
                 .w_full()
-                // It waits for a name.
                 .disabled(self.name.read(cx).value().trim().is_empty())
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    let name = this.name.read(cx).value().trim().to_owned();
-                    window.close_dialog(cx);
-                    files::export(this.resume.clone(), &name, format, window, cx);
-                })),
+                .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx))),
             )
     }
 }

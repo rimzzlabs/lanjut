@@ -408,7 +408,7 @@ impl Workspace {
                 }
             }
             // Only the form of a profile says this.
-            EditorEvent::Edited => {}
+            EditorEvent::Edited | EditorEvent::Enter => {}
             EditorEvent::Conflict => self.ask_which(window, cx),
         }
     }

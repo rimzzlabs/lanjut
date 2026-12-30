@@ -147,8 +147,13 @@ impl ProfileForm {
         let store = library.read(cx).store.clone();
         let fields = cx.new(|cx| Editor::of_profile(store, carrier(profile), cx));
         let events = cx.subscribe_in(&fields, window, |this, _, event, window, cx| {
-            if matches!(event, EditorEvent::Edited) {
-                this.edited(window, cx);
+            match event {
+                EditorEvent::Edited => this.edited(window, cx),
+                // A saved profile saves itself, so only a new one has a button.
+                EditorEvent::Enter if this.mode == Mode::New && this.is_dirty(cx) => {
+                    this.submit(window, cx);
+                }
+                _ => {}
             }
         });
         (fields, events)
@@ -168,11 +173,6 @@ impl ProfileForm {
         self.fields
             .update(cx, |fields, cx| fields.set_hold(hold, window, cx));
         cx.notify();
-    }
-
-    /// The next look at the library shows what the other window saved.
-    pub fn thaw(&mut self) {
-        self.hold = Hold::None;
     }
 
     /// Shows what another window saved.
