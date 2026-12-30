@@ -14,7 +14,6 @@ pub mod edit;
 pub mod export_text;
 pub mod feedback;
 pub mod fonts;
-pub mod guide;
 pub mod icons;
 pub mod import;
 pub mod interchange;

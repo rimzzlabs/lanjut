@@ -1,6 +1,5 @@
-//! Puts the guides of the web app, the copy that their pages add, the words of
-//! the feedback form, and the words of the interface into the library. The Markdown is read again when the
-//! app shows a guide.
+//! Puts the words of the feedback form and of the interface into the library,
+//! from the messages of the web app.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -56,15 +55,8 @@ fn flatten(key: &str, value: &Value, found: &mut Map<String, Value>) {
 
 fn main() {
     let root = PathBuf::from(std::env::var("CARGO_MANIFEST_DIR").unwrap()).join("../../../..");
-    let web = root.join("apps/web/src");
-    let slugs = list(&web.join("lib/guides.ts"), "GUIDE_SLUGS = [");
-    let templates = list(
-        &web.join("components/guide/guide-sample-templates.ts"),
-        "GUIDE_SAMPLE_TEMPLATES: ReadonlyArray<TemplateId> = [",
-    );
     let languages = list(&root.join("packages/i18n/src/routing.ts"), "locales: [");
 
-    let mut found = Map::new();
     let mut feedback = Map::new();
     let mut interface = Map::new();
     for language in &languages {
@@ -88,28 +80,8 @@ fn main() {
                 },
             }),
         );
-        let samples = templates.iter().map(|id| {
-            let description = &messages["platform"]["templates"]["descriptions"][id];
-            assert!(
-                description.is_string(),
-                "{language}: no description of {id}"
-            );
-            json!({ "id": id, "description": description })
-        });
-        let samples: Vec<Value> = samples.collect();
-        // A guide without a file in a language fails the build, as on the web.
-        let guides = slugs.iter().map(|slug| {
-            let path = web.join(format!("content/guides/{language}/{slug}.md"));
-            json!({ "slug": slug, "source": read(&path) })
-        });
-        let guides: Vec<Value> = guides.collect();
-        found.insert(
-            language.clone(),
-            json!({ "words": messages["guide"], "samples": samples, "guides": guides }),
-        );
     }
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
-    fs::write(out.join("guides.json"), Value::Object(found).to_string()).unwrap();
     fs::write(out.join("words.json"), Value::Object(interface).to_string()).unwrap();
     fs::write(
         out.join("feedback.json"),

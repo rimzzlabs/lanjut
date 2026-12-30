@@ -153,7 +153,6 @@ impl Smoke {
             ),
             ("templates", Workspace::show_templates),
             ("tracker", Workspace::show_tracker),
-            ("guide", Workspace::show_guide),
             ("feedback", Workspace::show_feedback),
         ] {
             for id in ["de", "zh"] {

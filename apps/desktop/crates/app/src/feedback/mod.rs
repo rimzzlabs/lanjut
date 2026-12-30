@@ -528,7 +528,7 @@ impl Workspace {
             Page::Editor => feedback::Page::Editor,
             Page::Templates => feedback::Page::Templates,
             Page::Tracker => feedback::Page::Tracker,
-            Page::Guide | Page::Feedback => feedback::Page::Other,
+            Page::Feedback => feedback::Page::Other,
         };
         let editor = self.editor.as_ref().map(|editor| editor.read(cx).resume());
         let version = env!("CARGO_PKG_VERSION");

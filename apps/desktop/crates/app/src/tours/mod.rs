@@ -205,8 +205,18 @@ impl Workspace {
         })
     }
 
-    /// The button of the sidebar: the tour of this page from its start.
+    /// Whether the button of the sidebar can start a tour. As on the web, it
+    /// waits only for a résumé that cannot be used yet.
+    pub(crate) fn has_tour(&self, window: &Window, cx: &App) -> bool {
+        self.page != Page::Editor || self.tour_here(window, cx).is_some()
+    }
+
+    /// The button of the sidebar: the tour of this page from its start. A page
+    /// without one goes to the library, and that tour starts there.
     pub(crate) fn replay_tour(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if matches!(self.page, Page::Tracker | Page::Feedback) {
+            self.close(window, cx);
+        }
         let Some(tour) = self.tour_here(window, cx) else {
             return;
         };

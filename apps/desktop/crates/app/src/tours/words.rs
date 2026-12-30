@@ -35,20 +35,6 @@ pub fn content(tour: Tour, step: &str) -> String {
     of_device(language(), text.unwrap_or_default())
 }
 
-/// The name of the button that starts a tour again. On the web it is "Guide",
-/// which is the page of the guides here.
-pub fn replay() -> &'static str {
-    match language() {
-        "id" => "Tur halaman",
-        "fr" => "Visite guidée",
-        "es" => "Recorrido guiado",
-        "de" => "Geführte Tour",
-        "pt" => "Tour guiado",
-        "zh" => "页面导览",
-        _ => "Guided tour",
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use lanjut_core::words::{LANGUAGES, exists, word_in};

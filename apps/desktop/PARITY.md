@@ -15,7 +15,6 @@ true: change the row in the commit that changes the behavior.
 | Pages: Workspace, Browse Template                                   | same       |                                                                                                                                                                 |
 | Page: Profiles                                                      | not needed | Nothing in the web app links to `/profile`. It shows only to a person who types the address, and the avatar menu does all that it does, for the active profile. |
 | Page: Job tracker                                                   | same       |                                                                                                                                                                 |
-| Guide in the app                                                    | different  | The text cannot be selected.                                                                                                                                    |
 | Send feedback in the app                                            | different  | No search for similar issues, and plain text in the long answers. The site must have the desktop endpoint first.                                                |
 | Sidebar: drag, fold below the smallest width, saved width and state | same       |                                                                                                                                                                 |
 | Settings popover: theme, More settings, changelog, support          | same       | The changelog opens the browser, as a new tab does on the web.                                                                                                  |
@@ -140,15 +139,15 @@ The smallest window is 900 px wide, so only the web's `lg` (1024) and `xl` (1280
 
 ## Help
 
-| Web behavior                                                           | State      | Note                                                                                                                                               |
-| ---------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tours of the library, the templates, and the editor                    | different  | Each starts once by itself, as on the web, but waits for a quiet page: nobody types, holds a row, has a menu open, or looks at another window.     |
-| Tour of the profiles page                                              | not needed | The app has no such page.                                                                                                                          |
-| The button that starts a tour again                                    | different  | It is "Guided tour" in the sidebar, because "Guide" opens the guides here. On the tracker it is off, where the web starts the tour of the library. |
-| The words of the tours                                                 | different  | They say device where the web says browser.                                                                                                        |
-| The arrow from the card to its target, and the moves between two steps | missing    | The card and the light place show at once.                                                                                                         |
-| Guides                                                                 | different  | See Frame.                                                                                                                                         |
-| Feedback flow                                                          | different  | See Frame.                                                                                                                                         |
+| Web behavior                                                           | State      | Note                                                                                                                                                                   |
+| ---------------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tours of the library, the templates, and the editor                    | different  | Each starts once by itself, as on the web, but waits for a quiet page: nobody types, holds a row, has a menu open, or looks at another window.                         |
+| Tour of the profiles page                                              | not needed | The app has no such page.                                                                                                                                              |
+| "Guide" in the sidebar starts the tour of the page                     | different  | On the tracker and on the feedback page it goes to the library first, and the tour starts there. The web starts that tour over the tracker, where nothing of it shows. |
+| The words of the tours                                                 | different  | They say device where the web says browser.                                                                                                                            |
+| The arrow from the card to its target, and the moves between two steps | missing    | The card and the light place show at once.                                                                                                                             |
+| Guides, the articles at /guide                                         | not needed | They are pages of the site, as on the web. The web app itself links to none of them.                                                                                   |
+| Feedback flow                                                          | different  | See Frame.                                                                                                                                                             |
 
 ## A graphics reset
 

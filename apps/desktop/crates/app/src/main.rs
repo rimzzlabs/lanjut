@@ -17,7 +17,6 @@ mod field;
 mod file_drag;
 mod files;
 mod flight;
-mod guide;
 mod icons;
 mod import_box;
 mod language;

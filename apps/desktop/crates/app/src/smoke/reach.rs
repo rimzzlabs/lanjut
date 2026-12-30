@@ -1,4 +1,4 @@
-//! The guides, and a report from the first question to each answer of the
+//! A report from the first question to each answer of the
 //! server. The server is a thread of this test on this computer, and what the
 //! app would open in the browser only goes into a list.
 
@@ -8,13 +8,10 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use lanjut_core::feedback::{Account, Field, Kind, NEW_ISSUE_URL, Outcome};
-use lanjut_core::guide::Link;
 use serde_json::Value;
 
 use super::*;
 use crate::feedback::{FeedbackView, Sent, Step, Trouble, outside};
-use crate::guide::GuideView;
-use crate::workspace::Page;
 
 const ISSUE: &str = "https://github.com/rimzzlabs/lanjut/issues/7";
 /// What the server answers, one after the other.
@@ -100,91 +97,11 @@ impl Smoke {
             let open = move |address: &str, _: &mut App| list.borrow_mut().push(address.into());
             outside::pretend(port, open, cx);
         })?;
-        self.guides(&opened, cx).await?;
         self.report(&bodies, &opened, cx).await?;
         self.report_in_browser(&bodies, &opened, cx).await?;
         self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |workspace, cx| workspace.close(window, cx));
         })
-    }
-
-    async fn guides(&self, opened: &RefCell<Vec<String>>, cx: &mut AsyncApp) -> Check {
-        self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.show_guide(window, cx));
-        })?;
-        self.draw("guide-list", cx).await?;
-        let view = self
-            .update(cx, |workspace, _, cx| workspace.read(cx).guide.clone())?
-            .ok_or("the guides did not open")?;
-        let follow = |link: Link, cx: &mut AsyncApp| {
-            self.update(cx, |_, _, cx| {
-                view.update(cx, |view, cx| view.follow(&link, cx));
-            })
-        };
-        for guide in lanjut_core::guide::guides("en") {
-            follow(Link::Guide(guide.slug.clone(), None), cx)?;
-            self.draw(&format!("guide-{}", guide.slug), cx).await?;
-            let last = guide.contents.last().ok_or("a guide has no headings")?;
-            follow(Link::Heading(last.id.clone()), cx)?;
-            self.draw(&format!("guide-{}-end", guide.slug), cx).await?;
-            let (shown, top) = self.update(cx, |_, _, cx| {
-                let view = view.read(cx);
-                (view.shown().map(ToOwned::to_owned), view.scrolled())
-            })?;
-            ensure(
-                shown.as_ref() == Some(&guide.slug),
-                "a link to a guide did not open it",
-            )?;
-            ensure(top > px(300.0), "a link to a heading did not scroll to it")?;
-        }
-        // The keys scroll the page without a click in it first.
-        self.key("home", cx).await?;
-        let top = self.update(cx, |_, _, cx| view.read(cx).scrolled())?;
-        ensure(top == px(0.0), "Home did not go to the start of a guide")?;
-        self.key("pagedown", cx).await?;
-        let top = self.update(cx, |_, _, cx| view.read(cx).scrolled())?;
-        ensure(top > px(300.0), "Page Down did not scroll a guide")?;
-        ensure(
-            opened.borrow().is_empty(),
-            "a link between guides went to the browser",
-        )?;
-        follow(Link::Site("/privacy".into()), cx)?;
-        ensure(
-            opened
-                .borrow_mut()
-                .drain(..)
-                .eq(["https://lanjut.org/privacy"]),
-            "a page of the site did not go to the browser",
-        )?;
-        self.guide_sample(&view, cx).await?;
-        follow(Link::Templates(Some("klasik".into())), cx)?;
-        self.draw("guide-to-template", cx).await?;
-        let page = self.update(cx, |workspace, _, cx| workspace.read(cx).page)?;
-        ensure(
-            page == Page::Templates,
-            "a guide did not lead to the templates",
-        )
-    }
-
-    /// A tile of the gallery shows its template at full size.
-    async fn guide_sample(&self, view: &Entity<GuideView>, cx: &mut AsyncApp) -> Check {
-        self.update(cx, |_, window, cx| {
-            view.update(cx, |view, cx| {
-                view.show(Some("ats-resume-examples"), None, cx);
-                view.show_first_sample(window, cx);
-            });
-        })?;
-        self.draw("guide-sample", cx).await?;
-        cx.background_executor().timer(ANIMATION).await;
-        self.draw("guide-sample", cx).await?;
-        let (open, pages) = self.update(cx, |_, window, cx| {
-            let sample = view.read(cx).sample();
-            let pages = sample.map_or(0, |sample| sample.read(cx).page_count());
-            let open = window.has_active_dialog(cx);
-            window.close_all_dialogs(cx);
-            (open, pages)
-        })?;
-        ensure(open && pages > 0, "a sample did not open at full size")
     }
 
     /// Types in what has the focus. A line break is Enter.

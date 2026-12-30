@@ -108,17 +108,17 @@ impl Workspace {
             .on_click(cx.listener(act))
     }
 
-    /// Starts the tour of the page again.
-    fn replay_item(&self, window: &Window, cx: &mut Context<Self>) -> Button {
+    /// Starts the tour of the page, as on the web.
+    fn guide_item(&self, window: &Window, cx: &mut Context<Self>) -> Button {
         let item = self.nav_item(
-            "nav-tour",
-            "compass",
-            Word::Own(tours::words::replay()),
+            "nav-guide",
+            "question",
+            text::GUIDE,
             None,
             |this, _, window, cx| this.replay_tour(window, cx),
             cx,
         );
-        ui::enabled(item, self.tour_here(window, cx).is_some())
+        ui::enabled(item, self.has_tour(window, cx))
     }
 
     fn nav_group(&self, label: Word, cx: &App) -> gpui::Div {
@@ -191,15 +191,7 @@ impl Workspace {
         ));
         let other = self
             .nav_group(text::OTHER, cx)
-            .child(self.nav_item(
-                "nav-guide",
-                "question",
-                text::GUIDE,
-                on(self.page == Page::Guide),
-                |this, _, window, cx| this.show_guide(window, cx),
-                cx,
-            ))
-            .child(tours::marked(Spot::Replay, self.replay_item(window, cx)))
+            .child(tours::marked(Spot::Replay, self.guide_item(window, cx)))
             .child(self.nav_item(
                 "nav-feedback",
                 "chat-circle-text",

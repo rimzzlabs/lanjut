@@ -9,7 +9,6 @@ use lanjut_core::words::{self, LANGUAGES};
 use serde_json::{Map, Value};
 
 use crate::copy::language as text;
-use crate::guide::GuideView;
 use crate::menu::{self, Menu};
 use crate::templates::TemplatesView;
 use crate::ui;
@@ -83,9 +82,6 @@ impl Workspace {
         }
         if let Some(templates) = &self.templates {
             templates.update(cx, TemplatesView::read_words_again);
-        }
-        if let Some(guide) = &self.guide {
-            guide.update(cx, GuideView::read_words_again);
         }
         if let Some(feedback) = &self.feedback {
             feedback.update(cx, |feedback, cx| feedback.read_words_again(window, cx));

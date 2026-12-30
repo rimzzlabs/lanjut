@@ -23,7 +23,6 @@ use crate::create::{CreateEvent, CreateSheet, Start};
 use crate::editor::Editor;
 use crate::feedback::FeedbackView;
 use crate::flight;
-use crate::guide::GuideView;
 use crate::leave::Leaving;
 use crate::library::{LibraryEvent, LibraryView};
 use crate::passage::Passage;
@@ -45,7 +44,6 @@ pub enum Page {
     Editor,
     Templates,
     Tracker,
-    Guide,
     Feedback,
 }
 
@@ -56,7 +54,6 @@ impl Page {
             Self::Editor => copy::shell::EDITOR,
             Self::Templates => copy::shell::TEMPLATES,
             Self::Tracker => copy::shell::TRACKER,
-            Self::Guide => copy::shell::GUIDE,
             Self::Feedback => copy::shell::FEEDBACK,
         }
     }
@@ -80,7 +77,6 @@ pub struct Workspace {
     pub library: Entity<LibraryView>,
     pub editor: Option<Entity<Editor>>,
     pub templates: Option<Entity<TemplatesView>>,
-    pub guide: Option<Entity<GuideView>>,
     pub feedback: Option<Entity<FeedbackView>>,
     pub tracker: Option<Entity<TrackerView>>,
     tracker_events: Option<Subscription>,
@@ -174,7 +170,6 @@ impl Workspace {
             library,
             editor: None,
             templates: None,
-            guide: None,
             feedback: None,
             tracker: None,
             tracker_events: None,
@@ -499,10 +494,6 @@ impl Workspace {
         let page = match (self.page, &self.editor, &self.templates) {
             (Page::Editor, Some(editor), _) => editor.read(cx).is_drawn(cx),
             (Page::Templates, _, Some(templates)) => templates.read(cx).is_drawn(),
-            (Page::Guide, ..) => {
-                let guide = self.guide.as_ref();
-                guide.is_none_or(|guide| guide.read(cx).is_drawn(cx))
-            }
             _ => self.library.read(cx).is_drawn(),
         };
         sheet && page

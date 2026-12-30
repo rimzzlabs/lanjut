@@ -20,7 +20,6 @@ krilla.workspace = true
 kurbo = "0.13"
 miniz_oxide = { version = "0.9", features = ["with-alloc"] }
 nanoid.workspace = true
-pulldown-cmark = { version = "0.13", default-features = false }
 regex = "1"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rustybuzz.workspace = true

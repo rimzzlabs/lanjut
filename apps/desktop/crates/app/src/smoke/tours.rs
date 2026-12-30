@@ -10,6 +10,7 @@ use crate::library::LibraryEvent;
 use crate::tours::Tours;
 use crate::tours::place;
 use crate::tours::steps::{Spot, Tour};
+use crate::workspace::Page;
 
 pub const PART: &str = "tours";
 
@@ -154,10 +155,14 @@ impl Smoke {
             workspace.show_tracker(window, cx);
             workspace.replay_tour(window, cx);
         })?;
+        let page = self.tours(cx, |workspace, _, _| workspace.page)?;
         ensure(
-            self.tour_step(cx)?.is_none(),
-            "a page without a tour has one",
-        )
+            page == Page::Library && self.tour_step(cx)? == Some((Tour::Library, 0)),
+            "the tracker does not lead to the tour of the library",
+        )?;
+        self.rest(cx).await?;
+        self.key("escape", cx).await?;
+        ensure(self.tour_step(cx)?.is_none(), "Escape does not skip a tour")
     }
 
     async fn editor_tour(&self, cx: &mut AsyncApp) -> Check {

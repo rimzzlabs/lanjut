@@ -16,8 +16,7 @@ impl Page {
             Self::Library | Self::Editor => 0,
             Self::Templates => 1,
             Self::Tracker => 2,
-            Self::Guide => 3,
-            Self::Feedback => 4,
+            Self::Feedback => 3,
         }
     }
 
@@ -150,7 +149,6 @@ impl Workspace {
                 }
                 whole.children(self.tracker.clone())
             }
-            Page::Guide => whole.children(self.guide_page(room, cx)),
             Page::Feedback => whole.children(self.feedback.clone()),
             _ => {
                 self.library.update(cx, |library, _| library.set_room(room));

@@ -8,8 +8,6 @@ use gpui::{App, Global};
 
 use crate::smoke::{MEASURE, SMOKE};
 
-/// The page of the web app, for what only the site has.
-pub const SITE: &str = "https://lanjut.org";
 const REPORTS: &str = "https://lanjut.org/api/feedback/desktop";
 
 type Open = Rc<dyn Fn(&str, &mut App)>;
