@@ -47,6 +47,34 @@ impl Smoke {
         self.places(cx).await
     }
 
+    /// The letters of the page change in steps during the drag, and each is
+    /// drawn in its true size at rest.
+    async fn drag_panel(&self, cx: &mut AsyncApp) -> Check {
+        self.picture("panel-before", cx)?;
+        let edge = self.act(cx, |editor, window, _| {
+            f32::from(window.viewport_size().width) - editor.panel_width(window)
+        })?;
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(moved(at(edge, 500.0), false), cx);
+            window.dispatch_event(press(at(edge, 500.0)), cx);
+        })?;
+        for step in 0..8 {
+            self.update(cx, |_, window, cx| {
+                let x = edge - 11.0 * step as f32;
+                window.dispatch_event(moved(at(x, 500.0), true), cx);
+            })?;
+            self.film(&format!("panel-drag-{step}"), 1, cx).await?;
+        }
+        self.rest(cx).await?;
+        self.picture("panel-wide", cx)?;
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(moved(at(edge, 500.0), true), cx);
+            window.dispatch_event(release(at(edge, 500.0)), cx);
+        })?;
+        self.rest(cx).await?;
+        self.picture("panel-after", cx)
+    }
+
     /// The pointer comes over something and leaves it again.
     async fn glow(&self, name: &str, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
         for (way, place) in [("in", at(x, y)), ("out", at(700.0, 895.0))] {
@@ -70,6 +98,20 @@ impl Smoke {
         }
         self.glow("tab", 500.0, 74.0, cx).await?;
         self.glow("panel-tab", 1390.0, 74.0, cx).await?;
+        self.act(cx, |editor, _, cx| {
+            editor.show_tab(crate::editor::Tab::Styling, cx);
+        })?;
+        self.rest(cx).await?;
+        // The ring and the number of a slider, and a page that changes its size.
+        self.glow("slider", 1356.0, 386.0, cx).await?;
+        self.click(1356.0, 386.0, cx).await?;
+        self.fade_film("slider-held", 6, cx).await?;
+        self.rest(cx).await?;
+        self.drag_panel(cx).await?;
+        self.act(cx, |editor, _, cx| {
+            editor.show_tab(crate::editor::Tab::Content, cx);
+        })?;
+        self.rest(cx).await?;
         self.act(cx, |editor, _, cx| {
             let ids: Vec<_> = editor.tabs.open.iter().map(|tab| tab.id.clone()).collect();
             cx.emit(crate::editor::EditorEvent::Move(
