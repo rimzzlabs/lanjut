@@ -15,8 +15,8 @@ true: change the row in the commit that changes the behavior.
 | Pages: Workspace, Browse Template                                   | same       |                                                                                                                                                                 |
 | Page: Profiles                                                      | not needed | Nothing in the web app links to `/profile`. It shows only to a person who types the address, and the avatar menu does all that it does, for the active profile. |
 | Page: Job tracker                                                   | same       |                                                                                                                                                                 |
-| Guide in the app                                                    | missing    | The link opens the browser.                                                                                                                                     |
-| Send feedback in the app                                            | missing    | The link opens the browser.                                                                                                                                     |
+| Guide in the app                                                    | different  | English only, as the rest of the interface. The text cannot be selected.                                                                                        |
+| Send feedback in the app                                            | different  | No search for similar issues, and plain text in the long answers. The site must have the desktop endpoint first.                                                |
 | Sidebar: drag, fold below the smallest width, saved width and state | same       |                                                                                                                                                                 |
 | Settings popover: theme, More settings, changelog, support          | same       | The changelog opens the browser, as a new tab does on the web.                                                                                                  |
 | Preferences: theme, animation                                       | same       |                                                                                                                                                                 |
@@ -120,11 +120,11 @@ true: change the row in the commit that changes the behavior.
 
 ## Help
 
-| Web behavior       | State   | Note |
-| ------------------ | ------- | ---- |
-| Tours of the pages | missing |      |
-| Guides             | missing |      |
-| Feedback flow      | missing |      |
+| Web behavior       | State     | Note       |
+| ------------------ | --------- | ---------- |
+| Tours of the pages | missing   |            |
+| Guides             | different | See Frame. |
+| Feedback flow      | different | See Frame. |
 
 ## Look and motion, left for later
 

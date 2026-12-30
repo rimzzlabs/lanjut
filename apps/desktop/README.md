@@ -1,8 +1,8 @@
 # Lanjut for Windows
 
-The native desktop app, in Rust with [GPUI](https://www.gpui.rs/). It has no webview, it makes no
-network calls, and it needs no account. It is not released yet: there is no signed build and no
-download.
+The native desktop app, in Rust with [GPUI](https://www.gpui.rs/). It has no webview, and it needs no
+account. It makes one network call: a feedback report goes to lanjut.org when the person presses Send,
+never with the text of a résumé. It is not released yet: there is no signed build and no download.
 
 ## What works
 
