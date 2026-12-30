@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Un aspecto totalmente nuevo",
-            "description": "Lanjut estrena color azul, logotipo y una página de inicio que carga más rápido y se desplaza con fluidez, incluso en el móvil. Las páginas se mueven con más suavidad mientras trabajas. La página de inicio también muestra cómo se compara Lanjut con los creadores de pago típicos. Sus listas de idiomas son más cortas: muestran algunos, y el resto está a un toque."
+            "description": "Lanjut estrena color azul, logotipo y una página de inicio que carga más rápido y se desplaza con fluidez, incluso en el móvil. Las páginas se mueven con más suavidad mientras trabajas. La página de inicio también muestra cómo se compara Lanjut con los creadores de pago típicos. Sus listas de idiomas son más cortas: muestran algunos, y el resto está a un toque. Los cuadros de diálogo tienen títulos más claros y, en los largos, los botones siguen a la vista mientras te desplazas."
           },
           {
             "title": "Plantillas para tu sector",
@@ -253,7 +253,7 @@
           },
           {
             "title": "Corrección de errores",
-            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. En el modo código, el texto en negrita o cursiva justo antes de un carácter chino ahora se vuelve a leer en negrita o cursiva. Si ves tu biblioteca como lista, ahora se abre directamente como lista, sin mostrar antes la cuadrícula. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio. Si tus últimos cambios no se pueden guardar, Lanjut ahora te pregunta antes de ir a otra página y te avisa antes de cerrar la ventana."
+            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. Si editas tu currículum como texto en el Modo desarrollador, las palabras en negrita o cursiva justo antes de un carácter chino ahora se quedan en negrita o cursiva. Si ves tu biblioteca como lista, ahora se abre directamente como lista, sin mostrar antes la cuadrícula. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio. Si tus últimos cambios no se pueden guardar, Lanjut ahora te pregunta antes de ir a otra página y te avisa antes de cerrar la ventana."
           }
         ],
         "1_8_4": [
@@ -283,7 +283,7 @@
         "1_8_0": [
           {
             "title": "Trabaja con tu asistente de IA",
-            "description": "En la app de escritorio, abre Ajustes, luego Asistente de IA, y activa Trabajar con un asistente de IA. Después conecta el asistente que ya usas: Claude Code, Codex, Cursor, LM Studio, Claude Desktop u otro. Pídele que acorte tus viñetas, adapte tu resumen a una oferta, cambie la plantilla o cree un perfil nuevo, y tu CV cambia en pantalla. Cada cambio en un CV es un solo paso para deshacer, y te pregunta antes de eliminar un CV o guardar un archivo. Permanece desactivado hasta que lo actives, y Lanjut no envía nada a ningún servidor propio."
+            "description": "En la app de escritorio, abre Ajustes, luego Asistente de IA, y activa Trabajar con un asistente de IA. Después conecta el asistente que ya usas: Claude Code, Codex, Cursor, LM Studio, Claude Desktop u otro. Pídele que acorte tus viñetas, adapte tu resumen a una oferta, cambie la plantilla o cree un perfil nuevo, y tu CV cambia en pantalla. Puedes deshacer cada cambio en un solo paso, y el asistente te pregunta antes de eliminar un CV o guardar un archivo. Permanece desactivado hasta que lo actives, y Lanjut no envía nada a ningún servidor propio."
           },
           {
             "title": "Lanjut en francés",
@@ -403,7 +403,7 @@
         "0_26_0": [
           {
             "title": "Modo desarrollador: tu CV como texto",
-            "description": "Activa el Modo desarrollador en Preferencias y el editor añade un selector Formulario y Código. El modo código muestra tu CV como Markdown, YAML o JSON, solo o junto a la página, y la página sigue el texto mientras escribes. Lanjut no aplica un texto que tenga un error, así que tu CV se queda como estaba. El Modo desarrollador está desactivado hasta que lo actives."
+            "description": "El Modo desarrollador es para quienes prefieren editar su CV como texto en lugar de en un formulario. Actívalo en Preferencias y podrás cambiar entre Formulario y Código en el editor. Código muestra tu CV en Markdown, YAML o JSON, solo o junto a la página, y la página cambia mientras escribes. Si el texto tiene un error, Lanjut no lo usa, así que tu CV se queda como estaba. El Modo desarrollador está desactivado hasta que lo actives."
           }
         ],
         "0_25_0": [
@@ -555,15 +555,15 @@
           },
           {
             "title": "Una pestaña Documento más clara",
-            "description": "La pestaña Documento ahora se agrupa en Descargar, Copia de seguridad e Importar. Cada formato de descarga indica cuándo usarlo, y una copia en JSON o YAML se puede copiar o descargar en un solo lugar."
+            "description": "La pestaña Documento ahora se agrupa en Descargar, Copia de seguridad e Importar. Cada formato de descarga indica cuándo usarlo, y puedes copiar o descargar una copia de seguridad de tu CV en un solo lugar."
           },
           {
             "title": "Formularios que aprovechan un panel más ancho",
             "description": "Arrastra el panel de edición para hacerlo más ancho y los campos de cada sección se colocan lado a lado en dos columnas."
           },
           {
-            "title": "Pega JSON o YAML",
-            "description": "Pega en la pestaña Documento un CV que copiaste como JSON o YAML. El texto se muestra en color y cualquier error aparece antes de importarlo."
+            "title": "Pega una copia de seguridad",
+            "description": "¿Tienes una copia de seguridad de tu CV en el portapapeles? Pégala en la pestaña Documento para recuperar ese CV. El texto se muestra en color y cualquier error aparece antes de importarlo."
           },
           {
             "title": "Haz una copia de seguridad de un perfil",
@@ -633,7 +633,7 @@
         "0_14_0": [
           {
             "title": "Añade una foto a tu encabezado",
-            "description": "Ahora puedes poner una foto en tu CV. Es opcional y viene desactivada. Añádela en Información personal y elige el tamaño, el redondeo de las esquinas y la posición. Se incluye en las exportaciones a PDF y Word, y el texto de tu CV sigue siendo totalmente legible para los analizadores."
+            "description": "Ahora puedes poner una foto en tu CV. Es opcional y viene desactivada. Añádela en Información personal y elige el tamaño, el redondeo de las esquinas y la posición. Se incluye en las exportaciones a PDF y Word, y el texto de tu CV sigue siendo totalmente legible para el software de selección."
           },
           {
             "title": "Un aspecto nuevo",
@@ -685,11 +685,11 @@
         "0_10_0": [
           {
             "title": "Comentarios sin cuenta de GitHub",
-            "description": "Informa de un error o pide una función desde la propia app; nosotros creamos la incidencia en GitHub por ti con el nombre que indiques, protegida por una verificación rápida."
+            "description": "Informa de un error o pide una función desde la propia app. Nosotros lo publicamos en GitHub por ti con el nombre que indiques, tras comprobar rápidamente que eres una persona."
           },
           {
-            "title": "Exportar e importar JSON y YAML",
-            "description": "Copia o descarga tu CV como JSON o YAML, e impórtalo de vuelta sin pérdidas. El texto enriquecido viaja como Markdown sencillo."
+            "title": "Guarda una copia de tu CV y recupérala",
+            "description": "Copia tu CV o descárgalo como archivo de copia de seguridad, e impórtalo de nuevo sin perder nada. La negrita, la cursiva, los enlaces y las listas también vuelven."
           },
           {
             "title": "Oculta secciones",
@@ -705,11 +705,11 @@
           },
           {
             "title": "Elige tu fuente",
-            "description": "Elige entre quince fuentes aptas para CV, agrupadas en sans, serif y mono, y todo el documento las sigue en la vista previa y el PDF. Cada plantilla conserva su fuente predeterminada hasta que elijas, y la vista previa ahora usa exactamente los mismos archivos de fuente que incluye el PDF."
+            "description": "Elige entre quince fuentes aptas para CV, agrupadas en sans, serif y mono, y todo el documento las sigue en la vista previa y el PDF. Cada plantilla conserva su fuente predeterminada hasta que elijas, y la vista previa ahora usa exactamente las mismas fuentes que el PDF."
           },
           {
             "title": "Interlineado y espaciado entre letras",
-            "description": "Dos controles deslizantes más en la pestaña Documento, que parten de los valores reales de cada plantilla: reduce o aumenta el interlineado y el espaciado entre letras, ambos limitados al rango en que el texto del PDF aún se extrae bien, así tu estilo nunca te cuesta la lectura por los ATS."
+            "description": "Dos controles deslizantes más en la pestaña Documento, que parten de los valores de cada plantilla. Reduce o aumenta el interlineado y el espaciado entre letras. Ambos se quedan en el rango en que el software de selección aún puede leer el texto de tu PDF."
           },
           {
             "title": "Control del tamaño de fuente",
@@ -803,7 +803,7 @@
           },
           {
             "title": "Idioma por CV",
-            "description": "Elige inglés o indonesio para cada documento, y los títulos de sección y las fechas de tus exportaciones a PDF, DOCX y TXT siguen esa elección."
+            "description": "Elige inglés o indonesio para cada documento, y los títulos de sección y las fechas de tus exportaciones a PDF, Word y texto sin formato siguen esa elección."
           },
           {
             "title": "Reordena habilidades e idiomas",
@@ -845,7 +845,7 @@
           },
           {
             "title": "Actualizaciones de la app más seguras",
-            "description": "Se guarda una copia de seguridad en tu dispositivo antes de cualquier actualización del formato de datos, y un CV que la app aún no puede leer se marca con un aviso en lugar de desaparecer."
+            "description": "Se guarda una copia de seguridad en tu dispositivo antes de que una actualización cambie la forma en que se guardan tus CV, y un CV que la app aún no puede leer se marca con un aviso en lugar de desaparecer."
           },
           {
             "title": "Recorrido guiado",
@@ -857,7 +857,7 @@
           },
           {
             "title": "Informa de errores y peticiones",
-            "description": "Informa de un error o pide una función desde la barra lateral; nosotros rellenamos la incidencia de GitHub por ti."
+            "description": "Informa de un error o pide una función desde la barra lateral. Nosotros rellenamos el informe en GitHub por ti, listo para enviar."
           },
           {
             "title": "Paneles para el móvil",
@@ -891,7 +891,7 @@
         "0_2_0": [
           {
             "title": "Exporta tu CV",
-            "description": "Guarda tu CV como PDF, DOCX o texto sin formato."
+            "description": "Guarda tu CV como PDF, Word o texto sin formato."
           },
           {
             "title": "Texto enriquecido en la vista previa",
@@ -2251,7 +2251,7 @@
       },
       "companyIcons": {
         "title": "Iconos de empresa en Candidaturas.",
-        "body": "Cuando añades el sitio web de una empresa a una candidatura, tu navegador carga el icono de ese sitio desde la dirección de la propia empresa, así que la empresa puede ver la solicitud. La app de escritorio no lo carga y muestra la primera letra."
+        "body": "Cuando añades el sitio web de una empresa a una candidatura, tu navegador carga el icono de ese sitio desde la dirección de la propia empresa, así que la empresa puede ver la solicitud."
       },
       "donations": {
         "title": "Donaciones.",

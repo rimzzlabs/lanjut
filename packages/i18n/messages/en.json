@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "A fresh new look",
-            "description": "Lanjut has a new blue color, a new logo, and a new home page that loads faster and scrolls smoothly, even on a phone. Pages move more smoothly as you work. The home page also shows how Lanjut compares with typical paid builders. Its language lists are shorter: they show a few languages, and the rest are one tap away."
+            "description": "Lanjut has a new blue color, a new logo, and a new home page that loads faster and scrolls smoothly, even on a phone. Pages move more smoothly as you work. The home page also shows how Lanjut compares with typical paid builders. Its language lists are shorter: they show a few languages, and the rest are one tap away. Dialogs have clearer titles, and in a long one the buttons stay in view while you scroll."
           },
           {
             "title": "Templates for your field",
@@ -253,7 +253,7 @@
           },
           {
             "title": "Bug fixes",
-            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. In the code mode, bold and italic text right before a Chinese character now reads back as bold or italic. A library that you keep as a list now opens as a list right away, without showing the grid first. PDF import reads more résumés correctly: custom sections such as publications or awards keep their entries, and links, places, and long titles come back where they belong. If your last changes cannot be saved, Lanjut now asks before you go to another page and warns before you close the window."
+            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. If you edit your résumé as text in Developer mode, bold and italic words right before a Chinese character now stay bold or italic. A library that you keep as a list now opens as a list right away, without showing the grid first. PDF import reads more résumés correctly: custom sections such as publications or awards keep their entries, and links, places, and long titles come back where they belong. If your last changes cannot be saved, Lanjut now asks before you go to another page and warns before you close the window."
           }
         ],
         "1_8_4": [
@@ -283,7 +283,7 @@
         "1_8_0": [
           {
             "title": "Work with your AI assistant",
-            "description": "In the desktop app, open Settings, then AI assistant, and turn on Work with an AI assistant. Then connect the assistant you already use: Claude Code, Codex, Cursor, LM Studio, Claude Desktop, or another one. Ask it to shorten your bullets, fit your summary to a job post, switch the template, or set up a new profile, and your resume changes on screen. Each change to a resume is one undo step, and it asks you before it deletes a resume or saves a file. It stays off until you turn it on, and Lanjut sends nothing to a server of its own."
+            "description": "In the desktop app, open Settings, then AI assistant, and turn on Work with an AI assistant. Then connect the assistant you already use: Claude Code, Codex, Cursor, LM Studio, Claude Desktop, or another one. Ask it to shorten your bullets, fit your summary to a job post, switch the template, or set up a new profile, and your resume changes on screen. You can undo each change in one step, and the assistant asks you before it deletes a resume or saves a file. This stays off until you turn it on, and Lanjut sends nothing to a server of its own."
           },
           {
             "title": "Lanjut in French",
@@ -403,7 +403,7 @@
         "0_26_0": [
           {
             "title": "Developer mode: your resume as text",
-            "description": "Turn on Developer mode in Preferences, and the editor gets a Form and Code switch. Code shows your resume as Markdown, YAML, or JSON, alone or beside the page, and the page follows the text as you type. Lanjut does not apply a text that has an error, so your resume stays as it was. Developer mode is off until you turn it on."
+            "description": "Developer mode is for people who like to edit their resume as text instead of in a form. Turn it on in Preferences, and the editor gets a switch between Form and Code. Code shows your resume in Markdown, YAML, or JSON, alone or beside the page, and the page changes as you type. If the text has a mistake, Lanjut does not use it, so your resume stays as it was. Developer mode is off until you turn it on."
           }
         ],
         "0_25_0": [
@@ -555,15 +555,15 @@
           },
           {
             "title": "A clearer Document tab",
-            "description": "The Document tab is now grouped into Download, Backup, and Import. Each download format says when to use it, and a JSON or YAML backup can be copied or downloaded in one place."
+            "description": "The Document tab is now grouped into Download, Backup, and Import. Each download format says when to use it, and you can copy or download a backup of your resume in one place."
           },
           {
             "title": "Forms that use a wider panel",
             "description": "Drag the editing panel wider, and the fields in each section sit side by side in two columns."
           },
           {
-            "title": "Paste JSON or YAML",
-            "description": "Paste a resume you copied as JSON or YAML into the Document tab. The text shows in color, and any mistake shows before you import it."
+            "title": "Paste a backup",
+            "description": "Copied a backup of your resume? Paste it into the Document tab to bring the resume back. The text shows in color, and any mistake shows before you import it."
           },
           {
             "title": "Back up a profile",
@@ -633,11 +633,11 @@
         "0_14_0": [
           {
             "title": "Add a photo to your header",
-            "description": "You can now put a photo on your resume. It is optional and off by default. Add it in Personal Information, then pick the size, corner roundness, and position. It comes along in PDF and Word exports, and the text of your resume stays fully readable to parsers."
+            "description": "You can now put a photo on your resume. It is optional and off by default. Add it in Personal Information, then pick the size, corner roundness, and position. It comes along in PDF and Word exports, and the text of your resume stays fully readable to hiring software."
           },
           {
             "title": "A fresh new look",
-            "description": "Lanjut has a new logo and a rebuilt landing page. The previews there are rendered by the real templates, so what you see is exactly what you get."
+            "description": "Lanjut has a new logo and a rebuilt home page. The previews there use the real templates, so what you see is exactly what you get."
           },
           {
             "title": "Support Lanjut",
@@ -685,11 +685,11 @@
         "0_10_0": [
           {
             "title": "Feedback without a GitHub account",
-            "description": "Report a bug or request a feature right from the app; we file the GitHub issue for you under the name you provide, guarded by a quick verification."
+            "description": "Report a bug or ask for a feature right from the app. We post it on GitHub for you under the name you give, after a quick check that you are a person."
           },
           {
-            "title": "JSON and YAML export and import",
-            "description": "Copy or download your resume as JSON or YAML, and import either back losslessly. Rich text travels as simple markdown."
+            "title": "Back up a resume and bring it back",
+            "description": "Copy your resume or download it as a backup file, then import it again with nothing lost. Bold, italics, links, and lists come back too."
           },
           {
             "title": "Hide sections",
@@ -705,11 +705,11 @@
           },
           {
             "title": "Choose your font",
-            "description": "Pick from fifteen resume-safe fonts, grouped as sans, serif, and mono, and the whole document follows in the preview and the PDF. Every template keeps its own default until you choose, and the preview now renders the exact same font files the PDF embeds."
+            "description": "Pick from fifteen resume-safe fonts, grouped as sans, serif, and mono, and the whole document follows in the preview and the PDF. Every template keeps its own default until you choose, and the preview now uses exactly the same fonts as the PDF."
           },
           {
             "title": "Line height and letter spacing",
-            "description": "Two more sliders in the Document tab, resting at each template's real values: tighten or loosen line height and letter spacing either way, both bounded to the range where PDF text still extracts cleanly, so your styling never costs you ATS parsing."
+            "description": "Two more sliders in the Document tab, starting from each template's own values. Make line height and letter spacing tighter or looser. Both stay in the range where hiring software can still read the text of your PDF."
           },
           {
             "title": "Font size controls",
@@ -719,7 +719,7 @@
         "0_9_3": [
           {
             "title": "Bug fixes",
-            "description": "A deleted resume could come back after you reloaded the page. Deleting now removes it from your device at once, and Undo still brings it back while the countdown runs. The guided tour's backdrop also stands out in the dark theme now."
+            "description": "A deleted resume could come back after you reloaded the page. Deleting now removes it from your device at once, and Undo still brings it back while the countdown runs. The dark layer behind the guided tour is also easier to see in the dark theme now."
           }
         ],
         "0_9_2": [
@@ -774,8 +774,8 @@
             "description": "The editor lists your entries newest first, matching the order they appear in the preview, so the forms and your resume always line up."
           },
           {
-            "title": "New landing navbar",
-            "description": "The landing page has a new navigation bar, with a menu that opens cleanly on mobile."
+            "title": "A new menu bar on the home page",
+            "description": "The home page has a new bar at the top, with a menu that opens neatly on your phone."
           },
           {
             "title": "Page load progress",
@@ -803,7 +803,7 @@
           },
           {
             "title": "Per-resume language",
-            "description": "Pick English or Indonesian per document, and the section headings and dates in your PDF, DOCX, and TXT exports follow that choice."
+            "description": "Pick English or Indonesian for each resume, and the section headings and dates in your PDF, Word, and plain text files follow that choice."
           },
           {
             "title": "Reorder skills and languages",
@@ -814,8 +814,8 @@
             "description": "Instead of a lone button, each section without entries shows a short prompt for what to add."
           },
           {
-            "title": "Refreshed hero gradient",
-            "description": "The landing page hero heading has a new gradient, tuned for both light and dark mode."
+            "title": "New colors for the home page title",
+            "description": "The big title on the home page has new colors that blend into each other, in both light and dark mode."
           }
         ],
         "0_5_0": [
@@ -845,7 +845,7 @@
           },
           {
             "title": "Safer app updates",
-            "description": "A backup copy is kept on your device before any data-format upgrade, and a resume the app cannot read yet is flagged with a notice instead of disappearing."
+            "description": "Lanjut keeps a backup copy on your device before an update changes how your resumes are saved. If the app cannot read a resume yet, it tells you so, and the resume does not disappear."
           },
           {
             "title": "Guided tour",
@@ -857,7 +857,7 @@
           },
           {
             "title": "Report bugs and requests",
-            "description": "Report a bug or feature request from the sidebar; we prefill the GitHub issue for you."
+            "description": "Report a bug or ask for a feature from the sidebar. We fill in the report on GitHub for you, ready to post."
           },
           {
             "title": "Mobile drawers",
@@ -891,7 +891,7 @@
         "0_2_0": [
           {
             "title": "Export your resume",
-            "description": "Save your resume as PDF, DOCX, or plain text."
+            "description": "Save your resume as PDF, Word, or plain text."
           },
           {
             "title": "Rich text in the preview",
@@ -2251,7 +2251,7 @@
       },
       "companyIcons": {
         "title": "Company icons in the job tracker.",
-        "body": "When you add a company website to an application, your browser loads that site’s icon from the company’s own address, so the company can see the request. The desktop app does not load it, and shows the first letter instead."
+        "body": "When you add a company website to an application, your browser loads that site’s icon from the company’s own address, so the company can see the request."
       },
       "donations": {
         "title": "Donations.",

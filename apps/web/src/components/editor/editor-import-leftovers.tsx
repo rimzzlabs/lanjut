@@ -10,6 +10,7 @@ import {
   ResponsiveDialogDescription,
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
+  ResponsiveDialogPanel,
   ResponsiveDialogTitle,
 } from "@/components/shared/responsive-dialog";
 import { useImportLeftovers } from "@/hooks/use-import-leftovers";
@@ -56,29 +57,31 @@ export function EditorImportLeftovers() {
             </ResponsiveDialogDescription>
           </ResponsiveDialogHeader>
 
-          <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto">
-            {items.map((item, index) => (
-              <li
-                key={`${index}:${S.slice(item, 0, 40)}`}
-                className="flex items-start gap-2 rounded-lg border p-2.5"
-              >
-                <p className="min-w-0 flex-1 text-sm wrap-break-word whitespace-pre-wrap">
-                  {item}
-                </p>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  onClick={() => copy(index, item)}
+          <ResponsiveDialogPanel>
+            <ul className="flex flex-col gap-2 max-md:max-h-80 max-md:overflow-y-auto">
+              {items.map((item, index) => (
+                <li
+                  key={`${index}:${S.slice(item, 0, 40)}`}
+                  className="flex items-start gap-2 rounded-lg border p-2.5"
                 >
-                  {copied === index ? <CheckIcon /> : <ClipboardTextIcon />}
-                  <span className="sr-only">{t("copy")}</span>
-                </Button>
-              </li>
-            ))}
-          </ul>
+                  <p className="min-w-0 flex-1 text-sm wrap-break-word whitespace-pre-wrap">
+                    {item}
+                  </p>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => copy(index, item)}
+                  >
+                    {copied === index ? <CheckIcon /> : <ClipboardTextIcon />}
+                    <span className="sr-only">{t("copy")}</span>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </ResponsiveDialogPanel>
 
-          <ResponsiveDialogFooter className="mt-4">
+          <ResponsiveDialogFooter className="max-md:mt-4">
             <ResponsiveDialogClose type="button" variant="outline">
               {t("close")}
             </ResponsiveDialogClose>
