@@ -87,7 +87,9 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | Edges of the sidebar and the side panel                  | They stay under the pointer while the button is down, and Escape takes them back                                                                         | done  |
 | Path in the page bar                                     | The color of the text fades, with no ground                                                                                                              | done  |
 | Grip of a section                                        | It shows with the pointer on the row, and a ground fades in under it                                                                                     | done  |
-| Toasts                                                   | Slide in and fade out, as the component library moves them                                                                                               | to do |
+| Toasts                                                   | Rise from below on `ENTRANCE` and fade in. Older ones go back and get smaller. Under the pointer they spread, and the time stands still                  | done  |
+| Toasts that leave                                        | Down with a fade, or on with the swipe of the pointer. The others move up. They turn around in the middle                                                | done  |
+| The ring of an undo                                      | It runs down, about 20 times a second. It is the only thing that draws while a toast rests                                                               | done  |
 | Tooltips                                                 | Fade in and rise by 4 px, as the component library moves them                                                                                            | to do |
 | Accordions of the sections                               | The height opens and closes, the caret turns, and it turns around in the middle                                                                          | done  |
 | Cards and rows that come, go, or move                    | They glide to their places, and new ones fade in. A deleted résumé fades after its question is away, and then the others glide. Another one goes at once | done  |
@@ -98,7 +100,8 @@ row says "done" only when frame pictures of the hidden window were looked at.
 
 ## What GPUI cannot do here
 
-- An element has no scale. The library fades behind a page that flies and does
+- An element has no scale. A toast behind another one gets narrower and lower,
+  and its text, which is hidden then, keeps its size. The library fades behind a page that flies and does
   not shrink back.
 - A page in flight is a picture, and its letters have gray edges. The letters of
   the real page have the colored edges of ClearType. The picture therefore fades
