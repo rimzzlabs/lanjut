@@ -100,3 +100,9 @@ uv run scripts/build-square-bullet-font.py
 4. Add a row for the family to the correct table on this page.
 
 If the family uses a license other than the OFL, put its license text in a separate file beside `OFL.txt`.
+
+## The desktop app
+
+`apps/desktop` holds the résumé fonts of `public/fonts/` in its exe. It has two more files, in `apps/desktop/crates/app/assets/fonts/`: Inter Medium and Plus Jakarta Sans Bold, both cut to Latin by `apps/desktop/scripts/build-interface-fonts.py`. Neither family has a Reserved Font Name. The Chinese interface uses Microsoft YaHei UI, which is part of Windows and does not ship with the app.
+
+A release of the desktop app must carry `public/fonts/OFL.txt` beside the exe. No release exists yet.
