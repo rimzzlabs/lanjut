@@ -211,6 +211,13 @@ impl Smoke {
         let known = CATALOG.iter().any(|known| Some(known.0) == font.as_deref());
         ensure(known, "End and Enter did not pick a font")?;
         self.open_by_key("fonts", cx).await?;
+        self.press_all(&["l", "o", "enter"], cx).await?;
+        let font = self.open_resume(cx, |resume| resume.font.clone())?;
+        ensure(
+            font.as_deref() == Some("lora"),
+            "letters did not pick a font",
+        )?;
+        self.open_by_key("fonts", cx).await?;
         self.press_all(&["home", "enter"], cx).await?;
         let font = self.open_resume(cx, |resume| resume.font.clone())?;
         ensure(font.is_none(), "Home and Enter did not pick the default")?;
@@ -306,6 +313,15 @@ impl Smoke {
         self.picture("menu-tab", cx)?;
         self.press_all(&["down", "enter"], cx).await?;
         let names = self.update(cx, |_, _, cx| editor.read(cx).tabs.renaming.is_some())?;
-        ensure(names, "the keys did not pick a row of the menu of a tab")
+        ensure(names, "the keys did not pick a row of the menu of a tab")?;
+        for key in ["menu", "shift-f10"] {
+            self.key("escape", cx).await?;
+            self.click(x - 80.0, y, cx).await?;
+            self.press_all(&[key, "enter"], cx).await?;
+            let names = self.update(cx, |_, _, cx| editor.read(cx).tabs.renaming.is_some())?;
+            ensure(names, "a menu key did not open the menu of a tab")
+                .map_err(|error| format!("{key}: {error}"))?;
+        }
+        Ok(())
     }
 }

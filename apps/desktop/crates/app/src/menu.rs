@@ -7,6 +7,7 @@ mod keys;
 
 use std::cell::Cell;
 use std::rc::Rc;
+use std::time::{Duration, Instant};
 
 use gpui::{
     Anchor, AnyElement, App, Bounds, ElementId, Entity, FontWeight, Hsla, InteractiveElement as _,
@@ -20,10 +21,13 @@ use crate::motion::{self, Side};
 use crate::popup::Popup;
 use crate::ui;
 use draw::surface;
-use keys::{Key, key, step};
+use keys::{Key, find, key, step};
 
 type Run = Rc<dyn Fn(&mut Window, &mut App)>;
 type Rows = Rc<dyn Fn(&App) -> Vec<Row>>;
+
+/// A pause between two letters that makes the second one a new word.
+const PAUSE: Duration = Duration::from_millis(500);
 
 /// The mark of a row that is one choice of several.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -132,8 +136,12 @@ struct State {
     inner: Option<usize>,
     inner_at: Option<usize>,
     scroll: ScrollHandle,
+    /// Where the thing is that a menu key opens this menu for.
+    body: Rc<Cell<Bounds<Pixels>>>,
     /// Where the menu beside a row is.
     beside: Rc<Cell<Bounds<Pixels>>>,
+    /// The letters that the person types, and when the last one came.
+    typed: Option<(String, Instant)>,
     /// A choice is made before the menu closes. Its owner takes the focus.
     at_once: bool,
 }
@@ -141,6 +149,7 @@ struct State {
 impl State {
     fn close(&mut self) {
         self.open = false;
+        self.typed = None;
         self.inner = None;
         self.inner_at = None;
     }
@@ -304,18 +313,33 @@ impl RenderOnce for ContextMenu {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = window.use_keyed_state((self.id.clone(), "menu"), cx, |_, _| State::default());
         let place = state.read(cx).place.unwrap_or_default();
+        let body = state.read(cx).body.clone();
+        let (opens, by_key, drawn) = (state.clone(), state.clone(), body.clone());
+        let open = |state: &Entity<State>, place, at, cx: &mut App| {
+            cx.stop_propagation();
+            state.update(cx, |state, cx| {
+                state.open = true;
+                state.at = at;
+                state.inner = None;
+                state.place = Some(place);
+                cx.notify();
+            });
+        };
+        let rows = self.rows.clone();
         let popup = list(&self.id, &state, self.rows, 128.0, cx).at(place);
-        let opens = state.clone();
         div()
+            .on_prepaint(move |bounds, _, _| drawn.set(bounds))
             .on_mouse_down(gpui::MouseButton::Right, move |event, _, cx| {
-                cx.stop_propagation();
-                opens.update(cx, |state, cx| {
-                    state.open = true;
-                    state.at = None;
-                    state.inner = None;
-                    state.place = Some(event.position);
-                    cx.notify();
-                });
+                open(&opens, event.position, None, cx);
+            })
+            // The key beside the right Ctrl, or Shift+F10, as in a browser.
+            .on_key_down(move |event, _, cx| {
+                let stroke = &event.keystroke;
+                let asks = stroke.key == "menu" || stroke.key == "f10" && stroke.modifiers.shift;
+                if asks && !by_key.read(cx).open {
+                    let first = step(&rows(cx), None, true);
+                    open(&by_key, body.get().bottom_left(), first, cx);
+                }
             })
             .child(self.body)
             .child(popup)
@@ -386,6 +410,27 @@ fn run(state: &Entity<State>, item: &Item, window: &mut Window, cx: &mut App) {
     }
 }
 
+/// What the person has typed with this key, when it is a letter. A space counts
+/// only after a letter. A pause starts a new word.
+fn letters(state: &Entity<State>, event: &KeyDownEvent, cx: &mut App) -> Option<String> {
+    let stroke = &event.keystroke;
+    let held = stroke.modifiers.control || stroke.modifiers.alt || stroke.modifiers.platform;
+    let sign = stroke.key_char.as_deref().filter(|_| !held)?;
+    if sign.chars().any(char::is_control) {
+        return None;
+    }
+    let before = state.read(cx).typed.as_ref();
+    let before = before.filter(|(_, at)| at.elapsed() < PAUSE);
+    let before = before.map_or("", |(typed, _)| typed);
+    if before.is_empty() && sign.trim().is_empty() {
+        return None;
+    }
+    let typed = format!("{before}{sign}");
+    let kept = Some((typed.clone(), Instant::now()));
+    state.update(cx, |state, _| state.typed = kept);
+    Some(typed)
+}
+
 fn press(
     state: &Entity<State>,
     rows: &Rc<Vec<Row>>,
@@ -402,7 +447,9 @@ fn press(
         _ => None,
     });
     let (shown, on) = inside.map_or((&**rows, at), |rows| (rows, inner_at));
-    let Some(key) = key(event.keystroke.key.as_str(), shown, on) else {
+    let found = letters(state, event, cx).map(|typed| Key::Go(find(shown, &typed, on).or(on)));
+    let found = found.or_else(|| key(event.keystroke.key.as_str(), shown, on));
+    let Some(key) = found else {
         return;
     };
     cx.stop_propagation();

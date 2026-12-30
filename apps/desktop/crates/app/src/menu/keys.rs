@@ -15,6 +15,25 @@ pub fn step(rows: &[Row], from: Option<usize>, forward: bool) -> Option<usize> {
         .find(|index| rows[*index].takes_focus())
 }
 
+/// The row that a person means who types the start of its label. The same letter
+/// again goes to the next row that starts with it.
+pub fn find(rows: &[Row], typed: &str, from: Option<usize>) -> Option<usize> {
+    let typed = typed.to_lowercase();
+    let first = typed.chars().next()?;
+    let again = typed.chars().all(|sign| sign == first);
+    let start = if again { first.to_string() } else { typed };
+    let from = from.map_or(0, |from| from + usize::from(again));
+    let count = rows.len();
+    (0..count)
+        .map(|by| (from + by) % count)
+        .find(|index| match &rows[*index] {
+            row @ (Row::Item(item) | Row::Menu(item, _)) => {
+                row.takes_focus() && item.label.to_lowercase().starts_with(&start)
+            }
+            _ => false,
+        })
+}
+
 /// What a key does in a menu.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Key {
@@ -62,6 +81,20 @@ mod tests {
         assert_eq!(key("end", &rows, Some(1)), Some(Key::Go(Some(4))));
         assert_eq!(key("home", &rows, Some(4)), Some(Key::Go(Some(1))));
         assert_eq!(key("a", &rows, Some(4)), None);
+    }
+
+    #[test]
+    fn letters_go_to_the_row_that_starts_with_them() {
+        let labels = ["Awal", "Ketat", "Klasik", "Kode"];
+        let rows: Vec<Row> = labels.map(|label| item(label, |_, _| {}).into()).into();
+        assert_eq!(find(&rows, "k", None), Some(1));
+        assert_eq!(find(&rows, "k", Some(1)), Some(2));
+        assert_eq!(find(&rows, "kk", Some(3)), Some(1));
+        assert_eq!(find(&rows, "KO", Some(1)), Some(3));
+        assert_eq!(find(&rows, "ket", Some(1)), Some(1));
+        assert_eq!(find(&rows, "x", Some(1)), None);
+        assert_eq!(find(&[], "k", Some(1)), None);
+        assert_eq!(find(&rows, "", None), None);
     }
 
     #[test]
