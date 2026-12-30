@@ -22,6 +22,25 @@ use crate::menu::{self, Menu, Row};
 use crate::ui::{self, Look};
 use crate::{icons, preview, tile};
 
+/// The gap between two tiles, and what is beside them in the list.
+const GAP: f32 = 20.0;
+const BESIDE: f32 = 48.0;
+const TILE: f32 = 190.0;
+/// A page with the padding of its pane, and free room on both sides.
+const PAGE: f32 = 792.0 + 48.0 + 2.0 * 48.0;
+const MOST: u16 = 4;
+
+/// The columns of the list, and its width. On a wide window the list takes what
+/// the page leaves, in tiles of one size. The web stays at two columns.
+fn columns(room: f32) -> (u16, f32) {
+    let wide = |count: u16| f32::from(count).mul_add(TILE + GAP, BESIDE - GAP);
+    let more = (3..=MOST).rev().find(|count| wide(*count) <= room - PAGE);
+    more.map_or_else(
+        || (2, (room * 0.34).clamp(272.0, 448.0)),
+        |count| (count, wide(count)),
+    )
+}
+
 impl TemplatesView {
     fn field_select(&self, field: Field, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let view = cx.entity();
@@ -55,7 +74,8 @@ impl TemplatesView {
             _ => return,
         };
         cx.stop_propagation();
-        self.list_scroll.scroll_to_item(next / 2);
+        self.list_scroll
+            .scroll_to_item(next / usize::from(columns(self.room).0));
         self.pick(Some(all[next]), cx);
     }
 
@@ -87,8 +107,8 @@ impl TemplatesView {
             .tab_index(0)
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| this.step(event, cx)))
             .grid()
-            .grid_cols(2)
-            .gap_x(px(20.0))
+            .grid_cols(columns(self.room).0)
+            .gap_x(px(GAP))
             .gap_y(px(24.0))
             .children(tiles)
     }
@@ -227,7 +247,7 @@ impl TemplatesView {
             .relative()
             .h_full()
             .flex_none()
-            .w(px((self.room * 0.34).clamp(272.0, 448.0)))
+            .w(px(columns(self.room).1))
             .child(
                 div()
                     .id("preset-list")
@@ -282,5 +302,28 @@ impl TemplatesView {
                     .child(sheets),
             )
             .child(self.controls(open, cx))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_list_is_as_on_the_web_until_a_third_column_fits() {
+        assert_eq!(columns(700.0), (2, 272.0));
+        assert_eq!(columns(1000.0), (2, 340.0));
+        // A window of 1440 points with its sidebar.
+        assert_eq!(columns(1214.0).0, 2);
+        assert_eq!(columns(1593.0), (2, 448.0));
+        assert_eq!(columns(1594.0), (3, 658.0));
+        assert_eq!(columns(1804.0), (4, 868.0));
+        assert_eq!(columns(5000.0), (4, 868.0));
+    }
+
+    #[test]
+    fn a_wider_window_never_has_fewer_columns() {
+        let counts: Vec<_> = (600..3000).map(|room| columns(room as f32)).collect();
+        assert!(counts.is_sorted_by(|one, next| one.0 <= next.0 && one.1 <= next.1));
     }
 }
