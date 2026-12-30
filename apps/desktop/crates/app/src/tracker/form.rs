@@ -17,10 +17,10 @@ use lanjut_core::application::{
 };
 use lanjut_core::job_match::{ApplicationMatch, match_application};
 use lanjut_core::model::now_iso;
-use lanjut_core::text::js_len;
 
 use crate::copy::tracker as text;
 use crate::library::LibraryView;
+use crate::limit;
 
 /// The pause after the last change before it saves itself.
 const PAUSE: Duration = Duration::from_millis(1500);
@@ -71,15 +71,6 @@ fn place(values: &mut ApplicationForm, field: FormField) -> &mut String {
     }
 }
 
-const fn limit(field: FormField) -> usize {
-    match field {
-        FormField::Company | FormField::Role => TEXT_MAX,
-        FormField::PostingText => POSTING_MAX,
-        FormField::Notes => NOTES_MAX,
-        _ => usize::MAX,
-    }
-}
-
 const fn is_link(field: FormField) -> bool {
     matches!(
         field,
@@ -87,17 +78,15 @@ const fn is_link(field: FormField) -> bool {
     )
 }
 
-/// The start of a text that a field with this limit takes.
-fn cut(value: &str, limit: usize) -> &str {
-    if js_len(value) <= limit {
-        return value;
+/// The address as the field shows it, after its fixed `https://`. A space at an
+/// end stays while the person types.
+fn address(value: &str) -> &str {
+    let bare = without_scheme(value);
+    if bare.len() == value.trim().len() {
+        value
+    } else {
+        bare
     }
-    let mut length = 0;
-    let end = value.char_indices().find(|(_, letter)| {
-        length += letter.len_utf16();
-        length > limit
-    });
-    end.and_then(|(at, _)| value.get(..at)).unwrap_or(value)
 }
 
 impl ApplicationSheet {
@@ -141,23 +130,30 @@ impl ApplicationSheet {
                     .placeholder(hint)
                     .default_value(value)
             });
+            if is_link(field) {
+                limit::follow(&state, cx);
+            } else {
+                limit::set(&state, TEXT_MAX, window, cx);
+            }
             let events = cx.subscribe_in(&state, window, move |this, state, event, window, cx| {
-                let typed = matches!(event, InputEvent::Change);
-                if typed {
-                    let value = state.read(cx).value().to_string();
-                    let fits = this.typed(field, &value, window, cx);
-                    if fits != value {
-                        state.update(cx, |state, cx| state.set_value(fits, window, cx));
-                    }
+                if matches!(event, InputEvent::Change) {
+                    let value = state.read(cx).value();
+                    let fits = if is_link(field) {
+                        address(&value)
+                    } else {
+                        &value
+                    };
+                    this.typed(field, fits, window, cx);
+                    state.update(cx, |state, cx| limit::correct(state, fits, window, cx));
                 }
                 this.left(field, event, window, cx);
             });
             this.events.push(events);
             this.lines.push((field, state));
         }
-        for (field, rows, hint) in [
-            (FormField::PostingText, 10, ""),
-            (FormField::Notes, 12, text::NOTES_HERE),
+        for (field, rows, hint, most) in [
+            (FormField::PostingText, 10, "", POSTING_MAX),
+            (FormField::Notes, 12, text::NOTES_HERE, NOTES_MAX),
         ] {
             let value = place(&mut this.values, field).clone();
             let state = cx.new(|cx| {
@@ -166,13 +162,11 @@ impl ApplicationSheet {
                     .placeholder(hint)
                     .default_value(value)
             });
+            limit::set(&state, most, window, cx);
             let events = cx.subscribe_in(&state, window, move |this, state, event, window, cx| {
                 if matches!(event, InputEvent::Change) {
-                    let value = state.read(cx).value().to_string();
-                    let fits = this.typed(field, &value, window, cx);
-                    if fits != value {
-                        state.update(cx, |state, cx| state.set_value(fits, window, cx));
-                    }
+                    let value = state.read(cx).value();
+                    this.typed(field, &value, window, cx);
                 }
             });
             this.events.push(events);
@@ -193,31 +187,18 @@ impl ApplicationSheet {
         }
     }
 
-    /// Takes what the person typed, and gives what the field may hold of it.
     fn typed(
         &mut self,
         field: FormField,
         value: &str,
         window: &mut Window,
         cx: &mut Context<Self>,
-    ) -> String {
-        let fits = if is_link(field) {
-            without_scheme(value)
-        } else {
-            cut(value, limit(field))
-        };
-        let fits = if is_link(field) && fits.len() == value.trim().len() {
-            // A space at an end stays while the person types.
-            value
-        } else {
-            fits
-        };
+    ) {
         let old = place(&mut self.values, field);
-        if old != fits {
-            fits.clone_into(old);
+        if old != value {
+            value.clone_into(old);
             self.edited(window, cx);
         }
-        fits.to_owned()
     }
 
     fn left(
@@ -232,7 +213,8 @@ impl ApplicationSheet {
                 self.touched.push(field);
                 cx.notify();
             }
-            InputEvent::PressEnter { .. } => {
+            // With nothing new to save, a save only gives it a new edit time.
+            InputEvent::PressEnter { .. } if self.is_new() || self.is_dirty() => {
                 self.save(window, cx);
             }
             _ => {}
@@ -260,7 +242,7 @@ impl ApplicationSheet {
         self.timer = Some(cx.spawn_in(window, async move |this, cx| {
             cx.background_executor().timer(PAUSE).await;
             this.update_in(cx, |this, window, cx| {
-                if this.values.has_name() {
+                if this.values.has_name() && this.is_dirty() {
                     this.save(window, cx);
                 }
             })
@@ -328,11 +310,19 @@ impl ApplicationSheet {
         }
     }
 
+    /// The values as they were read or written last.
+    fn start(&self) -> ApplicationForm {
+        ApplicationForm::of(self.written.as_ref().unwrap_or(&self.draft))
+    }
+
+    fn is_dirty(&self) -> bool {
+        self.changed && self.values != self.start()
+    }
+
     /// Runs as the sheet closes. What the person typed is kept.
     pub fn leave(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.timer = None;
-        let start = ApplicationForm::of(self.written.as_ref().unwrap_or(&self.draft));
-        if !self.changed || self.values == start {
+        if !self.is_dirty() {
             return;
         }
         if !self.values.has_name() {
@@ -340,7 +330,7 @@ impl ApplicationSheet {
             return;
         }
         let mut dropped = false;
-        let mut old = start;
+        let mut old = self.start();
         for (field, problem) in self.values.problems() {
             if problem == FormProblem::NotWebAddress {
                 let before = place(&mut old, field).clone();
@@ -364,18 +354,5 @@ impl ApplicationSheet {
         self.library.update(cx, |library, cx| {
             library.delete_application(&written, window, cx);
         });
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::cut;
-
-    #[test]
-    fn a_long_text_is_cut_between_two_letters() {
-        assert_eq!(cut("abc", 3), "abc");
-        assert_eq!(cut("abcd", 3), "abc");
-        assert_eq!(cut("a👩b", 2), "a");
-        assert_eq!(cut("a👩b", 3), "a👩");
     }
 }

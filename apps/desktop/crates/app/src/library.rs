@@ -30,7 +30,7 @@ use lanjut_core::templates::Template;
 
 use crate::copy::{self, library as text};
 use crate::ui::{self, Look};
-use crate::{avatar, download, files, problems, theme};
+use crate::{avatar, download, files, limit, problems, theme};
 
 const ACTIVE: &str = "activeProfile";
 const LAYOUT: &str = "libraryView";
@@ -310,6 +310,7 @@ impl LibraryView {
                 .placeholder(copy::rename::PLACEHOLDER)
                 .default_value(title)
         });
+        limit::set(&input, files::TITLE_MAX, window, cx);
         let (view, id) = (cx.entity(), resume.id.clone());
         let (tried, was) = (Rc::new(Cell::new(false)), resume.title.clone());
         window.open_dialog(cx, move |dialog, _, cx| {

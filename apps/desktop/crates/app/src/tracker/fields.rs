@@ -21,7 +21,7 @@ use crate::copy::tracker as text;
 use crate::library::shown_title;
 use crate::menu::{self, Menu};
 use crate::ui::{self, Look};
-use crate::{icons, theme};
+use crate::{icons, limit, theme};
 
 /// The terms of one group that show.
 const SHOWN: usize = 15;
@@ -303,7 +303,9 @@ impl ApplicationSheet {
         let Some((_, state)) = self.long.iter().find(|(at, _)| *at == field) else {
             return div().into_any_element();
         };
+        let pasted = state.clone();
         Textarea::new(state)
+            .on_paste(move |text, window, cx| limit::paste(&pasted, text, window, cx))
             .aria_label(label)
             .rounded(px(ui::RADIUS_MD))
             .border_color(cx.theme().input)

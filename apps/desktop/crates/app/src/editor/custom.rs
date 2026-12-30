@@ -10,7 +10,7 @@ use lanjut_core::edit;
 use super::{Editor, Part};
 use crate::copy::editor::custom as text;
 use crate::ui::{self, Look};
-use crate::{copy, theme};
+use crate::{copy, limit, theme};
 
 const LONGEST: usize = 50;
 
@@ -59,6 +59,7 @@ impl Editor {
                 .placeholder(text::NAME_PLACEHOLDER)
                 .default_value(before)
         });
+        limit::set(&input, LONGEST, window, cx);
         input.update(cx, |input, cx| input.focus(window, cx));
         let (title, hint, icon, done) = if id.is_some() {
             (

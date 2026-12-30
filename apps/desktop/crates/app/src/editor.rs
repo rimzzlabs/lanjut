@@ -45,6 +45,7 @@ use lanjut_core::store::{SaveError, Store};
 
 use crate::conflict::Kind;
 use crate::field::Field;
+use crate::limit;
 use crate::preview::Preview;
 use crate::rich::{RichEvent, RichField};
 
@@ -328,6 +329,11 @@ impl Editor {
                 .placeholder(placeholder)
                 .default_value(text)
         });
+        match &field {
+            Field::ContactLabel(_) => limit::set(&state, lanjut_core::links::LABEL_MAX, window, cx),
+            Field::Color(_) => limit::set(&state, "#rrggbb".len(), window, cx),
+            _ => limit::follow(&state, cx),
+        }
         let target = field.clone();
         let subscription =
             cx.subscribe_in(&state, window, move |this, state, event, window, cx| {
@@ -336,9 +342,15 @@ impl Editor {
                         let text = state.read(cx).value().to_string();
                         let write = |resume: &mut Resume| target.write(resume, &text);
                         let edited = this.session.edit(Instant::now(), write);
-                        // Only the digits of a number stay.
-                        if matches!(target, Field::Header("phone")) {
-                            this.refresh_inputs(window, cx);
+                        // Only the digits of a number stay, and a pasted address
+                        // can move a link to its platform.
+                        if matches!(target, Field::Header("phone") | Field::LinkUrl(_))
+                            && !target.agrees(this.resume(), &text)
+                            && let Some(shown) = target.read(this.resume())
+                        {
+                            state.update(cx, |state, cx| {
+                                limit::correct(state, &shown, window, cx);
+                            });
                         }
                         if edited {
                             this.changed(cx);

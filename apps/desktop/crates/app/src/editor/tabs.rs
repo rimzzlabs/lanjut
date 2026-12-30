@@ -20,7 +20,7 @@ use crate::copy::editor::tabs as text;
 use crate::menu::{self, ContextMenu, Row};
 use crate::popup::Popup;
 use crate::ui::{self, Look};
-use crate::{copy, icons, theme, when};
+use crate::{copy, icons, limit, theme, when};
 
 /// The list has a search field when it holds more résumés than this.
 const SEARCH_FROM: usize = 7;
@@ -141,6 +141,7 @@ impl Editor {
         };
         let title = self.title_of_tab(tab);
         let input = cx.new(|cx| InputState::new(window, cx).default_value(title));
+        limit::set(&input, crate::files::TITLE_MAX, window, cx);
         input.update(cx, |input, cx| {
             input.focus(window, cx);
             input.select_all(window, cx);

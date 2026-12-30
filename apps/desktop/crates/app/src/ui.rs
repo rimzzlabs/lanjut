@@ -16,7 +16,7 @@ use gpui_component::{
     v_flex,
 };
 
-use crate::{icons, theme};
+use crate::{icons, limit, theme};
 
 /// `rounded-md`, `rounded-lg`, and `rounded-xl` of the web app.
 pub const RADIUS_MD: f32 = 12.8;
@@ -374,7 +374,9 @@ pub fn segmented(
 
 /// A text field of the web app: 36px high, with the corners of a button.
 pub fn field(state: &Entity<InputState>, label: impl Into<SharedString>, cx: &App) -> Input {
+    let pasted = state.clone();
     let input = Input::new(state)
+        .on_paste(move |text, window, cx| limit::paste(&pasted, text, window, cx))
         .aria_label(label)
         .rounded(px(RADIUS_MD))
         .border_color(cx.theme().input)

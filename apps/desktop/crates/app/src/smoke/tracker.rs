@@ -16,7 +16,7 @@ impl Smoke {
         })
     }
 
-    fn stored_jobs(&self) -> Check<Vec<Application>> {
+    pub(super) fn stored_jobs(&self) -> Check<Vec<Application>> {
         let library = Store::open(&self.folder)
             .and_then(|store| store.load())
             .map_err(text)?;
@@ -26,7 +26,7 @@ impl Smoke {
             .collect())
     }
 
-    async fn sheet(
+    pub(super) async fn sheet(
         &self,
         id: Option<&str>,
         name: &str,
@@ -43,7 +43,7 @@ impl Smoke {
         .ok_or_else(|| "the sheet of an application did not open".into())
     }
 
-    fn fill_in(
+    pub(super) fn fill_in(
         &self,
         form: &Entity<ApplicationSheet>,
         field: FormField,
@@ -74,7 +74,7 @@ impl Smoke {
         self.update(cx, |workspace, _, cx| workspace.read(cx).sheet.is_some())
     }
 
-    fn shut(&self, cx: &mut AsyncApp) -> Check {
+    pub(super) fn shut(&self, cx: &mut AsyncApp) -> Check {
         self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |workspace, cx| workspace.close_sheet(window, cx));
         })
