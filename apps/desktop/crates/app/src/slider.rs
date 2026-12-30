@@ -21,6 +21,25 @@ impl Render for Thumb {
     }
 }
 
+/// The width of the thumb. It stays inside the ends of the track.
+const THUMB: f32 = 16.0;
+const WIDTH: f32 = 136.0;
+/// What Page Up, Page Down, and Shift with an arrow add, as in the web app.
+const BIG_STEP: f64 = 10.0;
+
+/// Trims the noise of a stepped value.
+fn shown(value: f64) -> String {
+    ((value * 100.0).round() / 100.0).to_string()
+}
+
+/// Where the slider is, and how far from the middle of its thumb the pointer
+/// holds it.
+#[derive(Default)]
+struct Hold {
+    bounds: Cell<Bounds<Pixels>>,
+    grab: Cell<f32>,
+}
+
 type Change = Rc<dyn Fn(f64, &mut Window, &mut App)>;
 
 #[derive(Clone, Copy)]
@@ -41,6 +60,23 @@ impl Scale {
         // Steps of 0.05 leave noise far behind the point.
         let value = ((self.low + steps * self.step) * 1000.0).round() / 1000.0;
         value.clamp(self.low, self.high)
+    }
+
+    /// Where the middle of the thumb is on a slider of this width.
+    fn thumb(self, value: f64, width: f32) -> f32 {
+        THUMB / 2.0 + self.share(value) * (width - THUMB)
+    }
+
+    /// The value with the middle of the thumb at `x`.
+    fn under(self, x: f32, width: f32) -> f64 {
+        self.at(f64::from((x - THUMB / 2.0) / (width - THUMB).max(1.0)))
+    }
+
+    /// How far from its middle a press at `x` takes the thumb, or nothing for
+    /// a press on the track.
+    fn grab(self, value: f64, x: f32, width: f32) -> Option<f32> {
+        let from = x - self.thumb(value, width);
+        (from.abs() <= THUMB / 2.0 + 0.01).then_some(from)
     }
 
     fn share(self, value: f64) -> f32 {
@@ -65,22 +101,21 @@ pub fn slider(
         .clone();
     let place = window
         .use_keyed_state(SharedString::from(format!("{id}-place")), cx, |_, _| {
-            Rc::new(Cell::new(Bounds::<Pixels>::default()))
+            Rc::new(Hold::default())
         })
         .read(cx)
         .clone();
     let move_to = {
         let change = change.clone();
-        move |x: Pixels, bounds: Bounds<Pixels>, window: &mut Window, cx: &mut App| {
-            let share = (x - bounds.left()) / bounds.size.width.max(px(1.0));
-            let next = scale.at(f64::from(share));
+        move |x: f32, width: Pixels, window: &mut Window, cx: &mut App| {
+            let next = scale.under(x, width.into());
             if (next - value).abs() > f64::EPSILON {
                 change(next, window, cx);
             }
         }
     };
     let (pressed, dragged) = (move_to.clone(), move_to);
-    let (measured, handle) = (place.clone(), focus.clone());
+    let (measured, held, handle) = (place.clone(), place.clone(), focus.clone());
     let focused = focus.is_focused(window);
     let share = scale.share(value);
     let blue = cx.theme().primary;
@@ -89,25 +124,39 @@ pub fn slider(
         .aria_label(label)
         .track_focus(&focus)
         .relative()
-        .w(px(136.0))
+        .w(px(WIDTH))
         .h(px(16.0))
         .flex_none()
         .on_mouse_down(MouseButton::Left, move |event, window, cx| {
             handle.focus(window, cx);
-            pressed(event.position.x, place.get(), window, cx);
+            let bounds = place.bounds.get();
+            let x = f32::from(event.position.x - bounds.left());
+            let grab = scale.grab(value, x, bounds.size.width.into());
+            place.grab.set(grab.unwrap_or(0.0));
+            if grab.is_none() {
+                pressed(x, bounds.size.width, window, cx);
+            }
         })
         .on_drag(Thumb(id.into()), |thumb, _, _, cx| {
             gpui::AppContext::new(cx, |_| Thumb(thumb.0.clone()))
         })
         .on_drag_move(move |event: &DragMoveEvent<Thumb>, window, cx| {
             if event.drag(cx).0 == id {
-                dragged(event.event.position.x, event.bounds, window, cx);
+                let x = f32::from(event.event.position.x - event.bounds.left());
+                dragged(x - held.grab.get(), event.bounds.size.width, window, cx);
             }
         })
         .on_key_down(move |event, window, cx| {
+            let step = if event.keystroke.modifiers.shift {
+                BIG_STEP
+            } else {
+                scale.step
+            };
             let next = match event.keystroke.key.as_str() {
-                "left" | "down" => value - scale.step,
-                "right" | "up" => value + scale.step,
+                "left" | "down" => value - step,
+                "right" | "up" => value + step,
+                "pageup" => value + BIG_STEP,
+                "pagedown" => value - BIG_STEP,
                 "home" => scale.low,
                 "end" => scale.high,
                 _ => return,
@@ -116,9 +165,12 @@ pub fn slider(
             change(scale.snap(next), window, cx);
         })
         .child(
-            canvas(move |bounds, _, _| measured.set(bounds), |_, (), _, _| {})
-                .absolute()
-                .size_full(),
+            canvas(
+                move |bounds, _, _| measured.bounds.set(bounds),
+                |_, (), _, _| {},
+            )
+            .absolute()
+            .size_full(),
         )
         .child(
             div()
@@ -128,7 +180,13 @@ pub fn slider(
                 .h(px(6.0))
                 .rounded_full()
                 .bg(cx.theme().muted)
-                .child(div().h_full().w(relative(share)).rounded_full().bg(blue)),
+                .child(
+                    div()
+                        .h_full()
+                        .w(px(scale.thumb(value, WIDTH)))
+                        .rounded_full()
+                        .bg(blue),
+                ),
         )
         .child(
             // The thumb stays inside the ends of the track.
@@ -136,26 +194,94 @@ pub fn slider(
                 .absolute()
                 .left_0()
                 .right_0()
-                .mr(px(16.0))
+                .mr(px(THUMB))
                 .h_full()
                 .child(
                     div()
                         .absolute()
                         .left(relative(share))
-                        .size(px(16.0))
+                        .size(px(THUMB))
                         .rounded_full()
                         .border_1()
                         .border_color(blue)
                         .bg(gpui::white())
                         .shadow(ui::shadow_xs())
-                        .when(focused, |this| this.shadow(ui::focus_ring(cx))),
+                        .when(focused, |this| {
+                            this.shadow(ui::focus_ring(cx)).child(bubble(value, cx))
+                        }),
                 ),
+        )
+}
+
+/// The value over the thumb while the slider has the focus.
+fn bubble(value: f64, cx: &App) -> impl IntoElement + use<> {
+    div()
+        .absolute()
+        .left(px(-24.0))
+        .bottom(px(THUMB + 4.0))
+        .w(px(THUMB + 46.0))
+        .flex()
+        .justify_center()
+        .child(
+            div()
+                .px(px(6.0))
+                .py(px(2.0))
+                .rounded(px(ui::RADIUS_MD))
+                .bg(cx.theme().foreground)
+                .text_color(cx.theme().background)
+                .text_size(px(11.0))
+                .line_height(px(11.0))
+                .font_weight(gpui::FontWeight::MEDIUM)
+                .child(shown(value)),
         )
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const PERCENT: Scale = Scale {
+        low: 0.0,
+        high: 100.0,
+        step: 1.0,
+    };
+
+    #[test]
+    fn a_press_on_the_thumb_takes_it_where_it_is() {
+        for value in [0.0, 1.0, 37.0, 50.0, 99.0, 100.0] {
+            let middle = PERCENT.thumb(value, WIDTH);
+            assert!((8.0..=128.0).contains(&middle));
+            for offset in [-8.0, -3.0, 0.0, 5.0, 8.0] {
+                let grab = PERCENT.grab(value, middle + offset, WIDTH);
+                let grab = grab.expect("the thumb is 16 pixels wide");
+                let held = middle + offset - grab;
+                assert_eq!(PERCENT.under(held, WIDTH), value, "{value} at {offset}");
+                let moved = PERCENT.under(held + 12.0, WIDTH);
+                assert_eq!(moved, (value + 10.0).min(100.0));
+            }
+        }
+    }
+
+    #[test]
+    fn a_press_on_the_track_brings_the_thumb_under_the_pointer() {
+        assert_eq!(PERCENT.grab(0.0, 68.0, WIDTH), None);
+        let places = [
+            (0.0, 0.0),
+            (8.0, 0.0),
+            (68.0, 50.0),
+            (128.0, 100.0),
+            (136.0, 100.0),
+        ];
+        for (x, value) in places {
+            assert_eq!(PERCENT.under(x, WIDTH), value, "{x}");
+        }
+    }
+
+    #[test]
+    fn the_number_over_the_thumb_has_no_noise() {
+        assert_eq!(shown(56.0), "56");
+        assert_eq!(shown(1.0500001), "1.05");
+    }
 
     #[test]
     fn a_slider_stops_at_its_steps_and_its_ends() {

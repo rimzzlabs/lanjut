@@ -7,7 +7,7 @@ mod custom;
 mod dates;
 mod desk;
 mod document;
-mod drag;
+pub(crate) mod drag;
 mod entries;
 mod grid;
 mod layout;
@@ -17,11 +17,12 @@ mod panel;
 mod paste;
 mod photo;
 mod saving;
+mod scroll;
 mod styling;
 mod tab_keys;
 mod tabs;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -138,17 +139,20 @@ pub struct Editor {
     resizing: bool,
     panel_scroll: ScrollHandle,
     readiness_open: bool,
-    /// The date menu that is open: its entry, and whether it is the end date.
-    date_open: Option<(String, bool)>,
-    /// Whether that menu opens over its button, and not under it.
-    date_above: bool,
+    date_open: Option<dates::Open>,
     /// What a row that is dragged goes over.
     drop: Option<(String, String)>,
+    /// Whether the keyboard moves that row, and not the pointer.
+    carried: bool,
+    /// What the panel scrolls to when it draws next.
+    aim: scroll::Aim,
     pub(crate) document: Option<DocumentTab>,
     leftovers: leftovers::Leftovers,
     pub(crate) tabs: tabs::Tabs,
     /// The address that a link had on each platform, by its id.
     link_memory: HashMap<(String, &'static str), String>,
+    /// The links whose field the person left once. Only these show an error.
+    pub(crate) left_links: HashSet<String>,
     /// The photo as an image, with the text that it was read from.
     photo: Option<(String, Arc<Image>)>,
     pub(crate) code: code::Code,
@@ -193,12 +197,14 @@ impl Editor {
             panel_scroll: ScrollHandle::new(),
             readiness_open: false,
             date_open: None,
-            date_above: false,
             drop: None,
+            carried: false,
+            aim: scroll::Aim::default(),
             document: None,
             leftovers: leftovers::Leftovers::default(),
             tabs: tabs::Tabs::default(),
             link_memory: HashMap::new(),
+            left_links: HashSet::new(),
             photo: None,
             code: code::Code::default(),
             hold: Hold::None,
@@ -440,7 +446,12 @@ impl Editor {
                             }
                         }
                     }
-                    InputEvent::Blur => this.session.end_step(),
+                    InputEvent::Blur => {
+                        this.session.end_step();
+                        if let Field::LinkUrl(id) = &target {
+                            this.left_links.insert(id.clone());
+                        }
+                    }
                     InputEvent::PressEnter { .. } => cx.emit(EditorEvent::Enter),
                     _ => {}
                 }
@@ -508,6 +519,7 @@ impl Editor {
         self.readiness_open = false;
         self.document = None;
         self.code = code::Code::default();
+        self.left_links.clear();
         self.link_memory.clear();
         self.state = SaveState::Rest;
         self.conflict = None;

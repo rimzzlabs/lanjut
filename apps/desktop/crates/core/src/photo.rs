@@ -27,13 +27,27 @@ pub fn square(data_url: &str) -> Option<image::RgbaImage> {
     Some(photo.crop_imm(x, y, side, side).to_rgba8())
 }
 
+/// An image as a browser shows it. A phone saves the picture as its sensor saw
+/// it, with a note that says how to turn it.
+fn upright(bytes: &[u8]) -> Option<image::DynamicImage> {
+    use image::ImageDecoder as _;
+    let reader = image::ImageReader::new(std::io::Cursor::new(bytes));
+    let mut decoder = reader.with_guessed_format().ok()?.into_decoder().ok()?;
+    let turn = decoder.orientation();
+    let mut photo = image::DynamicImage::from_decoder(decoder).ok()?;
+    if let Ok(turn) = turn {
+        photo.apply_orientation(turn);
+    }
+    Some(photo)
+}
+
 const SIDE: u32 = 256;
 const QUALITY: u8 = 85;
 
 /// An image file as the photo of a résumé: a square of 256px on white, as a
 /// JPEG data URL. Nothing for a file that is no image.
 pub fn from_file(bytes: &[u8]) -> Option<String> {
-    let photo = image::load_from_memory(bytes).ok()?;
+    let photo = upright(bytes)?;
     let side = photo.width().min(photo.height());
     let x = (photo.width() - side) / 2;
     let y = (photo.height() - side) / 2;

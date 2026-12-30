@@ -39,6 +39,7 @@ const fn icon_of(kind: Option<SectionKind>) -> &'static str {
 
 fn title_of(section: &Section) -> SharedString {
     match section.kind() {
+        Some(SectionKind::Custom) if section.title.trim().is_empty() => text::custom::BLANK.into(),
         Some(SectionKind::Custom) | None => section.title.clone().into(),
         Some(kind) => text::section(kind).title.into(),
     }
@@ -64,6 +65,7 @@ impl Editor {
             }
         }
         self.part = part;
+        self.left_links.clear();
         self.date_open = None;
         cx.notify();
     }
@@ -72,7 +74,11 @@ impl Editor {
     pub fn jump(&mut self, target: Target, cx: &mut Context<Self>) {
         self.readiness_open = false;
         let part = match target {
-            Target::Styling => return self.show_tab(Tab::Styling, cx),
+            // The one check there is about the contact labels.
+            Target::Styling => {
+                self.show_tab(Tab::Styling, cx);
+                return self.scroll_to(super::styling::LABELS, true, cx);
+            }
             Target::Personal => Some(Part::Personal),
             Target::Section(kind) => {
                 let section = self.resume().section_of(kind);
@@ -211,7 +217,9 @@ impl Editor {
         let title = title_of(section);
         let target = kind.map(Target::Section);
         let head = self.head(part, icon_of(kind), title.clone(), target, hidden, cx);
-        let form = open.then(|| self.section_form(section, window, cx));
+        // A row on its way shows its head only.
+        let form = (open && !self.is_dragged(&section.id, cx))
+            .then(|| self.section_form(section, window, cx));
         let id = section.id.clone();
         let (icon, label) = if hidden {
             ("eye-closed", text::SHOW)
@@ -237,7 +245,7 @@ impl Editor {
             );
         let group = SharedString::from(format!("section-{}", section.id));
         let grip = is_movable(section).then(|| {
-            Self::drags(
+            let handle = Self::takes_keys(
                 div()
                     .id("grip")
                     .absolute()
@@ -255,15 +263,17 @@ impl Editor {
                     .child(ui::quiet_icon("dots-six-vertical", cx)),
                 SECTIONS,
                 &section.id,
-                title,
+                text::REORDER_SECTION,
                 cx,
-            )
+            );
+            Self::drags(handle, SECTIONS, &section.id, title, cx)
         });
         let item = Self::item(open, head, form, cx)
             .id(group.clone())
             .group(group)
             .child(tools)
             .children(grip)
+            .child(self.anchor(&section.id))
             .when(self.is_dragged(&section.id, cx), |this| this.opacity(0.4));
         if is_movable(section) {
             Self::makes_room(item, SECTIONS, &section.id, cx)

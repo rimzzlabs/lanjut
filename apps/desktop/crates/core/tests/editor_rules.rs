@@ -115,7 +115,6 @@ fn an_entry_goes_to_its_place_when_its_dates_change() {
     let section = resume.section_of(SectionKind::Experience).unwrap().clone();
     let first = section.entries[0].id.clone();
     lanjut_core::edit::set_plain(&mut resume, (&section.id, &first), "endDate", "Jan 1990");
-    sections::place_by_date(&mut resume, &section.id, &first);
     let entries = &resume.section_of(SectionKind::Experience).unwrap().entries;
     assert_eq!(entries.last().unwrap().id, first);
 }
@@ -174,4 +173,54 @@ fn a_photo_is_a_small_square_and_another_file_is_refused() {
     assert_eq!(square.dimensions(), (256, 256));
     assert_eq!(square.get_pixel(9, 9).0, [255; 4]);
     assert_eq!(lanjut_core::photo::from_file(b"text"), None);
+}
+
+/// A JPEG with a color in each quarter, and the note of a camera on how to
+/// turn it.
+fn turned(orientation: u8) -> Vec<u8> {
+    let quarters = image::RgbImage::from_fn(64, 64, |x, y| {
+        image::Rgb(match (x < 32, y < 32) {
+            (true, true) => [255, 0, 0],
+            (false, true) => [0, 255, 0],
+            (true, false) => [0, 0, 255],
+            (false, false) => [255, 255, 255],
+        })
+    });
+    let mut jpeg = Vec::new();
+    quarters
+        .write_to(
+            &mut std::io::Cursor::new(&mut jpeg),
+            image::ImageFormat::Jpeg,
+        )
+        .unwrap();
+    let mut note = b"Exif\0\0MM\0\x2a\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01".to_vec();
+    note.extend([0, orientation, 0, 0, 0, 0, 0, 0]);
+    let size = u16::try_from(note.len() + 2).unwrap().to_be_bytes();
+    let mut file = jpeg[..2].to_vec();
+    file.extend([0xff, 0xe1]);
+    file.extend(size);
+    file.extend(note);
+    file.extend(&jpeg[2..]);
+    file
+}
+
+#[test]
+fn a_photo_from_a_phone_stands_upright() {
+    // The colors at the top left and the top right after each turn.
+    let tops = ["rg", "gr", "wb", "bw", "rb", "br", "wg", "gw"];
+    for (orientation, top) in (1..).zip(tops) {
+        let photo = lanjut_core::photo::from_file(&turned(orientation)).unwrap();
+        let square = lanjut_core::photo::square(&photo).unwrap();
+        let name = |x| match square.get_pixel(x, 64).0.map(|channel| channel > 127) {
+            [true, false, false, _] => 'r',
+            [false, true, false, _] => 'g',
+            [false, false, true, _] => 'b',
+            _ => 'w',
+        };
+        assert_eq!(
+            String::from_iter([name(64), name(192)]),
+            top,
+            "{orientation}"
+        );
+    }
 }

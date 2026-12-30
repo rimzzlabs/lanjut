@@ -2,14 +2,16 @@
 //! and the résumé changes when the row lands.
 
 use gpui::{
-    AppContext as _, Context, Div, DragMoveEvent, InteractiveElement, IntoElement,
+    AppContext as _, Context, Div, DragMoveEvent, InteractiveElement, IntoElement, KeyDownEvent,
     ParentElement as _, Render, SharedString, Stateful, StatefulInteractiveElement as _,
     Styled as _, Window, div, px,
 };
 use gpui_component::ActiveTheme as _;
 use lanjut_core::sections;
 
+use super::entries::Place;
 use super::{Editor, EditorEvent};
+use crate::copy::editor as text;
 use crate::{theme, ui};
 
 /// The list of the sections, and the one of the tabs. Every other list has the
@@ -54,16 +56,20 @@ fn landed(mut ids: Vec<String>, dragged: &str, over: &str) -> Vec<String> {
 }
 
 impl Editor {
+    fn is_moving(&self, cx: &Context<Self>) -> bool {
+        self.carried || cx.has_active_drag()
+    }
+
     /// The order to draw a list in while one of its rows is on its way.
     pub(super) fn drawn_order(&self, ids: Vec<String>, cx: &Context<Self>) -> Vec<String> {
         match &self.drop {
-            Some((dragged, over)) if cx.has_active_drag() => landed(ids, dragged, over),
+            Some((dragged, over)) if self.is_moving(cx) => landed(ids, dragged, over),
             _ => ids,
         }
     }
 
     pub(super) fn is_dragged(&self, id: &str, cx: &Context<Self>) -> bool {
-        cx.has_active_drag() && self.drop.as_ref().is_some_and(|(dragged, _)| dragged == id)
+        self.is_moving(cx) && self.drop.as_ref().is_some_and(|(dragged, _)| dragged == id)
     }
 
     /// Lets a handle, or a whole row, start the move of a row.
@@ -82,6 +88,7 @@ impl Editor {
         let editor = cx.entity();
         handle.on_drag(row, move |row, _, _, cx| {
             editor.update(cx, |this, _| {
+                this.carried = false;
                 this.drop = Some((row.id.clone(), row.id.clone()));
             });
             cx.new(|_| row.clone())
@@ -115,32 +122,122 @@ impl Editor {
     /// Ends the move when the row lands anywhere in its list.
     pub(super) fn takes_drops<E: InteractiveElement>(list: E, cx: &Context<Self>) -> E {
         list.on_drop(cx.listener(|this, row: &Row, window, cx| {
-            let Some((dragged, over)) = this.drop.take() else {
-                return;
-            };
-            cx.notify();
-            if dragged == over || dragged != row.id {
-                return;
-            }
-            match row.list.as_str() {
-                TABS => cx.emit(EditorEvent::Move(dragged, over)),
-                SECTIONS => this.change(window, cx, |resume| {
-                    sections::move_to(resume, &dragged, &over);
-                }),
-                section => this.change(window, cx, |resume| {
-                    sections::move_entry(resume, section, &dragged, &over);
-                }),
-            }
+            this.land(&row.list, &row.id, window, cx);
         }))
+    }
+
+    /// Puts the row `id` where it is over now.
+    fn land(&mut self, list: &str, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.carried = false;
+        cx.notify();
+        let Some((dragged, over)) = self.drop.take() else {
+            return;
+        };
+        if dragged == over || dragged != id {
+            return;
+        }
+        match list {
+            TABS => cx.emit(EditorEvent::Move(dragged, over)),
+            SECTIONS => self.change(window, cx, |resume| {
+                sections::move_to(resume, &dragged, &over);
+            }),
+            section => self.change(window, cx, |resume| {
+                sections::move_entry(resume, section, &dragged, &over);
+            }),
+        }
+    }
+
+    /// The rows of a list that can take another place.
+    fn movable(&self, list: &str) -> Vec<String> {
+        let sections = &self.resume().sections;
+        if list == SECTIONS {
+            let movable = sections
+                .iter()
+                .filter(|section| sections::is_movable(section));
+            return movable.map(|section| section.id.clone()).collect();
+        }
+        let section = sections.iter().find(|section| section.id == list);
+        let entries = section.map_or(&[][..], |section| &section.entries);
+        entries.iter().map(|entry| entry.id.clone()).collect()
+    }
+
+    /// Space or Enter picks a row up and puts it down, the arrows move it, and
+    /// Escape brings it back.
+    pub(crate) fn on_grip_key(
+        &mut self,
+        list: &str,
+        id: &str,
+        event: &KeyDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let own = self.drop.as_ref().filter(|(dragged, _)| dragged == id);
+        let over = own.filter(|_| self.carried).map(|(_, over)| over.clone());
+        match (event.keystroke.key.as_str(), over) {
+            ("space" | "enter", None) => {
+                self.carried = true;
+                self.drop = Some((id.to_owned(), id.to_owned()));
+            }
+            // A Tab puts the row down too, and then goes on.
+            ("tab", Some(_)) => return self.land(list, id, window, cx),
+            ("space" | "enter", Some(_)) => self.land(list, id, window, cx),
+            ("escape", Some(_)) => self.put_back(cx),
+            (key @ ("up" | "down"), Some(over)) => {
+                let ids = self.movable(list);
+                let at = ids.iter().position(|other| *other == over);
+                let to = at.and_then(|at| {
+                    if key == "up" {
+                        at.checked_sub(1)
+                    } else {
+                        Some(at + 1)
+                    }
+                });
+                if let Some(next) = to.and_then(|to| ids.get(to)) {
+                    self.drop = Some((id.to_owned(), next.clone()));
+                    self.scroll_to(id, false, cx);
+                }
+            }
+            _ => return,
+        }
+        cx.stop_propagation();
+        cx.notify();
+    }
+
+    /// Lets go of a row that the keyboard holds, and moves nothing.
+    fn put_back(&mut self, cx: &mut Context<Self>) {
+        if std::mem::take(&mut self.carried) {
+            self.drop = None;
+            cx.notify();
+        }
+    }
+
+    /// Lets the keyboard move the row of this handle.
+    pub(super) fn takes_keys(
+        handle: Stateful<Div>,
+        list: &str,
+        id: &str,
+        label: &'static str,
+        cx: &Context<Self>,
+    ) -> Stateful<Div> {
+        let (list, id) = (list.to_owned(), id.to_owned());
+        handle
+            .role(gpui::Role::Button)
+            .aria_label(label)
+            .tab_index(0)
+            .focus_visible(|this| this.opacity(1.0).shadow(ui::focus_ring(cx)))
+            .on_key_down(cx.listener(move |this, event, window, cx| {
+                this.on_grip_key(&list, &id, event, window, cx);
+            }))
+            .on_mouse_down_out(cx.listener(|this, _, _, cx| this.put_back(cx)))
     }
 
     /// The grip of a row, as a 24px square.
     pub(super) fn grip(
-        list: &str,
-        id: &str,
+        place: Place<'_>,
         label: impl Into<SharedString>,
         cx: &Context<Self>,
     ) -> Stateful<Div> {
+        let (list, id) = (place.section, place.entry);
         let handle = div()
             .id(SharedString::from(format!("grip-{id}")))
             .size(px(32.0))
@@ -148,8 +245,10 @@ impl Editor {
             .flex()
             .items_center()
             .justify_center()
+            .rounded(px(ui::RADIUS_MD))
             .cursor_grab()
             .child(ui::quiet_icon("dots-six-vertical", cx));
+        let handle = Self::takes_keys(handle, list, id, text::reorder(place.kind), cx);
         Self::drags(handle, list, id, label, cx)
     }
 }

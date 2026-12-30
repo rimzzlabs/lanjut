@@ -46,8 +46,10 @@ impl Editor {
             return;
         }
         // Each platform of a row remembers what it held.
-        let before = (id.to_owned(), link.platform);
-        self.link_memory.insert(before, link.url.clone());
+        if !link.url.trim().is_empty() {
+            let before = (id.to_owned(), link.platform);
+            self.link_memory.insert(before, link.url.clone());
+        }
         let known = self.link_memory.get(&(id.to_owned(), platform)).cloned();
         let url = known.unwrap_or_else(|| links::switched(&link, platform));
         self.change(window, cx, |resume| {
@@ -118,8 +120,7 @@ impl Editor {
         } else {
             prefix.to_owned()
         };
-        let focused = gpui::Focusable::focus_handle(state.read(cx), cx).is_focused(window);
-        let wrong = !focused && links::is_unusable(link);
+        let wrong = self.left_links.contains(&link.id) && links::is_unusable(link);
         let input = ui::prefixed(ui::field(&state, text::address(name), cx), shown, cx)
             .when(wrong, |this| this.border_color(cx.theme().danger));
         let id = link.id.clone();

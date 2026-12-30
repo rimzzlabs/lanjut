@@ -289,7 +289,20 @@ pub mod dates {
     ];
 }
 
+pub const REORDER_SECTION: &str = "Reorder section";
+
+/// The name of the grip of an entry.
+pub const fn reorder(kind: SectionKind) -> &'static str {
+    match kind {
+        SectionKind::Skills => "Reorder skill",
+        SectionKind::Languages => "Reorder language",
+        _ => "Reorder certification",
+    }
+}
+
 pub mod custom {
+    /// What a section without a name shows.
+    pub const BLANK: &str = "Custom section";
     pub const VARIANTS: [&str; 2] = ["Text", "List"];
     pub const MENU: &str = "Section options";
     pub const RENAME: &str = "Rename";
@@ -301,7 +314,6 @@ pub mod custom {
     pub const NAME: &str = "Section name";
     pub const NAME_PLACEHOLDER: &str = "Name this section";
     pub const CANCEL: &str = "Cancel";
-    pub const ADD: &str = "Add";
     pub const REQUIRED: &str = "Enter a section name.";
     pub const SAVE: &str = "Save";
 }
@@ -356,7 +368,23 @@ pub mod styling {
     pub const HEX_INVALID: &str = "Use a hex color, such as #1d4ed8.";
 
     pub fn too_light(ratio: f64, floor: f64) -> String {
-        format!("Too light to read: {ratio:.1}:1. Pick a darker color, {floor}:1 or more.")
+        let ratio = tenths(ratio);
+        format!("Too light to read: {ratio}:1. Pick a darker color, {floor}:1 or more.")
+    }
+
+    pub fn contrast(level: &str, ratio: f64) -> String {
+        format!("{level} {}:1", tenths(ratio))
+    }
+
+    /// One digit after the point at most, as in "5" and "4.5".
+    fn tenths(ratio: f64) -> f64 {
+        (ratio * 10.0).round() / 10.0
+    }
+
+    #[test]
+    fn a_whole_contrast_has_no_point() {
+        assert_eq!(contrast("AA", 5.02), "AA 5:1");
+        assert_eq!(contrast("AA", 4.54), "AA 4.5:1");
     }
 }
 

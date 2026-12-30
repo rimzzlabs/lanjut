@@ -4,7 +4,9 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{AppContext as _, Context, ParentElement as _, Styled as _, Window, px};
-use gpui_component::{WindowExt as _, dialog::DialogFooter, input::InputState, v_flex};
+use gpui_component::{
+    Disableable as _, WindowExt as _, dialog::DialogFooter, input::InputState, v_flex,
+};
 use lanjut_core::edit;
 
 use super::{Editor, Part};
@@ -57,26 +59,28 @@ impl Editor {
         let input = cx.new(|cx| {
             InputState::new(window, cx)
                 .placeholder(text::NAME_PLACEHOLDER)
-                .default_value(before)
+                .default_value(before.clone())
         });
         limit::set(&input, LONGEST, window, cx);
         input.update(cx, |input, cx| input.focus(window, cx));
-        let (title, hint, icon, done) = if id.is_some() {
-            (
-                text::RENAME_TITLE,
-                text::RENAME_HINT,
-                "floppy-disk",
-                text::SAVE,
-            )
+        let (title, hint) = if id.is_some() {
+            (text::RENAME_TITLE, text::RENAME_HINT)
         } else {
-            (text::ADD_TITLE, text::ADD_HINT, "plus", text::ADD)
+            (text::ADD_TITLE, text::ADD_HINT)
         };
         let editor = cx.entity();
+        // It says what is wrong once the person typed, or pressed Enter.
         let tried = Rc::new(Cell::new(false));
         window.open_dialog(cx, move |dialog, _, cx| {
             let (state, editor, id) = (input.clone(), editor.clone(), id.clone());
             let asked = tried.clone();
-            let wrong = problem(&input.read(cx).value()).filter(|_| tried.get());
+            let name = input.read(cx).value();
+            if name != before {
+                tried.set(true);
+            }
+            let wrong = problem(&name);
+            let is_wrong = wrong.is_some();
+            let wrong = wrong.filter(|_| tried.get());
             // Gives whether the dialog can close.
             let submit = Rc::new(move |window: &mut Window, cx: &mut gpui::App| {
                 let name = state.read(cx).value().trim().to_owned();
@@ -115,13 +119,13 @@ impl Editor {
                                 .on_click(|_, window, cx| window.close_dialog(cx)),
                         )
                         .child(
-                            ui::labeled("confirm", Look::Primary, icon, done, cx).on_click(
-                                move |_, window, cx| {
+                            ui::labeled("confirm", Look::Primary, "floppy-disk", text::SAVE, cx)
+                                .disabled(is_wrong)
+                                .on_click(move |_, window, cx| {
                                     if submit(window, cx) {
                                         window.close_dialog(cx);
                                     }
-                                },
-                            ),
+                                }),
                         ),
                 )
         });

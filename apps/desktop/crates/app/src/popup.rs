@@ -2,12 +2,13 @@
 //! in and out, takes the focus, and gives it back when it closes.
 
 use std::cell::Cell;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{
-    Anchor, AnyElement, App, Bounds, ElementId, FocusHandle, InteractiveElement as _, IntoElement,
-    KeyDownEvent, MouseDownEvent, ParentElement as _, Pixels, Point, RenderOnce, Styled as _,
-    Window, anchored, deferred, div, px,
+    Anchor, AnyElement, App, Bounds, ElementId, FocusHandle, Global, InteractiveElement as _,
+    IntoElement, KeyDownEvent, MouseDownEvent, ParentElement as _, Pixels, Point, RenderOnce,
+    Styled as _, Window, anchored, canvas, deferred, div, px,
 };
 use gpui_base::Popup as Host;
 use gpui_component::{FocusTrapElement as _, Selectable as _, button::Button};
@@ -16,13 +17,24 @@ use crate::motion::{self, Side};
 
 type Content = Rc<dyn Fn(&mut Window, &mut App) -> AnyElement>;
 type OnChange = Rc<dyn Fn(bool, &mut Window, &mut App)>;
+type OnKey = Rc<dyn Fn(&KeyDownEvent, &mut Window, &mut App)>;
 
 /// The distance that a menu keeps from the edge of the window.
 const MARGIN: f32 = 8.0;
 
+/// Where the button of each popup is, and whether it is open. Only the smoke
+/// test keeps this, to press the buttons as a person does.
+#[derive(Default)]
+pub struct Places(pub HashMap<String, (Bounds<Pixels>, bool)>);
+
+impl Global for Places {}
+
 struct State {
     open: bool,
     focus: FocusHandle,
+    /// The focus of its button. A press with the mouse does not give it, so
+    /// the popup gives it when it closes.
+    button: FocusHandle,
     /// What had the focus before it opened.
     before: Option<FocusHandle>,
 }
@@ -39,7 +51,10 @@ pub struct Popup {
     open: bool,
     wide: bool,
     takes_focus: bool,
+    /// The focus of a button that is somewhere else.
+    button: Option<FocusHandle>,
     on_change: Option<OnChange>,
+    on_key: Option<OnKey>,
     content: Option<Content>,
 }
 
@@ -55,13 +70,21 @@ impl Popup {
             open: false,
             wide: false,
             takes_focus: true,
+            button: None,
             on_change: None,
+            on_key: None,
             content: None,
         }
     }
 
     pub fn trigger(mut self, trigger: Button) -> Self {
         self.trigger = Some(trigger);
+        self
+    }
+
+    /// The button that gets the focus back, where it is not the trigger.
+    pub fn back_to(mut self, button: &FocusHandle) -> Self {
+        self.button = Some(button.clone());
         self
     }
 
@@ -111,6 +134,13 @@ impl Popup {
         self
     }
 
+    /// The keys while it is open. The focus is on the popup itself, so nothing
+    /// inside its content hears them.
+    pub fn on_key(mut self, key: impl Fn(&KeyDownEvent, &mut Window, &mut App) + 'static) -> Self {
+        self.on_key = Some(Rc::new(key));
+        self
+    }
+
     pub fn content<E: IntoElement>(
         mut self,
         content: impl Fn(&mut Window, &mut App) -> E + 'static,
@@ -125,11 +155,14 @@ impl Popup {
 impl RenderOnce for Popup {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let open = self.open;
+        let has_button = self.trigger.is_some() || self.button.is_some();
         let state = window.use_keyed_state((self.id.clone(), "popup"), cx, |_, cx| State {
             open: false,
             focus: cx.focus_handle(),
+            button: cx.focus_handle(),
             before: None,
         });
+        let button = self.button.unwrap_or_else(|| state.read(cx).button.clone());
         let focused = window.focused(cx);
         let focus = state.read(cx).focus.clone();
         let was = state.update(cx, |state, _| {
@@ -141,12 +174,16 @@ impl RenderOnce for Popup {
         if open && !was && self.takes_focus {
             focus.focus(window, cx);
         }
-        if !open
-            && was
-            && (focused.is_none() || focus.contains_focused(window, cx))
-            && let Some(before) = state.update(cx, |state, _| state.before.take())
-        {
-            before.focus(window, cx);
+        if !open && was && (focused.is_none() || focus.contains_focused(window, cx)) {
+            let before = state.update(cx, |state, _| state.before.take());
+            let before = if has_button {
+                Some(button.clone())
+            } else {
+                before
+            };
+            if let Some(before) = before {
+                before.focus(window, cx);
+            }
         }
         let shown = motion::fade((self.id.clone(), "shown"), open, motion::POP, window, cx);
 
@@ -156,6 +193,7 @@ impl RenderOnce for Popup {
             Anchor::BottomLeft | Anchor::BottomCenter | Anchor::BottomRight => Side::Below,
             _ => Side::Above,
         });
+        let on_key = self.on_key;
         let content = self.content.filter(|_| open || shown > 0.0).map(|content| {
             let content = content(window, cx);
             let body = div().id("popup-body").child(content);
@@ -173,6 +211,8 @@ impl RenderOnce for Popup {
                     if event.keystroke.key == "escape" {
                         cx.stop_propagation();
                         escape(false, window, cx);
+                    } else if let Some(on_key) = &on_key {
+                        on_key(event, window, cx);
                     }
                 })
             } else {
@@ -196,10 +236,25 @@ impl RenderOnce for Popup {
         }
         let trigger = self.trigger.map(|trigger| {
             trigger
+                .track_focus(&button)
                 .open(open)
                 .on_click(move |_, window, cx| change(!open, window, cx))
         });
-        let mut host = Host::new(self.id, div().w_full().children(trigger))
+        let noted = cx.has_global::<Places>().then(|| {
+            let id = self.id.to_string();
+            canvas(
+                move |bounds, _, cx| {
+                    cx.global_mut::<Places>().0.insert(id, (bounds, open));
+                },
+                |_, (), _, _| {},
+            )
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+        });
+        let button = div().relative().w_full().children(trigger).children(noted);
+        let mut host = Host::new(self.id, button)
             .anchor(self.anchor)
             .offset(px(self.gap))
             .on_position(move |_, button| button_at.set(button));

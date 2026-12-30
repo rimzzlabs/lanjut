@@ -230,6 +230,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
+        let section = &self.in_form_order(section);
         let count = section.entries.len();
         let entries: Vec<_> = section
             .entries
@@ -242,6 +243,8 @@ impl Editor {
                     entry: &entry.id,
                 };
                 self.dated_entry(place, entry, window, cx)
+                    .relative()
+                    .child(self.anchor(&entry.id))
                     .when(index + 1 < count, |this| {
                         this.pb(px(16.0))
                             .border_b_1()
@@ -293,7 +296,7 @@ impl Editor {
         let Some(entry) = section.entries.first() else {
             // A file can come without the entry that holds the text.
             let id = section.id.clone();
-            cx.on_next_frame(window, move |this, window, cx| {
+            cx.defer_in(window, move |this, window, cx| {
                 this.adjust(window, cx, |resume| edit::ensure_body(resume, &id));
             });
             return div();

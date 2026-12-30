@@ -41,7 +41,7 @@ type Key = (Option<String>, String);
 
 pub struct TemplatesView {
     library: Entity<LibraryView>,
-    open: Option<Preset>,
+    pub(crate) open: Option<Preset>,
     /// The saved résumé that the pages show. Without one they show the sample.
     source: Option<Rc<Resume>>,
     tiles: HashMap<Key, Arc<Scene>>,

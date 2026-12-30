@@ -74,7 +74,10 @@ impl Workspace {
         }
         self.library.update(cx, LibraryView::reload);
         cx.notify();
-        cx.on_next_frame(window, act);
+        let this = cx.entity();
+        crate::after::draw(window, cx, move |window, cx| {
+            this.update(cx, |this, cx| act(this, window, cx));
+        });
     }
 
     fn ask_profile_delete(

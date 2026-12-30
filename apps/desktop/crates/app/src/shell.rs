@@ -267,6 +267,7 @@ impl Workspace {
     fn settings(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let folded = self.folded;
         ui::button("settings", Look::Ghost, cx)
+            .track_focus(&self.settings_focus)
             .h(px(48.0))
             .w_full()
             .px(px(if folded { 0.0 } else { 8.0 }))
@@ -297,6 +298,7 @@ impl Workspace {
             .at(point(px(self.sidebar_space(window)), foot))
             .anchor(Anchor::BottomLeft)
             .button_on(Side::Left)
+            .back_to(&self.settings_focus)
             .open(self.settings_open)
             .on_open_change(move |open, window, cx| {
                 view.update(cx, |this, cx| this.show_settings(open, window, cx));
@@ -348,8 +350,11 @@ impl Workspace {
                             this.show_settings(false, window, cx);
                             // After the menu gave the focus back, which the sheet
                             // then keeps for its own end.
-                            cx.on_next_frame(window, |this, window, cx| {
-                                this.show_sheet(Sheet::Preferences, window, cx);
+                            let this = cx.entity();
+                            crate::after::draw(window, cx, move |window, cx| {
+                                this.update(cx, |this, cx| {
+                                    this.show_sheet(Sheet::Preferences, window, cx);
+                                });
                             });
                         })),
                     )

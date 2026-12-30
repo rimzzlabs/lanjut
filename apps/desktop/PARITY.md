@@ -27,16 +27,16 @@ true: change the row in the commit that changes the behavior.
 
 ## Library
 
-| Web behavior                                              | State    | Note                                                             |
-| --------------------------------------------------------- | -------- | ---------------------------------------------------------------- |
-| Grid and list, sort, search, saved view                   | same     | The search forgives typing errors and puts the best match first. |
-| Readiness on each card                                    | same     |                                                                  |
-| Rename, 3 to 100 characters                               | same     |                                                                  |
-| Duplicate, download, delete with a question and an undo   | same     |                                                                  |
-| Unreadable résumés: a notice, never overwritten           | same     |                                                                  |
-| Empty state: sample, templates, restore by button or drop | same     |                                                                  |
-| Contributors in the empty state                           | missing  | The list comes from the network.                                 |
-| Create sheet: template, then sample, blank, or a file     | to check | The title and the language follow the web rules.                 |
+| Web behavior                                              | State   | Note                                                             |
+| --------------------------------------------------------- | ------- | ---------------------------------------------------------------- |
+| Grid and list, sort, search, saved view                   | same    | The search forgives typing errors and puts the best match first. |
+| Readiness on each card                                    | same    |                                                                  |
+| Rename, 3 to 100 characters                               | same    |                                                                  |
+| Duplicate, download, delete with a question and an undo   | same    |                                                                  |
+| Unreadable résumés: a notice, never overwritten           | same    |                                                                  |
+| Empty state: sample, templates, restore by button or drop | same    |                                                                  |
+| Contributors in the empty state                           | missing | The list comes from the network.                                 |
+| Create sheet: template, then sample, blank, or a file     | same    | The title and the language follow the web rules.                 |
 
 ## Profiles
 
@@ -58,7 +58,9 @@ true: change the row in the commit that changes the behavior.
 
 | Web behavior                                                  | State      | Note                                                                                                                                                                                                             |
 | ------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Forms of all sections, hide and show, order, drag             | to check   |                                                                                                                                                                                                                  |
+| Forms of all sections, hide and show, order, drag             | same       | A dated section sorts by date as it opens. A date menu that closes with nothing chosen changes nothing; on the web it can swap two entries with the same dates.                                                  |
+| Forms with the keyboard: dates, grips, sliders                | different  | Arrows, Home, End, Enter, and Escape. A letter does not jump to a month or a year.                                                                                                                               |
+| Menus with the keyboard                                       | different  | Arrows, Home, End, Enter, and Escape. A letter does not jump to a row, and the menu key does not open the menu of a tab.                                                                                         |
 | Undo inside a text field stays in that field                  | same       |                                                                                                                                                                                                                  |
 | Long text: nested lists, Tab and Shift+Tab                    | same       | The page prints a nested item inside its parent, as the web page does.                                                                                                                                           |
 | Long text: paste with formatting                              | different  | A paste keeps bold, italic, links, and lists. A copy gives other programs the plain text only.                                                                                                                   |
@@ -91,7 +93,7 @@ true: change the row in the commit that changes the behavior.
 | Import limits and messages                                    | same       | The report link opens the feedback page as a bug about Import.                                                                                                                                                   |
 | Title and language of an imported résumé                      | same       |                                                                                                                                                                                                                  |
 | Lists follow another window                                   | same       | The app looks at the disk every 200 ms. A rename from a frozen window shows at once in the window that edits, without a question if nothing waits there.                                                         |
-| Styling: font, spacing, colors, labels, photo                 | to check   |                                                                                                                                                                                                                  |
+| Styling: font, spacing, colors, labels, photo                 | same       | A photo of a phone turns as its file says.                                                                                                                                                                       |
 
 ## Templates
 

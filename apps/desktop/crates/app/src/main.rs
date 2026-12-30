@@ -2,6 +2,7 @@
 
 #![windows_subsystem = "windows"]
 
+mod after;
 mod avatar;
 mod conflict;
 mod copy;

@@ -8,7 +8,9 @@ use gpui::{
     Anchor, AnyElement, Context, Div, FontFeatures, IntoElement, ParentElement as _, SharedString,
     Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
-use gpui_component::{ActiveTheme as _, alert::Alert, h_flex, switch::Switch, v_flex};
+use gpui_component::{
+    ActiveTheme as _, Disableable as _, alert::Alert, h_flex, switch::Switch, v_flex,
+};
 use lanjut_core::colors;
 use lanjut_core::fonts::{CATALOG, catalog_family, is_serif};
 use lanjut_core::labels::LANGUAGES;
@@ -26,6 +28,9 @@ use crate::menu::{self, Menu, Row};
 use crate::slider::{Scale, slider};
 use crate::theme;
 use crate::ui::{self, Look};
+
+/// The block that a check of the readiness scrolls to.
+pub(super) const LABELS: &str = "contact-labels-block";
 
 fn shown_value(measure: Measure, value: f64) -> String {
     match measure {
@@ -156,11 +161,14 @@ impl Editor {
         .into_any_element()
     }
 
+    /// Some templates print the contacts as one line of text.
     fn contact_icons(&self, cx: &mut Context<Self>) -> AnyElement {
+        let has_icons = Template::of(self.resume()).has_icons();
         ui::setting(
             text::ICONS,
             Switch::new("contact-icons")
-                .checked(self.resume().show_icons.unwrap_or(true))
+                .checked(has_icons && self.resume().show_icons.unwrap_or(true))
+                .disabled(!has_icons)
                 .accessibility_label(text::ICONS)
                 .on_click(cx.listener(|this, on: &bool, window, cx| {
                     this.change(window, cx, |resume| resume.show_icons = Some(*on));
@@ -247,7 +255,9 @@ impl Editor {
         let mut fields: Vec<_> = rows
             .into_iter()
             .map(|(key, name, address)| {
-                let state = self.line(Field::ContactLabel(key), address, window, cx);
+                let state = self.line(Field::ContactLabel(key), "", window, cx);
+                // The address can change while its label stays.
+                state.update(cx, |state, cx| state.set_placeholder(address, window, cx));
                 v_flex()
                     .w_full()
                     .gap(px(12.0))
@@ -327,7 +337,7 @@ impl Editor {
                 .text_size(px(12.0))
                 .line_height(px(16.0))
                 .font_weight(gpui::FontWeight::MEDIUM)
-                .child(format!("{} {ratio:.1}:1", level_of(part, ratio)))
+                .child(text::contrast(level_of(part, ratio), ratio))
         });
         let state = self.line(Field::Color(part), text::HEX_PLACEHOLDER, window, cx);
         let problem = match read_hex(part, &state.read(cx).value()) {
@@ -365,11 +375,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let mut general = vec![self.language(cx)];
-        // Some templates print the contacts as one line of text.
-        if Template::of(self.resume()).has_icons() {
-            general.push(self.contact_icons(cx));
-        }
+        let general = vec![self.language(cx), self.contact_icons(cx)];
         let typography = vec![
             self.font(cx),
             self.measure("name-size", text::NAME_SIZE, Measure::Name, window, cx),
@@ -412,12 +418,16 @@ impl Editor {
                 spacing,
                 cx,
             ))
-            .child(self.block(
-                ("tag", text::LABELS, text::LABELS_HINT),
-                Some((Group::ContactLabels, text::RESET_LABELS)),
-                labels,
-                cx,
-            ))
+            .child(
+                self.block(
+                    ("tag", text::LABELS, text::LABELS_HINT),
+                    Some((Group::ContactLabels, text::RESET_LABELS)),
+                    labels,
+                    cx,
+                )
+                .relative()
+                .child(self.anchor(LABELS)),
+            )
             .child(
                 self.block(
                     ("palette", text::COLORS, text::COLORS_HINT),

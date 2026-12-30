@@ -88,6 +88,7 @@ pub struct Workspace {
     pub folded: bool,
     pub dragging: bool,
     pub settings_open: bool,
+    pub settings_focus: FocusHandle,
     pub profile_open: bool,
     /// The profiles that are selected in the profile menu.
     pub picked: Vec<String>,
@@ -176,6 +177,7 @@ impl Workspace {
                 .unwrap_or(false),
             dragging: false,
             settings_open: false,
+            settings_focus: cx.focus_handle(),
             profile_open: false,
             picked: Vec::new(),
             store,
@@ -504,6 +506,7 @@ impl Workspace {
 
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        crate::after::run(window, cx);
         if self.page != Page::Feedback && self.waiting_sheet.is_some() {
             cx.defer_in(window, Self::bring_sheet_back);
         }

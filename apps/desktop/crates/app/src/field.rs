@@ -133,12 +133,13 @@ impl Field {
                 }
             }
             Self::ContactLabel(key) => styling::set_label(resume, key, text),
-            Self::Color(part) => match styling::read_hex(part, text) {
-                Hex::Fine(hex) => styling::set_color(resume, part, Some(&hex)),
-                _ if text.trim().is_empty() => styling::set_color(resume, part, None),
-                // The last good color stays until this one is whole.
-                _ => {}
-            },
+            // The last good color stays until this one is whole. An empty field
+            // takes no color away: the swatch of the template does.
+            Self::Color(part) => {
+                if let Hex::Fine(hex) = styling::read_hex(part, text) {
+                    styling::set_color(resume, part, Some(&hex));
+                }
+            }
             Self::Entry {
                 section,
                 entry,
@@ -188,6 +189,17 @@ mod tests {
         for (field, text) in fields {
             field.write(&mut resume, text);
             assert_eq!(field.read(&resume).as_deref(), Some(text), "{field:?}");
+        }
+    }
+
+    #[test]
+    fn an_empty_color_field_keeps_the_color() {
+        let mut resume = Resume::blank("Blank");
+        let field = Field::Color("name");
+        field.write(&mut resume, "#1d4ed8");
+        for draft in ["", " ", "#", "#1d", "#ffffff", "blue"] {
+            field.write(&mut resume, draft);
+            assert_eq!(field.read(&resume).as_deref(), Some("#1d4ed8"), "{draft}");
         }
     }
 

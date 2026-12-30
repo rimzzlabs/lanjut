@@ -445,24 +445,32 @@ impl Editor {
     }
 
     fn add_tab(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let (editor, content) = (cx.entity(), cx.entity());
+        let (editor, content, keys) = (cx.entity(), cx.entity(), cx.entity());
+        let list = Popup::new("open-list");
+        // The search takes the focus. A short list has none.
+        let list = if self.tabs.search.is_some() {
+            list.focuses_itself()
+        } else {
+            list
+        };
         div().mb(px(4.0)).flex_none().child(
-            Popup::new("open-list")
-                .focuses_itself()
-                .open(self.tabs.list_open)
-                .on_open_change(move |open, window, cx| {
-                    editor.update(cx, |this, cx| this.show_list(open, window, cx));
-                })
-                .trigger(
-                    ui::button("add-tab", Look::Ghost, cx)
-                        .size(px(28.0))
-                        .px(px(0.0))
-                        .rounded(px(CORNER))
-                        .accessibility_label(text::ADD)
-                        .tooltip(text::ADD)
-                        .child(ui::quiet_icon("plus", cx)),
-                )
-                .content(move |_, cx| content.update(cx, |this, cx| this.saved_list(cx))),
+            list.on_key(move |event, window, cx| {
+                keys.update(cx, |this, cx| this.on_list_key(event, window, cx));
+            })
+            .open(self.tabs.list_open)
+            .on_open_change(move |open, window, cx| {
+                editor.update(cx, |this, cx| this.show_list(open, window, cx));
+            })
+            .trigger(
+                ui::button("add-tab", Look::Ghost, cx)
+                    .size(px(28.0))
+                    .px(px(0.0))
+                    .rounded(px(CORNER))
+                    .accessibility_label(text::ADD)
+                    .tooltip(text::ADD)
+                    .child(ui::quiet_icon("plus", cx)),
+            )
+            .content(move |_, cx| content.update(cx, |this, cx| this.saved_list(cx))),
         )
     }
 

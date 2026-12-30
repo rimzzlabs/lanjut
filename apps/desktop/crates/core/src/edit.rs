@@ -5,6 +5,7 @@ use serde_json::Value;
 use crate::links::{MAX_LINKS, new_link};
 use crate::model::{Entry, Resume, Section};
 use crate::registry::SectionKind;
+use crate::sections::sort_by_date;
 
 fn is_summary(section: &Section) -> bool {
     section.kind() == Some(SectionKind::Summary)
@@ -34,20 +35,17 @@ pub fn set_hidden(resume: &mut Resume, id: &str, hidden: bool) {
     }
 }
 
-/// Adds an empty entry, first for dated work and last for the rest, and gives
-/// its id.
+/// Adds an empty entry and gives its id. It comes first, and in a custom
+/// section last.
 pub fn add_entry(resume: &mut Resume, section_id: &str) -> Option<String> {
     let section = resume.section_mut(section_id)?;
     let entry = Entry::empty(section.entry_fields());
     let id = entry.id.clone();
-    let keeps_order = matches!(
-        section.kind(),
-        Some(SectionKind::Custom | SectionKind::Certifications)
-    ) || section.kind().is_some_and(SectionKind::is_grid);
-    if keeps_order {
+    if section.kind() == Some(SectionKind::Custom) {
         section.entries.push(entry);
     } else {
         section.entries.insert(0, entry);
+        sort_by_date(section);
     }
     Some(id)
 }
@@ -58,36 +56,32 @@ pub fn remove_entry(resume: &mut Resume, section_id: &str, entry_id: &str) {
     }
 }
 
-fn entry_mut<'a>(
-    resume: &'a mut Resume,
-    section_id: &str,
-    entry_id: &str,
-) -> Option<&'a mut Entry> {
-    let section = resume.section_mut(section_id)?;
-    section
-        .entries
-        .iter_mut()
-        .find(|entry| entry.id == entry_id)
+/// Changes one entry. The form shows a dated section by date, and an edit in
+/// it saves that order, as in the web app.
+fn change_entry(resume: &mut Resume, ids: (&str, &str), change: impl FnOnce(&mut Entry)) {
+    let Some(section) = resume.section_mut(ids.0) else {
+        return;
+    };
+    if let Some(entry) = section.entries.iter_mut().find(|entry| entry.id == ids.1) {
+        change(entry);
+        sort_by_date(section);
+    }
 }
 
 pub fn set_plain(resume: &mut Resume, ids: (&str, &str), key: &str, value: &str) {
-    if let Some(entry) = entry_mut(resume, ids.0, ids.1) {
-        entry.fields.set_plain(key, value);
-    }
+    change_entry(resume, ids, |entry| entry.fields.set_plain(key, value));
 }
 
 pub fn set_rich(resume: &mut Resume, ids: (&str, &str), key: &str, doc: Value) {
-    if let Some(entry) = entry_mut(resume, ids.0, ids.1) {
-        entry.fields.set_rich(key, doc);
-    }
+    change_entry(resume, ids, |entry| entry.fields.set_rich(key, doc));
 }
 
 /// Edits rich text through its Markdown.
 pub fn set_markdown(resume: &mut Resume, ids: (&str, &str), key: &str, text: &str) {
-    if let Some(entry) = entry_mut(resume, ids.0, ids.1) {
+    change_entry(resume, ids, |entry| {
         let next = crate::markdown::edit_markdown(entry.fields.rich(key), text);
         entry.fields.set_rich(key, next);
-    }
+    });
 }
 
 /// Gives a section with one body its entry, when a file came without one.
@@ -181,6 +175,70 @@ pub fn replace_content(open: &mut Resume, imported: &Resume) {
 mod tests {
     use super::*;
     use crate::model::sample;
+
+    #[test]
+    fn a_new_entry_comes_first_and_in_a_custom_section_last() {
+        let mut resume = sample("en", "Mine");
+        let custom = add_custom_section(&mut resume, true, "More");
+        for section in resume.sections.clone() {
+            if section.is_body() {
+                continue;
+            }
+            add_entry(&mut resume, &section.id);
+            let id = add_entry(&mut resume, &section.id).unwrap();
+            let entries = &resume.section_mut(&section.id).unwrap().entries;
+            let at = entries.iter().position(|entry| entry.id == id).unwrap();
+            let last = entries.len() - 1;
+            assert_eq!(at, if section.id == custom { last } else { 0 });
+        }
+    }
+
+    #[test]
+    fn an_edit_puts_the_dated_entries_in_order() {
+        let mut resume = sample("en", "Mine");
+        let jobs = resume.sections.iter_mut();
+        let jobs = jobs
+            .into_iter()
+            .find(|section| section.type_id == "experience");
+        let jobs = jobs.unwrap();
+        jobs.entries.reverse();
+        let section = jobs.id.clone();
+        let ids: Vec<_> = jobs.entries.iter().map(|entry| entry.id.clone()).collect();
+        assert!(ids.len() > 1);
+        set_plain(&mut resume, (&section, &ids[0]), "title", "Lead");
+        let order = |resume: &mut Resume| -> Vec<_> {
+            let entries = &resume.section_mut(&section).unwrap().entries;
+            entries.iter().map(|entry| entry.id.clone()).collect()
+        };
+        let newest: Vec<_> = ids.iter().rev().cloned().collect();
+        assert_eq!(order(&mut resume), newest);
+        set_plain(&mut resume, (&section, &ids[0]), "startDate", "Dec 2090");
+        set_plain(&mut resume, (&section, &ids[0]), "endDate", "Present");
+        assert_eq!(order(&mut resume)[0], ids[0]);
+    }
+
+    #[test]
+    fn an_entry_goes_before_the_ones_with_the_same_dates_only_when_it_is_placed() {
+        let mut resume = sample("en", "Mine");
+        let jobs = resume.sections.iter();
+        let mut jobs = jobs.filter(|section| section.type_id == "experience");
+        let jobs = jobs.next().unwrap().clone();
+        let ids: Vec<_> = jobs.entries.iter().map(|entry| entry.id.clone()).collect();
+        for id in &ids {
+            set_plain(&mut resume, (&jobs.id, id), "startDate", "Jan 2020");
+            set_plain(&mut resume, (&jobs.id, id), "endDate", "Jan 2021");
+        }
+        let order = |resume: &mut Resume| -> Vec<_> {
+            let entries = &resume.section_mut(&jobs.id).unwrap().entries;
+            entries.iter().map(|entry| entry.id.clone()).collect()
+        };
+        let before = order(&mut resume);
+        let last = before.last().unwrap().clone();
+        set_plain(&mut resume, (&jobs.id, &last), "title", "Lead");
+        assert_eq!(order(&mut resume), before);
+        crate::sections::place_by_date(&mut resume, &jobs.id, &last);
+        assert_eq!(order(&mut resume)[0], last);
+    }
 
     #[test]
     fn an_import_in_place_brings_only_the_words() {

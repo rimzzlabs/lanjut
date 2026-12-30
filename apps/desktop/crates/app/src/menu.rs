@@ -247,7 +247,7 @@ impl RenderOnce for ContextMenu {
 
 fn list(id: &ElementId, state: &Entity<State>, rows: Rows, least: f32, cx: &App) -> Popup {
     let (changes, content) = (state.clone(), state.clone());
-    let on_change = rows.clone();
+    let (on_change, keys) = (rows.clone(), (state.clone(), rows.clone()));
     Popup::new((id.clone(), "list"))
         .open(state.read(cx).open)
         .on_open_change(move |open, window, cx| {
@@ -278,6 +278,10 @@ fn list(id: &ElementId, state: &Entity<State>, rows: Rows, least: f32, cx: &App)
                 cx.notify();
             });
         })
+        .on_key(move |event, window, cx| {
+            let rows = Rc::new((keys.1)(cx));
+            press(&keys.0, &rows, event, window, cx);
+        })
         .content(move |window, cx| {
             let rows = Rc::new(rows(cx));
             surface(&content, &rows, least, window, cx)
@@ -297,8 +301,7 @@ fn run(state: &Entity<State>, item: &Item, window: &mut Window, cx: &mut App) {
     if item.stays {
         run(window, cx);
     } else {
-        window.on_next_frame(move |window, cx| run(window, cx));
-        window.refresh();
+        crate::after::draw(window, cx, move |window, cx| run(window, cx));
     }
 }
 
@@ -402,7 +405,6 @@ fn surface(
     window: &mut Window,
     cx: &mut App,
 ) -> impl IntoElement + use<> {
-    let keys = (state.clone(), rows.clone());
     let scroll = state.read(cx).scroll.clone();
     let drawn: Vec<_> = (0..rows.len())
         .map(|index| row(state, rows, index, window, cx))
@@ -411,7 +413,6 @@ fn surface(
         .rounded(px(ui::RADIUS_MD))
         .id("surface")
         .role(gpui::Role::Menu)
-        .on_key_down(move |event, window, cx| press(&keys.0, &keys.1, event, window, cx))
         .child(
             v_flex()
                 .id("rows")

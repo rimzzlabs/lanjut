@@ -6,7 +6,7 @@ use gpui::{
     div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, h_flex, switch::Switch, v_flex};
-use lanjut_core::labels::{LANGUAGE_LEVELS, SKILL_LEVELS};
+use lanjut_core::labels::{LANGUAGE_LEVELS, SKILL_LEVELS, labels};
 use lanjut_core::model::{Entry, Section};
 use lanjut_core::registry::SectionKind;
 use lanjut_core::{edit, sections};
@@ -34,16 +34,27 @@ impl Editor {
     }
 
     fn level(
+        &self,
         place: Place<'_>,
         entry: &Entry,
         levels: &'static [&'static str],
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let value = entry.fields.plain("level").to_owned();
+        // A level is named as the page prints it.
+        let words = labels(&self.resume().language);
+        let kind = place.kind;
         let shown = if value.is_empty() {
             ui::muted(text::PROFICIENCY, 14.0, cx)
         } else {
-            div().child(SharedString::from(value.clone()))
+            div()
+                .truncate()
+                .child(SharedString::from(words.level(kind, &value)))
+        };
+        let width = if kind == SectionKind::Languages {
+            176.0
+        } else {
+            160.0
         };
         let editor = cx.entity();
         let (section, id) = (place.section.to_owned(), entry.id.clone());
@@ -58,7 +69,7 @@ impl Editor {
         let menu = Menu::new(menu, button, move |_| {
             let choices = levels.iter().map(|level| {
                 let (editor, section, id) = (editor.clone(), section.clone(), id.clone());
-                menu::item(*level, move |window, cx| {
+                menu::item(words.level(kind, level), move |window, cx| {
                     editor.update(cx, |this, cx| {
                         this.change(window, cx, |resume| {
                             edit::set_plain(resume, (&section, &id), "level", level);
@@ -71,9 +82,9 @@ impl Editor {
             choices.collect()
         });
         div()
-            .w(px(160.0))
+            .w(px(width))
             .flex_none()
-            .child(menu.wide().least(160.0))
+            .child(menu.wide().least(width))
     }
 
     fn sortable(
@@ -84,13 +95,15 @@ impl Editor {
         form: impl IntoElement,
         cx: &Context<Self>,
     ) -> AnyElement {
-        let grip = Self::grip(place.section, place.entry, label, cx);
+        let grip = Self::grip(place, label, cx);
         let row = h_flex()
             .w_full()
             .gap(px(8.0))
             .when(top, |this| this.items_start())
             .child(grip.when(top, |this| this.mt(px(32.0))))
             .child(div().flex_1().min_w_0().child(form))
+            .relative()
+            .child(self.anchor(place.entry))
             .when(self.is_dragged(place.entry, cx), |this| this.opacity(0.4));
         Self::makes_room(row, place.section, place.entry, cx).into_any_element()
     }
@@ -131,7 +144,7 @@ impl Editor {
                 let row = h_flex()
                     .gap(px(8.0))
                     .child(div().flex_1().min_w_0().child(input))
-                    .children(shows.then(|| Self::level(place, entry, levels, cx)))
+                    .children(shows.then(|| self.level(place, entry, levels, cx)))
                     .child(self.remove_button(place, cx));
                 let name = entry.fields.plain("name").to_owned();
                 self.sortable(place, name, false, row, cx)

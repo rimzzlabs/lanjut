@@ -207,6 +207,10 @@ impl CreateSheet {
 
     fn pick(&mut self, start: Start, cx: &mut Context<Self>) {
         self.start = start;
+        // The way back to the import starts with no file, as on the web.
+        if start != Start::Import {
+            (self.imported, self.reading, self.error) = (None, None, None);
+        }
         self.draw_tiles(cx);
         self.draw(cx);
     }

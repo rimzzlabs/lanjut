@@ -38,6 +38,17 @@ fn read(number: Option<&Number>, fallback: f64) -> f64 {
     number.and_then(Number::as_f64).unwrap_or(fallback)
 }
 
+/// Whether the name of a file is that of an image, as a browser reads it.
+fn is_image(path: &Path) -> bool {
+    const ENDINGS: [&str; 12] = [
+        "png", "jpg", "jpeg", "jfif", "webp", "gif", "bmp", "ico", "tif", "tiff", "avif", "svg",
+    ];
+    let ending = path.extension().unwrap_or_default();
+    ENDINGS
+        .iter()
+        .any(|known| ending.eq_ignore_ascii_case(known))
+}
+
 fn whole(value: f64) -> Option<Number> {
     Some((value.round() as i64).into())
 }
@@ -217,7 +228,7 @@ impl Editor {
             .rounded(px(ui::RADIUS_MD))
             .drag_over::<ExternalPaths>(move |style, _, _, _| style.bg(ring.opacity(0.15)))
             .on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
-                if let Some(path) = paths.paths().first() {
+                if let Some(path) = paths.paths().iter().find(|path| is_image(path)) {
                     this.read_photo(path, window, cx);
                 }
             }))

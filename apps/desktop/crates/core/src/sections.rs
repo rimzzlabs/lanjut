@@ -87,25 +87,35 @@ fn dates(entry: &Entry) -> (&str, &str) {
     )
 }
 
-/// Moves one entry to its place by date, after its dates changed. The others
-/// are in order already.
+/// Moves an entry to its place after its dates changed. It goes before the
+/// entries with the same dates, as in the web app.
 pub fn place_by_date(resume: &mut Resume, section: &str, id: &str) {
     let Some(section) = resume.section_mut(section) else {
         return;
     };
-    if section.kind() == Some(SectionKind::Custom) {
-        return;
-    }
     let Some(from) = section.entries.iter().position(|entry| entry.id == id) else {
         return;
     };
-    let entry = section.entries.remove(from);
-    let to = section
-        .entries
-        .iter()
-        .filter(|other| by_recency(dates(other), dates(&entry)).is_lt())
-        .count();
-    section.entries.insert(to, entry);
+    if section.kind() != Some(SectionKind::Custom) {
+        let entry = section.entries.remove(from);
+        section.entries.insert(0, entry);
+        sort_by_date(section);
+    }
+}
+
+/// Puts the entries of a dated section in the order that the page prints them.
+/// A custom section keeps the order that its person gave it.
+pub fn sort_by_date(section: &mut Section) {
+    let dated = section.kind() != Some(SectionKind::Custom)
+        && section
+            .entry_fields()
+            .iter()
+            .any(|field| field.key == "startDate");
+    if dated {
+        section
+            .entries
+            .sort_by(|a, b| by_recency(dates(a), dates(b)));
+    }
 }
 
 fn text_of(node: &Value) -> String {

@@ -267,6 +267,8 @@ impl Smoke {
             stored.is_some_and(|item| item.notes == "Theirs"),
             "a save replaced what another window wrote",
         )?;
-        self.draw("tracker-conflict", cx).await
+        self.draw("tracker-conflict", cx).await?;
+        self.update(cx, |_, window, cx| window.clear_notifications(cx))?;
+        self.stage_keys(cx).await
     }
 }
