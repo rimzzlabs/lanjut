@@ -228,17 +228,12 @@ pub fn export_pair(pair: [Made; 2], trouble: Word, window: &mut Window, cx: &mut
 fn exported(path: PathBuf, window: &mut Window, cx: &mut App) {
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     let note = toast::success(copy::export::done(&name))
-        .action(move |_, _, cx| {
-            let path = path.clone();
-            toast::action("show-export", copy::export::SHOW, cx)
-                .on_click(move |_, _, cx| cx.reveal_path(&path))
-        })
-        .autohide(true);
+        .action(copy::export::SHOW, move |_, cx| cx.reveal_path(&path));
     toast::show(note, window, cx);
 }
 
 pub fn failed(title: impl Into<SharedString>, message: String, window: &mut Window, cx: &mut App) {
-    let note = toast::error(message).title(title).autohide(false);
+    let note = toast::error(message).title(title).timeout(None);
     toast::show(note, window, cx);
 }
 

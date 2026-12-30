@@ -51,15 +51,9 @@ impl LibraryView {
             return false;
         }
         let (view, id) = (cx.entity(), profile.id.clone());
-        let note =
-            toast::success(text::created(&avatar::label(profile))).action(move |_, _, cx| {
-                let (view, id) = (view.clone(), id.clone());
-                toast::action("switch-profile", text::SWITCH, cx).on_click(cx.listener(
-                    move |note, _, window, cx| {
-                        view.update(cx, |view, cx| view.switch_to(&id, window, cx));
-                        note.dismiss(window, cx);
-                    },
-                ))
+        let note = toast::success(text::created(&avatar::label(profile)))
+            .action(text::SWITCH, move |window, cx| {
+                view.update(cx, |view, cx| view.switch_to(&id, window, cx))
             });
         toast::show(note, window, cx);
         true
@@ -262,7 +256,7 @@ impl LibraryView {
                 toast::show(toast::success(text::restored(&names)), window, cx);
                 if !refused.is_empty() {
                     let note = toast::warning(text::refused(refused.len()));
-                    toast::show(note.autohide(false), window, cx);
+                    toast::show(note.timeout(None), window, cx);
                 }
                 self.reload(cx);
                 self.switch_to(&first, window, cx);
