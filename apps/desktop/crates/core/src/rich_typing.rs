@@ -2,7 +2,7 @@
 //! `**`, and a link from an address. The rules are those of the web app's
 //! editor (TipTap's input rules and its autolink).
 
-use std::rc::Rc;
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 
@@ -51,8 +51,8 @@ impl RichText {
         let joins = above.is_some_and(|next| kind == Kind::Bullet || next == number);
         let opens = match (joins, above, number) {
             (true, ..) | (_, None, 1) => None,
-            _ if kind == Kind::Number => Some(Rc::new(json!({ "start": number }))),
-            _ => Some(Rc::new(Value::Null)),
+            _ if kind == Kind::Number => Some(Arc::new(json!({ "start": number }))),
+            _ => Some(Arc::new(Value::Null)),
         };
         self.replace(line.start..caret, "", &Style::default());
         self.set_row(at, Line { kind, level, opens });
@@ -62,7 +62,7 @@ impl RichText {
             && next.level == level
             && next.opens.is_none()
         {
-            next.opens = Some(Rc::new(Value::Null));
+            next.opens = Some(Arc::new(Value::Null));
         }
         Some(line.start)
     }

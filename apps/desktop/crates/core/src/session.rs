@@ -15,6 +15,8 @@ pub struct Session {
     resume: Resume,
     past: Vec<Resume>,
     future: Vec<Resume>,
+    /// How many of the oldest steps are gone, so a mark stays right.
+    dropped: usize,
     last_edit: Option<Instant>,
     /// The revision on disk, or nothing before the first save.
     revision: Option<u64>,
@@ -29,6 +31,7 @@ impl Session {
             resume,
             past: Vec::new(),
             future: Vec::new(),
+            dropped: 0,
             last_edit: None,
             revision,
             dirty: false,
@@ -70,6 +73,7 @@ impl Session {
             self.past.push(self.resume.clone());
             if self.past.len() > LIMIT {
                 self.past.remove(0);
+                self.dropped += 1;
             }
         }
         self.future.clear();
@@ -81,6 +85,26 @@ impl Session {
     /// Ends the current undo step, so the next edit starts its own.
     pub fn end_step(&mut self) {
         self.last_edit = None;
+    }
+
+    /// Where the undo steps are now, for `take_back`.
+    pub fn mark(&self) -> usize {
+        self.dropped + self.past.len()
+    }
+
+    /// Puts a value back that must not get lost, such as an emptied name, and
+    /// forgets the undo steps since a mark. Gives whether the résumé changed.
+    pub fn take_back(&mut self, mark: usize, change: impl FnOnce(&mut Resume)) -> bool {
+        self.past.truncate(mark.saturating_sub(self.dropped));
+        self.future.clear();
+        self.last_edit = None;
+        let mut next = self.resume.clone();
+        change(&mut next);
+        let changed = next != self.resume;
+        if changed {
+            self.replace(next);
+        }
+        changed
     }
 
     fn replace(&mut self, mut next: Resume) {
@@ -134,6 +158,7 @@ impl Session {
         self.past.push(std::mem::replace(&mut self.resume, written));
         if self.past.len() > LIMIT {
             self.past.remove(0);
+            self.dropped += 1;
         }
         self.future.clear();
         self.last_edit = None;
@@ -259,6 +284,30 @@ mod tests {
         assert!(session.undo());
         assert_eq!(session.resume().title, "Old");
         std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn a_value_that_goes_back_takes_its_undo_steps_along() {
+        let mut session = saved();
+        let mark = session.mark();
+        for value in ["Ad", "A"] {
+            typed(&mut session, value);
+        }
+        let name = |resume: &mut Resume| resume.header.fields.set_plain("firstName", "Ada");
+        assert!(session.take_back(mark, name) && !session.can_redo());
+        assert_eq!(session.resume().header.fields.plain("firstName"), "Ada");
+        assert!(session.undo());
+        assert_ne!(session.resume().header.fields.plain("firstName"), "Ada");
+        // The mark still holds after the oldest steps went.
+        for count in 0..LIMIT + 5 {
+            typed(&mut session, &count.to_string());
+        }
+        let mark = session.mark();
+        typed(&mut session, "x");
+        assert!(session.take_back(mark, |resume| {
+            resume.header.fields.set_plain("firstName", "y");
+        }));
+        assert_eq!(session.past.len(), LIMIT - 1);
     }
 
     #[test]

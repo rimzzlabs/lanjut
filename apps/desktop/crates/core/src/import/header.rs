@@ -52,15 +52,12 @@ fn looks_like_location(line: &str) -> bool {
         && !is_contact_line(line)
 }
 
-/// Family names of two characters. Every other Chinese one is one character.
-const DOUBLE_SURNAMES: [&str; 12] = [
-    "欧阳", "司马", "上官", "诸葛", "东方", "皇甫", "令狐", "慕容", "尉迟", "长孙", "宇文", "司徒",
-];
-
 /// The first and the last name. A Chinese name prints the family name first.
 fn read_name(full: &str) -> (String, String) {
     if CHINESE_NAME.is_match(full) {
-        let double = DOUBLE_SURNAMES.iter().any(|name| full.starts_with(name));
+        let double = crate::person_name::DOUBLE_SURNAMES
+            .iter()
+            .any(|name| full.starts_with(name));
         let family = if double { 2 } else { 1 };
         let cut = full.char_indices().nth(family);
         let (last, first) = full.split_at(cut.map_or(full.len(), |(at, _)| at));

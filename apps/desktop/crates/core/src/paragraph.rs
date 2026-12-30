@@ -8,6 +8,7 @@ use unicode_linebreak::{BreakOpportunity, linebreaks};
 
 use crate::fonts::{FaceId, face_of, fallbacks};
 use crate::scene::{Glyph, Link, Mark, Rgb, Scene};
+use crate::spot::{Source, Spot};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Style {
@@ -28,6 +29,8 @@ pub struct Style {
 pub struct Span {
     pub text: String,
     pub style: Style,
+    /// The texts of the document that this one prints, in their order.
+    pub from: Vec<Source>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -357,6 +360,142 @@ fn draw_piece(line: &mut Line, piece: &Piece, part: Range<usize>, context: (&str
     line.width += width;
 }
 
+/// The width that a space takes at the end of a line.
+fn space_of(style: &Style) -> f32 {
+    let font = face_of(style.family, style.weight, style.italic).face();
+    let advance = font
+        .glyph_index(' ')
+        .and_then(|space| font.glyph_hor_advance(space));
+    let em = font.units_per_em() as f32;
+    advance.map_or(0.0, |advance| {
+        f32::from(advance) * style.size / em + style.letter_spacing
+    })
+}
+
+/// Tells which text of the document each part of a line prints.
+struct Origins<'a> {
+    spans: &'a [Span],
+    text: &'a str,
+    ranges: &'a [Range<usize>],
+    positions: &'a [(usize, f32)],
+    /// The byte of its span behind each byte of the text.
+    bytes: Vec<usize>,
+}
+
+impl<'a> Origins<'a> {
+    fn new(
+        spans: &'a [Span],
+        (text, ranges): (&'a str, &'a [Range<usize>]),
+        positions: &'a [(usize, f32)],
+    ) -> Option<Self> {
+        if spans.iter().all(|span| span.from.is_empty()) {
+            return None;
+        }
+        // The same walk as `collapse`.
+        let mut bytes = Vec::with_capacity(text.len());
+        let mut ends_with_space = true;
+        for span in spans {
+            for (at, c) in span.text.char_indices() {
+                if matches!(c, ' ' | '\t' | '\n' | '\r' | '\u{c}') {
+                    if !ends_with_space {
+                        bytes.push(at);
+                    }
+                    ends_with_space = true;
+                } else if !c.is_control() {
+                    bytes.extend(at..at + c.len_utf8());
+                    ends_with_space = false;
+                }
+            }
+        }
+        (bytes.len() == text.len()).then_some(Self {
+            spans,
+            text,
+            ranges,
+            positions,
+            bytes,
+        })
+    }
+
+    /// The part of the text that a source prints.
+    fn printed(&self, span: usize, source: &Source) -> Range<usize> {
+        let range = self.ranges[span].clone();
+        let bytes = &self.bytes[range.clone()];
+        let from = bytes.partition_point(|byte| *byte < source.range.start);
+        let to = bytes.partition_point(|byte| *byte < source.range.end);
+        range.start + from..range.start + to
+    }
+
+    fn mark(&self, line: &mut Line, range: &Range<usize>, is_last: bool) {
+        let left = x_at(self.positions, range.start);
+        for (index, span) in self.spans.iter().enumerate() {
+            for source in &span.from {
+                let printed = self.printed(index, source);
+                let spot = |from: usize, to: usize| Spot {
+                    place: source.place.clone(),
+                    row: source.row,
+                    x: x_at(self.positions, from) - left,
+                    y: 0.0,
+                    width: x_at(self.positions, to) - x_at(self.positions, from),
+                    height: line.height,
+                    baseline: line.baseline,
+                    stops: Vec::new(),
+                    space: space_of(&span.style),
+                    style: span.style.clone().into(),
+                    upper: source.cuts.is_some(),
+                };
+                if source.range.is_empty() {
+                    let at = printed.start;
+                    if range.contains(&at) || (is_last && at >= range.end) {
+                        let at = at.min(range.end);
+                        line.scene.spots.push(spot(at, at));
+                    }
+                    continue;
+                }
+                let from = printed.start.max(range.start);
+                let to = printed.end.min(range.end);
+                if from >= to {
+                    continue;
+                }
+                let mut next = spot(from, to);
+                let mut stops: Vec<(usize, f32)> = self
+                    .positions
+                    .iter()
+                    .filter(|(byte, _)| (from..to).contains(byte))
+                    .map(|(byte, x)| (source.col_at(self.bytes[*byte]), x - left - next.x))
+                    .collect();
+                let last = self.text[..to]
+                    .chars()
+                    .next_back()
+                    .map_or(0, char::len_utf8);
+                let end = source.col_at(self.bytes[to - last]);
+                let end = match &source.cuts {
+                    None => end + last,
+                    Some(cuts) => {
+                        let more = cuts.iter().find(|cut| source.col + **cut > end);
+                        more.map_or(end, |cut| source.col + cut)
+                    }
+                };
+                stops.push((end, next.width));
+                stops.dedup_by_key(|stop| stop.0);
+                match line.scene.spots.last_mut() {
+                    Some(open) if open.place == source.place && open.row == source.row => {
+                        let shift = next.x - open.x;
+                        open.stops.pop();
+                        open.stops
+                            .extend(stops.into_iter().map(|(col, x)| (col, x + shift)));
+                        open.stops.dedup_by_key(|stop| stop.0);
+                        open.width = shift + next.width;
+                    }
+                    _ => {
+                        next.stops = stops;
+                        line.scene.spots.push(next);
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Lays text out in lines of at most `width`. Text with nothing to show gives
 /// no line, as an empty paragraph has no height in the web app.
 pub fn lines(spans: &[Span], width: f32, line_height: f32) -> Vec<Line> {
@@ -369,9 +508,13 @@ pub fn lines(spans: &[Span], width: f32, line_height: f32) -> Vec<Line> {
     let metrics = metrics(&first.style);
     let height = first.style.size * line_height;
     let baseline = (height - metrics.ascent - metrics.descent) / 2.0 + metrics.ascent;
-    break_lines(&text, &positions, width)
+    let origins = Origins::new(spans, (&text, &ranges), &positions);
+    let broken = break_lines(&text, &positions, width);
+    let count = broken.len();
+    broken
         .into_iter()
-        .map(|range| {
+        .enumerate()
+        .map(|(index, range)| {
             let mut line = Line {
                 height,
                 baseline,
@@ -384,6 +527,9 @@ pub fn lines(spans: &[Span], width: f32, line_height: f32) -> Vec<Line> {
                     let style = &spans[piece.span].style;
                     draw_piece(&mut line, piece, start..end, (&text, style));
                 }
+            }
+            if let Some(origins) = &origins {
+                origins.mark(&mut line, &range, index + 1 == count);
             }
             line
         })

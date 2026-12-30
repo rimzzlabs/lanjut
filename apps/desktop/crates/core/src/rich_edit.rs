@@ -3,19 +3,20 @@
 //! holds what changes the lists.
 
 use std::ops::Range;
-use std::rc::Rc;
+use std::sync::Arc;
 
 use serde_json::{Value, json};
 
 use crate::links::safe_href;
 use crate::markdown::paragraph_node;
 use crate::rich::{Run, runs_of};
+use crate::text::js_trim;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Style {
     pub bold: bool,
     pub italic: bool,
-    pub href: Option<Rc<str>>,
+    pub href: Option<Arc<str>>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -56,7 +57,7 @@ pub struct Line {
     pub level: usize,
     /// The attributes of a list that starts here although the item above could
     /// take this one, or that has some of its own.
-    pub opens: Option<Rc<Value>>,
+    pub opens: Option<Arc<Value>>,
 }
 
 impl Line {
@@ -114,13 +115,13 @@ fn list_kind(node: &Value) -> Option<Kind> {
 }
 
 /// The attributes of a list that say more than their defaults.
-fn attributes(list: &Value) -> Option<Rc<Value>> {
+fn attributes(list: &Value) -> Option<Arc<Value>> {
     let attrs = list.get("attrs")?;
     let own = attrs.as_object()?.iter().any(|(key, value)| {
         let default = key == "start" && value.as_u64() == Some(1);
         !default && !value.is_null()
     });
-    own.then(|| Rc::new(attrs.clone()))
+    own.then(|| Arc::new(attrs.clone()))
 }
 
 fn read_blocks(nodes: &[Value], level: usize, lines: &mut Vec<(Line, Vec<Run>)>) {
@@ -130,7 +131,7 @@ fn read_blocks(nodes: &[Value], level: usize, lines: &mut Vec<(Line, Vec<Run>)>)
         if let Some(kind) = kind {
             let mut opens = attributes(node);
             if before == Some(kind) {
-                opens = opens.or_else(|| Some(Rc::new(Value::Null)));
+                opens = opens.or_else(|| Some(Arc::new(Value::Null)));
             }
             for item in children(node) {
                 let content = children(item);
@@ -148,6 +149,24 @@ fn read_blocks(nodes: &[Value], level: usize, lines: &mut Vec<(Line, Vec<Run>)>)
         }
         before = kind;
     }
+}
+
+/// The line and the byte that each run of a document starts at. Only the lines
+/// with text count.
+pub(crate) fn run_places(doc: Option<&Value>) -> Vec<(usize, usize)> {
+    let mut lines = Vec::new();
+    read_blocks(doc.map_or(&[][..], children), 0, &mut lines);
+    let mut row = 0;
+    let mut places = Vec::new();
+    for (_, runs) in lines {
+        let mut col = 0;
+        for run in &runs {
+            places.push((row, col));
+            col += run.text.len();
+        }
+        row += usize::from(runs.iter().any(|run| !js_trim(&run.text).is_empty()));
+    }
+    places
 }
 
 /// The nodes that a run of lines makes inside something at `level`.
@@ -395,7 +414,7 @@ impl RichText {
     }
 
     /// The whole link that a range touches, with its address.
-    pub fn link_at(&self, range: &Range<usize>) -> Option<(Range<usize>, Rc<str>)> {
+    pub fn link_at(&self, range: &Range<usize>) -> Option<(Range<usize>, Arc<str>)> {
         let line = self.line_range(range.start);
         let on = |at: usize| self.styles[line.clone()].get(at - line.start)?.href.clone();
         let href = on(range.start).or_else(|| on(range.start.checked_sub(1)?.max(line.start)))?;
@@ -414,7 +433,7 @@ impl RichText {
     /// Links the range, or takes its link away. An address that is not safe to
     /// open links nothing.
     pub fn set_link(&mut self, range: Range<usize>, address: Option<&str>) {
-        let href: Option<Rc<str>> = address.and_then(safe_href).map(Into::into);
+        let href: Option<Arc<str>> = address.and_then(safe_href).map(Into::into);
         if address.is_some() && href.is_none() {
             return;
         }

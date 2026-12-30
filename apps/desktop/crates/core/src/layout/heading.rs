@@ -4,6 +4,7 @@ use super::rows::{Row, aligned, stack, widest};
 use super::{Painter, cased};
 use crate::paragraph::{Span, TextAlign, lines};
 use crate::scene::Mark;
+use crate::spot::Part;
 use crate::templates::{Heading, Rule};
 
 impl Painter<'_> {
@@ -26,6 +27,7 @@ impl Painter<'_> {
         let spans = [Span {
             text: cased(title, look.heading),
             style,
+            from: self.whole(Part::Heading, 0, title, Some(look.heading)),
         }];
         let indent = match look.heading_line {
             Heading::Bar(rule) => rule.thickness + rule.gap,

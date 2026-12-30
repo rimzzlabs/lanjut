@@ -2,7 +2,7 @@
 //! and how either goes into a text that is there.
 
 use std::ops::Range;
-use std::rc::Rc;
+use std::sync::Arc;
 
 use crate::links::safe_href;
 use crate::rich_edit::{Kind, Line, Mark, RichText, Style};
@@ -349,7 +349,7 @@ impl Reader {
             "a" => {
                 let href = attribute(tag, "href").map(decoded);
                 let href = href.as_deref().and_then(safe_href);
-                self.style.href = href.map(Rc::from);
+                self.style.href = href.map(Arc::from);
             }
             _ => {}
         }

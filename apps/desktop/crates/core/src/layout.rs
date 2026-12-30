@@ -6,12 +6,15 @@ mod heading;
 mod paginate;
 mod rows;
 
+use std::sync::Arc;
+
 use crate::model::Resume;
 use crate::paragraph::{Span, Style, lines};
 use crate::rich::{RichBlock, Run};
 use crate::scene::{Mark, Rgb, Scene};
+use crate::spot::{Part, Place, Source, Spot, cuts_of};
 use crate::templates::{Look, MUTED, Rule, Slot, Template, Type};
-use crate::view::{Block, BlockKind, Item, Page, page_of};
+use crate::view::{Block, BlockKind, Item, Origin, Page, page_of};
 use paginate::Pages;
 use rows::{Row, plain_line, stack, two_sides, with_gap};
 
@@ -38,6 +41,8 @@ struct Painter<'a> {
     /// The room for a line of text.
     width: f32,
     on_screen: bool,
+    /// Where the block comes from, when the page tells the places of its texts.
+    origin: Option<&'a Origin>,
 }
 
 impl Painter<'_> {
@@ -142,6 +147,50 @@ impl Painter<'_> {
         self.beside_bar(draw(&narrow), bar)
     }
 
+    fn at(&self, part: Part, entry: usize) -> Option<Arc<Place>> {
+        let origin = self.origin.filter(|origin| !origin.fixed)?;
+        let entry = origin.entries.get(entry).map_or("", String::as_str);
+        Some(Arc::new(Place {
+            part,
+            section: origin.section.as_str().into(),
+            entry: entry.into(),
+        }))
+    }
+
+    /// The source of a span that prints one whole text.
+    fn whole(&self, part: Part, entry: usize, text: &str, kind: Option<Type>) -> Vec<Source> {
+        let Some(place) = self.at(part, entry).filter(|_| !text.is_empty()) else {
+            return Vec::new();
+        };
+        let mut source = Source::whole(&place, text);
+        if kind.is_some_and(|kind| kind.upper) {
+            let cuts = cuts_of(text);
+            source.range = 0..cuts.len() - 1;
+            source.cuts = Some(cuts);
+        }
+        vec![source]
+    }
+
+    /// The runs of a rich text. `next` counts them over the whole text.
+    fn run_spans(&self, runs: &[Run], next: &mut usize) -> Vec<Span> {
+        let place = self.at(Part::Body, 0);
+        let mut spans = Vec::new();
+        for run in runs {
+            let mut span = self.run_span(run);
+            let start = self.origin.and_then(|origin| origin.runs.get(*next));
+            if let (Some(place), Some((row, col))) = (&place, start) {
+                span.from = vec![Source {
+                    row: *row,
+                    col: *col,
+                    ..Source::whole(place, &run.text)
+                }];
+            }
+            *next += 1;
+            spans.push(span);
+        }
+        spans
+    }
+
     fn run_span(&self, run: &Run) -> Span {
         let style = Style {
             weight: if run.bold { 600 } else { 400 },
@@ -151,10 +200,11 @@ impl Painter<'_> {
         Span {
             text: run.text.clone(),
             style: self.linked(style, run.href.as_deref()),
+            from: Vec::new(),
         }
     }
 
-    fn list_item(&self, marker: String, square: bool, runs: &[Run]) -> Vec<Row> {
+    fn list_item(&self, marker: String, square: bool, spans: &[Span]) -> Vec<Row> {
         const INDENT: f32 = 20.0;
         let mut style = self.body(MUTED);
         if square {
@@ -165,13 +215,13 @@ impl Painter<'_> {
             &[Span {
                 text: marker,
                 style,
+                from: Vec::new(),
             }],
             WIDTH,
             self.line_height,
         );
-        let spans: Vec<_> = runs.iter().map(|run| self.run_span(run)).collect();
         let mut marker = marker.into_iter().next();
-        lines(&spans, self.width - INDENT, self.line_height)
+        lines(spans, self.width - INDENT, self.line_height)
             .into_iter()
             .map(|line| {
                 let mut row = Row {
@@ -193,6 +243,7 @@ impl Painter<'_> {
     fn rich(&self, blocks: &[RichBlock], square: bool) -> Vec<Row> {
         const GAP: f32 = 4.0;
         let mut rows: Vec<Row> = Vec::new();
+        let mut run = 0;
         let mut push = |next: Vec<Row>| {
             let gap = if rows.is_empty() { 0.0 } else { GAP };
             rows.extend(with_gap(next, gap));
@@ -200,8 +251,7 @@ impl Painter<'_> {
         for block in blocks {
             match block {
                 RichBlock::Paragraph(runs) => {
-                    let spans: Vec<_> = runs.iter().map(|run| self.run_span(run)).collect();
-                    push(self.spans(&spans));
+                    push(self.spans(&self.run_spans(runs, &mut run)));
                 }
                 RichBlock::List { ordered, items } => {
                     for (index, runs) in items.iter().enumerate() {
@@ -210,7 +260,8 @@ impl Painter<'_> {
                         } else {
                             "•".into()
                         };
-                        push(self.list_item(marker, square && !ordered, runs));
+                        let spans = self.run_spans(runs, &mut run);
+                        push(self.list_item(marker, square && !ordered, &spans));
                     }
                 }
             }
@@ -227,8 +278,25 @@ impl Painter<'_> {
         } else {
             self.page.body_scale
         };
+        let text = format!("{} {} {}", item.start, self.look.dates_mark, item.end);
+        let dated = self.origin.is_some_and(|origin| origin.dated);
+        let ends = [
+            (Part::Start, 0..item.start.len()),
+            (Part::End, text.len() - item.end.len()..text.len()),
+        ];
+        let from = ends
+            .into_iter()
+            .filter(|_| dated)
+            .filter_map(|(part, range)| {
+                let place = self.at(part, 0)?;
+                Some(Source {
+                    range,
+                    ..Source::whole(&place, "")
+                })
+            });
         vec![Span {
-            text: format!("{} {} {}", item.start, self.look.dates_mark, item.end),
+            from: from.collect(),
+            text,
             style: Style {
                 tabular: self.look.tabular_dates,
                 ..self.style(self.look.dates, scale)
@@ -240,6 +308,7 @@ impl Painter<'_> {
         let kind = self.look.title;
         vec![Span {
             text: cased(&item.title, kind),
+            from: self.whole(Part::Title, 0, &item.title, Some(kind)),
             style: self.linked(
                 self.style(kind, self.page.body_scale),
                 item.title_href.as_deref(),
@@ -254,14 +323,20 @@ impl Painter<'_> {
         } else {
             ", "
         };
+        let mut location = self.whole(Part::Location, 0, &item.location, None);
+        for source in &mut location {
+            source.range = separator.len()..separator.len() + item.location.len();
+        }
         vec![
             Span {
                 text: item.place.clone(),
+                from: self.whole(Part::Subtitle, 0, &item.place, None),
                 style: self.linked(style.clone(), item.place_href.as_deref()),
             },
             Span {
                 text: format!("{separator}{}", item.location),
                 style,
+                from: location,
             },
         ]
     }
@@ -279,12 +354,43 @@ impl Painter<'_> {
             rows.extend(with_gap(self.spans(&self.place(item)), title_space));
             rows
         };
+        if dates.is_empty() && self.origin.is_some_and(|origin| origin.dated) {
+            self.add_place(&mut rows, Part::Start, 0, self.look.dates);
+        }
         rows.extend(self.spans(&[Span {
             text: item.context.clone(),
+            from: self.whole(Part::Context, 0, &item.context, None),
             style: self.body(MUTED),
         }]));
         rows.extend(with_gap(self.rich(&item.body, square), 4.0));
         rows
+    }
+
+    /// The place of a date or a level that is not there yet: the right edge of
+    /// the first row.
+    fn add_place(&self, rows: &mut [Row], part: Part, entry: usize, kind: Type) {
+        let (Some(row), Some(place)) = (rows.first_mut(), self.at(part, entry)) else {
+            return;
+        };
+        let height = row
+            .scene
+            .spots
+            .first()
+            .map_or(row.height, |spot| spot.height);
+        let style = self.style(kind, self.page.body_scale);
+        row.scene.spots.push(Spot {
+            place,
+            row: 0,
+            x: self.width,
+            y: 0.0,
+            width: 0.0,
+            height,
+            baseline: height * 0.75,
+            stops: Vec::new(),
+            space: 0.0,
+            style: style.into(),
+            upper: kind.upper,
+        });
     }
 
     fn grid(&self, items: &[(String, String)], columns: usize) -> Vec<Row> {
@@ -294,9 +400,10 @@ impl Painter<'_> {
         } else {
             (WIDTH - COLUMN_GAP) / 2.0
         };
-        let cell = |item: &(String, String)| {
+        let cell = |at: usize, item: &(String, String)| {
             let name = Span {
                 text: item.0.clone(),
+                from: self.whole(Part::ItemName, at, &item.0, None),
                 style: Style {
                     weight: 600,
                     ..self.body(crate::templates::FOREGROUND)
@@ -304,9 +411,14 @@ impl Painter<'_> {
             };
             let level = Span {
                 text: item.1.clone(),
+                from: self.whole(Part::Level, at, &item.1, None),
                 style: self.body(MUTED),
             };
-            stack(two_sides(&[name], &[level], width, self.line_height))
+            let mut rows = two_sides(&[name], &[level], width, self.line_height);
+            if item.1.is_empty() && self.origin.is_some_and(|origin| origin.dated) {
+                Self { width, ..*self }.add_place(&mut rows, Part::Level, at, self.look.dates);
+            }
+            stack(rows)
         };
         items
             .chunks(columns)
@@ -317,7 +429,7 @@ impl Painter<'_> {
                     ..Row::default()
                 };
                 for (column, item) in items.iter().enumerate() {
-                    let cell = cell(item);
+                    let cell = cell(index * columns + column, item);
                     row.height = row.height.max(cell.height);
                     let x = column as f32 * (width + COLUMN_GAP);
                     row.scene.place(cell.scene, x, 0.0);
@@ -328,7 +440,12 @@ impl Painter<'_> {
     }
 
     fn block(&self, block: &Block) -> Vec<Row> {
+        let origin = self.origin.is_some().then_some(&block.origin);
         let look = self.look;
+        Painter { origin, ..*self }.rows_of(block, look)
+    }
+
+    fn rows_of(&self, block: &Block, look: &'static Look) -> Vec<Row> {
         match &block.kind {
             BlockKind::Header(header) => self.header(header),
             BlockKind::Heading(title) => vec![self.heading(title)],
@@ -405,8 +522,25 @@ pub fn thumbnail(resume: &Resume, template: Template) -> Scene {
     lay_out(resume, template, true, Pages::endless()).swap_remove(0)
 }
 
-fn lay_out(resume: &Resume, template: Template, on_screen: bool, mut pages: Pages) -> Vec<Scene> {
+/// The pages of the screen with the place of each text in the document. The
+/// marks and the links are those of `pages_on_screen`.
+pub fn pages_to_edit(resume: &Resume, template: Template) -> Vec<Scene> {
+    draw(resume, template, (true, true), Pages::default())
+}
+
+fn lay_out(resume: &Resume, template: Template, on_screen: bool, pages: Pages) -> Vec<Scene> {
+    draw(resume, template, (on_screen, false), pages)
+}
+
+fn draw(
+    resume: &Resume,
+    template: Template,
+    (on_screen, tells_places): (bool, bool),
+    mut pages: Pages,
+) -> Vec<Scene> {
     let page = page_of(resume);
+    // Each block brings its own. This one only says that they are wanted.
+    let wanted = Origin::default();
     let look = template.look();
     let painter = Painter {
         page: &page,
@@ -415,6 +549,7 @@ fn lay_out(resume: &Resume, template: Template, on_screen: bool, mut pages: Page
         families: families(&page, look),
         width: WIDTH,
         on_screen,
+        origin: tells_places.then_some(&wanted),
     };
     let mut group = Vec::new();
     for block in &page.blocks {

@@ -11,6 +11,7 @@ use crate::links::{printed_links, usable_labels, with_https};
 use crate::model::{Entry, Resume, Section};
 use crate::registry::SectionKind;
 use crate::rich::{RichBlock, blocks_of, is_empty};
+use crate::rich_edit::run_places;
 use crate::text::{is_js_space, join_present, js_trim};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -73,9 +74,28 @@ pub enum BlockKind {
     },
 }
 
+/// Where the document stores what a block prints.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Origin {
+    /// Empty for the header.
+    pub section: String,
+    /// The entries, in the order that the block prints them. For the header,
+    /// the field of each contact, or the id of its link.
+    pub entries: Vec<String>,
+    /// The line and the byte that each run of the rich text starts at. Only
+    /// the lines with text count.
+    pub runs: Vec<(usize, usize)>,
+    /// Whether the person can change the text of the block. A core heading
+    /// prints in the document's language, and parsers look for it.
+    pub fixed: bool,
+    /// Whether an entry has a place for the dates, and an item for a level.
+    pub dated: bool,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Block {
     pub kind: BlockKind,
+    pub origin: Origin,
     /// The space above, when the block is not the first on its page.
     pub gap: f32,
     pub keep_with_next: bool,
@@ -117,17 +137,19 @@ fn plain(entry: &Entry, key: &str) -> String {
     js_trim(entry.fields.plain(key)).into()
 }
 
-fn heading(title: String) -> Block {
+fn heading(title: String, origin: Origin) -> Block {
     Block {
         kind: BlockKind::Heading(title),
+        origin,
         gap: SECTION_GAP,
         keep_with_next: true,
     }
 }
 
-fn body(kind: BlockKind) -> Block {
+fn body(kind: BlockKind, origin: Origin) -> Block {
     Block {
         kind,
+        origin,
         gap: BODY_GAP,
         keep_with_next: false,
     }
@@ -147,15 +169,15 @@ fn heading_text(section: &Section, kind: SectionKind, words: &Labels) -> String 
 }
 
 /// The keys of an entry that print as its title, place, and link.
-struct ItemKeys {
-    title: &'static str,
-    place: &'static str,
-    body: &'static str,
+pub(crate) struct ItemKeys {
+    pub title: &'static str,
+    pub place: &'static str,
+    pub body: &'static str,
     website: Option<&'static str>,
     links_title: bool,
 }
 
-fn item_keys(kind: SectionKind) -> ItemKeys {
+pub(crate) fn item_keys(kind: SectionKind) -> ItemKeys {
     let keys = |title, place| ItemKeys {
         title,
         place,
@@ -218,25 +240,37 @@ fn has_content(item: &Item, kind: SectionKind) -> bool {
     named || (!only_named && !is_empty(&item.body))
 }
 
+/// Whether the page has a place for an entry.
+pub(crate) fn prints(entry: &Entry, kind: SectionKind) -> bool {
+    has_content(&item(entry, kind), kind)
+}
+
 fn item_blocks(section: &Section, kind: SectionKind, words: &Labels) -> Vec<Block> {
     let mut items: Vec<_> = section
         .entries
         .iter()
-        .map(|entry| item(entry, kind))
-        .filter(|item| has_content(item, kind))
+        .map(|entry| (item(entry, kind), entry))
+        .filter(|(item, _)| has_content(item, kind))
         .collect();
     // Certificates have no dates, and a custom list keeps its own order.
     if !matches!(kind, SectionKind::Certifications | SectionKind::Custom) {
-        items.sort_by(|a, b| by_recency((&a.start, &a.end), (&b.start, &b.end)));
+        items.sort_by(|(a, _), (b, _)| by_recency((&a.start, &a.end), (&b.start, &b.end)));
     }
-    for item in &mut items {
+    for (item, _) in &mut items {
         item.start = localize(&item.start, words);
         item.end = localize(&item.end, words);
     }
     items
         .into_iter()
         .enumerate()
-        .map(|(index, item)| Block {
+        .map(|(index, (item, entry))| Block {
+            origin: Origin {
+                section: section.id.clone(),
+                entries: vec![entry.id.clone()],
+                runs: run_places(entry.fields.rich(item_keys(kind).body)),
+                fixed: false,
+                dated: kind != SectionKind::Certifications,
+            },
             kind: match kind {
                 SectionKind::Education => BlockKind::Education(item),
                 SectionKind::Certifications => BlockKind::Certificate(item),
@@ -250,9 +284,17 @@ fn item_blocks(section: &Section, kind: SectionKind, words: &Labels) -> Vec<Bloc
 
 fn grid_blocks(section: &Section, kind: SectionKind, words: &Labels) -> Vec<Block> {
     let shows = section.shows_proficiency();
-    let items: Vec<_> = section
+    let printed = section
         .entries
         .iter()
+        .filter(|entry| !plain(entry, "name").is_empty());
+    let origin = Origin {
+        section: section.id.clone(),
+        entries: printed.clone().map(|entry| entry.id.clone()).collect(),
+        dated: shows,
+        ..Origin::default()
+    };
+    let items: Vec<_> = printed
         .map(|entry| {
             let level = if shows {
                 words.level(kind, &plain(entry, "level"))
@@ -261,15 +303,15 @@ fn grid_blocks(section: &Section, kind: SectionKind, words: &Labels) -> Vec<Bloc
             };
             (plain(entry, "name"), level)
         })
-        .filter(|(name, _)| !name.is_empty())
         .collect();
     if items.is_empty() {
         return Vec::new();
     }
-    vec![body(BlockKind::Grid {
+    let kind = BlockKind::Grid {
         items,
         columns: section.column_count(),
-    })]
+    };
+    vec![body(kind, origin)]
 }
 
 /// The blocks of a section with its heading, or nothing when it is empty.
@@ -283,7 +325,13 @@ fn section_blocks(section: &Section, words: &Labels) -> Vec<Block> {
         if is_empty(&rich) {
             Vec::new()
         } else {
-            vec![body(BlockKind::Rich(rich))]
+            let origin = Origin {
+                section: section.id.clone(),
+                entries: first.map(|entry| entry.id.clone()).into_iter().collect(),
+                runs: run_places(first.and_then(|entry| entry.fields.rich("body"))),
+                ..Origin::default()
+            };
+            vec![body(BlockKind::Rich(rich), origin)]
         }
     } else if kind.is_grid() {
         grid_blocks(section, kind, words)
@@ -293,12 +341,17 @@ fn section_blocks(section: &Section, words: &Labels) -> Vec<Block> {
     if blocks.is_empty() {
         return blocks;
     }
-    std::iter::once(heading(heading_text(section, kind, words)))
+    let origin = Origin {
+        section: section.id.clone(),
+        fixed: kind != SectionKind::Custom,
+        ..Origin::default()
+    };
+    std::iter::once(heading(heading_text(section, kind, words), origin))
         .chain(blocks)
         .collect()
 }
 
-fn contacts(resume: &Resume) -> Vec<Contact> {
+fn contacts(resume: &Resume) -> Vec<(Contact, String)> {
     let field = |key: &str| js_trim(resume.header.fields.plain(key));
     let contact = |icon, address: String, href| Contact {
         icon,
@@ -317,30 +370,27 @@ fn contacts(resume: &Resume) -> Vec<Contact> {
     let phone = field("phone");
     if !phone.is_empty() {
         let digits: String = phone.chars().filter(|c| !is_js_space(*c)).collect();
-        out.push(contact(
-            "phone",
-            phone.into(),
-            Some(format!("tel:{digits}")),
-        ));
+        let view = contact("phone", phone.into(), Some(format!("tel:{digits}")));
+        out.push((view, "phone".into()));
     }
     let email = field("email");
     if !email.is_empty() {
         let view = contact("email", email.into(), Some(format!("mailto:{email}")));
-        out.push(labeled(view, "email"));
+        out.push((labeled(view, "email"), "email".into()));
     }
     for link in printed_links(&resume.header) {
         let url = with_https(&link.url);
         let view = contact(link.platform, url.clone(), Some(url));
-        out.push(labeled(view, &link.id));
+        out.push((labeled(view, &link.id), link.id));
     }
     let location = join_present(&[field("city"), field("province"), field("country")], ", ");
     if !location.is_empty() {
-        out.push(contact("location", location, None));
+        out.push((contact("location", location, None), "location".into()));
     }
     out
 }
 
-fn header_view(resume: &Resume, words: &Labels) -> HeaderView {
+fn header_view(resume: &Resume, contacts: Vec<Contact>, words: &Labels) -> HeaderView {
     let field = |key: &str| js_trim(resume.header.fields.plain(key));
     let (first, last) = (field("firstName"), field("lastName"));
     HeaderView {
@@ -358,7 +408,7 @@ fn header_view(resume: &Resume, words: &Labels) -> HeaderView {
             Some("bottom") => Align::Bottom,
             _ => Align::Top,
         },
-        contacts: contacts(resume),
+        contacts,
         show_icons: resume.show_icons.unwrap_or(true),
     }
 }
@@ -381,8 +431,13 @@ fn printed_sections(resume: &Resume) -> impl Iterator<Item = &Section> {
 
 pub fn page_of(resume: &Resume) -> Page {
     let words = labels(&resume.language);
+    let (contacts, keys) = contacts(resume).into_iter().unzip();
     let mut blocks = vec![Block {
-        kind: BlockKind::Header(header_view(resume, words)),
+        kind: BlockKind::Header(header_view(resume, contacts, words)),
+        origin: Origin {
+            entries: keys,
+            ..Origin::default()
+        },
         gap: 0.0,
         keep_with_next: false,
     }];

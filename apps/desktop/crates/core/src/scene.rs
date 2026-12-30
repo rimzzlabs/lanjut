@@ -4,6 +4,7 @@
 use std::ops::Range;
 
 use crate::fonts::FaceId;
+use crate::spot::Spot;
 
 pub type Rgb = [u8; 3];
 
@@ -77,6 +78,8 @@ pub struct Link {
 pub struct Scene {
     pub marks: Vec<Mark>,
     pub links: Vec<Link>,
+    /// Where the texts come from, only on a page that the person edits.
+    pub spots: Vec<Spot>,
 }
 
 impl Mark {
@@ -102,6 +105,11 @@ impl Scene {
             link.x += dx;
             link.y += dy;
             link
+        }));
+        self.spots.extend(other.spots.into_iter().map(|mut spot| {
+            spot.x += dx;
+            spot.y += dy;
+            spot
         }));
     }
 }

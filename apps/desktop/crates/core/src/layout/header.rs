@@ -4,6 +4,7 @@ use super::rows::{Row, aligned, stack, widest, with_gap};
 use super::{Painter, cased};
 use crate::paragraph::{Line, Span, TextAlign, lines};
 use crate::scene::Mark;
+use crate::spot::Part;
 use crate::templates::{Contacts, MUTED, Type};
 use crate::view::{Align, Contact, HeaderView};
 
@@ -27,7 +28,7 @@ fn middle(inner: f32, outer: f32) -> f32 {
 }
 
 impl Painter<'_> {
-    fn name_lines(&self, text: &str, kind: Type, width: f32) -> Vec<Line> {
+    fn name_lines(&self, text: &str, (kind, part): (Type, Part), width: f32) -> Vec<Line> {
         let mut style = self.style(kind, self.page.name_scale);
         if kind == self.look.full_name {
             style.color = self.page.ink.name.unwrap_or(style.color);
@@ -35,15 +36,17 @@ impl Painter<'_> {
         let spans = [Span {
             text: cased(text, kind),
             style,
+            from: self.whole(part, usize::MAX, text, Some(kind)),
         }];
         lines(&spans, width, self.line_height)
     }
 
-    fn contact_span(&self, contact: &Contact) -> Span {
+    fn contact_span(&self, contact: &Contact, at: usize) -> Span {
         let style = self.style(self.look.contact, self.page.body_scale);
         Span {
             text: contact.value.clone(),
             style: self.linked(style, contact.href.as_deref()),
+            from: self.whole(Part::Contact, at, &contact.value, None),
         }
     }
 
@@ -57,12 +60,13 @@ impl Painter<'_> {
         let style = self.style(self.look.contact, self.page.body_scale);
         let mut done = Vec::new();
         let mut spans: Vec<Span> = Vec::new();
-        for contact in contacts {
-            let next = self.contact_span(contact);
+        for (at, contact) in contacts.iter().enumerate() {
+            let next = self.contact_span(contact, at);
             if !spans.is_empty() {
                 spans.push(Span {
                     text: separator.into(),
                     style: style.clone(),
+                    from: Vec::new(),
                 });
                 let with: Vec<_> = spans.iter().chain([&next]).cloned().collect();
                 let all = lines(&with, f32::INFINITY, self.line_height);
@@ -78,11 +82,16 @@ impl Painter<'_> {
     }
 
     /// One contact with its icon, and its width.
-    fn contact_item(&self, contact: &Contact, icon: Option<bool>, room: f32) -> (Row, f32) {
+    fn contact_item(
+        &self,
+        (at, contact): (usize, &Contact),
+        icon: Option<bool>,
+        room: f32,
+    ) -> (Row, f32) {
         let icon_room = if icon.is_some() { ICON_ROOM } else { 0.0 };
         let at_end = icon == Some(true);
         let lines = lines(
-            &[self.contact_span(contact)],
+            &[self.contact_span(contact, at)],
             room - icon_room,
             self.line_height,
         );
@@ -123,6 +132,7 @@ impl Painter<'_> {
         let items: Vec<_> = header
             .contacts
             .iter()
+            .enumerate()
             .map(|contact| self.contact_item(contact, icon, self.width))
             .collect();
         let width = items.iter().map(|item| item.1).fold(0.0, f32::max);
@@ -150,7 +160,7 @@ impl Painter<'_> {
         let icon = (icons && header.show_icons).then_some(false);
         let mut rows: Vec<Vec<(Row, f32)>> = Vec::new();
         let mut used = 0.0;
-        for contact in &header.contacts {
+        for contact in header.contacts.iter().enumerate() {
             let item = self.contact_item(contact, icon, room);
             match rows.last_mut() {
                 Some(row) if used + gap.0 + item.1 <= room + 0.01 => {
@@ -196,8 +206,8 @@ impl Painter<'_> {
         } else {
             TextAlign::Left
         };
-        let name = self.name_lines(&header.name, look.full_name, room);
-        let headline = self.name_lines(&header.headline, look.headline, room);
+        let name = self.name_lines(&header.name, (look.full_name, Part::Name), room);
+        let headline = self.name_lines(&header.headline, (look.headline, Part::Headline), room);
         let width = widest(&name).max(widest(&headline));
         let mut rows = aligned(name, align, room);
         rows.extend(with_gap(aligned(headline, align, room), look.headline_gap));
