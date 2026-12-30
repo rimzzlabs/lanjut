@@ -44,6 +44,8 @@ mod links;
 mod mac;
 mod mark;
 mod menu;
+#[cfg(target_os = "macos")]
+mod menu_bar;
 mod motion;
 mod moving;
 mod narrow;
@@ -153,6 +155,8 @@ fn run() {
         .with_assets(icons::Assets)
         .run(move |cx| {
             init(cx);
+            #[cfg(target_os = "macos")]
+            menu_bar::install(cx);
             rescue::install();
             feedback::outside::connect(cx);
             cx.on_window_closed(|cx, _| {

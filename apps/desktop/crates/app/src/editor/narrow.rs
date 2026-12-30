@@ -120,12 +120,13 @@ impl Editor {
             .key_context(CONTEXT)
             .on_action(cx.listener(|this, _: &Undo, window, cx| this.undo(window, cx)))
             .on_action(cx.listener(|this, _: &Redo, window, cx| this.redo(window, cx)))
-            .on_action(|_: &gpui_component::input::Undo, _, _| {})
-            .on_action(|_: &gpui_component::input::Redo, _, _| {})
+            .on_action(cx.listener(Self::on_field_undo))
+            .on_action(cx.listener(Self::on_field_redo))
             .on_action(cx.listener(|this, _: &Save, _, cx| {
                 this.save(cx);
             }))
             .on_action(cx.listener(Self::paste_photo))
+            .capture_action(cx.listener(Self::on_menu_paste))
             // The tabs start below the close button, as on the web.
             .child(
                 h_flex()

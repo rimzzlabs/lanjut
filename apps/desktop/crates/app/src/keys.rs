@@ -1,7 +1,7 @@
 //! The keys that differ between macOS and Windows. Cmd on macOS does what Ctrl
 //! does on Windows, and a text there moves with Option and Cmd.
 
-use gpui::{Keystroke, Modifiers};
+use gpui::{Keystroke, Modifiers, Window};
 
 pub const IS_MAC: bool = cfg!(target_os = "macos");
 
@@ -21,6 +21,12 @@ pub(crate) use command;
 /// Whether the key of the shortcuts is down.
 pub const fn commands(held: Modifiers) -> bool {
     if IS_MAC { held.platform } else { held.control }
+}
+
+/// Whether the keyboard is in a field of the UI kit, and not in a rich text.
+pub fn in_input(window: &Window) -> bool {
+    let stack = window.context_stack();
+    stack.iter().any(|context| context.contains("Input"))
 }
 
 /// What a key asks of a text, in the words of Windows.

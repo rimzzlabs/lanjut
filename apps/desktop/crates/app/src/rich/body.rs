@@ -15,7 +15,7 @@ impl RichField {
     fn body(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let focused = self.focus.is_focused(window);
         let ring = cx.theme().ring;
-        div()
+        let field = div()
             .id("rich-text")
             .aria_label(self.label.clone())
             .key_context(FIELD)
@@ -56,7 +56,10 @@ impl RichField {
                         .child(ui::muted(self.placeholder.clone(), 14.0, cx)),
                 )
             })
-            .child(RichElement { field: cx.entity() })
+            .child(RichElement { field: cx.entity() });
+        #[cfg(target_os = "macos")]
+        let field = self.hears_menu(field, cx);
+        field
     }
 }
 

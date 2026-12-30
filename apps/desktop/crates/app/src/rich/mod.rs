@@ -9,6 +9,8 @@ mod input;
 #[cfg(all(test, target_os = "macos"))]
 mod keys_test;
 pub mod lines;
+#[cfg(target_os = "macos")]
+mod menu_bar;
 pub mod page;
 mod toolbar;
 
@@ -499,18 +501,13 @@ impl RichField {
                 self.changed(window, cx);
             }
             "a" if ctrl => {
-                self.selection = 0..self.text.len();
-                self.reversed = false;
-                self.moved(window, cx);
+                self.select_all(window, cx);
             }
             "b" if ctrl => self.toggle(Mark::Bold, window, cx),
             "i" if ctrl => self.toggle(Mark::Italic, window, cx),
             "c" if ctrl => self.copy(cx),
             "x" if ctrl => {
-                self.copy(cx);
-                if !self.selection.is_empty() {
-                    self.erase(head, window, cx);
-                }
+                self.cut(window, cx);
             }
             "v" if ctrl => {
                 self.paste(shift, window, cx);

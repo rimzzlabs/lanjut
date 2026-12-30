@@ -15,6 +15,7 @@ use crate::conflict::{self, Choice, Kind};
 use crate::copy::{conflict as versions, leave as text};
 use crate::editor::letter::DocumentKind;
 use crate::editor::{Editor, Unsaved};
+use crate::keys::IS_MAC;
 use crate::popup::Popup;
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -113,6 +114,19 @@ fn ask(
 }
 
 impl Workspace {
+    /// Closes the window, and Lanjut with it, once nothing can be lost.
+    pub fn ask_to_close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.save_tabs();
+        if self.place_timer.take().is_some() {
+            self.save_place(window);
+        }
+        // What waits in a sheet is saved as the sheet closes.
+        self.close_sheet(window, cx);
+        self.leave_editor(Leaving::Window, window, cx, |_, window, _| {
+            window.remove_window();
+        });
+    }
+
     /// Runs something that takes the work on screen away. It is saved first.
     /// If that fails, the person decides, and `go` waits for the choice.
     pub fn leave_editor(
@@ -132,6 +146,10 @@ impl Workspace {
         let conflict = editor.read(cx).any_conflict();
         if self.page == Page::Editor && conflict.is_some() {
             return self.ask_which(window, cx);
+        }
+        // The menu of macOS works over an open question, which asks once only.
+        if IS_MAC && leaving != Leaving::Switch && window.has_active_dialog(cx) {
+            return;
         }
         let kind = editor.read(cx).unsaved_kind(cx);
         let kind = kind.unwrap_or(DocumentKind::Resume);

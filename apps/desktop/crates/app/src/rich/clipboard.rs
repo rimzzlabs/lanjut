@@ -61,6 +61,19 @@ impl RichField {
         cx.write_to_clipboard(ClipboardItem::new_string_with_metadata(text, doc));
     }
 
+    pub(super) fn select_all(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.selection = 0..self.text.len();
+        self.reversed = false;
+        self.moved(window, cx);
+    }
+
+    pub(super) fn cut(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.copy(cx);
+        if !self.selection.is_empty() {
+            self.erase(self.head(), window, cx);
+        }
+    }
+
     /// Pastes with bold, italic, lists, and links, or only the words.
     pub(super) fn paste(&mut self, plain: bool, window: &Window, cx: &mut Context<Self>) {
         let item = cx.read_from_clipboard();

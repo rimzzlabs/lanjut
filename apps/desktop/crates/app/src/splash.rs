@@ -221,6 +221,8 @@ impl Splash {
             Workspace::watch_windows(window, cx);
             workspace.remember_place(window, cx);
             Workspace::listen_for_size(window, cx);
+            #[cfg(target_os = "macos")]
+            Workspace::follow_menu_bar(window, cx);
         });
         self.phase = Phase::Leaving(workspace);
         cx.notify();
