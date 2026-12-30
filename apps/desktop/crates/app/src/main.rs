@@ -9,8 +9,10 @@ mod create;
 mod download;
 mod editor;
 mod faces;
+mod feedback;
 mod field;
 mod files;
+mod guide;
 mod icons;
 mod leave;
 mod library;
@@ -104,6 +106,7 @@ fn run() -> Result<(), String> {
         .with_assets(icons::Assets)
         .run(move |cx| {
             init(cx);
+            feedback::outside::connect(cx);
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {
                     cx.quit();

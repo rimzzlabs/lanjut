@@ -170,16 +170,16 @@ impl Workspace {
                 "nav-guide",
                 "question",
                 text::GUIDE,
-                false,
-                |_, _, _, cx| cx.open_url(links::GUIDE),
+                self.page == Page::Guide,
+                |this, _, window, cx| this.show_guide(window, cx),
                 cx,
             ))
             .child(self.nav_item(
                 "nav-feedback",
                 "chat-circle-text",
                 text::FEEDBACK,
-                false,
-                |_, _, _, cx| cx.open_url(links::FEEDBACK),
+                self.page == Page::Feedback,
+                |this, _, window, cx| this.show_feedback(window, cx),
                 cx,
             ));
         v_flex()
