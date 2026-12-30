@@ -549,6 +549,10 @@ editorial
   rest a touch screen shows the section icon. The grip is a button of its own for
   the keyboard and screen readers, and the pointer goes through it to the header.
   Personal Information and Summary are pinned: they do not drag and show no grip.
+  The header of a row that drags shows the grab cursor. The caret, the eye toggle,
+  the section menu, and the header of a pinned row show the pointer. From the
+  press to the release or Escape, the whole page shows the grabbing cursor,
+  whatever is under the pointer.
 - The Content tab's forms follow the panel's width, not the window's. When a
   form is 28rem wide or more (the panel at about 30rem), paired fields sit side
   by side: company and location, context and website, and issuer and

@@ -3,6 +3,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { cn } from "@lanjut/ui/lib/utils";
 import { DotsSixVerticalIcon } from "@phosphor-icons/react";
 import type { MouseEvent, ReactNode, TouchEvent } from "react";
+import { holdGrabCursor } from "@/lib/grab-cursor";
 import { startsSectionDrag } from "@/lib/section-row-press";
 
 interface EditorSectionSortableItemProps {
@@ -16,13 +17,17 @@ interface EditorSectionSortableItemProps {
  * the panel's 1rem inset (15px and the trigger's 1px border), like the tabs and
  * the buttons. The row does not underline on hover, the open section's icon
  * takes the brand ink, and a section hidden from the résumé greys its title
- * (`data-section-hidden`, set by its visibility toggle).
+ * (`data-section-hidden`, set by its visibility toggle). The header has the
+ * pointer cursor. A sortable row swaps it for the grab cursor, and a zone over
+ * the caret, up to the eye toggle, keeps the pointer.
  */
 export const SECTION_ROW = [
   "**:data-[slot=accordion-trigger]:pl-3.75",
   "**:data-[slot=accordion-trigger]:hover:no-underline",
   "[&_[data-slot=accordion-trigger][aria-expanded=true]>svg:first-child]:text-primary-ink",
   "has-data-section-hidden:**:data-[slot=accordion-trigger]:text-muted-foreground",
+  "**:data-[slot=accordion-trigger]:cursor-pointer",
+  "**:data-[slot=accordion-trigger]:after:absolute **:data-[slot=accordion-trigger]:after:inset-y-0 **:data-[slot=accordion-trigger]:after:right-0 **:data-[slot=accordion-trigger]:after:w-9.75 **:data-[slot=accordion-trigger]:after:cursor-pointer",
 ].join(" ");
 
 /**
@@ -52,7 +57,7 @@ const GRIP_SWAP = [
  * the accordion's open state is never touched.
  */
 const LIFTED =
-  "z-10 rounded-md bg-background shadow-[0_10px_28px_-10px_rgb(0_0_0/0.3)] ring-1 ring-foreground/10 **:data-[slot=accordion-content]:hidden **:data-[slot=accordion-trigger]:cursor-grabbing";
+  "z-10 rounded-md bg-background shadow-[0_10px_28px_-10px_rgb(0_0_0/0.3)] ring-1 ring-foreground/10 **:data-[slot=accordion-content]:hidden";
 
 /**
  * Wraps a reorderable section's accordion item with drag behavior. A mouse or a
@@ -68,7 +73,10 @@ export function EditorSectionSortableItem(
 
   function handlePress(event: MouseEvent | TouchEvent) {
     if (!startsSectionDrag(event.nativeEvent)) return;
-    if (event.type === "mousedown") listeners?.onMouseDown?.(event);
+    if (event.type === "mousedown") {
+      holdGrabCursor(window);
+      listeners?.onMouseDown?.(event);
+    }
     if (event.type === "touchstart") listeners?.onTouchStart?.(event);
   }
 
@@ -85,6 +93,7 @@ export function EditorSectionSortableItem(
         "group/section relative not-last:border-b",
         SECTION_ROW,
         ICON_SWAP,
+        "**:data-[slot=accordion-trigger]:cursor-grab",
         // A hold must not select the title or open the callout of iOS.
         "**:data-[slot=accordion-trigger]:select-none **:data-[slot=accordion-trigger]:[-webkit-touch-callout:none]",
         isDragging && LIFTED,

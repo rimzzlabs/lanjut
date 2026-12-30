@@ -34,7 +34,11 @@ export function EditorSectionCustomMenu(props: EditorSectionCustomMenuProps) {
   return (
     <>
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button size="icon-sm" variant="ghost" />}>
+        <DropdownMenuTrigger
+          render={
+            <Button size="icon-sm" variant="ghost" className="cursor-pointer" />
+          }
+        >
           <span className="sr-only">{t("menuLabel")}</span>
           <DotsThreeVerticalIcon />
         </DropdownMenuTrigger>

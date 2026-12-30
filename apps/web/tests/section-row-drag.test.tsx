@@ -45,6 +45,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // dnd-kit stops clicks on the document until 50ms after a drag.
+  act(() => void vi.advanceTimersByTime(60));
   act(() => page.root?.unmount());
   vi.useRealTimers();
 });
@@ -58,11 +60,19 @@ function find(selector: string): HTMLElement {
 const header = () => find("[data-slot=accordion-trigger]");
 const grip = () => find("[data-section-grip]");
 const isOpen = () => header().getAttribute("aria-expanded") === "true";
+const isGrabbing = () => document.documentElement.hasAttribute("data-grabbing");
 const isDragging = () => document.querySelector("[data-dragging]") !== null;
 
 function mouse(on: HTMLElement, type: string, y = 0, button = 0) {
-  const init = { bubbles: true, cancelable: true, clientX: 10, clientY: y };
-  act(() => void on.dispatchEvent(new MouseEvent(type, { ...init, button })));
+  const event = new MouseEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    clientX: 10,
+    clientY: y,
+    button,
+    buttons: type === "mousedown" || type === "mousemove" ? 1 : 0,
+  });
+  act(() => void on.dispatchEvent(event));
 }
 
 function touch(on: HTMLElement, type: string, y: number): boolean {
@@ -128,6 +138,59 @@ describe("a section row under the mouse", () => {
     mouse(header(), "mousedown", 0, 1);
     mouse(header(), "mousemove", 20, 1);
     expect(isDragging()).toBe(false);
+  });
+});
+
+describe("the grabbing cursor", () => {
+  it("holds from the press to the drop, wherever the pointer is", () => {
+    mouse(header(), "mousedown");
+    expect(isGrabbing()).toBe(true);
+    mouse(document.body, "mousemove", 400);
+    expect(isDragging()).toBe(true);
+    expect(isGrabbing()).toBe(true);
+    mouse(document.body, "mouseup", 400);
+    expect(isGrabbing()).toBe(false);
+  });
+
+  it("goes at the release of a plain click, which still toggles", () => {
+    mouse(header(), "mousedown");
+    mouse(header(), "mouseup");
+    expect(isGrabbing()).toBe(false);
+    mouse(header(), "click");
+    expect(isOpen()).toBe(false);
+  });
+
+  it("goes at Escape, while the button is still down", () => {
+    mouse(header(), "mousedown");
+    mouse(header(), "mousemove", 20);
+    act(
+      () =>
+        void document.dispatchEvent(
+          new KeyboardEvent("keydown", { code: "Escape", key: "Escape" }),
+        ),
+    );
+    expect(isGrabbing()).toBe(false);
+    mouse(header(), "mousemove", 30);
+    expect(isGrabbing()).toBe(false);
+    mouse(header(), "mouseup", 30);
+  });
+
+  it("goes when the release was outside the window", () => {
+    mouse(header(), "mousedown");
+    act(
+      () =>
+        void document.body.dispatchEvent(
+          new MouseEvent("mousemove", { bubbles: true, buttons: 0 }),
+        ),
+    );
+    expect(isGrabbing()).toBe(false);
+    mouse(header(), "mouseup");
+  });
+
+  it("does not show for a press on the form or the eye", () => {
+    mouse(find("#field"), "mousedown");
+    mouse(find("#eye"), "mousedown");
+    expect(isGrabbing()).toBe(false);
   });
 });
 
