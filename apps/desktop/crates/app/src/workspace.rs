@@ -120,7 +120,7 @@ impl Workspace {
                 return true;
             };
             this.update(cx, |this, cx| {
-                this.leave_editor(Leaving::Close, window, cx, |_, window, _| {
+                this.leave_editor(Leaving::Window, window, cx, |_, window, _| {
                     window.remove_window();
                 });
             });

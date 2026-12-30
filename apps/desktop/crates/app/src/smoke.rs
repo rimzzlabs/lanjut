@@ -406,16 +406,8 @@ impl Smoke {
         })?;
         ensure(conflict, "a save replaced the work of another program")?;
         self.draw("editor-conflict", cx).await?;
-        let asks = self.update(cx, |workspace, window, cx| {
-            let asks = window.has_active_dialog(cx);
-            window.close_all_dialogs(cx);
-            workspace.update(cx, |workspace, cx| {
-                workspace.asks_which = false;
-                workspace.keep_copy(window, cx);
-            });
-            asks
-        })?;
-        ensure(asks, "a conflict did not ask which version to keep")?;
+        self.press(0, cx).await?;
+        ensure(!self.asks(cx)?, "the question about the versions stayed")?;
         let library = store.load().map_err(text)?;
         let has = |test: &dyn Fn(&Resume) -> bool| library.resumes.iter().any(test);
         ensure(

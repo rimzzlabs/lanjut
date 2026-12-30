@@ -55,17 +55,32 @@ impl Editor {
         if !self.session.is_dirty() {
             return true;
         }
-        let result = self.session.save(&self.store);
-        cx.notify();
-        if let Err(error) = result {
-            self.timer = None;
-            if matches!(error, SaveError::Conflict) {
-                self.conflict = Some(self.what_happened());
-                cx.emit(EditorEvent::Conflict);
+        match self.session.save(&self.store) {
+            Ok(()) => {
+                self.landed(cx);
+                true
             }
-            self.state = SaveState::Failed(error);
-            return false;
+            Err(error) => {
+                self.refused(error, cx);
+                false
+            }
         }
+    }
+
+    fn refused(&mut self, error: SaveError, cx: &mut Context<Self>) {
+        self.timer = None;
+        if matches!(error, SaveError::Conflict) {
+            self.conflict = Some(self.what_happened());
+            cx.emit(EditorEvent::Conflict);
+        }
+        self.state = SaveState::Failed(error);
+        cx.notify();
+    }
+
+    /// Shows the check in the tab for a moment.
+    fn landed(&mut self, cx: &mut Context<Self>) {
+        cx.notify();
+        self.waiting_since = None;
         self.conflict = None;
         self.state = SaveState::Landed;
         self.timer = Some(cx.spawn(async move |this, cx| {
@@ -77,7 +92,6 @@ impl Editor {
             })
             .ok();
         }));
-        true
     }
 
     fn what_happened(&self) -> Kind {
@@ -140,12 +154,20 @@ impl Editor {
     /// Names the résumé and saves it. A name that does not land goes away
     /// again, and gives false.
     pub fn rename(&mut self, title: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        self.change(window, cx, |resume| resume.title = title.to_owned());
-        if self.save(cx) {
-            return true;
+        match self.session.rename(title, &self.store) {
+            Ok(()) => {
+                self.landed(cx);
+                self.changed(cx);
+                self.refresh_inputs(window, cx);
+                true
+            }
+            Err(error) => {
+                if matches!(error, SaveError::Conflict) {
+                    self.refused(error, cx);
+                }
+                false
+            }
         }
-        self.undo(window, cx);
-        false
     }
 
     /// Writes the résumé back after another window deleted it.

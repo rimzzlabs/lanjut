@@ -145,16 +145,16 @@ impl Editor {
             input.focus(window, cx);
             input.select_all(window, cx);
         });
-        let events = cx.subscribe_in(&input, window, |this, _, event, window, cx| {
+        let events = cx.subscribe_in(&input, window, |this, _, event, _, cx| {
             if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
-                this.finish_rename(true, window, cx);
+                this.finish_rename(true, cx);
             }
         });
         self.tabs.renaming = Some((id.to_owned(), input, events));
         cx.notify();
     }
 
-    fn finish_rename(&mut self, keep: bool, window: &mut Window, cx: &mut Context<Self>) {
+    fn finish_rename(&mut self, keep: bool, cx: &mut Context<Self>) {
         let Some((id, input, _)) = self.tabs.renaming.take() else {
             return;
         };
@@ -169,11 +169,7 @@ impl Editor {
         if !keep || title.is_empty() {
             return;
         }
-        if id == self.resume().id {
-            self.change(window, cx, |resume| resume.title = title);
-        } else {
-            cx.emit(EditorEvent::Rename(id, title));
-        }
+        cx.emit(EditorEvent::Rename(id, title));
     }
 
     fn tab_icon(&self, active: bool, cx: &Context<Self>) -> AnyElement {
@@ -203,9 +199,9 @@ impl Editor {
         {
             return div()
                 .w(px(140.0))
-                .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, window, cx| {
+                .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, _, cx| {
                     if event.keystroke.key == "escape" {
-                        this.finish_rename(false, window, cx);
+                        this.finish_rename(false, cx);
                     }
                 }))
                 .child(

@@ -25,6 +25,12 @@ pub const fn words(leaving: Leaving) -> Words {
             save: "Save and close",
             leave: "Close tab",
         },
+        Leaving::Window => Words {
+            stay: "Keep Lanjut open",
+            drop: "Close without saving",
+            save: "Save and close",
+            leave: "Close Lanjut",
+        },
         Leaving::Switch => Words {
             stay: "Keep editing",
             drop: "Leave without saving",
@@ -37,6 +43,7 @@ pub const fn words(leaving: Leaving) -> Words {
 pub fn title(leaving: Leaving, title: &str) -> String {
     match leaving {
         Leaving::Close => format!("Close “{title}”?"),
+        Leaving::Window => format!("Close Lanjut and “{title}”?"),
         Leaving::Switch => format!("Leave “{title}”?"),
     }
 }

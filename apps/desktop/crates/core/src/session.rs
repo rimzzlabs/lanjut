@@ -10,6 +10,7 @@ const LIMIT: usize = 100;
 /// step and not one per letter.
 const COALESCE: Duration = Duration::from_millis(600);
 
+#[derive(Clone)]
 pub struct Session {
     resume: Resume,
     past: Vec<Resume>,
@@ -106,6 +107,20 @@ impl Session {
         self.last_edit = None;
         self.replace(next);
         true
+    }
+
+    /// Gives the résumé another name and saves it. A name that does not land
+    /// leaves the session as it was, with its steps and its state.
+    pub fn rename(&mut self, title: &str, store: &Store) -> Result<(), SaveError> {
+        let before = self.clone();
+        self.end_step();
+        self.edit(Instant::now(), |resume| title.clone_into(&mut resume.title));
+        self.end_step();
+        let saved = self.save(store);
+        if saved.is_err() {
+            *self = before;
+        }
+        saved
     }
 
     /// Follows a rename that the library wrote to the file. It is one more
@@ -205,6 +220,45 @@ mod tests {
         assert_eq!(session.resume().header.fields.plain("firstName"), "Ada");
         assert!(session.undo());
         assert_ne!(session.resume().header.fields.plain("firstName"), "Ada");
+    }
+
+    /// Another program holds the file open, so Windows refuses the write.
+    #[cfg(windows)]
+    #[test]
+    fn a_name_that_the_disk_refuses_leaves_no_trace() {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        const SHARE_READ: u32 = 1;
+
+        let folder = std::env::temp_dir().join(format!("lanjut-{}", crate::model::new_id()));
+        let store = Store::open(&folder).unwrap();
+        let resume = sample("en", "Old");
+        store.save_resume(&resume, None).unwrap();
+        let mut session = Session::stored(store.read_resume(&resume.id).unwrap().unwrap().unwrap());
+        typed(&mut session, "Ada");
+        session.save(&store).unwrap();
+        assert!(session.undo() && session.save(&store).is_ok());
+
+        let path = store.resume_path(&resume.id);
+        let held = std::fs::OpenOptions::new()
+            .read(true)
+            .share_mode(SHARE_READ)
+            .open(&path)
+            .unwrap();
+        assert!(matches!(
+            session.rename("New", &store),
+            Err(SaveError::Io(_))
+        ));
+        assert_eq!(session.resume().title, "Old");
+        assert!(!session.is_dirty() && !session.can_undo());
+        // The step ahead is still the typed one, not the refused name.
+        drop(held);
+        assert!(session.redo());
+        assert_eq!(session.resume().title, "Old");
+        assert_eq!(session.resume().header.fields.plain("firstName"), "Ada");
+        session.rename("New", &store).unwrap();
+        assert!(session.undo());
+        assert_eq!(session.resume().title, "Old");
+        std::fs::remove_dir_all(folder).unwrap();
     }
 
     #[test]

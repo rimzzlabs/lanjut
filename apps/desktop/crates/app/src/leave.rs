@@ -22,8 +22,10 @@ use crate::workspace::{Page, Workspace};
 /// What the person was about to do when unsaved work stopped them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Leaving {
-    /// The tab on screen closes, or the whole window.
+    /// The tab on screen closes.
     Close,
+    /// The window closes, and Lanjut with it.
+    Window,
     /// Another résumé takes the place of the open one.
     Switch,
 }
