@@ -1,6 +1,7 @@
 //! The step that asks what fills the new résumé.
 
 use super::*;
+use crate::swap::swap;
 use crate::word::Word;
 
 impl CreateSheet {
@@ -90,16 +91,17 @@ impl CreateSheet {
                 this.draw_tiles(cx);
                 this.draw(cx);
             });
-            return part.child(import_box::file(name, is_reading, Box::new(remove), cx));
+            let shows = if is_reading { 1 } else { 2 };
+            let file = import_box::file(name, is_reading, Box::new(remove), cx);
+            return part.child(swap("import-file", shows, file));
         }
         let browse = cx.listener(|this, _, window, cx| this.browse(window, cx));
         let error = crate::wrong::wrong("wrong-file", self.error.clone(), 8.0);
-        part.child(
-            v_flex()
-                .gap(px(8.0))
-                .child(import_box::drop_zone(false, Box::new(browse), cx))
-                .child(error),
-        )
+        let zone = v_flex()
+            .gap(px(8.0))
+            .child(import_box::drop_zone(false, Box::new(browse), cx))
+            .child(error);
+        part.child(swap("import-file", 0, zone))
     }
 
     pub(super) fn profile_note(&self, cx: &App) -> Div {

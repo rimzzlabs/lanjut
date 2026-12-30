@@ -23,6 +23,7 @@ use crate::copy::{self, download};
 use crate::files::{self, Format};
 use crate::import_box;
 use crate::joined;
+use crate::swap::swap;
 use crate::toast;
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -372,19 +373,25 @@ impl Editor {
                     this.import_path(path, window, cx);
                 }
             }))
-            .map(|this| match reading.or(pending) {
+            .child(match reading.or(pending) {
                 Some(name) => {
                     let remove = cx.listener(|this, _, window, cx| {
                         this.form(window, cx).pending = None;
                         cx.notify();
                     });
-                    this.child(import_box::file(name, is_reading, Box::new(remove), cx))
-                        .when(!is_reading, |this| this.child(Self::replace_prompt(cx)))
+                    let file = v_flex()
+                        .gap(px(12.0))
+                        .child(import_box::file(name, is_reading, Box::new(remove), cx))
+                        .when(!is_reading, |this| this.child(Self::replace_prompt(cx)));
+                    swap("import-file", if is_reading { 1 } else { 2 }, file)
                 }
                 None => {
                     let browse = cx.listener(|this, _, window, cx| this.browse(window, cx));
-                    this.child(import_box::drop_zone(true, Box::new(browse), cx))
-                        .child(crate::wrong::wrong("wrong-file", problem, 12.0))
+                    let zone = v_flex()
+                        .gap(px(12.0))
+                        .child(import_box::drop_zone(true, Box::new(browse), cx))
+                        .child(crate::wrong::wrong("wrong-file", problem, 12.0));
+                    swap("import-file", 0, zone)
                 }
             })
             .child(or)

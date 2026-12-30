@@ -93,9 +93,11 @@ impl Smoke {
 
     async fn pdf_in_editor(&self, path: &Path, cx: &mut AsyncApp) -> Check {
         let editor = self.editor(cx)?;
+        self.act(cx, |editor, _, cx| editor.show_tab(Tab::Document, cx))?;
+        self.resize_both(WIDTH, 1300, cx).await?;
+        self.still(cx).await?;
         let before = self.update(cx, |_, window, cx| {
             editor.update(cx, |editor, cx| {
-                editor.show_tab(Tab::Document, cx);
                 editor.import_path(path, window, cx);
             });
             editor.read(cx).resume().clone()
@@ -104,9 +106,12 @@ impl Smoke {
             self.update(cx, |_, _, cx| editor.read(cx).is_reading())?,
             "a PDF is read on the window's thread",
         )?;
+        self.film("import-reads", 10, cx).await?;
         self.draw("editor-import-busy", cx).await?;
         self.read_in_editor(&editor, cx).await?;
+        self.film("import-ready", 22, cx).await?;
         self.draw("editor-import-pdf", cx).await?;
+        self.resize_both(WIDTH, HEIGHT, cx).await?;
         ensure(
             self.update(cx, |_, _, cx| *editor.read(cx).resume() == before)?,
             "a PDF changed the résumé before the person chose",

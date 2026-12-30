@@ -103,7 +103,8 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | What is wrong with a field                               | The line opens under the field with a fade, and closes when it is right again. What is below moves along                                                 | done  |
 | Empty pages, and a search with no match                  | The words fade in, after the last card is away                                                                                                           | done  |
 | Deleted application                                      | Its card fades in its place, then the others glide                                                                                                       | done  |
-| Progress of import and export                            | A spinner                                                                                                                                                | to do |
+| A file to import: its place, reading, ready              | Each fades in, and the height goes on from the one before                                                                                                | done  |
+| Progress of an export                                    | The note at the end only                                                                                                                                 | to do |
 
 ## What GPUI cannot do here
 

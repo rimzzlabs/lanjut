@@ -63,6 +63,7 @@ mod slide;
 mod slider;
 mod smoke;
 mod splash;
+mod swap;
 mod templates;
 mod theme;
 mod tile;
