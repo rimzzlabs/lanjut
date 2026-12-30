@@ -12,9 +12,11 @@ mod grid;
 mod layout;
 mod links;
 mod panel;
+mod paste;
 mod photo;
 mod saving;
 mod styling;
+mod tab_keys;
 mod tabs;
 
 use std::collections::HashMap;
@@ -113,7 +115,7 @@ pub struct Editor {
     /// Whether they still show the résumé before its last edit.
     looks_old: bool,
     looks_task: Option<Task<()>>,
-    state: SaveState,
+    pub(crate) state: SaveState,
     /// What another window did to the file, if it got there first.
     conflict: Option<Kind>,
     waiting_since: Option<Instant>,
@@ -333,7 +335,12 @@ impl Editor {
                     InputEvent::Change => {
                         let text = state.read(cx).value().to_string();
                         let write = |resume: &mut Resume| target.write(resume, &text);
-                        if this.session.edit(Instant::now(), write) {
+                        let edited = this.session.edit(Instant::now(), write);
+                        // Only the digits of a number stay.
+                        if matches!(target, Field::Header("phone")) {
+                            this.refresh_inputs(window, cx);
+                        }
+                        if edited {
                             this.changed(cx);
                             // A pasted address can move a link to its platform, and
                             // the field then shows only the rest of it.

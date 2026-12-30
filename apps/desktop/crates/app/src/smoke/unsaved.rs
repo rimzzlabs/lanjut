@@ -42,7 +42,7 @@ impl Smoke {
         self.still(cx).await
     }
 
-    fn open_id(&self, cx: &mut AsyncApp) -> Check<String> {
+    pub(super) fn open_id(&self, cx: &mut AsyncApp) -> Check<String> {
         let editor = self.editor(cx)?;
         self.update(cx, |_, _, cx| editor.read(cx).resume().id.clone())
     }
@@ -53,7 +53,7 @@ impl Smoke {
         })
     }
 
-    fn on_disk(&self, id: &str) -> Check<Option<Resume>> {
+    pub(super) fn on_disk(&self, id: &str) -> Check<Option<Resume>> {
         let store = Store::open(&self.folder).map_err(text)?;
         Ok(store.read_resume(id).map_err(text)?.and_then(Result::ok))
     }

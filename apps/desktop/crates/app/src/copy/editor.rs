@@ -302,6 +302,7 @@ pub mod custom {
     pub const NAME_PLACEHOLDER: &str = "Name this section";
     pub const CANCEL: &str = "Cancel";
     pub const ADD: &str = "Add";
+    pub const REQUIRED: &str = "Enter a section name.";
     pub const SAVE: &str = "Save";
 }
 
@@ -364,15 +365,34 @@ pub mod document {
     pub const DOWNLOAD: &str = "Download";
     pub const DOWNLOAD_HINT: &str = "Get a file to send with your applications.";
     pub const BACKUP: &str = "Backup";
-    pub const BACKUP_HINT: &str = "Keep a copy as JSON, or edit it in another app.";
+    pub const BACKUP_HINT: &str = "Keep a copy as JSON or YAML, or edit it in another app.";
     pub const COPY: &str = "Copy";
     pub const COPIED: &str = "Copied to clipboard";
     pub const IMPORT: &str = "Import resume";
-    pub const IMPORT_HINT: &str = "Restore a JSON backup.";
-    pub const DROP: &str = "Drop a JSON file here, or click to browse";
+    pub const IMPORT_HINT: &str = "Restore a JSON or YAML backup.";
+    pub const DROP: &str = "Drop a JSON or YAML file here, or click to browse";
     pub const DROP_HINT: &str = "Your file is read on your device and never uploaded.";
     pub const OR: &str = "or";
-    pub const PASTE: &str = "Paste JSON";
+    pub const PASTE: &str = "Paste JSON or YAML";
+    pub const PASTE_HINT: &str = "Paste a resume that Lanjut copied as JSON or YAML. You can fix it here before you import it.";
+    pub const PASTE_LABEL: &str = "Resume as JSON or YAML";
+    pub const PASTE_HERE: &str = "Paste here";
+    pub const PASTE_READY: &str = "Ready to import";
+    pub const PASTE_IMPORT: &str = "Import";
+    pub const PASTE_REPLACE: &str = "Replace this resume";
+    pub const PASTE_CREATE: &str = "Create a new resume";
+    pub const PASTE_SCHEMA: &str = "This text does not match a Lanjut resume";
+    pub const IMPORTED: &str = "Resume imported";
+
+    pub fn paste_syntax(format: &str) -> String {
+        format!("This {format} has a syntax error")
+    }
+
+    pub fn more_problems(count: usize) -> String {
+        let s = if count == 1 { "" } else { "s" };
+        format!("And {count} more problem{s}")
+    }
+
     pub const REPLACE_PROMPT: &str =
         "This resume already has content. Replace it, or keep it and create a new one?";
     pub const REPLACE: &str = "Replace this one";

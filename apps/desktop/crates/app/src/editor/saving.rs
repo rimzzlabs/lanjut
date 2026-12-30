@@ -53,6 +53,12 @@ impl Editor {
     pub fn save(&mut self, cx: &mut Context<Self>) -> bool {
         self.waiting_since = None;
         if !self.session.is_dirty() {
+            // Something else wrote it, or an undo took the change back.
+            if matches!(self.state, SaveState::Waiting) {
+                self.state = SaveState::Rest;
+                self.timer = None;
+                cx.notify();
+            }
             return true;
         }
         match self.session.save(&self.store) {
@@ -156,9 +162,9 @@ impl Editor {
     pub fn rename(&mut self, title: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
         match self.session.rename(title, &self.store) {
             Ok(()) => {
-                self.landed(cx);
                 self.changed(cx);
                 self.refresh_inputs(window, cx);
+                self.landed(cx);
                 true
             }
             Err(error) => {

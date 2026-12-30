@@ -55,6 +55,16 @@ impl RichField {
 
     pub fn apply_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let address = self.link.read(cx).value().trim().to_owned();
+        // An address with no scheme is a web address.
+        let lower = address.to_lowercase();
+        let whole = ["http://", "https://", "mailto:"]
+            .iter()
+            .any(|scheme| lower.starts_with(scheme));
+        let address = if whole || address.is_empty() {
+            address
+        } else {
+            format!("https://{address}")
+        };
         let address = (!address.is_empty()).then_some(address.as_str());
         self.set_link(address, window, cx);
     }

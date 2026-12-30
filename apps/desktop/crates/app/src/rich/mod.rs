@@ -1,6 +1,7 @@
 //! A rich text field with what a résumé allows: paragraphs, lists, bold,
 //! italic, and links. The text shows as it prints, as in the web app.
 
+mod clipboard;
 mod element;
 mod history;
 mod input;
@@ -11,7 +12,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gpui::{
-    AppContext as _, Bounds, ClipboardItem, Context, Entity, EventEmitter, FocusHandle, Focusable,
+    AppContext as _, Bounds, Context, Entity, EventEmitter, FocusHandle, Focusable,
     InteractiveElement as _, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent,
     MouseMoveEvent, ParentElement as _, Pixels, Point, Render, ScrollHandle, SharedString,
     StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, actions, div, point,
@@ -63,6 +64,8 @@ pub struct RichField {
     /// Which link popover is open: the toolbar's or the one at the selection.
     link_open: Option<bool>,
     pub(super) history: History,
+    /// The text before a typing rule changed it, until the next key.
+    rule: Option<Step>,
     _events: [Subscription; 3],
 }
 
@@ -114,6 +117,7 @@ impl RichField {
             follow: false,
             link,
             link_open: None,
+            rule: None,
             _events: events,
         }
     }
@@ -368,6 +372,9 @@ impl RichField {
         }
         let head = self.head();
         let key = keys.key.as_str();
+        if key != "backspace" {
+            self.rule = None;
+        }
         if !matches!(key, "up" | "down") {
             self.column = None;
         }
@@ -398,6 +405,7 @@ impl RichField {
                 };
                 self.go(to, shift, window, cx);
             }
+            "backspace" if self.undo_rule(window, cx) => {}
             "backspace" => {
                 if self.selection.is_empty() && self.text.back(head) {
                     self.changed(window, cx);
@@ -408,7 +416,9 @@ impl RichField {
             "delete" => self.erase(self.after(head, ctrl), window, cx),
             "enter" if !ctrl => {
                 let style = self.typing_style();
+                let end = self.selection.start;
                 let to = self.text.enter(self.selection.clone(), &style);
+                self.text.link_word(end);
                 self.selection = to..to;
                 self.reversed = false;
                 self.changed(window, cx);
@@ -428,20 +438,11 @@ impl RichField {
                 }
             }
             "v" if ctrl => {
-                if let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) {
-                    self.insert(text.trim_end_matches(['\r', '\n']), window, cx);
-                }
+                self.paste(shift, window, cx);
             }
             _ => return,
         }
         cx.stop_propagation();
-    }
-
-    fn copy(&self, cx: &mut Context<Self>) {
-        if !self.selection.is_empty() {
-            let text = self.text.text()[self.selection.clone()].to_owned();
-            cx.write_to_clipboard(ClipboardItem::new_string(text));
-        }
     }
 
     pub fn is_on(&self, mark: Mark) -> bool {
@@ -485,6 +486,7 @@ impl RichField {
     ) {
         self.focus.focus(window, cx);
         self.marked = None;
+        self.rule = None;
         self.column = None;
         let at = self.place_at(event.position);
         match event.click_count {

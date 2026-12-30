@@ -17,6 +17,7 @@ use gpui_component::{
 };
 use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
 use lanjut_core::model::Resume;
+use lanjut_core::search::ranked;
 use lanjut_core::store::BadFile;
 use lanjut_core::templates::Template;
 
@@ -271,18 +272,13 @@ impl LibraryView {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let query = self.search.read(cx).value().trim().to_string();
-        let needle = query.to_lowercase();
         let latest = resumes.first().map(|resume| resume.id.clone());
-        let mut found: Vec<_> = resumes
-            .iter()
-            .filter(|resume| shown_title(resume).to_lowercase().contains(&needle))
-            .cloned()
-            .collect();
-        if found.is_empty() {
-            return self.no_match(query, cx).into_any_element();
-        }
+        let mut found = ranked(resumes.to_vec(), &query, |resume| shown_title(resume));
         if self.by_name {
             found.sort_by_key(|resume| shown_title(resume).to_lowercase());
+        }
+        if found.is_empty() {
+            return self.no_match(query, cx).into_any_element();
         }
         let is_latest = |resume: &Resume| Some(&resume.id) == latest.as_ref();
         if self.list {

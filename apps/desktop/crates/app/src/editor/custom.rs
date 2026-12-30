@@ -1,5 +1,6 @@
 //! The dialog that names a custom section.
 
+use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{AppContext as _, Context, ParentElement as _, Styled as _, Window, px};
@@ -8,8 +9,19 @@ use lanjut_core::edit;
 
 use super::{Editor, Part};
 use crate::copy::editor::custom as text;
-use crate::theme;
 use crate::ui::{self, Look};
+use crate::{copy, theme};
+
+const LONGEST: usize = 50;
+
+/// What is wrong with the name of a section.
+fn problem(name: &str) -> Option<String> {
+    match name.trim().chars().count() {
+        0 => Some(text::REQUIRED.into()),
+        1..=LONGEST => None,
+        _ => Some(copy::rename::too_long(LONGEST)),
+    }
+}
 
 impl Editor {
     fn name_section(
@@ -59,12 +71,17 @@ impl Editor {
             (text::ADD_TITLE, text::ADD_HINT, "plus", text::ADD)
         };
         let editor = cx.entity();
+        let tried = Rc::new(Cell::new(false));
         window.open_dialog(cx, move |dialog, _, cx| {
             let (state, editor, id) = (input.clone(), editor.clone(), id.clone());
+            let asked = tried.clone();
+            let wrong = problem(&input.read(cx).value()).filter(|_| tried.get());
             // Gives whether the dialog can close.
             let submit = Rc::new(move |window: &mut Window, cx: &mut gpui::App| {
                 let name = state.read(cx).value().trim().to_owned();
-                if name.is_empty() {
+                if problem(&name).is_some() {
+                    asked.set(true);
+                    cx.refresh_windows();
                     return false;
                 }
                 editor.update(cx, |this, cx| {
@@ -83,7 +100,10 @@ impl Editor {
                         .child(ui::muted(hint, 14.0, cx))
                         .child(ui::form_field(
                             text::NAME,
-                            ui::field(&input, text::NAME, cx),
+                            v_flex()
+                                .gap(px(8.0))
+                                .child(ui::field(&input, text::NAME, cx))
+                                .children(wrong.map(|wrong| ui::error(wrong, cx))),
                         )),
                 )
                 .on_ok(move |_, window, cx| confirm(window, cx))
@@ -104,5 +124,18 @@ impl Editor {
                         ),
                 )
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_section_name_has_1_to_50_characters() {
+        assert_eq!(problem("  ").unwrap(), "Enter a section name.");
+        assert!(problem(&"é".repeat(50)).is_none());
+        let long = problem(&"x".repeat(51)).unwrap();
+        assert_eq!(long, "Keep it to 50 characters or fewer.");
     }
 }

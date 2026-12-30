@@ -57,6 +57,16 @@ pub fn link_of(resume: &Resume, id: &str) -> Option<Link> {
         .find(|link| link.id == id)
 }
 
+/// A phone number as the web app stores it: a "+" and digits. A number with no
+/// "+" gets one, because every number holds its country code.
+fn phone(text: &str) -> String {
+    let digits: String = text.chars().filter(char::is_ascii_digit).collect();
+    if digits.is_empty() && !text.contains('+') {
+        return digits;
+    }
+    format!("+{digits}")
+}
+
 impl Field {
     /// The text to edit, or nothing when the résumé no longer has this field.
     pub fn read(&self, resume: &Resume) -> Option<String> {
@@ -107,6 +117,7 @@ impl Field {
 
     pub fn write(&self, resume: &mut Resume, text: &str) {
         match self {
+            Self::Header("phone") => resume.header.fields.set_plain("phone", &phone(text)),
             Self::Header(key) => {
                 resume.header.fields.set_plain(key, text);
                 // One field holds both, as in the web app.
@@ -143,6 +154,10 @@ impl Field {
     /// Whether `text` stands for what the résumé holds. Markdown has more than
     /// one way to write the same text, and the person's own way stays.
     pub fn agrees(&self, resume: &Resume, text: &str) -> bool {
+        // The field shows the number as it is stored.
+        if matches!(self, Self::Header("phone")) {
+            return self.read(resume).as_deref() == Some(text);
+        }
         let mut written = resume.clone();
         self.write(&mut written, text);
         self.read(&written) == self.read(resume)
@@ -210,5 +225,13 @@ mod tests {
             kind: FieldKind::Plain,
         };
         assert_eq!(field.read(&Resume::blank("Blank")), None);
+    }
+
+    #[test]
+    fn a_phone_number_keeps_its_digits_and_one_plus() {
+        assert_eq!(phone("+62 812-345 (678)"), "+62812345678");
+        assert_eq!(phone("62a812"), "+62812");
+        assert_eq!(phone("+"), "+");
+        assert_eq!(phone("abc"), "");
     }
 }

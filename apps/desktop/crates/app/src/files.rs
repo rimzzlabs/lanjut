@@ -4,27 +4,33 @@ use std::path::{Path, PathBuf};
 
 use gpui::{App, Window};
 use gpui_component::{WindowExt as _, button::Button, notification::Notification};
+use lanjut_core::docx::to_docx;
 use lanjut_core::export_text::to_text;
-use lanjut_core::interchange::{ReadError, from_json, to_json};
+use lanjut_core::interchange::{from_json, to_json};
 use lanjut_core::model::Resume;
 use lanjut_core::pdf::to_pdf;
 use lanjut_core::store::write_atomic;
+use lanjut_core::yaml::{from_yaml, to_yaml};
 
 use crate::copy;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Format {
     Pdf,
+    Docx,
     Text,
     Json,
+    Yaml,
 }
 
 impl Format {
-    pub const ALL: [Self; 3] = [Self::Pdf, Self::Text, Self::Json];
+    pub const ALL: [Self; 5] = [Self::Pdf, Self::Docx, Self::Text, Self::Json, Self::Yaml];
 
     pub const fn label(self) -> &'static str {
         match self {
             Self::Pdf => copy::export::PDF,
+            Self::Docx => copy::export::DOCX,
+            Self::Yaml => copy::export::YAML,
             Self::Text => copy::export::TEXT,
             Self::Json => copy::export::JSON,
         }
@@ -33,6 +39,8 @@ impl Format {
     pub const fn hint(self) -> &'static str {
         match self {
             Self::Pdf => copy::export::PDF_HINT,
+            Self::Docx => copy::export::DOCX_HINT,
+            Self::Yaml => copy::export::YAML_HINT,
             Self::Text => copy::export::TEXT_HINT,
             Self::Json => copy::export::JSON_HINT,
         }
@@ -41,6 +49,8 @@ impl Format {
     pub const fn extension(self) -> &'static str {
         match self {
             Self::Pdf => "pdf",
+            Self::Docx => "docx",
+            Self::Yaml => "yaml",
             Self::Text => "txt",
             Self::Json => "json",
         }
@@ -49,6 +59,8 @@ impl Format {
     pub fn bytes(self, resume: &Resume) -> Result<Vec<u8>, String> {
         match self {
             Self::Pdf => to_pdf(resume),
+            Self::Docx => to_docx(resume),
+            Self::Yaml => Ok(to_yaml(resume).into_bytes()),
             Self::Text => Ok(to_text(resume).into_bytes()),
             Self::Json => Ok(to_json(resume).into_bytes()),
         }
@@ -160,32 +172,26 @@ pub fn failed(title: &'static str, message: String, window: &mut Window, cx: &mu
     window.push_notification(note, cx);
 }
 
-pub fn parse(text: &str, name: &str) -> Result<Resume, String> {
-    from_json(text, name).map_err(|error| match error {
-        ReadError::Syntax(_) => copy::import::NOT_JSON.into(),
-        ReadError::Schema(issues) => copy::import::invalid_resume(
-            &issues
-                .iter()
-                .take(3)
-                .map(|issue| format!("{}: {}", issue.path, issue.message))
-                .collect::<Vec<_>>()
-                .join("; "),
-        ),
-    })
-}
-
-/// The text of a file and its name without the extension.
-fn read(path: &Path) -> Result<(String, String), String> {
-    let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
-    let text = String::from_utf8(bytes).map_err(|_| copy::import::NOT_JSON.to_string())?;
-    let name = path.file_stem().unwrap_or_default().to_string_lossy();
-    Ok((text, name.into()))
-}
+/// The largest file that an import takes, as in the web app.
+const LARGEST: u64 = 10 * 1024 * 1024;
 
 /// Reads one résumé from a file, and saves nothing.
 pub fn read_resume(path: &Path) -> Result<Resume, String> {
-    let (text, name) = read(path)?;
-    parse(&text, &name)
+    use copy::import as text;
+
+    let ending = path.extension().unwrap_or_default().to_string_lossy();
+    let read = match ending.to_lowercase().as_str() {
+        "json" => from_json,
+        "yaml" | "yml" => from_yaml,
+        _ => return Err(text::UNSUPPORTED.into()),
+    };
+    let size = std::fs::metadata(path).map_err(|error| error.to_string())?;
+    if size.len() > LARGEST {
+        return Err(text::TOO_LARGE.into());
+    }
+    let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    read(&String::from_utf8_lossy(&bytes), &name).map_err(|_| text::INVALID.into())
 }
 
 /// The name of a file without the ending of a format that Lanjut reads.
@@ -197,6 +203,15 @@ pub fn title_of(path: &Path) -> String {
     });
     let title = cut.map_or(&*name, |(title, _)| title).trim();
     if title.is_empty() { &name } else { title }.to_owned()
+}
+
+/// What is wrong with a name for a résumé.
+pub fn title_problem(title: &str) -> Option<String> {
+    match title.trim().chars().count() {
+        0..TITLE_MIN => Some(copy::rename::too_short(TITLE_MIN)),
+        TITLE_MIN..=TITLE_MAX => None,
+        _ => Some(copy::rename::too_long(TITLE_MAX)),
+    }
 }
 
 /// A name that a résumé can take: 3 to 100 characters, cut at the end.
@@ -231,10 +246,32 @@ mod tests {
 
     #[test]
     fn an_exported_file_reads_back() {
-        let bytes = Format::Json.bytes(&sample("en", "My résumé")).unwrap();
-        let read = parse(&String::from_utf8(bytes).unwrap(), "file").unwrap();
-        assert_eq!(read.title, "My résumé");
-        assert!(parse("%PDF-1.7", "file").is_err());
-        assert!(parse("{}", "file").is_err());
+        let folder = std::env::temp_dir().join(format!("lanjut-{}", lanjut_core::model::new_id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let write = |name: &str, bytes: &[u8]| {
+            let path = folder.join(name);
+            std::fs::write(&path, bytes).unwrap();
+            read_resume(&path)
+        };
+        for format in [Format::Json, Format::Yaml] {
+            let bytes = format.bytes(&sample("en", "My résumé")).unwrap();
+            let name = format!("file.{}", format.extension());
+            assert_eq!(write(&name, &bytes).unwrap().title, "My résumé");
+        }
+        let error = |name, bytes: &[u8]| write(name, bytes).unwrap_err();
+        assert_eq!(error("a.json", b"{}"), copy::import::INVALID);
+        assert_eq!(error("a.yml", b"a: ["), copy::import::INVALID);
+        assert_eq!(error("a.txt", b"{}"), copy::import::UNSUPPORTED);
+        let large = vec![b' '; 10 * 1024 * 1024 + 1];
+        assert_eq!(error("b.json", &large), copy::import::TOO_LARGE);
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn a_name_has_3_to_100_characters() {
+        assert_eq!(title_problem(" ab ").unwrap(), "Use at least 3 characters.");
+        assert!(title_problem("abc").is_none() && title_problem(&"é".repeat(100)).is_none());
+        let long = title_problem(&"x".repeat(101)).unwrap();
+        assert_eq!(long, "Keep it to 100 characters or fewer.");
     }
 }

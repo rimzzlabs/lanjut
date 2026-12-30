@@ -2,10 +2,14 @@
 //! it in a dialog.
 
 use gpui::{
-    AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _, Window,
-    px,
+    AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _,
+    Subscription, Window, px,
 };
-use gpui_component::{WindowExt as _, input::InputState, v_flex};
+use gpui_component::{
+    Disableable as _, WindowExt as _,
+    input::{InputEvent, InputState},
+    v_flex,
+};
 use lanjut_core::model::Resume;
 
 use crate::copy::download as text;
@@ -17,19 +21,22 @@ pub struct DownloadForm {
     resume: Resume,
     format: usize,
     name: Entity<InputState>,
+    _typing: Subscription,
 }
 
 impl DownloadForm {
     pub fn new(resume: Resume, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let title = resume.title.clone();
+        let name = cx.new(|cx| {
+            InputState::new(window, cx)
+                .placeholder(text::PLACEHOLDER)
+                .default_value(title)
+        });
         Self {
             resume,
             format: 0,
-            name: cx.new(|cx| {
-                InputState::new(window, cx)
-                    .placeholder(text::PLACEHOLDER)
-                    .default_value(title)
-            }),
+            _typing: cx.subscribe(&name, |_, _, _: &InputEvent, cx| cx.notify()),
+            name,
         }
     }
 }
@@ -88,13 +95,10 @@ impl Render for DownloadForm {
                     cx,
                 )
                 .w_full()
+                // It waits for a name.
+                .disabled(self.name.read(cx).value().trim().is_empty())
                 .on_click(cx.listener(move |this, _, window, cx| {
-                    let name = this.name.read(cx).value();
-                    let name = if name.trim().is_empty() {
-                        this.resume.title.clone()
-                    } else {
-                        name.to_string()
-                    };
+                    let name = this.name.read(cx).value().trim().to_owned();
                     window.close_dialog(cx);
                     files::export(this.resume.clone(), &name, format, window, cx);
                 })),

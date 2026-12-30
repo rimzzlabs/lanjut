@@ -3,8 +3,9 @@
 
 use gpui::{
     AnyElement, AppContext as _, ClickEvent, Context, Entity, InteractiveElement as _, IntoElement,
-    MouseButton, ParentElement as _, ScrollHandle, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Subscription, Window, canvas, div, point, prelude::FluentBuilder as _, px,
+    KeyDownEvent, MouseButton, ParentElement as _, ScrollHandle, SharedString,
+    StatefulInteractiveElement as _, Styled as _, Subscription, Window, canvas, div, point,
+    prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, h_flex,
@@ -21,7 +22,6 @@ use crate::popup::Popup;
 use crate::ui::{self, Look};
 use crate::{copy, icons, theme, when};
 
-const NAME_MAX: usize = 100;
 /// The list has a search field when it holds more résumés than this.
 const SEARCH_FROM: usize = 7;
 const CORNER: f32 = 9.6;
@@ -45,8 +45,8 @@ pub struct Tabs {
     pub open: Vec<OpenTab>,
     pub saved: Vec<SavedResume>,
     pub list_open: bool,
-    search: Option<(Entity<InputState>, Subscription)>,
-    renaming: Option<(String, Entity<InputState>, Subscription)>,
+    pub(super) search: Option<(Entity<InputState>, Subscription)>,
+    pub(crate) renaming: Option<(String, Entity<InputState>, Subscription)>,
     scroll: ScrollHandle,
 }
 
@@ -57,7 +57,7 @@ impl Tabs {
 
     /// What the list shows: the résumés without a tab, or every one that
     /// matches a search.
-    fn listed(&self, query: &str) -> Vec<&SavedResume> {
+    pub(super) fn listed(&self, query: &str) -> Vec<&SavedResume> {
         let query = query.trim().to_lowercase();
         self.saved
             .iter()
@@ -127,7 +127,7 @@ impl Editor {
         cx.notify();
     }
 
-    fn title_of_tab(&self, tab: &OpenTab) -> SharedString {
+    pub(super) fn title_of_tab(&self, tab: &OpenTab) -> SharedString {
         if tab.id == self.resume().id {
             shown(&self.resume().title)
         } else {
@@ -145,31 +145,15 @@ impl Editor {
             input.focus(window, cx);
             input.select_all(window, cx);
         });
-        let events = cx.subscribe_in(&input, window, |this, _, event, _, cx| {
-            if matches!(event, InputEvent::PressEnter { .. } | InputEvent::Blur) {
-                this.finish_rename(true, cx);
+        let events = cx.subscribe_in(&input, window, |this, _, event, window, cx| match event {
+            InputEvent::PressEnter { .. } => this.finish_rename(true, window, cx),
+            InputEvent::Blur if window.is_window_active() => {
+                this.finish_rename(false, window, cx);
             }
+            _ => {}
         });
         self.tabs.renaming = Some((id.to_owned(), input, events));
         cx.notify();
-    }
-
-    fn finish_rename(&mut self, keep: bool, cx: &mut Context<Self>) {
-        let Some((id, input, _)) = self.tabs.renaming.take() else {
-            return;
-        };
-        cx.notify();
-        let title: String = input
-            .read(cx)
-            .value()
-            .trim()
-            .chars()
-            .take(NAME_MAX)
-            .collect();
-        if !keep || title.is_empty() {
-            return;
-        }
-        cx.emit(EditorEvent::Rename(id, title));
     }
 
     fn tab_icon(&self, active: bool, cx: &Context<Self>) -> AnyElement {
@@ -199,9 +183,9 @@ impl Editor {
         {
             return div()
                 .w(px(140.0))
-                .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, _, cx| {
+                .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
                     if event.keystroke.key == "escape" {
-                        this.finish_rename(false, cx);
+                        this.end_rename(cx);
                     }
                 }))
                 .child(
@@ -254,7 +238,7 @@ impl Editor {
                     cx.emit(EditorEvent::Close(id.clone()));
                 }))
         };
-        let (shows, closes) = (tab.id.clone(), tab.id.clone());
+        let (shows, closes, keyed) = (tab.id.clone(), tab.id.clone(), tab.id.clone());
         let body = h_flex()
             .id(group.clone())
             .group(group)
@@ -300,6 +284,9 @@ impl Editor {
                 } else if shows != this.resume().id {
                     cx.emit(EditorEvent::Show(shows.clone()));
                 }
+            }))
+            .on_key_down(cx.listener(move |this, event: &KeyDownEvent, window, cx| {
+                this.on_tab_key(&keyed, event, window, cx);
             }))
             .on_aux_click(cx.listener(move |_, event: &ClickEvent, _, cx| {
                 if event.is_middle_click() {
@@ -421,6 +408,7 @@ impl Editor {
         ui::popover(cx)
             .w(px(224.0))
             .p(px(4.0))
+            .capture_key_down(cx.listener(Self::on_list_key))
             .children(search.map(|input| {
                 div().pb(px(4.0)).child(
                     ui::field(input, text::SEARCH, cx)

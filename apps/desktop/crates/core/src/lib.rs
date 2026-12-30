@@ -1,6 +1,7 @@
 //! The document logic of the Lanjut desktop app: the model, the files, the
 //! interchange, the page layout, and the exports. It has no window code.
 
+pub mod addresses;
 pub mod application;
 pub mod backup;
 pub mod backup_plan;
@@ -31,7 +32,10 @@ pub mod registry;
 pub mod rich;
 pub mod rich_edit;
 mod rich_lists;
+mod rich_paste;
+mod rich_typing;
 pub mod scene;
+pub mod search;
 pub mod sections;
 pub mod session;
 pub mod store;

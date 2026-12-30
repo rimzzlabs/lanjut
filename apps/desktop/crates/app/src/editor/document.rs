@@ -5,19 +5,15 @@ use std::path::Path;
 use gpui::{
     AnyElement, AppContext as _, ClipboardItem, Context, Entity, ExternalPaths, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement as _, PathPromptOptions, Styled as _,
-    Window, div, prelude::FluentBuilder as _, px,
+    Subscription, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _, WindowExt as _,
-    dialog::DialogFooter,
-    h_flex,
-    input::InputState,
-    input::{Textarea, TextareaState},
+    ActiveTheme as _, Disableable as _, WindowExt as _, h_flex,
+    input::{InputEvent, InputState},
     notification::Notification,
     v_flex,
 };
 use lanjut_core::edit::replace_content;
-use lanjut_core::interchange::to_json;
 use lanjut_core::model::Resume;
 
 use super::panel::block_head;
@@ -25,62 +21,76 @@ use super::{Editor, EditorEvent};
 use crate::copy::editor::document as text;
 use crate::copy::{self, download};
 use crate::files::{self, Format};
+use crate::icons;
 use crate::ui::{self, Look};
-use crate::{icons, theme};
 
-const FORMATS: [Format; 2] = [Format::Pdf, Format::Text];
+const FORMATS: [Format; 3] = [Format::Pdf, Format::Docx, Format::Text];
+const BACKUPS: [Format; 2] = [Format::Json, Format::Yaml];
 
 pub struct DocumentTab {
     format: usize,
     name: Entity<InputState>,
-    /// What an import read, while the person chooses where it goes.
-    pending: Option<Resume>,
+    /// What the Backup part copies and downloads.
+    backup: usize,
+    /// The file that an import read and its name, while the person chooses
+    /// where it goes.
+    pending: Option<(String, Resume)>,
+    problem: Option<String>,
+    _typing: Subscription,
 }
 
-fn is_blank(resume: &Resume) -> bool {
+pub(super) fn is_blank(resume: &Resume) -> bool {
     lanjut_core::export_text::to_text(resume).trim().is_empty()
 }
 
 impl Editor {
     fn form(&mut self, window: &mut Window, cx: &mut Context<Self>) -> &mut DocumentTab {
         let title = self.session.resume().title.clone();
-        self.document.get_or_insert_with(|| DocumentTab {
-            format: 0,
-            name: cx.new(|cx| {
+        self.document.get_or_insert_with(|| {
+            let name = cx.new(|cx| {
                 InputState::new(window, cx)
                     .placeholder(download::PLACEHOLDER)
                     .default_value(title)
-            }),
-            pending: None,
+            });
+            DocumentTab {
+                format: 0,
+                _typing: cx.subscribe(&name, |_, _, _: &InputEvent, cx| cx.notify()),
+                name,
+                backup: 0,
+                pending: None,
+                problem: None,
+            }
         })
     }
 
-    pub fn take_import(
-        &mut self,
-        read: Result<Resume, String>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        match read {
-            Err(problem) => files::failed(copy::import::FAILED, problem, window, cx),
-            // A blank résumé has nothing to lose.
-            Ok(imported) if is_blank(self.resume()) => {
-                self.change(window, cx, |resume| replace_content(resume, &imported));
-            }
-            Ok(imported) => {
-                self.form(window, cx).pending = Some(imported);
-                cx.notify();
-            }
-        }
+    /// Puts the words of an import in the open résumé.
+    pub fn replace_with(&mut self, imported: &Resume, window: &mut Window, cx: &mut Context<Self>) {
+        self.change(window, cx, |resume| replace_content(resume, imported));
     }
 
-    fn import_path(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
-        // A new résumé takes the name of the file, not the one inside it.
-        let read = files::read_resume(path).map(|mut resume| {
-            resume.title = files::title_of(path);
-            resume
-        });
-        self.take_import(read, window, cx);
+    /// Makes a new résumé of an import. It looks like the one that is open.
+    pub fn create_from(&mut self, mut imported: Resume, cx: &mut Context<Self>) {
+        let look = self.resume().template_id.clone();
+        imported.template_id = look;
+        imported.language = copy::LANGUAGE.into();
+        cx.emit(EditorEvent::Import(Box::new(imported)));
+    }
+
+    pub fn import_path(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
+        let read = files::read_resume(path);
+        let blank = is_blank(self.resume());
+        let form = self.form(window, cx);
+        (form.pending, form.problem) = (None, None);
+        cx.notify();
+        match read {
+            Err(problem) => form.problem = Some(problem),
+            // A blank résumé has nothing to lose.
+            Ok(imported) if blank => self.replace_with(&imported, window, cx),
+            Ok(imported) => {
+                let name = path.file_name().unwrap_or_default().to_string_lossy();
+                form.pending = Some((name.into(), imported));
+            }
+        }
     }
 
     fn browse(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -105,40 +115,6 @@ impl Editor {
             .ok();
         })
         .detach();
-    }
-
-    pub fn ask_paste(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let state = cx.new(|cx| TextareaState::new(window, cx).rows(12));
-        state.update(cx, |state, cx| state.focus(window, cx));
-        let editor = cx.entity();
-        window.open_dialog(cx, move |dialog, _, cx| {
-            let (input, editor) = (state.clone(), editor.clone());
-            dialog
-                .w(px(512.0))
-                .bg(theme::card(cx))
-                .title(text::PASTE)
-                .child(Textarea::new(&state).h(px(288.0)))
-                .footer(
-                    DialogFooter::new()
-                        .child(
-                            ui::plain("cancel", Look::Outline, copy::create::CANCEL, cx)
-                                .on_click(|_, window, cx| window.close_dialog(cx)),
-                        )
-                        .child(
-                            ui::plain("import", Look::Primary, text::IMPORT, cx).on_click(
-                                move |_, window, cx| {
-                                    let read = files::parse(&input.read(cx).value(), text::PASTED);
-                                    if read.is_ok() {
-                                        window.close_dialog(cx);
-                                    }
-                                    editor.update(cx, |this, cx| {
-                                        this.take_import(read, window, cx);
-                                    });
-                                },
-                            ),
-                        ),
-                )
-        });
     }
 
     fn formats(chosen: usize, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -175,6 +151,7 @@ impl Editor {
         let form = self.form(window, cx);
         let (chosen, name) = (form.format, form.name.clone());
         let format = FORMATS[chosen];
+        let empty = name.read(cx).value().trim().is_empty();
         v_flex()
             .w_full()
             .gap(px(12.0))
@@ -202,49 +179,97 @@ impl Editor {
                     cx,
                 )
                 .w_full()
+                // It waits for a name.
+                .disabled(empty)
                 .on_click(cx.listener(move |this, _, window, cx| {
-                    let typed = name.read(cx).value().trim().to_owned();
+                    let name = name.read(cx).value().trim().to_owned();
                     let resume = this.resume().clone();
-                    let name = if typed.is_empty() {
-                        resume.title.clone()
-                    } else {
-                        typed
-                    };
                     files::export(resume, &name, format, window, cx);
                 })),
             )
             .into_any_element()
     }
 
-    fn backup_block(cx: &mut Context<Self>) -> AnyElement {
-        h_flex()
+    fn backup_block(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let chosen = self.form(window, cx).backup;
+        let format = BACKUPS[chosen];
+        let editor = cx.entity();
+        let buttons = h_flex()
             .w_full()
             .gap(px(8.0))
             .child(
-                ui::labeled("copy-json", Look::Outline, "copy", text::COPY, cx)
+                ui::labeled("copy-backup", Look::Outline, "copy", text::COPY, cx)
                     .flex_1()
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        let json = to_json(this.resume());
-                        cx.write_to_clipboard(ClipboardItem::new_string(json));
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        let written = format.bytes(this.resume()).ok();
+                        let Some(words) = written.and_then(|bytes| String::from_utf8(bytes).ok())
+                        else {
+                            return;
+                        };
+                        cx.write_to_clipboard(ClipboardItem::new_string(words));
                         window.push_notification(Notification::success(text::COPIED), cx);
                     })),
             )
             .child(
                 ui::labeled(
-                    "download-json",
+                    "download-backup",
                     Look::Outline,
                     "download-simple",
                     text::DOWNLOAD,
                     cx,
                 )
                 .flex_1()
-                .on_click(cx.listener(|this, _, window, cx| {
+                .on_click(cx.listener(move |this, _, window, cx| {
                     let resume = this.resume().clone();
                     let name = resume.title.clone();
-                    files::export(resume, &name, Format::Json, window, cx);
+                    files::export(resume, &name, format, window, cx);
                 })),
-            )
+            );
+        v_flex()
+            .w_full()
+            .gap(px(12.0))
+            .child(ui::segmented(
+                "backup-format",
+                &BACKUPS.map(Format::label),
+                chosen,
+                move |index, window, cx| {
+                    editor.update(cx, |this, cx| {
+                        this.form(window, cx).backup = index;
+                        cx.notify();
+                    });
+                },
+                cx,
+            ))
+            .child(buttons)
             .into_any_element()
+    }
+
+    /// The file that waits for the choice, in place of the drop zone.
+    fn read_file(name: String, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        h_flex()
+            .w_full()
+            .gap(px(12.0))
+            .p(px(12.0))
+            .rounded(px(ui::RADIUS_XL))
+            .border_1()
+            .border_color(cx.theme().border)
+            .bg(cx.theme().muted.opacity(0.4))
+            .child(ui::quiet_icon("file-text", cx).size(px(20.0)))
+            .child(
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .child(ui::label(name).truncate())
+                    .child(ui::muted(copy::import::READY, 12.0, cx)),
+            )
+            .child(
+                ui::icon_button("remove-file", "x", copy::import::REMOVE, 32.0, cx).on_click(
+                    cx.listener(|this, _, window, cx| {
+                        this.form(window, cx).pending = None;
+                        cx.notify();
+                    }),
+                ),
+            )
     }
 
     fn drop_zone(cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -297,11 +322,9 @@ impl Editor {
                         ui::plain("replace", Look::Outline, text::REPLACE, cx)
                             .flex_1()
                             .on_click(cx.listener(|this, _, window, cx| {
-                                if let Some(imported) = this.form(window, cx).pending.take() {
-                                    this.change(window, cx, |resume| {
-                                        replace_content(resume, &imported)
-                                    });
-                                    cx.notify();
+                                let pending = this.form(window, cx).pending.take();
+                                if let Some((_, imported)) = pending {
+                                    this.replace_with(&imported, window, cx);
                                 }
                             })),
                     )
@@ -309,13 +332,10 @@ impl Editor {
                         ui::plain("create-new", Look::Primary, text::CREATE_NEW, cx)
                             .flex_1()
                             .on_click(cx.listener(|this, _, window, cx| {
-                                if let Some(mut imported) = this.form(window, cx).pending.take() {
-                                    // It looks like the résumé that is open.
-                                    let look = this.resume().template_id.clone();
-                                    imported.template_id = look;
-                                    imported.language = copy::LANGUAGE.into();
-                                    cx.emit(EditorEvent::Import(Box::new(imported)));
-                                    cx.notify();
+                                let pending = this.form(window, cx).pending.take();
+                                if let Some((name, mut imported)) = pending {
+                                    imported.title = files::title_of(Path::new(&name));
+                                    this.create_from(imported, cx);
                                 }
                             })),
                     ),
@@ -323,7 +343,9 @@ impl Editor {
     }
 
     fn import_block(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        let pending = self.form(window, cx).pending.is_some();
+        let form = self.form(window, cx);
+        let pending = form.pending.as_ref().map(|(name, _)| name.clone());
+        let problem = form.problem.clone();
         let line = || div().flex_1().h(px(1.0)).bg(cx.theme().border);
         let or = h_flex()
             .w_full()
@@ -340,13 +362,21 @@ impl Editor {
                     this.import_path(path, window, cx);
                 }
             }))
-            .child(Self::drop_zone(cx))
-            .when(pending, |this| this.child(Self::replace_prompt(cx)))
+            .map(|this| match pending {
+                Some(name) => this
+                    .child(Self::read_file(name, cx))
+                    .child(Self::replace_prompt(cx)),
+                None => this
+                    .child(Self::drop_zone(cx))
+                    .children(problem.map(|problem| ui::error(problem, cx))),
+            })
             .child(or)
             .child(
                 ui::labeled("paste", Look::Outline, "clipboard-text", text::PASTE, cx)
                     .w_full()
-                    .on_click(cx.listener(|this, _, window, cx| this.ask_paste(window, cx))),
+                    .on_click(cx.listener(|this, _, window, cx| {
+                        this.ask_paste(window, cx);
+                    })),
             )
             .into_any_element()
     }
@@ -363,7 +393,7 @@ impl Editor {
             ),
             (
                 ("floppy-disk-back", text::BACKUP, text::BACKUP_HINT),
-                Self::backup_block(cx),
+                self.backup_block(window, cx),
             ),
             (
                 ("tray-arrow-up", text::IMPORT, text::IMPORT_HINT),

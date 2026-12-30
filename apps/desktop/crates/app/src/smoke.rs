@@ -8,6 +8,7 @@ mod menus;
 mod profiles;
 mod speed;
 mod unsaved;
+mod writing;
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -40,7 +41,7 @@ type Check<T = ()> = Result<T, String>;
 const WIDTH: i32 = 1456;
 const HEIGHT: i32 = 939;
 const ANIMATION: Duration = Duration::from_millis(400);
-const TIMEOUT: Duration = Duration::from_secs(90);
+const TIMEOUT: Duration = Duration::from_secs(280);
 
 fn text(error: impl std::fmt::Display) -> String {
     error.to_string()
@@ -416,7 +417,8 @@ impl Smoke {
             "one of the two versions is gone",
         )?;
         ensure(damaged.is_file(), "the damaged file is gone")?;
-        self.unsaved_work(cx).await
+        self.unsaved_work(cx).await?;
+        self.writing(cx).await
     }
 
     fn exports(&self, cx: &mut AsyncApp) -> Check {

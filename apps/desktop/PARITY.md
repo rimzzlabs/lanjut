@@ -27,16 +27,16 @@ true: change the row in the commit that changes the behavior.
 
 ## Library
 
-| Web behavior                                              | State     | Note                                                             |
-| --------------------------------------------------------- | --------- | ---------------------------------------------------------------- |
-| Grid and list, sort, search, saved view                   | different | The search does not forgive typing errors, and it does not rank. |
-| Readiness on each card                                    | same      |                                                                  |
-| Rename, 3 to 100 characters                               | different | The dialog shows no message under a name that is too short.      |
-| Duplicate, download, delete with a question and an undo   | different | An empty file name does not wait for a name.                     |
-| Unreadable résumés: a notice, never overwritten           | same      |                                                                  |
-| Empty state: sample, templates, restore by button or drop | same      |                                                                  |
-| Contributors in the empty state                           | missing   | The list comes from the network.                                 |
-| Create sheet: template, then sample, blank, or a file     | to check  | The title and the language follow the web rules.                 |
+| Web behavior                                              | State    | Note                                                             |
+| --------------------------------------------------------- | -------- | ---------------------------------------------------------------- |
+| Grid and list, sort, search, saved view                   | same     | The search forgives typing errors and puts the best match first. |
+| Readiness on each card                                    | same     |                                                                  |
+| Rename, 3 to 100 characters                               | same     |                                                                  |
+| Duplicate, download, delete with a question and an undo   | same     |                                                                  |
+| Unreadable résumés: a notice, never overwritten           | same     |                                                                  |
+| Empty state: sample, templates, restore by button or drop | same     |                                                                  |
+| Contributors in the empty state                           | missing  | The list comes from the network.                                 |
+| Create sheet: template, then sample, blank, or a file     | to check | The title and the language follow the web rules.                 |
 
 ## Profiles
 
@@ -56,41 +56,42 @@ true: change the row in the commit that changes the behavior.
 
 ## Editor
 
-| Web behavior                                                  | State      | Note                                                                                        |
-| ------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------- |
-| Forms of all sections, hide and show, order, drag             | to check   |                                                                                             |
-| Undo inside a text field stays in that field                  | same       |                                                                                             |
-| Long text: nested lists, Tab and Shift+Tab                    | same       | The page prints a nested item inside its parent, as the web page does.                      |
-| Long text: paste with formatting                              | missing    | A paste takes the plain text.                                                               |
-| Long text: typed lists, bold, and italic                      | missing    |                                                                                             |
-| Long text: an address becomes a link                          | missing    |                                                                                             |
-| Phone field: digits only, formatted while typing              | missing    |                                                                                             |
-| Custom section name, at most 50 characters, with a message    | missing    |                                                                                             |
-| Undo and redo, grouped by pause, kept for each tab            | same       | A rename and a move to another profile keep the steps.                                      |
-| Autosave with the state in the tab                            | same       |                                                                                             |
-| Tabs: open list, rename, duplicate, close, menu, drag         | different  | No message for a short name, no arrow keys and Enter in the list.                           |
-| Tabs of another profile stay hidden and come back             | same       |                                                                                             |
-| F2 renames, Alt+Shift+Left and Right move a tab               | missing    |                                                                                             |
-| Tabs come back after a reload                                 | missing    |                                                                                             |
-| Leave and close guards, with save, drop, and stay             | different  | The save comes first, and the question only when it fails.                                  |
-| Conflict dialog: keep the other version, copy, restore, close | same       |                                                                                             |
-| One window edits a résumé at a time                           | different  | There is no lock. A second window can edit until its save is refused. Then the dialog asks. |
-| Readiness meter and its jumps                                 | same       |                                                                                             |
-| Résumé not found, with a suggestion                           | not needed | There is no address to mistype.                                                             |
-| Edit the text on the page                                     | missing    |                                                                                             |
-| Code mode: Markdown, YAML, JSON                               | missing    |                                                                                             |
-| Download: PDF, .txt                                           | same       |                                                                                             |
-| Download: .docx                                               | missing    |                                                                                             |
-| Backup: JSON download and copy                                | same       |                                                                                             |
-| Backup: YAML                                                  | missing    |                                                                                             |
-| Import: JSON, with replace or create new                      | same       | Replace takes the header and the sections only.                                             |
-| Import: PDF, YAML, and the leftovers                          | missing    |                                                                                             |
-| Paste a résumé                                                | different  | JSON only, with no syntax colors.                                                           |
-| Paste dialog: a check while typing                            | missing    | It checks at the import.                                                                    |
-| Import limits and messages                                    | to check   |                                                                                             |
-| Title and language of an imported résumé                      | same       |                                                                                             |
-| Lists follow another window                                   | different  | They follow when the window comes to the front.                                             |
-| Styling: font, spacing, colors, labels, photo                 | to check   |                                                                                             |
+| Web behavior                                                  | State      | Note                                                                                           |
+| ------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| Forms of all sections, hide and show, order, drag             | to check   |                                                                                                |
+| Undo inside a text field stays in that field                  | same       |                                                                                                |
+| Long text: nested lists, Tab and Shift+Tab                    | same       | The page prints a nested item inside its parent, as the web page does.                         |
+| Long text: paste with formatting                              | different  | A paste keeps bold, italic, links, and lists. A copy gives other programs the plain text only. |
+| Long text: typed lists, bold, and italic                      | same       | Backspace right after brings back the typed signs.                                             |
+| Long text: an address becomes a link                          | same       |                                                                                                |
+| Phone field: digits only, formatted while typing              | different  | It keeps the digits and one "+", as the web stores them. It shows no spaces.                   |
+| Custom section name, at most 50 characters, with a message    | same       |                                                                                                |
+| Undo and redo, grouped by pause, kept for each tab            | same       | A rename and a move to another profile keep the steps.                                         |
+| Autosave with the state in the tab                            | same       |                                                                                                |
+| Tabs: open list, rename, duplicate, close, menu, drag         | same       |                                                                                                |
+| Tabs of another profile stay hidden and come back             | same       |                                                                                                |
+| F2 renames, Alt+Shift+Left and Right move a tab               | same       |                                                                                                |
+| Tabs come back after a reload                                 | missing    |                                                                                                |
+| Leave and close guards, with save, drop, and stay             | different  | The save comes first, and the question only when it fails.                                     |
+| Conflict dialog: keep the other version, copy, restore, close | same       |                                                                                                |
+| One window edits a résumé at a time                           | different  | There is no lock. A second window can edit until its save is refused. Then the dialog asks.    |
+| Readiness meter and its jumps                                 | same       |                                                                                                |
+| Résumé not found, with a suggestion                           | not needed | There is no address to mistype.                                                                |
+| Edit the text on the page                                     | missing    |                                                                                                |
+| Code mode: Markdown, YAML, JSON                               | missing    |                                                                                                |
+| Download: PDF, .txt                                           | same       |                                                                                                |
+| Download: .docx                                               | same       | The title of a certificate has no link, as on the web.                                         |
+| Backup: JSON download and copy                                | same       |                                                                                                |
+| Backup: YAML                                                  | same       |                                                                                                |
+| Import: JSON, with replace or create new                      | same       | Replace takes the header and the sections only.                                                |
+| Import: YAML                                                  | same       |                                                                                                |
+| Import: PDF, with the leftovers                               | missing    |                                                                                                |
+| Paste a résumé                                                | different  | No syntax colors.                                                                              |
+| Paste dialog: a check while typing                            | different  | The same checks. The details of an error have other words.                                     |
+| Import limits and messages                                    | different  | The same limit and messages. The disclaimer and the report link of the web are not there.      |
+| Title and language of an imported résumé                      | same       |                                                                                                |
+| Lists follow another window                                   | different  | They follow when the window comes to the front.                                                |
+| Styling: font, spacing, colors, labels, photo                 | to check   |                                                                                                |
 
 ## Templates
 

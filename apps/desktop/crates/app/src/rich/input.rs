@@ -99,6 +99,8 @@ impl EntityInputHandler for RichField {
             None => self.insert(text, window, cx),
         }
         self.next_style = None;
+        self.rule = None;
+        self.after_typing(text, window, cx);
     }
 
     fn replace_and_mark_text_in_range(

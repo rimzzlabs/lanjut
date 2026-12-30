@@ -180,8 +180,8 @@ pub mod create {
     pub const BLANK: &str = "Blank";
     pub const BLANK_HINT: &str = "Every section, empty and ready for your words.";
     pub const IMPORT: &str = "Import a file";
-    pub const IMPORT_HINT: &str = "Bring a JSON resume from Lanjut.";
-    pub const DROP: &str = "Drop a JSON file here, or click to browse";
+    pub const IMPORT_HINT: &str = "Bring a JSON or YAML resume from Lanjut.";
+    pub const DROP: &str = "Drop a JSON or YAML file here, or click to browse";
     pub const DROP_HINT: &str = "Your file is read on your device and never uploaded.";
     pub const WAITING: &str = "Drop a file to see your resume here.";
     pub const READY: &str = "Ready to import";
@@ -203,6 +203,14 @@ pub mod rename {
     pub const HINT: &str = "You can rename this resume label to whatever you want. If the value of the label is same as before, it won't be saved.";
     pub const LABEL: &str = "Resume label";
     pub const PLACEHOLDER: &str = "e.g: Software Engineer";
+    pub fn too_short(least: usize) -> String {
+        format!("Use at least {least} characters.")
+    }
+
+    pub fn too_long(most: usize) -> String {
+        format!("Keep it to {most} characters or fewer.")
+    }
+
     pub const LIMITS: &str = "At least 3 characters or up. Max 100 characters.";
     pub const SAVE: &str = "Save";
 }
@@ -228,9 +236,13 @@ pub mod profiles;
 
 pub mod export {
     pub const PDF: &str = "PDF";
+    pub const DOCX: &str = "DOCX";
     pub const TEXT: &str = "TXT";
+    pub const YAML: &str = "YAML";
     pub const JSON: &str = "JSON";
     pub const PDF_HINT: &str = "Keeps your layout. Best for email and most job sites.";
+    pub const DOCX_HINT: &str = "For job sites and forms that ask for a Word file.";
+    pub const YAML_HINT: &str = "Structured text that is easy to read and edit by hand.";
     pub const TEXT_HINT: &str = "Plain text with no layout, for pasting into application forms.";
     pub const JSON_HINT: &str = "Structured data, for a backup or for another app.";
     pub const FAILED: &str = "The export did not finish";
@@ -243,11 +255,11 @@ pub mod export {
 
 pub mod import {
     pub const FAILED: &str = "Nothing was imported";
-    pub const NOT_JSON: &str = "This file is not a Lanjut résumé.";
-
-    pub fn invalid_resume(details: &str) -> String {
-        format!("This résumé file has a problem: {details}")
-    }
+    pub const UNSUPPORTED: &str = "Only JSON and YAML files are supported.";
+    pub const TOO_LARGE: &str = "That file is too large. The limit is 10 MB.";
+    pub const INVALID: &str = "This file isn't a valid resume export.";
+    pub const READY: &str = "Ready to import";
+    pub const REMOVE: &str = "Remove file";
 }
 
 pub mod save {

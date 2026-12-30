@@ -1,6 +1,7 @@
 //! The résumés of the active profile, with what a person does to a whole one.
 //! How it looks is in `library_view.rs`.
 
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -27,7 +28,6 @@ use lanjut_core::store::{Library, SaveError, Store};
 use lanjut_core::templates::Template;
 
 use crate::copy::{self, library as text};
-use crate::files::{TITLE_MAX, TITLE_MIN};
 use crate::ui::{self, Look};
 use crate::{avatar, download, files, problems, theme};
 
@@ -291,17 +291,22 @@ impl LibraryView {
                 .default_value(title)
         });
         let (view, id) = (cx.entity(), resume.id.clone());
+        let (tried, was) = (Rc::new(Cell::new(false)), resume.title.clone());
         window.open_dialog(cx, move |dialog, _, cx| {
             let (state, view, id) = (input.clone(), view.clone(), id.clone());
             // Gives whether the name is one that the dialog can close with.
+            let (asked, was) = (tried.clone(), was.clone());
             let rename = Rc::new(move |cx: &mut gpui::App| {
                 let title = state.read(cx).value().trim().to_string();
-                let fits = (TITLE_MIN..=TITLE_MAX).contains(&title.chars().count());
-                if fits {
+                let fits = files::title_problem(&title).is_none();
+                if fits && title != was {
                     view.update(cx, |view, cx| view.rename(&id, &title, cx));
                 }
+                asked.set(true);
+                cx.refresh_windows();
                 fits
             });
+            let problem = files::title_problem(&input.read(cx).value());
             let confirm = rename.clone();
             dialog
                 .w(px(448.0))
@@ -316,7 +321,12 @@ impl LibraryView {
                             v_flex()
                                 .gap(px(8.0))
                                 .child(ui::field(&input, copy::rename::LABEL, cx))
-                                .child(ui::muted(copy::rename::LIMITS, 14.0, cx)),
+                                .child(ui::muted(copy::rename::LIMITS, 14.0, cx))
+                                .children(
+                                    problem
+                                        .filter(|_| tried.get())
+                                        .map(|problem| ui::error(problem, cx)),
+                                ),
                         )),
                 )
                 .on_ok(move |_, _, cx| confirm(cx))
