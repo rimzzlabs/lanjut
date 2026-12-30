@@ -301,7 +301,8 @@ impl Editor {
         v_flex()
             .w_full()
             .gap(px(12.0))
-            .child(ui::segmented(
+            // As wide as its words, and not as the panel.
+            .child(h_flex().child(ui::segmented(
                 "backup-format",
                 &BACKUPS.map(Format::label),
                 chosen,
@@ -312,7 +313,7 @@ impl Editor {
                     });
                 },
                 cx,
-            ))
+            )))
             .child(buttons)
             .into_any_element()
     }

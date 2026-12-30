@@ -433,11 +433,6 @@ pub fn hex(color: &str) -> Hsla {
     gpui::rgb(u32::from_be_bytes([0, r, g, b])).into()
 }
 
-/// The brand blue, the same in both themes.
-pub fn accent() -> Hsla {
-    oklch(0.52, 0.2, 262.0)
-}
-
 /// The surface of cards, menus and dialogs.
 pub fn card(cx: &App) -> Hsla {
     cx.theme().group_box

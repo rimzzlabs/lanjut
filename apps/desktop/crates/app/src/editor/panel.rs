@@ -290,7 +290,7 @@ pub fn block_head(
                 .flex_1()
                 .min_w_0()
                 .child(ui::label(title))
-                .child(ui::muted(hint, 12.0, cx)),
+                .child(ui::balanced(hint, 12.0, cx)),
         )
         .children(reset)
 }

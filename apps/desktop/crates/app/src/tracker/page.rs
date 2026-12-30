@@ -6,7 +6,7 @@ use gpui::{
     Styled as _, Subscription, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _, h_flex,
+    h_flex,
     input::{InputEvent, InputState},
     scroll::{ScrollableElement as _, ScrollbarAxis},
     v_flex,
@@ -216,22 +216,12 @@ fn nothing(cx: &App) -> gpui::Div {
     v_flex()
         .py(px(80.0))
         .items_center()
-        .child(
-            div()
-                .size(px(40.0))
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(ui::RADIUS_LG))
-                .bg(cx.theme().muted)
-                .child(ui::plain_icon("kanban", cx).size(px(24.0))),
-        )
+        .child(ui::empty_mark("kanban", cx))
         .child(ui::title(text::EMPTY, 24.0).mt(px(16.0)))
         .child(
-            ui::muted(text::EMPTY_BODY, 14.0, cx)
+            ui::empty_body(text::EMPTY_BODY, cx)
                 .mt(px(8.0))
-                .max_w(px(448.0))
-                .text_center(),
+                .max_w(px(448.0)),
         )
 }
 

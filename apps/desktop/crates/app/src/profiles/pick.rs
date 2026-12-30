@@ -6,10 +6,11 @@ use gpui::{
     App, Div, InteractiveElement as _, IntoElement, ParentElement as _, SharedString,
     StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
-use gpui_component::{ActiveTheme as _, Disableable as _, checkbox::Checkbox, h_flex, v_flex};
+use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::backup::Profile;
 
 use crate::avatar;
+use crate::check_box::CheckBox;
 use crate::ui;
 
 /// Rows that show before the list scrolls.
@@ -88,11 +89,9 @@ pub fn row<F: Fn(&str, bool, &mut Window, &mut App) + 'static>(
                 .on_click(move |_, window, cx| toggle(window, cx))
         })
         .child(
-            Checkbox::new("on")
-                .accessibility_label(name)
-                .checked(on)
+            CheckBox::new("on", name, on)
                 .disabled(fixed)
-                .on_click(move |_, window, cx| {
+                .on_change(move |_, window, cx| {
                     cx.stop_propagation();
                     boxed(window, cx);
                 }),

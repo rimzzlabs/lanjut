@@ -295,6 +295,11 @@ impl RenderOnce for Control {
             .hover_foreground(ink)
             .hover(now)
             .active(under);
+        // The library has a look of its own for a button that is off. On the web
+        // it is the same button, half clear.
+        if self.is_off {
+            button = button.text_color(ink).opacity(0.5);
+        }
         if let Some(edge) = self.edge {
             let rest = button.style().border_color.unwrap_or(edge);
             button = button.border_color(theme::mixed(rest, edge, share));

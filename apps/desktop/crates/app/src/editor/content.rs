@@ -117,7 +117,7 @@ impl Editor {
         } else {
             (
                 "circle-dashed",
-                cx.theme().muted_foreground,
+                cx.theme().muted_foreground.opacity(0.7),
                 text::readiness::NEEDS_WORK,
             )
         };
@@ -169,7 +169,7 @@ impl Editor {
             }))
             .children(target.and_then(|target| self.mark(target, cx)))
             .child(div().flex_1())
-            .child(fold.turn(ui::plain_icon("caret-down", cx)))
+            .child(fold.turn(ui::quiet_icon("caret-down", cx)))
             // The caret keeps its hand where the rest of the head can drag.
             .child(
                 div()

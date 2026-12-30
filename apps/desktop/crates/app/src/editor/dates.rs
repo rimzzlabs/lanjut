@@ -6,13 +6,14 @@ use gpui::{
     ScrollHandle, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
     prelude::FluentBuilder as _, px,
 };
-use gpui_component::{ActiveTheme as _, Disableable as _, checkbox::Checkbox, h_flex, v_flex};
+use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::dates::{MONTHS, PRESENT, from_parts, month_and_year};
 use lanjut_core::model::{Entry, Section};
 use lanjut_core::{edit, sections};
 
 use super::Editor;
 use super::entries::Place;
+use crate::check_box::CheckBox;
 use crate::copy::editor::{self as copy, dates as text};
 use crate::popup::Popup;
 use crate::ui::{self, Look};
@@ -411,9 +412,8 @@ impl Editor {
     ) -> Div {
         let present = entry.fields.plain("endDate") == PRESENT;
         let end = if present {
-            ui::button("present", Look::Outline, cx)
+            ui::enabled(ui::button("present", Look::Outline, cx), false)
                 .w_full()
-                .disabled(true)
                 .child(
                     ui::content()
                         .w_full()
@@ -426,6 +426,7 @@ impl Editor {
             self.date_button(place, entry, true, cx).into_any_element()
         };
         let (section, id) = (place.section.to_owned(), entry.id.clone());
+        let editor = cx.entity();
         let label = copy::section(place.kind).present;
         v_flex()
             .w_full()
@@ -450,12 +451,20 @@ impl Editor {
                     .child(ui::form_field(text::END, end).flex_1()),
             )
             .child(
-                Checkbox::new(SharedString::from(format!("present-{}", entry.id)))
-                    .label(label)
-                    .checked(present)
-                    .on_click(cx.listener(move |this, checked: &bool, window, cx| {
-                        this.set_present(&section, &id, *checked, window, cx);
-                    })),
+                // As wide as its words, or a click far beside them would count.
+                h_flex().child(
+                    CheckBox::new(
+                        SharedString::from(format!("present-{}", entry.id)),
+                        label,
+                        present,
+                    )
+                    .labeled()
+                    .on_change(move |checked, window, cx| {
+                        editor.update(cx, |this, cx| {
+                            this.set_present(&section, &id, checked, window, cx);
+                        });
+                    }),
+                ),
             )
     }
 }

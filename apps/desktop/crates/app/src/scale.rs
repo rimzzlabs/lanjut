@@ -197,9 +197,7 @@ impl Workspace {
     ) -> impl IntoElement + use<> {
         let view = cx.entity();
         let shown = text::value(native::choice(), native::percent());
-        let button = ui::select(place, text::LABEL, shown, cx)
-            .h(px(height))
-            .text_size(px(12.0));
+        let button = ui::select(place, text::LABEL, ui::small_text(shown), cx).h(px(height));
         Menu::new(format!("sizes-{place}"), button, move |_: &App| {
             let choices =
                 std::iter::once(Choice::Automatic).chain(STEPS.into_iter().map(Choice::Percent));

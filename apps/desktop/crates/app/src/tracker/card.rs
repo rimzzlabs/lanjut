@@ -117,6 +117,8 @@ fn page_link(
     Some(button.into_any_element())
 }
 
+const RADIUS: f32 = 28.8;
+
 /// A click anywhere on the card opens it. The links in it open their pages.
 pub fn card<F: Fn(&mut Window, &mut App) + 'static>(
     application: &Application,
@@ -159,18 +161,15 @@ pub fn card<F: Fn(&mut Window, &mut App) + 'static>(
         .min_w_0()
         .h_full()
         .gap(px(20.0))
-        .p(px(20.0))
-        .rounded(px(ui::RADIUS_XL))
+        // The web draws the line around the card. Here it takes a pixel of it.
+        .p(px(19.0))
+        .rounded(px(RADIUS))
         .bg(theme::card(cx))
         .border_1()
         .border_color(edge)
         .cursor_pointer()
         .relative()
-        .child(
-            crate::glow::glow("glow", ground)
-                .edge(over)
-                .radius(ui::RADIUS_XL),
-        )
+        .child(crate::glow::glow("glow", ground).edge(over).radius(RADIUS))
         .focus_visible(move |this| this.border_color(focus))
         .on_click(move |_, window, cx| open(window, cx))
         .child(
@@ -208,6 +207,5 @@ pub fn card<F: Fn(&mut Window, &mut App) + 'static>(
                         .child(ui::muted(title, 14.0, cx).truncate())
                 })),
         )
-        .child(div().flex_1())
-        .child(track(application, cx))
+        .child(div().mt_auto().child(track(application, cx)))
 }
