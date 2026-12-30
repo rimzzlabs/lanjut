@@ -323,6 +323,11 @@ impl ApplicationForm {
     }
 }
 
+/// Whether an address is one that a browser opens. A file can hold any text.
+pub fn is_web_address(address: &str) -> bool {
+    url::Url::parse(address).is_ok_and(|url| matches!(url.scheme(), "http" | "https"))
+}
+
 /// Whether a posting holds anything to compare a résumé with.
 pub fn has_posting(posting: &str) -> bool {
     posting.chars().any(|c| !is_js_space(c))

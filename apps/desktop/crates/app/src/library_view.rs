@@ -42,7 +42,7 @@ fn columns(width: f32) -> u16 {
     }
 }
 
-fn padding(room: f32) -> f32 {
+pub fn padding(room: f32) -> f32 {
     if room < 720.0 { 24.0 } else { 32.0 }
 }
 

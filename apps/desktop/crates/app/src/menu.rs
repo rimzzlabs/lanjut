@@ -35,6 +35,7 @@ enum Check {
 pub struct Item {
     label: SharedString,
     icon: Option<Rc<dyn Fn(Hsla) -> AnyElement>>,
+    end: Option<SharedString>,
     check: Check,
     danger: bool,
     off: bool,
@@ -54,6 +55,7 @@ pub fn item(label: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) 
     Item {
         label: label.into(),
         icon: None,
+        end: None,
         check: Check::None,
         danger: false,
         off: false,
@@ -75,6 +77,12 @@ impl Item {
     /// An icon that is not one of the interface.
     pub fn drawn(mut self, icon: impl Fn(Hsla) -> AnyElement + 'static) -> Self {
         self.icon = Some(Rc::new(icon));
+        self
+    }
+
+    /// A quiet word at the right, such as a count.
+    pub fn end(mut self, word: impl Into<SharedString>) -> Self {
+        self.end = Some(word.into());
         self
     }
 
@@ -371,9 +379,16 @@ fn line(item: &Item, on: bool, more: bool, cx: &App) -> gpui::Div {
                 .flex_1()
                 .min_w_0()
                 .truncate()
-                .when(item.check == Check::Off, |this| this.pr(px(24.0)))
+                .when(item.check == Check::Off && item.end.is_none(), |this| {
+                    this.pr(px(24.0))
+                })
                 .child(item.label.clone()),
         )
+        .children(item.end.clone().map(|end| {
+            ui::muted(end, 14.0, cx)
+                .pl(px(16.0))
+                .when(item.check == Check::Off, |this| this.pr(px(24.0)))
+        }))
         .when(item.check == Check::On, |this| {
             this.child(ui::plain_icon("check", cx))
         })

@@ -34,6 +34,7 @@ pub mod shell {
     pub const EDITOR: &str = "Editor";
     pub const BROWSE: &str = "Browse Template";
     pub const TEMPLATES: &str = "Browse Templates";
+    pub const TRACKER: &str = "Job tracker";
     pub const GUIDE: &str = "Guide";
     pub const FEEDBACK: &str = "Send feedback";
     pub const SETTINGS: &str = "Settings";
@@ -233,6 +234,7 @@ pub mod download {
 pub mod editor;
 pub mod leave;
 pub mod profiles;
+pub mod tracker;
 
 pub mod export {
     pub const PDF: &str = "PDF";

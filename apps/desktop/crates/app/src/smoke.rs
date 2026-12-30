@@ -7,6 +7,7 @@ mod editing;
 mod menus;
 mod profiles;
 mod speed;
+mod tracker;
 mod unsaved;
 mod writing;
 
@@ -47,7 +48,9 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 5] = ["pages", "editor", "profiles", "unsaved", "writing"];
+const PARTS: [&str; 6] = [
+    "pages", "editor", "profiles", "tracker", "unsaved", "writing",
+];
 
 fn text(error: impl std::fmt::Display) -> String {
     error.to_string()
@@ -213,6 +216,7 @@ impl Smoke {
                 self.dark(cx).await
             }
             "profiles" => self.people(cx).await,
+            "tracker" => self.applications(cx).await,
             "unsaved" => {
                 self.open_sample(cx).await?;
                 self.unsaved_work(cx).await
@@ -480,19 +484,23 @@ fn remove(folder: &Path) {
     }
 }
 
-/// Runs every part at the same time, each as a program of its own.
+/// Runs every part, each as a program of its own. A few run at the same time,
+/// because more windows than that can make Windows reset the graphics card.
 pub fn run_all() -> i32 {
-    let started = PARTS.map(|part| {
-        let mut program = std::process::Command::new(std::env::current_exe()?);
-        program.arg(format!("{SMOKE}={part}"));
-        program.args(std::env::args().filter(|argument| argument.starts_with(PICTURES)));
-        program.spawn()
-    });
     let mut failed = Vec::new();
-    for (part, program) in PARTS.iter().zip(started) {
-        let done = program.and_then(|mut program| program.wait());
-        if !done.is_ok_and(|done| done.success()) {
-            failed.push(*part);
+    for parts in PARTS.chunks(3) {
+        let started = parts.iter().map(|part| {
+            let mut program = std::process::Command::new(std::env::current_exe()?);
+            program.arg(format!("{SMOKE}={part}"));
+            program.args(std::env::args().filter(|argument| argument.starts_with(PICTURES)));
+            program.spawn()
+        });
+        let started: Vec<_> = started.collect();
+        for (part, program) in parts.iter().zip(started) {
+            let done = program.and_then(|mut program| program.wait());
+            if !done.is_ok_and(|done| done.success()) {
+                failed.push(*part);
+            }
         }
     }
     if failed.is_empty() {

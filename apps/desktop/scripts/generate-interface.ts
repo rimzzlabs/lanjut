@@ -17,7 +17,7 @@ const { renderToStaticMarkup } = webRequire("react-dom/server");
 const phosphor = webRequire("@phosphor-icons/react");
 
 const REGULAR =
-  "ArrowCounterClockwise ArrowLeft ArrowRight ArrowSquareOut ArrowUUpLeft ArrowUUpRight ArrowUpRight ArrowsDownUp ArrowsLeftRight ArrowsOutLineVertical Backpack Briefcase CaretDown CaretLeft CaretRight CaretUp Certificate ChatCircleText Check CheckCircle CircleDashed CircleHalf ClipboardText Copy DotsSixVertical DotsThree DownloadSimple EnvelopeSimple Eye EyeClosed FileArrowUp FileDashed FilePlus FileText FloppyDisk FloppyDiskBack FolderSimple FunnelSimple GearSix Globe GlobeSimple GraduationCap Image Info Kanban Laptop Layout Lightning Link LinkSimpleHorizontal LinkSimpleHorizontalBreak ListBullets ListNumbers MagnifyingGlass MapPin Moon Newspaper Palette PencilSimple Plus Prohibit Question Scroll ShareNetwork Shapes SidebarSimple SlidersHorizontal Sparkle SquaresFour Stack Sun Tag TextAa TextB TextItalic Translate Trash TrayArrowDown TrayArrowUp UploadSimple User UserCircle UserPlus Users Warning WarningCircle X".split(
+  "ArrowCounterClockwise ArrowLeft ArrowRight ArrowSquareOut ArrowUUpLeft ArrowUUpRight ArrowUpRight ArrowsDownUp ArrowsLeftRight ArrowsOutLineVertical Backpack BookmarkSimple Briefcase CaretDown CaretLeft CaretRight CaretUp Certificate ChatCircleText ChatsCircle Check CheckCircle CircleDashed CircleHalf ClipboardText Compass Copy DotsSixVertical DotsThree DownloadSimple EnvelopeSimple Eye EyeClosed FileArrowUp FileDashed FilePlus FileText FloppyDisk FloppyDiskBack FolderSimple FunnelSimple GearSix Globe GlobeSimple GraduationCap Handshake Image Info Kanban Laptop Layout Lightning Link LinkSimpleHorizontal LinkSimpleHorizontalBreak ListBullets ListNumbers MagnifyingGlass MapPin Moon Newspaper Palette PaperPlaneTilt PencilSimple Plus Prohibit Question Scroll ShareNetwork Shapes SidebarSimple SlidersHorizontal Sparkle SquaresFour Stack Sun Tag TextAa TextB TextItalic Translate Trash TrayArrowDown TrayArrowUp UploadSimple User UserCircle UserPlus Users Warning WarningCircle X XCircle".split(
     " ",
   );
 const BOLD = [
@@ -28,7 +28,10 @@ const BOLD = [
   "GearSix",
 ];
 
-const FILL = ["CheckCircle", "SealCheck"];
+const FILL =
+  "CheckCircle SealCheck BookmarkSimple PaperPlaneTilt ChatsCircle Handshake XCircle".split(
+    " ",
+  );
 
 const fileName = (name: string) =>
   name.replace(/(?<!^)([A-Z])/g, "-$1").toLowerCase();

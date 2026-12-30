@@ -34,6 +34,7 @@ mod smoke;
 mod templates;
 mod theme;
 mod tile;
+mod tracker;
 mod ui;
 mod when;
 mod workspace;

@@ -156,6 +156,14 @@ impl Workspace {
             |this, _, window, cx| this.show_templates(window, cx),
             cx,
         ));
+        let pages = pages.child(self.nav_item(
+            "nav-tracker",
+            "kanban",
+            text::TRACKER,
+            self.page == Page::Tracker,
+            |this, _, window, cx| this.show_tracker(window, cx),
+            cx,
+        ));
         let other = self
             .nav_group(text::OTHER, cx)
             .child(self.nav_item(

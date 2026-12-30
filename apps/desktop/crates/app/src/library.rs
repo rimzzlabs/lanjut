@@ -19,6 +19,7 @@ use gpui_component::{
     notification::Notification,
     v_flex,
 };
+use lanjut_core::application::{Application, applications_of};
 use lanjut_core::backup::Profile;
 use lanjut_core::layout::thumbnail;
 use lanjut_core::model::{Resume, now_iso};
@@ -36,7 +37,7 @@ const LAYOUT: &str = "libraryView";
 const SORT: &str = "librarySort";
 
 /// How long a deleted résumé can come back.
-const UNDO_SHOWS: Duration = Duration::from_secs(10);
+pub const UNDO_SHOWS: Duration = Duration::from_secs(10);
 
 pub enum LibraryEvent {
     Open(String),
@@ -67,6 +68,9 @@ pub struct LibraryView {
     cards: HashMap<String, Card>,
     /// The résumés of the active profile, the one edited last first.
     rows: Vec<Rc<Resume>>,
+    /// Its applications that this version can read, and how many it cannot.
+    applications: Rc<Vec<Application>>,
+    unknown: usize,
     active: Option<String>,
     pub(crate) search: Entity<InputState>,
     pub(crate) list: bool,
@@ -109,6 +113,8 @@ impl LibraryView {
             error: None,
             cards: HashMap::new(),
             rows: Vec::new(),
+            applications: Rc::default(),
+            unknown: 0,
             _search: cx.subscribe(&search, |_, _, event: &InputEvent, cx| {
                 if matches!(event, InputEvent::Change) {
                     cx.notify();
@@ -174,6 +180,20 @@ impl LibraryView {
             .of(self.active())
             .map(|resume| Rc::new(resume.clone()))
             .collect();
+        let profile = self.active();
+        let applications = profile.map(applications_of).unwrap_or_default();
+        let stored = profile.map_or(0, |profile| profile.applications.len());
+        self.unknown = stored - applications.len();
+        self.applications = Rc::new(applications);
+    }
+
+    /// The applications of the active profile, the newest change first.
+    pub fn applications(&self) -> Rc<Vec<Application>> {
+        self.applications.clone()
+    }
+
+    pub const fn unknown_applications(&self) -> usize {
+        self.unknown
     }
 
     /// Whether the page of every card is laid out.

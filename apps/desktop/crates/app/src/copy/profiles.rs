@@ -50,7 +50,7 @@ pub const SAME_CONFIRM: &str = "Two profiles with one name are hard to tell apar
 pub const SAME_CHANGE: &str = "Change name";
 pub const SAME_SAVE: &str = "Save anyway";
 
-fn plural(count: usize, one: &str, many: &str) -> String {
+pub fn plural(count: usize, one: &str, many: &str) -> String {
     format!("{count} {}", if count == 1 { one } else { many })
 }
 

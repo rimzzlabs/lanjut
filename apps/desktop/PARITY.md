@@ -14,7 +14,7 @@ true: change the row in the commit that changes the behavior.
 | ------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pages: Workspace, Browse Template                                   | same       |                                                                                                                                                                 |
 | Page: Profiles                                                      | not needed | Nothing in the web app links to `/profile`. It shows only to a person who types the address, and the avatar menu does all that it does, for the active profile. |
-| Page: Job tracker                                                   | missing    |                                                                                                                                                                 |
+| Page: Job tracker                                                   | same       |                                                                                                                                                                 |
 | Guide in the app                                                    | missing    | The link opens the browser.                                                                                                                                     |
 | Send feedback in the app                                            | missing    | The link opens the browser.                                                                                                                                     |
 | Sidebar: drag, fold below the smallest width, saved width and state | same       |                                                                                                                                                                 |
@@ -103,9 +103,19 @@ true: change the row in the commit that changes the behavior.
 
 ## Job tracker
 
-| Web behavior | State   | Note                                           |
-| ------------ | ------- | ---------------------------------------------- |
-| Everything   | missing | The logic is in `crates/core`, without a page. |
+| Web behavior                                                                             | State      | Note                                                                                             |
+| ---------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------ |
+| List of the active profile, newest change first, with search and stage filter            | same       |                                                                                                  |
+| Card: role, company, résumé sent, stage and its age, links to the posting and the portal | same       |                                                                                                  |
+| Icon of the company website                                                              | different  | The initial shows. The app makes no request for an icon.                                         |
+| Sheet: stage, details, match, notes, with the same limits and messages                   | same       |                                                                                                  |
+| Saves 1.5 seconds after a change and on close, once it has a role and a company          | same       |                                                                                                  |
+| Close with a link that is no web address                                                 | different  | The web app loses the whole edit without a word. Here only the link is lost, and a note says so. |
+| Delete, with an undo for 10 seconds                                                      | same       |                                                                                                  |
+| Change from another window: a note, and the stored copy stays                            | same       |                                                                                                  |
+| Keyword match, worked out again on each change and never stored                          | same       | The ring does not count up.                                                                      |
+| Application with a stage from a newer version                                            | different  | It stays in the file, and a notice counts it. The web app has no newer stage to read.            |
+| The open application, the search, and the stage in the address                           | not needed | The app has no address bar.                                                                      |
 
 ## Help
 

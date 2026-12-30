@@ -23,6 +23,7 @@ use crate::profiles::{Closing, Mode, ProfileForm};
 use crate::shell::sidebar_width;
 use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
+use crate::tracker::{self, ApplicationSheet, TrackerEvent, TrackerView};
 use crate::{copy, files, motion, preferences, ui};
 
 static LOGO: &[u8] = include_bytes!("../../../../web/public/favicon.svg");
@@ -34,6 +35,7 @@ pub enum Page {
     Library,
     Editor,
     Templates,
+    Tracker,
 }
 
 impl Page {
@@ -42,6 +44,7 @@ impl Page {
             Self::Library => copy::shell::WORKSPACE,
             Self::Editor => copy::shell::EDITOR,
             Self::Templates => copy::shell::TEMPLATES,
+            Self::Tracker => copy::shell::TRACKER,
         }
     }
 }
@@ -52,6 +55,7 @@ pub enum Sheet {
     Create(Entity<CreateSheet>),
     Preferences,
     Profile(Entity<ProfileForm>),
+    Application(Entity<ApplicationSheet>),
 }
 
 pub struct Workspace {
@@ -63,6 +67,8 @@ pub struct Workspace {
     pub library: Entity<LibraryView>,
     pub editor: Option<Entity<Editor>>,
     pub templates: Option<Entity<TemplatesView>>,
+    pub tracker: Option<Entity<TrackerView>>,
+    tracker_events: Option<Subscription>,
     pub sheet: Option<Sheet>,
     pub layer_focus: FocusHandle,
     /// What had the focus before the sheet or the settings opened.
@@ -123,6 +129,8 @@ impl Workspace {
                 return true;
             };
             this.update(cx, |this, cx| {
+                // What waits in a sheet is saved as the sheet closes.
+                this.close_sheet(window, cx);
                 this.leave_editor(Leaving::Window, window, cx, |_, window, _| {
                     window.remove_window();
                 });
@@ -137,6 +145,8 @@ impl Workspace {
             library,
             editor: None,
             templates: None,
+            tracker: None,
+            tracker_events: None,
             sheet: None,
             layer_focus: cx.focus_handle(),
             before_layer: None,
@@ -287,9 +297,15 @@ impl Workspace {
     }
 
     pub fn close_sheet(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        // What the person typed in a profile is kept.
-        if let Some(Sheet::Profile(form)) = self.sheet.take() {
-            form.update(cx, |form, cx| form.leave(window, cx));
+        // What the person typed is kept.
+        match self.sheet.take() {
+            Some(Sheet::Profile(form)) => {
+                form.update(cx, |form, cx| form.leave(window, cx));
+            }
+            Some(Sheet::Application(form)) => {
+                form.update(cx, |form, cx| form.leave(window, cx));
+            }
+            _ => {}
         }
         self.sheet_events = None;
         if let Some(before) = self.before_layer.take() {
@@ -307,6 +323,48 @@ impl Workspace {
                 }),
             );
         self.show_sheet(Sheet::Profile(form), window, cx);
+    }
+
+    /// Goes to the job tracker. It starts with no search and every stage.
+    pub fn show_tracker(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.settle(cx);
+        self.library.update(cx, LibraryView::reload);
+        let view = cx.new(|cx| TrackerView::new(self.library.clone(), window, cx));
+        self.tracker_events = Some(cx.subscribe_in(
+            &view,
+            window,
+            |this, _, TrackerEvent::Open(id), window, cx| {
+                this.show_application(id.as_deref(), window, cx);
+            },
+        ));
+        self.tracker = Some(view);
+        self.page = Page::Tracker;
+        cx.notify();
+    }
+
+    /// Opens an application of the active profile, or a new one.
+    pub fn show_application(
+        &mut self,
+        id: Option<&str>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let all = self.library.read(cx).applications();
+        let stored = id.and_then(|id| all.iter().find(|item| item.id == id));
+        if id.is_some() && stored.is_none() {
+            return;
+        }
+        let stored = stored.cloned();
+        let form = cx.new(|cx| ApplicationSheet::new(stored, &self.library, window, cx));
+        self.sheet_events = Some(cx.subscribe_in(
+            &form,
+            window,
+            |this, _, _: &tracker::Closing, window, cx| this.close_sheet(window, cx),
+        ));
+        self.show_sheet(Sheet::Application(form.clone()), window, cx);
+        if id.is_none() {
+            form.update(cx, |form, cx| form.focus_role(window, cx));
+        }
     }
 
     pub fn create(
@@ -338,6 +396,7 @@ impl Workspace {
         let (width, content) = match sheet {
             Sheet::Create(sheet) => ((room * 0.96).min(1344.0), sheet.into_any_element()),
             Sheet::Profile(form) => ((room * 0.94).min(704.0), form.into_any_element()),
+            Sheet::Application(form) => (room.min(576.0), form.into_any_element()),
             Sheet::Preferences => (
                 (room * 0.96).min(704.0),
                 preferences::view(self, cx).into_any_element(),
@@ -399,6 +458,15 @@ impl Render for Workspace {
                 div()
                     .size_full()
                     .children(self.templates.clone())
+                    .into_any_element()
+            }
+            (Page::Tracker, _) if self.tracker.is_some() => {
+                if let Some(view) = &self.tracker {
+                    view.update(cx, |view, _| view.set_room(room));
+                }
+                div()
+                    .size_full()
+                    .children(self.tracker.clone())
                     .into_any_element()
             }
             _ => {
