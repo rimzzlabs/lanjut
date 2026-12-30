@@ -79,14 +79,14 @@ impl Editor {
         let label = copy::field(kind, key).0;
         let url = read_line(self.resume(), &link).unwrap_or_default();
         let shown = if url.trim().is_empty() {
-            words::ADD_LINK.to_owned()
+            words::ADD_LINK.into()
         } else {
             url
         };
         let area = self.page.open.as_ref()?.field.read(cx).page_bounds()?;
         let (editor, content) = (cx.entity(), cx.entity());
         let trigger = ui::small(ui::button("page-link", Look::Ghost, cx))
-            .accessibility_label(words::value(label, &shown))
+            .accessibility_label(words::value(&label, &shown))
             .child(
                 ui::content()
                     .max_w(px(240.0))

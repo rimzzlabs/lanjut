@@ -5,25 +5,26 @@ use lanjut_core::model::Resume;
 use lanjut_core::page_text::{Address, kind_of, read_line, subject};
 use lanjut_core::registry::SectionKind;
 use lanjut_core::spot::{Part, Place};
+use lanjut_core::words::{self, fill};
 
 use crate::copy::editor::{self as copy, dates, personal};
+use crate::word::Word::{self, Key, Own};
 
-pub const FULL_NAME: &str = "Full name";
-pub const SHOWN_TEXT: &str = "Text on the page";
-pub const ADD_LINK: &str = "Add link";
-pub const MOVE_HINT: &str =
-    "Use the arrow keys to move between the texts of this part. Press Enter to edit.";
-const SUMMARY: &str = "Summary";
-const CUSTOM: &str = "Custom section";
-const SECTION_TITLE: &str = "Title of custom section";
+pub const FULL_NAME: Word = Key("editor.pageText.fullName");
+pub const SHOWN_TEXT: Word = Key("editor.pageText.shownText");
+pub const ADD_LINK: Word = Key("editor.pageText.addLink");
+pub const MOVE_HINT: Word = Key("editor.pageText.moveHint");
+const SUMMARY: Word = Key("editor.pageText.summary");
+const CUSTOM: Word = Key("editor.pageText.custom");
+const SECTION_TITLE: Word = Key("editor.pageText.sectionTitle");
 
 /// What a text is, such as "Company".
 pub fn kind(resume: &Resume, part: Part, address: &Address) -> String {
     let key = match address {
         Address::Name => return FULL_NAME.into(),
         Address::SectionTitle(_) => return SECTION_TITLE.into(),
-        Address::Header("city") => return "Location".into(),
-        Address::Header("email") => return "Email address".into(),
+        Address::Header("city") => return Key("editor.personal.location").into(),
+        Address::Header("email") => return personal::field("email").0.into(),
         Address::Header(key) => return personal::field(key).0.into(),
         Address::Link(id) => {
             let link = crate::field::link_of(resume, id);
@@ -41,7 +42,7 @@ pub fn kind(resume: &Resume, part: Part, address: &Address) -> String {
         Part::Level => copy::PROFICIENCY.into(),
         _ => {
             let kind = kind_of(resume, address);
-            kind.map_or("", |kind| copy::field(kind, key).0).into()
+            kind.map_or(Own(""), |kind| copy::field(kind, key).0).into()
         }
     }
 }
@@ -54,7 +55,10 @@ pub fn label(resume: &Resume, part: Part, address: &Address) -> String {
         if subject.is_empty() {
             return kind;
         }
-        return format!("{kind}, {subject}");
+        return fill(
+            "editor.pageText.of",
+            &[("label", &kind), ("subject", &subject)],
+        );
     }
     let Address::Entry { section, key, .. } = address else {
         return String::new();
@@ -64,20 +68,31 @@ pub fn label(resume: &Resume, part: Part, address: &Address) -> String {
         (Some(SectionKind::Custom), "body") => {
             let title = resume.sections.iter().find(|other| other.id == *section);
             let title = title.map_or("", |section| section.title.trim());
-            return if title.is_empty() { CUSTOM } else { title }.into();
+            return if title.is_empty() {
+                CUSTOM.text()
+            } else {
+                title
+            }
+            .into();
         }
-        (_, "details") => "Details",
-        _ => "Description",
+        (_, "details") => ("editor.pageText.details", "editor.pageText.detailsOf"),
+        _ => (
+            "editor.pageText.description",
+            "editor.pageText.descriptionOf",
+        ),
     };
     if subject.is_empty() {
-        return name.into();
+        return words::word(name.0).into();
     }
-    format!("{name}, {subject}")
+    fill(name.1, &[("subject", &subject)])
 }
 
 /// A name with what it is now, such as "Start date: Mar 2022".
 pub fn value(label: &str, value: &str) -> String {
-    format!("{label}: {value}")
+    fill(
+        "editor.pageText.value",
+        &[("label", &label), ("value", &value)],
+    )
 }
 
 /// Whether the entry of a date has one of its two dates.
@@ -98,10 +113,10 @@ pub fn has_date(resume: &Resume, address: &Address) -> bool {
 /// The words of the control that adds what an entry does not have.
 pub fn add(resume: &Resume, place: &Place, address: &Address) -> String {
     match place.part {
-        Part::Level => "Add level",
-        _ if !has_date(resume, address) => "Add date",
-        Part::End => "Add end date",
-        _ => "Add start date",
+        Part::Level => Key("editor.pageText.addLevel"),
+        _ if !has_date(resume, address) => Key("editor.pageText.addDate"),
+        Part::End => Key("editor.pageText.addEndDate"),
+        _ => Key("editor.pageText.addStartDate"),
     }
     .into()
 }
@@ -140,6 +155,6 @@ mod tests {
             }),
             "{names:?}"
         );
-        assert_eq!(names[0].0, FULL_NAME);
+        assert_eq!(names[0].0, FULL_NAME.text());
     }
 }

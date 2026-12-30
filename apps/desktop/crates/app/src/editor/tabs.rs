@@ -20,6 +20,7 @@ use crate::copy::editor::tabs as text;
 use crate::menu::{self, ContextMenu, Row};
 use crate::popup::Popup;
 use crate::ui::{self, Look};
+use crate::word::Word;
 use crate::{copy, icons, limit, theme, when};
 
 /// The list has a search field when it holds more résumés than this.
@@ -312,7 +313,7 @@ impl Editor {
         let after = self.tabs.open.get(index + 1).map(|tab| tab.id.clone());
         let menu = SharedString::from(format!("tab-menu-{}", tab.id));
         ContextMenu::new(menu, body, move |_| {
-            let item = |label: &'static str, icon: &'static str, event: Option<EditorEvent>| {
+            let item = |label: Word, icon: &'static str, event: Option<EditorEvent>| {
                 let editor = editor.clone();
                 let off = event.is_none();
                 let event = std::cell::Cell::new(event);

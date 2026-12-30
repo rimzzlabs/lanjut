@@ -16,6 +16,7 @@ use gpui_component::{
     v_flex,
 };
 
+use crate::word::Word;
 use crate::{icons, limit, theme};
 use lanjut_core::words::Piece;
 
@@ -438,13 +439,7 @@ pub fn small(button: Button) -> Button {
 }
 
 /// A square 24px button that is on or off.
-pub fn toggle(
-    id: impl Into<ElementId>,
-    icon: &str,
-    label: &'static str,
-    on: bool,
-    cx: &App,
-) -> Button {
+pub fn toggle(id: impl Into<ElementId>, icon: &str, label: Word, on: bool, cx: &App) -> Button {
     button(id, Look::Ghost, cx)
         .size(px(24.0))
         .px(px(0.0))
@@ -461,7 +456,7 @@ pub fn toggle(
 }
 
 /// The square button that takes an entry away.
-pub fn trash(id: impl Into<ElementId>, label: &'static str, cx: &App) -> Button {
+pub fn trash(id: impl Into<ElementId>, label: Word, cx: &App) -> Button {
     small(button(id, Look::Outline, cx))
         .size(px(32.0))
         .px(px(0.0))
@@ -547,7 +542,7 @@ pub fn form_field(text: impl Into<SharedString>, control: impl IntoElement) -> D
 }
 
 /// A setting: its quiet name at the left, and its control at the right.
-pub fn setting(text: &'static str, control: impl IntoElement, cx: &App) -> Div {
+pub fn setting(text: Word, control: impl IntoElement, cx: &App) -> Div {
     h_flex()
         .w_full()
         .justify_between()

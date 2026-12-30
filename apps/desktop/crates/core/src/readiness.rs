@@ -12,9 +12,9 @@ use crate::registry::SectionKind::{
 };
 use crate::rich::{blocks_of, text_lines};
 
-const SUMMARY_MIN_WORDS: usize = 15;
-const BULLETS_MIN: usize = 3;
-const SKILLS_MIN: usize = 5;
+pub const SUMMARY_MIN_WORDS: usize = 15;
+pub const BULLETS_MIN: usize = 3;
+pub const SKILLS_MIN: usize = 5;
 const BULLET_MIN_WORDS: usize = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -104,8 +104,8 @@ impl CreateSheet {
     /// The sample person of the preset's field, or the first one.
     fn sample(&self, title: &str) -> Resume {
         self.look.map_or_else(
-            || sample("en", title),
-            |look| field_sample(look.field, "en").duplicate(title),
+            || sample(copy::language(), title),
+            |look| field_sample(look.field, copy::language()).duplicate(title),
         )
     }
 
@@ -121,7 +121,11 @@ impl CreateSheet {
         let title = self.title.as_deref().unwrap_or(&copy::library::UNTITLED);
         let mut resume = match self.start {
             Start::Sample => self.sample(title),
-            Start::Blank => Resume::blank(title),
+            Start::Blank => {
+                let mut resume = Resume::blank(title);
+                resume.language = copy::language().into();
+                resume
+            }
             Start::Import => {
                 let file = self.imported.as_ref()?;
                 let mut resume = file.content.resume.clone();

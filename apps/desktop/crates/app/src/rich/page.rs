@@ -19,6 +19,7 @@ use lanjut_core::text::js_len;
 use super::element::{LINE, Layout};
 use super::history::History;
 use super::{FIELD, Nest, RichEvent, RichField, Unnest};
+use crate::word::Word;
 
 /// How a field on the page differs from one in the side panel.
 #[derive(Clone, Copy)]
@@ -205,7 +206,7 @@ impl RichField {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let mut field = Self::new(None, "", "", window, cx);
+        let mut field = Self::new(None, Word::Own(""), Word::Own(""), window, cx);
         field.history = History::new(text.clone());
         field.text = text;
         field.label = label.into();

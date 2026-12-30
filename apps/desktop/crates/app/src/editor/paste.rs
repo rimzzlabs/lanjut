@@ -68,7 +68,7 @@ impl PasteForm {
 
     fn check(&mut self, cx: &mut Context<Self>) {
         let value = self.input.read(cx).value();
-        self.read = (!value.trim().is_empty()).then(|| from_text(&value, text::PASTED));
+        self.read = (!value.trim().is_empty()).then(|| from_text(&value, &text::PASTED));
         cx.notify();
     }
 

@@ -166,6 +166,12 @@ impl Editor {
             .child(self.rich_field(place, rich, window, cx))
     }
 
+    pub(crate) fn add_entry(&mut self, section: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.change(window, cx, |resume| {
+            edit::add_entry(resume, section);
+        });
+    }
+
     pub(super) fn add_button(
         section: &str,
         kind: SectionKind,
@@ -181,9 +187,7 @@ impl Editor {
         )
         .w_full()
         .on_click(cx.listener(move |this, _, window, cx| {
-            this.change(window, cx, |resume| {
-                edit::add_entry(resume, &section);
-            });
+            this.add_entry(&section, window, cx);
         }))
     }
 

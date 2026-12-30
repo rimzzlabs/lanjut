@@ -19,7 +19,7 @@ use lanjut_core::{labels, styling};
 
 use super::view::sides;
 use super::{Editor, words};
-use crate::copy::editor::{self as copy, dates};
+use crate::copy::editor as copy;
 use crate::editor::Input;
 use crate::editor::dates::last as dates_last;
 use crate::field::{Field, link_of};
@@ -27,6 +27,7 @@ use crate::menu::{self, OpenMenu, Row};
 use crate::popup::Popup;
 use crate::preview::Printed;
 use crate::ui;
+use crate::word::Word;
 
 /// A list or a form needs this much room under its value.
 const ROOM: Pixels = px(330.0);
@@ -194,7 +195,7 @@ impl Editor {
     }
 
     fn is_present(&self, address: &Address) -> bool {
-        read_line(self.resume(), address).as_deref() == Some(dates::PRESENT)
+        read_line(self.resume(), address).as_deref() == Some(lanjut_core::dates::PRESENT)
     }
 
     /// Checks or clears the present item of an end date.
@@ -206,7 +207,7 @@ impl Editor {
         let next = if self.is_present(&address) {
             ""
         } else {
-            dates::PRESENT
+            lanjut_core::dates::PRESENT
         };
         self.adjust(window, cx, |resume| {
             lanjut_core::page_text::write_line(resume, &address, next);
@@ -266,7 +267,8 @@ impl Editor {
         let at = self.date_open.as_ref().and_then(|open| open.at);
         let value = self.page.value.as_ref();
         let is_here = at.is_none() && value.is_some_and(|value| value.at_present);
-        let label = kind_of(resume, address).map_or("", |kind| copy::section(kind).present);
+        let label =
+            kind_of(resume, address).map_or(Word::Own(""), |kind| copy::section(kind).present);
         let row = h_flex()
             .id("present")
             .role(gpui::Role::MenuItemCheckBox)

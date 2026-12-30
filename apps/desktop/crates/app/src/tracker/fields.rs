@@ -135,9 +135,9 @@ impl ApplicationSheet {
         let ink = cx.theme().foreground;
         let quiet = cx.theme().muted_foreground;
         let tabs = [
-            (Tab::Details, "Details"),
-            (Tab::Match, "Match"),
-            (Tab::Notes, "Notes"),
+            (Tab::Details, Word::Key("tracker.tabs.details")),
+            (Tab::Match, Word::Key("tracker.tabs.match")),
+            (Tab::Notes, Word::Key("tracker.tabs.notes")),
         ];
         let score = match &self.found {
             ApplicationMatch::Report(report) => Some(report.score),

@@ -17,8 +17,9 @@ use crate::field::Field;
 use crate::icons;
 use crate::menu::{self, Menu, Row};
 use crate::ui::{self, Look};
+use crate::word::Word;
 
-fn name_of(platform: &str) -> &'static str {
+fn name_of(platform: &str) -> Word {
     let label = platform_of(platform).map_or("", |platform| platform.label);
     text::platform(platform, label)
 }
@@ -35,7 +36,7 @@ impl Editor {
         ui::form_field(label, ui::field(&state, label, cx))
     }
 
-    fn pick_platform(
+    pub(crate) fn pick_platform(
         &mut self,
         id: &str,
         platform: &'static str,
@@ -132,7 +133,7 @@ impl Editor {
             prefix.to_owned()
         };
         let wrong = self.left_links.contains(&link.id) && links::is_unusable(link);
-        let input = ui::prefixed(ui::field(&state, text::address(name), cx), shown, cx)
+        let input = ui::prefixed(ui::field(&state, text::address(&name), cx), shown, cx)
             .when(wrong, |this| this.border_color(cx.theme().danger));
         let id = link.id.clone();
         let stays = inner.is_some();
@@ -153,8 +154,8 @@ impl Editor {
                         )
                         .size(px(36.0))
                         .px(px(0.0))
-                        .accessibility_label(text::remove(name))
-                        .tooltip(text::remove(name))
+                        .accessibility_label(text::remove(&name))
+                        .tooltip(text::remove(&name))
                         .child(ui::quiet_icon("x", cx))
                         .on_click(cx.listener(
                             move |this, _, window, cx| {
@@ -176,15 +177,15 @@ impl Editor {
             .map(|link| self.link_row(link, None, window, cx).into_any_element())
             .collect();
         let label = if full {
-            text::LINKS_FULL
+            text::links_full()
         } else {
-            text::ADD_LINK
+            text::ADD_LINK.into()
         };
         v_flex()
             .w_full()
             .gap(px(12.0))
             .child(ui::label(text::LINKS))
-            .child(ui::hint(text::LINKS_HINT, cx))
+            .child(ui::hint(text::links_hint(), cx))
             .when(!rows.is_empty(), |this| {
                 this.child(v_flex().w_full().mt(px(16.0)).gap(px(8.0)).children(rows))
             })

@@ -64,7 +64,7 @@ impl Smoke {
     }
 
     /// Waits until the Document tab has read its file.
-    async fn read_in_editor(&self, editor: &Entity<Editor>, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn read_in_editor(&self, editor: &Entity<Editor>, cx: &mut AsyncApp) -> Check {
         for _ in 0..400 {
             if !self.update(cx, |_, _, cx| editor.read(cx).is_reading())? {
                 return Ok(());

@@ -28,6 +28,7 @@ use crate::menu::{self, Menu, Row};
 use crate::slider::{Scale, slider};
 use crate::theme;
 use crate::ui::{self, Look};
+use crate::word::Word;
 
 /// The block that a check of the readiness scrolls to.
 pub(super) const LABELS: &str = "contact-labels-block";
@@ -66,8 +67,8 @@ fn kind_of(id: &str) -> &'static str {
 impl Editor {
     fn block(
         &self,
-        head: (&'static str, &'static str, &'static str),
-        reset: Option<(Group, &'static str)>,
+        head: (&'static str, Word, Word),
+        reset: Option<(Group, Word)>,
         rows: Vec<AnyElement>,
         cx: &mut Context<Self>,
     ) -> Div {
@@ -94,7 +95,7 @@ impl Editor {
     fn measure(
         &self,
         id: &'static str,
-        label: &'static str,
+        label: Word,
         measure: Measure,
         window: &mut Window,
         cx: &mut Context<Self>,
@@ -182,12 +183,12 @@ impl Editor {
         let current = self.resume().font.clone().unwrap_or_default();
         let shown = catalog_family(Some(&current)).map_or(text::DEFAULT, |_| {
             let font = CATALOG.iter().find(|font| font.0 == current);
-            font.map_or(text::DEFAULT, |font| font.2)
+            font.map_or(text::DEFAULT, |font| Word::Own(font.2))
         });
         let editor = cx.entity();
         let button = ui::select("font", text::FONT, shown, cx).flex_none();
         let menu = Menu::new("fonts", button, move |_| {
-            let item = |id: &'static str, label: &'static str| {
+            let item = |id: &'static str, label: Word| {
                 let editor = editor.clone();
                 menu::item(label, move |window, cx| {
                     editor.update(cx, |this, cx| {
@@ -202,7 +203,7 @@ impl Editor {
             let groups = text::FONT_GROUPS.iter().flat_map(|(kind, name)| {
                 let fonts = CATALOG.iter().filter(|font| kind_of(font.0) == *kind);
                 std::iter::once(Row::Label((*name).into()))
-                    .chain(fonts.map(|font| item(font.0, font.2)))
+                    .chain(fonts.map(|font| item(font.0, Word::Own(font.2))))
             });
             std::iter::once(item("", text::DEFAULT))
                 .chain(groups)
@@ -289,7 +290,7 @@ impl Editor {
         &self,
         part: &'static str,
         color: Option<&'static str>,
-        label: &'static str,
+        label: Word,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let current = color_of(self.resume(), part);
@@ -322,7 +323,7 @@ impl Editor {
     fn color(
         &mut self,
         part: &'static str,
-        name: &'static str,
+        name: Word,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
@@ -341,12 +342,16 @@ impl Editor {
         });
         let state = self.line(Field::Color(part), text::HEX_PLACEHOLDER, window, cx);
         let problem = match read_hex(part, &state.read(cx).value()) {
-            Hex::Invalid => Some(text::HEX_INVALID.to_owned()),
+            Hex::Invalid => Some(text::HEX_INVALID.into()),
             Hex::Low(ratio) => Some(text::too_light(ratio, colors::contrast_floor(part))),
             _ => None,
         };
         let swatches = std::iter::once((None, text::TEMPLATE_COLOR))
-            .chain(SWATCHES.iter().map(|(name, hex)| (Some(*hex), *name)))
+            .chain(
+                SWATCHES
+                    .iter()
+                    .map(|(name, hex)| (Some(*hex), text::swatch(name))),
+            )
             .map(|(hex, label)| self.swatch(part, hex, label, cx).into_any_element())
             .collect::<Vec<_>>();
         v_flex()
@@ -391,7 +396,7 @@ impl Editor {
         let labels = self.contact_labels(window, cx);
         let colors = text::PARTS
             .iter()
-            .map(|(part, name)| self.color(part, name, window, cx))
+            .map(|(part, name)| self.color(part, *name, window, cx))
             .collect();
         v_flex()
             .w_full()

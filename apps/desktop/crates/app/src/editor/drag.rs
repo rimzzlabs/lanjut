@@ -12,6 +12,7 @@ use lanjut_core::sections;
 use super::entries::Place;
 use super::{Editor, EditorEvent};
 use crate::copy::editor as text;
+use crate::word::Word;
 use crate::{theme, ui};
 
 /// The list of the sections, and the one of the tabs. Every other list has the
@@ -226,7 +227,7 @@ impl Editor {
         handle: Stateful<Div>,
         list: &str,
         id: &str,
-        label: &'static str,
+        label: Word,
         cx: &Context<Self>,
     ) -> Stateful<Div> {
         let (list, id) = (list.to_owned(), id.to_owned());

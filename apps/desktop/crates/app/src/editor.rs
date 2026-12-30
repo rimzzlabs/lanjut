@@ -56,6 +56,7 @@ use crate::limit;
 use crate::preview::Preview;
 use crate::rescue;
 use crate::rich::{RichEvent, RichField};
+use crate::word::Word;
 
 pub use self::document::DocumentTab;
 pub use self::panel::Tab;
@@ -456,7 +457,7 @@ impl Editor {
     pub(crate) fn rich(
         &mut self,
         field: Field,
-        copy: (&'static str, &'static str),
+        copy: (Word, Word),
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Entity<RichField> {

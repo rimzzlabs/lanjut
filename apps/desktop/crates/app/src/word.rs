@@ -79,7 +79,7 @@ mod tests {
 
     /// The keys that a file of this crate names.
     fn keys(text: &str) -> Vec<String> {
-        let calls = ["Key(\"", "fill(\"", "pieces(\"", "word(\""];
+        let calls = ["Key(\"", "fill(\"", "pieces(\"", "word(\"", "pair!(\""];
         // `rustfmt` can put the key on a line of its own.
         let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
         let text = text.replace("( \"", "(\"");

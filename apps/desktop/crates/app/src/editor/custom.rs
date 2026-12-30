@@ -26,7 +26,7 @@ fn problem(name: &str) -> Option<String> {
 }
 
 impl Editor {
-    fn name_section(
+    pub(crate) fn name_section(
         &mut self,
         id: Option<&str>,
         name: &str,

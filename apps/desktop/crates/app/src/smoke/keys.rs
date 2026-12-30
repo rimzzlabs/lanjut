@@ -25,7 +25,7 @@ impl Smoke {
         self.tab_menu_keys(cx).await
     }
 
-    fn place(&self, id: &str, cx: &mut AsyncApp) -> Check<(f32, f32, bool)> {
+    pub(super) fn place(&self, id: &str, cx: &mut AsyncApp) -> Check<(f32, f32, bool)> {
         let found = self.update(cx, |_, _, cx| {
             let places = &cx.global::<Places>().0;
             let found = places.iter().find(|(key, _)| key.starts_with(id));
@@ -61,7 +61,7 @@ impl Smoke {
         .map_err(|e| e + " " + id)
     }
 
-    async fn press_all(&self, keys: &[&'static str], cx: &mut AsyncApp) -> Check {
+    pub(super) async fn press_all(&self, keys: &[&'static str], cx: &mut AsyncApp) -> Check {
         for key in keys {
             self.key(key, cx).await?;
         }

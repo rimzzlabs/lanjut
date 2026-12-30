@@ -14,6 +14,7 @@ use gpui_component::{
 use super::Editor;
 use crate::copy::editor as text;
 use crate::ui;
+use crate::word::Word;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tab {
@@ -26,7 +27,7 @@ pub enum Tab {
 impl Tab {
     pub const ALL: [Self; 4] = [Self::Content, Self::Layout, Self::Styling, Self::Document];
 
-    const fn label(self) -> &'static str {
+    const fn label(self) -> Word {
         match self {
             Self::Content => text::CONTENT,
             Self::Layout => text::LAYOUT,
@@ -199,8 +200,8 @@ impl Editor {
 /// The head of a block of the Styling and the Document tab.
 pub fn block_head(
     icon: &str,
-    title: &'static str,
-    hint: &'static str,
+    title: Word,
+    hint: Word,
     reset: Option<AnyElement>,
     cx: &App,
 ) -> impl IntoElement {

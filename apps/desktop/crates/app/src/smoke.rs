@@ -24,6 +24,7 @@ mod speed;
 mod tracker;
 mod unsaved;
 mod window;
+mod words;
 mod writing;
 
 pub use run::{run, run_all};
@@ -59,15 +60,15 @@ type Check<T = ()> = Result<T, String>;
 const WIDTH: i32 = 1456;
 const HEIGHT: i32 = 939;
 const ANIMATION: Duration = Duration::from_millis(400);
-const TIMEOUT: Duration = Duration::from_secs(200);
+const TIMEOUT: Duration = Duration::from_secs(400);
 
 pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 13] = [
+const PARTS: [&str; 14] = [
     "pages", "editor", "profiles", "tracker", "limits", "unsaved", "writing", "reach", "imports",
-    "code", "locks", "forms", "keys",
+    "code", "locks", "forms", "keys", "words",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -210,6 +211,7 @@ impl Smoke {
             }
             "forms" => self.forms(cx).await,
             "keys" => self.keys(cx).await,
+            "words" => self.words(cx).await,
             "code" => {
                 self.open_sample(cx).await?;
                 self.code_mode(cx).await

@@ -7,7 +7,7 @@ use gpui::{
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, Disableable as _, checkbox::Checkbox, h_flex, v_flex};
-use lanjut_core::dates::{MONTHS, from_parts, month_and_year};
+use lanjut_core::dates::{MONTHS, PRESENT, from_parts, month_and_year};
 use lanjut_core::model::{Entry, Section};
 use lanjut_core::{edit, sections};
 
@@ -189,7 +189,7 @@ impl Editor {
         let (section, entry, end) = (open.section.clone(), open.entry.clone(), open.end);
         let value = self.date_of(&section, &entry, end);
         // Work that still goes on has no month and no year to keep.
-        let value = if value == text::PRESENT { "" } else { &value };
+        let value = if value == PRESENT { "" } else { &value };
         let (month, year) = month_and_year(value);
         let next = match row.checked_sub(MONTHS.len()) {
             None => from_parts(Some(MONTHS[row]), year),
@@ -384,6 +384,24 @@ impl Editor {
             })
     }
 
+    /// Marks an entry as still going on.
+    pub(crate) fn set_present(
+        &mut self,
+        section: &str,
+        id: &str,
+        present: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let value = if present { PRESENT } else { "" };
+        let before = self.form_order(section);
+        self.change(window, cx, |resume| {
+            edit::set_plain(resume, (section, id), "endDate", value);
+            sections::place_by_date(resume, section, id);
+        });
+        self.follow(section, id, &before, cx);
+    }
+
     pub(super) fn dates(
         &mut self,
         place: Place<'_>,
@@ -391,7 +409,7 @@ impl Editor {
         _: &mut Window,
         cx: &mut Context<Self>,
     ) -> Div {
-        let present = entry.fields.plain("endDate") == text::PRESENT;
+        let present = entry.fields.plain("endDate") == PRESENT;
         let end = if present {
             ui::button("present", Look::Outline, cx)
                 .w_full()
@@ -436,13 +454,7 @@ impl Editor {
                     .label(label)
                     .checked(present)
                     .on_click(cx.listener(move |this, checked: &bool, window, cx| {
-                        let value = if *checked { text::PRESENT } else { "" };
-                        let before = this.form_order(&section);
-                        this.change(window, cx, |resume| {
-                            edit::set_plain(resume, (&section, &id), "endDate", value);
-                            sections::place_by_date(resume, &section, &id);
-                        });
-                        this.follow(&section, &id, &before, cx);
+                        this.set_present(&section, &id, *checked, window, cx);
                     })),
             )
     }

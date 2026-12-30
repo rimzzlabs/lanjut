@@ -86,6 +86,13 @@ impl Editor {
     }
 
     /// Replaces the words with the file that waits for the choice.
+    pub fn create_pending(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((name, mut imported)) = self.form(window, cx).pending.take() {
+            imported.resume.title = files::title_of(Path::new(&name));
+            self.create_from(imported, cx);
+        }
+    }
+
     pub fn replace_pending(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.is_frozen() {
             return;
@@ -333,11 +340,7 @@ impl Editor {
                         ui::plain("create-new", Look::Primary, text::CREATE_NEW, cx)
                             .flex_1()
                             .on_click(cx.listener(|this, _, window, cx| {
-                                let pending = this.form(window, cx).pending.take();
-                                if let Some((name, mut imported)) = pending {
-                                    imported.resume.title = files::title_of(Path::new(&name));
-                                    this.create_from(imported, cx);
-                                }
+                                this.create_pending(window, cx);
                             })),
                     ),
             )

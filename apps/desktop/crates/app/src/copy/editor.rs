@@ -2,24 +2,34 @@
 
 use lanjut_core::readiness::Check;
 use lanjut_core::registry::SectionKind;
+use lanjut_core::words::fill;
 
-pub const UNDO: &str = "Undo";
-pub const REDO: &str = "Redo";
-pub const CONTENT: &str = "Content";
-pub const LAYOUT: &str = "Layout";
-pub const STYLING: &str = "Styling";
-pub const DOCUMENT: &str = "Document";
-pub const ORDER: &str = "Section order";
-pub const EXPERIENCE_FIRST: &str = "Experience first";
-pub const SKILLS_FIRST: &str = "Skills first";
-pub const SHOW: &str = "Show section";
-pub const HIDE: &str = "Hide section";
-pub const ADD_SECTION: &str = "Custom Section";
-pub const PROFICIENCY: &str = "Proficiency";
-pub const SHOW_PROFICIENCY: &str = "Show proficiency";
-pub const COLUMNS: &str = "Columns";
-pub const UNKNOWN_SECTION: &str =
-    "This version of Lanjut cannot edit this section. It stays in the resume.";
+use crate::word::Word::{self, Key, Own};
+
+/// The label of a field and its placeholder, which have one key.
+macro_rules! pair {
+    ($key:literal) => {
+        (Key($key), Key(concat!($key, "Placeholder")))
+    };
+}
+
+pub const UNDO: Word = Key("editor.chrome.undo");
+pub const REDO: Word = Key("editor.chrome.redo");
+pub const CONTENT: Word = Key("editor.chrome.tabContent");
+pub const LAYOUT: Word = Key("editor.chrome.tabLayout");
+pub const STYLING: Word = Key("editor.chrome.tabStyling");
+pub const DOCUMENT: Word = Key("editor.chrome.tabDocument");
+pub const ORDER: Word = Key("editor.chrome.sectionOrder");
+pub const EXPERIENCE_FIRST: Word = Key("editor.chrome.orderExperienceFirst");
+pub const SKILLS_FIRST: Word = Key("editor.chrome.orderSkillsFirst");
+pub const SHOW: Word = Key("editor.chrome.showSection");
+pub const HIDE: Word = Key("editor.chrome.hideSection");
+pub const ADD_SECTION: Word = Key("editor.chrome.addSection");
+pub const PROFICIENCY: Word = Key("editor.skills.proficiency");
+pub const SHOW_PROFICIENCY: Word = Key("editor.skills.proficiencyLabel");
+pub const COLUMNS: Word = Key("editor.skills.columnsLabel");
+pub const UNKNOWN_SECTION: Word =
+    Own("This version of Lanjut cannot edit this section. It stays in the resume.");
 
 pub fn other_template(id: &str) -> String {
     format!(
@@ -28,72 +38,88 @@ pub fn other_template(id: &str) -> String {
 }
 
 pub mod rich {
-    pub const UNDO: &str = "Undo";
-    pub const REDO: &str = "Redo";
-    pub const BOLD: &str = "Bold";
-    pub const ITALIC: &str = "Italic";
-    pub const BULLETS: &str = "Bullet list";
-    pub const NUMBERS: &str = "Ordered list";
-    pub const LINK: &str = "Link";
-    pub const LINK_PLACEHOLDER: &str = "https://example.com";
-    pub const APPLY: &str = "Apply";
-    pub const REMOVE_LINK: &str = "Remove link";
+    use super::{Key, Word};
+
+    pub const UNDO: Word = Key("editor.richText.undo");
+    pub const REDO: Word = Key("editor.richText.redo");
+    pub const BOLD: Word = Key("editor.richText.bold");
+    pub const ITALIC: Word = Key("editor.richText.italic");
+    pub const BULLETS: Word = Key("editor.richText.bulletList");
+    pub const NUMBERS: Word = Key("editor.richText.orderedList");
+    pub const LINK: Word = Key("editor.richText.link");
+    pub const LINK_PLACEHOLDER: Word = Key("editor.richText.linkPlaceholder");
+    pub const APPLY: Word = Key("editor.richText.apply");
+    pub const REMOVE_LINK: Word = Key("editor.richText.removeLink");
 }
 
 pub mod personal {
-    pub const TITLE: &str = "Personal Information";
-    pub const LINKS: &str = "Links";
-    pub const LINKS_HINT: &str = "Add up to 5: LinkedIn, a portfolio, or the profile your field looks at, such as GitHub, Behance, or Google Scholar.";
-    pub const ADD_LINK: &str = "Add link";
-    pub const LINKS_FULL: &str = "5 links added";
-    pub const PLATFORM: &str = "Platform";
-    pub const URL_PLACEHOLDER: &str = "yourname.com";
-    pub const HANDLE_PLACEHOLDER: &str = "yourname";
-    pub const NOT_AN_ADDRESS: &str = "Enter a full address, such as yourname.com.";
-    pub const PHONE_HINT: &str = "Optional. Many applications ask for it in their own field.";
-    pub const PHOTO: &str = "Photo";
-    pub const PHOTO_ADD: &str = "Add photo";
-    pub const PHOTO_REPLACE: &str = "Replace";
-    pub const PHOTO_REMOVE: &str = "Remove";
-    pub const PHOTO_DROP: &str = "You can also paste an image, or drop one here.";
-    pub const PHOTO_HINT: &str = "Optional. Common for applications in Indonesia; many ATS and US employers ignore or discourage photos. The text of your resume always stays fully readable to parsers.";
-    pub const PHOTO_ERROR: &str = "That file could not be read as an image.";
-    pub const PHOTO_PASTED: &str = "Photo added from the clipboard.";
-    pub const PHOTO_SIZE: &str = "Photo size";
-    pub const PHOTO_RADIUS: &str = "Corner radius";
-    pub const PHOTO_ALIGN: &str = "Position";
-    pub const PHOTO_PLACES: [&str; 3] = ["Top", "Center", "Bottom"];
+    use super::{Key, Own, Word, fill};
+    use lanjut_core::links::MAX_LINKS;
+
+    pub const TITLE: Word = Key("editor.personal.accordionTitle");
+    pub const LINKS: Word = Key("editor.personal.links.title");
+    pub fn links_hint() -> String {
+        fill("editor.personal.links.description", &[("max", &MAX_LINKS)])
+    }
+    pub const ADD_LINK: Word = Key("editor.personal.links.add");
+    pub fn links_full() -> String {
+        fill("editor.personal.links.full", &[("max", &MAX_LINKS)])
+    }
+    pub const PLATFORM: Word = Key("editor.personal.links.platform");
+    pub const URL_PLACEHOLDER: Word = Key("editor.personal.links.urlPlaceholder");
+    pub const HANDLE_PLACEHOLDER: Word = Key("editor.personal.links.handlePlaceholder");
+    pub const NOT_AN_ADDRESS: Word = Key("editor.personal.links.notAnAddress");
+    pub const PHONE_HINT: Word = Key("editor.personal.phoneOptional");
+    pub const PHOTO: Word = Key("editor.personal.photo");
+    pub const PHOTO_ADD: Word = Key("editor.personal.photoAdd");
+    pub const PHOTO_REPLACE: Word = Key("editor.personal.photoReplace");
+    pub const PHOTO_REMOVE: Word = Key("editor.personal.photoRemove");
+    pub const PHOTO_DROP: Word = Key("editor.personal.photoDropHint");
+    pub const PHOTO_HINT: Word = Key("editor.personal.photoHint");
+    pub const PHOTO_ERROR: Word = Key("editor.personal.photoError");
+    pub const PHOTO_PASTED: Word = Key("editor.personal.photoPasted");
+    pub const PHOTO_SIZE: Word = Key("editor.personal.photoSize");
+    pub const PHOTO_RADIUS: Word = Key("editor.personal.photoRadius");
+    pub const PHOTO_ALIGN: Word = Key("editor.personal.photoAlign");
+    pub const PHOTO_PLACES: [Word; 3] = [
+        Key("editor.personal.photoAlignTop"),
+        Key("editor.personal.photoAlignCenter"),
+        Key("editor.personal.photoAlignBottom"),
+    ];
 
     /// The label and the placeholder of a field of the header.
-    pub fn field(key: &str) -> (&'static str, &'static str) {
+    pub fn field(key: &str) -> (Word, Word) {
         match key {
-            "firstName" => ("First name", "John"),
-            "lastName" => ("Last name", "Doe"),
-            "jobTitle" => ("Job Title", "UX Engineer"),
-            "email" => ("Email address", "john@acme.inc"),
-            "phone" => ("Phone Number", "+62812345678"),
-            "city" => ("City / State", "Pandeglang, Banten"),
-            "country" => ("Country", "Indonesia"),
-            _ => ("", ""),
+            "firstName" => pair!("editor.personal.firstName"),
+            "lastName" => pair!("editor.personal.lastName"),
+            "jobTitle" => pair!("editor.personal.jobTitle"),
+            "email" => pair!("editor.personal.email"),
+            "phone" => pair!("editor.personal.phone"),
+            "city" => pair!("editor.personal.cityState"),
+            "country" => pair!("editor.personal.country"),
+            _ => (Own(""), Own("")),
         }
     }
 
-    pub fn platform(id: &str, label: &'static str) -> &'static str {
+    pub fn platform(id: &str, label: &'static str) -> Word {
         match id {
-            "website" => "Website or portfolio",
-            "other" => "Other link",
-            _ => label,
+            "website" => Key("editor.personal.links.website"),
+            "other" => Key("editor.personal.links.other"),
+            _ => Own(label),
         }
     }
 
-    pub const GROUPS: [(&str, &[&str]); 6] = [
-        ("General", &["linkedin", "website"]),
+    pub const GROUPS: [(Word, &[&str]); 6] = [
         (
-            "Software and data",
+            Key("editor.personal.links.groups.general"),
+            &["linkedin", "website"],
+        ),
+        (
+            Key("editor.personal.links.groups.software"),
             &["github", "gitlab", "stackoverflow", "kaggle", "huggingface"],
         ),
         (
-            "Design and creative",
+            Key("editor.personal.links.groups.creative"),
             &[
                 "behance",
                 "dribbble",
@@ -104,32 +130,32 @@ pub mod personal {
             ],
         ),
         (
-            "Writing and media",
+            Key("editor.personal.links.groups.media"),
             &["medium", "substack", "youtube", "instagram", "tiktok", "x"],
         ),
         (
-            "Research and academia",
+            Key("editor.personal.links.groups.research"),
             &["scholar", "orcid", "researchgate"],
         ),
-        ("Other", &["other"]),
+        (Key("editor.personal.links.groups.other"), &["other"]),
     ];
 
     pub fn address(name: &str) -> String {
-        format!("{name} address")
+        fill("editor.personal.links.urlFor", &[("name", &name)])
     }
 
     pub fn remove(name: &str) -> String {
-        format!("Remove {name}")
+        fill("editor.personal.links.remove", &[("name", &name)])
     }
 }
 
 /// The words of one kind of section.
 pub struct Section {
-    pub title: &'static str,
-    pub add: &'static str,
-    pub empty: &'static str,
-    pub empty_hint: &'static str,
-    pub present: &'static str,
+    pub title: Word,
+    pub add: Word,
+    pub empty: Word,
+    pub empty_hint: Word,
+    pub present: Word,
 }
 
 pub fn section(kind: SectionKind) -> Section {
@@ -141,138 +167,159 @@ pub fn section(kind: SectionKind) -> Section {
         present,
     };
     match kind {
-        SectionKind::Summary => section("Professional Summary", "", "", "", ""),
+        SectionKind::Summary => section(
+            Key("editor.summary.accordionTitle"),
+            Own(""),
+            Own(""),
+            Own(""),
+            Own(""),
+        ),
         SectionKind::Experience => section(
-            "Professional Experience",
-            "Professional Experience",
-            "No experience yet",
-            "Add your roles to build out your work history.",
-            "I currently work here",
+            Key("editor.experience.accordionTitle"),
+            Key("editor.experience.add"),
+            Key("editor.experience.emptyTitle"),
+            Key("editor.experience.emptyDescription"),
+            Key("editor.experience.present"),
         ),
         SectionKind::Internship => section(
-            "Internship",
-            "Internship",
-            "No internships yet",
-            "Add internships to show early hands-on experience.",
-            "I'm currently interning here",
+            Key("editor.internship.accordionTitle"),
+            Key("editor.internship.add"),
+            Key("editor.internship.emptyTitle"),
+            Key("editor.internship.emptyDescription"),
+            Key("editor.internship.present"),
         ),
         SectionKind::Projects => section(
-            "Projects",
-            "Project",
-            "No projects yet",
-            "Add side projects, open-source work, or things you've shipped.",
-            "This is ongoing",
+            Key("editor.projects.accordionTitle"),
+            Key("editor.projects.add"),
+            Key("editor.projects.emptyTitle"),
+            Key("editor.projects.emptyDescription"),
+            Key("editor.projects.present"),
         ),
         SectionKind::Organizations => section(
-            "Organization",
-            "Organization Experience",
-            "No organizations yet",
-            "Add volunteer, student, or community roles here.",
-            "I'm currently active here",
+            Key("editor.organizations.accordionTitle"),
+            Key("editor.organizations.add"),
+            Key("editor.organizations.emptyTitle"),
+            Key("editor.organizations.emptyDescription"),
+            Key("editor.organizations.present"),
         ),
         SectionKind::Education => section(
-            "Education",
-            "Education",
-            "No education yet",
-            "Add your degrees, schools, and courses.",
-            "I currently study here",
+            Key("editor.education.accordionTitle"),
+            Key("editor.education.add"),
+            Key("editor.education.emptyTitle"),
+            Key("editor.education.emptyDescription"),
+            Key("editor.education.present"),
         ),
         SectionKind::Certifications => section(
-            "Certifications",
-            "Certification",
-            "No certifications yet",
-            "Add licenses and certifications you've earned.",
-            "",
+            Key("editor.certifications.accordionTitle"),
+            Key("editor.certifications.add"),
+            Key("editor.certifications.emptyTitle"),
+            Key("editor.certifications.emptyDescription"),
+            Own(""),
         ),
         SectionKind::Skills => section(
-            "Skills",
-            "Skill",
-            "No skills yet",
-            "Add the tools and technologies you work with.",
-            "",
+            Key("editor.skills.accordionTitle"),
+            Key("editor.skills.add"),
+            Key("editor.skills.emptyTitle"),
+            Key("editor.skills.emptyDescription"),
+            Own(""),
         ),
         SectionKind::Languages => section(
-            "Languages",
-            "Language",
-            "No languages yet",
-            "Add the languages you speak and your proficiency.",
-            "",
+            Key("editor.languages.accordionTitle"),
+            Key("editor.languages.add"),
+            Key("editor.languages.emptyTitle"),
+            Key("editor.languages.emptyDescription"),
+            Own(""),
         ),
         SectionKind::Custom => section(
-            "Custom section",
-            "Add entry",
-            "No entries yet",
-            "Add an entry to fill in this section.",
-            "This is ongoing",
+            Key("editor.custom.defaultTitle"),
+            Key("editor.custom.addEntry"),
+            Key("editor.custom.emptyTitle"),
+            Key("editor.custom.emptyDescription"),
+            Key("editor.custom.present"),
         ),
     }
 }
 
 /// The label and the placeholder of a field of an entry.
-pub fn field(kind: SectionKind, key: &str) -> (&'static str, &'static str) {
+pub fn field(kind: SectionKind, key: &str) -> (Word, Word) {
     use SectionKind::{
         Certifications, Custom, Education, Experience, Internship, Languages, Organizations,
         Projects, Skills, Summary,
     };
     match (kind, key) {
         (Summary, _) => (
-            "Professional Summary",
-            "I'm a passionate UX engineer. Creating visually engaging...",
+            Key("editor.summary.label"),
+            Key("editor.summary.placeholder"),
         ),
-        (Experience, "title") => ("Job Title", "UX Engineer"),
-        (Internship, "title") => ("Role", "Software Engineering Intern"),
-        (Projects, "title") => ("Project name", "pg-jobs"),
-        (Projects, "company") => ("Role", "Maintainer"),
-        (Projects, "website") => ("Project URL", "github.com/you/project"),
-        (_, "company") => ("Company", "Acme Inc."),
-        (Education, "location") => ("Location", "Boston, MA"),
-        (_, "location") => ("Location", "San Francisco, CA"),
-        (_, "companyContext") => (
-            "Company Context",
-            "B2B payments platform serving 2M merchants",
+        (Experience, "title") => pair!("editor.experience.jobTitle"),
+        (Experience, "company") => pair!("editor.experience.company"),
+        (Experience, "location") => pair!("editor.experience.location"),
+        (Experience, "companyContext") => pair!("editor.experience.companyContext"),
+        (Experience, "website") => pair!("editor.experience.companyWebsite"),
+        (Experience, "description") => pair!("editor.experience.summary"),
+        (Internship, "title") => pair!("editor.internship.role"),
+        (Internship, "company") => pair!("editor.internship.company"),
+        (Internship, "location") => pair!("editor.internship.location"),
+        (Internship, "companyContext") => pair!("editor.internship.companyContext"),
+        (Internship, "website") => pair!("editor.internship.companyWebsite"),
+        (Internship, "description") => pair!("editor.internship.summary"),
+        (Projects, "title") => pair!("editor.projects.name"),
+        (Projects, "company") => pair!("editor.projects.role"),
+        (Projects, "website") => pair!("editor.projects.url"),
+        (Projects, "description") => pair!("editor.projects.summary"),
+        (Organizations, "role") => pair!("editor.organizations.role"),
+        (Organizations, "organization") => pair!("editor.organizations.organization"),
+        (Organizations, "description") => pair!("editor.organizations.summary"),
+        (Education, "location") => pair!("editor.education.location"),
+        (Education, "institution") => pair!("editor.education.institution"),
+        (Education, "degree") => pair!("editor.education.degree"),
+        (Education, _) => pair!("editor.education.details"),
+        (Certifications, "name") => pair!("editor.certifications.name"),
+        (Certifications, "issuer") => pair!("editor.certifications.issuer"),
+        (Certifications, _) => pair!("editor.certifications.url"),
+        (Skills, _) => (
+            Key("editor.skills.add"),
+            Key("editor.skills.namePlaceholder"),
         ),
-        (_, "website") => ("Company Website", "acme.com"),
-        (Experience, "description") => ("Summary", "Creating real-time application that...."),
-        (Internship, "description") => ("Summary", "Built internal tooling that...."),
-        (Projects, "description") => (
-            "Description",
-            "What it does, what you built, the impact....",
+        (Languages, _) => (
+            Key("editor.languages.add"),
+            Key("editor.languages.namePlaceholder"),
         ),
-        (Organizations, "role") => ("Role", "Head of Public Relations"),
-        (Organizations, "organization") => ("Organization", "Student Executive Board"),
-        (Organizations, "description") => ("Summary", "Organized events that...."),
-        (Education, "institution") => ("Institution", "State University"),
-        (Education, "degree") => ("Degree", "B.Sc. Computer Science"),
-        (Education, _) => ("Details", "Graduated with honors. Relevant coursework…"),
-        (Certifications, "name") => ("Name", "AWS Certified Solutions Architect"),
-        (Certifications, "issuer") => ("Issuer", "Amazon Web Services"),
-        (Certifications, _) => ("Certificate URL", "acme.com/cert"),
-        (Skills, _) => ("Skill", "TypeScript"),
-        (Languages, _) => ("Language", "English"),
-        (Custom, "title") => ("Title", "Entry title"),
-        (Custom, "subtitle") => ("Subtitle", "Entry subtitle"),
-        (Custom, "body") => ("Content", "Write the section content…"),
-        (Custom, _) => ("Description", "Add details…"),
-        _ => ("", ""),
+        (Custom, "title") => pair!("editor.custom.entryTitle"),
+        (Custom, "subtitle") => pair!("editor.custom.entrySubtitle"),
+        (Custom, "body") => (
+            Key("editor.custom.bodyLabel"),
+            Key("editor.custom.bodyPlaceholder"),
+        ),
+        (Custom, _) => pair!("editor.custom.entryDescription"),
+        _ => (Own(""), Own("")),
     }
 }
 
-pub const fn remove(kind: SectionKind) -> &'static str {
+pub const fn remove(kind: SectionKind) -> Word {
     match kind {
-        SectionKind::Skills => "Remove skill",
-        SectionKind::Languages => "Remove language",
-        SectionKind::Custom => "Remove entry",
-        _ => "Remove",
+        SectionKind::Experience => Key("editor.experience.remove"),
+        SectionKind::Internship => Key("editor.internship.remove"),
+        SectionKind::Projects => Key("editor.projects.remove"),
+        SectionKind::Organizations => Key("editor.organizations.remove"),
+        SectionKind::Education => Key("editor.education.remove"),
+        SectionKind::Certifications => Key("editor.certifications.remove"),
+        SectionKind::Skills => Key("editor.skills.remove"),
+        SectionKind::Languages => Key("editor.languages.remove"),
+        SectionKind::Custom => Key("editor.custom.removeEntry"),
+        SectionKind::Summary => Own(""),
     }
 }
 
 pub mod dates {
-    pub const START: &str = "Start Date";
-    pub const START_PLACEHOLDER: &str = "Start date";
-    pub const END: &str = "End Date";
-    pub const END_PLACEHOLDER: &str = "End date";
-    /// The stored value of an end date that is still open.
-    pub const PRESENT: &str = "Present";
+    use super::{Key, Word};
+
+    pub const START: Word = Key("editor.dateRange.startDate");
+    pub const START_PLACEHOLDER: Word = Key("editor.dateRange.startPlaceholder");
+    pub const END: Word = Key("editor.dateRange.endDate");
+    pub const END_PLACEHOLDER: Word = Key("editor.dateRange.endPlaceholder");
+    /// What the checkbox shows. The stored value is `lanjut_core::dates::PRESENT`.
+    pub const PRESENT: Word = Key("editor.dateRange.present");
     pub const MONTHS: [&str; 12] = [
         "January",
         "February",
@@ -289,91 +336,123 @@ pub mod dates {
     ];
 }
 
-pub const REORDER_SECTION: &str = "Reorder section";
+pub const REORDER_SECTION: Word = Key("editor.chrome.reorderSection");
 
 /// The name of the grip of an entry.
-pub const fn reorder(kind: SectionKind) -> &'static str {
+pub const fn reorder(kind: SectionKind) -> Word {
     match kind {
-        SectionKind::Skills => "Reorder skill",
-        SectionKind::Languages => "Reorder language",
-        _ => "Reorder certification",
+        SectionKind::Skills => Key("editor.skills.reorder"),
+        SectionKind::Languages => Key("editor.languages.reorder"),
+        _ => Key("editor.certifications.reorder"),
     }
 }
 
 pub mod custom {
+    use super::{Key, Word};
+
     /// What a section without a name shows.
-    pub const BLANK: &str = "Custom section";
-    pub const VARIANTS: [&str; 2] = ["Text", "List"];
-    pub const MENU: &str = "Section options";
-    pub const RENAME: &str = "Rename";
-    pub const DELETE: &str = "Delete";
-    pub const ADD_TITLE: &str = "Add a section";
-    pub const ADD_HINT: &str = "Name your new section. You can rename it later.";
-    pub const RENAME_TITLE: &str = "Rename section";
-    pub const RENAME_HINT: &str = "Give this section a new name.";
-    pub const NAME: &str = "Section name";
-    pub const NAME_PLACEHOLDER: &str = "Name this section";
-    pub const CANCEL: &str = "Cancel";
-    pub const REQUIRED: &str = "Enter a section name.";
-    pub const SAVE: &str = "Save";
+    pub const BLANK: Word = Key("editor.custom.defaultTitle");
+    pub const VARIANTS: [Word; 2] = [
+        Key("editor.custom.variantText"),
+        Key("editor.custom.variantList"),
+    ];
+    pub const MENU: Word = Key("editor.custom.menuLabel");
+    pub const RENAME: Word = Key("editor.custom.rename");
+    pub const DELETE: Word = Key("editor.custom.remove");
+    pub const ADD_TITLE: Word = Key("editor.custom.addHeading");
+    pub const ADD_HINT: Word = Key("editor.custom.addDescription");
+    pub const RENAME_TITLE: Word = Key("editor.custom.renameHeading");
+    pub const RENAME_HINT: Word = Key("editor.custom.renameDescription");
+    pub const NAME: Word = Key("editor.custom.nameLabel");
+    pub const NAME_PLACEHOLDER: Word = Key("editor.custom.namePlaceholder");
+    pub const CANCEL: Word = Key("forms.common.cancel");
+    pub const REQUIRED: Word = Key("forms.validation.sectionTitleRequired");
+    pub const SAVE: Word = Key("forms.common.save");
 }
 
 pub mod styling {
-    pub const GENERAL: &str = "General";
-    pub const GENERAL_HINT: &str = "The language of headings and dates, and the contact icons.";
-    pub const LANGUAGE: &str = "Document language";
-    pub const ICONS: &str = "Show contact icons";
-    pub const TYPOGRAPHY: &str = "Typography";
-    pub const TYPOGRAPHY_HINT: &str = "The typeface, and how large each kind of text is.";
-    pub const RESET_TYPOGRAPHY: &str = "Reset typography";
-    pub const FONT: &str = "Font";
-    pub const DEFAULT: &str = "Default";
-    pub const FONT_GROUPS: [(&str, &str); 3] =
-        [("sans", "Sans"), ("serif", "Serif"), ("mono", "Mono")];
-    pub const NAME_SIZE: &str = "Name size";
-    pub const TITLE_SIZE: &str = "Heading size";
-    pub const BODY_SIZE: &str = "Body size";
-    pub const SPACING: &str = "Spacing";
-    pub const SPACING_HINT: &str =
-        "The room between sections, lines, and letters. Tighten it to fit more on a page.";
-    pub const RESET_SPACING: &str = "Reset spacing";
-    pub const DENSITY: &str = "Density";
-    pub const DENSITIES: [&str; 3] = ["Compact", "Balanced", "Airy"];
-    pub const SECTIONS: &str = "Between sections";
-    pub const LINES: &str = "Between lines";
-    pub const LETTERS: &str = "Between letters";
-    pub const LABELS: &str = "Contact labels";
-    pub const LABELS_HINT: &str =
-        "Show a short word in place of a long address. The link still opens the full address.";
-    pub const RESET_LABELS: &str = "Reset contact labels";
-    pub const LABELS_EMPTY: &str = "Add an email or a link in Personal Information first.";
-    pub const EMAIL: &str = "Email";
-    pub const LABELS_WARNING: &str = "Labels hide the address from ATS";
-    pub const LABELS_WARNING_BODY: &str = "Most applicant tracking systems read only the text on the page, not the link behind it. The plain text download always shows the full address.";
-    pub const LABELS_EMAIL_WARNING: &str =
-        "Recruiters also copy your email from the text, so keep it visible if you can.";
-    pub const COLORS: &str = "Colors";
-    pub const COLORS_HINT: &str = "Color the name, headings, lines, and links. Every color keeps AA contrast on white or better.";
-    pub const RESET_COLORS: &str = "Reset colors";
-    /// The parts that take a color, with their names.
-    pub const PARTS: [(&str, &str); 4] = [
-        ("name", "Name"),
-        ("heading", "Section headings"),
-        ("rule", "Lines"),
-        ("link", "Links"),
+    use super::{Key, Own, Word, fill};
+
+    pub const GENERAL: Word = Key("editor.styling.general");
+    pub const GENERAL_HINT: Word = Key("editor.styling.generalHint");
+    pub const LANGUAGE: Word = Key("editor.layout.documentLanguage");
+    pub const ICONS: Word = Key("editor.layout.documentIcons");
+    pub const TYPOGRAPHY: Word = Key("editor.styling.typography");
+    pub const TYPOGRAPHY_HINT: Word = Key("editor.styling.typographyHint");
+    pub const RESET_TYPOGRAPHY: Word = Key("editor.styling.resetTypography");
+    pub const FONT: Word = Key("editor.layout.documentFont");
+    pub const DEFAULT: Word = Key("editor.layout.templateDefault");
+    pub const FONT_GROUPS: [(&str, Word); 3] = [
+        ("sans", Key("editor.layout.fontSans")),
+        ("serif", Key("editor.layout.fontSerif")),
+        ("mono", Key("editor.layout.fontMono")),
     ];
-    pub const TEMPLATE_COLOR: &str = "Template color";
-    pub const HEX: &str = "Custom color";
-    pub const HEX_PLACEHOLDER: &str = "#rrggbb";
-    pub const HEX_INVALID: &str = "Use a hex color, such as #1d4ed8.";
+    pub const NAME_SIZE: Word = Key("editor.layout.fontSizeName");
+    pub const TITLE_SIZE: Word = Key("editor.layout.fontSizeTitle");
+    pub const BODY_SIZE: Word = Key("editor.layout.fontSizeBody");
+    pub const SPACING: Word = Key("editor.styling.spacing");
+    pub const SPACING_HINT: Word = Key("editor.styling.spacingHint");
+    pub const RESET_SPACING: Word = Key("editor.styling.resetSpacing");
+    pub const DENSITY: Word = Key("editor.styling.density");
+    pub const DENSITIES: [Word; 3] = [
+        Key("editor.styling.compact"),
+        Key("editor.styling.balanced"),
+        Key("editor.styling.airy"),
+    ];
+    pub const SECTIONS: Word = Key("editor.styling.betweenSections");
+    pub const LINES: Word = Key("editor.styling.betweenLines");
+    pub const LETTERS: Word = Key("editor.styling.betweenLetters");
+    pub const LABELS: Word = Key("editor.styling.contactLabels");
+    pub const LABELS_HINT: Word = Key("editor.styling.contactLabelsHint");
+    pub const RESET_LABELS: Word = Key("editor.styling.resetContactLabels");
+    pub const LABELS_EMPTY: Word = Key("editor.styling.contactLabelsEmpty");
+    pub const EMAIL: Word = Key("editor.styling.labelEmail");
+    pub const LABELS_WARNING: Word = Key("editor.styling.contactLabelsWarningTitle");
+    pub const LABELS_WARNING_BODY: Word = Key("editor.styling.contactLabelsWarning");
+    pub const LABELS_EMAIL_WARNING: Word = Key("editor.styling.contactLabelsEmailWarning");
+    pub const COLORS: Word = Key("editor.styling.colors");
+    pub const COLORS_HINT: Word = Key("editor.styling.colorsHint");
+    pub const RESET_COLORS: Word = Key("editor.styling.resetColors");
+    /// The parts that take a color, with their names.
+    pub const PARTS: [(&str, Word); 4] = [
+        ("name", Key("editor.styling.colorName")),
+        ("heading", Key("editor.styling.colorHeading")),
+        ("rule", Key("editor.styling.colorRule")),
+        ("link", Key("editor.styling.colorLink")),
+    ];
+    /// The name of a color that the list offers.
+    pub fn swatch(name: &'static str) -> Word {
+        match name {
+            "Navy" => Key("editor.styling.swatches.navy"),
+            "Blue" => Key("editor.styling.swatches.blue"),
+            "Teal" => Key("editor.styling.swatches.teal"),
+            "Green" => Key("editor.styling.swatches.green"),
+            "Red" => Key("editor.styling.swatches.red"),
+            "Purple" => Key("editor.styling.swatches.purple"),
+            "Rust" => Key("editor.styling.swatches.rust"),
+            "Slate" => Key("editor.styling.swatches.slate"),
+            _ => Own(name),
+        }
+    }
+
+    pub const TEMPLATE_COLOR: Word = Key("editor.styling.colorTemplate");
+    pub const HEX: Word = Key("editor.styling.colorHex");
+    pub const HEX_PLACEHOLDER: Word = Key("editor.styling.colorHexPlaceholder");
+    pub const HEX_INVALID: Word = Key("editor.styling.colorInvalid");
 
     pub fn too_light(ratio: f64, floor: f64) -> String {
         let ratio = tenths(ratio);
-        format!("Too light to read: {ratio}:1. Pick a darker color, {floor}:1 or more.")
+        fill(
+            "editor.styling.colorTooLight",
+            &[("ratio", &ratio), ("min", &floor)],
+        )
     }
 
     pub fn contrast(level: &str, ratio: f64) -> String {
-        format!("{level} {}:1", tenths(ratio))
+        fill(
+            "editor.styling.contrast",
+            &[("level", &level), ("ratio", &tenths(ratio))],
+        )
     }
 
     /// One digit after the point at most, as in "5" and "4.5".
@@ -389,106 +468,119 @@ pub mod styling {
 }
 
 pub mod document {
-    pub const PASTED: &str = "Pasted resume";
-    pub const DOWNLOAD: &str = "Download";
-    pub const DOWNLOAD_HINT: &str = "Get a file to send with your applications.";
-    pub const BACKUP: &str = "Backup";
-    pub const BACKUP_HINT: &str = "Keep a copy as JSON or YAML, or edit it in another app.";
-    pub const COPY: &str = "Copy";
-    pub const COPIED: &str = "Copied to clipboard";
-    pub const IMPORT: &str = "Import resume";
-    pub const IMPORT_HINT: &str = "Bring in a PDF resume, or restore a JSON or YAML backup.";
-    pub const OR: &str = "or";
-    pub const PASTE: &str = "Paste JSON or YAML";
-    pub const PASTE_HINT: &str = "Paste a resume that Lanjut copied as JSON or YAML. You can fix it here before you import it.";
-    pub const PASTE_LABEL: &str = "Resume as JSON or YAML";
-    pub const PASTE_HERE: &str = "Paste here";
-    pub const PASTE_READY: &str = "Ready to import";
-    pub const PASTE_IMPORT: &str = "Import";
-    pub const PASTE_REPLACE: &str = "Replace this resume";
-    pub const PASTE_CREATE: &str = "Create a new resume";
-    pub const PASTE_SCHEMA: &str = "This text does not match a Lanjut resume";
-    pub const IMPORTED: &str = "Resume imported";
+    use super::{Key, Word, fill};
+
+    pub const PASTED: Word = Key("editor.paste.pastedTitle");
+    pub const DOWNLOAD: Word = Key("editor.document.downloadHeading");
+    pub const DOWNLOAD_HINT: Word = Key("editor.document.downloadHint");
+    pub const BACKUP: Word = Key("editor.document.backupHeading");
+    pub const BACKUP_HINT: Word = Key("editor.document.backupHint");
+    pub const COPY: Word = Key("editor.document.copy");
+    pub const COPIED: Word = Key("editor.document.copied");
+    pub const IMPORT: Word = Key("editor.document.importHeading");
+    pub const IMPORT_HINT: Word = Key("editor.document.importHint");
+    pub const OR: Word = Key("editor.document.or");
+    pub const PASTE: Word = Key("editor.paste.open");
+    pub const PASTE_HINT: Word = Key("editor.paste.description");
+    pub const PASTE_LABEL: Word = Key("editor.paste.label");
+    pub const PASTE_HERE: Word = Key("editor.paste.placeholder");
+    pub const PASTE_READY: Word = Key("editor.paste.ready");
+    pub const PASTE_IMPORT: Word = Key("editor.paste.import");
+    pub const PASTE_REPLACE: Word = Key("editor.paste.replace");
+    pub const PASTE_CREATE: Word = Key("editor.paste.createNew");
+    pub const PASTE_SCHEMA: Word = Key("editor.paste.schemaError");
+    pub const IMPORTED: Word = Key("editor.paste.imported");
 
     pub fn paste_syntax(format: &str) -> String {
-        format!("This {format} has a syntax error")
+        fill("editor.paste.syntaxError", &[("format", &format)])
     }
 
     pub fn more_problems(count: usize) -> String {
-        let s = if count == 1 { "" } else { "s" };
-        format!("And {count} more problem{s}")
+        fill("editor.paste.moreIssues", &[("count", &count)])
     }
 
-    pub const REPLACE_PROMPT: &str =
-        "This resume already has content. Replace it, or keep it and create a new one?";
-    pub const REPLACE: &str = "Replace this one";
-    pub const CREATE_NEW: &str = "Create new";
+    pub const REPLACE_PROMPT: Word = Key("editor.document.replacePrompt");
+    pub const REPLACE: Word = Key("editor.document.replace");
+    pub const CREATE_NEW: Word = Key("editor.document.createNew");
 }
 
 pub mod tabs {
-    pub const RENAME_FAILED: &str = "The new name was not saved, so the old one stays.";
-    pub const ADD: &str = "Open or create a resume";
-    pub const NEW: &str = "New resume";
-    pub const SEARCH: &str = "Search resumes";
-    pub const OPEN: &str = "Open";
-    pub const RENAME: &str = "Rename";
-    pub const DUPLICATE: &str = "Duplicate";
-    pub const LEFT: &str = "Move left";
-    pub const RIGHT: &str = "Move right";
-    pub const CLOSE: &str = "Close";
-    pub const DELETE: &str = "Delete";
+    use super::{Key, Word, fill};
+
+    pub const RENAME_FAILED: Word = Key("editor.resumeTabs.renameFailed");
+    pub const ADD: Word = Key("editor.resumeTabs.add");
+    pub const NEW: Word = Key("editor.resumeTabs.new");
+    pub const SEARCH: Word = Key("editor.resumeTabs.search");
+    pub const OPEN: Word = Key("editor.resumeTabs.isOpen");
+    pub const RENAME: Word = Key("platform.grid.rename");
+    pub const DUPLICATE: Word = Key("platform.grid.duplicate");
+    pub const LEFT: Word = Key("editor.resumeTabs.moveLeft");
+    pub const RIGHT: Word = Key("editor.resumeTabs.moveRight");
+    pub const CLOSE: Word = Key("ui.close");
+    pub const DELETE: Word = Key("platform.grid.delete");
 
     pub fn close(title: &str) -> String {
-        format!("Close {title}")
+        fill("editor.resumeTabs.close", &[("title", &title)])
     }
 
     pub fn edited(when: &str) -> String {
-        format!("Last edited {when}")
+        fill("editor.resumeTabs.lastEdited", &[("time", &when)])
     }
 
     pub fn no_match(query: &str) -> String {
-        format!("No resume matches \"{query}\".")
+        fill("editor.resumeTabs.noMatch", &[("query", &query)])
     }
 }
 
 pub mod readiness {
-    use super::Check;
+    use super::{Check, Key, Word, fill};
+    use lanjut_core::readiness::{BULLETS_MIN, SKILLS_MIN, SUMMARY_MIN_WORDS};
 
-    pub const READY: &str = "Ready to send";
-    pub const TITLE: &str = "What your resume still needs";
-    pub const HINT: &str = "An item counts once it holds your own words, not the sample's.";
-    pub const READY_HINT: &str =
-        "Every item holds your own words. Download your resume from the Document tab.";
-    pub const COMPLETE: &str = "Complete";
-    pub const NEEDS_WORK: &str = "Needs work";
+    pub const READY: Word = Key("editor.readiness.ready");
+    pub const TITLE: Word = Key("editor.readiness.title");
+    pub const HINT: Word = Key("editor.readiness.description");
+    pub const READY_HINT: Word = Key("editor.readiness.readyDescription");
+    pub const COMPLETE: Word = Key("editor.readiness.sectionDone");
+    pub const NEEDS_WORK: Word = Key("editor.readiness.sectionTodo");
 
-    pub const fn check(check: Check) -> &'static str {
-        match check {
-            Check::Name => "Add your name",
-            Check::JobTitle => "Add a job title",
-            Check::Email => "Add an email address",
-            Check::Location => "Add your city or country",
-            Check::Summary => "Write a summary of 15 words or more",
-            Check::Experience => "Add a job with a start date",
-            Check::Bullets => "Write 3 bullet points about your work",
-            Check::Education => "Add your education",
-            Check::Skills => "List 5 skills",
-            Check::ContactLabels => "Show your full addresses: a contact label hides them from ATS",
-        }
+    pub fn check(check: Check) -> String {
+        let key = match check {
+            Check::Name => Key("editor.readiness.checks.name"),
+            Check::JobTitle => Key("editor.readiness.checks.jobTitle"),
+            Check::Email => Key("editor.readiness.checks.email"),
+            Check::Location => Key("editor.readiness.checks.location"),
+            Check::Experience => Key("editor.readiness.checks.experience"),
+            Check::Education => Key("editor.readiness.checks.education"),
+            Check::ContactLabels => Key("editor.readiness.checks.contactLabels"),
+            Check::Summary => {
+                return fill(
+                    "editor.readiness.checks.summary",
+                    &[("min", &SUMMARY_MIN_WORDS)],
+                );
+            }
+            Check::Bullets => {
+                return fill("editor.readiness.checks.bullets", &[("min", &BULLETS_MIN)]);
+            }
+            Check::Skills => {
+                return fill("editor.readiness.checks.skills", &[("min", &SKILLS_MIN)]);
+            }
+        };
+        key.into()
     }
 }
 
 pub mod leftovers {
+    use super::{Key, Own, Word, fill};
+
     pub fn button(count: usize) -> String {
-        format!("Unplaced text ({count})")
+        fill("editor.leftovers.button", &[("count", &count)])
     }
 
-    pub const TITLE: &str = "Text we couldn't place";
-    pub const DESCRIPTION: &str =
-        "The import couldn't fit these into a section. Copy anything worth keeping, then dismiss.";
-    pub const COPY: &str = "Copy";
-    pub const COPIED: &str = "Copied";
-    pub const CLOSE: &str = "Close";
-    pub const DISMISS: &str = "Dismiss all";
-    pub const NOT_KEPT: &str = "The unplaced text was not saved";
+    pub const TITLE: Word = Key("editor.leftovers.title");
+    pub const DESCRIPTION: Word = Key("editor.leftovers.description");
+    pub const COPY: Word = Key("editor.leftovers.copy");
+    pub const COPIED: Word = Key("editor.document.copied");
+    pub const CLOSE: Word = Key("editor.leftovers.close");
+    pub const DISMISS: Word = Key("editor.leftovers.dismiss");
+    pub const NOT_KEPT: Word = Own("The unplaced text was not saved");
 }

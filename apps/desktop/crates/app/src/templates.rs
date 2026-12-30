@@ -147,7 +147,7 @@ impl TemplatesView {
                 preset.apply(&mut resume);
                 resume
             }
-            _ => preset.sample("en"),
+            _ => preset.sample(crate::copy::language()),
         }
     }
 

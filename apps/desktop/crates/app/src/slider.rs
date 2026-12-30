@@ -11,6 +11,7 @@ use gpui::{
 use gpui_component::ActiveTheme as _;
 
 use crate::ui;
+use crate::word::Word;
 
 /// What moves while a thumb is dragged. Nothing shows at the pointer.
 struct Thumb(SharedString);
@@ -86,7 +87,7 @@ impl Scale {
 
 pub fn slider(
     id: &'static str,
-    label: &'static str,
+    label: Word,
     value: f64,
     scale: Scale,
     change: Change,

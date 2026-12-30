@@ -27,6 +27,7 @@ use self::element::{LINE, Layout};
 use self::history::{History, Step};
 use self::page::{Lines, PageMode};
 use crate::copy::editor::rich as text;
+use crate::word::Word;
 
 actions!(lanjut, [Nest, Unnest]);
 
@@ -89,8 +90,8 @@ impl Focusable for RichField {
 impl RichField {
     pub fn new(
         doc: Option<&Value>,
-        label: &'static str,
-        placeholder: &'static str,
+        label: Word,
+        placeholder: Word,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
