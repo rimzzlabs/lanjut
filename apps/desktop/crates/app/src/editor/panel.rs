@@ -2,8 +2,8 @@
 
 use gpui::{
     AnyElement, App, Context, CursorStyle, InteractiveElement as _, IntoElement, MouseButton,
-    MouseDownEvent, ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    MouseDownEvent, ParentElement as _, StatefulInteractiveElement as _, StyleRefinement,
+    Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, h_flex,
@@ -14,6 +14,7 @@ use gpui_component::{
 use super::Editor;
 use crate::copy::editor as text;
 use crate::grab::{self, End, Start};
+use crate::kept::{Kept, kept};
 use crate::mark::{At, Mark, Shape};
 use crate::tours::{self, steps::Spot};
 use crate::word::Word;
@@ -202,12 +203,25 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let body = self.panel_body(window, cx);
+        let width = px(self.panel_width(window) - 1.0);
+        let editor = cx.entity();
+        let forms = self.forms.get_or_insert_with(|| {
+            let draw = |editor: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
+                editor.panel_body(window, cx).into_any_element()
+            };
+            Kept::new(&editor, draw, cx)
+        });
+        let size = StyleRefinement::default().w(width).h_full().flex_none();
+        // Nobody sees the forms in the first frame of an editor that comes in,
+        // and the page has enough to do then.
+        let is_away = self.arrival <= 0.0;
+        let forms = (!is_away).then(|| kept(forms, size));
         h_flex()
             .h_full()
             .flex_none()
             .child(self.edge(cx))
-            .child(body)
+            .w(width + px(1.0))
+            .children(forms)
     }
 
     /// The tabs and the open one, without the edge.

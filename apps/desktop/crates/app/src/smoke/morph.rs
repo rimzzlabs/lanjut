@@ -11,6 +11,7 @@ const FRAME: Duration = Duration::from_millis(16);
 impl Smoke {
     /// Draws until nothing asks for one more frame.
     pub(super) async fn rest(&self, cx: &mut AsyncApp) -> Check {
+        self.shows_what_is_new(cx).await?;
         for _ in 0..200 {
             let before = crate::moving::frames();
             self.update(cx, |_, window, cx| {

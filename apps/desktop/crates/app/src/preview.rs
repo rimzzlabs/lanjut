@@ -28,6 +28,7 @@ use crate::editor::Editor;
 use crate::editor::page_text::words;
 use crate::flight::{self, Place, Skin};
 use crate::notice::Notice;
+use crate::warm::Warming;
 use crate::{copy, faces, moving, page, ui};
 
 /// What the pages show next.
@@ -180,6 +181,8 @@ pub struct Preview {
     /// What to lay out next.
     next: Option<Request>,
     drawing: Option<Task<()>>,
+    /// The pages in another look that come next.
+    warming: Option<Arc<Warming>>,
     /// The résumé of the last frame.
     faded: Option<String>,
 }
@@ -207,6 +210,7 @@ impl Preview {
             scroll: ScrollHandle::new(),
             next: None,
             drawing: None,
+            warming: None,
             faded: None,
         };
         let first = Request {
@@ -237,28 +241,38 @@ impl Preview {
                     if next.is_none() {
                         this.drawing = None;
                     }
-                    next
+                    next.map(|next| (next, this.drawn.pages.clone()))
                 });
-                let Ok(Some(request)) = next else {
+                let Ok(Some((request, before))) = next else {
                     return;
                 };
                 let id = &request.resume.template_id;
                 let other = Template::parse(id).is_none().then(|| id.clone());
-                let (request, laid_out) = cx
+                let (request, laid_out, pages, warming) = cx
                     .background_spawn(async move {
-                        let laid_out = lay_out(&request);
-                        (request, laid_out)
+                        let mut laid_out = lay_out(&request);
+                        let scenes = std::mem::take(&mut laid_out.scenes);
+                        let pages: Vec<_> = scenes.into_iter().map(Arc::new).collect();
+                        let warming = Warming::between(&before, &pages);
+                        (request, laid_out, pages, warming)
                     })
                     .await;
-                let LaidOut {
-                    scenes,
-                    texts,
-                    printed,
-                } = laid_out;
+                let LaidOut { texts, printed, .. } = laid_out;
+                let loaded = this.update(cx, |this, cx| {
+                    faces::load(pages.iter().map(|page| &**page), cx);
+                    this.warming = warming.map(Arc::new);
+                    if this.warming.is_some() {
+                        cx.notify();
+                    }
+                    this.warming.clone()
+                });
+                if let Ok(Some(warming)) = loaded {
+                    warming.wait(cx).await;
+                }
                 let shown = this.update(cx, |this, cx| {
-                    faces::load(&scenes, cx);
+                    this.warming = None;
                     let drawn = Drawn {
-                        pages: scenes.into_iter().map(Arc::new).collect(),
+                        pages,
                         resume: request.resume,
                         letter: request.letter,
                         texts: texts.into(),
@@ -333,7 +347,7 @@ pub const SHEET_GAP: f32 = 23.0;
 
 /// The pages under each other, as wide as there is room for, at most A4.
 pub fn sheets(pages: &[Arc<Scene>], cx: &App) -> Div {
-    sheets_under(pages, None, 1.0, Place::Sheet, Vec::new(), cx)
+    sheets_under(pages, None, 1.0, Place::Sheet, Vec::new(), None, cx)
 }
 
 /// The same with something over each page, and with a share of the ink.
@@ -343,6 +357,7 @@ fn sheets_under(
     printed: f32,
     place: fn(usize) -> Place,
     layers: Vec<Option<AnyElement>>,
+    warming: Option<&Arc<Warming>>,
     cx: &App,
 ) -> Div {
     let mut layers = layers.into_iter();
@@ -375,6 +390,7 @@ fn sheets_under(
                     .unwrap_or_else(|| page::page(scene.clone(), cx))
                     .rounded(px(3.0)),
             )
+            .children(warming.map(|warming| warming.layer(index)))
             .children(layers.next().flatten())
             .when(printed < 1.0, |this| {
                 let veil = page::paper(cx).opacity(1.0 - printed);
@@ -460,6 +476,7 @@ impl Render for Preview {
                 printed,
                 Place::Desk,
                 layers.unwrap_or_default(),
+                self.warming.as_ref(),
                 cx,
             ))
             .children(self.blocks.leaving(width, cx));

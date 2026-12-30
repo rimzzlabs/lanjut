@@ -163,7 +163,12 @@ pub fn fade(
     cx: &mut App,
 ) -> f32 {
     let target = if shown { 1.0 } else { 0.0 };
-    transition(id.into(), target, fade_policy(duration), window, cx)
+    let share: f32 = transition(id.into(), target, fade_policy(duration), window, cx);
+    #[cfg(feature = "screenshots")]
+    if (share - target).abs() > f32::EPSILON {
+        crate::moving::waits(window);
+    }
+    share
 }
 
 /// How far something still has to go, or nothing when nothing may move.

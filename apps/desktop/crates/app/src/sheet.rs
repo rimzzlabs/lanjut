@@ -289,7 +289,7 @@ fn paint(
     if let Some(passed) = passed.filter(|passed| *passed < motion::TOUCH) {
         let left = 1.0 - passed.as_secs_f32() / motion::TOUCH.as_secs_f32();
         window.paint_quad(fill(place, gpui::white().opacity(left)).corner_radii(corners));
-        window.request_animation_frame();
+        crate::moving::next_frame(window);
     }
     if dark {
         window.paint_quad(fill(place, gpui::black().opacity(0.1)).corner_radii(corners));
