@@ -33,6 +33,8 @@ import {
 
 interface PlatformResumeDownloadFormProps {
   defaultFileName: string;
+  /** The files that one download makes, when it makes more than one. */
+  fileNames?: ReadonlyArray<string>;
   /** The formats to offer, PDF first. Defaults to every export format. */
   formats?: ReadonlyArray<ExportFormat>;
   generating: boolean;
@@ -105,29 +107,34 @@ export function PlatformResumeDownloadForm(
         <FieldDescription>{t(`formatHint.${format}`)}</FieldDescription>
       </Field>
 
-      <Controller
-        control={form.control}
-        name="fileName"
-        render={(controller) => {
-          const { field, fieldState } = controller;
-          return (
-            <Field className="mt-3">
-              <FieldLabel htmlFor={field.name}>{t("fileName")}</FieldLabel>
-              <InputGroup>
-                <InputGroupInput
-                  aria-invalid={fieldState.invalid}
-                  id={field.name}
-                  placeholder={t("fileNamePlaceholder")}
-                  {...field}
-                />
-                <InputGroupAddon align="inline-end">
-                  <InputGroupText>.{format}</InputGroupText>
-                </InputGroupAddon>
-              </InputGroup>
-            </Field>
-          );
-        }}
-      />
+      {props.fileNames && (
+        <DownloadFileList fileNames={props.fileNames} format={format} />
+      )}
+      {!props.fileNames && (
+        <Controller
+          control={form.control}
+          name="fileName"
+          render={(controller) => {
+            const { field, fieldState } = controller;
+            return (
+              <Field className="mt-3">
+                <FieldLabel htmlFor={field.name}>{t("fileName")}</FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
+                    aria-invalid={fieldState.invalid}
+                    id={field.name}
+                    placeholder={t("fileNamePlaceholder")}
+                    {...field}
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupText>.{format}</InputGroupText>
+                  </InputGroupAddon>
+                </InputGroup>
+              </Field>
+            );
+          }}
+        />
+      )}
 
       <Button
         type="submit"
@@ -138,5 +145,26 @@ export function PlatformResumeDownloadForm(
         {t("downloadAs", { format: S.toUpperCase(format) })}
       </Button>
     </form>
+  );
+}
+
+/** The files of one download, in place of the one name that a person can type. */
+function DownloadFileList(props: {
+  fileNames: ReadonlyArray<string>;
+  format: ExportFormat;
+}) {
+  const t = useTranslations("forms.download");
+
+  return (
+    <div className="mt-3 flex flex-col gap-1.5 text-sm">
+      <p className="font-medium">{t("files")}</p>
+      <ul className="list-disc pl-4 text-muted-foreground">
+        {props.fileNames.map((name) => (
+          <li key={name} className="wrap-break-word">
+            {name}.{props.format}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

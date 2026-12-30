@@ -2,7 +2,7 @@ import { type Locale, localizePath } from "@lanjut/i18n/routing";
 import type { ComponentProps, MouseEvent } from "react";
 import { createContext, useContext } from "react";
 import { useLocale } from "use-intl";
-import { flushOpenResumePersist } from "@/lib/store/persistence";
+import { flushOpenDocuments } from "@/lib/store/persistence";
 
 /**
  * The page path, without its locale prefix. Astro hands it to every island, so
@@ -26,6 +26,8 @@ export interface AppRouter {
   owns(href: string): boolean;
   /** Resolves once the move happened, or once unsaved work holds it back. */
   go(href: string, replace: boolean): Promise<void>;
+  /** Runs a move out of the app, once no unsaved work holds it back. */
+  leave(proceed: () => void): Promise<void>;
 }
 
 /**
@@ -36,7 +38,7 @@ export const AppRouterContext = createContext<AppRouter | null>(null);
 
 /**
  * Inside the app, a move to another app page swaps the content and keeps the
- * shell. Every other page change is a full document load. A pending résumé
+ * shell. Every other page change is a full document load. A pending
  * write is flushed first either way, so the next view reads what this one
  * wrote.
  */
@@ -45,13 +47,17 @@ async function navigate(
   replace: boolean,
   router: AppRouter | null,
 ) {
-  await flushOpenResumePersist();
+  await flushOpenDocuments();
   if (router?.owns(href)) {
     await router.go(href, replace);
     return;
   }
-  if (replace) window.location.replace(href);
-  else window.location.assign(href);
+  const load = () => {
+    if (replace) window.location.replace(href);
+    else window.location.assign(href);
+  };
+  if (router) await router.leave(load);
+  else load();
 }
 
 export function useRouter() {

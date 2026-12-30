@@ -1,10 +1,12 @@
 import { A, D, O, pipe, S } from "@mobily/ts-belt";
 import {
+  type CoreSectionType,
   CUSTOM_LIST_FIELDS,
   type CustomVariant,
+  coreHeadings,
   type FieldSchema,
   HEADER_SCHEMA,
-  RESUME_LABELS,
+  RESUME_LANGUAGES,
   SECTION_REGISTRY,
   type SectionType,
 } from "..";
@@ -164,23 +166,20 @@ export function canJoinDates(range: DateRange): boolean {
   return !DATES_SPLIT.test(range.startDate);
 }
 
-type CoreType = Exclude<SectionType, "custom">;
-
 const SECTION_TYPES = D.keys(SECTION_REGISTRY);
 
-function coreTitles(type: CoreType): ReadonlyArray<string> {
-  const labelKey = type === "certifications" ? "certificates" : type;
+function coreTitles(type: CoreSectionType): ReadonlyArray<string> {
   return A.concat(
     [SECTION_REGISTRY[type].defaultTitle],
-    A.map(D.values(RESUME_LABELS), (labels) => labels[labelKey]),
+    A.map(RESUME_LANGUAGES, (language) => coreHeadings(language)[type]),
   );
 }
 
 /** A core section answers to its default title and to its label in each résumé language. */
-const TITLE_TYPES: ReadonlyMap<string, CoreType> = new Map(
+const TITLE_TYPES: ReadonlyMap<string, CoreSectionType> = new Map(
   pipe(
     SECTION_TYPES,
-    A.filter((type): type is CoreType => type !== "custom"),
+    A.filter((type): type is CoreSectionType => type !== "custom"),
     A.flatMap((type) =>
       A.map(
         coreTitles(type),
@@ -190,7 +189,7 @@ const TITLE_TYPES: ReadonlyMap<string, CoreType> = new Map(
   ),
 );
 
-export function typeOfTitle(title: string): CoreType | undefined {
+export function typeOfTitle(title: string): CoreSectionType | undefined {
   return TITLE_TYPES.get(normalizeLabel(title));
 }
 

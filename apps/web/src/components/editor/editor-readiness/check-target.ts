@@ -1,5 +1,6 @@
 import type { ReadinessTarget } from "@lanjut/resume/readiness";
 import { MEDIA_XL } from "@/hooks/use-media-query";
+import { LETTER_START_ID } from "@/lib/letter-start";
 import { runAfterCodeGuard, useEditorChromeStore } from "@/lib/store";
 import { sectionAnchorId } from "../editor-sections/section-anchor";
 
@@ -48,11 +49,15 @@ export function findCheckField(target: ReadinessTarget): HTMLElement | null {
 }
 
 /**
- * The edit sheet's first focus: the field a check sent the person to, once,
- * or the sheet's default when they opened it with the Edit button.
+ * The edit sheet's first focus: the first field of a new letter, or the field a
+ * check sent the person to, once. The Edit button gives the sheet's default.
  */
 export function takeJumpField(): HTMLElement | true {
   const chrome = useEditorChromeStore.getState();
+  if (chrome.newLetterId !== null) {
+    chrome.setNewLetterId(null);
+    return document.getElementById(LETTER_START_ID) ?? true;
+  }
   const target = chrome.jumpTarget;
   if (target === null) return true;
   chrome.setJumpTarget(null);

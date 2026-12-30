@@ -36,6 +36,10 @@ import { useResumeStore } from "@/lib/store";
 interface PlatformResumeActionRenameProps {
   open: boolean;
   onOpenChange: (next: boolean) => void;
+  /** What the dialog names. The default is a résumé. */
+  item?: "resume" | "letter";
+  /** Saves the new name. The default renames a résumé. */
+  onRename?: (id: string, title: string) => Promise<boolean>;
   resume: { id: string; title: string };
 }
 
@@ -43,6 +47,8 @@ export function PlatformResumeActionRename(
   props: PlatformResumeActionRenameProps,
 ) {
   const renameResume = useResumeStore((state) => state.renameResume);
+  const rename = props.onRename ?? renameResume;
+  const item = props.item ?? "resume";
   const t = useTranslations("forms.rename");
   const tc = useTranslations("forms.common");
   const tv = useValidationTranslator();
@@ -55,7 +61,7 @@ export function PlatformResumeActionRename(
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (values.title !== props.resume.title) {
-      await renameResume(props.resume.id, values.title);
+      await rename(props.resume.id, values.title);
     }
     props.onOpenChange(false);
   });
@@ -66,7 +72,7 @@ export function PlatformResumeActionRename(
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle>{t("title")}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            {t("description")}
+            {t("description", { item })}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
 
@@ -80,7 +86,7 @@ export function PlatformResumeActionRename(
                 return (
                   <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor="rename-resume-title">
-                      {t("label")}
+                      {t("label", { item })}
                     </FieldLabel>
                     <InputGroup>
                       <InputGroupAddon>
@@ -89,7 +95,7 @@ export function PlatformResumeActionRename(
                       <InputGroupInput
                         id="rename-resume-title"
                         maxLength={RESUME_TITLE_MAX_LENGTH}
-                        placeholder={t("placeholder")}
+                        placeholder={t("placeholder", { item })}
                         aria-invalid={fieldState.invalid}
                         {...field}
                       />

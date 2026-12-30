@@ -1,4 +1,3 @@
-import type { Resume } from "@lanjut/resume";
 import { A, F, O, pipe } from "@mobily/ts-belt";
 import {
   type ComponentType,
@@ -8,9 +7,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { hasPlaceholder, type PageTextAddress } from "@/lib/page-text";
+import { useOpenDocument } from "@/hooks/use-open-document";
+import type { PageDocument } from "@/lib/page-document";
+import type { PageTextAddress } from "@/lib/page-text";
 import { isEntryBlank, isPrintedEmpty } from "@/lib/page-text-print";
-import { useResumeStore } from "@/lib/store";
 import type { PageFieldPanelProps } from "./page-field-panel";
 import type {
   PageTextArrival,
@@ -38,11 +38,13 @@ interface PageParts {
 /** Stands for the pages as a whole, for a text that the page stops to show. */
 const PAPER = "paper";
 
-function isShown(session: PageTextSession): boolean {
-  const { open } = useResumeStore.getState();
-  if (!open) return false;
-  if (!isPrintedEmpty(open, session.address)) return true;
-  return hasPlaceholder(session.place.part);
+function isShown(
+  document: PageDocument | null,
+  session: PageTextSession,
+): boolean {
+  if (!document) return false;
+  if (!isPrintedEmpty(document, session.address)) return true;
+  return session.placeholder !== undefined;
 }
 
 /** The texts that a person can reach, in reading order. */
@@ -61,7 +63,7 @@ interface PageField extends PageTextTarget {
 }
 
 interface UsePageTextParams {
-  resume: Resume;
+  document: PageDocument;
   editable: boolean;
 }
 
@@ -70,7 +72,8 @@ interface UsePageTextParams {
  * the pages, not in them, so it lives on when its block moves to another page.
  */
 export function usePageText(params: UsePageTextParams) {
-  const { resume, editable } = params;
+  const { document: shown, editable } = params;
+  const { store } = useOpenDocument();
   const paperRef = useRef<HTMLDivElement>(null);
   // Never used twice, so a late call for a closed text finds no other one.
   const lastId = useRef(0);
@@ -130,7 +133,7 @@ export function usePageText(params: UsePageTextParams) {
     };
     const live = session && view?.sessionId === session.sessionId;
     return {
-      resume,
+      document: shown,
       open: live ? { id: session.id, view } : null,
       fieldId: field?.id ?? null,
       restingId,
@@ -145,7 +148,7 @@ export function usePageText(params: UsePageTextParams) {
         setQuietId(null);
       },
     };
-  }, [editable, resume, session, view, field, restingId, quietId, step]);
+  }, [editable, shown, session, view, field, restingId, quietId, step]);
 
   const press = usePageTextPress({
     editable,
@@ -158,13 +161,13 @@ export function usePageText(params: UsePageTextParams) {
     setCurrent((current) =>
       current?.sessionId === ended.sessionId ? null : current,
     );
-    const { open } = useResumeStore.getState();
+    const { open } = store.getState();
     // An entry that the person just emptied keeps its place on the screen.
     if (open && isEntryBlank(open, ended.address)) {
       setBlanked(A.append(ended.address));
     }
     if (reason !== "escape") return;
-    setRestingId(isShown(ended) ? ended.id : PAPER);
+    setRestingId(isShown(open, ended) ? ended.id : PAPER);
     setQuietId(ended.byPointer ? ended.id : null);
   };
 

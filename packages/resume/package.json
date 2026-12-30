@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@lanjut/tsconfig": "workspace:*",
+    "fake-indexeddb": "6.2.9",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

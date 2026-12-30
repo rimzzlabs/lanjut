@@ -11,7 +11,7 @@ import {
   pageTextId,
 } from "@/lib/page-text";
 import { PrintedField, type ResumeFieldProps } from "../resume-field";
-import { PageMenuAdd, PageMenuButton } from "./page-menu-button";
+import { PageDayAdd, PageMenuAdd, PageMenuButton } from "./page-menu-button";
 import {
   PAGE_TEXT_HINT_ID,
   PageTextBlockContext,
@@ -45,13 +45,13 @@ export function PageFieldSlot(props: ResumeFieldProps) {
     part: props.part,
     itemId: props.itemId,
   };
-  const address = page ? pageTextAddress(page.resume, place) : O.None;
+  const address = page ? pageTextAddress(page.document, place) : O.None;
 
   if (!page || O.isNone(address)) return <PrintedField {...props} />;
 
   const id = pageTextId(place);
   const isMenu = isMenuPart(props.part);
-  const { kind, label } = words(page.resume, place, address);
+  const { kind, label } = words(page.document, place, address);
   const placeholder = hasPlaceholder(props.part) ? kind : undefined;
   const target = { id, place, address, label, placeholder };
   if (!isMenu && page.open?.id !== id && isBlank(props.children)) {
@@ -68,7 +68,8 @@ export function PageFieldSlot(props: ResumeFieldProps) {
   }
   if (isMenu) {
     const value = String(props.children ?? "");
-    const Button = isBlank(value) ? PageMenuAdd : PageMenuButton;
+    const Add = props.part === "letterDate" ? PageDayAdd : PageMenuAdd;
+    const Button = isBlank(value) ? Add : PageMenuButton;
     return <Button page={page} target={target} value={value} />;
   }
   // A link on this page is text to edit, so it keeps only its look.

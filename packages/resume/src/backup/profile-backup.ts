@@ -9,24 +9,30 @@ import { importParsedResume } from "../interchange/import-file";
 import { markdownToTiptap, tiptapToMarkdown } from "../interchange/markdown";
 import { INTERCHANGE_FORMAT } from "../interchange/schema";
 import { validateInterchange } from "../interchange/validate";
+import type { CoverLetter } from "../letter/letter";
 import type { Profile } from "../profile";
 import type { Resume } from "../types";
+import { decodeLetter, encodeLetter } from "./letter-backup";
 import {
   PROFILE_BACKUP_FORMAT,
   PROFILE_BACKUP_VERSION,
   type ProfileBackupFile,
   type ProfileBackupFileV1,
   type ProfileBackupFileV2,
+  type ProfileBackupFileV3,
   profileBackupSchema,
   profileBackupV1Schema,
   profileBackupV2Schema,
+  profileBackupV3Schema,
 } from "./profile-backup-schema";
 
-/** A profile with its résumés and job applications, from a backup file. */
+/** A profile with all that it owns, from a backup file. */
 export interface ProfileBackup {
   profile: Profile;
   /** Full résumés with the file's ids and edit times, owned by `profile`. */
   resumes: ReadonlyArray<Resume>;
+  /** The letters of `resumes`. One of another résumé is not written. */
+  letters: ReadonlyArray<CoverLetter>;
   /** Owned by `profile`, with no revision: the device that stores one counts. */
   applications: ReadonlyArray<Application>;
 }
@@ -59,6 +65,7 @@ function encodeApplication(application: Application): BackupApplication {
     role: application.role,
     stage: application.stage,
     resumeId: application.resumeId,
+    letterId: application.letterId,
     postingUrl: application.postingUrl,
     portalUrl: application.portalUrl,
     companyUrl: application.companyUrl,
@@ -88,6 +95,13 @@ function encodeProfile(backup: ProfileBackup, keys: PhotoKeys): BackupProfile {
         updatedAt: resume.updatedAt,
         photo: photoKeyOf(keys, resume.header.photo),
         resume: D.deleteKey(resumeToInterchange(resume), "photo"),
+        letters: F.toMutable(
+          pipe(
+            backup.letters,
+            A.filter((letter) => letter.resumeId === resume.id),
+            A.map(encodeLetter),
+          ),
+        ),
       })),
     ),
     applications: F.toMutable(A.map(backup.applications, encodeApplication)),
@@ -95,9 +109,9 @@ function encodeProfile(backup: ProfileBackup, keys: PhotoKeys): BackupProfile {
 }
 
 /**
- * Profiles with their résumés and applications as compact JSON. Each photo is stored once
- * under a key and the profiles and résumés point to it, since a person's
- * résumés usually share one portrait and it outweighs their text.
+ * Profiles with their résumés, letters, and applications as compact JSON. Each
+ * photo is stored once under a key that the documents point to, since a
+ * person's documents usually share one portrait and it outweighs their text.
  */
 export function profileBackupToJson(
   backups: ReadonlyArray<ProfileBackup>,
@@ -106,10 +120,10 @@ export function profileBackupToJson(
   const photoList = pipe(
     backups,
     A.flatMap((backup) =>
-      A.prepend(
+      A.concatMany([
+        [backup.profile.header.photo],
         A.map(backup.resumes, (resume) => resume.header.photo),
-        backup.profile.header.photo,
-      ),
+      ]),
     ),
     A.filter(G.isString),
     A.uniq,
@@ -183,7 +197,7 @@ function decodeProfile(
   const decoded = A.map(item.resumes, (resume) =>
     decodeResume(resume, photos, item.id),
   );
-  // One bad résumé rejects the file, as one bad field rejects a résumé.
+  // One bad document rejects the file, as one bad field rejects a document.
   if (A.some(decoded, R.isError)) return R.makeError("invalid");
   return pipe(
     photoOf(photos, item.photo),
@@ -198,6 +212,9 @@ function decodeProfile(
           summary: markdownToTiptap(item.summary ?? ""),
         },
         resumes: A.filterMap(decoded, R.toOption),
+        letters: A.flatMap(item.resumes, (resume) =>
+          A.map(resume.letters, (letter) => decodeLetter(letter, resume.id)),
+        ),
         applications: A.map(
           item.applications,
           (application): Application => ({
@@ -219,17 +236,33 @@ function decodeFile(
   return R.makeOk(A.filterMap(decoded, R.toOption));
 }
 
-/** A version 2 file is the current file with no applications. */
-function fromV2(file: ProfileBackupFileV2): ProfileBackupFile {
+/** A version 3 file is the current file with no cover letters. */
+function fromV3(file: ProfileBackupFileV3): ProfileBackupFile {
   return {
-    format: file.format,
+    ...file,
     version: PROFILE_BACKUP_VERSION,
+    profiles: F.toMutable(
+      A.map(file.profiles, (profile) => ({
+        ...profile,
+        resumes: F.toMutable(
+          A.map(profile.resumes, (resume) => ({ ...resume, letters: [] })),
+        ),
+      })),
+    ),
+  };
+}
+
+/** A version 2 file is the version 3 file with no applications. */
+function fromV2(file: ProfileBackupFileV2): ProfileBackupFile {
+  return fromV3({
+    format: file.format,
+    version: 3,
     exportedAt: file.exportedAt,
     photos: file.photos,
     profiles: F.toMutable(
       A.map(file.profiles, (profile) => ({ ...profile, applications: [] })),
     ),
-  };
+  });
 }
 
 /** A version 1 file is the version 2 file with one profile. */
@@ -274,6 +307,12 @@ function validFile(
     const parsed = profileBackupV2Schema.safeParse(data);
     return parsed.success
       ? R.makeOk(fromV2(parsed.data))
+      : R.makeError("invalid");
+  }
+  if (version === 3) {
+    const parsed = profileBackupV3Schema.safeParse(data);
+    return parsed.success
+      ? R.makeOk(fromV3(parsed.data))
       : R.makeError("invalid");
   }
   const parsed = profileBackupSchema.safeParse(data);

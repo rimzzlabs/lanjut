@@ -49,8 +49,19 @@ function mutedTail(value: string, prefix: string): ReadonlyArray<TextRun> {
   return [new TextRun({ text: `${prefix}${value}`, color: MUTED })];
 }
 
+/** What a text sets apart from the document's defaults. */
+interface RichParagraphStyle {
+  /** The space after a paragraph, in twips. */
+  after?: number;
+  /** The text size, in half points. */
+  size?: number;
+  /** The line height, in 240ths of a line. */
+  line?: number;
+}
+
 function inlineRuns(
   runs: ReadonlyArray<InlineRun>,
+  size?: number,
 ): ReadonlyArray<TextRun | ExternalHyperlink> {
   return A.map(runs, (run) => {
     const child = new TextRun({
@@ -58,20 +69,23 @@ function inlineRuns(
       bold: run.bold,
       italics: run.italic,
       underline: linkUnderline(run.href),
+      size,
     });
     return linkedRun(child, run.href);
   });
 }
 
-function richParagraphs(
+export function richParagraphs(
   blocks: ReadonlyArray<RichBlock>,
+  style: RichParagraphStyle = {},
 ): ReadonlyArray<Paragraph> {
+  const { after = 80, size, line } = style;
   return A.flatMap(blocks, (block): ReadonlyArray<Paragraph> => {
     if (block.type === "paragraph") {
       return [
         new Paragraph({
-          children: inlineRuns(block.runs),
-          spacing: { after: 80 },
+          children: inlineRuns(block.runs, size),
+          spacing: { after, line },
         }),
       ];
     }
@@ -79,9 +93,9 @@ function richParagraphs(
       block.items,
       (item) =>
         new Paragraph({
-          children: inlineRuns(item),
+          children: inlineRuns(item, size),
           bullet: { level: 0 },
-          spacing: { after: 40 },
+          spacing: { after: 40, line },
         }),
     );
   });
@@ -185,7 +199,7 @@ function contactParagraphs(
   ];
 }
 
-function headerParagraphs(header: HeaderView): ReadonlyArray<Paragraph> {
+export function headerParagraphs(header: HeaderView): ReadonlyArray<Paragraph> {
   // The photo rides inside the name paragraph: no extra paragraph means the
   // extracted text stays byte-identical with and without a photo.
   return [
@@ -310,6 +324,11 @@ function blockParagraphs(block: ResumeBlock): ReadonlyArray<Paragraph> {
 export function buildAwalDocx(preview: ResumePreview): Document {
   const children = A.flatMap(buildResumeBlocks(preview), blockParagraphs);
 
+  return wordDocument(children);
+}
+
+/** An A4 Word document with the export's plain default style. */
+export function wordDocument(children: ReadonlyArray<Paragraph>): Document {
   return new Document({
     styles: {
       default: {

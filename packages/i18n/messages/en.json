@@ -48,11 +48,11 @@
     "library": {
       "welcome": {
         "title": "Welcome to Lanjut",
-        "content": "A free, local-first resume builder. Everything you write stays in this browser; nothing is ever sent to a server."
+        "content": "A free, local-first résumé builder. Everything you write stays in this browser; nothing is ever sent to a server."
       },
       "create": {
-        "title": "Create a resume",
-        "content": "Start a new resume from here. You can keep as many as you like."
+        "title": "Create a résumé",
+        "content": "Start a new résumé from here. You can keep as many as you like."
       },
       "nav": {
         "title": "Get around",
@@ -74,11 +74,11 @@
     "template": {
       "browse": {
         "title": "Templates by field",
-        "content": "Each field shows the resume of someone who works in it. A template changes only fonts, spacing, and colors, so ATS parsers can always read your resume."
+        "content": "Each field shows the résumé of someone who works in it. A template changes only fonts, spacing, and colors, so ATS parsers can always read your résumé."
       },
       "preview": {
         "title": "Open one",
-        "content": "Open a template to see every page at full size, on the sample or on one of your resumes. Then start a new resume with it, or apply it."
+        "content": "Open a template to see every page at full size, on the sample or on one of your résumés. Then start a new résumé with it, or apply it."
       }
     },
     "editor": {
@@ -87,12 +87,12 @@
         "content": "This is your live preview, exactly what gets exported. It updates as you type and saves to this browser automatically."
       },
       "tabs": {
-        "title": "Your open resumes",
-        "content": "Each open resume has a tab. Switch between them, drag one to move it, close one with the x, or press + to open or create another. Closing a tab never deletes a resume."
+        "title": "Your open résumés",
+        "content": "Each open résumé has a tab. Switch between them, drag one to move it, close one with the x, or press + to open or create another. Closing a tab never deletes a résumé."
       },
       "readiness": {
         "title": "Readiness",
-        "content": "This bar shows how ready your resume is to send. Open it to see what is still missing, and pick an item to go straight to that field. Only your own words count, not the sample's. Undo, redo, and the section order sit beside it."
+        "content": "This bar shows how ready your résumé is to send. Open it to see what is still missing, and pick an item to go straight to that field. Only your own words count, not the sample's. Undo, redo, and the section order sit beside it."
       },
       "sections": {
         "title": "Content tab",
@@ -104,11 +104,11 @@
       },
       "styling": {
         "title": "Styling tab",
-        "content": "Style the whole resume here: General, Typography, Spacing, Contact labels, and Colors. Density sets the spacing in one click, and General switches the resume's language."
+        "content": "Style the whole résumé here: General, Typography, Spacing, Contact labels, and Colors. Density sets the spacing in one click, and General switches the résumé's language."
       },
       "document": {
         "title": "Document tab",
-        "content": "Download your resume to send it, keep a JSON or YAML backup, or import a resume from a file or pasted text."
+        "content": "Download your résumé to send it, keep a JSON or YAML backup, or import a résumé from a file or pasted text."
       }
     },
     "editor-sheet": {
@@ -117,12 +117,12 @@
         "content": "This is your live preview, exactly what gets exported. It updates as you type and saves to this browser automatically."
       },
       "tabs": {
-        "title": "Your open resumes",
-        "content": "Each open resume has a tab. Switch between them, drag one to move it, close one with the x, or press + to open or create another. Closing a tab never deletes a resume."
+        "title": "Your open résumés",
+        "content": "Each open résumé has a tab. Switch between them, drag one to move it, close one with the x, or press + to open or create another. Closing a tab never deletes a résumé."
       },
       "readiness": {
         "title": "Readiness",
-        "content": "This bar shows how ready your resume is to send. Open it to see what is still missing, and pick an item to go straight to that field. Only your own words count, not the sample's. Undo, redo, and the section order sit beside it."
+        "content": "This bar shows how ready your résumé is to send. Open it to see what is still missing, and pick an item to go straight to that field. Only your own words count, not the sample's. Undo, redo, and the section order sit beside it."
       },
       "edit": {
         "title": "Open the editor",
@@ -138,21 +138,21 @@
       },
       "styling": {
         "title": "Styling tab",
-        "content": "Style the whole resume here: General, Typography, Spacing, Contact labels, and Colors. Density sets the spacing in one click, and General switches the resume's language."
+        "content": "Style the whole résumé here: General, Typography, Spacing, Contact labels, and Colors. Density sets the spacing in one click, and General switches the résumé's language."
       },
       "document": {
         "title": "Document tab",
-        "content": "Download your resume to send it, keep a JSON or YAML backup, or import a resume from a file or pasted text."
+        "content": "Download your résumé to send it, keep a JSON or YAML backup, or import a résumé from a file or pasted text."
       }
     },
     "profiles": {
       "intro": {
         "title": "Your profiles",
-        "content": "Keep one profile for each kind of job or job market. Each profile keeps its own resumes, and new resumes start with its information."
+        "content": "Keep one profile for each kind of job or job market. Each profile keeps its own résumés, and new résumés start with its information."
       },
       "list": {
         "title": "Pick one to edit",
-        "content": "Open a profile to change its name, contact details, and summary. The active one is marked, and its resumes are the ones your library shows."
+        "content": "Open a profile to change its name, contact details, and summary. The active one is marked, and its résumés are the ones your library shows."
       },
       "add": {
         "title": "Add a profile",
@@ -164,11 +164,11 @@
       },
       "backup": {
         "title": "Back up a profile",
-        "content": "Download this profile and all its resumes as one file, or share it straight to your phone. Import the file on another device to carry on there."
+        "content": "Download this profile and all its résumés as one file, or share it straight to your phone. Import the file on another device to carry on there."
       },
       "backupNarrow": {
         "title": "Back up a profile",
-        "content": "Open a profile and find Backup at the end of its details. It downloads the profile with its resumes and job applications as one file, or shares it to another device."
+        "content": "Open a profile and find Backup at the end of its details. It downloads the profile with its résumés and job applications as one file, or shares it to another device."
       },
       "switch": {
         "title": "Switch from anywhere",
@@ -244,8 +244,16 @@
             "description": "Click any text of yours on the résumé page and type right there, on a wide screen: your name, job titles, companies, and descriptions. A click beside a text goes to the nearest one. Click a date, a level, or a contact to change it. Select text in a description for bold, italic, lists, and links. The side panel follows, and undo covers both."
           },
           {
+            "title": "Write a cover letter",
+            "description": "Each résumé now has its own cover letters, in the same editor. A menu at the end of the tabs takes you from one to the other. A letter always shows the contact details, template, font, and colors of its résumé, also after you change them. It starts as a complete letter in the language of your résumé, with marks on the parts that only you can fill in. Edit it on the page or in the side panel, and Lanjut reminds you before a download if a part is still open. Applying somewhere else? Duplicate the letter for another company. Download the letter, the résumé, or both as PDF, Word, or plain text. You can start one from a job in the Job tracker, and your backup file holds your letters too."
+          },
+          {
+            "title": "Standard section headings",
+            "description": "Experience, Education, Skills, and the other standard sections now always show their standard heading, in the language of your résumé. If one of yours had another name, only the heading changes: everything under it stays. To use a heading of your own, add a custom section."
+          },
+          {
             "title": "Bug fixes",
-            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. In the code mode, bold and italic text right before a Chinese character now reads back as bold or italic. A library that you keep as a list now opens as a list right away, without showing the grid first. PDF import reads more résumés correctly: custom sections such as publications or awards keep their entries, and links, places, and long titles come back where they belong."
+            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. In the code mode, bold and italic text right before a Chinese character now reads back as bold or italic. A library that you keep as a list now opens as a list right away, without showing the grid first. PDF import reads more résumés correctly: custom sections such as publications or awards keep their entries, and links, places, and long titles come back where they belong. If your last changes cannot be saved, Lanjut now asks before you go to another page and warns before you close the window."
           }
         ],
         "1_8_4": [
@@ -897,18 +905,18 @@
       }
     },
     "download": {
-      "trigger": "Resume",
+      "trigger": "Résumé",
       "srDownload": "Download",
-      "title": "Download resume",
+      "title": "Download résumé",
       "description": "Pick a format and name your file."
     },
     "menu": {
       "label": "Menu",
-      "downloadResume": "Download Resume"
+      "downloadResume": "Download Résumé"
     },
     "sidebar": {
       "localFirst": "Local-First",
-      "tagline": "ATS Resume Builder",
+      "tagline": "ATS Résumé Builder",
       "workspace": "Workspace",
       "browseTemplate": "Browse Template",
       "tracker": "Job tracker",
@@ -917,7 +925,7 @@
       "guide": "Guide",
       "reportBug": "Report a bug",
       "featureRequest": "Feature request",
-      "myResume": "My Resume",
+      "myResume": "My Résumé",
       "pages": "Pages",
       "settings": "Settings",
       "label": "App navigation",
@@ -928,17 +936,17 @@
       "moreSettings": "More settings"
     },
     "toolbar": {
-      "searchResume": "Search your resume",
-      "newResume": "New resume",
+      "searchResume": "Search your résumé",
+      "newResume": "New résumé",
       "sortNameAsc": "Name (A–Z)"
     },
     "emptyState": {
-      "title": "No resumes yet",
+      "title": "No résumés yet",
       "description": "Nothing is saved on this device yet. Start from an example filled with your profile, or pick a template first.",
       "browseTemplates": "Browse templates",
       "startSample": "Start from an example",
-      "profileTitle": "No resumes in {name} yet",
-      "profileDescription": "Each profile keeps its own resumes. Start one below, or switch profiles from your avatar in the top bar.",
+      "profileTitle": "No résumés in {name} yet",
+      "profileDescription": "Each profile keeps its own résumés. Start one below, or switch profiles from your avatar in the top bar.",
       "restoreTitle": "Used Lanjut on another device?",
       "restoreDrop": "Drop the backup file to restore it.",
       "restoreButton": "Restore from backup"
@@ -946,7 +954,7 @@
     "library": {
       "readiness": "Readiness",
       "templateHint": "Pick a look first, then start.",
-      "all": "All resumes",
+      "all": "All résumés",
       "lastEdited": "Last edited",
       "sortBy": "Sort by",
       "layout": "Layout",
@@ -956,19 +964,20 @@
       "viewList": "List"
     },
     "unreadable": {
-      "title": "Some resumes need a newer version of the app",
-      "description": "{count, plural, one {# resume was} other {# resumes were}} saved by a newer version of Lanjut than the one this tab is running. They are still stored safely on this device.",
+      "title": "Some résumés need a newer version of the app",
+      "description": "{count, plural, one {# résumé was} other {# résumés were}} saved by a newer version of Lanjut than the one this tab is running. They are still stored safely on this device.",
       "refresh": "Refresh the page to update the app and see them again.",
       "refreshOffline": "Connect to the internet, then refresh the page to update the app and see them again."
     },
     "grid": {
-      "emptyTitle": "No resumes match",
+      "emptyTitle": "No résumés match",
       "create": "Create “{query}”",
-      "errorTitle": "Couldn't load your resumes",
+      "errorTitle": "Couldn't load your résumés",
       "errorDescription": "Nothing was deleted. The library just failed to load from this browser's storage. Refresh the page to try again.",
       "open": "Open {title}",
-      "emptyDocument": "Blank resume, nothing added yet",
+      "emptyDocument": "Blank résumé, nothing added yet",
       "edited": "Edited",
+      "letters": "{count, plural, one {# letter} other {# letters}}",
       "menu": "Menu",
       "rename": "Rename",
       "duplicate": "Duplicate",
@@ -1006,7 +1015,7 @@
       "previewLabel": "Preview of {name}",
       "applyTo": "Apply to {title}",
       "inUse": "In use",
-      "heading": "ATS resume templates",
+      "heading": "ATS résumé templates",
       "allTemplates": "Back to all templates",
       "fields": {
         "software": {
@@ -1050,7 +1059,7 @@
     },
     "database": {
       "blocked": "Close other Lanjut tabs to finish updating",
-      "blockedDescription": "Another tab still runs the older version and holds your saved resumes. This tab continues by itself once that tab is closed or refreshed. Nothing is lost.",
+      "blockedDescription": "Another tab still runs the older version and holds your saved résumés. This tab continues by itself once that tab is closed or refreshed. Nothing is lost.",
       "outdated": "Lanjut was updated in another tab",
       "outdatedDescription": "Refresh this tab to keep working. Until then, it cannot save changes.",
       "refresh": "Refresh"
@@ -1071,16 +1080,16 @@
     },
     "newShort": "New profile",
     "profileSection": "Profile",
-    "profileDescription": "Your personal information and summary. New resumes in this profile start with them.",
+    "profileDescription": "Your personal information and summary. New résumés in this profile start with them.",
     "newTitle": "New profile",
-    "newDescription": "Keep one profile for each kind of job or job market. Each profile keeps its own resumes, and new resumes start with its information.",
+    "newDescription": "Keep one profile for each kind of job or job market. Each profile keeps its own résumés, and new résumés start with its information.",
     "save": "Save changes",
     "create": "Add profile",
     "autoSaving": "Saving your profile…",
     "autoSaved": "Profile saved on this device",
     "deleteTitle": "Delete profile",
-    "deleteDescription": "Its resumes move to a profile you pick. Only the information saved in this profile goes away.",
-    "prefillNote": "This resume goes into the profile <b>{name}</b> and starts with its personal information and summary.",
+    "deleteDescription": "Its résumés move to a profile you pick. Only the information saved in this profile goes away.",
+    "prefillNote": "This résumé goes into the profile <b>{name}</b> and starts with its personal information and summary.",
     "theme": "Theme",
     "themeLight": "Light",
     "themeDark": "Dark",
@@ -1089,10 +1098,10 @@
     "active": "Active",
     "useProfile": "Use this profile",
     "draftHint": "Not saved yet",
-    "resumeCount": "{count, plural, =0 {No resumes} one {# resume} other {# resumes}}",
-    "moveTo": "Move resumes to",
+    "resumeCount": "{count, plural, =0 {No résumés} one {# résumé} other {# résumés}}",
+    "moveTo": "Move résumés to",
     "backupTitle": "Backup",
-    "backupDescription": "{count, plural, =0 {Download this profile as one file.} one {Download this profile and its resume as one file.} other {Download this profile and its # resumes as one file.}} Your job applications come along. Import the file on another device to carry on there.",
+    "backupDescription": "{count, plural, =0 {Download this profile as one file.} one {Download this profile and its résumé as one file.} other {Download this profile and its # résumés as one file.}} Your job applications come along. Import the file on another device to carry on there.",
     "backupDownload": "Download backup",
     "backupShare": "Share",
     "backupSaved": "Backup downloaded",
@@ -1102,12 +1111,12 @@
     "importCancel": "Cancel",
     "importDone": "{name} imported",
     "importErrorInvalid": "This file is not a Lanjut profile backup.",
-    "importErrorResume": "This file holds one resume. Import it from the Document tab in the editor.",
+    "importErrorResume": "This file holds one résumé. Import it from the Document tab in the editor.",
     "importErrorNewer": "A newer version of Lanjut made this file. Update Lanjut, then import it again.",
     "importErrorRead": "Couldn't read this file.",
     "importErrorTooLarge": "This file is too large to be a profile backup.",
     "importErrorWrite": "Couldn't save the import. Nothing changed. Try again.",
-    "joinNote": "This resume goes into the profile <b>{name}</b>.",
+    "joinNote": "This résumé goes into the profile <b>{name}</b>.",
     "sameName": {
       "title": "Another profile is named {name}",
       "description": "Two profiles with one name are hard to tell apart in the switcher. Change the name, or keep it.",
@@ -1121,7 +1130,7 @@
       "titleOne": "Delete {name}?",
       "titleMany": "Delete {count} profiles?",
       "lost": "{count, plural, one {This profile and the information saved in it will be lost} other {These # profiles and the information saved in them will be lost}}: the name, contact details, links, photo, and summary. This cannot be undone.",
-      "move": "{count, plural, one {# resume moves} other {# resumes move}} here, so no resume is lost.",
+      "move": "{count, plural, one {# résumé moves} other {# résumés move}} here, so no résumé is lost.",
       "action": "{count, plural, one {Delete profile} other {Delete # profiles}}"
     },
     "select": {
@@ -1144,7 +1153,7 @@
     "restore": {
       "button": "Restore from backup",
       "title": "{count, plural, one {Restore # profile?} other {Restore # profiles?}}",
-      "description": "Pick the profiles to restore. Nothing on this device is deleted, and the newer copy of each resume stays. Lanjut switches to the first profile you pick.",
+      "description": "Pick the profiles to restore. Nothing on this device is deleted, and the newer copy of each résumé stays. Lanjut switches to the first profile you pick.",
       "nothingNew": "This device already has everything in this file.",
       "confirm": "{count, plural, =0 {Restore} one {Restore # profile} other {Restore # profiles}}",
       "done": "{count} profiles restored",
@@ -1152,9 +1161,10 @@
       "statusUpdate": "Newer details",
       "statusHere": "On this device",
       "statusSame": "Already up to date",
-      "countNew": "{count, plural, one {# new resume} other {# new resumes}}",
+      "countNew": "{count, plural, one {# new résumé} other {# new résumés}}",
       "countNewer": "{count} newer",
       "countSame": "{count} up to date",
+      "countLetters": "{count, plural, one {# cover letter} other {# cover letters}}",
       "countApplications": "{count, plural, one {# application} other {# applications}}"
     },
     "newCreated": "{name} is saved on this device.",
@@ -1162,9 +1172,9 @@
     "preferences": "Preferences",
     "preferencesDescription": "How Lanjut looks and moves on this device.",
     "animationDescription": "Off stops movement on screen. System follows your device.",
-    "developerModeDescription": "Adds a Form and Code switch to the editor. Edit a resume as Markdown, YAML, or JSON.",
+    "developerModeDescription": "Adds a Form and Code switch to the editor. Edit a résumé as Markdown, YAML, or JSON.",
     "themeDescription": "Light, dark, or the same as your device.",
-    "languageDescription": "The language of the app. Each resume keeps its own."
+    "languageDescription": "The language of the app. Each résumé keeps its own."
   },
   "forms": {
     "common": {
@@ -1187,47 +1197,47 @@
       "feedbackRequired": "Fill this in."
     },
     "create": {
-      "title": "Create a new resume",
+      "title": "Create a new résumé",
       "description": "Pick a look first, then choose what fills it.",
       "template": "Template",
       "sourceLabel": "Start from",
       "sourceSample": "Sample",
       "sourceEmpty": "Blank",
       "sourceImport": "Import a file",
-      "submit": "Create resume",
+      "submit": "Create résumé",
       "stepsLabel": "Steps",
       "stepTemplate": "Template",
       "stepOf": "Step {current} of {total}",
       "sourceSampleHint": "A filled-in example that you edit into your own.",
       "sourceEmptyHint": "Every section, empty and ready for your words.",
-      "sourceImportHint": "Bring a PDF, JSON, or YAML resume.",
+      "sourceImportHint": "Bring a PDF, JSON, or YAML résumé.",
       "templateHint": "Every template shows your content. You can switch any time in the editor.",
       "previewLabel": "Preview",
-      "previewImport": "Drop a file to see your resume here.",
+      "previewImport": "Drop a file to see your résumé here.",
       "showTemplate": "Show {name}",
       "stepContent": "Content",
       "contentTitle": "What goes in it?",
-      "contentHint": "Your new resume opens as \"{untitled}\". Rename it from the library or the editor.",
-      "untitled": "Untitled resume",
+      "contentHint": "Your new résumé opens as \"{untitled}\". Rename it from the library or the editor.",
+      "untitled": "Untitled résumé",
       "previewOf": "Preview of {name}"
     },
     "rename": {
       "title": "Rename",
-      "description": "You can rename this resume label to whatever you want. If the value of the label is same as before, it won't be saved.",
-      "label": "Resume label",
-      "placeholder": "e.g: Software Engineer",
+      "description": "{item, select, letter {The name is for you only. It does not print on the letter.} other {You can rename this résumé label to whatever you want. If the value of the label is same as before, it won't be saved.}}",
+      "label": "{item, select, letter {Cover letter name} other {Résumé label}}",
+      "placeholder": "{item, select, letter {For example, Frontend Engineer, Northwind} other {e.g: Software Engineer}}",
       "fieldDescription": "At least 3 characters or up. Max 100 characters."
     },
     "delete": {
       "title": "Delete <b>{title}</b>?",
-      "description": "This will delete <b>{title}</b>. You'll have a few seconds to undo. Are you sure?",
+      "description": "This will delete <b>{title}</b>{letters, plural, =0 {} one { and its cover letter} other { and its # cover letters}}. You'll have a few seconds to undo. Are you sure?",
       "toast": "Deleting \"{title}\"..."
     },
     "download": {
       "title": "Download {title}",
       "description": "Pick a format and name your file. The export is generated in your browser.",
-      "missing": "This resume could not be loaded from this browser's storage.",
-      "drawerTitle": "Download resume",
+      "missing": "This résumé could not be loaded from this browser's storage.",
+      "drawerTitle": "Download résumé",
       "drawerDescription": "Pick a format and name your file.",
       "format": "Format",
       "formatHint": {
@@ -1239,6 +1249,7 @@
       },
       "fileName": "File name",
       "fileNamePlaceholder": "Software Engineer",
+      "files": "Files",
       "downloadAs": "Download {format}",
       "offlineTitle": "This export needs the internet once",
       "offlineDescription": "Some files it needs, such as the fonts for this template, are not on this device yet. Connect to the internet, then export again. After that, it works offline."
@@ -1246,7 +1257,7 @@
     "import": {
       "dropPrompt": "Drop a PDF, JSON, or YAML file here, or click to browse",
       "hint": "Your file is read on your device and never uploaded.",
-      "parsing": "Reading your resume…",
+      "parsing": "Reading your résumé…",
       "parsed": "Ready to import",
       "remove": "Remove file",
       "errorUnsupported": "Only PDF, JSON, and YAML files are supported.",
@@ -1256,7 +1267,7 @@
       "errorGeneric": "We couldn't read this PDF. Try a different file.",
       "disclaimer": "Importing is best-effort and can miss or misplace details. If something comes out wrong, it would really help if you",
       "reportIssue": "report an issue",
-      "errorInvalidData": "This file isn't a valid resume export."
+      "errorInvalidData": "This file isn't a valid résumé export."
     }
   },
   "feedback": {
@@ -1300,11 +1311,11 @@
     },
     "titleHint": "One line that says what it is about.",
     "titlePlaceholderBug": "PDF shows a dash before my city",
-    "titlePlaceholderIdea": "Keep a version of my resume for each country",
+    "titlePlaceholderIdea": "Keep a version of my résumé for each country",
     "area": "Where in Lanjut?",
     "where": "Where does the text show?",
     "areas": {
-      "editor": "Editing a resume",
+      "editor": "Editing a résumé",
       "preview": "The preview",
       "pdf": "PDF download",
       "word": "Word download",
@@ -1317,7 +1328,7 @@
     },
     "stepsField": "What did you do?",
     "stepsHint": "The steps, one per line, so we can do the same.",
-    "stepsPlaceholder": "1. Opened a resume made with Luasa\n2. Added my city\n3. Downloaded it as a PDF",
+    "stepsPlaceholder": "1. Opened a résumé made with Luasa\n2. Added my city\n3. Downloaded it as a PDF",
     "expected": "What did you expect?",
     "expectedPlaceholder": "The city on its own, as in the preview.",
     "actual": "What happened instead?",
@@ -1329,14 +1340,14 @@
       "sometimes": "Sometimes",
       "once": "Only once"
     },
-    "scopeNote": "Every resume stays one readable column for applicant tracking systems, so tables, columns, and text boxes are out of scope. Looks, spacing, and fonts are fair game.",
+    "scopeNote": "Every résumé stays one readable column for applicant tracking systems, so tables, columns, and text boxes are out of scope. Looks, spacing, and fonts are fair game.",
     "goal": "What are you trying to do?",
     "goalHint": "Tell us the situation, not only the solution. It helps us find the best fix.",
-    "goalPlaceholder": "I apply for jobs in two countries and keep a version of my resume for each.",
+    "goalPlaceholder": "I apply for jobs in two countries and keep a version of my résumé for each.",
     "idea": "What would help?",
-    "ideaPlaceholder": "A way to copy a resume into the other language in one step.",
+    "ideaPlaceholder": "A way to copy a résumé into the other language in one step.",
     "workaround": "How do you manage today?",
-    "workaroundPlaceholder": "I duplicate the resume and translate it by hand.",
+    "workaroundPlaceholder": "I duplicate the résumé and translate it by hand.",
     "impact": "How much would it help?",
     "impacts": {
       "nice": "Nice to have",
@@ -1362,7 +1373,7 @@
     "namePlaceholder": "e.g. Sinta",
     "nameHint": "Shown on the public issue. Leave it empty to stay anonymous.",
     "includeDetails": "Include technical details",
-    "detailsHint": "They help us find the problem. They never include the text of your resume.",
+    "detailsHint": "They help us find the problem. They never include the text of your résumé.",
     "details": {
       "app": "App",
       "platform": "Platform",
@@ -1372,7 +1383,7 @@
       "page": "Page",
       "template": "Template",
       "font": "Font",
-      "documentLanguage": "Resume language"
+      "documentLanguage": "Résumé language"
     },
     "cancel": "Cancel",
     "back": "Back",
@@ -1457,13 +1468,13 @@
     "chrome": {
       "edit": "Edit",
       "editorTitle": "Editor",
-      "editorDescription": "Resume Editor",
+      "editorDescription": "Résumé Editor",
       "tabContent": "Content",
       "tabLayout": "Layout",
       "tabStyling": "Styling",
-      "notFound": "Resume not found",
+      "notFound": "Résumé not found",
       "didYouMean": "did you mean:",
-      "notExist": "This resume doesn't exist in this browser's storage.",
+      "notExist": "This résumé doesn't exist in this browser's storage.",
       "workspace": "Workspace",
       "browseTemplates": "Browse Templates",
       "showSection": "Show section",
@@ -1536,7 +1547,7 @@
       "photoAdd": "Add photo",
       "photoReplace": "Replace",
       "photoRemove": "Remove",
-      "photoHint": "Optional. Common for applications in Indonesia; many ATS and US employers ignore or discourage photos. The text of your resume always stays fully readable to parsers.",
+      "photoHint": "Optional. Common for applications in Indonesia; many ATS and US employers ignore or discourage photos. The text of your résumé always stays fully readable to parsers.",
       "photoError": "That file could not be read as an image.",
       "photoDropHint": "You can also paste an image, or drop one here.",
       "photoPasted": "Photo added from the clipboard.",
@@ -1786,10 +1797,10 @@
       "backupFormat": "Backup format",
       "copy": "Copy",
       "downloadFile": "Download",
-      "importHeading": "Import resume",
-      "importHint": "Bring in a PDF resume, or restore a JSON or YAML backup.",
+      "importHeading": "Import résumé",
+      "importHint": "Bring in a PDF résumé, or restore a JSON or YAML backup.",
       "or": "or",
-      "replacePrompt": "This resume already has content. Replace it, or keep it and create a new one?",
+      "replacePrompt": "This résumé already has content. Replace it, or keep it and create a new one?",
       "replace": "Replace this one",
       "createNew": "Create new",
       "copied": "Copied to clipboard",
@@ -1798,18 +1809,18 @@
     "paste": {
       "open": "Paste JSON or YAML",
       "title": "Paste JSON or YAML",
-      "description": "Paste a resume that Lanjut copied as JSON or YAML. You can fix it here before you import it.",
-      "label": "Resume as JSON or YAML",
+      "description": "Paste a résumé that Lanjut copied as JSON or YAML. You can fix it here before you import it.",
+      "label": "Résumé as JSON or YAML",
       "placeholder": "Paste here",
       "ready": "Ready to import",
       "syntaxError": "This {format} has a syntax error",
-      "schemaError": "This text does not match a Lanjut resume",
+      "schemaError": "This text does not match a Lanjut résumé",
       "moreIssues": "{count, plural, one {And # more problem} other {And # more problems}}",
       "import": "Import",
-      "replace": "Replace this resume",
-      "createNew": "Create a new resume",
-      "imported": "Resume imported",
-      "pastedTitle": "Pasted resume"
+      "replace": "Replace this résumé",
+      "createNew": "Create a new résumé",
+      "imported": "Résumé imported",
+      "pastedTitle": "Pasted résumé"
     },
     "code": {
       "modeLabel": "Editor mode",
@@ -1820,15 +1831,16 @@
       "viewSplit": "Split",
       "viewPreview": "Preview",
       "formatLabel": "Format",
-      "label": "Resume as {format}",
+      "label": "Résumé as {format}",
       "keys": "<key>Tab</key> indents. <key>Esc</key> then <key>Tab</key> leaves.",
       "statusValid": "Applied",
       "statusInvalid": "Not applied",
       "statusPending": "Checking",
       "moreIssues": "+{count} more",
       "ignored": "{count, plural, one {Applied, but # block has no field in its section and is left out} other {Applied, but # blocks have no field in their section and are left out}}",
+      "fixedHeading": "Applied, but standard headings are fixed: “{title}” shows as “{heading}”",
       "discardTitle": "Discard this text?",
-      "discardDescription": "The text has an error, so Lanjut did not apply it. The resume keeps its last valid version.",
+      "discardDescription": "The text has an error, so Lanjut did not apply it. The résumé keeps its last valid version.",
       "discardCancel": "Keep editing",
       "discardConfirm": "Discard"
     },
@@ -1837,26 +1849,26 @@
       "failed": "Not saved",
       "failedTitle": "This browser did not save your last change",
       "failedBody": "Storage can be full or blocked, for example in a private window. Your changes are still on screen. Download a copy from the Document tab before you close this page.",
-      "outdatedTitle": "A newer version of Lanjut changed this resume",
+      "outdatedTitle": "{item, select, letter {A newer version of Lanjut changed this cover letter} other {A newer version of Lanjut changed this résumé}}",
       "outdatedBody": "This tab runs an older version, so it did not save your last change. That keeps the newer changes safe. Refresh the page to update the app and keep editing.",
       "outdatedBodyOffline": "This tab runs an older version, so it did not save your last change. That keeps the newer changes safe. Connect to the internet, then refresh the page to update the app.",
       "refresh": "Refresh"
     },
     "resumeTabs": {
-      "label": "Open resumes",
+      "label": "Open résumés",
       "close": "Close {title}",
-      "add": "Open or create a resume",
-      "new": "New resume",
-      "search": "Search resumes",
-      "saved": "Saved resumes",
+      "add": "Open or create a résumé",
+      "new": "New résumé",
+      "search": "Search résumés",
+      "saved": "Saved résumés",
       "lastEdited": "Last edited {time}",
       "isOpen": "Open",
-      "noMatch": "No resume matches \"{query}\".",
+      "noMatch": "No résumé matches \"{query}\".",
       "moveLeft": "Move left",
       "moveRight": "Move right",
       "moved": "{title}: tab {position} of {total}",
       "renameFailed": "The new name was not saved, so the old one stays.",
-      "duplicateFailed": "The copy was not saved, so there is no new resume."
+      "duplicateFailed": "The copy was not saved, so there is no new résumé."
     },
     "leave": {
       "close": {
@@ -1877,22 +1889,22 @@
         "saving": "Your last changes are not saved yet.",
         "failed": "This browser did not save your last changes. Storage can be full or blocked.",
         "outdated": "This tab runs an older version of Lanjut, so it cannot save your last changes.",
-        "changed": "Another window changed this resume, so this one cannot save its last changes.",
-        "deleted": "Another window deleted this resume, so this one cannot save its last changes.",
+        "changed": "{item, select, letter {Another window changed this cover letter, so this one cannot save its last changes.} other {Another window changed this résumé, so this one cannot save its last changes.}}",
+        "deleted": "{item, select, letter {Another window deleted this cover letter, so this one cannot save its last changes.} other {Another window deleted this résumé, so this one cannot save its last changes.}}",
         "code": "The code holds a text that Lanjut did not apply, because it has an error.",
         "saved": "Your changes are saved now."
       },
       "dropNote": "If you go on without saving, you lose them. What is already saved stays.",
-      "saveFailed": "The save did not work, so the resume stays open."
+      "saveFailed": "{item, select, letter {The save did not work, so the cover letter stays open.} other {The save did not work, so the résumé stays open.}}"
     },
     "readiness": {
       "percent": "{percent}% ready",
       "percentShort": "{percent}%",
       "ready": "Ready to send",
-      "title": "What your resume still needs",
+      "title": "What your résumé still needs",
       "description": "An item counts once it holds your own words, not the sample's.",
       "readyTitle": "Ready to send",
-      "readyDescription": "Every item holds your own words. Download your resume from the Document tab.",
+      "readyDescription": "Every item holds your own words. Download your résumé from the Document tab.",
       "done": "Done",
       "todo": "To do",
       "sectionDone": "Complete",
@@ -2196,15 +2208,15 @@
     "more": "and {count} more"
   },
   "conflict": {
-    "changedTitle": "Another window changed this {item, select, resume {resume} other {profile}}",
+    "changedTitle": "Another window changed this {item, select, resume {résumé} letter {cover letter} other {profile}}",
     "changedDescription": "Your last changes in this window are not saved. Keep the version from the other window, or save yours as a copy.",
     "keepOther": "Keep the other version",
     "saveCopy": "Save mine as a copy",
-    "deletedTitle": "This {item, select, resume {resume} other {profile}} was deleted in another window",
+    "deletedTitle": "This {item, select, resume {résumé} letter {cover letter} other {profile}} was deleted in another window",
     "deletedDescription": "Your changes in this window are not saved. Restore it with your changes, or close it.",
     "restore": "Restore it",
     "close": "Close",
-    "frozenTitle": "This {item, select, resume {resume} other {profile}} is open in another window",
+    "frozenTitle": "This {item, select, resume {résumé} other {profile}} is open in another window",
     "frozenDescription": "Only one window edits it at a time, so no change is lost. What you see here can be out of date.",
     "editHere": "Edit here"
   },
@@ -2214,7 +2226,7 @@
     "heading": "Privacy",
     "lead": "You need no account to use Lanjut, and it has no analytics or ads. Your résumés stay on your device. Below is every time the site talks to a server, so you can check each one.",
     "storedTitle": "What stays on your device",
-    "storedBody": "Your résumés, your profiles, your job applications, and your settings are saved in your browser's own storage on this device. They are never sent to a server. If you clear the site's data or change browsers, they are gone, so keep a backup from the Profile page. The backup does not hold job applications yet.",
+    "storedBody": "Your résumés, your cover letters, your profiles, your job applications, and your settings are saved in your browser's own storage on this device. They are never sent to a server. If you clear the site's data or change browsers, they are gone, so keep a backup from the Profile page.",
     "networkTitle": "When Lanjut talks to a server",
     "items": {
       "hosting": {
@@ -2294,6 +2306,10 @@
       "stage": "Stage",
       "resume": "Résumé sent",
       "resumeNone": "None yet",
+      "letter": "Cover letter",
+      "letterNone": "None",
+      "letterOpen": "Open",
+      "letterWrite": "Write one",
       "postingUrl": "Job posting",
       "postingText": "Job description",
       "postingTextHint": "Paste the posting here to see how well your résumé matches it.",
@@ -2314,7 +2330,8 @@
       "companyUrlPlaceholder": "company.com",
       "autoSaving": "Saving the application…",
       "autoSaved": "Application saved on this device",
-      "notSaved": "Not saved: add a role and a company."
+      "notSaved": "Not saved: add a role and a company.",
+      "letterNeedsResume": "Pick the résumé first. A cover letter belongs to one."
     },
     "list": {
       "noneAtStage": "Nothing at this stage yet.",
@@ -2368,5 +2385,77 @@
       "restore": "Open the profile menu, choose Restore from backup, and pick the file. Nothing on this device is deleted."
     },
     "cta": "Open the editor"
+  },
+  "letter": {
+    "saveFailed": "The cover letter could not be saved. Storage can be full or blocked.",
+    "title": "Cover letter",
+    "numbered": "Cover letter {number}",
+    "menu": {
+      "label": "Document",
+      "resume": "Résumé",
+      "letters": "Cover letters",
+      "add": "Add cover letter",
+      "new": "New cover letter",
+      "rename": "Rename {name}",
+      "delete": "Delete {name}",
+      "failed": "Your cover letters could not be loaded. Refresh the page to try again.",
+      "unreadable": "{count, plural, one {# cover letter is} other {# cover letters are}} still on this device, but this version of Lanjut cannot open {count, plural, one {it} other {them}}. Refresh the page to update the app."
+    },
+    "duplicate": {
+      "action": "Duplicate for another company",
+      "done": "Copy ready for another company",
+      "check": "Read your text: it can still name {company}.",
+      "checkAny": "Read your text: it can still name the old company."
+    },
+    "fields": {
+      "date": "Date",
+      "recipientName": "Recipient’s name",
+      "recipientRole": "Recipient’s role",
+      "recipientCompany": "Company",
+      "recipientAddress": "Address or city",
+      "subject": "Subject line",
+      "greeting": "Greeting",
+      "body": "Letter text",
+      "closing": "Closing",
+      "signature": "Name under the letter"
+    },
+    "editor": {
+      "title": "Cover letter editor",
+      "description": "Edit the text of your cover letter, and download it.",
+      "back": "Open the résumé",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "pagesHint": "One page is easier to read.",
+      "notFound": "This cover letter is not on this device",
+      "notFoundHint": "It was deleted, or it is saved in another browser.",
+      "today": "Today",
+      "clearDate": "Remove date",
+      "quickDates": "Quick dates",
+      "noDate": "No date"
+    },
+    "panel": {
+      "to": "Recipient",
+      "toHint": "Who reads the letter. Leave out what you do not know.",
+      "letter": "Letter",
+      "letterHint": "Three or four short paragraphs are enough.",
+      "from": "Your details and look",
+      "fromHint": "The contact details, template, font, and colors come from your résumé. A change under Layout or Styling shows in the résumé and in all its letters.",
+      "editResume": "Edit the résumé",
+      "optional": "Optional",
+      "ideas": "What each paragraph can say",
+      "downloadHint": "The file is made on this device. Send a PDF unless the employer asks for another format.",
+      "downloadFailed": "The file could not be made. Try again.",
+      "what": "What to download",
+      "download": {
+        "letter": "Letter",
+        "resume": "Résumé",
+        "both": "Both"
+      }
+    },
+    "placeholders": {
+      "title": "{count, plural, one {# placeholder is still in your letter} other {# placeholders are still in your letter}}",
+      "description": "Text in square brackets, such as [Company], prints as it is. Fill it in or delete it before you send the letter.",
+      "back": "Go back",
+      "download": "Download anyway"
+    }
   }
 }

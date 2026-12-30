@@ -2,11 +2,11 @@ import { getResume, revisionOf } from "@lanjut/resume/db";
 import { A, R } from "@mobily/ts-belt";
 import { isItemShown } from "../edit-lock";
 import { putResumeAnnounced } from "./announced-writes";
+import { refusedStatus } from "./open-persistence";
 import {
   cancelOpenResumePersist,
   openWritesSettled,
   queueOpenWrite,
-  refusedStatus,
 } from "./persistence";
 import {
   forgetParkedHistory,

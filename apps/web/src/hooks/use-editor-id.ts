@@ -1,11 +1,15 @@
-import { useRoute } from "wouter";
-import { WORKSPACE_DOCUMENT_ROUTE } from "@/lib/routes";
+import { usePathname } from "@/i18n/navigation";
+import { type DocumentRef, documentOf } from "@/lib/routes";
+
+/** The résumé, and the cover letter of it, that the address names. */
+export function useEditorAddress(): DocumentRef | undefined {
+  return documentOf(usePathname());
+}
 
 /**
- * Reads the id of the résumé the editor is open on. The counterpart to
- * `editorHref`: where the id sits in the URL is known here and nowhere else.
+ * Reads the id of the résumé the editor is open on, also while it shows a
+ * letter of it.
  */
-export function useEditorId() {
-  const [, params] = useRoute<{ id: string }>(WORKSPACE_DOCUMENT_ROUTE);
-  return params?.id;
+export function useEditorId(): string | undefined {
+  return useEditorAddress()?.id;
 }

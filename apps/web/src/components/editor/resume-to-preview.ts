@@ -5,7 +5,7 @@ import {
   usableContactLabels,
 } from "@lanjut/resume/contact-labels";
 import { headerLinks } from "@lanjut/resume/header-links";
-import { RESUME_LABELS } from "@lanjut/resume/labels";
+import { coreHeadings, RESUME_LABELS } from "@lanjut/resume/labels";
 import { type LevelSectionType, levelLabel } from "@lanjut/resume/levels";
 import { joinName } from "@lanjut/resume/person-name";
 import {
@@ -13,7 +13,6 @@ import {
   tiptapToRichBlocks,
 } from "@lanjut/resume/rich-content";
 import {
-  getSectionSchema,
   isReorderableSection,
   type ReorderableSectionType,
 } from "@lanjut/resume/schema-registry";
@@ -35,7 +34,7 @@ import type {
   ExperienceItemView,
   HeaderView,
   ResumePreview,
-  SectionHeadings,
+  TypographySlice,
 } from "./resume-preview";
 import { byRecency } from "./resume-sort";
 
@@ -79,27 +78,6 @@ function clampLineHeight(value: number | undefined): number | null {
 /** Font-size multiplier, defaulting to 1 and bounded to the editor's range. */
 function clampScale(value: number | undefined): number {
   return Math.min(1.2, Math.max(0.8, value ?? 1));
-}
-
-interface EffectiveHeadingParams {
-  resume: Resume;
-  type: keyof SectionHeadings;
-  fallback: string;
-}
-
-/**
- * A stored title equal to the registry default means "never renamed": it
- * renders as the document-language label, which is how language switching
- * relabels headings. Anything else is a deliberate rename (via the Code tab)
- * and wins over the language label.
- */
-function effectiveHeading(params: EffectiveHeadingParams): string {
-  const { resume, type, fallback } = params;
-  const title = O.mapWithDefault(sectionOfType(resume, type), "", (section) =>
-    S.trim(section.title),
-  );
-  if (!title || title === getSectionSchema(type).defaultTitle) return fallback;
-  return title;
 }
 
 /**
@@ -157,7 +135,19 @@ function present(
   return S.isEmpty(value) ? [] : [view(value)];
 }
 
-function toHeaderView(resume: Resume): HeaderView {
+/** What the header needs of its document, a résumé or a cover letter. */
+type HeaderSource = Pick<
+  Resume,
+  | "header"
+  | "language"
+  | "contactLabels"
+  | "photoSize"
+  | "photoRadius"
+  | "photoAlign"
+  | "showIcons"
+>;
+
+export function toHeaderView(resume: HeaderSource): HeaderView {
   const fields = resume.header.fields;
   const fullName = joinName(readName(resume), isFamilyNameFirst(resume));
 
@@ -231,6 +221,36 @@ export function isResumePreviewEmpty(preview: ResumePreview): boolean {
   );
 }
 
+type TypographySource = Pick<
+  Resume,
+  | "font"
+  | "letterSpacing"
+  | "lineHeight"
+  | "nameScale"
+  | "titleScale"
+  | "bodyScale"
+  | "colors"
+  | "language"
+>;
+
+/** The typography of a résumé or a cover letter, inside the safe bounds. */
+export function toTypography(source: TypographySource): TypographySlice {
+  return {
+    language: source.language,
+    font: resolveFont(source.font)?.id ?? null,
+    // Clamps guard hand-edited documents: tracking outside -0.5..0.5 breaks
+    // PDF text extraction (word boundaries merge or split), and out-of-range
+    // line heights break layout.
+    letterSpacing: Math.min(0.5, Math.max(-0.5, source.letterSpacing ?? 0)),
+    lineHeight: clampLineHeight(source.lineHeight),
+    // Clamped so a hand-edited document keeps template proportions readable.
+    nameScale: clampScale(source.nameScale),
+    titleScale: clampScale(source.titleScale),
+    bodyScale: clampScale(source.bodyScale),
+    colors: allowedColors(source.colors),
+  };
+}
+
 /**
  * Projects the persisted `Resume` onto the `ResumePreview` view-model the "Awal"
  * template renders. This is the single Resume → presentation seam: preview
@@ -298,71 +318,12 @@ export function resumeToPreview(resume: Resume): ResumePreview {
     (section) => section.showProficiency ?? true,
   );
 
-  const headings: SectionHeadings = {
-    summary: effectiveHeading({
-      resume,
-      type: "summary",
-      fallback: labels.summary,
-    }),
-    experience: effectiveHeading({
-      resume,
-      type: "experience",
-      fallback: labels.experience,
-    }),
-    internship: effectiveHeading({
-      resume,
-      type: "internship",
-      fallback: labels.internship,
-    }),
-    projects: effectiveHeading({
-      resume,
-      type: "projects",
-      fallback: labels.projects,
-    }),
-    organizations: effectiveHeading({
-      resume,
-      type: "organizations",
-      fallback: labels.organizations,
-    }),
-    education: effectiveHeading({
-      resume,
-      type: "education",
-      fallback: labels.education,
-    }),
-    certifications: effectiveHeading({
-      resume,
-      type: "certifications",
-      fallback: labels.certificates,
-    }),
-    skills: effectiveHeading({
-      resume,
-      type: "skills",
-      fallback: labels.skills,
-    }),
-    languages: effectiveHeading({
-      resume,
-      type: "languages",
-      fallback: labels.languages,
-    }),
-  };
-
   return {
-    language: resume.language,
+    ...toTypography(resume),
     // Clamped so a hand-edited document can adjust spacing but never push a
     // heading gap negative (-24 cancels the 24-unit baseline exactly).
     sectionSpacing: Math.min(60, Math.max(-24, resume.sectionSpacing ?? 0)),
-    font: resolveFont(resume.font)?.id ?? null,
-    // Clamps guard hand-edited documents: tracking outside -0.5..0.5 breaks
-    // PDF text extraction (word boundaries merge or split), and out-of-range
-    // line heights break layout.
-    letterSpacing: Math.min(0.5, Math.max(-0.5, resume.letterSpacing ?? 0)),
-    lineHeight: clampLineHeight(resume.lineHeight),
-    // Clamped so a hand-edited document keeps template proportions readable.
-    nameScale: clampScale(resume.nameScale),
-    titleScale: clampScale(resume.titleScale),
-    bodyScale: clampScale(resume.bodyScale),
-    colors: allowedColors(resume.colors),
-    headings,
+    headings: coreHeadings(resume.language),
     sectionOrder,
     customSections,
     header: toHeaderView(resume),

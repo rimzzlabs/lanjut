@@ -38,7 +38,7 @@ The service worker answers only `GET` requests to its own origin.
 1. A page load goes to the network first, through navigation preload where the browser has it. If the network fails, or gives no answer in 5 seconds, the cached page answers.
 2. On that fallback, an address from an older layout redirects through `legacyTarget`.
 3. On that fallback, an unprefixed address redirects to the visitor's language, read from the `locale` cookie through the Cookie Store API. Where a browser has no Cookie Store API in a service worker, the address opens in English.
-4. On that fallback, `/workspace/<id>` gets the cached workspace page (`appPageFor`), and a path with no page gets the cached 404 page with status 404.
+4. On that fallback, `/workspace/<id>` and the cover letters under it get the cached workspace page (`appPageFor`), and a path with no page gets the cached 404 page with status 404.
 5. A file in the list comes from the cache first. A PDF font is saved the first time it loads.
 6. A hashed file under `/_astro/` that is not in the list comes from an earlier build's cache, for a window that still runs that build.
 7. All other requests, `/api/*` included, go to the network untouched.
@@ -102,7 +102,7 @@ self.addEventListener("activate", (event) => {
 Run `pnpm build`, then `wrangler dev` in `apps/web` to serve the build with the Worker.
 
 1. Open `/workspace` and wait until the service worker controls the page and its cache holds `/__lanjut-cache-list.json`.
-2. Stop the server and set the browser offline. Load `/workspace`, `/id/workspace`, `/workspace/<id>`, `/template`, `/profile`, `/changelog`, `/feedback`, and `/`.
+2. Stop the server and set the browser offline. Load `/workspace`, `/id/workspace`, `/workspace/<id>`, `/workspace/<id>/letter`, `/workspace/<id>/letter/<letterId>`, `/template`, `/profile`, `/changelog`, `/feedback`, and `/`.
 3. Set the `locale` cookie to `id`, then open `/workspace` offline. If the browser has the Cookie Store API, it opens `/id/workspace`.
 4. Export a résumé as PDF, DOCX, and TXT offline.
 5. Export a PDF offline in a template that this browser never used. Read the message.

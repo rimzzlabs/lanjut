@@ -9,13 +9,19 @@
 import { inflateSync } from "node:zlib";
 import { SEED_RESUME } from "@lanjut/resume/seed";
 import { Packer } from "docx";
-import JSZip from "jszip";
-import { extractText, getDocumentProxy } from "unpdf";
 import { buildAwalDocx } from "@/components/editor/docx/resume-to-docx";
 import { resumeToPreview } from "@/components/editor/resume-to-preview";
 import { resumeToText } from "@/components/editor/resume-to-text";
 import { runBackupChecks } from "./backup-checks";
+import {
+  extractDocxText,
+  extractPdfPages,
+  extractPdfText,
+} from "./extract-text";
+import { runHeadingChecks } from "./heading-checks";
 import { runImportChecks } from "./import-checks";
+import { runLetterChecks } from "./letter-checks";
+import { runLetterPageChecks } from "./letter-page-checks";
 import { runMarkdownChecks } from "./markdown-checks";
 import { runMatchChecks } from "./match-checks";
 import { runTakumiChecks } from "./takumi-checks";
@@ -161,33 +167,6 @@ function checkCompanyContextOrder(text: string, label: string): string[] {
   return [];
 }
 
-async function extractPdfText(buffer: Uint8Array): Promise<string> {
-  const pdf = await getDocumentProxy(new Uint8Array(buffer));
-  const { text } = await extractText(pdf, { mergePages: true });
-  return text;
-}
-
-async function extractPdfPages(
-  buffer: Uint8Array,
-): Promise<ReadonlyArray<string>> {
-  const pdf = await getDocumentProxy(new Uint8Array(buffer));
-  const { text } = await extractText(pdf, { mergePages: false });
-  return text;
-}
-
-async function extractDocxText(buffer: Buffer): Promise<string> {
-  const zip = await JSZip.loadAsync(buffer);
-  const document = zip.file("word/document.xml");
-  if (!document) throw new Error("word/document.xml missing from .docx");
-  const xml = await document.async("string");
-  return xml
-    .replace(/<\/w:p>/g, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">");
-}
-
 /** A tiny valid JPEG, enough for the PDF and docx to embed. */
 const TEST_PHOTO = `data:image/jpeg;base64,${[
   "/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
@@ -274,6 +253,9 @@ async function main(): Promise<void> {
     ],
   });
   errors.push(...takumiErrors);
+  errors.push(...(await runLetterChecks()));
+  errors.push(...runLetterPageChecks());
+  errors.push(...(await runHeadingChecks({ extractPdfText, extractDocxText })));
   errors.push(...(await runImportChecks()));
   errors.push(...(await runMarkdownChecks()));
   errors.push(...runBackupChecks());

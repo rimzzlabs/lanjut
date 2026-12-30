@@ -1,10 +1,10 @@
 import { F } from "@mobily/ts-belt";
 
-/** The two kinds of item that one window edits at a time. */
+/** The kinds of item that one window edits at a time. A résumé holds its letters. */
 export type EditKind = "resume" | "profile";
 
 /** Every kind of stored item a window tells the others about. */
-export type StoredKind = EditKind | "application";
+export type StoredKind = EditKind | "letter" | "application";
 
 /**
  * What one window tells the others of this browser. `saved` and `deleted`

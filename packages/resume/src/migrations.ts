@@ -1,5 +1,5 @@
-import { A, G, O, R } from "@mobily/ts-belt";
-import type { ResumeDoc } from "./migrations-shared";
+import { R } from "@mobily/ts-belt";
+import { climb, type Ladder, readSchemaVersion } from "./ladder";
 import {
   migrateV1toV2,
   migrateV2toV3,
@@ -34,19 +34,14 @@ import { migrateV27toV28 } from "./migrations-v27-v28";
 import { CURRENT_SCHEMA_VERSION, type Resume } from "./types";
 
 /**
- * A forward-only migration from version N to N+1, keyed by N. Each step is a pure
- * JSON→JSON function over a plain document, testable with fixtures; never runs
- * inside idb's onupgradeneeded (that governs store structure only; see
- * docs/schema-migrations.md). Steps must bail out (keep the original data) when a
- * document does not match the shape they expect: a mis-stamped schemaVersion
- * must degrade to a no-op, never to blanked or replaced fields.
+ * The migration ladder. Each key N is a forward-only step from version N to
+ * N+1: a pure JSON→JSON function over a plain document, testable with fixtures,
+ * that never runs inside idb's onupgradeneeded (that governs store structure
+ * only; see docs/schema-migrations.md). A step must bail out (keep the original
+ * data) when a document does not match the shape it expects: a mis-stamped
+ * schemaVersion must degrade to a no-op, never to blanked or replaced fields.
  */
-type Migration = (doc: ResumeDoc) => ResumeDoc;
-
-/**
- * The migration ladder. Each key N is a forward-only step from version N to N+1.
- */
-const LADDER: Record<number, Migration> = {
+const LADDER: Ladder = {
   1: migrateV1toV2,
   2: migrateV2toV3,
   3: migrateV3toV4,
@@ -76,39 +71,20 @@ const LADDER: Record<number, Migration> = {
   27: migrateV27toV28,
 };
 
-/** The persisted schemaVersion of a raw document; 0 when absent or malformed. */
-export function readSchemaVersion(raw: unknown): number {
-  const doc = raw as ResumeDoc | null | undefined;
-  return G.isNumber(doc?.schemaVersion) ? doc.schemaVersion : 0;
-}
-
 /**
  * Step a persisted document up to the current schema version. Run at read time,
  * per document. Fails on a document written by a newer app version (no forward
  * compatibility) or a missing ladder rung (a version gap that should never ship).
  */
 export function runMigrations(raw: unknown): R.Result<Resume, string> {
-  const start = readSchemaVersion(raw);
-  if (start > CURRENT_SCHEMA_VERSION) {
-    return R.makeError(
-      `Resume schemaVersion ${start} is newer than supported ${CURRENT_SCHEMA_VERSION}.`,
-    );
-  }
-
-  const migrated = A.reduce(
-    A.range(start, CURRENT_SCHEMA_VERSION - 1),
-    R.makeOk<ResumeDoc, string>(raw as ResumeDoc),
-    (result, version) => R.flatMap(result, (doc) => stepUp(doc, version)),
-  );
-  return R.map(migrated, (doc) => doc as unknown as Resume);
-}
-
-/** Runs the ladder rung for `version`, or fails when none is registered. */
-function stepUp(doc: ResumeDoc, version: number): R.Result<ResumeDoc, string> {
-  return O.match(
-    O.fromNullable(LADDER[version]),
-    (step) => R.makeOk({ ...step(doc), schemaVersion: version + 1 }),
-    () => R.makeError(`No migration registered from schemaVersion ${version}.`),
+  return R.map(
+    climb({
+      raw,
+      ladder: LADDER,
+      current: CURRENT_SCHEMA_VERSION,
+      name: "Resume",
+    }),
+    (doc) => doc as unknown as Resume,
   );
 }
 

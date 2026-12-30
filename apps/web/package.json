@@ -67,6 +67,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "babel-plugin-react-compiler": "1.0.0",
+    "happy-dom": "^21.0.4",
     "jszip": "^3.10.1",
     "sharp": "0.35.5",
     "tailwindcss": "^4",

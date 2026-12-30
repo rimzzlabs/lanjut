@@ -244,8 +244,16 @@
             "description": "Klik teks apa pun milikmu di halaman CV, lalu langsung ketik di situ, di layar lebar: nama, posisi, perusahaan, dan deskripsi. Klik di samping teks langsung menuju teks terdekat. Klik tanggal, tingkat, atau kontak untuk mengubahnya. Pilih teks di deskripsi untuk tebal, miring, daftar, dan tautan. Panel samping ikut berubah, dan urungkan berlaku untuk keduanya."
           },
           {
+            "title": "Tulis surat lamaran",
+            "description": "Tiap CV sekarang punya surat lamarannya sendiri, di editor yang sama. Menu di ujung tab bikin kamu gampang pindah dari satu ke yang lain. Surat selalu memakai kontak, templat, font, dan warna CV-nya, juga setelah kamu mengubahnya. Suratnya langsung berisi teks lengkap dalam bahasa CV kamu, dan bagian yang cuma kamu yang tahu sudah ditandai. Edit di halaman atau di panel samping, dan Lanjut mengingatkan sebelum kamu mengunduh kalau masih ada yang belum diisi. Mau melamar ke tempat lain? Duplikat suratnya untuk perusahaan lain. Unduh suratnya, CV-nya, atau keduanya sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
+          },
+          {
+            "title": "Judul bagian standar",
+            "description": "Pengalaman, Pendidikan, Keahlian, dan bagian standar lainnya sekarang selalu memakai judul standar, sesuai bahasa CV kamu. Kalau ada yang tadinya pakai nama lain, cuma judulnya yang berubah: semua isinya tetap ada. Mau pakai judul sendiri? Tambahkan bagian kustom."
+          },
+          {
             "title": "Perbaikan bug",
-            "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Di mode kode, teks tebal dan miring tepat sebelum huruf Mandarin sekarang terbaca lagi sebagai tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya."
+            "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Di mode kode, teks tebal dan miring tepat sebelum huruf Mandarin sekarang terbaca lagi sebagai tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya. Kalau perubahan terakhirmu gagal tersimpan, Lanjut sekarang bertanya dulu sebelum kamu pindah halaman dan memberi peringatan sebelum kamu menutup jendela."
           }
         ],
         "1_8_4": [
@@ -969,6 +977,7 @@
       "open": "Buka {title}",
       "emptyDocument": "CV kosong, belum ada isinya",
       "edited": "Diedit",
+      "letters": "{count} surat",
       "menu": "Menu",
       "rename": "Ganti nama",
       "duplicate": "Duplikat",
@@ -1155,6 +1164,7 @@
       "countNew": "{count} CV baru",
       "countNewer": "{count} lebih baru",
       "countSame": "{count} sudah sama",
+      "countLetters": "{count} surat lamaran",
       "countApplications": "{count} lamaran"
     },
     "newCreated": "{name} udah tersimpan di perangkat ini.",
@@ -1213,14 +1223,14 @@
     },
     "rename": {
       "title": "Ganti nama",
-      "description": "Ganti label CV ini jadi apa aja yang kamu mau. Kalau nilainya sama kayak sebelumnya, nggak bakal disimpan.",
-      "label": "Label CV",
-      "placeholder": "mis: Software Engineer",
+      "description": "{item, select, letter {Namanya cuma buat kamu. Nggak dicetak di surat.} other {Ganti label CV ini jadi apa aja yang kamu mau. Kalau nilainya sama kayak sebelumnya, nggak bakal disimpan.}}",
+      "label": "{item, select, letter {Nama surat lamaran} other {Label CV}}",
+      "placeholder": "{item, select, letter {Misalnya, Frontend Engineer, Northwind} other {mis: Software Engineer}}",
       "fieldDescription": "Minimal 3 karakter. Maksimal 100 karakter."
     },
     "delete": {
       "title": "Hapus <b>{title}</b>?",
-      "description": "Ini bakal ngehapus <b>{title}</b>. Kamu punya beberapa detik buat ngebatalin. Yakin?",
+      "description": "Ini bakal ngehapus <b>{title}</b>{letters, plural, =0 {} other { dan # surat lamarannya}}. Kamu punya beberapa detik buat ngebatalin. Yakin?",
       "toast": "Menghapus \"{title}\"..."
     },
     "download": {
@@ -1239,6 +1249,7 @@
       },
       "fileName": "Nama berkas",
       "fileNamePlaceholder": "Software Engineer",
+      "files": "Berkas",
       "downloadAs": "Unduh {format}",
       "offlineTitle": "Ekspor ini butuh internet sekali dulu",
       "offlineDescription": "Beberapa file yang dibutuhin, misalnya font template ini, belum ada di perangkat kamu. Nyalain internet, terus ekspor lagi. Setelah itu, bisa jalan tanpa internet."
@@ -1827,6 +1838,7 @@
       "statusPending": "Mengecek",
       "moreIssues": "+{count} lagi",
       "ignored": "Diterapkan, tapi {count} blok nggak punya kolom di bagiannya, jadi nggak ikut tersimpan",
+      "fixedHeading": "Diterapkan, tapi judul bagian standar nggak bisa diubah: “{title}” tampil sebagai “{heading}”",
       "discardTitle": "Buang teks ini?",
       "discardDescription": "Teksnya masih ada kesalahan, jadi Lanjut belum menerapkannya. CV tetap pakai versi valid terakhir.",
       "discardCancel": "Terus edit",
@@ -1837,7 +1849,7 @@
       "failed": "Belum tersimpan",
       "failedTitle": "Browser ini tidak menyimpan perubahan terakhirmu",
       "failedBody": "Penyimpanan bisa penuh atau diblokir, misalnya di jendela pribadi. Perubahanmu masih ada di layar. Unduh salinan dari tab Dokumen sebelum kamu menutup halaman ini.",
-      "outdatedTitle": "CV ini sudah diubah versi Lanjut yang lebih baru",
+      "outdatedTitle": "{item, select, letter {Surat lamaran ini sudah diubah versi Lanjut yang lebih baru} other {CV ini sudah diubah versi Lanjut yang lebih baru}}",
       "outdatedBody": "Tab ini masih jalan di versi lama, jadi perubahan terakhirmu nggak disimpan. Dengan begitu, perubahan dari versi baru tetap aman. Segarin halaman buat update aplikasinya dan lanjut edit.",
       "outdatedBodyOffline": "Tab ini masih jalan di versi lama, jadi perubahan terakhirmu nggak disimpan. Dengan begitu, perubahan dari versi baru tetap aman. Nyalain internet dulu, terus segarin halaman buat update aplikasinya.",
       "refresh": "Segarkan"
@@ -1877,13 +1889,13 @@
         "saving": "Perubahan terakhirmu belum tersimpan.",
         "failed": "Browser ini gagal menyimpan perubahan terakhirmu. Penyimpanan bisa jadi penuh atau diblokir.",
         "outdated": "Tab ini memakai versi Lanjut yang lama, jadi perubahan terakhirmu nggak bisa disimpan.",
-        "changed": "Jendela lain mengubah CV ini, jadi perubahan terakhir di sini nggak bisa disimpan.",
-        "deleted": "Jendela lain menghapus CV ini, jadi perubahan terakhir di sini nggak bisa disimpan.",
+        "changed": "{item, select, letter {Jendela lain mengubah surat lamaran ini, jadi perubahan terakhir di sini nggak bisa disimpan.} other {Jendela lain mengubah CV ini, jadi perubahan terakhir di sini nggak bisa disimpan.}}",
+        "deleted": "{item, select, letter {Jendela lain menghapus surat lamaran ini, jadi perubahan terakhir di sini nggak bisa disimpan.} other {Jendela lain menghapus CV ini, jadi perubahan terakhir di sini nggak bisa disimpan.}}",
         "code": "Ada teks di kode yang belum diterapkan Lanjut karena ada kesalahan di dalamnya.",
         "saved": "Perubahanmu sekarang sudah tersimpan."
       },
       "dropNote": "Kalau kamu lanjut tanpa menyimpan, perubahan itu hilang. Yang sudah tersimpan tetap aman.",
-      "saveFailed": "Gagal menyimpan, jadi CV ini tetap terbuka."
+      "saveFailed": "{item, select, letter {Gagal menyimpan, jadi surat lamaran ini tetap terbuka.} other {Gagal menyimpan, jadi CV ini tetap terbuka.}}"
     },
     "readiness": {
       "percent": "{percent}% siap",
@@ -2196,11 +2208,11 @@
     "more": "dan {count} lainnya"
   },
   "conflict": {
-    "changedTitle": "{item, select, resume {CV} other {Profil}} ini diubah di jendela lain",
+    "changedTitle": "{item, select, resume {CV} letter {Surat lamaran} other {Profil}} ini diubah di jendela lain",
     "changedDescription": "Perubahan terakhirmu di jendela ini belum tersimpan. Pakai versi dari jendela lain, atau simpan punyamu sebagai salinan.",
     "keepOther": "Pakai versi lain",
     "saveCopy": "Simpan punyaku sebagai salinan",
-    "deletedTitle": "{item, select, resume {CV} other {Profil}} ini dihapus di jendela lain",
+    "deletedTitle": "{item, select, resume {CV} letter {Surat lamaran} other {Profil}} ini dihapus di jendela lain",
     "deletedDescription": "Perubahanmu di jendela ini belum tersimpan. Pulihkan dengan perubahanmu, atau tutup.",
     "restore": "Pulihkan",
     "close": "Tutup",
@@ -2214,7 +2226,7 @@
     "heading": "Privasi",
     "lead": "Di Lanjut, kamu nggak perlu bikin akun, dan nggak ada analitik atau iklan. CV kamu tetap ada di perangkatmu. Di bawah ini ada daftar semua momen saat Lanjut terhubung ke server, jadi kamu bisa cek sendiri satu per satu.",
     "storedTitle": "Yang tetap ada di perangkatmu",
-    "storedBody": "CV, profil, lamaran kerja, dan pengaturanmu disimpan di browser pada perangkat ini, dan nggak pernah dikirim ke server. Kalau data situs dihapus atau kamu pindah browser, semuanya ikut hilang. Jadi, simpan cadangannya lewat halaman Profil. Cadangan itu belum memuat lamaran kerja.",
+    "storedBody": "CV, surat lamaran, profil, lamaran kerja, dan pengaturanmu disimpan di browser pada perangkat ini, dan nggak pernah dikirim ke server. Kalau data situs dihapus atau kamu pindah browser, semuanya ikut hilang. Jadi, simpan cadangannya lewat halaman Profil.",
     "networkTitle": "Kapan Lanjut terhubung ke server",
     "items": {
       "hosting": {
@@ -2294,6 +2306,10 @@
       "stage": "Tahap",
       "resume": "CV yang dikirim",
       "resumeNone": "Belum ada",
+      "letter": "Surat lamaran",
+      "letterNone": "Nggak ada",
+      "letterOpen": "Buka",
+      "letterWrite": "Tulis",
       "postingUrl": "Iklan lowongan",
       "postingText": "Deskripsi pekerjaan",
       "postingTextHint": "Tempel iklan lowongannya di sini buat lihat seberapa cocok CV kamu.",
@@ -2314,7 +2330,8 @@
       "companyUrlPlaceholder": "perusahaan.com",
       "autoSaving": "Lagi nyimpen lamaran…",
       "autoSaved": "Lamaran tersimpan di perangkat ini",
-      "notSaved": "Belum tersimpan: isi posisi dan perusahaan dulu."
+      "notSaved": "Belum tersimpan: isi posisi dan perusahaan dulu.",
+      "letterNeedsResume": "Pilih CV-nya dulu. Surat lamaran selalu ikut satu CV."
     },
     "list": {
       "noneAtStage": "Belum ada di tahap ini.",
@@ -2368,5 +2385,77 @@
       "restore": "Buka menu profil, pilih Pulihkan dari cadangan, lalu pilih filenya. Nggak ada yang terhapus di perangkat ini."
     },
     "cta": "Buka editor"
+  },
+  "letter": {
+    "saveFailed": "Surat lamaran gagal disimpan. Penyimpanan bisa penuh atau diblokir.",
+    "title": "Surat lamaran",
+    "numbered": "Surat lamaran {number}",
+    "menu": {
+      "label": "Dokumen",
+      "resume": "CV",
+      "letters": "Surat lamaran",
+      "add": "Tambah surat lamaran",
+      "new": "Surat lamaran baru",
+      "rename": "Ganti nama {name}",
+      "delete": "Hapus {name}",
+      "failed": "Surat lamaranmu gagal dimuat. Segarkan halaman untuk coba lagi.",
+      "unreadable": "{count} surat lamaran masih ada di perangkat ini, tapi versi Lanjut ini nggak bisa membukanya. Segarkan halaman untuk memperbarui aplikasinya."
+    },
+    "duplicate": {
+      "action": "Duplikat untuk perusahaan lain",
+      "done": "Salinan untuk perusahaan lain sudah siap",
+      "check": "Baca lagi teksmu: bisa jadi masih menyebut {company}.",
+      "checkAny": "Baca lagi teksmu: bisa jadi masih menyebut perusahaan lama."
+    },
+    "fields": {
+      "date": "Tanggal",
+      "recipientName": "Nama penerima",
+      "recipientRole": "Jabatan penerima",
+      "recipientCompany": "Perusahaan",
+      "recipientAddress": "Alamat atau kota",
+      "subject": "Baris perihal",
+      "greeting": "Salam pembuka",
+      "body": "Isi surat",
+      "closing": "Salam penutup",
+      "signature": "Nama di bawah surat"
+    },
+    "editor": {
+      "title": "Editor surat lamaran",
+      "description": "Edit isi surat lamaranmu, lalu unduh.",
+      "back": "Buka CV",
+      "pages": "{count} halaman",
+      "pagesHint": "Satu halaman lebih enak dibaca.",
+      "notFound": "Surat lamaran ini nggak ada di perangkat ini",
+      "notFoundHint": "Mungkin sudah dihapus, atau tersimpan di browser lain.",
+      "today": "Hari ini",
+      "clearDate": "Hapus tanggal",
+      "quickDates": "Tanggal cepat",
+      "noDate": "Tanpa tanggal"
+    },
+    "panel": {
+      "to": "Penerima",
+      "toHint": "Siapa yang membaca suratnya. Kosongkan yang kamu nggak tahu.",
+      "letter": "Surat",
+      "letterHint": "Tiga atau empat paragraf pendek sudah cukup.",
+      "from": "Datamu dan tampilannya",
+      "fromHint": "Kontak, templat, font, dan warnanya ikut CV-mu. Kalau kamu ubah di Tata Letak atau Gaya, CV dan semua suratnya ikut berubah.",
+      "editResume": "Edit CV",
+      "optional": "Opsional",
+      "ideas": "Isi tiap paragraf",
+      "downloadHint": "Filenya dibuat di perangkat ini. Kirim PDF kecuali perusahaannya minta format lain.",
+      "downloadFailed": "Filenya gagal dibuat. Coba lagi.",
+      "what": "Yang diunduh",
+      "download": {
+        "letter": "Surat",
+        "resume": "CV",
+        "both": "Keduanya"
+      }
+    },
+    "placeholders": {
+      "title": "{count, plural, other {Masih ada # bagian yang belum kamu isi di suratmu}}",
+      "description": "Teks dalam kurung siku, misalnya [Perusahaan], bakal tercetak apa adanya. Isi atau hapus dulu sebelum suratnya dikirim.",
+      "back": "Kembali",
+      "download": "Tetap unduh"
+    }
   }
 }

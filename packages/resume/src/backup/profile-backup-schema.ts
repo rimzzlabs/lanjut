@@ -8,10 +8,11 @@ import {
 
 export const PROFILE_BACKUP_FORMAT = "lanjut-profile";
 /**
- * Version 3 adds each profile's job applications. Version 2 holds a list of
- * profiles and version 1 held one. Both still read, with no applications.
+ * Version 4 adds the cover letters of each résumé. Version 3 added its job
+ * applications, version 2 holds a list of profiles, and version 1 held one.
+ * All of them still read, with what they lack left empty.
  */
-export const PROFILE_BACKUP_VERSION = 3;
+export const PROFILE_BACKUP_VERSION = 4;
 
 const isoDate = z
   .string()
@@ -31,7 +32,8 @@ const backupProfileSchema = z.strictObject({
   summary: z.string().optional(),
 });
 
-const backupResumeSchema = z.strictObject({
+/** The résumé of versions 1 to 3, from before the cover letters. */
+const backupResumeV3Schema = z.strictObject({
   id: z.string().min(1),
   createdAt: isoDate,
   updatedAt: isoDate,
@@ -41,8 +43,37 @@ const backupResumeSchema = z.strictObject({
 
 const optionalText = z.string().optional();
 
-/** An `Application` with no profile id (its profile holds it) or revision. */
-const backupApplicationSchema = z.strictObject({
+/**
+ * A cover letter, with its body in the Markdown dialect of the interchange. It
+ * names no résumé: it sits inside its own, so the two stay together under any
+ * id. An absent text is one that Lanjut writes.
+ */
+const backupLetterSchema = z.strictObject({
+  id: z.string().min(1),
+  createdAt: isoDate,
+  updatedAt: isoDate,
+  title: z.string(),
+  date: z.union([z.iso.date(), z.literal("")]),
+  recipient: z.strictObject({
+    name: z.string(),
+    role: z.string(),
+    company: z.string(),
+    address: z.string(),
+  }),
+  subject: optionalText,
+  subjectRole: optionalText,
+  greeting: optionalText,
+  body: optionalText,
+  closing: optionalText,
+  signature: optionalText,
+});
+
+const backupResumeSchema = backupResumeV3Schema.extend({
+  letters: z.array(backupLetterSchema),
+});
+
+/** The version 3 application, from before the cover letters. */
+const backupApplicationV3Schema = z.strictObject({
   id: z.string().min(1),
   company: z.string(),
   role: z.string(),
@@ -59,6 +90,11 @@ const backupApplicationSchema = z.strictObject({
   stageChangedAt: isoDate.optional(),
   createdAt: isoDate,
   updatedAt: isoDate,
+});
+
+/** An `Application` with no profile id (its profile holds it) or revision. */
+const backupApplicationSchema = backupApplicationV3Schema.extend({
+  letterId: optionalText,
 });
 
 const photosSchema = z.record(z.string(), interchangePhotoSchema).optional();
@@ -98,12 +134,26 @@ function addProfileIssues(
   );
 }
 
+function addApplicationIssues(
+  profiles: ReadonlyArray<{ applications: ReadonlyArray<{ id: string }> }>,
+  ctx: z.RefinementCtx,
+) {
+  addDuplicateIssues(
+    A.flatMap(profiles, (profile) =>
+      A.map(profile.applications, (application) => application.id),
+    ),
+    ctx,
+    "an application id appears twice",
+  );
+}
+
 /**
- * A profile backup: profiles with their résumés and job applications, for
- * moving them to another device. Each résumé is the interchange document (`interchangeSchema`)
- * beside its id and edit times, which the interchange leaves out. Objects are
- * strict, like the interchange, so a damaged file fails instead of half
- * importing. A profile, résumé, or application id appears once in the file.
+ * A profile backup: profiles with their résumés, cover letters, and job
+ * applications, for moving them to another device. Each résumé is the
+ * interchange document (`interchangeSchema`) beside its letters, its id, and
+ * its edit times, which the interchange leaves out. Objects are strict, like
+ * the interchange, so a damaged file fails instead of half importing. A
+ * profile, résumé, letter, or application id appears once.
  */
 export const profileBackupSchema = z
   .strictObject({
@@ -122,13 +172,37 @@ export const profileBackupSchema = z
   })
   .superRefine((value, ctx) => {
     addProfileIssues(value.profiles, ctx);
+    addApplicationIssues(value.profiles, ctx);
     addDuplicateIssues(
       A.flatMap(value.profiles, (profile) =>
-        A.map(profile.applications, (application) => application.id),
+        A.flatMap(profile.resumes, (resume) =>
+          A.map(resume.letters, (letter) => letter.id),
+        ),
       ),
       ctx,
-      "an application id appears twice",
+      "a letter id appears twice",
     );
+  });
+
+/** The version 3 file: no cover letters. */
+export const profileBackupV3Schema = z
+  .strictObject({
+    format: z.literal(PROFILE_BACKUP_FORMAT),
+    version: z.literal(3),
+    exportedAt: isoDate,
+    photos: photosSchema,
+    profiles: z
+      .array(
+        backupProfileSchema.extend({
+          resumes: z.array(backupResumeV3Schema),
+          applications: z.array(backupApplicationV3Schema),
+        }),
+      )
+      .min(1),
+  })
+  .superRefine((value, ctx) => {
+    addProfileIssues(value.profiles, ctx);
+    addApplicationIssues(value.profiles, ctx);
   });
 
 /** The version 2 file: profiles and their résumés, with no applications. */
@@ -140,7 +214,7 @@ export const profileBackupV2Schema = z
     photos: photosSchema,
     profiles: z
       .array(
-        backupProfileSchema.extend({ resumes: z.array(backupResumeSchema) }),
+        backupProfileSchema.extend({ resumes: z.array(backupResumeV3Schema) }),
       )
       .min(1),
   })
@@ -154,7 +228,7 @@ export const profileBackupV1Schema = z
     exportedAt: isoDate,
     profile: backupProfileSchema,
     photos: photosSchema,
-    resumes: z.array(backupResumeSchema),
+    resumes: z.array(backupResumeV3Schema),
   })
   .superRefine((value, ctx) => {
     addDuplicateIssues(
@@ -165,5 +239,6 @@ export const profileBackupV1Schema = z
   });
 
 export type ProfileBackupFile = z.infer<typeof profileBackupSchema>;
+export type ProfileBackupFileV3 = z.infer<typeof profileBackupV3Schema>;
 export type ProfileBackupFileV2 = z.infer<typeof profileBackupV2Schema>;
 export type ProfileBackupFileV1 = z.infer<typeof profileBackupV1Schema>;

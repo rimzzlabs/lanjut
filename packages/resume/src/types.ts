@@ -68,8 +68,9 @@ export type SectionType =
 export type CustomVariant = "rich" | "list";
 
 /**
- * A typed, reorderable unit below the Header. `title` is presentation/label data
- * only; relabeling never changes the Section's parse shape or Field schema.
+ * A typed, reorderable unit below the Header. `title` names a `custom`
+ * Section only. The heading of a core Section is fixed, so read it through
+ * `sectionHeading`, never from `title`.
  */
 export interface Section {
   id: string;

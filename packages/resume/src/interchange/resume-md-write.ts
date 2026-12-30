@@ -1,5 +1,11 @@
 import { A, O, pipe, S } from "@mobily/ts-belt";
-import { type FieldSchema, HEADER_SCHEMA, SECTION_REGISTRY } from "..";
+import {
+  coreHeadings,
+  type FieldSchema,
+  HEADER_SCHEMA,
+  type ResumeLanguage,
+  SECTION_REGISTRY,
+} from "..";
 import { linkPlatformInfo } from "../header-links";
 import type { InlineRun, RichBlock } from "../rich-content";
 import { markdownToRichBlocks } from "./markdown";
@@ -288,18 +294,22 @@ function gridBlocks(
   return closeList(end);
 }
 
-function titleOf(section: InterchangeSection): string {
-  return section.title || SECTION_REGISTRY[section.type].defaultTitle;
+function titleOf(
+  section: InterchangeSection,
+  language: ResumeLanguage,
+): string {
+  if (section.type !== "custom") return coreHeadings(language)[section.type];
+  return section.title || SECTION_REGISTRY.custom.defaultTitle;
 }
 
-function headingAttributes(section: InterchangeSection): HeadingAttributes {
-  const title = titleOf(section);
+function headingAttributes(
+  section: InterchangeSection,
+  title: string,
+): HeadingAttributes {
+  // The fixed heading of a core section always names its type.
+  if (section.type !== "custom") return {};
   // Braces at the end of a title that read as attributes need real ones after them.
   const ambiguous = readSectionHeading(title).title !== title;
-  if (section.type !== "custom") {
-    if (typeOfTitle(title) === section.type && !ambiguous) return {};
-    return { type: section.type };
-  }
   const named = typeOfTitle(title) !== undefined || ambiguous;
   const emptyList =
     section.variant === "list" && A.isEmpty(section.entries ?? []);
@@ -309,9 +319,13 @@ function headingAttributes(section: InterchangeSection): HeadingAttributes {
   return {};
 }
 
-function sectionBlocks(section: InterchangeSection): ReadonlyArray<string> {
-  const attributes = writeHeadingAttributes(headingAttributes(section));
-  const heading = `## ${headingText(titleOf(section))}${attributes}`;
+function sectionBlocks(
+  section: InterchangeSection,
+  language: ResumeLanguage,
+): ReadonlyArray<string> {
+  const title = titleOf(section, language);
+  const attributes = writeHeadingAttributes(headingAttributes(section, title));
+  const heading = `## ${headingText(title)}${attributes}`;
   if (section.type === "summary") {
     return [heading, ...richTexts(richBlocksOf(section.body))];
   }
@@ -387,9 +401,12 @@ function headerBlocks(header: InterchangeHeader): ReadonlyArray<string> {
 
 /** The résumé's header and sections as Markdown. Settings are not part of it. */
 export function interchangeToMarkdown(doc: InterchangeResume): string {
+  const language = doc.language ?? "en";
   const blocks = A.concat(
     headerBlocks(doc.header ?? {}),
-    A.flatMap(doc.sections ?? [], sectionBlocks),
+    A.flatMap(doc.sections ?? [], (section) =>
+      sectionBlocks(section, language),
+    ),
   );
   if (A.isEmpty(blocks)) return "";
   return `${A.join(blocks, "\n\n")}\n`;

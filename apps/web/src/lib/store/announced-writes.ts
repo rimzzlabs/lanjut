@@ -1,14 +1,17 @@
 import type { Application, Profile, Resume } from "@lanjut/resume";
 import {
   deleteApplication,
+  deleteLetter,
   deleteProfile,
   deleteResume,
   type ExpectedRevision,
   putApplication,
+  putLetter,
   putProfile,
   putResume,
 } from "@lanjut/resume/db";
-import { R } from "@mobily/ts-belt";
+import type { CoverLetter } from "@lanjut/resume/letter/letter";
+import { A, R } from "@mobily/ts-belt";
 import { postWindowMessage } from "../window-channel";
 
 // Each write tells the other windows of this browser which item changed, so
@@ -25,9 +28,32 @@ export async function putResumeAnnounced(
   return saved;
 }
 
-export async function deleteResumeAnnounced(id: string): Promise<void> {
-  await deleteResume(id);
+/** Deletes a résumé with its letters, and returns the letters as stored. */
+export async function deleteResumeAnnounced(
+  id: string,
+): Promise<ReadonlyArray<CoverLetter>> {
+  const letters = await deleteResume(id);
   postWindowMessage({ type: "deleted", kind: "resume", id });
+  A.forEach(letters, (letter) =>
+    postWindowMessage({ type: "deleted", kind: "letter", id: letter.id }),
+  );
+  return letters;
+}
+
+export async function putLetterAnnounced(
+  letter: CoverLetter,
+  expected: ExpectedRevision,
+) {
+  const saved = await putLetter(letter, expected);
+  if (R.isOk(saved)) {
+    postWindowMessage({ type: "saved", kind: "letter", id: letter.id });
+  }
+  return saved;
+}
+
+export async function deleteLetterAnnounced(id: string): Promise<void> {
+  await deleteLetter(id);
+  postWindowMessage({ type: "deleted", kind: "letter", id });
 }
 
 export async function putProfileAnnounced(

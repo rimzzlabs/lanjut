@@ -23,19 +23,27 @@ interface SaveStatusState {
 
 const CONFIRM_MS = 2000;
 
-let confirmation: ReturnType<typeof setTimeout> | undefined;
+function createSaveStatusStore() {
+  let confirmation: ReturnType<typeof setTimeout> | undefined;
+  return create<SaveStatusState>()((set) => ({
+    status: "saved",
+    justSaved: false,
+    setStatus: (status) => {
+      clearTimeout(confirmation);
+      set({ status, justSaved: false });
+    },
+    confirmSaved: () => {
+      clearTimeout(confirmation);
+      set({ status: "saved", justSaved: true });
+      confirmation = setTimeout(() => set({ justSaved: false }), CONFIRM_MS);
+    },
+  }));
+}
+
+export type SaveStatusStore = ReturnType<typeof createSaveStatusStore>;
 
 /** Where the open résumé's latest edit stands against IndexedDB. */
-export const useSaveStatusStore = create<SaveStatusState>()((set) => ({
-  status: "saved",
-  justSaved: false,
-  setStatus: (status) => {
-    clearTimeout(confirmation);
-    set({ status, justSaved: false });
-  },
-  confirmSaved: () => {
-    clearTimeout(confirmation);
-    set({ status: "saved", justSaved: true });
-    confirmation = setTimeout(() => set({ justSaved: false }), CONFIRM_MS);
-  },
-}));
+export const useSaveStatusStore = createSaveStatusStore();
+
+/** The same for the open cover letter. */
+export const useLetterSaveStatusStore = createSaveStatusStore();

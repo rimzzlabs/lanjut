@@ -13,10 +13,11 @@ import { INDEXED_PATHS, publicPath } from "./src/lib/seo";
 const pathOf = (url: string) => publicPath(new URL(url).pathname);
 
 /**
- * The Worker routes page requests in production: it forwards older addresses
- * and serves the workspace page for /workspace/<id>. Pages in `astro dev` never pass
- * through it, so the dev server applies the same rules here. It reads the raw
- * request, because Astro hides the query of a static page.
+ * The Worker routes page requests in production: it forwards older addresses,
+ * and serves the workspace page for /workspace/<id> and for the cover letters
+ * under it. Pages in `astro dev` never pass through it, so the dev server
+ * applies the same rules here. It reads the raw request, because Astro hides
+ * the query of a static page.
  */
 function appRoutesInDev(): Plugin {
   return {

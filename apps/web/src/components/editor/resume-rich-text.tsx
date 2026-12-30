@@ -5,7 +5,11 @@ import { type ComponentType, createContext, type ReactNode, use } from "react";
 
 export interface ResumeTextSlotProps {
   className: string;
-  children: ReactNode;
+  /** Shows on the screen in place of the text while there is none. */
+  placeholder?: string;
+  /** There is no text now, so the placeholder shows. */
+  isEmpty?: boolean;
+  children?: ReactNode;
 }
 
 /**
@@ -16,12 +20,21 @@ export interface ResumeTextSlotProps {
 export const ResumeTextSlotContext =
   createContext<ComponentType<ResumeTextSlotProps> | null>(null);
 
+/**
+ * Draws the text of a run in place of the plain one, to mark a part of it on the
+ * screen. Off by default, so no export and no thumbnail shows a mark.
+ */
+export const ResumeTextMarkContext = createContext<
+  ((text: string) => ReactNode) | null
+>(null);
+
 // In a text box, a link is part of the text: Tab skips it, and a drag selects.
 const LINK_IN_SLOT = { tabIndex: -1, draggable: false };
 
 function RichRun(props: InlineRun) {
   const inSlot = use(ResumeTextSlotContext) !== null;
-  let node: React.ReactNode = props.text;
+  const mark = use(ResumeTextMarkContext);
+  let node: ReactNode = mark ? mark(props.text) : props.text;
   if (props.bold) node = <strong className="font-semibold">{node}</strong>;
   if (props.italic) node = <em>{node}</em>;
   if (props.href) {
@@ -89,8 +102,15 @@ function RichListItem(props: RichListItemProps) {
   );
 }
 
+// The document's resolved line height (see resumeTypographyStyle), so the
+// on-screen body rhythm matches the PDF page's.
+const RESUME_TEXT =
+  "resume-body-xs leading-(--resume-line-height,1.4) text-muted-foreground";
+
 interface ResumeRichTextProps {
   blocks: ReadonlyArray<RichBlock>;
+  /** The size, line height, and ink of the text. A résumé's body by default. */
+  look?: string;
   className?: string;
 }
 
@@ -100,50 +120,51 @@ interface ResumeRichTextProps {
  * (summary, experience, education) so formatting is consistent.
  */
 export function ResumeRichText(props: ResumeRichTextProps) {
-  const textMarkers = use(TextListMarkersContext);
   const Slot = use(ResumeTextSlotContext);
   if (A.isEmpty(props.blocks)) return null;
   const Box = Slot ?? "div";
   return (
     <Box
-      className={cn(
-        // The document's resolved line height (see resumeTypographyStyle), so
-        // the on-screen body rhythm matches the PDF page's.
-        "space-y-1 resume-body-xs leading-(--resume-line-height,1.4) text-muted-foreground",
-        props.className,
-      )}
+      className={cn("space-y-1", props.look ?? RESUME_TEXT, props.className)}
     >
-      {props.blocks.map((block, index) => {
-        if (block.type === "list") {
-          const ListTag = block.ordered ? "ol" : "ul";
-          const markerClass = block.ordered ? "list-decimal" : "list-disc";
-          const listClass = cn(
-            "space-y-1",
-            textMarkers ? "list-none" : `pl-5 ${markerClass}`,
-          );
-          return (
-            // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
-            <ListTag key={index} className={listClass}>
-              {block.items.map((runs, itemIndex) => {
-                return (
-                  <RichListItem
-                    // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
-                    key={itemIndex}
-                    runs={runs}
-                    marker={block.ordered ? `${itemIndex + 1}.` : "•"}
-                  />
-                );
-              })}
-            </ListTag>
-          );
-        }
-        return (
-          // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
-          <p key={index}>
-            <RichRuns runs={block.runs} />
-          </p>
-        );
-      })}
+      <RichBlocks blocks={props.blocks} />
     </Box>
   );
+}
+
+/** The paragraphs and lists of a rich text, without the box around them. */
+export function RichBlocks(props: { blocks: ReadonlyArray<RichBlock> }) {
+  const textMarkers = use(TextListMarkersContext);
+
+  return props.blocks.map((block, index) => {
+    if (block.type === "list") {
+      const ListTag = block.ordered ? "ol" : "ul";
+      const markerClass = block.ordered ? "list-decimal" : "list-disc";
+      const listClass = cn(
+        "space-y-1",
+        textMarkers ? "list-none" : `pl-5 ${markerClass}`,
+      );
+      return (
+        // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
+        <ListTag key={index} className={listClass}>
+          {block.items.map((runs, itemIndex) => {
+            return (
+              <RichListItem
+                // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
+                key={itemIndex}
+                runs={runs}
+                marker={block.ordered ? `${itemIndex + 1}.` : "•"}
+              />
+            );
+          })}
+        </ListTag>
+      );
+    }
+    return (
+      // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
+      <p key={index}>
+        <RichRuns runs={block.runs} />
+      </p>
+    );
+  });
 }

@@ -95,12 +95,24 @@ interface TextSpan {
  * it hides these to keep the line breaks of the page.
  */
 export function unprintedSpaces(doc: Node): ReadonlyArray<TextSpan> {
+  return textSpans(doc, (text) =>
+    A.map([...text.matchAll(/^ +| {2,}/g)], (match) => ({
+      from: match.index === 0 ? 0 : match.index + 1,
+      to: match.index + match[0].length,
+    })),
+  );
+}
+
+/** Places that `find` gives in the text of each line, as places in the document. */
+export function textSpans(
+  doc: Node,
+  find: (text: string) => ReadonlyArray<TextSpan>,
+): ReadonlyArray<TextSpan> {
   return A.flatMap(textBlocks({ node: doc, pos: -1 }), (block) =>
-    A.map([...block.node.textContent.matchAll(/^ +| {2,}/g)], (match) => {
-      const start = block.pos + 1 + match.index;
-      const to = start + match[0].length;
-      return { from: match.index === 0 ? start : start + 1, to };
-    }),
+    A.map(find(block.node.textContent), (span) => ({
+      from: block.pos + 1 + span.from,
+      to: block.pos + 1 + span.to,
+    })),
   );
 }
 

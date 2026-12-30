@@ -57,8 +57,9 @@ editorial
 - App pages (`/workspace`, `/template`, `/profile`, `/tracker`): **Workbench-minimal**. They load
   client-only, and their first paint is the app's shell as static HTML, around the
   skeleton of the page, so the page reads the same before and after the script runs.
-  `/workspace` and
-  `/workspace/<id>` are one file with a static shell for each, and the head script shows
+  `/workspace`,
+  `/workspace/<id>`, and the cover letters under it are one file with a static shell for
+  each of the three, and the head script shows
   the one for the address. A saved collapsed sidebar is the icon rail from the first
   paint.
   The library loads on the block it had on the last visit, the résumé collection or
@@ -74,7 +75,7 @@ editorial
   block. The avatar is a grey circle until the profiles load. Creating a résumé
   opens a wide Sheet in two steps (Template, Content). The look comes first, so
   the person sees the résumé before choosing a sample, a blank start, or an
-  import. The résumé takes the default name "Untitled resume" (or the imported
+  import. The résumé takes the default name "Untitled résumé" (or the imported
   file's name), so no text field stands before the editor. From `lg` small
   template pages on a muted desk sit beside a preview of every page of the
   résumé being created, so the person browses and reads the detail at once,
@@ -187,6 +188,62 @@ editorial
   tokens of each theme, System split diagonally), Language, Animation, and Developer
   mode. The Settings popover of the
   sidebar repeats Dark theme and Language as shortcuts.
+- The cover letters of a résumé live in its editor, and the frame is the same for all of them:
+  the tab strip, the desk, the floating bar, and the side panel keep their places and their
+  sizes. Only the paper and the content of the panel change. No page lists the letters.
+- At the end of the tab strip, one control chooses the document of the open résumé
+  (`DocumentMenu`). A 16px high rule at 12% of the foreground sets it apart from the tabs and
+  the "+". The rule is not the border token, because the light strip has that color.
+  - The button is an icon, the name, and a small caret. The name has the foreground color and
+    the size and weight of a tab title. The icon and the caret are muted. It has no border and
+    no fill at rest, and the hover of the "+". It sits on the center line of the tabs.
+  - A résumé has the document icon of its tab, and a letter has the envelope
+    (`DOCUMENT_ICONS`). Nothing else in this control has these two icons.
+  - With no letter, the same button has the envelope and "Add cover letter", with no caret.
+    The "+" beside the tabs is the only plus of the strip. One click opens a new letter with
+    the focus in the first field of the recipient.
+  - The control keeps the room of its longest name, up to 13.5rem (8rem below `sm`), at the
+    end of the strip. A longer name is cut, and the icon stays. For a finger its target is
+    44px tall.
+  - The menu lists Resume, then "Cover letters" over the letters with the newest first. After
+    a rule: New cover letter, and on a letter also Duplicate for another company, Rename, and
+    Delete. Every row has its icon in one column, and the group label starts at the text
+    column. The check of the current document is at the end of its row.
+  - Each letter that is not on screen shows Rename and Delete at the end of its row
+    (`DocumentMenuLetter`), while the pointer is on the row or the arrow keys are at it. They
+    are 24px buttons with muted icons and a tooltip. Each has its own hover fill, and Delete
+    turns to the destructive color. Their room is always there, so the name does not move,
+    and the last one is in line with the check. A press closes the menu and opens the dialog,
+    and the document on screen stays. On a row, F2 renames and Delete deletes. A screen with
+    no hover does not show them.
+  - A letter with no name and no company shows as "Cover letter". When a résumé has more of
+    them, they are numbered from the oldest one (`letterNumber`). This name is on the screen
+    only, in the menu, the tracker, and the dialogs.
+- A letter (`/workspace/<id>/letter/<letterId>`) has the four tabs of the résumé in the same
+  order. Content holds its text, and Document its downloads. Layout and Styling are the ones
+  of the résumé, and a change there shows in both. Two sliders that a letter does not print
+  (between sections, section titles) are disabled, and so is the section order.
+  - The floating bar has the width that it has on the résumé. In the place of the readiness
+    it says how many pages the letter has. Past one page, that is a button with a short note.
+  - The tab of the résumé shows the save state of the letter too.
+  - The header of the page cannot be edited here. The Content tab says that it comes from the
+    résumé, with a button that opens the résumé.
+  - The Document tab downloads the letter, the résumé, or both. Both makes two files of one
+    format and lists their names.
+  - Letter text is 11pt at a line height of 1.5 in full ink (`letter-text`), in all templates.
+    The header block comes from the template. The date is muted, and the subject is semibold.
+  - The date opens a `Calendar` in an end-aligned popover, over Today and Remove date. A
+    missing date shows as "Add date".
+  - The empty lines of the recipient share one row of placeholders. That row, and the
+    placeholder of an empty subject, show while the pointer or the focus is at that part, and
+    always on a touch screen. With no recipient at all, the row always shows.
+  - A new letter starts with a template of three short paragraphs. Each fact that the person
+    must fill in stands in square brackets, on a background of 16% of `--primary`
+    (`letter-placeholder`), on the page and in the side panel. The mark never prints. A click
+    in a placeholder selects all of it, and an arrow key puts a caret in it.
+  - A download with placeholders left asks first. The dialog says how many there are, and
+    offers "Go back" and "Download anyway".
+  - An emptied body shows what each paragraph is for, in neutral-500, in the room that it takes.
 - The job tracker (`/tracker`) has no visible page header, as the library has none:
   its `h1` is for screen readers. One toolbar row heads it: search (role or
   company, the `q` param) on the left, then a Stage dropdown (one group, each
@@ -204,7 +261,7 @@ editorial
   slim row of five steps on a muted track: the raised mark slides to the chosen
   step (a shared `layoutId`), and one line under it says what the stage means.
   Then three `line` tabs, one concern at a time: Details (role, company, the
-  résumé, and the three links, each opening its page once valid), Match (the job
+  résumé, a cover letter of that résumé with a button that opens it or writes one, and the three links, each opening its page once valid), Match (the job
   description, then a `ProgressRing` score that counts up, Missing terms as
   outline badges, Found terms as secondary badges; the tab label carries the
   score), and Notes. The sheet has no Save button: like the profile page, it
@@ -401,7 +458,8 @@ editorial
   Delete. It does not open the résumé. A copy opens in a tab beside its original.
   Delete uses the library's dialog and Undo toast, and the next tab takes over.
 - Unsaved work opens an `AlertDialog` (`EditorLeaveDialog`): when its tab closes, or
-  when another résumé would replace it and the save failed. The first button keeps
+  when the person goes to another document or page and the save failed. A reload or a
+  close of the window then gets the browser's own warning. The first button keeps
   the work and has the focus, then a destructive one drops the edits, then the
   primary one saves and goes on. The save button stays out where a save cannot work.
   One line says why the work is not saved, and a failed save says so in the dialog.
@@ -419,7 +477,8 @@ editorial
   then Tab, leaves the code: from `lg` the right end of the line says so in `Kbd`
   keys. One
   line of fixed height under it says "Applied", or "Not applied" with the first
-  error, so the code does not move as the person types. The page follows a valid
+  error, or a note when a part of the text does not reach the page (a block with
+  no field, or another title on a standard section), so the code does not move as the person types. The page follows a valid
   text at once and keeps the last valid version while the text has an error. A
   format change or the switch back to Form asks first when it drops a text with an
   error. Layout, Styling, and Document stay in Form.
@@ -695,7 +754,7 @@ column is `w-11/12 max-w-5xl` centered.
   open résumé carries the state in its icon (`ResumeTabIcon`): the document icon at rest, a
   spinner from an edit until its write lands, then a check for 2 seconds. A write that does
   not land gives a destructive warning. Only then does the navbar show a destructive
-  "Not saved" button, before the GitHub link, whose popover names the recovery.
+  "Not saved" button on every page, before the GitHub link, whose popover names the recovery.
 - Focus is a first-class state: visible ring, shown instantly, never animated.
 - Hover tooltips delay ~800ms; focus tooltips 0ms.
 
@@ -707,6 +766,17 @@ column is `w-11/12 max-w-5xl` centered.
   `bg-primary/80`: it lowers the contrast of the white text on it.
 - Secondary CTA: `Button variant="outline"`, leading `MagnifyingGlassIcon`.
 - Copy is verb-led and drawn from `packages/i18n/messages/*.json` (i18n); never hard-code English.
+
+## Spelling: résumé
+
+- The English text of the app writes résumé, résumés, Résumé, and Résumés, with the accents.
+  This covers the workspace, the editor, the letters, the tracker, the profiles, the tour, the
+  feedback, and the downloads.
+- The text that search engines read keeps "resume": the meta titles and descriptions, the
+  landing page, and the guides. People search without accents.
+- Released changelog entries, message keys, select values, and code keep "resume".
+- Each other language keeps its own word (CV, Lebenslauf, currículo, 简历).
+- A search ignores accents and case (`searchable`), so "resume" also finds "Résumé".
 
 ## Per-page allowances
 

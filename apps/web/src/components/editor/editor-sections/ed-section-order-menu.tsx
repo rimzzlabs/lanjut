@@ -22,6 +22,7 @@ import {
 import { A, O, pipe } from "@mobily/ts-belt";
 import { ListNumbersIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
+import { useOpenDocument } from "@/hooks/use-open-document";
 import { useResumeStore } from "@/lib/store";
 
 const PRESETS = [
@@ -63,12 +64,14 @@ function currentPreset(sections: ReadonlyArray<Section>): string {
 
 /**
  * Applies a whole section order in one undoable step: experience first (the
- * standard order) or skills first. Entries keep their date order either way.
+ * standard order) or skills first. Entries keep their date order either way. A
+ * letter has no sections, so there the button rests and keeps its place.
  */
 export function EditorSectionOrderMenu() {
   const open = useResumeStore((state) => state.open);
   const applySectionOrder = useResumeStore((state) => state.applySectionOrder);
   const t = useTranslations("editor.chrome");
+  const { kind } = useOpenDocument();
   const value = open ? currentPreset(open.sections) : "";
 
   return (
@@ -78,7 +81,11 @@ export function EditorSectionOrderMenu() {
           render={
             <DropdownMenuTrigger
               render={
-                <Button size="icon-sm" variant="ghost" disabled={!open} />
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  disabled={!open || kind === "letter"}
+                />
               }
             />
           }

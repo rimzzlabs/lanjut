@@ -5,11 +5,9 @@ import { useApplications } from "@/hooks/use-applications";
 import { useHydrateProfiles } from "@/hooks/use-hydrate-profiles";
 import { useHydrateResumeLibrary } from "@/hooks/use-hydrate-resume-library";
 import { useTrackerSearch } from "@/hooks/use-tracker-search";
-import {
-  NEW_APPLICATION,
-  useTrackerSelection,
-} from "@/hooks/use-tracker-selection";
+import { useTrackerSelection } from "@/hooks/use-tracker-selection";
 import { useTrackerStage } from "@/hooks/use-tracker-stage";
+import { NEW_APPLICATION } from "@/lib/tracker-sheet";
 import { TrackerEmpty } from "./tracker-empty";
 import { filterApplications } from "./tracker-filter";
 import { TrackerList } from "./tracker-list";

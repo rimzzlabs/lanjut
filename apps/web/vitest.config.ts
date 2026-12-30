@@ -1,7 +1,8 @@
 import { fileURLToPath } from "node:url";
 import { defineProject } from "vitest/config";
 
-// The pure modules of the app: no DOM, no Astro, no React.
+// The pure modules of the app run in Node. A `.test.tsx` file renders React
+// parts and names happy-dom as its environment. It has no layout.
 export default defineProject({
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
@@ -9,6 +10,6 @@ export default defineProject({
   test: {
     name: "web",
     environment: "node",
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.{ts,tsx}"],
   },
 });

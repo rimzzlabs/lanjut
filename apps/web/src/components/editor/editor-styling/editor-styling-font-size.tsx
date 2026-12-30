@@ -1,5 +1,6 @@
 import type { Resume } from "@lanjut/resume";
 import { useFormatter, useTranslations } from "use-intl";
+import { useOpenDocument } from "@/hooks/use-open-document";
 import { useResumeStore } from "@/lib/store";
 import { EditorStylingSlider } from "./editor-styling-slider";
 
@@ -21,6 +22,9 @@ function FontSizeRow(props: { field: ScaleField; labelKey: string }) {
   const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.layout");
   const format = useFormatter();
+  // A letter prints no section titles.
+  const { kind } = useOpenDocument();
+  const rests = kind === "letter" && props.field === "titleScale";
 
   const onValueChange = (next: number) => {
     updateOpen((resume: Resume) => ({
@@ -37,6 +41,7 @@ function FontSizeRow(props: { field: ScaleField; labelKey: string }) {
       min={SCALE_MIN}
       max={SCALE_MAX}
       step={SCALE_STEP}
+      disabled={rests}
       onValueChange={onValueChange}
     />
   );

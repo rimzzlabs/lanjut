@@ -23,6 +23,8 @@ interface TrackerFormTabsProps {
   tab: TrackerTab;
   onTabChange: (tab: TrackerTab) => void;
   match: ApplicationMatch;
+  onResumeChange: (resumeId: string) => void;
+  onWriteLetter: () => Promise<void>;
 }
 
 function TrackerTabLabel(props: { tab: TrackerTab; match: ApplicationMatch }) {
@@ -68,7 +70,11 @@ export function TrackerFormTabs(props: TrackerFormTabsProps) {
         <div className="p-4 sm:p-6">
           <TabsContent value="details">
             <TrackerTabFade>
-              <TrackerDetailsTab control={props.control} />
+              <TrackerDetailsTab
+                control={props.control}
+                onResumeChange={props.onResumeChange}
+                onWriteLetter={props.onWriteLetter}
+              />
             </TrackerTabFade>
           </TabsContent>
           <TabsContent value="match">

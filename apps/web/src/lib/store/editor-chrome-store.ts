@@ -33,6 +33,9 @@ interface EditorChromeState {
   /** The field a readiness check opens the sheet on, until the sheet takes it. */
   jumpTarget: ReadinessTarget | null;
   setJumpTarget: (target: ReadinessTarget | null) => void;
+  /** A letter that the person just made, until its first field has the focus. */
+  newLetterId: string | null;
+  setNewLetterId: (id: string | null) => void;
 }
 
 export const useEditorChromeStore = create<EditorChromeState>()((set) => ({
@@ -46,4 +49,6 @@ export const useEditorChromeStore = create<EditorChromeState>()((set) => ({
   setOpenSections: (openSections) => set({ openSections }),
   jumpTarget: null,
   setJumpTarget: (jumpTarget) => set({ jumpTarget }),
+  newLetterId: null,
+  setNewLetterId: (newLetterId) => set({ newLetterId }),
 }));

@@ -10,7 +10,7 @@ import {
 } from "@lanjut/ui/components/alert-dialog";
 import { useTranslations } from "use-intl";
 
-export type ConflictItem = "resume" | "profile";
+export type ConflictItem = "resume" | "letter" | "profile";
 
 interface ConflictDialogProps {
   /** Why this window's save was refused, or null when nothing was. */
@@ -28,7 +28,7 @@ interface ConflictDialogProps {
 
 /**
  * Asks which version to keep when another window saved or deleted the same
- * résumé or profile first. It has no cancel: until the person picks, no save
+ * résumé, letter, or profile first. It has no cancel: until the person picks, no save
  * of this window can land.
  */
 export function ConflictDialog(props: ConflictDialogProps) {

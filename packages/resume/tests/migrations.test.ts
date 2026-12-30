@@ -1,10 +1,7 @@
 import { R } from "@mobily/ts-belt";
 import { describe, expect, it } from "vitest";
-import {
-  needsMigration,
-  readSchemaVersion,
-  runMigrations,
-} from "../src/migrations";
+import { readSchemaVersion } from "../src/ladder";
+import { needsMigration, runMigrations } from "../src/migrations";
 import { migrateV27toV28 } from "../src/migrations-v27-v28";
 import { SEED_RESUME } from "../src/seed";
 import { CURRENT_SCHEMA_VERSION } from "../src/types";

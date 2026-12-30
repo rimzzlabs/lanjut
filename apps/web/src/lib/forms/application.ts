@@ -45,7 +45,8 @@ function webUrl(t: Translator) {
 
 /**
  * One application in the tracker. The company and the role name it; every
- * other field may stay empty. `resumeId` is `none` when no résumé is linked.
+ * other field may stay empty. `resumeId` and `letterId` are
+ * `none` when nothing is linked.
  */
 export function createApplicationSchema(t: Translator) {
   return z.object({
@@ -63,6 +64,7 @@ export function createApplicationSchema(t: Translator) {
       A.includes(APPLICATION_STAGES, value as ApplicationStage),
     ),
     resumeId: z.string(),
+    letterId: z.string(),
     postingUrl: webUrl(t),
     portalUrl: webUrl(t),
     companyUrl: webUrl(t),

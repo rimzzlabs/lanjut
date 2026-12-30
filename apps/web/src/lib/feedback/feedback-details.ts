@@ -5,6 +5,7 @@ import { LATEST_CHANGELOG_VERSION } from "../changelog";
 import { resolveFont } from "../fonts";
 import {
   CHANGELOG_PATHNAME,
+  documentOf,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
@@ -30,6 +31,7 @@ export function pageName(pathname: string, editing: boolean): string {
   if (S.startsWith(pathname, PROFILE_PATHNAME)) return "Profiles";
   if (S.startsWith(pathname, TRACKER_PATHNAME)) return "Tracker";
   if (S.startsWith(pathname, CHANGELOG_PATHNAME)) return "Changelog";
+  if (documentOf(pathname)?.letters) return "Cover letter";
   if (S.startsWith(pathname, WORKSPACE_PATHNAME)) return "Library";
   if (pathname === "/") return "Home";
   return "Other";

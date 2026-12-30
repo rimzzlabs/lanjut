@@ -100,7 +100,7 @@ const DETAIL_ROWS: ReadonlyArray<[keyof FeedbackDetails, string]> = [
   ["page", "Page"],
   ["template", "Template"],
   ["font", "Font"],
-  ["documentLanguage", "Resume language"],
+  ["documentLanguage", "Résumé language"],
 ];
 
 const TITLE_EXCERPT = 60;

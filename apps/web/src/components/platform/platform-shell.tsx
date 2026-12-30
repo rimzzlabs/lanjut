@@ -20,6 +20,7 @@ import { PlatformWindowSync } from "@/components/platform/platform-window-sync";
 import { ProfileConflictNotice } from "@/components/profile/profile-conflict-notice";
 import { ProfileSettings } from "@/components/profile/profile-settings";
 import { TourProvider } from "@/components/tour/tour-provider";
+import { registerUnloadWarning } from "@/lib/store/leave-guard-store";
 
 /** The chrome every platform page shares: sidebar, navbar, tours, feedback. */
 export function PlatformShell(props: PropsWithChildren) {
@@ -35,6 +36,8 @@ export function PlatformShell(props: PropsWithChildren) {
     window.addEventListener(APP_PAGE_EVENT, markNavigated);
     return () => window.removeEventListener(APP_PAGE_EVENT, markNavigated);
   }, []);
+
+  useEffect(() => registerUnloadWarning(), []);
 
   return (
     <TourProvider>

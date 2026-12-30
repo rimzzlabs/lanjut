@@ -4,7 +4,7 @@ import { ResumeDeleteCountdown } from "./platform-resume-delete-countdown";
 
 const UNDO_WINDOW_MS = 10_000;
 
-interface UndoMessages {
+export interface UndoMessages {
   deleted: string;
   undo: string;
 }
@@ -15,7 +15,14 @@ export async function deleteResumeWithUndo(id: string, messages: UndoMessages) {
   const store = useResumeStore.getState();
   const removed = await store.removeResume(id);
   if (!removed) return;
+  showDeleteUndo(messages, () => store.restoreResume(removed));
+}
 
+/** Says what went, with a countdown and a way back. */
+export function showDeleteUndo(
+  messages: UndoMessages,
+  restore: () => Promise<void>,
+): void {
   toast(messages.deleted, {
     duration: UNDO_WINDOW_MS,
     className: "resume-delete-toast",
@@ -23,7 +30,7 @@ export async function deleteResumeWithUndo(id: string, messages: UndoMessages) {
     action: {
       label: messages.undo,
       onClick: () => {
-        void store.restoreResume(removed);
+        void restore();
       },
     },
   });
