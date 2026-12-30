@@ -161,10 +161,17 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 - What is lost then: the last 1.5 seconds in a profile or in an application, and a text with an error in
   the code mode.
 
+## Known faults
+
+- A row that is dropped outside its list can hold the tour of the editor back.
+  The tour then starts later, and nothing is lost.
+
 ## Look and motion, left for later
 
 The person judges the look later, so this work stopped here:
 
+- In German, the label "Dokumentsprache" of the Styling tab breaks in the middle
+  of the word.
 - Springs: the sidebar mark, the pills, the tab indicator, page enter, moving
   cards, sheets, and accordions.
 - Smooth steps for a mouse wheel, and scrollbars that fade.
