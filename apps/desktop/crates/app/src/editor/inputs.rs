@@ -36,3 +36,18 @@ pub fn follow(inputs: &mut Inputs, resume: &Resume, window: &mut Window, cx: &mu
         true
     });
 }
+
+impl Editor {
+    /// The app shows another language. The fields take their words when they are
+    /// made, so they are made again. The résumé and its undo steps stay.
+    pub fn read_words_again(&mut self, cx: &mut Context<Self>) {
+        self.settle_code(cx);
+        self.inputs.clear();
+        self.document = None;
+        self.date_open = None;
+        self.let_go();
+        self.leave_page();
+        self.show_page(true, cx);
+        cx.notify();
+    }
+}

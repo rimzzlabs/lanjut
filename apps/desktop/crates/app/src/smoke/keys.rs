@@ -37,7 +37,7 @@ impl Smoke {
         found.ok_or_else(|| format!("{id} is not in the window"))
     }
 
-    fn is_open(&self, id: &str, cx: &mut AsyncApp) -> Check<bool> {
+    pub(super) fn is_open(&self, id: &str, cx: &mut AsyncApp) -> Check<bool> {
         Ok(self.place(id, cx)?.2)
     }
 

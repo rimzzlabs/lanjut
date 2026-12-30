@@ -60,7 +60,7 @@ impl Smoke {
         self.click(100.0, 868.0, cx).await?;
         ensure(self.settings(cx)?.0, "the settings did not open")?;
         for dark in [true, false] {
-            self.click(513.0, 683.0, cx).await?;
+            self.click(513.0, 647.0, cx).await?;
             let (open, is_dark, focus) = self.settings(cx)?;
             ensure(is_dark == dark, "the switch did not change the theme")?;
             ensure(open, "a change of the theme closed the settings")?;

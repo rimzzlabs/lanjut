@@ -99,6 +99,15 @@ impl Smoke {
         let (x, y, _) = self.place("languages-settings-language", cx)?;
         self.click(x, y, cx).await?;
         self.picture("menu-languages", cx)?;
+        self.key("escape", cx).await?;
+        self.still(cx).await?;
+        ensure(
+            !self.is_open("languages-settings-language", cx)?,
+            "Escape did not close the list of the languages",
+        )?;
+        let settings = self.update(cx, |this, _, cx| this.read(cx).settings_open)?;
+        ensure(settings, "Escape in the list closed the settings too")?;
+        self.key("enter", cx).await?;
         self.press_all(&["home", "down", "down", "down", "down", "enter"], cx)
             .await?;
         self.still(cx).await?;

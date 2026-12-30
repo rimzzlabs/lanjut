@@ -1,7 +1,6 @@
-//! A text field whose letters are those of the résumé page. The page draws
-//! them, and this tells where the caret and the selection are on it. The page
-//! comes from another thread, so its letters can be older than the text here.
-//! `Shift` leads from one to the other, and no key waits for the page.
+//! A text field whose letters are those of the résumé page, which draws them.
+//! The page comes from another thread, so its letters can be older than the text
+//! here. `Shift` leads from one to the other, and no key waits for the page.
 
 use std::ops::Range;
 use std::rc::Rc;
