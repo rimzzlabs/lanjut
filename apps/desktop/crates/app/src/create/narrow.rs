@@ -3,14 +3,12 @@
 //! every page of it in a drawer.
 
 use std::rc::Rc;
-use std::time::Duration;
 
 use gpui::{
-    AnyElement, Context, Div, FontWeight, InteractiveElement as _, IntoElement as _, KeyDownEvent,
-    ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    AnyElement, Context, CursorStyle, Div, FontWeight, InteractiveElement as _, IntoElement as _,
+    KeyDownEvent, MouseButton, ParentElement as _, StatefulInteractiveElement as _, Styled as _,
+    Window, div, prelude::FluentBuilder as _, px,
 };
-use gpui_base::motion::{Transition, transition};
 use gpui_component::{ActiveTheme as _, h_flex, scroll::ScrollableElement as _, v_flex};
 use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
 use lanjut_core::templates::Template;
@@ -18,24 +16,16 @@ use lanjut_core::words::fill;
 
 use super::CreateSheet;
 use super::Start;
+use super::slides::{GAP, Room};
 use crate::copy::{self, create as text};
 use crate::drawer::{self, Drawer};
+use crate::grab::{self, End};
 use crate::preview;
 use crate::sheet::sheet;
 use crate::ui::{self, Look};
 use crate::word::Word::Key;
 
-const GAP: f32 = 16.0;
 const PADDING: f32 = 16.0;
-
-/// How far the pages of the carousel are moved to the left, so that one of them
-/// is in the middle. The first and the last one stay at their edge.
-fn moved(index: usize, count: usize, slide: f32, view: f32) -> f32 {
-    let step = slide + GAP;
-    let whole = step.mul_add(count as f32, -GAP);
-    let middle = step.mul_add(index as f32, -(view - slide) / 2.0);
-    middle.clamp(0.0, (whole - view).max(0.0))
-}
 
 /// The page that a key of the carousel goes to.
 fn stepped(key: &str, at: usize, count: usize) -> Option<usize> {
@@ -80,13 +70,46 @@ impl CreateSheet {
         cx.notify();
     }
 
-    fn carousel(&self, window: &mut Window, cx: &mut Context<Self>) -> Div {
+    /// The pointer moves the pages. A press with no move is still a click.
+    fn take_pages(&self, window: &mut Window, cx: &mut Context<Self>) {
+        let from = window.mouse_position().x;
+        let (moves, ends) = (cx.entity(), cx.entity());
+        grab::start(
+            CursorStyle::ClosedHand,
+            grab::Start::Sideways(5.0),
+            move |at, _, cx| {
+                let now = cx.background_executor().now();
+                moves.update(cx, |this, cx| {
+                    this.slides.pull(from, at.x, now);
+                    cx.notify();
+                });
+            },
+            move |how, _, cx| {
+                let now = cx.background_executor().now();
+                ends.update(cx, |this, cx| {
+                    let next = this.slides.let_go(this.at(), how == End::Released, now);
+                    if next != this.at() {
+                        this.show_template(next, cx);
+                    }
+                    cx.notify();
+                });
+            },
+            window,
+            cx,
+        );
+    }
+
+    /// How far the pages are, for the smoke test.
+    pub const fn slid(&self) -> f32 {
+        self.slides.value()
+    }
+
+    fn carousel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let view = 2.0f32.mul_add(-PADDING, f32::from(window.viewport_size().width));
         let slide = (view + GAP).mul_add(5.0 / 6.0, -GAP);
         let (at, count) = (self.at(), Template::ALL.len());
-        let policy = Transition::new(Duration::from_millis(300));
-        let target = moved(at, count, slide, view);
-        let offset = transition("carousel", target, policy, window, cx);
+        let room = Room { view, slide, count };
+        let offset = self.slides.frame(at, room, window, cx);
         let slides = Template::ALL.into_iter().zip(&self.tiles).enumerate();
         let near = slides.filter(|(index, _)| index.abs_diff(at) < 3);
         let slides: Vec<_> = near
@@ -122,6 +145,10 @@ impl CreateSheet {
             .w_full()
             .h(px(slide * PAGE_HEIGHT / PAGE_WIDTH))
             .overflow_hidden()
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, window, cx| this.take_pages(window, cx)),
+            )
             .on_key_down(cx.listener(move |this, event: &KeyDownEvent, _, cx| {
                 if let Some(next) = stepped(&event.keystroke.key, this.at(), count) {
                     cx.stop_propagation();
@@ -173,7 +200,7 @@ impl CreateSheet {
         h_flex().justify_center().gap(px(4.0)).children(dots)
     }
 
-    fn template_page(&self, window: &mut Window, cx: &mut Context<Self>) -> Div {
+    fn template_page(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let about = copy::templates::description(self.template.id());
         v_flex()
             .gap(px(16.0))
@@ -200,7 +227,11 @@ impl CreateSheet {
     }
 
     /// The one column of a narrow window.
-    pub(super) fn narrow_body(&self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn narrow_body(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let step = if self.on_content {
             let first = self.pages.first().cloned();
             let page = first.filter(|_| self.resume().is_some()).map(|scene| {
@@ -296,10 +327,15 @@ mod tests {
 
     #[test]
     fn the_chosen_page_is_in_the_middle_and_the_ends_stay_at_the_edge() {
-        assert_eq!(moved(0, 5, 700.0, 868.0), 0.0);
-        assert_eq!(moved(2, 5, 700.0, 868.0), 1348.0);
-        assert_eq!(moved(4, 5, 700.0, 868.0), 2696.0);
-        assert_eq!(moved(0, 1, 700.0, 868.0), 0.0);
+        let room = |count| Room {
+            view: 868.0,
+            slide: 700.0,
+            count,
+        };
+        assert_eq!(room(5).moved(0), 0.0);
+        assert_eq!(room(5).moved(2), 1348.0);
+        assert_eq!(room(5).moved(4), 2696.0);
+        assert_eq!(room(1).moved(0), 0.0);
     }
 
     #[test]

@@ -3,6 +3,7 @@
 
 mod content;
 mod narrow;
+mod slides;
 
 use std::path::Path;
 use std::sync::Arc;
@@ -75,6 +76,7 @@ pub struct CreateSheet {
     zoomed: bool,
     layer: Layer,
     carousel: FocusHandle,
+    slides: slides::Slides,
 }
 
 impl EventEmitter<CreateEvent> for CreateSheet {}
@@ -105,6 +107,7 @@ impl CreateSheet {
             zoomed: false,
             layer: Layer::new(cx),
             carousel: cx.focus_handle(),
+            slides: slides::Slides::new(),
         };
         sheet.draw_tiles(cx);
         sheet.draw(cx);
