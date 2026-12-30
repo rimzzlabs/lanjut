@@ -271,7 +271,7 @@ impl StreamText<'_, '_> {
             return;
         }
         // A form costs more than its operators: it is unpacked each time.
-        if !self.page.reads.step(100) {
+        if !self.page.reads.step(2_000) {
             return;
         }
         let Some(content) = self.page.reads.decode(&form) else {
