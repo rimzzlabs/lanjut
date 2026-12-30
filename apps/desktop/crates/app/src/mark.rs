@@ -4,11 +4,12 @@
 //! is still on its way.
 
 use std::cell::Cell;
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{
-    App, Bounds, BoxShadow, Corners, ElementId, Hsla, IntoElement, Pixels, RenderOnce,
-    SpringConfig, Styled as _, Window, canvas, fill, point, px, size,
+    App, Bounds, BoxShadow, Corners, Div, ElementId, Global, Hsla, IntoElement, ParentElement as _,
+    Pixels, RenderOnce, SpringConfig, Styled as _, Window, canvas, div, fill, point, px, size,
 };
 
 use crate::motion;
@@ -21,8 +22,18 @@ pub struct At(Rc<Cell<Chosen>>);
 type Chosen = Option<(usize, Bounds<Pixels>)>;
 
 impl At {
-    /// Goes into the choice that is on. It fills the choice, which must be
-    /// `relative`.
+    /// A choice that is a button, with its mark behind the whole of it. A
+    /// button keeps its padding from what is put in it, so its place is taken
+    /// from around it.
+    pub fn around(&self, choice: Option<usize>, button: impl IntoElement) -> Div {
+        div()
+            .relative()
+            .child(button)
+            .children(choice.map(|choice| self.here(choice)))
+    }
+
+    /// Goes into the choice that is on. It fills the choice, which must be a
+    /// `relative` box, and not a button: see `around`.
     pub fn here(&self, choice: usize) -> impl IntoElement + use<> {
         let at = self.clone();
         canvas(
@@ -35,6 +46,12 @@ impl At {
         .size_full()
     }
 }
+
+/// Where each mark was drawn last. Only the smoke test keeps this.
+#[derive(Default)]
+pub struct Drawn(pub HashMap<String, Bounds<Pixels>>);
+
+impl Global for Drawn {}
 
 /// What a mark looks like.
 #[derive(Clone, Default)]
@@ -99,6 +116,7 @@ impl State {
 impl RenderOnce for Mark {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let (at, shape, spring) = (self.at, self.shape, self.spring);
+        let name = self.id.to_string();
         let state = window.use_keyed_state(self.id, cx, |_, _| State {
             choice: None,
             sides: [Moving::new(0.0, spring, 0.2); 4],
@@ -125,7 +143,11 @@ impl RenderOnce for Mark {
                 }
                 let corner = group.origin + point(px(sides[0]), px(sides[1]));
                 let whole = size(px(sides[2] - sides[0]), px(sides[3] - sides[1]));
-                paint(&shape, Bounds::new(corner, whole), window);
+                let bounds = Bounds::new(corner, whole);
+                if cx.has_global::<Drawn>() {
+                    cx.global_mut::<Drawn>().0.insert(name.clone(), bounds);
+                }
+                paint(&shape, bounds, window);
             },
         )
         .absolute()

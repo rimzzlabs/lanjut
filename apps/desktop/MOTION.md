@@ -17,17 +17,17 @@ row says "done" only when frame pictures of the hidden window were looked at.
 
 ## The window
 
-| What                  | Motion                                                        | State |
-| --------------------- | ------------------------------------------------------------- | ----- |
-| Start                 | The mark comes in, then travels to its place in the sidebar   | done  |
-| Start that fails      | The mark moves up, and the reason and the two buttons come in | done  |
-| Click or key at start | Goes to the end at once                                       | done  |
-| Light and dark        | All colors go over to the other theme                         | done  |
-| Language              | The new words fade in                                         | done  |
-| Mouse wheel           | Steps glide, add up, and turn around. A touchpad stays direct | done  |
-| Scrollbars            | They fade out at rest                                         | to do |
-| Sidebar mark          | Slides to the new page                                        | done  |
-| Sidebar fold          | The width goes to the new size                                | to do |
+| What                  | Motion                                                                                                                                                                                                                                  | State |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| Start                 | The tile and the two shapes of the mark come together, the name comes out letter by letter, then the tagline. A blue light breathes behind them. The three go to the sidebar as one group, and the first page builds itself around them | done  |
+| Start that fails      | The mark moves up, and the reason and the two buttons come in                                                                                                                                                                           | done  |
+| Click or key at start | Goes to the end at once                                                                                                                                                                                                                 | done  |
+| Light and dark        | All colors go over to the other theme                                                                                                                                                                                                   | done  |
+| Language              | The new words fade in                                                                                                                                                                                                                   | done  |
+| Mouse wheel           | Steps glide, add up, and turn around. A touchpad stays direct                                                                                                                                                                           | done  |
+| Scrollbars            | They fade out at rest                                                                                                                                                                                                                   | to do |
+| Sidebar mark          | Slides to the new page                                                                                                                                                                                                                  | done  |
+| Sidebar fold          | The width goes to the new size                                                                                                                                                                                                          | to do |
 
 ## Pages
 

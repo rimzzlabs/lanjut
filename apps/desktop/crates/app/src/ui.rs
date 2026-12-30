@@ -352,7 +352,7 @@ pub fn segmented(
         radius: 10.0,
         border: dark.then(|| cx.theme().input),
         shadows: if dark { Vec::new() } else { shadow_xs() },
-        is_line: false,
+        ..Shape::default()
     };
     h_flex()
         .relative()
@@ -365,7 +365,7 @@ pub fn segmented(
         .children(labels.iter().enumerate().map(|(index, label)| {
             let label: SharedString = (*label).into();
             let (on, pick) = (index == selected, pick.clone());
-            button((id, index), Look::Ghost, cx)
+            let item = button((id, index), Look::Ghost, cx)
                 .accessibility_label(label.clone())
                 .child(
                     content()
@@ -375,16 +375,16 @@ pub fn segmented(
                         })
                         .child(label),
                 )
-                .flex_grow(1.0)
-                .flex_shrink_0()
+                .w_full()
                 .min_w(px(36.0))
                 .h(px(30.0))
                 .rounded(px(10.0))
                 .toggled(on)
-                .relative()
-                .children(on.then(|| at.here(index)))
                 .bg(gpui::transparent_black())
-                .on_click(move |_, window, cx| pick(index, window, cx))
+                .on_click(move |_, window, cx| pick(index, window, cx));
+            at.around(on.then_some(index), item)
+                .flex_grow(1.0)
+                .flex_shrink_0()
         }))
 }
 

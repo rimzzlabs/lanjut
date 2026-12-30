@@ -36,6 +36,21 @@ pub fn frames() -> u64 {
     FRAMES.get()
 }
 
+/// The time that a motion has run, without the frames that came late.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Clock {
+    passed: Duration,
+    at: Option<Instant>,
+}
+
+impl Clock {
+    pub fn tick(&mut self, now: Instant) -> Duration {
+        let passed = now - self.at.replace(now).unwrap_or(now);
+        self.passed += passed.min(STEP.get());
+        self.passed
+    }
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct Moving {
     spring: SpringConfig,

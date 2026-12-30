@@ -1,29 +1,33 @@
-//! The first moment of the app. The mark of Lanjut comes in while the files
-//! are read, and then goes to its place in the sidebar as the first page shows
-//! behind it. When the app cannot start, this window says why.
+//! The first moment of the app. The mark, the name, and the tagline of Lanjut
+//! come in while the files are read, and then go to their places in the
+//! sidebar as the first page builds itself around them. When the app cannot start, this window says why.
 
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 
 use gpui::{
-    AnyElement, App, AppContext as _, Bounds, Context, Entity, Global, Image, ImageFormat,
-    InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Render, Size, Styled as _,
-    Window, canvas, deferred, div, img, prelude::FluentBuilder as _, px,
+    AnyElement, App, AppContext as _, Bounds, Context, Div, Entity, Global, Image, ImageFormat,
+    InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Render, Styled as _,
+    Subscription, Window, canvas, deferred, div, img, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::store::Store;
 
 use crate::copy::window as text;
-use crate::motion;
-use crate::moving::{Moving, ask_frame};
+use crate::motion::{self, BEAT};
+use crate::moving::{Clock, ask_frame};
 use crate::theme::{self, Choice};
 use crate::ui::{self, Look};
 use crate::workspace::Workspace;
 use crate::{placement, titlebar};
 
+mod stage;
+
+use self::stage::{Parts, Time};
+
 static LOGO: &[u8] = include_bytes!("../../../../web/public/favicon.svg");
-/// How large the mark is before it comes in, and when it is there.
-const SMALL: f32 = 72.0;
+/// The mark over the reason why the app cannot start.
 const LARGE: f32 = 96.0;
 /// The splash is over the menus, and the tours, of the page behind it.
 const OVER_ALL: usize = titlebar::ON_TOP + 1;
@@ -32,29 +36,77 @@ pub fn logo() -> Arc<Image> {
     Arc::new(Image::from_bytes(ImageFormat::Svg, LOGO.to_vec()))
 }
 
-/// Where the mark lies in the sidebar, and whether it is still on its way.
+/// The parts of the splash that have a place in the sidebar.
+#[derive(Clone, Copy, Debug)]
+pub enum Part {
+    Mark,
+    Name,
+    Tagline,
+}
+
+/// Where the parts lie in the sidebar.
+#[derive(Clone, Copy, Debug, Default)]
+struct Homes {
+    mark: Option<Bounds<Pixels>>,
+    name: Option<Bounds<Pixels>>,
+    tagline: Option<Bounds<Pixels>>,
+}
+
 #[derive(Default)]
 struct Home {
-    bounds: Option<Bounds<Pixels>>,
+    homes: Homes,
+    /// The parts are still on their way, so their places stay empty.
     away: bool,
+    /// How long the first page has been building itself.
+    arriving: Option<Duration>,
 }
 
 impl Global for Home {}
 
-/// The mark in the sidebar. Its place stays empty until the splash is over.
-pub fn home(mark: impl IntoElement, cx: &App) -> impl IntoElement {
+/// A part in the sidebar. Its place stays empty until the splash is over.
+pub fn home(part: Part, content: impl IntoElement, cx: &App) -> Div {
     let away = cx.try_global::<Home>().is_some_and(|home| home.away);
     let place = canvas(
-        |bounds, _, cx: &mut App| cx.default_global::<Home>().bounds = Some(bounds),
+        move |bounds, _, cx: &mut App| {
+            let homes = &mut cx.default_global::<Home>().homes;
+            let home = match part {
+                Part::Mark => &mut homes.mark,
+                Part::Name => &mut homes.name,
+                Part::Tagline => &mut homes.tagline,
+            };
+            *home = Some(bounds);
+        },
         |_, (), _, _| {},
     );
     div()
         .relative()
-        .flex_none()
         .when(away, |this| {
-            this.opacity(0.0).child(place.absolute().size_full())
+            this.opacity(0.0)
+                .child(place.absolute().top_0().left_0().size_full())
         })
-        .child(mark)
+        .child(content)
+}
+
+/// Whether the first page still builds itself.
+pub fn is_arriving(cx: &App) -> bool {
+    cx.try_global::<Home>()
+        .is_some_and(|home| home.arriving.is_some())
+}
+
+/// How far a part of the first page rises as it comes in.
+const RISE: f32 = 12.0;
+/// The parts after this one come in together with it.
+const LAST: u32 = 10;
+
+/// A part of the first page, which comes in as the splash goes. `order` is its
+/// place in the row of those that do. After that it is only itself.
+pub fn rise<E: gpui::Styled>(part: E, order: usize, cx: &App) -> E {
+    let arriving = cx.try_global::<Home>().and_then(|home| home.arriving);
+    let Some(passed) = arriving else { return part };
+    let order = u32::try_from(order).unwrap_or(LAST).min(LAST);
+    let share = motion::at(motion::PAGE, passed.saturating_sub(BEAT * order));
+    let off = motion::distance(RISE, share, cx).round();
+    part.relative().top(px(off)).opacity(share)
 }
 
 enum Phase {
@@ -67,14 +119,21 @@ enum Phase {
     Over(Entity<Workspace>),
 }
 
+/// A time after which every part is where it belongs.
+const LONG: Duration = Duration::from_secs(60);
+
 pub struct Splash {
     folder: Option<PathBuf>,
     logo: Arc<Image>,
     phase: Phase,
-    come: Moving,
-    go: Moving,
+    parts: Parts,
+    time: Time,
+    come: Clock,
+    go: Clock,
     /// The person pressed a key or a button, and does not want to wait.
     hurry: bool,
+    /// Nothing in the splash has the focus, so it hears the keys from here.
+    _keys: Subscription,
 }
 
 /// What a start needs, or why it cannot go on.
@@ -97,16 +156,22 @@ impl Splash {
             saved(motion::SETTING).map_or_else(motion::Choice::default, motion::Choice::parse);
         theme::apply(choice, window, cx);
         motion::apply(moves, cx);
-        cx.default_global::<Home>().away = !cx.reduce_motion();
+        let home = Home {
+            away: !cx.reduce_motion(),
+            ..Home::default()
+        };
+        cx.set_global(home);
         let mut splash = Self {
             folder,
             logo: logo(),
             phase: Phase::Loading(None),
-            come: Moving::new(0.0, motion::ENTRANCE, 0.02),
-            go: Moving::new(0.0, motion::PAPER, 0.001),
+            parts: Parts::new(),
+            time: Time::default(),
+            come: Clock::default(),
+            go: Clock::default(),
             hurry: false,
+            _keys: cx.observe_keystrokes(|this, _, _, cx| this.hurry(cx)),
         };
-        splash.come.to(1.0);
         splash.read(opened, window, cx);
         splash
     }
@@ -171,68 +236,46 @@ impl Splash {
         matches!(self.phase, Phase::Over(_))
     }
 
-    /// Moves the mark on by one frame.
+    /// Moves the splash on by one frame.
     fn step(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let now = cx.background_executor().now();
-        if self.hurry || cx.reduce_motion() {
-            self.come.finish();
-        }
-        self.come.step(now);
-        let rests = self.come.rests();
+        self.time.here = if self.hurry || cx.reduce_motion() {
+            LONG
+        } else {
+            self.come.tick(now)
+        };
         match &self.phase {
             Phase::Loading(store) => {
-                if rests && store.is_some() {
+                if self.time.is_ready() && store.is_some() {
                     cx.defer_in(window, Self::start);
                 }
             }
             Phase::Leaving(workspace) => {
                 // The first frame of the page is behind the splash. Then the
-                // place of the mark is known.
-                if self.go.target() > 0.0 {
-                    self.go.step(now);
-                }
-                self.go.to(1.0);
-                if self.hurry {
-                    self.go.finish();
-                }
-                if self.go.rests() {
+                // places of the parts are known.
+                let first = self.time.leaving.is_none();
+                let leaving = if self.hurry && !first {
+                    LONG
+                } else {
+                    self.go.tick(now)
+                };
+                self.time.leaving = Some(leaving);
+                let still = cx.reduce_motion();
+                let last = leaving.saturating_sub(BEAT * LAST);
+                let is_over =
+                    self.time.go() >= 1.0 && (still || motion::at(motion::PAGE, last) >= 1.0);
+                let home = cx.default_global::<Home>();
+                home.arriving = (!is_over && !still).then_some(leaving);
+                if is_over {
                     self.phase = Phase::Over(workspace.clone());
                     cx.default_global::<Home>().away = false;
                 }
-                // The place of the mark in the sidebar is drawn once more.
-                return ask_frame(window);
             }
-            Phase::Failed(_) | Phase::Over(_) => {}
+            Phase::Failed(_) | Phase::Over(_) => return,
         }
-        if !rests {
-            ask_frame(window);
-        }
-    }
-
-    /// The mark, in the middle of the window or on its way to the sidebar.
-    fn mark(&self, room: Size<Pixels>, cx: &App) -> impl IntoElement {
-        let (come, go) = (self.come.value(), self.go.value());
-        let mix = |from: f32, to: f32, share: f32| (to - from).mul_add(share, from);
-        let large = mix(SMALL, LARGE, come);
-        let middle = |room: Pixels| (f32::from(room) - large) / 2.0;
-        let (mut left, mut top, mut size) = (middle(room.width), middle(room.height), large);
-        let mut shown = (come * 1.6).clamp(0.0, 1.0);
-        let home = cx.try_global::<Home>().and_then(|home| home.bounds);
-        match home.filter(|_| go > 0.0 && !cx.reduce_motion()) {
-            Some(home) => {
-                left = mix(left, home.left().into(), go);
-                top = mix(top, home.top().into(), go);
-                size = mix(size, home.size.width.into(), go);
-            }
-            // A narrow window has no sidebar for it to go to.
-            None => shown *= (1.0 - go).clamp(0.0, 1.0),
-        }
-        img(self.logo.clone())
-            .absolute()
-            .left(px(left))
-            .top(px(top))
-            .size(px(size))
-            .opacity(shown)
+        // The light goes on for as long as the start takes. The places in the
+        // sidebar are drawn once more when it is over.
+        ask_frame(window);
     }
 
     fn failure(&self, reason: &str, cx: &mut Context<Self>) -> AnyElement {
@@ -276,6 +319,9 @@ impl Splash {
 impl Render for Splash {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.step(window, cx);
+        if matches!(self.phase, Phase::Loading(_)) {
+            theme::step(window, cx);
+        }
         let whole = div().relative().size_full();
         if let Phase::Over(workspace) = &self.phase {
             return whole.child(workspace.clone());
@@ -288,15 +334,14 @@ impl Render for Splash {
                 .child(self.failure(reason, cx))
                 .child(titlebar::layer(true, window, cx));
         }
-        let mark = self.mark(window.viewport_size(), cx);
-        let whole = whole
-            .capture_any_mouse_down(cx.listener(|this, _, _, cx| this.hurry(cx)))
-            .capture_key_down(cx.listener(|this, _, _, cx| this.hurry(cx)));
+        let homes = cx.default_global::<Home>().homes;
+        let stage = stage::draw(&self.parts, self.time, homes, window, cx);
+        let whole = whole.capture_any_mouse_down(cx.listener(|this, _, _, cx| this.hurry(cx)));
         let Phase::Leaving(workspace) = &self.phase else {
-            return whole.child(mark).child(titlebar::layer(true, window, cx));
+            return whole.child(stage).child(titlebar::layer(true, window, cx));
         };
         // The page is there before the mark, and answers at once.
-        let veil = (1.0 - self.go.value() * 1.5).clamp(0.0, 1.0);
+        let veil = (1.0 - self.time.go() * 1.6).clamp(0.0, 1.0);
         let splash = div()
             .absolute()
             .top_0()
@@ -309,7 +354,7 @@ impl Render for Splash {
                     .bg(cx.theme().background)
                     .opacity(veil),
             )
-            .child(mark);
+            .child(stage);
         whole
             .child(workspace.clone())
             .child(deferred(splash).with_priority(OVER_ALL))

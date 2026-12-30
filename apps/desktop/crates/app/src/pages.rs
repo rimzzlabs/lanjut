@@ -7,8 +7,8 @@ use gpui::{
 
 use crate::flight::{self, Place, Way};
 use crate::passage::From;
-use crate::theme;
 use crate::workspace::{Page, Workspace};
+use crate::{splash, theme};
 
 impl Page {
     /// Its place in the sidebar, from the top.
@@ -154,7 +154,9 @@ impl Workspace {
             _ => {
                 self.library.update(cx, |library, _| library.set_room(room));
                 // While it is still, nothing in it is drawn again.
-                if still && !flight::is_busy(cx) && !theme::is_turning(cx) {
+                let changes =
+                    flight::is_busy(cx) || theme::is_turning(cx) || splash::is_arriving(cx);
+                if still && !changes {
                     let size = StyleRefinement::default().size_full();
                     whole.child(self.library.clone().cached(size))
                 } else {

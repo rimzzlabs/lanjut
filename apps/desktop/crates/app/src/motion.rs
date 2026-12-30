@@ -6,7 +6,10 @@
 
 use std::time::Duration;
 
-use gpui::{App, Div, ElementId, ParentElement as _, SpringConfig, Styled as _, Window, div, px};
+use gpui::{
+    App, Div, ElementId, ParentElement as _, SpringConfig, SpringState, Styled as _, Window, div,
+    px,
+};
 use gpui_base::motion::{ReducedMotion, Transition, transition};
 
 use crate::copy::preferences as text;
@@ -85,6 +88,27 @@ pub const PAPER: SpringConfig = SpringConfig::new(484.0, 44.0, 1.0);
 
 /// The mark of Lanjut as the app starts. It goes a little too far, and back.
 pub const ENTRANCE: SpringConfig = SpringConfig::new(420.0, 28.0, 1.0);
+
+/// Between two things that come one shortly after the other: the parts of the
+/// mark, the letters of the name, and the cards of the first page.
+pub const BEAT: Duration = Duration::from_millis(35);
+/// One breath of the light behind the mark, while a start takes long.
+pub const BREATH: Duration = Duration::from_millis(1600);
+
+/// How far a spring from 0 to 1 is after a time. For what follows a clock and
+/// never turns around.
+pub fn at(spring: SpringConfig, passed: Duration) -> f32 {
+    let still = SpringState {
+        position: 0.0,
+        velocity: 0.0,
+    };
+    let now = spring.step(still, 1.0, passed.as_secs_f32());
+    if spring.is_settled(now, 1.0, 0.001) {
+        1.0
+    } else {
+        now.position
+    }
+}
 
 /// Hover, press, and a page that comes in.
 pub const TOUCH: Duration = Duration::from_millis(120);

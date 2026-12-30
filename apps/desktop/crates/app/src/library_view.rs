@@ -27,6 +27,7 @@ use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
 use crate::menu::{self, Menu, Row};
 use crate::sheet::sheet;
 use crate::shell::BAR;
+use crate::splash;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -359,8 +360,9 @@ impl LibraryView {
         let is_latest = |resume: &Resume| Some(&resume.id) == latest.as_ref();
         if self.list {
             let mut list = v_flex().mx(px(-8.0)).gap(px(4.0));
-            for resume in &found {
-                list = list.child(self.list_item(resume, is_latest(resume), cx));
+            for (index, resume) in found.iter().enumerate() {
+                let item = self.list_item(resume, is_latest(resume), cx);
+                list = list.child(splash::rise(div().w_full(), 2 + index, cx).child(item));
             }
             return list.into_any_element();
         }
@@ -378,7 +380,9 @@ impl LibraryView {
             let at = (index / count) as f32 * row;
             let near = at + row > top - view && at < top + view * 2.0;
             grid = grid.child(if near {
-                self.grid_item(resume, is_latest(resume), cx)
+                let item = self.grid_item(resume, is_latest(resume), cx);
+                splash::rise(div().w_full(), 2 + index, cx)
+                    .child(item)
                     .into_any_element()
             } else {
                 div().h(px(row - 40.0)).into_any_element()
@@ -453,11 +457,13 @@ impl Render for LibraryView {
                 )
                 .into_any_element()
         } else if resumes.is_empty() {
-            self.empty(cx).into_any_element()
+            splash::rise(div().w_full(), 2, cx)
+                .child(self.empty(cx))
+                .into_any_element()
         } else {
             v_flex()
                 .gap(px(GAP))
-                .child(self.toolbar(cx))
+                .child(splash::rise(div().w_full(), 1, cx).child(self.toolbar(cx)))
                 .child({
                     let view = moving::entrance("grid-or-list", &self.list, false, window, cx);
                     let off = motion::distance(8.0, view.share(), cx);
@@ -478,7 +484,7 @@ impl Render for LibraryView {
             .children(self.bad_files(cx))
             .child(body)
             .child(div().flex_1())
-            .child(Self::thanks(cx));
+            .child(splash::rise(div().w_full(), 8, cx).child(Self::thanks(cx)));
         div()
             .id("library")
             .size_full()

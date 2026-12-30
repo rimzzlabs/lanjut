@@ -22,13 +22,18 @@ use crate::mark::{At, Mark, Shape};
 use crate::motion::Side;
 use crate::popup::Popup;
 use crate::profiles::Mode;
+use crate::splash::{self, Part};
 use crate::theme::{self, Choice};
 use crate::titlebar::{self, BUTTONS};
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::workspace::{Page, Sheet, Workspace};
-use crate::{icons, links, splash};
+use crate::{icons, links};
+
+/// The sizes of the name and the tagline beside the mark.
+pub const NAME: f32 = 14.0;
+pub const TAGLINE: f32 = 12.0;
 
 const RAIL: f32 = 48.0;
 pub const BAR: f32 = 52.0;
@@ -70,12 +75,24 @@ impl Workspace {
         id: &'static str,
         icon: &str,
         label: Word,
-        active: Option<&At>,
+        active: (&At, bool),
+        act: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
+        let (at, on) = active;
+        let row = self.nav_row(id, icon, label, on, act, cx);
+        at.around(on.then_some(self.page as usize), row)
+    }
+
+    fn nav_row(
+        &self,
+        id: &'static str,
+        icon: &str,
+        label: Word,
+        active: bool,
         act: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
         cx: &mut Context<Self>,
     ) -> Button {
-        let mark = active.map(|at| at.here(self.page as usize));
-        let active = active.is_some();
         let ink = if active {
             cx.theme().link
         } else {
@@ -96,8 +113,6 @@ impl Workspace {
             .toggled(active)
             .when(self.folded, |this| this.tooltip(label))
             .bg(gpui::transparent_black())
-            .relative()
-            .children(mark)
             .child(
                 ui::content()
                     .w_full()
@@ -110,11 +125,11 @@ impl Workspace {
 
     /// Starts the tour of the page, as on the web.
     fn guide_item(&self, window: &Window, cx: &mut Context<Self>) -> Button {
-        let item = self.nav_item(
+        let item = self.nav_row(
             "nav-guide",
             "question",
             text::GUIDE,
-            None,
+            false,
             |this, _, window, cx| this.replay_tour(window, cx),
             cx,
         );
@@ -138,11 +153,12 @@ impl Workspace {
         let colors = theme::extra(cx);
         let library = matches!(self.page, Page::Library | Page::Editor);
         let at = At::default();
-        let on = |is_on: bool| is_on.then_some(&at);
+        let on = |is_on: bool| (&at, is_on);
         let mark = Shape {
             color: colors.sidebar_mark,
             radius: ui::RADIUS_MD,
-            shadows: ui::shadow_xs(),
+            // Its ring and its shadow never show on the web, where the button
+            // cuts them off.
             ..Shape::default()
         };
         let brand = h_flex()
@@ -152,17 +168,23 @@ impl Workspace {
             .flex_none()
             .px(px(if self.folded { 10.0 } else { 8.0 }))
             .gap(px(8.0))
-            .child(splash::home(img(self.logo.clone()).size(px(28.0)), cx))
+            .child(splash::home(Part::Mark, img(self.logo.clone()).size(px(28.0)), cx).flex_none())
             .when(!self.folded, |this| {
                 this.child(
                     v_flex()
                         .min_w_0()
-                        .child(ui::brand(copy::APP, 14.0).line_height(px(17.5)))
-                        .child(
-                            ui::muted(text::TAGLINE, 12.0, cx)
+                        .child(splash::home(
+                            Part::Name,
+                            ui::brand(copy::APP, NAME).line_height(px(17.5)),
+                            cx,
+                        ))
+                        .child(splash::home(
+                            Part::Tagline,
+                            ui::muted(text::TAGLINE, TAGLINE, cx)
                                 .line_height(px(15.0))
                                 .truncate(),
-                        ),
+                            cx,
+                        )),
                 )
             });
         let pages = self.nav_group(text::PAGES, cx).child(self.nav_item(
@@ -212,12 +234,19 @@ impl Workspace {
                     .flex_1()
                     .min_h_0()
                     .pt(px(8.0))
-                    .child(Mark::new("page-mark", &at, mark))
+                    .child(
+                        splash::rise(div(), 4, cx)
+                            .absolute()
+                            .top_0()
+                            .left_0()
+                            .size_full()
+                            .child(Mark::new("page-mark", &at, mark)),
+                    )
                     .gap(px(8.0))
-                    .child(tours::marked(Spot::Nav, pages))
-                    .child(other),
+                    .child(tours::marked(Spot::Nav, splash::rise(pages, 4, cx)))
+                    .child(splash::rise(other, 5, cx)),
             )
-            .child(div().p(px(8.0)).child(self.settings(cx)))
+            .child(splash::rise(div().p(px(8.0)), 6, cx).child(self.settings(cx)))
     }
 
     /// The line between the sidebar and the page. A drag changes the width.
