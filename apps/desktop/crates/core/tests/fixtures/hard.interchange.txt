@@ -1,0 +1,180 @@
+{
+  "format": "lanjut-resume",
+  "version": 1,
+  "title": "Hard \"case\" \\ résumé",
+  "template": "elok",
+  "language": "fr",
+  "showIcons": false,
+  "sectionSpacing": -4,
+  "font": "eb-garamond",
+  "letterSpacing": 0.25,
+  "lineHeight": 1.55,
+  "nameScale": 1.1,
+  "titleScale": 0.9,
+  "bodyScale": 1.05,
+  "colors": {
+    "name": "#1e3a8a",
+    "heading": "#0f766e",
+    "rule": "#b91c1c"
+  },
+  "contactLabels": {
+    "email": "Write to me"
+  },
+  "header": {
+    "firstName": "Zoë",
+    "lastName": "O'Neill-Núñez",
+    "jobTitle": "R&D <Lead>",
+    "email": "zoe@example.com",
+    "phone": "+33 6 12 34 56 78",
+    "city": "Paris",
+    "province": "",
+    "country": "France",
+    "links": [
+      {
+        "platform": "orcid",
+        "url": "orcid.org/0000-0001"
+      },
+      {
+        "platform": "website",
+        "url": "https://zoe.example.com",
+        "label": "Portfolio"
+      }
+    ]
+  },
+  "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAGElEQVR42mNgiDoBQnJRJ4CIwSbqBBABAEeRB4HFfUVAAAAAAElFTkSuQmCC",
+  "photoSize": 72,
+  "photoRadius": 50,
+  "photoAlign": "center",
+  "sections": [
+    {
+      "type": "summary",
+      "title": "Synthèse",
+      "hidden": false,
+      "body": "Text with \\* stars, \\[brackets\\], a \\\\ slash and **bold**  *italic*[***bold italic link***](https://example.com/a(b\\)c)\n\n\\- not a list\n\n1\\. not a list either\n\nunsafe stays text"
+    },
+    {
+      "type": "custom",
+      "variant": "list",
+      "title": "Awards",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Best paper",
+          "subtitle": "ICML",
+          "startDate": "Aug 2024",
+          "endDate": "",
+          "description": "1. First\n2. **Second** item"
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "title": "Compétences",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "Rust",
+          "level": "Expert"
+        },
+        {
+          "name": "",
+          "level": ""
+        }
+      ],
+      "columns": 1,
+      "showProficiency": false
+    },
+    {
+      "type": "experience",
+      "title": "Expérience",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Old job",
+          "company": "First",
+          "location": "",
+          "companyContext": "",
+          "website": "",
+          "startDate": "Feb 2010",
+          "endDate": "2012",
+          "description": ""
+        },
+        {
+          "title": "New job",
+          "company": "",
+          "location": "Lyon",
+          "companyContext": "A company",
+          "website": "http://new.example.com",
+          "startDate": "Aug 2020",
+          "endDate": "Present",
+          "description": "- Did\n\nAfter"
+        }
+      ]
+    },
+    {
+      "type": "custom",
+      "variant": "rich",
+      "title": "Hobbies",
+      "hidden": false,
+      "body": "Climbing 🧗 and 山登り"
+    },
+    {
+      "type": "languages",
+      "title": "Langues",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "Français",
+          "level": "Native"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    },
+    {
+      "type": "education",
+      "title": "Formation",
+      "hidden": true,
+      "entries": [
+        {
+          "institution": "Sorbonne",
+          "degree": "PhD",
+          "location": "Paris",
+          "startDate": "2014",
+          "endDate": "2018",
+          "details": "Hidden"
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "title": "Projets",
+      "hidden": false,
+      "entries": []
+    },
+    {
+      "type": "organizations",
+      "title": "Associations",
+      "hidden": false,
+      "entries": []
+    },
+    {
+      "type": "certifications",
+      "title": "Certifications",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "Cert",
+          "issuer": "",
+          "url": ""
+        }
+      ]
+    },
+    {
+      "type": "internship",
+      "title": "Stage",
+      "hidden": false,
+      "entries": []
+    }
+  ]
+}

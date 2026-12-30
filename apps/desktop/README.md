@@ -1,0 +1,100 @@
+# Lanjut for Windows
+
+The native desktop app, in Rust with [GPUI](https://www.gpui.rs/). It has no webview, and it needs no
+account. It makes one network call: a feedback report goes to lanjut.org when the person presses Send,
+never with the text of a résumé. It is not released yet: there is no signed build and no download.
+
+## What works
+
+- The library: create a résumé from a sample or a blank page, rename, duplicate, export, and delete
+  after a question.
+- The editor, laid out as in the web app: a tab for each open résumé, the page on a desk with the
+  readiness meter, undo, redo, and the section order, and a side panel with Content, Layout, Styling,
+  and Document. The person can set the photo, the links, colors, fonts, sizes, spacing, and contact
+  labels. Undo and redo go through every change of the document (Ctrl+Z, Ctrl+Y).
+- Rich text shows as it prints, with bold, italic, lists, and links.
+- The live A4 preview, in all 20 templates of the web app. A résumé with a template that this app does
+  not know keeps its template id, shows in Awal, and says so.
+- The template page: the looks of the web gallery by field of work, one of them at full size on the
+  sample person or on a saved résumé, and a button that gives a new or a saved résumé that look.
+- Import of a PDF, of the web app's JSON or YAML file, and of a profile backup. Text of a PDF that finds
+  no place stays beside the résumé until the person dismisses it. Export to PDF, `.docx`, plain text,
+  JSON, and YAML.
+- Editing on the page: from a window of 1280 px, a click on a printed text puts the caret there. Dates
+  and levels open a list, and contacts open their fields.
+- The code mode: the open résumé as Markdown, YAML, or JSON, beside its page. Developer mode in the
+  preferences adds the switch to the editor.
+- Two running copies of the app: one of them edits a résumé or a profile at a time, and the other one
+  offers "Edit here".
+- Cover letters for each résumé, in the editor and on the page, with their downloads.
+- Profiles with their backup, and the job tracker with its keyword match.
+- A light and a dark theme.
+- A UI size from 80 to 200 percent, like the zoom of a browser: in Settings, in Preferences,
+  with Ctrl and plus, minus, or 0, and with Ctrl and the wheel. Automatic goes by the screen:
+  100 percent up to 1920 by 1080, 128 at 2560 by 1440, and at most 150. It adds less to a scale
+  of Windows, and nothing from 150 percent on.
+- Its own title bar, a window that remembers its size and place, and motion for each page change
+  (`MOTION.md` lists what moves and what does not yet).
+- Guided tours of the library, the templates, and the editor.
+- The seven languages of the web app, for the interface and for each résumé on its own. The first
+  start takes the first language of Windows that the app has. The words come from
+  `packages/i18n/messages` at build time. Texts that only this app has are in English, such as the
+  answers after a feedback report was sent.
+
+## Build and run
+
+Install [rustup](https://rustup.rs) and the Visual Studio C++ build tools with a Windows SDK. rustup
+reads the pinned version from `rust-toolchain.toml`. Run these in `apps/desktop`:
+
+| Command                                                 | What it does                                             |
+| ------------------------------------------------------- | -------------------------------------------------------- |
+| `cargo run`                                             | Build and open the app                                   |
+| `cargo build --release`                                 | Build `target/release/lanjut.exe`                        |
+| `cargo test --workspace`                                | Run the tests                                            |
+| `cargo clippy --workspace --all-targets -- -D warnings` | Lint                                                     |
+| `lanjut.exe --smoke-test`                               | Check the main flows in hidden windows, then exit        |
+| `lanjut.exe --smoke-test=words`                         | Check one part only. `src/smoke.rs` names the parts      |
+| `lanjut.exe --ui-size=128 --smoke-test=words`           | Check a part at another UI size                          |
+| `lanjut.exe --measure`                                  | Print the frame times of the main flows                  |
+| `scripts/install.ps1`                                   | Install the release build for the current user, unsigned |
+
+moon does not run these tasks, and CI does not build this app yet.
+
+## Where the data is
+
+Each résumé is a JSON file in `%APPDATA%\Lanjut\resumes`. It is the web app's document with the same
+`schemaVersion`. Set `LANJUT_DATA_DIR` to use another folder.
+
+- Fields that the app does not know stay in the file.
+- A file that is damaged, or that a newer version wrote, stays as it is. The library lists it.
+- A save replaces the file in one step, and only when nobody else changed it since it was read.
+
+## The two crates
+
+- `crates/core`: the document, storage, interchange, layout, and exports. It has no window code.
+- `crates/app`: the window. All the copy of the interface is in `src/copy.rs` and
+  `src/copy/`.
+
+The layout gives a list of marks for each page (`scene.rs`). The preview and the PDF draw the same
+marks, so they cannot differ. For the edits on the page, the layout also tells the place in the
+document of each printed line (`spot.rs`). That adds no mark.
+
+## Keep it in step with the web app
+
+`crates/core` mirrors `packages/resume/src`. After a change there, write the fixtures again from the
+repo root and run the tests:
+
+```bash
+bun apps/desktop/scripts/generate-fixtures.ts
+bun apps/desktop/scripts/generate-parity-fixtures.ts
+bun apps/desktop/scripts/generate-search-fixtures.ts
+bun apps/desktop/scripts/generate-letter-fixtures.ts
+bun apps/desktop/scripts/generate-letter-page-fixtures.ts
+bun apps/desktop/scripts/generate-interface.ts
+bun apps/desktop/scripts/generate-moments.ts
+npx biome check --write apps/desktop
+```
+
+The fixtures are the web code's own output, so a test fails where the two differ. A higher
+`CURRENT_SCHEMA_VERSION` needs the same step in `crates/core`, which has no migration ladder yet: it
+refuses a document from before version 28.

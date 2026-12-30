@@ -1,0 +1,247 @@
+{
+  "format": "lanjut-resume",
+  "version": 1,
+  "title": "Untitled résumé",
+  "template": "awal",
+  "language": "de",
+  "showIcons": true,
+  "sectionSpacing": 0,
+  "letterSpacing": 0,
+  "header": {
+    "firstName": "Lena",
+    "lastName": "Schneider",
+    "jobTitle": "Softwareentwicklerin",
+    "email": "lena.schneider@example.com",
+    "phone": "+4915112345678",
+    "city": "Berlin",
+    "province": "Berlin",
+    "country": "Deutschland",
+    "links": [
+      {
+        "platform": "website",
+        "url": "lenaschneider.dev"
+      },
+      {
+        "platform": "linkedin",
+        "url": "linkedin.com/in/lenaschneider"
+      },
+      {
+        "platform": "github",
+        "url": "github.com/lenaschneider"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "type": "summary",
+      "title": "Profil",
+      "hidden": false,
+      "body": "Softwareentwicklerin mit **über 8 Jahren** Erfahrung in der Entwicklung zuverlässiger Webdienste und Anwendungen für Fintech und SaaS. Fundierte Kenntnisse in **TypeScript**, **Go** und PostgreSQL, mit Fokus auf *Systemzuverlässigkeit* und messbare Ergebnisse. Erfahren in der Leitung von Projekten von der Idee bis zum Betrieb und in der Begleitung von Teams."
+    },
+    {
+      "type": "experience",
+      "title": "Berufserfahrung",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Senior-Softwareentwicklerin",
+          "company": "Acme Corp",
+          "location": "Berlin, Deutschland",
+          "companyContext": "B2B-Zahlungsplattform für 2 Millionen Händler",
+          "website": "acme.example.com",
+          "startDate": "Mar 2022",
+          "endDate": "Present",
+          "description": "- Leitung der Migration eines Monolithen mit 200.000 Codezeilen zu typisierten Diensten, mit einem Rückgang der Produktionsstörungen um **40 %**.\n- Entwurf der Pipeline zum Zahlungsabgleich, mit einer Genauigkeit von **99,99 %** in jedem Abrechnungszyklus.\n- Senkung der p95-Latenz der API um **55 %** durch Abfrageoptimierung und Caching, von 480 ms auf **210 ms**.\n- Entwicklung eines Echtzeit-Ereignisdienstes auf Basis von Kafka, der Dashboards für **12.000** wöchentlich aktive Nutzer speist.\n- Pflege von [pg-jobs](https://github.com/lenaschneider/pg-jobs), einer Open-Source-Job-Queue für PostgreSQL mit **über 2.000 Sternen**.\n- Mentoring von vier Entwicklern und Festlegung der Teamstandards für Code-Reviews, Tests und Deployments."
+        },
+        {
+          "title": "Softwareentwicklerin",
+          "company": "Globex",
+          "location": "Remote",
+          "companyContext": "",
+          "website": "globex.example.com",
+          "startDate": "Jul 2018",
+          "endDate": "Feb 2022",
+          "description": "- Entwicklung der Reporting-API hinter dem Analyse-Dashboard für Kunden, genutzt von **12.000** wöchentlich aktiven Nutzern.\n- Einführung von CI-Pipelines und gemeinsamen Service-Vorlagen, mit rund **30 %** schnelleren Feature-Releases.\n- Einbindung von Feature-Flags und A/B-Tests (GrowthBook), sodass jede Änderung schrittweise und messbar ausgerollt wurde.\n- Steigerung der Verfügbarkeit kritischer Dienste auf **99,95 %** mit Health-Checks, Wiederholungsversuchen und Bereitschafts-Handbüchern."
+        },
+        {
+          "title": "Junior-Softwareentwicklerin",
+          "company": "Initech",
+          "location": "Hamburg, Deutschland",
+          "companyContext": "",
+          "website": "initech.example.com",
+          "startDate": "Aug 2016",
+          "endDate": "Jun 2018",
+          "description": "- Entwicklung interner Werkzeuge und REST-APIs in Node.js und PostgreSQL für Großkunden.\n- Automatisierung der Regressionstests, mit einer Verkürzung der manuellen Testzeit um **20 %**.\n- Veröffentlichung einer Bibliothek zur Datenvalidierung, die weiterhin in drei internen Anwendungen im Einsatz ist."
+        }
+      ]
+    },
+    {
+      "type": "internship",
+      "title": "Praktika",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Praktikantin in der Softwareentwicklung",
+          "company": "Hooli",
+          "location": "Stuttgart, Deutschland",
+          "companyContext": "Unternehmen für Unterhaltungselektronik mit vernetzten Produkten",
+          "website": "hooli.example.com",
+          "startDate": "Jun 2015",
+          "endDate": "Aug 2015",
+          "description": "- Entwicklung einer API für Geräteeinstellungen in **Go**, die zum Ende des Sommers die gesamte Beta-Gruppe nutzte.\n- Verfassen der ersten Integrationstests des Teams, mit einer Abdeckung des gemeinsamen API-Pakets von **70 %**."
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "title": "Projekte",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "pg-jobs",
+          "company": "Gründerin und Maintainerin",
+          "website": "github.com/lenaschneider/pg-jobs",
+          "startDate": "2020",
+          "endDate": "Present",
+          "description": "- Open-Source-Job-Queue für Node.js auf PostgreSQL mit **über 2.000 Sternen** und mehr als 40 Mitwirkenden.\n- Führt Hintergrundaufgaben produktiv in mehreren Zahlungs- und SaaS-Teams aus."
+        }
+      ]
+    },
+    {
+      "type": "organizations",
+      "title": "Engagement",
+      "hidden": false,
+      "entries": [
+        {
+          "role": "Organisatorin",
+          "organization": "Berlin Backend Engineers Meetup",
+          "startDate": "Jan 2021",
+          "endDate": "Present",
+          "description": "- Organisation monatlicher Vorträge für eine Community mit **1.800 Mitgliedern** und Koordination von Sprechern, Räumen und Sponsoren.\n- Aufbau eines Lightning-Talk-Formats, das mehr als 30 Erstrednern eine Bühne gab."
+        },
+        {
+          "role": "Vorsitzende",
+          "organization": "Programmierclub, TU Berlin",
+          "startDate": "2016",
+          "endDate": "2018",
+          "description": "- Wachstum des Clubs von 30 auf **120 Mitglieder** und wöchentliche praktische Workshops."
+        }
+      ]
+    },
+    {
+      "type": "education",
+      "title": "Ausbildung",
+      "hidden": false,
+      "entries": [
+        {
+          "institution": "Technische Universität Berlin",
+          "degree": "B.Sc. Informatik",
+          "location": "Berlin, Deutschland",
+          "startDate": "2014",
+          "endDate": "2018",
+          "details": "Abschluss mit Auszeichnung (Note 1,3). Schwerpunkte: Mensch-Computer-Interaktion, verteilte Systeme und Algorithmen. Vorsitzende des Webentwicklungs-Clubs auf dem Campus."
+        },
+        {
+          "institution": "Recurse Center",
+          "degree": "Residency in Softwareentwicklung",
+          "location": "New York, NY",
+          "startDate": "2019",
+          "endDate": "2019",
+          "details": "Selbstgesteuerte Residency mit Schwerpunkt auf Systemprogrammierung, Compilern und Open-Source-Beiträgen."
+        }
+      ]
+    },
+    {
+      "type": "certifications",
+      "title": "Zertifikate",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "AWS Certified Solutions Architect – Associate",
+          "issuer": "Amazon Web Services",
+          "url": "aws.amazon.com/verification"
+        },
+        {
+          "name": "Certified Kubernetes Application Developer (CKAD)",
+          "issuer": "The Linux Foundation",
+          "url": "training.linuxfoundation.org/certification/verify"
+        },
+        {
+          "name": "HashiCorp Certified: Terraform Associate",
+          "issuer": "HashiCorp",
+          "url": "hashicorp.com/certification"
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "title": "Kenntnisse",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "TypeScript",
+          "level": "Expert"
+        },
+        {
+          "name": "Go",
+          "level": "Expert"
+        },
+        {
+          "name": "PostgreSQL",
+          "level": "Expert"
+        },
+        {
+          "name": "Node.js",
+          "level": "Advanced"
+        },
+        {
+          "name": "GraphQL- und REST-APIs",
+          "level": "Advanced"
+        },
+        {
+          "name": "React",
+          "level": "Advanced"
+        },
+        {
+          "name": "Testen (Playwright, Vitest)",
+          "level": "Advanced"
+        },
+        {
+          "name": "Kafka und Event-Streaming",
+          "level": "Advanced"
+        },
+        {
+          "name": "AWS (ECS, RDS, S3)",
+          "level": "Advanced"
+        },
+        {
+          "name": "CI/CD und Docker",
+          "level": "Intermediate"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    },
+    {
+      "type": "languages",
+      "title": "Sprachen",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "Deutsch",
+          "level": "Native"
+        },
+        {
+          "name": "Englisch",
+          "level": "Professional"
+        },
+        {
+          "name": "Französisch",
+          "level": "Conversational"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    }
+  ]
+}

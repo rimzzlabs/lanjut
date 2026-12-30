@@ -9,13 +9,14 @@ An ATS Builder. Free, Open-Source, local-first resume builder. Customizable pres
 A pnpm workspace that moon runs. proto pins moon, Node, and pnpm in `.prototools`. Shared tooling (Biome, Prettier, commitlint, lefthook) lives at the root. Each workspace owns its dependencies. A version that more than one workspace uses comes from the `catalog` in `pnpm-workspace.yaml`, so the versions cannot drift apart.
 
 - `apps/web` (`@lanjut/web`): the Astro site, the React app, and the Worker (`worker/`). It builds `dist/`.
+- `apps/desktop`: the Windows app, in Rust with GPUI. It is a Cargo workspace of its own, outside pnpm and moon. `crates/core` holds the document, storage, interchange, layout, and exports with no window code, and `crates/app` holds the window. See Desktop app.
 - `packages/resume` (`@lanjut/resume`): the résumé document and the cover letter (`letter/`). It holds the types, the schema registry, the migration ladder, the sample résumés (`SEED_RESUME` in English, `SEED_RESUME_ID` in Indonesian, `SEED_RESUME_FR` in French, `SEED_RESUME_ES` in Spanish, `SEED_RESUME_DE` in German, and `SEED_RESUME_PT` in Brazilian Portuguese, and `SEED_RESUME_ZH` in Simplified Chinese, picked by language through `SAMPLE_RESUMES`), one sample person per field of work and language for the template gallery (`personas/`, `FIELD_SAMPLES` in `field-samples.ts`), the gallery presets (`template-presets.ts`), PDF import, JSON and YAML interchange, the IndexedDB layer, and the template registry. Plain TypeScript with no React.
 - `packages/i18n` (`@lanjut/i18n`): the copy (`messages/*.json`) and the routing and translator helpers.
 - `packages/ui` (`@lanjut/ui`): the shadcn primitives, the custom primitives that shadcn does not have (`radio-card`, `code-textarea`, `progress-ring`), `cn`, and `use-mobile`. Import a primitive as `@lanjut/ui/components/<name>`. Only this package imports `@base-ui/react`.
 - `packages/mailing` (`@lanjut/mailing`): the emails the Worker sends, as react-email components (`src/<name>.tsx`), and their colors (`theme.ts`). Only the Worker imports it.
 - `packages/tsconfig` (`@lanjut/tsconfig`): the TypeScript base that the packages extend.
 
-A moon project ID is its folder name: `web`, `resume`, `i18n`, `ui`, `mailing`, and `tsconfig`.
+A moon project ID is its folder name (`apps/desktop` is not a moon project): `web`, `resume`, `i18n`, `ui`, `mailing`, and `tsconfig`.
 
 Packages ship TypeScript source, and the app compiles them. A package never imports the app. Inside a package, import its own files by relative path. Across workspaces, import by package name. `apps/web/src/styles/globals.css` lists `packages/ui/src` as a Tailwind `@source`, because Tailwind scans only the app by default.
 
@@ -174,9 +175,22 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
 - The parsers and the syntax colors load with the code (`EditorCodeInput` is lazy), and comark loads with the first Markdown text (`readMarkdown`). Keep them out of the editor's first load.
 - Tab and Shift+Tab change the indent in the code (`useCodeKeys`, with the pure rules in `indent.ts`). The edit goes through `document.execCommand`, which TypeScript marks as deprecated: it is the one call that changes a text field and keeps its undo history, so Cmd+Z still goes back through an indent. `setRangeText` alone cuts that history. Escape gives the next Tab back to the browser, so the keyboard can always leave the field, and the line under the code says so.
 
+## Desktop app
+
+- `apps/desktop` is native GPUI. No webview and no telemetry. The one network call posts a feedback report to `lanjut.org`, only when the person presses Send, and never with résumé text (`crates/app/src/feedback/`). Links open in the browser. `feedback/outside.rs` holds the real address, and a smoke test never gets it. Its README lists what works and the commands.
+- `crates/core` mirrors `packages/resume/src` and the 20 web templates. A template there is one row of measures in `templates.rs`, and `presets.rs` holds the gallery presets. A change to the document shape, the interchange, the backup, a section rule, a template, or a preset must reach it too. Write the fixtures again with `bun apps/desktop/scripts/generate-fixtures.ts`, then run `cargo test --workspace` in `apps/desktop`. The fixtures are the web code's own output.
+- It reads and writes schema version 28 only. It has no migration ladder: it refuses an older or a newer document and never replaces its file.
+- The preview and the PDF draw the same marks (`scene.rs`). Do not draw a page in the window in another way.
+- The copy of the interface is in `crates/app/src/copy.rs` and `crates/app/src/copy/`. A `Word` is a `Key` of the web messages, which `crates/core/build.rs` puts in the app, or an `Own` text that only this app has, in English. A test checks each key and each value of a message against `packages/i18n/messages`.
+- A stored value never comes from the language of the interface. Only the title and the language of a new or an imported résumé do, as on the web. The `words` part of the smoke test does the same edits in each language and compares the documents.
+- The window looks and works like the web app. A change to a web screen must reach the same screen here.
+- All motion uses the named springs of `crates/app/src/motion.rs`, through `Moving`, `Passage`, `Mark`, and `entrance`. A screen never holds a duration of its own. `MOTION.md` lists each page change and interaction with its motion. Keep it true.
+- `lanjut.exe --smoke-test` drives the real window, hidden and without focus, in a temporary data folder. Extend it with each new flow.
+
 ## Releases
 
-- The desktop app (Tauri) is retired. Native apps come later, in Rust. Until then,
+- The desktop app (Tauri) is retired. Its successor is `apps/desktop`, which is
+  not released yet: nothing builds, signs, or publishes it. Until then,
   `/download` stays as a `noindex` page that tells desktop users how to move their
   résumés to the web with a profile backup. Installed desktop apps find no
   `latest.json` on new releases, so their update check does nothing.

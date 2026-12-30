@@ -1,0 +1,475 @@
+{
+  "format": "lanjut-profile",
+  "version": 1,
+  "exportedAt": "2026-05-01T08:00:00.000Z",
+  "profile": {
+    "id": "profile-one",
+    "name": "John",
+    "createdAt": "2026-05-01T08:00:00.000Z",
+    "updatedAt": "2026-05-01T08:00:00.000Z",
+    "header": {
+      "firstName": "Zoë",
+      "lastName": "O'Neill-Núñez",
+      "jobTitle": "R&D <Lead>",
+      "email": "zoe@example.com",
+      "phone": "+33 6 12 34 56 78",
+      "city": "Paris",
+      "province": "",
+      "country": "France",
+      "links": [
+        {
+          "platform": "orcid",
+          "url": "orcid.org/0000-0001"
+        },
+        {
+          "platform": "website",
+          "url": "https://zoe.example.com"
+        }
+      ]
+    },
+    "photo": "p0",
+    "summary": "Profile **summary**"
+  },
+  "photos": {
+    "p0": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAGElEQVR42mNgiDoBQnJRJ4CIwSbqBBABAEeRB4HFfUVAAAAAAElFTkSuQmCC"
+  },
+  "resumes": [
+    {
+      "id": "hard",
+      "createdAt": "2026-01-02T03:04:05.678Z",
+      "updatedAt": "2026-02-03T04:05:06.789Z",
+      "photo": "p0",
+      "resume": {
+        "format": "lanjut-resume",
+        "version": 1,
+        "title": "Hard \"case\" \\ résumé",
+        "template": "elok",
+        "language": "fr",
+        "showIcons": false,
+        "sectionSpacing": -4,
+        "font": "eb-garamond",
+        "letterSpacing": 0.25,
+        "lineHeight": 1.55,
+        "nameScale": 1.1,
+        "titleScale": 0.9,
+        "bodyScale": 1.05,
+        "colors": {
+          "name": "#1e3a8a",
+          "heading": "#0f766e",
+          "rule": "#b91c1c"
+        },
+        "contactLabels": {
+          "email": "Write to me"
+        },
+        "header": {
+          "firstName": "Zoë",
+          "lastName": "O'Neill-Núñez",
+          "jobTitle": "R&D <Lead>",
+          "email": "zoe@example.com",
+          "phone": "+33 6 12 34 56 78",
+          "city": "Paris",
+          "province": "",
+          "country": "France",
+          "links": [
+            {
+              "platform": "orcid",
+              "url": "orcid.org/0000-0001"
+            },
+            {
+              "platform": "website",
+              "url": "https://zoe.example.com",
+              "label": "Portfolio"
+            }
+          ]
+        },
+        "photoSize": 72,
+        "photoRadius": 50,
+        "photoAlign": "center",
+        "sections": [
+          {
+            "type": "summary",
+            "title": "Synthèse",
+            "hidden": false,
+            "body": "Text with \\* stars, \\[brackets\\], a \\\\ slash and **bold**  *italic*[***bold italic link***](https://example.com/a(b\\)c)\n\n\\- not a list\n\n1\\. not a list either\n\nunsafe stays text"
+          },
+          {
+            "type": "custom",
+            "variant": "list",
+            "title": "Awards",
+            "hidden": false,
+            "entries": [
+              {
+                "title": "Best paper",
+                "subtitle": "ICML",
+                "startDate": "Aug 2024",
+                "endDate": "",
+                "description": "1. First\n2. **Second** item"
+              }
+            ]
+          },
+          {
+            "type": "skills",
+            "title": "Compétences",
+            "hidden": false,
+            "entries": [
+              {
+                "name": "Rust",
+                "level": "Expert"
+              },
+              {
+                "name": "",
+                "level": ""
+              }
+            ],
+            "columns": 1,
+            "showProficiency": false
+          },
+          {
+            "type": "experience",
+            "title": "Expérience",
+            "hidden": false,
+            "entries": [
+              {
+                "title": "Old job",
+                "company": "First",
+                "location": "",
+                "companyContext": "",
+                "website": "",
+                "startDate": "Feb 2010",
+                "endDate": "2012",
+                "description": ""
+              },
+              {
+                "title": "New job",
+                "company": "",
+                "location": "Lyon",
+                "companyContext": "A company",
+                "website": "http://new.example.com",
+                "startDate": "Aug 2020",
+                "endDate": "Present",
+                "description": "- Did\n\nAfter"
+              }
+            ]
+          },
+          {
+            "type": "custom",
+            "variant": "rich",
+            "title": "Hobbies",
+            "hidden": false,
+            "body": "Climbing 🧗 and 山登り"
+          },
+          {
+            "type": "languages",
+            "title": "Langues",
+            "hidden": false,
+            "entries": [
+              {
+                "name": "Français",
+                "level": "Native"
+              }
+            ],
+            "columns": 2,
+            "showProficiency": true
+          },
+          {
+            "type": "education",
+            "title": "Formation",
+            "hidden": true,
+            "entries": [
+              {
+                "institution": "Sorbonne",
+                "degree": "PhD",
+                "location": "Paris",
+                "startDate": "2014",
+                "endDate": "2018",
+                "details": "Hidden"
+              }
+            ]
+          },
+          {
+            "type": "projects",
+            "title": "Projets",
+            "hidden": false,
+            "entries": []
+          },
+          {
+            "type": "organizations",
+            "title": "Associations",
+            "hidden": false,
+            "entries": []
+          },
+          {
+            "type": "certifications",
+            "title": "Certifications",
+            "hidden": false,
+            "entries": [
+              {
+                "name": "Cert",
+                "issuer": "",
+                "url": ""
+              }
+            ]
+          },
+          {
+            "type": "internship",
+            "title": "Stage",
+            "hidden": false,
+            "entries": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "seed",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "resume": {
+        "format": "lanjut-resume",
+        "version": 1,
+        "title": "Untitled résumé",
+        "template": "awal",
+        "language": "id",
+        "showIcons": true,
+        "sectionSpacing": 0,
+        "letterSpacing": 0,
+        "header": {
+          "firstName": "Budi",
+          "lastName": "Santoso",
+          "jobTitle": "Software Engineer",
+          "email": "budi.santoso@example.com",
+          "phone": "+6281200001234",
+          "city": "Jakarta",
+          "province": "DKI Jakarta",
+          "country": "Indonesia",
+          "links": [
+            {
+              "platform": "website",
+              "url": "budisantoso.dev"
+            },
+            {
+              "platform": "linkedin",
+              "url": "linkedin.com/in/budisantoso"
+            },
+            {
+              "platform": "github",
+              "url": "github.com/budisantoso"
+            }
+          ]
+        },
+        "sections": [
+          {
+            "type": "summary",
+            "title": "Ringkasan",
+            "hidden": false,
+            "body": "Software engineer dengan pengalaman **8+ tahun** membangun layanan web dan aplikasi yang andal untuk fintech dan SaaS. Menguasai **TypeScript**, **Go**, dan PostgreSQL, dengan fokus pada *keandalan sistem* dan hasil yang terukur. Terbiasa memimpin proyek dari awal sampai akhir dan membimbing tim."
+          },
+          {
+            "type": "experience",
+            "title": "Pengalaman",
+            "hidden": false,
+            "entries": [
+              {
+                "title": "Senior Software Engineer",
+                "company": "Acme Corp",
+                "location": "Jakarta, Indonesia",
+                "companyContext": "Platform pembayaran B2B untuk 2 juta merchant",
+                "website": "acme.example.com",
+                "startDate": "Mar 2022",
+                "endDate": "Present",
+                "description": "- Memimpin migrasi monolit 200 ribu baris ke layanan-layanan TypeScript yang lebih kecil, menurunkan insiden produksi sebesar **40%**.\n- Merancang pipeline rekonsiliasi pembayaran dengan akurasi **99,99%** di setiap proses settlement.\n- Memangkas latensi API p95 sebesar **55%** lewat query tuning dan caching, dari 480 ms menjadi **210 ms**.\n- Membangun layanan event real-time di Kafka untuk dashboard yang dipakai **12 ribu** pengguna aktif mingguan.\n- Mengelola [pg-jobs](https://github.com/budisantoso/pg-jobs), job queue open source untuk PostgreSQL dengan **2 ribu+ bintang**.\n- Membimbing empat engineer dan menetapkan standar code review, pengujian, dan rilis tim."
+              },
+              {
+                "title": "Software Engineer",
+                "company": "Globex",
+                "location": "Remote",
+                "companyContext": "",
+                "website": "globex.example.com",
+                "startDate": "Jul 2018",
+                "endDate": "Feb 2022",
+                "description": "- Membangun API pelaporan di balik dashboard analitik pelanggan, dipakai **12 ribu** pengguna aktif mingguan.\n- Memperkenalkan pipeline CI dan template layanan bersama, mempercepat pengiriman fitur sekitar **30%**.\n- Menambahkan feature flag dan A/B testing (GrowthBook) agar setiap perubahan rilis secara bertahap dan terukur.\n- Menaikkan uptime layanan inti menjadi **99,95%** dengan health check, retry, dan runbook on-call."
+              },
+              {
+                "title": "Junior Software Developer",
+                "company": "Initech",
+                "location": "Bandung, Indonesia",
+                "companyContext": "",
+                "website": "initech.example.com",
+                "startDate": "Aug 2016",
+                "endDate": "Jun 2018",
+                "description": "- Membangun alat internal dan REST API dengan Node.js dan PostgreSQL untuk klien enterprise.\n- Mengotomatiskan regression test, mengurangi waktu pengujian manual sebesar **20%**.\n- Merilis library validasi data yang masih dipakai di tiga aplikasi internal."
+              }
+            ]
+          },
+          {
+            "type": "internship",
+            "title": "Magang",
+            "hidden": false,
+            "entries": [
+              {
+                "title": "Software Engineering Intern",
+                "company": "Hooli",
+                "location": "Yogyakarta, Indonesia",
+                "companyContext": "Perusahaan teknologi produk konsumen",
+                "website": "hooli.example.com",
+                "startDate": "Jun 2015",
+                "endDate": "Aug 2015",
+                "description": "- Merilis API pengaturan perangkat dengan **Go**, dipakai seluruh peserta beta di akhir masa magang.\n- Menulis integration test pertama tim, menaikkan coverage paket API bersama menjadi **70%**."
+              }
+            ]
+          },
+          {
+            "type": "projects",
+            "title": "Proyek",
+            "hidden": false,
+            "entries": [
+              {
+                "title": "pg-jobs",
+                "company": "Pembuat dan maintainer",
+                "website": "github.com/budisantoso/pg-jobs",
+                "startDate": "2020",
+                "endDate": "Present",
+                "description": "- Job queue open source untuk Node.js di PostgreSQL dengan **2 ribu+ bintang** dan 40+ kontributor.\n- Dipakai untuk menjalankan background job di produksi oleh beberapa tim pembayaran dan SaaS."
+              }
+            ]
+          },
+          {
+            "type": "organizations",
+            "title": "Organisasi",
+            "hidden": false,
+            "entries": [
+              {
+                "role": "Penyelenggara",
+                "organization": "Jakarta Backend Engineers Meetup",
+                "startDate": "Jan 2021",
+                "endDate": "Present",
+                "description": "- Menyusun sesi bulanan untuk komunitas **1.800 anggota** serta mengatur pembicara, tempat, dan sponsor.\n- Memulai sesi lightning talk yang sudah memberi panggung bagi 30+ pembicara pemula."
+              },
+              {
+                "role": "Ketua",
+                "organization": "Klub Pengembangan Web, Universitas Contoh",
+                "startDate": "2016",
+                "endDate": "2018",
+                "description": "- Mengembangkan klub dari 30 menjadi **120 anggota** dan mengadakan workshop praktik setiap minggu."
+              }
+            ]
+          },
+          {
+            "type": "education",
+            "title": "Pendidikan",
+            "hidden": false,
+            "entries": [
+              {
+                "institution": "Universitas Contoh",
+                "degree": "S1 Teknik Informatika",
+                "location": "Bandung, Indonesia",
+                "startDate": "2014",
+                "endDate": "2018",
+                "details": "Lulus cum laude (IPK 3,80). Mata kuliah yang diambil: interaksi manusia dan komputer, sistem terdistribusi, dan algoritma. Ketua Klub Pengembangan Web kampus."
+              },
+              {
+                "institution": "Recurse Center",
+                "degree": "Program Residensi Software",
+                "location": "New York, NY",
+                "startDate": "2019",
+                "endDate": "2019",
+                "details": "Residensi mandiri dengan fokus pada pemrograman sistem, compiler, dan kontribusi open source."
+              }
+            ]
+          },
+          {
+            "type": "certifications",
+            "title": "Sertifikat",
+            "hidden": false,
+            "entries": [
+              {
+                "name": "AWS Certified Solutions Architect – Associate",
+                "issuer": "Amazon Web Services",
+                "url": "aws.amazon.com/verification"
+              },
+              {
+                "name": "Certified Kubernetes Application Developer (CKAD)",
+                "issuer": "The Linux Foundation",
+                "url": "training.linuxfoundation.org/certification/verify"
+              },
+              {
+                "name": "HashiCorp Certified: Terraform Associate",
+                "issuer": "HashiCorp",
+                "url": "hashicorp.com/certification"
+              }
+            ]
+          },
+          {
+            "type": "skills",
+            "title": "Keahlian",
+            "hidden": false,
+            "entries": [
+              {
+                "name": "TypeScript",
+                "level": "Expert"
+              },
+              {
+                "name": "Go",
+                "level": "Expert"
+              },
+              {
+                "name": "PostgreSQL",
+                "level": "Expert"
+              },
+              {
+                "name": "Node.js",
+                "level": "Advanced"
+              },
+              {
+                "name": "GraphQL & REST API",
+                "level": "Advanced"
+              },
+              {
+                "name": "React",
+                "level": "Advanced"
+              },
+              {
+                "name": "Pengujian (Playwright, Vitest)",
+                "level": "Advanced"
+              },
+              {
+                "name": "Kafka & event streaming",
+                "level": "Advanced"
+              },
+              {
+                "name": "AWS (ECS, RDS, S3)",
+                "level": "Advanced"
+              },
+              {
+                "name": "CI/CD & Docker",
+                "level": "Intermediate"
+              }
+            ],
+            "columns": 2,
+            "showProficiency": true
+          },
+          {
+            "type": "languages",
+            "title": "Bahasa",
+            "hidden": false,
+            "entries": [
+              {
+                "name": "Bahasa Indonesia",
+                "level": "Native"
+              },
+              {
+                "name": "Bahasa Inggris",
+                "level": "Professional"
+              },
+              {
+                "name": "Bahasa Jepang",
+                "level": "Basic"
+              }
+            ],
+            "columns": 2,
+            "showProficiency": true
+          }
+        ]
+      }
+    }
+  ]
+}

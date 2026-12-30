@@ -1,0 +1,779 @@
+[
+  {
+    "markdown": "",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph"
+        }
+      ]
+    },
+    "back": ""
+  },
+  {
+    "markdown": "plain",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "plain"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "plain"
+  },
+  {
+    "markdown": "**bold** and *italic* and ***both***",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "bold",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " and "
+            },
+            {
+              "type": "text",
+              "text": "italic",
+              "marks": [
+                {
+                  "type": "italic"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " and "
+            },
+            {
+              "type": "text",
+              "text": "both",
+              "marks": [
+                {
+                  "type": "bold"
+                },
+                {
+                  "type": "italic"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back": "**bold** and *italic* and ***both***"
+  },
+  {
+    "markdown": "**bold *nested* bold**",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "bold ",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "nested",
+              "marks": [
+                {
+                  "type": "bold"
+                },
+                {
+                  "type": "italic"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " bold",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back": "**bold** ***nested*** **bold**"
+  },
+  {
+    "markdown": "*italic **nested** italic*",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "italic nested italic",
+              "marks": [
+                {
+                  "type": "italic"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back": "*italic nested italic*"
+  },
+  {
+    "markdown": "[link](example.com) then [bad](javascript:alert) then [mail](mailto:a@b.c)",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "link",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "https://example.com"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " then bad then "
+            },
+            {
+              "type": "text",
+              "text": "mail",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "mailto:a@b.c"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back": "[link](https://example.com) then bad then [mail](mailto:a@b.c)"
+  },
+  {
+    "markdown": "[**bold link**](https://a.b/c\\)d)",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "bold link",
+              "marks": [
+                {
+                  "type": "bold"
+                },
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "https://a.b/c)d"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back": "[**bold link**](https://a.b/c\\)d)"
+  },
+  {
+    "markdown": "a \\* star, \\[brackets\\], \\\\ slash, 2 * 3",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "a * star, [brackets], \\ slash, 2 * 3"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "a \\* star, \\[brackets\\], \\\\ slash, 2 \\* 3"
+  },
+  {
+    "markdown": "open **never closed and *this too",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "open never closed and *this too"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "open never closed and \\*this too"
+  },
+  {
+    "markdown": "- one\n- two **b**\n\npara\n\n1. first\n2) second\n- third",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "one"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "two "
+                    },
+                    {
+                      "type": "text",
+                      "text": "b",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "para"
+            }
+          ]
+        },
+        {
+          "type": "orderedList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "first"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "second"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "third"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back": "- one\n- two **b**\n\npara\n\n1. first\n2. second\n\n- third"
+  },
+  {
+    "markdown": "* star bullet\n+ not a bullet",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "star bullet"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "+ not a bullet"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "- star bullet\n\n+ not a bullet"
+  },
+  {
+    "markdown": "\\- not a list",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "- not a list"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "\\- not a list"
+  },
+  {
+    "markdown": "1\\. not a list",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "1. not a list"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "1\\. not a list"
+  },
+  {
+    "markdown": "  - indented\n\t- tabbed",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "indented"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "tabbed"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back": "- indented\n- tabbed"
+  },
+  {
+    "markdown": "-no space",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "-no space"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "-no space"
+  },
+  {
+    "markdown": "line one\nline two\r\nline three",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "line one"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "line two"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "line three"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "line one\n\nline two\n\nline three"
+  },
+  {
+    "markdown": "- \n- filled\n-  ",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "-"
+            }
+          ]
+        },
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "filled"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "-"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "-\n\n- filled\n\n-"
+  },
+  {
+    "markdown": "**a****b**",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "ab",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back": "**ab**"
+  },
+  {
+    "markdown": "****",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph"
+        }
+      ]
+    },
+    "back": ""
+  },
+  {
+    "markdown": "** spaced **",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": " spaced ",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back": "**spaced**"
+  },
+  {
+    "markdown": "[text](unclosed",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "[text](unclosed"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "\\[text\\](unclosed"
+  },
+  {
+    "markdown": "[a](b) [c]",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "a",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "https://b"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " [c]"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "[a](https://b) \\[c\\]"
+  },
+  {
+    "markdown": "ümlaut **日本語** émoji 🎉 *ok*",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "ümlaut "
+            },
+            {
+              "type": "text",
+              "text": "日本語",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": " émoji 🎉 "
+            },
+            {
+              "type": "text",
+              "text": "ok",
+              "marks": [
+                {
+                  "type": "italic"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "back": "ümlaut **日本語** émoji 🎉 *ok*"
+  },
+  {
+    "markdown": "[](https://empty.example)",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph"
+        }
+      ]
+    },
+    "back": ""
+  },
+  {
+    "markdown": "trailing backslash \\",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "trailing backslash \\"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "trailing backslash \\\\"
+  },
+  {
+    "markdown": "\\q unknown escape \\!",
+    "doc": {
+      "type": "doc",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "\\q unknown escape !"
+            }
+          ]
+        }
+      ]
+    },
+    "back": "\\\\q unknown escape !"
+  }
+]

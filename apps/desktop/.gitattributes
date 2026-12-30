@@ -1,0 +1,2 @@
+# The tests compare fixtures byte for byte, so no checkout may change them.
+* text=auto eol=lf

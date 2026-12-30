@@ -1,0 +1,247 @@
+{
+  "format": "lanjut-resume",
+  "version": 1,
+  "title": "Untitled résumé",
+  "template": "awal",
+  "language": "es",
+  "showIcons": true,
+  "sectionSpacing": 0,
+  "letterSpacing": 0,
+  "header": {
+    "firstName": "Lucía",
+    "lastName": "Fernández",
+    "jobTitle": "Ingeniera de software",
+    "email": "lucia.fernandez@example.com",
+    "phone": "+34612345678",
+    "city": "Madrid",
+    "province": "Comunidad de Madrid",
+    "country": "España",
+    "links": [
+      {
+        "platform": "website",
+        "url": "luciafernandez.dev"
+      },
+      {
+        "platform": "linkedin",
+        "url": "linkedin.com/in/luciafernandez"
+      },
+      {
+        "platform": "github",
+        "url": "github.com/luciafernandez"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "type": "summary",
+      "title": "Resumen",
+      "hidden": false,
+      "body": "Ingeniera de software con **más de 8 años** de experiencia en el desarrollo de servicios y aplicaciones web fiables para fintech y SaaS. Sólida experiencia en **TypeScript**, **Go** y PostgreSQL, con foco en la *fiabilidad de los sistemas* y en resultados medibles. Cómoda liderando proyectos de principio a fin y mentorizando equipos."
+    },
+    {
+      "type": "experience",
+      "title": "Experiencia",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Ingeniera de software sénior",
+          "company": "Acme Corp",
+          "location": "Madrid, España",
+          "companyContext": "Plataforma de pagos B2B para 2 millones de comercios",
+          "website": "acme.example.com",
+          "startDate": "Mar 2022",
+          "endDate": "Present",
+          "description": "- Liderazgo de la migración de un monolito de 200.000 líneas a servicios tipados, con una reducción de las incidencias en producción del **40%**.\n- Diseño del pipeline de conciliación de pagos, con una precisión del **99,99%** en cada ciclo de liquidación.\n- Reducción de la latencia p95 de la API en un **55%** mediante optimización de consultas y caché, de 480 ms a **210 ms**.\n- Desarrollo de un servicio de eventos en tiempo real sobre Kafka que alimenta paneles para **12.000** usuarios activos semanales.\n- Mantenimiento de [pg-jobs](https://github.com/luciafernandez/pg-jobs), una cola de trabajos de código abierto para PostgreSQL con **más de 2.000 estrellas**.\n- Mentoría de cuatro ingenieros y definición de los estándares del equipo para revisión de código, pruebas y despliegues."
+        },
+        {
+          "title": "Ingeniera de software",
+          "company": "Globex",
+          "location": "Remoto",
+          "companyContext": "",
+          "website": "globex.example.com",
+          "startDate": "Jul 2018",
+          "endDate": "Feb 2022",
+          "description": "- Desarrollo de la API de reportes detrás del panel de analítica de clientes, utilizado por **12.000** usuarios activos semanales.\n- Implantación de pipelines de CI y plantillas de servicios compartidas, con entregas de funcionalidades un ~**30%** más rápidas.\n- Incorporación de feature flags y pruebas A/B (GrowthBook) para que cada cambio se desplegara de forma gradual y medible.\n- Mejora de la disponibilidad de los servicios críticos hasta el **99,95%** con health checks, reintentos y guías de guardia."
+        },
+        {
+          "title": "Desarrolladora de software junior",
+          "company": "Initech",
+          "location": "Barcelona, España",
+          "companyContext": "",
+          "website": "initech.example.com",
+          "startDate": "Aug 2016",
+          "endDate": "Jun 2018",
+          "description": "- Desarrollo de herramientas internas y APIs REST en Node.js y PostgreSQL para grandes clientes.\n- Automatización de las pruebas de regresión, con una reducción del tiempo de pruebas manuales del **20%**.\n- Publicación de una librería de validación de datos que sigue en uso en tres aplicaciones internas."
+        }
+      ]
+    },
+    {
+      "type": "internship",
+      "title": "Prácticas",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Becaria de ingeniería de software",
+          "company": "Hooli",
+          "location": "Valencia, España",
+          "companyContext": "Empresa de tecnología de consumo que desarrolla productos conectados",
+          "website": "hooli.example.com",
+          "startDate": "Jun 2015",
+          "endDate": "Aug 2015",
+          "description": "- Entrega de una API de ajustes de dispositivos en **Go**, usada por todo el grupo beta al terminar el verano.\n- Redacción de las primeras pruebas de integración del equipo, con una cobertura del paquete de API compartido del **70%**."
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "title": "Proyectos",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "pg-jobs",
+          "company": "Creadora y mantenedora",
+          "website": "github.com/luciafernandez/pg-jobs",
+          "startDate": "2020",
+          "endDate": "Present",
+          "description": "- Cola de trabajos de código abierto para Node.js sobre PostgreSQL con **más de 2.000 estrellas** y más de 40 colaboradores.\n- Ejecuta tareas en segundo plano en producción en varios equipos de pagos y SaaS."
+        }
+      ]
+    },
+    {
+      "type": "organizations",
+      "title": "Organizaciones",
+      "hidden": false,
+      "entries": [
+        {
+          "role": "Organizadora",
+          "organization": "Madrid Backend Engineers Meetup",
+          "startDate": "Jan 2021",
+          "endDate": "Present",
+          "description": "- Organización de charlas mensuales para una comunidad de **1.800 miembros** y coordinación de ponentes, espacios y patrocinadores.\n- Creación de un formato de charlas relámpago que ha dado escenario a más de 30 ponentes primerizos."
+        },
+        {
+          "role": "Presidenta",
+          "organization": "Club de Programación, Universidad Politécnica de Madrid",
+          "startDate": "2016",
+          "endDate": "2018",
+          "description": "- Crecimiento del club de 30 a **120 miembros** y talleres prácticos semanales."
+        }
+      ]
+    },
+    {
+      "type": "education",
+      "title": "Educación",
+      "hidden": false,
+      "entries": [
+        {
+          "institution": "Universidad Politécnica de Madrid",
+          "degree": "Grado en Ingeniería Informática",
+          "location": "Madrid, España",
+          "startDate": "2014",
+          "endDate": "2018",
+          "details": "Graduada con honores (nota media 9,2 sobre 10). Asignaturas de interacción persona-ordenador, sistemas distribuidos y algoritmos. Presidenta del club de desarrollo web del campus."
+        },
+        {
+          "institution": "Recurse Center",
+          "degree": "Residencia de desarrollo de software",
+          "location": "Nueva York, NY",
+          "startDate": "2019",
+          "endDate": "2019",
+          "details": "Residencia autodirigida centrada en programación de sistemas, compiladores y contribuciones a código abierto."
+        }
+      ]
+    },
+    {
+      "type": "certifications",
+      "title": "Certificaciones",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "AWS Certified Solutions Architect – Associate",
+          "issuer": "Amazon Web Services",
+          "url": "aws.amazon.com/verification"
+        },
+        {
+          "name": "Certified Kubernetes Application Developer (CKAD)",
+          "issuer": "The Linux Foundation",
+          "url": "training.linuxfoundation.org/certification/verify"
+        },
+        {
+          "name": "HashiCorp Certified: Terraform Associate",
+          "issuer": "HashiCorp",
+          "url": "hashicorp.com/certification"
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "title": "Habilidades",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "TypeScript",
+          "level": "Expert"
+        },
+        {
+          "name": "Go",
+          "level": "Expert"
+        },
+        {
+          "name": "PostgreSQL",
+          "level": "Expert"
+        },
+        {
+          "name": "Node.js",
+          "level": "Advanced"
+        },
+        {
+          "name": "APIs GraphQL y REST",
+          "level": "Advanced"
+        },
+        {
+          "name": "React",
+          "level": "Advanced"
+        },
+        {
+          "name": "Pruebas (Playwright, Vitest)",
+          "level": "Advanced"
+        },
+        {
+          "name": "Kafka y streaming de eventos",
+          "level": "Advanced"
+        },
+        {
+          "name": "AWS (ECS, RDS, S3)",
+          "level": "Advanced"
+        },
+        {
+          "name": "CI/CD y Docker",
+          "level": "Intermediate"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    },
+    {
+      "type": "languages",
+      "title": "Idiomas",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "Español",
+          "level": "Native"
+        },
+        {
+          "name": "Inglés",
+          "level": "Professional"
+        },
+        {
+          "name": "Francés",
+          "level": "Conversational"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    }
+  ]
+}

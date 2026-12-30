@@ -1,0 +1,37 @@
+[package]
+name = "lanjut-desktop"
+description = "Lanjut for Windows: a local-first, ATS-safe résumé builder."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "lanjut"
+path = "src/main.rs"
+
+[features]
+# Lets the smoke test write what it drew to PNG files. For development only.
+screenshots = ["gpui_platform/test-support"]
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json.workspace = true
+gpui.workspace = true
+gpui_platform.workspace = true
+gpui-base.workspace = true
+gpui-component.workspace = true
+gpui-kit-assets.workspace = true
+image.workspace = true
+lanjut-core.workspace = true
+raw-window-handle.workspace = true
+jiff.workspace = true
+sys-locale.workspace = true
+unicode-segmentation.workspace = true
+windows.workspace = true
+
+[build-dependencies]
+winresource = "0.1"

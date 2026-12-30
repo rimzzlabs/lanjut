@@ -1,0 +1,80 @@
+Mariana Costa
+Engenheira de software
++5511912345678
+mariana.costa@example.com
+https://marianacosta.dev
+https://linkedin.com/in/marianacosta
+https://github.com/marianacosta
+São Paulo, SP, Brasil
+
+RESUMO
+Engenheira de software com mais de 8 anos de experiência no desenvolvimento de serviços web e aplicações confiáveis para fintechs e SaaS. Sólida experiência em TypeScript, Go e PostgreSQL, com foco em confiabilidade de sistemas e em resultados mensuráveis. Habituada a conduzir projetos da ideia à operação e a orientar equipes.
+
+EXPERIÊNCIA
+Engenheira de software sênior - Acme Corp, São Paulo, SP - Mar 2022 - Atual
+Plataforma de pagamentos B2B para 2 milhões de lojistas
+- Migração de um monólito de 200.000 linhas de código para serviços tipados, com redução de 40 % nos incidentes em produção.
+- Desenho do pipeline de conciliação de pagamentos, com precisão de 99,99 % em cada ciclo de liquidação.
+- Redução de 55 % na latência p95 da API com ajuste de consultas e cache, de 480 ms para 210 ms.
+- Criação de um serviço de eventos em tempo real com Kafka, que alimenta dashboards para 12.000 usuários ativos por semana.
+- Manutenção do pg-jobs, uma fila de jobs open source para PostgreSQL com mais de 2.000 estrelas.
+- Mentoria de quatro engenheiros e definição dos padrões da equipe para code review, testes e deploys.
+
+Engenheira de software - Globex, Remoto - Jul 2018 - Fev 2022
+- Criação da API de relatórios por trás do dashboard de análises dos clientes, usada por 12.000 usuários ativos por semana.
+- Introdução de pipelines de CI e modelos de serviço compartilhados, com entregas de funcionalidades cerca de 30 % mais rápidas.
+- Adoção de feature flags e testes A/B (GrowthBook), de modo que toda mudança fosse liberada de forma gradual e medida.
+- Aumento da disponibilidade dos serviços centrais para 99,95 % com health checks, novas tentativas e manuais de plantão.
+
+Desenvolvedora de software júnior - Initech, Curitiba, PR - Ago 2016 - Jun 2018
+- Criação de ferramentas internas e APIs REST em Node.js e PostgreSQL para grandes clientes.
+- Automação dos testes de regressão, com redução de 20 % no tempo de testes manuais.
+- Publicação de uma biblioteca de validação de dados, ainda usada em três aplicações internas.
+
+ESTÁGIOS
+Estagiária de engenharia de software - Hooli, Campinas, SP - Jun 2015 - Ago 2015
+Empresa de tecnologia de consumo com produtos conectados
+- Criação de uma API de configurações de dispositivos em Go, usada por todo o grupo beta até o fim do verão.
+- Escrita dos primeiros testes de integração da equipe, com cobertura de 70 % no pacote de API compartilhado.
+
+PROJETOS
+pg-jobs - Criadora e mantenedora - 2020 - Atual
+- Fila de jobs open source para Node.js sobre PostgreSQL com mais de 2.000 estrelas e mais de 40 colaboradores.
+- Executa tarefas em segundo plano em produção em várias equipes de pagamentos e SaaS.
+
+ORGANIZAÇÕES
+Organizadora - Meetup de Backend de São Paulo - Jan 2021 - Atual
+- Curadoria de palestras mensais para uma comunidade de 1.800 membros e coordenação de palestrantes, locais e patrocinadores.
+- Criação de um formato de lightning talks que deu palco a mais de 30 palestrantes de primeira viagem.
+
+Presidente - Clube de Programação, USP - 2016 - 2018
+- Crescimento do clube de 30 para 120 membros e oficinas práticas semanais.
+
+FORMAÇÃO
+Residência em engenharia de software - Recurse Center, New York, NY - 2019 - 2019
+Residência autodirigida com foco em programação de sistemas, compiladores e contribuições open source.
+
+Bacharelado em Ciência da Computação - Universidade de São Paulo, São Paulo, SP - 2014 - 2018
+Graduação com honras (média 8,8). Disciplinas em interação humano-computador, sistemas distribuídos e algoritmos. Presidente do clube de desenvolvimento web do campus.
+
+CERTIFICAÇÕES
+AWS Certified Solutions Architect – Associate - Amazon Web Services
+Certified Kubernetes Application Developer (CKAD) - The Linux Foundation
+HashiCorp Certified: Terraform Associate - HashiCorp
+
+HABILIDADES
+TypeScript - Especialista
+Go - Especialista
+PostgreSQL - Especialista
+Node.js - Avançado
+APIs GraphQL e REST - Avançado
+React - Avançado
+Testes (Playwright, Vitest) - Avançado
+Kafka e streaming de eventos - Avançado
+AWS (ECS, RDS, S3) - Avançado
+CI/CD e Docker - Intermediário
+
+IDIOMAS
+Português - Nativo
+Inglês - Profissional
+Espanhol - Conversação

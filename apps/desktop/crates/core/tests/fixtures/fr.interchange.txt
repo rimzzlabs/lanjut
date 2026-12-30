@@ -1,0 +1,247 @@
+{
+  "format": "lanjut-resume",
+  "version": 1,
+  "title": "Untitled résumé",
+  "template": "awal",
+  "language": "fr",
+  "showIcons": true,
+  "sectionSpacing": 0,
+  "letterSpacing": 0,
+  "header": {
+    "firstName": "Camille",
+    "lastName": "Martin",
+    "jobTitle": "Ingénieure logiciel",
+    "email": "camille.martin@example.com",
+    "phone": "+33612345678",
+    "city": "Lyon",
+    "province": "Rhône",
+    "country": "France",
+    "links": [
+      {
+        "platform": "website",
+        "url": "camillemartin.dev"
+      },
+      {
+        "platform": "linkedin",
+        "url": "linkedin.com/in/camillemartin"
+      },
+      {
+        "platform": "github",
+        "url": "github.com/camillemartin"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "type": "summary",
+      "title": "Synthèse",
+      "hidden": false,
+      "body": "Ingénieure logiciel avec **plus de 8 ans** d'expérience dans la conception de services web et d'applications fiables pour la fintech et le SaaS. Solide maîtrise de **TypeScript**, **Go** et PostgreSQL, avec un accent sur la *fiabilité des systèmes* et des résultats mesurables. À l'aise pour piloter des projets de bout en bout et accompagner des équipes."
+    },
+    {
+      "type": "experience",
+      "title": "Expérience",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Ingénieure logiciel senior",
+          "company": "Acme Corp",
+          "location": "Lyon, France",
+          "companyContext": "Plateforme de paiement B2B pour 2 millions de commerçants",
+          "website": "acme.example.com",
+          "startDate": "Mar 2022",
+          "endDate": "Present",
+          "description": "- Pilotage de la migration d'un monolithe de 200 000 lignes vers des services TypeScript plus petits, avec une baisse des incidents en production de **40 %**.\n- Conception d'un pipeline de rapprochement des paiements avec une précision de **99,99 %** sur chaque règlement.\n- Réduction de la latence p95 de l'API de **55 %** grâce à l'optimisation des requêtes et au cache, de 480 ms à **210 ms**.\n- Développement d'un service d'événements en temps réel sur Kafka pour des tableaux de bord utilisés par **12 000** utilisateurs actifs par semaine.\n- Maintenance de [pg-jobs](https://github.com/camillemartin/pg-jobs), une file de tâches open source pour PostgreSQL avec **plus de 2 000 étoiles**.\n- Encadrement de quatre ingénieurs et définition des standards de revue de code, de tests et de mise en production de l'équipe."
+        },
+        {
+          "title": "Ingénieure logiciel",
+          "company": "Globex",
+          "location": "Télétravail",
+          "companyContext": "",
+          "website": "globex.example.com",
+          "startDate": "Jul 2018",
+          "endDate": "Feb 2022",
+          "description": "- Développement de l'API de reporting derrière les tableaux de bord analytiques clients, utilisés par **12 000** utilisateurs actifs par semaine.\n- Mise en place de pipelines CI et de modèles de services partagés, avec des livraisons de fonctionnalités environ **30 %** plus rapides.\n- Ajout de feature flags et de tests A/B (GrowthBook) pour déployer chaque changement de façon progressive et mesurable.\n- Disponibilité des services critiques portée à **99,95 %** grâce aux health checks, aux retries et aux runbooks d'astreinte."
+        },
+        {
+          "title": "Développeuse logiciel junior",
+          "company": "Initech",
+          "location": "Grenoble, France",
+          "companyContext": "",
+          "website": "initech.example.com",
+          "startDate": "Aug 2016",
+          "endDate": "Jun 2018",
+          "description": "- Développement d'outils internes et d'API REST en Node.js et PostgreSQL pour des clients grands comptes.\n- Automatisation des tests de non-régression, avec une réduction du temps de test manuel de **20 %**.\n- Publication d'une bibliothèque de validation de données toujours utilisée dans trois applications internes."
+        }
+      ]
+    },
+    {
+      "type": "internship",
+      "title": "Stage",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Stagiaire en ingénierie logicielle",
+          "company": "Hooli",
+          "location": "Toulouse, France",
+          "companyContext": "Entreprise de produits tech grand public",
+          "website": "hooli.example.com",
+          "startDate": "Jun 2015",
+          "endDate": "Aug 2015",
+          "description": "- Livraison d'une API de paramètres d'appareils en **Go**, utilisée par tous les bêta-testeurs à la fin du stage.\n- Écriture des premiers tests d'intégration de l'équipe, avec une couverture du paquet d'API partagé portée à **70 %**."
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "title": "Projets",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "pg-jobs",
+          "company": "Créatrice et mainteneuse",
+          "website": "github.com/camillemartin/pg-jobs",
+          "startDate": "2020",
+          "endDate": "Present",
+          "description": "- File de tâches open source pour Node.js sur PostgreSQL, avec **plus de 2 000 étoiles** et plus de 40 contributeurs.\n- Utilisée en production par plusieurs équipes paiement et SaaS pour exécuter leurs tâches de fond."
+        }
+      ]
+    },
+    {
+      "type": "organizations",
+      "title": "Associations",
+      "hidden": false,
+      "entries": [
+        {
+          "role": "Organisatrice",
+          "organization": "Lyon Backend Engineers Meetup",
+          "startDate": "Jan 2021",
+          "endDate": "Present",
+          "description": "- Organisation de rencontres mensuelles pour une communauté de **1 800 membres**, avec la gestion des intervenants, des lieux et des sponsors.\n- Création d'une session de lightning talks qui a déjà offert une scène à plus de 30 nouveaux intervenants."
+        },
+        {
+          "role": "Présidente",
+          "organization": "Club de développement web, Université Exemple",
+          "startDate": "2016",
+          "endDate": "2018",
+          "description": "- Croissance du club de 30 à **120 membres** et animation d'ateliers pratiques chaque semaine."
+        }
+      ]
+    },
+    {
+      "type": "education",
+      "title": "Formation",
+      "hidden": false,
+      "entries": [
+        {
+          "institution": "Université Exemple",
+          "degree": "Licence en informatique",
+          "location": "Grenoble, France",
+          "startDate": "2014",
+          "endDate": "2018",
+          "details": "Diplômée avec mention très bien. Cours suivis : interaction homme-machine, systèmes distribués et algorithmique. Présidente du club de développement web du campus."
+        },
+        {
+          "institution": "Recurse Center",
+          "degree": "Résidence en développement logiciel",
+          "location": "New York, NY",
+          "startDate": "2019",
+          "endDate": "2019",
+          "details": "Résidence en autonomie axée sur la programmation système, les compilateurs et la contribution open source."
+        }
+      ]
+    },
+    {
+      "type": "certifications",
+      "title": "Certifications",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "AWS Certified Solutions Architect – Associate",
+          "issuer": "Amazon Web Services",
+          "url": "aws.amazon.com/verification"
+        },
+        {
+          "name": "Certified Kubernetes Application Developer (CKAD)",
+          "issuer": "The Linux Foundation",
+          "url": "training.linuxfoundation.org/certification/verify"
+        },
+        {
+          "name": "HashiCorp Certified: Terraform Associate",
+          "issuer": "HashiCorp",
+          "url": "hashicorp.com/certification"
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "title": "Compétences",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "TypeScript",
+          "level": "Expert"
+        },
+        {
+          "name": "Go",
+          "level": "Expert"
+        },
+        {
+          "name": "PostgreSQL",
+          "level": "Expert"
+        },
+        {
+          "name": "Node.js",
+          "level": "Advanced"
+        },
+        {
+          "name": "API GraphQL et REST",
+          "level": "Advanced"
+        },
+        {
+          "name": "React",
+          "level": "Advanced"
+        },
+        {
+          "name": "Tests (Playwright, Vitest)",
+          "level": "Advanced"
+        },
+        {
+          "name": "Kafka et event streaming",
+          "level": "Advanced"
+        },
+        {
+          "name": "AWS (ECS, RDS, S3)",
+          "level": "Advanced"
+        },
+        {
+          "name": "CI/CD et Docker",
+          "level": "Intermediate"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    },
+    {
+      "type": "languages",
+      "title": "Langues",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "Français",
+          "level": "Native"
+        },
+        {
+          "name": "Anglais",
+          "level": "Professional"
+        },
+        {
+          "name": "Espagnol",
+          "level": "Basic"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    }
+  ]
+}

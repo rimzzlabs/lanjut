@@ -1,0 +1,1523 @@
+{"text":"","yaml":"a: \"\"\nb:\n  - c: \"\"\n"}
+{"text":"1","yaml":"a: \"1\"\nb:\n  - c: \"1\"\n"}
+{"text":"-1.5","yaml":"a: \"-1.5\"\nb:\n  - c: \"-1.5\"\n"}
+{"text":"1e3","yaml":"a: \"1e3\"\nb:\n  - c: \"1e3\"\n"}
+{"text":"0x1F","yaml":"a: \"0x1F\"\nb:\n  - c: \"0x1F\"\n"}
+{"text":"0o7","yaml":"a: \"0o7\"\nb:\n  - c: \"0o7\"\n"}
+{"text":".5","yaml":"a: \".5\"\nb:\n  - c: \".5\"\n"}
+{"text":"5.","yaml":"a: \"5.\"\nb:\n  - c: \"5.\"\n"}
+{"text":"+1","yaml":"a: \"+1\"\nb:\n  - c: \"+1\"\n"}
+{"text":"1_000","yaml":"a: 1_000\nb:\n  - c: 1_000\n"}
+{"text":"012","yaml":"a: \"012\"\nb:\n  - c: \"012\"\n"}
+{"text":".","yaml":"a: .\nb:\n  - c: .\n"}
+{"text":"yes","yaml":"a: yes\nb:\n  - c: yes\n"}
+{"text":"True","yaml":"a: \"True\"\nb:\n  - c: \"True\"\n"}
+{"text":"NULL","yaml":"a: \"NULL\"\nb:\n  - c: \"NULL\"\n"}
+{"text":"~","yaml":"a: \"~\"\nb:\n  - c: \"~\"\n"}
+{"text":".inf","yaml":"a: \".inf\"\nb:\n  - c: \".inf\"\n"}
+{"text":"-.INF","yaml":"a: \"-.INF\"\nb:\n  - c: \"-.INF\"\n"}
+{"text":".NaN","yaml":"a: \".NaN\"\nb:\n  - c: \".NaN\"\n"}
+{"text":"+.nan","yaml":"a: +.nan\nb:\n  - c: +.nan\n"}
+{"text":"2020-01-01","yaml":"a: 2020-01-01\nb:\n  - c: 2020-01-01\n"}
+{"text":"a line that is much longer than forty characters\nand one more \n line\n","yaml":"a: |\n  a line that is much longer than forty characters\n  and one more \n   line\nb:\n  - c: |\n      a line that is much longer than forty characters\n      and one more \n       line\n"}
+{"text":"a long one with a control \u0007 character\n\n\nand  \n more lines \n","yaml":"a: \"a long one with a control \\a character\n\n\n\n  and \\ \n\n  \\ more lines\\ \\n\"\nb:\n  - c: \"a long one with a control \\a character\n\n\n\n      and \\ \n\n      \\ more lines\\ \\n\"\n"}
+{"text":">%: \r\"","yaml":"a: \">%: \\r\\\"\"\nb:\n  - c: \">%: \\r\\\"\"\n"}
+{"text":"\u001b&%@nullnull\n","yaml":"a: \"\\e&%@nullnull\\n\"\nb:\n  - c: \"\\e&%@nullnull\\n\"\n"}
+{"text":"]","yaml":"a: \"]\"\nb:\n  - c: \"]\"\n"}
+{"text":"\\& .:","yaml":"a: \"\\\\& .:\"\nb:\n  - c: \"\\\\& .:\"\n"}
+{"text":"]\u001b.word{","yaml":"a: \"]\\e.word{\"\nb:\n  - c: \"]\\e.word{\"\n"}
+{"text":",é:é","yaml":"a: \",é:é\"\nb:\n  - c: \",é:é\"\n"}
+{"text":"\n\n\"> ~[","yaml":"a: |-\n  \n\n  \"> ~[\nb:\n  - c: |-\n      \n\n      \"> ~[\n"}
+{"text":"\u0000","yaml":"a: \"\\0\"\nb:\n  - c: \"\\0\"\n"}
+{"text":"}[","yaml":"a: \"}[\"\nb:\n  - c: \"}[\"\n"}
+{"text":"-\"","yaml":"a: -\"\nb:\n  - c: -\"\n"}
+{"text":"word&\\","yaml":"a: word&\\\nb:\n  - c: word&\\\n"}
+{"text":"\u0000  % a","yaml":"a: \"\\0  % a\"\nb:\n  - c: \"\\0  % a\"\n"}
+{"text":"\u001b}  ","yaml":"a: \"\\e}  \"\nb:\n  - c: \"\\e}  \"\n"}
+{"text":"{0,...#","yaml":"a: \"{0,...#\"\nb:\n  - c: \"{0,...#\"\n"}
+{"text":"---true ","yaml":"a: \"---true \"\nb:\n  - c: \"---true \"\n"}
+{"text":"a*... 🎉","yaml":"a: a*... 🎉\nb:\n  - c: a*... 🎉\n"}
+{"text":"!'\n\n","yaml":"a: |+\n  !'\n\nb:\n  - c: |+\n      !'\n\n"}
+{"text":" >`étrue\t%","yaml":"a: \" >`étrue\\t%\"\nb:\n  - c: \" >`étrue\\t%\"\n"}
+{"text":"\né","yaml":"a: |-\n  \n  é\nb:\n  - c: |-\n      \n      é\n"}
+{"text":",0- #| *}","yaml":"a: \",0- #| *}\"\nb:\n  - c: \",0- #| *}\"\n"}
+{"text":"- @-'  %","yaml":"a: \"- @-'  %\"\nb:\n  - c: \"- @-'  %\"\n"}
+{"text":"","yaml":"a: \"\"\nb:\n  - c: \"\"\n"}
+{"text":"...\r","yaml":"a: \"...\\r\"\nb:\n  - c: \"...\\r\"\n"}
+{"text":"  ","yaml":"a:   \nb:\n  - c:   \n"}
+{"text":"true0","yaml":"a: true0\nb:\n  - c: true0\n"}
+{"text":">\\{: ","yaml":"a: \">\\\\{: \"\nb:\n  - c: \">\\\\{: \"\n"}
+{"text":"]\ttrue{","yaml":"a: \"]\\ttrue{\"\nb:\n  - c: \"]\\ttrue{\"\n"}
+{"text":"\r#}&>","yaml":"a: \"\\r#}&>\"\nb:\n  - c: \"\\r#}&>\"\n"}
+{"text":" %true:[","yaml":"a:  %true:[\nb:\n  - c:  %true:[\n"}
+{"text":"{🎉 #:🎉","yaml":"a: \"{🎉 #:🎉\"\nb:\n  - c: \"{🎉 #:🎉\"\n"}
+{"text":": |,.","yaml":"a: \": |,.\"\nb:\n  - c: \": |,.\"\n"}
+{"text":"...~: @\"|>","yaml":"a: '...~: @\"|>'\nb:\n  - c: '...~: @\"|>'\n"}
+{"text":"\\[\u001b-[#","yaml":"a: \"\\\\[\\e-[#\"\nb:\n  - c: \"\\\\[\\e-[#\"\n"}
+{"text":"& %.-`","yaml":"a: \"& %.-`\"\nb:\n  - c: \"& %.-`\"\n"}
+{"text":"🎉","yaml":"a: 🎉\nb:\n  - c: 🎉\n"}
+{"text":":aa...:\\","yaml":"a: :aa...:\\\nb:\n  - c: :aa...:\\\n"}
+{"text":".-  ~🎉","yaml":"a: .-  ~🎉\nb:\n  - c: .-  ~🎉\n"}
+{"text":"* ","yaml":"a: \"* \"\nb:\n  - c: \"* \"\n"}
+{"text":"\u0000\"0'&\u0000","yaml":"a: \"\\0\\\"0'&\\0\"\nb:\n  - c: \"\\0\\\"0'&\\0\"\n"}
+{"text":"-  .","yaml":"a: \"-  .\"\nb:\n  - c: \"-  .\"\n"}
+{"text":"?: &\tword\n\n%*","yaml":"a: |-\n  ?: &\tword\n\n  %*\nb:\n  - c: |-\n      ?: &\tword\n\n      %*\n"}
+{"text":"true","yaml":"a: \"true\"\nb:\n  - c: \"true\"\n"}
+{"text":"\r \r:\r>aa","yaml":"a: \"\\r \\r:\\r>aa\"\nb:\n  - c: \"\\r \\r:\\r>aa\"\n"}
+{"text":"'[","yaml":"a: \"'[\"\nb:\n  - c: \"'[\"\n"}
+{"text":"]word!","yaml":"a: \"]word!\"\nb:\n  - c: \"]word!\"\n"}
+{"text":"\u0000 a',","yaml":"a: \"\\0 a',\"\nb:\n  - c: \"\\0 a',\"\n"}
+{"text":"  ","yaml":"a: \"  \"\nb:\n  - c: \"  \"\n"}
+{"text":":  .'~","yaml":"a: \":  .'~\"\nb:\n  - c: \":  .'~\"\n"}
+{"text":"\u0000  ","yaml":"a: \"\\0  \"\nb:\n  - c: \"\\0  \"\n"}
+{"text":"null@\"-","yaml":"a: null@\"-\nb:\n  - c: null@\"-\n"}
+{"text":"]","yaml":"a: \"]\"\nb:\n  - c: \"]\"\n"}
+{"text":"0\n\n\"","yaml":"a: |-\n  0\n\n  \"\nb:\n  - c: |-\n      0\n\n      \"\n"}
+{"text":"#.-","yaml":"a: \"#.-\"\nb:\n  - c: \"#.-\"\n"}
+{"text":"'","yaml":"a: \"'\"\nb:\n  - c: \"'\"\n"}
+{"text":"@: '","yaml":"a: \"@: '\"\nb:\n  - c: \"@: '\"\n"}
+{"text":">#\u0000>{","yaml":"a: \">#\\0>{\"\nb:\n  - c: \">#\\0>{\"\n"}
+{"text":"- @.---\r,","yaml":"a: \"- @.---\\r,\"\nb:\n  - c: \"- @.---\\r,\"\n"}
+{"text":"\tnull---,0\t","yaml":"a: \"\\tnull---,0\\t\"\nb:\n  - c: \"\\tnull---,0\\t\"\n"}
+{"text":"🎉-  ","yaml":"a: \"🎉-  \"\nb:\n  - c: \"🎉-  \"\n"}
+{"text":"word}\u001b]\ra","yaml":"a: \"word}\\e]\\ra\"\nb:\n  - c: \"word}\\e]\\ra\"\n"}
+{"text":"]:  ","yaml":"a: \"]:  \"\nb:\n  - c: \"]:  \"\n"}
+{"text":"word`@","yaml":"a: word`@\nb:\n  - c: word`@\n"}
+{"text":"\n!&@.  \na","yaml":"a: |-\n  \n  !&@.  \n  a\nb:\n  - c: |-\n      \n      !&@.  \n      a\n"}
+{"text":"\n\n:@","yaml":"a: |-\n  \n\n  :@\nb:\n  - c: |-\n      \n\n      :@\n"}
+{"text":"\n","yaml":"a: |+\n  \nb:\n  - c: |+\n      \n"}
+{"text":"0'null~\n}","yaml":"a: |-\n  0'null~\n  }\nb:\n  - c: |-\n      0'null~\n      }\n"}
+{"text":"\n[\"a","yaml":"a: |-\n  \n  [\"a\nb:\n  - c: |-\n      \n      [\"a\n"}
+{"text":"}\u0000","yaml":"a: \"}\\0\"\nb:\n  - c: \"}\\0\"\n"}
+{"text":"\u0000","yaml":"a: \"\\0\"\nb:\n  - c: \"\\0\"\n"}
+{"text":"🎉","yaml":"a: 🎉\nb:\n  - c: 🎉\n"}
+{"text":"\u001ba \n\n0| ?","yaml":"a: \"\\ea\\ \\n\\n0| ?\"\nb:\n  - c: \"\\ea\\ \\n\\n0| ?\"\n"}
+{"text":"\r>null","yaml":"a: \"\\r>null\"\nb:\n  - c: \"\\r>null\"\n"}
+{"text":":word\"?:,","yaml":"a: :word\"?:,\nb:\n  - c: :word\"?:,\n"}
+{"text":":: - word.","yaml":"a: :: - word.\nb:\n  - c: :: - word.\n"}
+{"text":"  @\u001b-,%","yaml":"a: \"  @\\e-,%\"\nb:\n  - c: \"  @\\e-,%\"\n"}
+{"text":"  ","yaml":"a:   \nb:\n  - c:   \n"}
+{"text":"étrue.}'#","yaml":"a: étrue.}'#\nb:\n  - c: étrue.}'#\n"}
+{"text":"~null{%\r","yaml":"a: \"~null{%\\r\"\nb:\n  - c: \"~null{%\\r\"\n"}
+{"text":"#:?","yaml":"a: \"#:?\"\nb:\n  - c: \"#:?\"\n"}
+{"text":"\"é 0a]- ","yaml":"a: '\"é 0a]- '\nb:\n  - c: '\"é 0a]- '\n"}
+{"text":"...🎉null\"%word: \r","yaml":"a: \"...🎉null\\\"%word: \\r\"\nb:\n  - c: \"...🎉null\\\"%word: \\r\"\n"}
+{"text":"nullword\u0000!@word\n\n","yaml":"a: \"nullword\\0!@word\\n\\n\"\nb:\n  - c: \"nullword\\0!@word\\n\\n\"\n"}
+{"text":"'","yaml":"a: \"'\"\nb:\n  - c: \"'\"\n"}
+{"text":":word🎉>---}","yaml":"a: :word🎉>---}\nb:\n  - c: :word🎉>---}\n"}
+{"text":"[[ ~ ","yaml":"a: \"[[ ~ \"\nb:\n  - c: \"[[ ~ \"\n"}
+{"text":"!.`","yaml":"a: \"!.`\"\nb:\n  - c: \"!.`\"\n"}
+{"text":"...0---~🎉","yaml":"a: ...0---~🎉\nb:\n  - c: ...0---~🎉\n"}
+{"text":"`","yaml":"a: \"`\"\nb:\n  - c: \"`\"\n"}
+{"text":"]","yaml":"a: \"]\"\nb:\n  - c: \"]\"\n"}
+{"text":">  ?0~,.","yaml":"a: \">  ?0~,.\"\nb:\n  - c: \">  ?0~,.\"\n"}
+{"text":"}]","yaml":"a: \"}]\"\nb:\n  - c: \"}]\"\n"}
+{"text":"\n\n🎉nullnull,","yaml":"a: |-\n  \n\n  🎉nullnull,\nb:\n  - c: |-\n      \n\n      🎉nullnull,\n"}
+{"text":">true||🎉","yaml":"a: \">true||🎉\"\nb:\n  - c: \">true||🎉\"\n"}
+{"text":"?  .a\r{","yaml":"a: \"?  .a\\r{\"\nb:\n  - c: \"?  .a\\r{\"\n"}
+{"text":".","yaml":"a: .\nb:\n  - c: .\n"}
+{"text":"`'\u001b ","yaml":"a: \"`'\\e \"\nb:\n  - c: \"`'\\e \"\n"}
+{"text":"{word|\"\u0000🎉:","yaml":"a: \"{word|\\\"\\0🎉:\"\nb:\n  - c: \"{word|\\\"\\0🎉:\"\n"}
+{"text":"\n\n","yaml":"a: \"\\n\\n\"\nb:\n  - c: \"\\n\\n\"\n"}
+{"text":">`","yaml":"a: \">`\"\nb:\n  - c: \">`\"\n"}
+{"text":"[","yaml":"a: \"[\"\nb:\n  - c: \"[\"\n"}
+{"text":"a{: ,","yaml":"a: \"a{: ,\"\nb:\n  - c: \"a{: ,\"\n"}
+{"text":"\n!}\u0000\n: #","yaml":"a: \"\\n!}\\0\\n: #\"\nb:\n  - c: \"\\n!}\\0\\n: #\"\n"}
+{"text":": >","yaml":"a: \": >\"\nb:\n  - c: \": >\"\n"}
+{"text":"\ntrue@ !|","yaml":"a: |-\n  \n  true@ !|\nb:\n  - c: |-\n      \n      true@ !|\n"}
+{"text":" `{`","yaml":"a:  `{`\nb:\n  - c:  `{`\n"}
+{"text":"~null","yaml":"a: ~null\nb:\n  - c: ~null\n"}
+{"text":"\"\\.---[|","yaml":"a: '\"\\.---[|'\nb:\n  - c: '\"\\.---[|'\n"}
+{"text":" {?\\{ |`","yaml":"a:  {?\\{ |`\nb:\n  - c:  {?\\{ |`\n"}
+{"text":"","yaml":"a: \"\"\nb:\n  - c: \"\"\n"}
+{"text":" 0","yaml":"a:  0\nb:\n  - c:  0\n"}
+{"text":"|'","yaml":"a: \"|'\"\nb:\n  - c: \"|'\"\n"}
+{"text":"...\\[\t word>","yaml":"a: ...\\[\t word>\nb:\n  - c: ...\\[\t word>\n"}
+{"text":" ","yaml":"a:  \nb:\n  - c:  \n"}
+{"text":"0  ","yaml":"a: \"0  \"\nb:\n  - c: \"0  \"\n"}
+{"text":">---\\\r...","yaml":"a: \">---\\\\\\r...\"\nb:\n  - c: \">---\\\\\\r...\"\n"}
+{"text":"\u0000...]🎉{word","yaml":"a: \"\\0...]🎉{word\"\nb:\n  - c: \"\\0...]🎉{word\"\n"}
+{"text":"\n\n.word\"|\t{!","yaml":"a: |-\n  \n\n  .word\"|\t{!\nb:\n  - c: |-\n      \n\n      .word\"|\t{!\n"}
+{"text":".","yaml":"a: .\nb:\n  - c: .\n"}
+{"text":"@}","yaml":"a: \"@}\"\nb:\n  - c: \"@}\"\n"}
+{"text":"  🎉---","yaml":"a: \"  🎉---\"\nb:\n  - c: \"  🎉---\"\n"}
+{"text":"|: ","yaml":"a: \"|: \"\nb:\n  - c: \"|: \"\n"}
+{"text":"[","yaml":"a: \"[\"\nb:\n  - c: \"[\"\n"}
+{"text":"🎉a,\n\n%&>\\","yaml":"a: |-\n  🎉a,\n\n  %&>\\\nb:\n  - c: |-\n      🎉a,\n\n      %&>\\\n"}
+{"text":"  &]: ,\\","yaml":"a: \"  &]: ,\\\\\"\nb:\n  - c: \"  &]: ,\\\\\"\n"}
+{"text":"é-\"&","yaml":"a: é-\"&\nb:\n  - c: é-\"&\n"}
+{"text":"{\t#!","yaml":"a: \"{\\t#!\"\nb:\n  - c: \"{\\t#!\"\n"}
+{"text":"\t}[%\u0000{,","yaml":"a: \"\\t}[%\\0{,\"\nb:\n  - c: \"\\t}[%\\0{,\"\n"}
+{"text":" ","yaml":"a:  \nb:\n  - c:  \n"}
+{"text":"\tword~>é&>|","yaml":"a: \"\\tword~>é&>|\"\nb:\n  - c: \"\\tword~>é&>|\"\n"}
+{"text":" -'","yaml":"a:  -'\nb:\n  - c:  -'\n"}
+{"text":" {true\u001b     ","yaml":"a: \" {true\\e     \"\nb:\n  - c: \" {true\\e     \"\n"}
+{"text":"\\ \u0000","yaml":"a: \"\\\\ \\0\"\nb:\n  - c: \"\\\\ \\0\"\n"}
+{"text":" `,%~","yaml":"a: \" `,%~\"\nb:\n  - c: \" `,%~\"\n"}
+{"text":",@\u001b[","yaml":"a: \",@\\e[\"\nb:\n  - c: \",@\\e[\"\n"}
+{"text":"` |  word#@","yaml":"a: \"` |  word#@\"\nb:\n  - c: \"` |  word#@\"\n"}
+{"text":"`🎉 ","yaml":"a: \"`🎉 \"\nb:\n  - c: \"`🎉 \"\n"}
+{"text":" !","yaml":"a:  !\nb:\n  - c:  !\n"}
+{"text":"~é\\🎉}","yaml":"a: ~é\\🎉}\nb:\n  - c: ~é\\🎉}\n"}
+{"text":"null: \\! ","yaml":"a: \"null: \\\\! \"\nb:\n  - c: \"null: \\\\! \"\n"}
+{"text":"🎉%} 🎉@|[","yaml":"a: 🎉%} 🎉@|[\nb:\n  - c: 🎉%} 🎉@|[\n"}
+{"text":" ~?: ","yaml":"a: \" ~?: \"\nb:\n  - c: \" ~?: \"\n"}
+{"text":"|\t🎉\\","yaml":"a: \"|\\t🎉\\\\\"\nb:\n  - c: \"|\\t🎉\\\\\"\n"}
+{"text":"","yaml":"a: \"\"\nb:\n  - c: \"\"\n"}
+{"text":"%a `","yaml":"a: \"%a `\"\nb:\n  - c: \"%a `\"\n"}
+{"text":"\\\u001b","yaml":"a: \"\\\\\\e\"\nb:\n  - c: \"\\\\\\e\"\n"}
+{"text":"]a","yaml":"a: \"]a\"\nb:\n  - c: \"]a\"\n"}
+{"text":"\u001b\rword\u0000a\\{ ","yaml":"a: \"\\e\\rword\\0a\\\\{ \"\nb:\n  - c: \"\\e\\rword\\0a\\\\{ \"\n"}
+{"text":": ","yaml":"a: \": \"\nb:\n  - c: \": \"\n"}
+{"text":"word","yaml":"a: word\nb:\n  - c: word\n"}
+{"text":"word","yaml":"a: word\nb:\n  - c: word\n"}
+{"text":"?\r*|# é","yaml":"a: \"?\\r*|# é\"\nb:\n  - c: \"?\\r*|# é\"\n"}
+{"text":"\u001b &","yaml":"a: \"\\e &\"\nb:\n  - c: \"\\e &\"\n"}
+{"text":"  }","yaml":"a: \"  }\"\nb:\n  - c: \"  }\"\n"}
+{"text":"\"","yaml":"a: '\"'\nb:\n  - c: '\"'\n"}
+{"text":"🎉[\t?","yaml":"a: 🎉[\t?\nb:\n  - c: 🎉[\t?\n"}
+{"text":"---\\.[true ","yaml":"a: ---\\.[true \nb:\n  - c: ---\\.[true \n"}
+{"text":"é\n\n!` ","yaml":"a: |-\n  é\n\n  !` \nb:\n  - c: |-\n      é\n\n      !` \n"}
+{"text":"\rword\t&%&","yaml":"a: \"\\rword\\t&%&\"\nb:\n  - c: \"\\rword\\t&%&\"\n"}
+{"text":"-0 #\r","yaml":"a: \"-0 #\\r\"\nb:\n  - c: \"-0 #\\r\"\n"}
+{"text":"  ?:","yaml":"a: \"  ?:\"\nb:\n  - c: \"  ?:\"\n"}
+{"text":"null:\r","yaml":"a: \"null:\\r\"\nb:\n  - c: \"null:\\r\"\n"}
+{"text":"@é%-\n\n\n`","yaml":"a: |-\n  @é%-\n\n\n  `\nb:\n  - c: |-\n      @é%-\n\n\n      `\n"}
+{"text":"\"true\\-  ","yaml":"a: '\"true\\-  '\nb:\n  - c: '\"true\\-  '\n"}
+{"text":"|   : ","yaml":"a: \"|   : \"\nb:\n  - c: \"|   : \"\n"}
+{"text":"&---atrue- ","yaml":"a: \"&---atrue- \"\nb:\n  - c: \"&---atrue- \"\n"}
+{"text":"🎉>]","yaml":"a: 🎉>]\nb:\n  - c: 🎉>]\n"}
+{"text":"`\n{- \u001b","yaml":"a: \"`\\n{- \\e\"\nb:\n  - c: \"`\\n{- \\e\"\n"}
+{"text":" é`{","yaml":"a: \" é`{\"\nb:\n  - c: \" é`{\"\n"}
+{"text":"  #: - @\"]#","yaml":"a: '  #: - @\"]#'\nb:\n  - c: '  #: - @\"]#'\n"}
+{"text":"\"null","yaml":"a: '\"null'\nb:\n  - c: '\"null'\n"}
+{"text":"'%~","yaml":"a: \"'%~\"\nb:\n  - c: \"'%~\"\n"}
+{"text":"aa{ !","yaml":"a: \"aa{ !\"\nb:\n  - c: \"aa{ !\"\n"}
+{"text":"\t","yaml":"a: \"\\t\"\nb:\n  - c: \"\\t\"\n"}
+{"text":": 0&'\u001b&  ","yaml":"a: \": 0&'\\e&  \"\nb:\n  - c: \": 0&'\\e&  \"\n"}
+{"text":"}&`","yaml":"a: \"}&`\"\nb:\n  - c: \"}&`\"\n"}
+{"text":" \\","yaml":"a:  \\\nb:\n  - c:  \\\n"}
+{"text":".`}[:...","yaml":"a: .`}[:...\nb:\n  - c: .`}[:...\n"}
+{"text":"\r{>: ","yaml":"a: \"\\r{>: \"\nb:\n  - c: \"\\r{>: \"\n"}
+{"text":">\r!- ","yaml":"a: \">\\r!- \"\nb:\n  - c: \">\\r!- \"\n"}
+{"text":" :---0","yaml":"a:  :---0\nb:\n  - c:  :---0\n"}
+{"text":"  %?\t","yaml":"a: \"  %?\\t\"\nb:\n  - c: \"  %?\\t\"\n"}
+{"text":"\"'! ,aa","yaml":"a: \"\\\"'! ,aa\"\nb:\n  - c: \"\\\"'! ,aa\"\n"}
+{"text":">","yaml":"a: \">\"\nb:\n  - c: \">\"\n"}
+{"text":"@\u0000@.,~~","yaml":"a: \"@\\0@.,~~\"\nb:\n  - c: \"@\\0@.,~~\"\n"}
+{"text":".é","yaml":"a: .é\nb:\n  - c: .é\n"}
+{"text":"*a>","yaml":"a: \"*a>\"\nb:\n  - c: \"*a>\"\n"}
+{"text":"\" -truea:,`","yaml":"a: '\" -truea:,`'\nb:\n  - c: '\" -truea:,`'\n"}
+{"text":"\t~","yaml":"a: \"\\t~\"\nb:\n  - c: \"\\t~\"\n"}
+{"text":"@@🎉*]@-","yaml":"a: \"@@🎉*]@-\"\nb:\n  - c: \"@@🎉*]@-\"\n"}
+{"text":" [&%!🎉}","yaml":"a:  [&%!🎉}\nb:\n  - c:  [&%!🎉}\n"}
+{"text":"% ","yaml":"a: \"% \"\nb:\n  - c: \"% \"\n"}
+{"text":"`...|}@[ - ","yaml":"a: \"`...|}@[ - \"\nb:\n  - c: \"`...|}@[ - \"\n"}
+{"text":" \n\n&","yaml":"a: |-\n   \n\n  &\nb:\n  - c: |-\n       \n\n      &\n"}
+{"text":"]\u0000~null ","yaml":"a: \"]\\0~null \"\nb:\n  - c: \"]\\0~null \"\n"}
+{"text":"~- `{a0  \u0000","yaml":"a: \"~- `{a0  \\0\"\nb:\n  - c: \"~- `{a0  \\0\"\n"}
+{"text":"].?: \u001bwordnull","yaml":"a: \"].?: \\ewordnull\"\nb:\n  - c: \"].?: \\ewordnull\"\n"}
+{"text":"`  :🎉.]%","yaml":"a: \"`  :🎉.]%\"\nb:\n  - c: \"`  :🎉.]%\"\n"}
+{"text":"  >true","yaml":"a:   >true\nb:\n  - c:   >true\n"}
+{"text":"true{\u0000#a ","yaml":"a: \"true{\\0#a \"\nb:\n  - c: \"true{\\0#a \"\n"}
+{"text":"?#``.0: ","yaml":"a: \"?#``.0: \"\nb:\n  - c: \"?#``.0: \"\n"}
+{"text":"\\🎉.*true\\","yaml":"a: \"\\\\🎉.*true\\\\\"\nb:\n  - c: \"\\\\🎉.*true\\\\\"\n"}
+{"text":"0 @true","yaml":"a: \"0 @true\"\nb:\n  - c: \"0 @true\"\n"}
+{"text":"-","yaml":"a: \"-\"\nb:\n  - c: \"-\"\n"}
+{"text":"'0","yaml":"a: \"'0\"\nb:\n  - c: \"'0\"\n"}
+{"text":"  🎉~~#]}","yaml":"a: \"  🎉~~#]}\"\nb:\n  - c: \"  🎉~~#]}\"\n"}
+{"text":"- word\n\n-true&\n\n.","yaml":"a: |-\n  - word\n\n  -true&\n\n  .\nb:\n  - c: |-\n      - word\n\n      -true&\n\n      .\n"}
+{"text":"\u001b","yaml":"a: \"\\e\"\nb:\n  - c: \"\\e\"\n"}
+{"text":".' null","yaml":"a: .' null\nb:\n  - c: .' null\n"}
+{"text":"... *%%\u0000#","yaml":"a: \"... *%%\\0#\"\nb:\n  - c: \"... *%%\\0#\"\n"}
+{"text":".#  0---}🎉&","yaml":"a: .#  0---}🎉&\nb:\n  - c: .#  0---}🎉&\n"}
+{"text":"\r\u0000","yaml":"a: \"\\r\\0\"\nb:\n  - c: \"\\r\\0\"\n"}
+{"text":"null #~*\"","yaml":"a: 'null #~*\"'\nb:\n  - c: 'null #~*\"'\n"}
+{"text":" nulla...}word-\t","yaml":"a: \" nulla...}word-\\t\"\nb:\n  - c: \" nulla...}word-\\t\"\n"}
+{"text":" ","yaml":"a:  \nb:\n  - c:  \n"}
+{"text":"  - ?","yaml":"a: \"  - ?\"\nb:\n  - c: \"  - ?\"\n"}
+{"text":"`!,\n\n[]a","yaml":"a: |-\n  `!,\n\n  []a\nb:\n  - c: |-\n      `!,\n\n      []a\n"}
+{"text":"\t\\`:.","yaml":"a: \"\\t\\\\`:.\"\nb:\n  - c: \"\\t\\\\`:.\"\n"}
+{"text":"\n🎉...:","yaml":"a: |-\n  \n  🎉...:\nb:\n  - c: |-\n      \n      🎉...:\n"}
+{"text":"#\n\n*{|\\","yaml":"a: \"#\\n\\n*{|\\\\\"\nb:\n  - c: \"#\\n\\n*{|\\\\\"\n"}
+{"text":"a[{","yaml":"a: a[{\nb:\n  - c: a[{\n"}
+{"text":"}?","yaml":"a: \"}?\"\nb:\n  - c: \"}?\"\n"}
+{"text":"}&...true","yaml":"a: \"}&...true\"\nb:\n  - c: \"}&...true\"\n"}
+{"text":"`-   .@,@","yaml":"a: \"`-   .@,@\"\nb:\n  - c: \"`-   .@,@\"\n"}
+{"text":"-  ---: ","yaml":"a: \"-  ---: \"\nb:\n  - c: \"-  ---: \"\n"}
+{"text":": #~  word","yaml":"a: \": #~  word\"\nb:\n  - c: \": #~  word\"\n"}
+{"text":" \u001b","yaml":"a: \" \\e\"\nb:\n  - c: \" \\e\"\n"}
+{"text":" \"|?---🎉}","yaml":"a:  \"|?---🎉}\nb:\n  - c:  \"|?---🎉}\n"}
+{"text":"\u001b-","yaml":"a: \"\\e-\"\nb:\n  - c: \"\\e-\"\n"}
+{"text":"\r🎉- : >word!","yaml":"a: \"\\r🎉- : >word!\"\nb:\n  - c: \"\\r🎉- : >word!\"\n"}
+{"text":"[*","yaml":"a: \"[*\"\nb:\n  - c: \"[*\"\n"}
+{"text":"!-\r🎉\r\u001b\r\n","yaml":"a: \"!-\\r🎉\\r\\e\\r\\n\"\nb:\n  - c: \"!-\\r🎉\\r\\e\\r\\n\"\n"}
+{"text":"'","yaml":"a: \"'\"\nb:\n  - c: \"'\"\n"}
+{"text":"a#%","yaml":"a: a#%\nb:\n  - c: a#%\n"}
+{"text":"  -  \"--- ! ","yaml":"a: '  -  \"--- ! '\nb:\n  - c: '  -  \"--- ! '\n"}
+{"text":",🎉@\\ [\u001b","yaml":"a: \",🎉@\\\\ [\\e\"\nb:\n  - c: \",🎉@\\\\ [\\e\"\n"}
+{"text":"\"\u001b","yaml":"a: \"\\\"\\e\"\nb:\n  - c: \"\\\"\\e\"\n"}
+{"text":"}\":-\n\n-'a","yaml":"a: |-\n  }\":-\n\n  -'a\nb:\n  - c: |-\n      }\":-\n\n      -'a\n"}
+{"text":"\r `>","yaml":"a: \"\\r `>\"\nb:\n  - c: \"\\r `>\"\n"}
+{"text":"! ...a'*]","yaml":"a: \"! ...a'*]\"\nb:\n  - c: \"! ...a'*]\"\n"}
+{"text":"\u001b:true0  ","yaml":"a: \"\\e:true0  \"\nb:\n  - c: \"\\e:true0  \"\n"}
+{"text":"!","yaml":"a: \"!\"\nb:\n  - c: \"!\"\n"}
+{"text":"é.0'","yaml":"a: é.0'\nb:\n  - c: é.0'\n"}
+{"text":"# &@[}  ","yaml":"a: \"# &@[}  \"\nb:\n  - c: \"# &@[}  \"\n"}
+{"text":"!' %~","yaml":"a: \"!' %~\"\nb:\n  - c: \"!' %~\"\n"}
+{"text":"%>}","yaml":"a: \"%>}\"\nb:\n  - c: \"%>}\"\n"}
+{"text":"é ~}...","yaml":"a: é ~}...\nb:\n  - c: é ~}...\n"}
+{"text":">\"]true?\".","yaml":"a: '>\"]true?\".'\nb:\n  - c: '>\"]true?\".'\n"}
+{"text":"\r%0","yaml":"a: \"\\r%0\"\nb:\n  - c: \"\\r%0\"\n"}
+{"text":"{---\u001b\u001b*","yaml":"a: \"{---\\e\\e*\"\nb:\n  - c: \"{---\\e\\e*\"\n"}
+{"text":"@~...[ é","yaml":"a: \"@~...[ é\"\nb:\n  - c: \"@~...[ é\"\n"}
+{"text":"-  ,null0","yaml":"a: \"-  ,null0\"\nb:\n  - c: \"-  ,null0\"\n"}
+{"text":"[  ","yaml":"a: \"[  \"\nb:\n  - c: \"[  \"\n"}
+{"text":"#\n\n|]\"","yaml":"a: |-\n  #\n\n  |]\"\nb:\n  - c: |-\n      #\n\n      |]\"\n"}
+{"text":"🎉{{{","yaml":"a: 🎉{{{\nb:\n  - c: 🎉{{{\n"}
+{"text":"@","yaml":"a: \"@\"\nb:\n  - c: \"@\"\n"}
+{"text":"true}","yaml":"a: true}\nb:\n  - c: true}\n"}
+{"text":"...\"word","yaml":"a: ...\"word\nb:\n  - c: ...\"word\n"}
+{"text":"-","yaml":"a: \"-\"\nb:\n  - c: \"-\"\n"}
+{"text":"}[[  -{","yaml":"a: \"}[[  -{\"\nb:\n  - c: \"}[[  -{\"\n"}
+{"text":"é-word\"?:'","yaml":"a: é-word\"?:'\nb:\n  - c: é-word\"?:'\n"}
+{"text":"\t- '... \t\t\n","yaml":"a: |\n  \t- '... \t\t\nb:\n  - c: |\n      \t- '... \t\t\n"}
+{"text":"\ttrue---\n: ","yaml":"a: |-\n  \ttrue---\n  : \nb:\n  - c: |-\n      \ttrue---\n      : \n"}
+{"text":"!: : \\- { ","yaml":"a: \"!: : \\\\- { \"\nb:\n  - c: \"!: : \\\\- { \"\n"}
+{"text":"\n\n,~~|a","yaml":"a: |-\n  \n\n  ,~~|a\nb:\n  - c: |-\n      \n\n      ,~~|a\n"}
+{"text":":@@","yaml":"a: :@@\nb:\n  - c: :@@\n"}
+{"text":"\\🎉%word\u0000, ","yaml":"a: \"\\\\🎉%word\\0, \"\nb:\n  - c: \"\\\\🎉%word\\0, \"\n"}
+{"text":"\n\\ ","yaml":"a: |-\n  \n  \\ \nb:\n  - c: |-\n      \n      \\ \n"}
+{"text":"}%é\t","yaml":"a: \"}%é\\t\"\nb:\n  - c: \"}%é\\t\"\n"}
+{"text":"\u0000[!","yaml":"a: \"\\0[!\"\nb:\n  - c: \"\\0[!\"\n"}
+{"text":"@-  \n\nwordword","yaml":"a: \"@- \\ \\n\\nwordword\"\nb:\n  - c: \"@- \\ \\n\\nwordword\"\n"}
+{"text":".[---}","yaml":"a: .[---}\nb:\n  - c: .[---}\n"}
+{"text":"  ","yaml":"a: \"  \"\nb:\n  - c: \"  \"\n"}
+{"text":"[*","yaml":"a: \"[*\"\nb:\n  - c: \"[*\"\n"}
+{"text":"?%","yaml":"a: ?%\nb:\n  - c: ?%\n"}
+{"text":"!~{ .","yaml":"a: \"!~{ .\"\nb:\n  - c: \"!~{ .\"\n"}
+{"text":". null]","yaml":"a: . null]\nb:\n  - c: . null]\n"}
+{"text":"   a","yaml":"a: \"   a\"\nb:\n  - c: \"   a\"\n"}
+{"text":"]0","yaml":"a: \"]0\"\nb:\n  - c: \"]0\"\n"}
+{"text":"''aé]true","yaml":"a: \"''aé]true\"\nb:\n  - c: \"''aé]true\"\n"}
+{"text":"éword\"?  |","yaml":"a: éword\"?  |\nb:\n  - c: éword\"?  |\n"}
+{"text":":0🎉","yaml":"a: :0🎉\nb:\n  - c: :0🎉\n"}
+{"text":",}  a|- [...","yaml":"a: \",}  a|- [...\"\nb:\n  - c: \",}  a|- [...\"\n"}
+{"text":"\r- \r] ","yaml":"a: \"\\r- \\r] \"\nb:\n  - c: \"\\r- \\r] \"\n"}
+{"text":"  ","yaml":"a:   \nb:\n  - c:   \n"}
+{"text":"}@-#{}","yaml":"a: \"}@-#{}\"\nb:\n  - c: \"}@-#{}\"\n"}
+{"text":"#'","yaml":"a: \"#'\"\nb:\n  - c: \"#'\"\n"}
+{"text":"\r, a~","yaml":"a: \"\\r, a~\"\nb:\n  - c: \"\\r, a~\"\n"}
+{"text":"~{","yaml":"a: ~{\nb:\n  - c: ~{\n"}
+{"text":"'{  >\t~[","yaml":"a: \"'{  >\\t~[\"\nb:\n  - c: \"'{  >\\t~[\"\n"}
+{"text":"#","yaml":"a: \"#\"\nb:\n  - c: \"#\"\n"}
+{"text":"wordatrue...null0","yaml":"a: wordatrue...null0\nb:\n  - c: wordatrue...null0\n"}
+{"text":"{?~{","yaml":"a: \"{?~{\"\nb:\n  - c: \"{?~{\"\n"}
+{"text":"}\\...","yaml":"a: \"}\\\\...\"\nb:\n  - c: \"}\\\\...\"\n"}
+{"text":"\u0000>a","yaml":"a: \"\\0>a\"\nb:\n  - c: \"\\0>a\"\n"}
+{"text":" {","yaml":"a: \" {\"\nb:\n  - c: \" {\"\n"}
+{"text":"&aa","yaml":"a: \"&aa\"\nb:\n  - c: \"&aa\"\n"}
+{"text":"word: é ~\u0000","yaml":"a: \"word: é ~\\0\"\nb:\n  - c: \"word: é ~\\0\"\n"}
+{"text":",#","yaml":"a: \",#\"\nb:\n  - c: \",#\"\n"}
+{"text":"\nnullé","yaml":"a: |-\n  \n  nullé\nb:\n  - c: |-\n      \n      nullé\n"}
+{"text":"?","yaml":"a: \"?\"\nb:\n  - c: \"?\"\n"}
+{"text":"[&word\\","yaml":"a: \"[&word\\\\\"\nb:\n  - c: \"[&word\\\\\"\n"}
+{"text":"'a","yaml":"a: \"'a\"\nb:\n  - c: \"'a\"\n"}
+{"text":"~","yaml":"a: \"~\"\nb:\n  - c: \"~\"\n"}
+{"text":"%%'[\u001b}#\\","yaml":"a: \"%%'[\\e}#\\\\\"\nb:\n  - c: \"%%'[\\e}#\\\\\"\n"}
+{"text":"true,\n\n\\","yaml":"a: |-\n  true,\n\n  \\\nb:\n  - c: |-\n      true,\n\n      \\\n"}
+{"text":"@[  -\u0000word","yaml":"a: \"@[  -\\0word\"\nb:\n  - c: \"@[  -\\0word\"\n"}
+{"text":"  #*\r}","yaml":"a: \"  #*\\r}\"\nb:\n  - c: \"  #*\\r}\"\n"}
+{"text":"}","yaml":"a: \"}\"\nb:\n  - c: \"}\"\n"}
+{"text":"  >... ","yaml":"a:   >... \nb:\n  - c:   >... \n"}
+{"text":"|[---!---","yaml":"a: \"|[---!---\"\nb:\n  - c: \"|[---!---\"\n"}
+{"text":"---a>","yaml":"a: ---a>\nb:\n  - c: ---a>\n"}
+{"text":"?\r&","yaml":"a: \"?\\r&\"\nb:\n  - c: \"?\\r&\"\n"}
+{"text":"{.{:\"","yaml":"a: '{.{:\"'\nb:\n  - c: '{.{:\"'\n"}
+{"text":"*\"&","yaml":"a: '*\"&'\nb:\n  - c: '*\"&'\n"}
+{"text":"...","yaml":"a: \"...\"\nb:\n  - c: \"...\"\n"}
+{"text":"~\r:\u001b...","yaml":"a: \"~\\r:\\e...\"\nb:\n  - c: \"~\\r:\\e...\"\n"}
+{"text":"-é@\u0000é:","yaml":"a: \"-é@\\0é:\"\nb:\n  - c: \"-é@\\0é:\"\n"}
+{"text":"\\\u001b{:@*","yaml":"a: \"\\\\\\e{:@*\"\nb:\n  - c: \"\\\\\\e{:@*\"\n"}
+{"text":"\"?-  ","yaml":"a: '\"?-  '\nb:\n  - c: '\"?-  '\n"}
+{"text":"\n  }","yaml":"a: |2-\n  \n    }\nb:\n  - c: |2-\n      \n        }\n"}
+{"text":",","yaml":"a: \",\"\nb:\n  - c: \",\"\n"}
+{"text":"\n","yaml":"a: \"\\n\"\nb:\n  - c: \"\\n\"\n"}
+{"text":"\r","yaml":"a: \"\\r\"\nb:\n  - c: \"\\r\"\n"}
+{"text":"null?","yaml":"a: null?\nb:\n  - c: null?\n"}
+{"text":"%'\u0000%word","yaml":"a: \"%'\\0%word\"\nb:\n  - c: \"%'\\0%word\"\n"}
+{"text":"\\é'\r","yaml":"a: \"\\\\é'\\r\"\nb:\n  - c: \"\\\\é'\\r\"\n"}
+{"text":"a\n\n\t?\t0...]","yaml":"a: |-\n  a\n\n  \t?\t0...]\nb:\n  - c: |-\n      a\n\n      \t?\t0...]\n"}
+{"text":"  ","yaml":"a: \"  \"\nb:\n  - c: \"  \"\n"}
+{"text":"}#\t#a|","yaml":"a: \"}#\\t#a|\"\nb:\n  - c: \"}#\\t#a|\"\n"}
+{"text":" wordé\n","yaml":"a: |2\n   wordé\nb:\n  - c: |2\n       wordé\n"}
+{"text":"null {","yaml":"a: null {\nb:\n  - c: null {\n"}
+{"text":"*: \r- \n\n-\n ","yaml":"a: \"*: \\r-\\ \\n\\n-\\n \"\nb:\n  - c: \"*: \\r-\\ \\n\\n-\\n \"\n"}
+{"text":"\"`}---true","yaml":"a: '\"`}---true'\nb:\n  - c: '\"`}---true'\n"}
+{"text":"`\u001b","yaml":"a: \"`\\e\"\nb:\n  - c: \"`\\e\"\n"}
+{"text":"}|:  \t\\","yaml":"a: \"}|:  \\t\\\\\"\nb:\n  - c: \"}|:  \\t\\\\\"\n"}
+{"text":"  \u001b","yaml":"a: \"  \\e\"\nb:\n  - c: \"  \\e\"\n"}
+{"text":": >","yaml":"a: \": >\"\nb:\n  - c: \": >\"\n"}
+{"text":"*","yaml":"a: \"*\"\nb:\n  - c: \"*\"\n"}
+{"text":"|{a: }: ","yaml":"a: \"|{a: }: \"\nb:\n  - c: \"|{a: }: \"\n"}
+{"text":"\t@ 'truetrue0","yaml":"a: \"\\t@ 'truetrue0\"\nb:\n  - c: \"\\t@ 'truetrue0\"\n"}
+{"text":"\t\n\n\n\t-`","yaml":"a: |-\n  \t\n\n\n  \t-`\nb:\n  - c: |-\n      \t\n\n\n      \t-`\n"}
+{"text":".-}'>,'","yaml":"a: .-}'>,'\nb:\n  - c: .-}'>,'\n"}
+{"text":".\n\n","yaml":"a: |+\n  .\n\nb:\n  - c: |+\n      .\n\n"}
+{"text":"%%\u001b\"\u001btrue","yaml":"a: \"%%\\e\\\"\\etrue\"\nb:\n  - c: \"%%\\e\\\"\\etrue\"\n"}
+{"text":"?- - ","yaml":"a: \"?- - \"\nb:\n  - c: \"?- - \"\n"}
+{"text":",\\,","yaml":"a: \",\\\\,\"\nb:\n  - c: \",\\\\,\"\n"}
+{"text":"&{\n\n","yaml":"a: |+\n  &{\n\nb:\n  - c: |+\n      &{\n\n"}
+{"text":"]\u0000","yaml":"a: \"]\\0\"\nb:\n  - c: \"]\\0\"\n"}
+{"text":"0: ","yaml":"a: \"0: \"\nb:\n  - c: \"0: \"\n"}
+{"text":"],|","yaml":"a: \"],|\"\nb:\n  - c: \"],|\"\n"}
+{"text":"|","yaml":"a: \"|\"\nb:\n  - c: \"|\"\n"}
+{"text":"  `\n\n","yaml":"a: |2+\n    `\n\nb:\n  - c: |2+\n        `\n\n"}
+{"text":"\u001b","yaml":"a: \"\\e\"\nb:\n  - c: \"\\e\"\n"}
+{"text":"-@🎉  - ","yaml":"a: \"-@🎉  - \"\nb:\n  - c: \"-@🎉  - \"\n"}
+{"text":": }|","yaml":"a: \": }|\"\nb:\n  - c: \": }|\"\n"}
+{"text":"~...- &truenull[","yaml":"a: ~...- &truenull[\nb:\n  - c: ~...- &truenull[\n"}
+{"text":"a:\r*","yaml":"a: \"a:\\r*\"\nb:\n  - c: \"a:\\r*\"\n"}
+{"text":"é ","yaml":"a: é \nb:\n  - c: é \n"}
+{"text":"%","yaml":"a: \"%\"\nb:\n  - c: \"%\"\n"}
+{"text":"-`%@","yaml":"a: -`%@\nb:\n  - c: -`%@\n"}
+{"text":",\"[\n","yaml":"a: |\n  ,\"[\nb:\n  - c: |\n      ,\"[\n"}
+{"text":"---\u001b ---:","yaml":"a: \"---\\e ---:\"\nb:\n  - c: \"---\\e ---:\"\n"}
+{"text":">|~...!\\\\","yaml":"a: \">|~...!\\\\\\\\\"\nb:\n  - c: \">|~...!\\\\\\\\\"\n"}
+{"text":"#: ...word\"","yaml":"a: '#: ...word\"'\nb:\n  - c: '#: ...word\"'\n"}
+{"text":" }]\n","yaml":"a: |\n   }]\nb:\n  - c: |\n       }]\n"}
+{"text":"...:true0🎉","yaml":"a: ...:true0🎉\nb:\n  - c: ...:true0🎉\n"}
+{"text":"}\u001b","yaml":"a: \"}\\e\"\nb:\n  - c: \"}\\e\"\n"}
+{"text":"~...null- ]@a","yaml":"a: \"~...null- ]@a\"\nb:\n  - c: \"~...null- ]@a\"\n"}
+{"text":"\"|]}","yaml":"a: '\"|]}'\nb:\n  - c: '\"|]}'\n"}
+{"text":"-éa#\u0000","yaml":"a: \"-éa#\\0\"\nb:\n  - c: \"-éa#\\0\"\n"}
+{"text":".true\r- 0word","yaml":"a: \".true\\r- 0word\"\nb:\n  - c: \".true\\r- 0word\"\n"}
+{"text":"word-a,word&","yaml":"a: word-a,word&\nb:\n  - c: word-a,word&\n"}
+{"text":"!  : true\u001b  ]'","yaml":"a: \"!  : true\\e  ]'\"\nb:\n  - c: \"!  : true\\e  ]'\"\n"}
+{"text":",a  :","yaml":"a: \",a  :\"\nb:\n  - c: \",a  :\"\n"}
+{"text":"null---\r>~","yaml":"a: \"null---\\r>~\"\nb:\n  - c: \"null---\\r>~\"\n"}
+{"text":" true`,","yaml":"a:  true`,\nb:\n  - c:  true`,\n"}
+{"text":"\\\\\t\r\n\n\"","yaml":"a: \"\\\\\\\\\\t\\r\\n\\n\\\"\"\nb:\n  - c: \"\\\\\\\\\\t\\r\\n\\n\\\"\"\n"}
+{"text":"[- {\": : é","yaml":"a: '[- {\": : é'\nb:\n  - c: '[- {\": : é'\n"}
+{"text":"!word*'","yaml":"a: \"!word*'\"\nb:\n  - c: \"!word*'\"\n"}
+{"text":"- %","yaml":"a: \"- %\"\nb:\n  - c: \"- %\"\n"}
+{"text":"\u001b","yaml":"a: \"\\e\"\nb:\n  - c: \"\\e\"\n"}
+{"text":"\"\"]","yaml":"a: '\"\"]'\nb:\n  - c: '\"\"]'\n"}
+{"text":"`[?","yaml":"a: \"`[?\"\nb:\n  - c: \"`[?\"\n"}
+{"text":" :: \n\u001b~|-","yaml":"a: \" ::\\ \\n\\e~|-\"\nb:\n  - c: \" ::\\ \\n\\e~|-\"\n"}
+{"text":" - :","yaml":"a: \" - :\"\nb:\n  - c: \" - :\"\n"}
+{"text":"\\\u0000%\t\t.'`","yaml":"a: \"\\\\\\0%\\t\\t.'`\"\nb:\n  - c: \"\\\\\\0%\\t\\t.'`\"\n"}
+{"text":"- ","yaml":"a: \"- \"\nb:\n  - c: \"- \"\n"}
+{"text":"null\na\r,`","yaml":"a: \"null\\na\\r,`\"\nb:\n  - c: \"null\\na\\r,`\"\n"}
+{"text":"\\ ,.","yaml":"a: \\ ,.\nb:\n  - c: \\ ,.\n"}
+{"text":"\n- !@\n...","yaml":"a: |-\n  \n  - !@\n  ...\nb:\n  - c: |-\n      \n      - !@\n      ...\n"}
+{"text":"- ","yaml":"a: \"- \"\nb:\n  - c: \"- \"\n"}
+{"text":" ","yaml":"a: \" \"\nb:\n  - c: \" \"\n"}
+{"text":"\\@","yaml":"a: \\@\nb:\n  - c: \\@\n"}
+{"text":"~ .{----.- ","yaml":"a: \"~ .{----.- \"\nb:\n  - c: \"~ .{----.- \"\n"}
+{"text":"-\"","yaml":"a: -\"\nb:\n  - c: -\"\n"}
+{"text":"\\\\","yaml":"a: \\\\\nb:\n  - c: \\\\\n"}
+{"text":" |\r- ","yaml":"a: \" |\\r- \"\nb:\n  - c: \" |\\r- \"\n"}
+{"text":"}\"---\r","yaml":"a: \"}\\\"---\\r\"\nb:\n  - c: \"}\\\"---\\r\"\n"}
+{"text":"[\t\r","yaml":"a: \"[\\t\\r\"\nb:\n  - c: \"[\\t\\r\"\n"}
+{"text":"null}]#","yaml":"a: \"null}]#\"\nb:\n  - c: \"null}]#\"\n"}
+{"text":"`#","yaml":"a: \"`#\"\nb:\n  - c: \"`#\"\n"}
+{"text":"?>},  ","yaml":"a: \"?>},  \"\nb:\n  - c: \"?>},  \"\n"}
+{"text":"  ~","yaml":"a: \"  ~\"\nb:\n  - c: \"  ~\"\n"}
+{"text":"[- %","yaml":"a: \"[- %\"\nb:\n  - c: \"[- %\"\n"}
+{"text":"%`","yaml":"a: \"%`\"\nb:\n  - c: \"%`\"\n"}
+{"text":"🎉|.]{","yaml":"a: \"🎉|.]{\"\nb:\n  - c: \"🎉|.]{\"\n"}
+{"text":"\u0000null: \": %---\r","yaml":"a: \"\\0null: \\\": %---\\r\"\nb:\n  - c: \"\\0null: \\\": %---\\r\"\n"}
+{"text":"- null0...\u001b:","yaml":"a: \"- null0...\\e:\"\nb:\n  - c: \"- null0...\\e:\"\n"}
+{"text":":---*null","yaml":"a: :---*null\nb:\n  - c: :---*null\n"}
+{"text":"...","yaml":"a: ...\nb:\n  - c: ...\n"}
+{"text":"\"0,>\n\n\n","yaml":"a: |+\n  \"0,>\n\n\nb:\n  - c: |+\n      \"0,>\n\n\n"}
+{"text":"-#","yaml":"a: -#\nb:\n  - c: -#\n"}
+{"text":"🎉\n\t","yaml":"a: \"🎉\\n\\t\"\nb:\n  - c: \"🎉\\n\\t\"\n"}
+{"text":"🎉é%?true","yaml":"a: 🎉é%?true\nb:\n  - c: 🎉é%?true\n"}
+{"text":" ]----","yaml":"a:  ]----\nb:\n  - c:  ]----\n"}
+{"text":"true~{#,:  ","yaml":"a: \"true~{#,:  \"\nb:\n  - c: \"true~{#,:  \"\n"}
+{"text":"' :,?~[","yaml":"a: \"' :,?~[\"\nb:\n  - c: \"' :,?~[\"\n"}
+{"text":"🎉:- &}\\...|","yaml":"a: 🎉:- &}\\...|\nb:\n  - c: 🎉:- &}\\...|\n"}
+{"text":"...?","yaml":"a: ...?\nb:\n  - c: ...?\n"}
+{"text":"\\ ","yaml":"a: \\ \nb:\n  - c: \\ \n"}
+{"text":"...>","yaml":"a: ...>\nb:\n  - c: ...>\n"}
+{"text":"---~\n}# ","yaml":"a: |-\n  ---~\n  }# \nb:\n  - c: |-\n      ---~\n      }# \n"}
+{"text":"*","yaml":"a: \"*\"\nb:\n  - c: \"*\"\n"}
+{"text":"#%0\u0000*","yaml":"a: \"#%0\\0*\"\nb:\n  - c: \"#%0\\0*\"\n"}
+{"text":"]word| :","yaml":"a: \"]word| :\"\nb:\n  - c: \"]word| :\"\n"}
+{"text":"%","yaml":"a: \"%\"\nb:\n  - c: \"%\"\n"}
+{"text":"\u0000","yaml":"a: \"\\0\"\nb:\n  - c: \"\\0\"\n"}
+{"text":"%@&","yaml":"a: \"%@&\"\nb:\n  - c: \"%@&\"\n"}
+{"text":"#%[","yaml":"a: \"#%[\"\nb:\n  - c: \"#%[\"\n"}
+{"text":"0","yaml":"a: \"0\"\nb:\n  - c: \"0\"\n"}
+{"text":">","yaml":"a: \">\"\nb:\n  - c: \">\"\n"}
+{"text":"#","yaml":"a: \"#\"\nb:\n  - c: \"#\"\n"}
+{"text":"%...: word: ,","yaml":"a: \"%...: word: ,\"\nb:\n  - c: \"%...: word: ,\"\n"}
+{"text":"\"... ","yaml":"a: \"\\\"... \"\nb:\n  - c: \"\\\"... \"\n"}
+{"text":"'&]\u001b","yaml":"a: \"'&]\\e\"\nb:\n  - c: \"'&]\\e\"\n"}
+{"text":"\u001b[:true","yaml":"a: \"\\e[:true\"\nb:\n  - c: \"\\e[:true\"\n"}
+{"text":"---\u0000 -!","yaml":"a: \"---\\0 -!\"\nb:\n  - c: \"---\\0 -!\"\n"}
+{"text":"- %`","yaml":"a: \"- %`\"\nb:\n  - c: \"- %`\"\n"}
+{"text":"?{\u0000~&{","yaml":"a: \"?{\\0~&{\"\nb:\n  - c: \"?{\\0~&{\"\n"}
+{"text":"\u0000{ ","yaml":"a: \"\\0{ \"\nb:\n  - c: \"\\0{ \"\n"}
+{"text":" |\n\n{ \n","yaml":"a: |\n   |\n\n  { \nb:\n  - c: |\n       |\n\n      { \n"}
+{"text":"é- ---","yaml":"a: é- ---\nb:\n  - c: é- ---\n"}
+{"text":"]\\word\t.\t`","yaml":"a: \"]\\\\word\\t.\\t`\"\nb:\n  - c: \"]\\\\word\\t.\\t`\"\n"}
+{"text":"!\t\"null- [-","yaml":"a: '!\t\"null- [-'\nb:\n  - c: '!\t\"null- [-'\n"}
+{"text":"word----é\t\n\n","yaml":"a: \"word----é\\t\\n\\n\"\nb:\n  - c: \"word----é\\t\\n\\n\"\n"}
+{"text":"[?","yaml":"a: \"[?\"\nb:\n  - c: \"[?\"\n"}
+{"text":"#?","yaml":"a: \"#?\"\nb:\n  - c: \"#?\"\n"}
+{"text":"-\\\r","yaml":"a: \"-\\\\\\r\"\nb:\n  - c: \"-\\\\\\r\"\n"}
+{"text":"---word...]#","yaml":"a: \"---word...]#\"\nb:\n  - c: \"---word...]#\"\n"}
+{"text":"\u001b","yaml":"a: \"\\e\"\nb:\n  - c: \"\\e\"\n"}
+{"text":"- ---word\t\u001b\u001b- ","yaml":"a: \"- ---word\\t\\e\\e- \"\nb:\n  - c: \"- ---word\\t\\e\\e- \"\n"}
+{"text":"é0🎉~~","yaml":"a: é0🎉~~\nb:\n  - c: é0🎉~~\n"}
+{"text":"trueé","yaml":"a: trueé\nb:\n  - c: trueé\n"}
+{"text":"...| @","yaml":"a: ...| @\nb:\n  - c: ...| @\n"}
+{"text":"-\n\n:","yaml":"a: \"-\\n\\n:\"\nb:\n  - c: \"-\\n\\n:\"\n"}
+{"text":"...","yaml":"a: ...\nb:\n  - c: ...\n"}
+{"text":"true: \u0000🎉word","yaml":"a: \"true: \\0🎉word\"\nb:\n  - c: \"true: \\0🎉word\"\n"}
+{"text":"é @#\u0000a","yaml":"a: \"é @#\\0a\"\nb:\n  - c: \"é @#\\0a\"\n"}
+{"text":"- 0: {\u001b'\"0","yaml":"a: \"- 0: {\\e'\\\"0\"\nb:\n  - c: \"- 0: {\\e'\\\"0\"\n"}
+{"text":"-- }-","yaml":"a: -- }-\nb:\n  - c: -- }-\n"}
+{"text":"---0\"null\n\u0000*","yaml":"a: \"---0\\\"null\\n\\0*\"\nb:\n  - c: \"---0\\\"null\\n\\0*\"\n"}
+{"text":".","yaml":"a: .\nb:\n  - c: .\n"}
+{"text":"\n---0🎉","yaml":"a: |-\n  \n  ---0🎉\nb:\n  - c: |-\n      \n      ---0🎉\n"}
+{"text":"é&>","yaml":"a: é&>\nb:\n  - c: é&>\n"}
+{"text":"\n\nword \u001b&\\","yaml":"a: \"\\n\\nword \\e&\\\\\"\nb:\n  - c: \"\\n\\nword \\e&\\\\\"\n"}
+{"text":" \n: }--->\n\n","yaml":"a: \" \\n: }--->\\n\\n\"\nb:\n  - c: \" \\n: }--->\\n\\n\"\n"}
+{"text":",-","yaml":"a: \",-\"\nb:\n  - c: \",-\"\n"}
+{"text":"a}`\u0000 ?%","yaml":"a: \"a}`\\0 ?%\"\nb:\n  - c: \"a}`\\0 ?%\"\n"}
+{"text":": ","yaml":"a: \": \"\nb:\n  - c: \": \"\n"}
+{"text":"- : *","yaml":"a: \"- : *\"\nb:\n  - c: \"- : *\"\n"}
+{"text":"true: %{\t  ","yaml":"a: \"true: %{\\t  \"\nb:\n  - c: \"true: %{\\t  \"\n"}
+{"text":"*{","yaml":"a: \"*{\"\nb:\n  - c: \"*{\"\n"}
+{"text":">- &\u0000🎉 : ]","yaml":"a: \">- &\\0🎉 : ]\"\nb:\n  - c: \">- &\\0🎉 : ]\"\n"}
+{"text":"atrue0   ---","yaml":"a: atrue0   ---\nb:\n  - c: atrue0   ---\n"}
+{"text":":[&, \r'","yaml":"a: \":[&, \\r'\"\nb:\n  - c: \":[&, \\r'\"\n"}
+{"text":"}truetrue\\🎉`","yaml":"a: \"}truetrue\\\\🎉`\"\nb:\n  - c: \"}truetrue\\\\🎉`\"\n"}
+{"text":"étrue* &[---","yaml":"a: étrue* &[---\nb:\n  - c: étrue* &[---\n"}
+{"text":">","yaml":"a: \">\"\nb:\n  - c: \">\"\n"}
+{"text":"%true,\t[{","yaml":"a: \"%true,\\t[{\"\nb:\n  - c: \"%true,\\t[{\"\n"}
+{"text":"\"---.\nword- . ","yaml":"a: |-\n  \"---.\n  word- . \nb:\n  - c: |-\n      \"---.\n      word- . \n"}
+{"text":"\\0- \t&","yaml":"a: \\0- \t&\nb:\n  - c: \\0- \t&\n"}
+{"text":"true'`","yaml":"a: \"true'`\"\nb:\n  - c: \"true'`\"\n"}
+{"text":"@.","yaml":"a: \"@.\"\nb:\n  - c: \"@.\"\n"}
+{"text":"- null","yaml":"a: \"- null\"\nb:\n  - c: \"- null\"\n"}
+{"text":"...\r","yaml":"a: \"...\\r\"\nb:\n  - c: \"...\\r\"\n"}
+{"text":":...[@\u0000{","yaml":"a: \":...[@\\0{\"\nb:\n  - c: \":...[@\\0{\"\n"}
+{"text":"#~>{*}é-","yaml":"a: \"#~>{*}é-\"\nb:\n  - c: \"#~>{*}é-\"\n"}
+{"text":": -[&\u001b.>word","yaml":"a: \": -[&\\e.>word\"\nb:\n  - c: \": -[&\\e.>word\"\n"}
+{"text":"@","yaml":"a: \"@\"\nb:\n  - c: \"@\"\n"}
+{"text":"\u001b---é\n\n","yaml":"a: \"\\e---é\\n\\n\"\nb:\n  - c: \"\\e---é\\n\\n\"\n"}
+{"text":"\r- |.| word","yaml":"a: \"\\r- |.| word\"\nb:\n  - c: \"\\r- |.| word\"\n"}
+{"text":"!|- é.","yaml":"a: \"!|- é.\"\nb:\n  - c: \"!|- é.\"\n"}
+{"text":"true}-","yaml":"a: true}-\nb:\n  - c: true}-\n"}
+{"text":"🎉\\ \n\n","yaml":"a: |+\n  🎉\\ \n\nb:\n  - c: |+\n      🎉\\ \n\n"}
+{"text":"\u001b%:","yaml":"a: \"\\e%:\"\nb:\n  - c: \"\\e%:\"\n"}
+{"text":"\n\n[`,\n\n  \n","yaml":"a: |+\n  \n\n  [`,\n\n    \nb:\n  - c: |+\n      \n\n      [`,\n\n        \n"}
+{"text":"éa}\tnull}","yaml":"a: éa}\tnull}\nb:\n  - c: éa}\tnull}\n"}
+{"text":"a","yaml":"a: a\nb:\n  - c: a\n"}
+{"text":" #\ttrue  \n\n{","yaml":"a: |-\n   #\ttrue  \n\n  {\nb:\n  - c: |-\n       #\ttrue  \n\n      {\n"}
+{"text":"` ]\u001b&:a~","yaml":"a: \"` ]\\e&:a~\"\nb:\n  - c: \"` ]\\e&:a~\"\n"}
+{"text":" ","yaml":"a:  \nb:\n  - c:  \n"}
+{"text":"\u001b]]","yaml":"a: \"\\e]]\"\nb:\n  - c: \"\\e]]\"\n"}
+{"text":"true#","yaml":"a: true#\nb:\n  - c: true#\n"}
+{"text":"\n[\u001b","yaml":"a: \"\\n[\\e\"\nb:\n  - c: \"\\n[\\e\"\n"}
+{"text":"|[","yaml":"a: \"|[\"\nb:\n  - c: \"|[\"\n"}
+{"text":"&[...null[\u001btrue","yaml":"a: \"&[...null[\\etrue\"\nb:\n  - c: \"&[...null[\\etrue\"\n"}
+{"text":"\"\t -.`![","yaml":"a: '\"\t -.`!['\nb:\n  - c: '\"\t -.`!['\n"}
+{"text":"|\u0000|","yaml":"a: \"|\\0|\"\nb:\n  - c: \"|\\0|\"\n"}
+{"text":"word,","yaml":"a: word,\nb:\n  - c: word,\n"}
+{"text":"%\u0000 {\n\n'","yaml":"a: \"%\\0 {\\n\\n'\"\nb:\n  - c: \"%\\0 {\\n\\n'\"\n"}
+{"text":"#:`...\\]","yaml":"a: \"#:`...\\\\]\"\nb:\n  - c: \"#:`...\\\\]\"\n"}
+{"text":"> !\u0000'>","yaml":"a: \"> !\\0'>\"\nb:\n  - c: \"> !\\0'>\"\n"}
+{"text":"&,[🎉|\n\n","yaml":"a: |+\n  &,[🎉|\n\nb:\n  - c: |+\n      &,[🎉|\n\n"}
+{"text":"\n\n","yaml":"a: |+\n  \n\nb:\n  - c: |+\n      \n\n"}
+{"text":"[@\n\n","yaml":"a: |+\n  [@\n\nb:\n  - c: |+\n      [@\n\n"}
+{"text":"\r🎉","yaml":"a: \"\\r🎉\"\nb:\n  - c: \"\\r🎉\"\n"}
+{"text":"🎉é`|","yaml":"a: 🎉é`|\nb:\n  - c: 🎉é`|\n"}
+{"text":"%,>#`","yaml":"a: \"%,>#`\"\nb:\n  - c: \"%,>#`\"\n"}
+{"text":"é0\t","yaml":"a: \"é0\\t\"\nb:\n  - c: \"é0\\t\"\n"}
+{"text":" \u001b","yaml":"a: \" \\e\"\nb:\n  - c: \" \\e\"\n"}
+{"text":"\n\n\"\n\n\"|","yaml":"a: |-\n  \n\n  \"\n\n  \"|\nb:\n  - c: |-\n      \n\n      \"\n\n      \"|\n"}
+{"text":"null.\"`","yaml":"a: null.\"`\nb:\n  - c: null.\"`\n"}
+{"text":"\u0000'!wordword","yaml":"a: \"\\0'!wordword\"\nb:\n  - c: \"\\0'!wordword\"\n"}
+{"text":"  %","yaml":"a:   %\nb:\n  - c:   %\n"}
+{"text":"'\r- \r: ?","yaml":"a: \"'\\r- \\r: ?\"\nb:\n  - c: \"'\\r- \\r: ?\"\n"}
+{"text":" !#? ","yaml":"a: \" !#? \"\nb:\n  - c: \" !#? \"\n"}
+{"text":"...>>\n","yaml":"a: \"...>>\\n\"\nb:\n  - c: \"...>>\\n\"\n"}
+{"text":"é---","yaml":"a: é---\nb:\n  - c: é---\n"}
+{"text":":]","yaml":"a: :]\nb:\n  - c: :]\n"}
+{"text":"{>\\\t","yaml":"a: \"{>\\\\\\t\"\nb:\n  - c: \"{>\\\\\\t\"\n"}
+{"text":"  [ `#","yaml":"a: \"  [ `#\"\nb:\n  - c: \"  [ `#\"\n"}
+{"text":"null  : ","yaml":"a: \"null  : \"\nb:\n  - c: \"null  : \"\n"}
+{"text":"true [","yaml":"a: true [\nb:\n  - c: true [\n"}
+{"text":"}|éé-  ","yaml":"a: \"}|éé-  \"\nb:\n  - c: \"}|éé-  \"\n"}
+{"text":"%","yaml":"a: \"%\"\nb:\n  - c: \"%\"\n"}
+{"text":"\t&\n\n }true","yaml":"a: |-\n  \t&\n\n   }true\nb:\n  - c: |-\n      \t&\n\n       }true\n"}
+{"text":"~\n\n","yaml":"a: |+\n  ~\n\nb:\n  - c: |+\n      ~\n\n"}
+{"text":"\r,&null- ","yaml":"a: \"\\r,&null- \"\nb:\n  - c: \"\\r,&null- \"\n"}
+{"text":"\n\n\\`...\\-","yaml":"a: |-\n  \n\n  \\`...\\-\nb:\n  - c: |-\n      \n\n      \\`...\\-\n"}
+{"text":"},...\u001b!-a[","yaml":"a: \"},...\\e!-a[\"\nb:\n  - c: \"},...\\e!-a[\"\n"}
+{"text":"🎉","yaml":"a: 🎉\nb:\n  - c: 🎉\n"}
+{"text":"true","yaml":"a: \"true\"\nb:\n  - c: \"true\"\n"}
+{"text":"  ---\n\n\"word","yaml":"a: |2-\n    ---\n\n  \"word\nb:\n  - c: |2-\n        ---\n\n      \"word\n"}
+{"text":"'\t*\r`...","yaml":"a: \"'\\t*\\r`...\"\nb:\n  - c: \"'\\t*\\r`...\"\n"}
+{"text":"> !{{`@\u0000","yaml":"a: \"> !{{`@\\0\"\nb:\n  - c: \"> !{{`@\\0\"\n"}
+{"text":": '* @true\u0000","yaml":"a: \": '* @true\\0\"\nb:\n  - c: \": '* @true\\0\"\n"}
+{"text":"\u00000-&&","yaml":"a: \"\\00-&&\"\nb:\n  - c: \"\\00-&&\"\n"}
+{"text":"\n%{'}#&","yaml":"a: |-\n  \n  %{'}#&\nb:\n  - c: |-\n      \n      %{'}#&\n"}
+{"text":"\u001b ","yaml":"a: \"\\e \"\nb:\n  - c: \"\\e \"\n"}
+{"text":"é","yaml":"a: é\nb:\n  - c: é\n"}
+{"text":":?\n\n: \n\n\n\n","yaml":"a: |+\n  :?\n\n  : \n\n\n\nb:\n  - c: |+\n      :?\n\n      : \n\n\n\n"}
+{"text":"\n\n*\r\n\n\n","yaml":"a: \"\\n\\n*\\r\\n\\n\\n\"\nb:\n  - c: \"\\n\\n*\\r\\n\\n\\n\"\n"}
+{"text":"🎉\u0000atruea\\\"\"","yaml":"a: \"🎉\\0atruea\\\\\\\"\\\"\"\nb:\n  - c: \"🎉\\0atruea\\\\\\\"\\\"\"\n"}
+{"text":".] é~#","yaml":"a: .] é~#\nb:\n  - c: .] é~#\n"}
+{"text":"\r,- >  {a-","yaml":"a: \"\\r,- >  {a-\"\nb:\n  - c: \"\\r,- >  {a-\"\n"}
+{"text":"{. \n0[","yaml":"a: |-\n  {. \n  0[\nb:\n  - c: |-\n      {. \n      0[\n"}
+{"text":".","yaml":"a: .\nb:\n  - c: .\n"}
+{"text":"- 0---word","yaml":"a: \"- 0---word\"\nb:\n  - c: \"- 0---word\"\n"}
+{"text":" ]}0","yaml":"a:  ]}0\nb:\n  - c:  ]}0\n"}
+{"text":"\\0[,","yaml":"a: \\0[,\nb:\n  - c: \\0[,\n"}
+{"text":"🎉a0","yaml":"a: 🎉a0\nb:\n  - c: 🎉a0\n"}
+{"text":"   \t-!!","yaml":"a: \"   \\t-!!\"\nb:\n  - c: \"   \\t-!!\"\n"}
+{"text":"\n\n!{*é...!- ","yaml":"a: |-\n  \n\n  !{*é...!- \nb:\n  - c: |-\n      \n\n      !{*é...!- \n"}
+{"text":"{","yaml":"a: \"{\"\nb:\n  - c: \"{\"\n"}
+{"text":"  }- \"","yaml":"a: '  }- \"'\nb:\n  - c: '  }- \"'\n"}
+{"text":"🎉","yaml":"a: 🎉\nb:\n  - c: 🎉\n"}
+{"text":"~","yaml":"a: \"~\"\nb:\n  - c: \"~\"\n"}
+{"text":"&🎉\"@","yaml":"a: '&🎉\"@'\nb:\n  - c: '&🎉\"@'\n"}
+{"text":" .:.\"...","yaml":"a:  .:.\"...\nb:\n  - c:  .:.\"...\n"}
+{"text":"word|\n#%","yaml":"a: |-\n  word|\n  #%\nb:\n  - c: |-\n      word|\n      #%\n"}
+{"text":"&\r\r ","yaml":"a: \"&\\r\\r \"\nb:\n  - c: \"&\\r\\r \"\n"}
+{"text":"`\u0000","yaml":"a: \"`\\0\"\nb:\n  - c: \"`\\0\"\n"}
+{"text":"\r","yaml":"a: \"\\r\"\nb:\n  - c: \"\\r\"\n"}
+{"text":"  }@","yaml":"a: \"  }@\"\nb:\n  - c: \"  }@\"\n"}
+{"text":" ","yaml":"a: \" \"\nb:\n  - c: \" \"\n"}
+{"text":"\u0000,\\-.%`","yaml":"a: \"\\0,\\\\-.%`\"\nb:\n  - c: \"\\0,\\\\-.%`\"\n"}
+{"text":"true\r]a[  0","yaml":"a: \"true\\r]a[  0\"\nb:\n  - c: \"true\\r]a[  0\"\n"}
+{"text":"\n[[\n\n🎉","yaml":"a: |-\n  \n  [[\n\n  🎉\nb:\n  - c: |-\n      \n      [[\n\n      🎉\n"}
+{"text":"é \u001b?","yaml":"a: \"é \\e?\"\nb:\n  - c: \"é \\e?\"\n"}
+{"text":"\r,a","yaml":"a: \"\\r,a\"\nb:\n  - c: \"\\r,a\"\n"}
+{"text":"word\t---?.~true&","yaml":"a: word\t---?.~true&\nb:\n  - c: word\t---?.~true&\n"}
+{"text":"&@-\":","yaml":"a: \"&@-\\\":\"\nb:\n  - c: \"&@-\\\":\"\n"}
+{"text":"\t0#{","yaml":"a: \"\\t0#{\"\nb:\n  - c: \"\\t0#{\"\n"}
+{"text":"🎉","yaml":"a: 🎉\nb:\n  - c: 🎉\n"}
+{"text":"true~","yaml":"a: true~\nb:\n  - c: true~\n"}
+{"text":"|#&0?~}","yaml":"a: \"|#&0?~}\"\nb:\n  - c: \"|#&0?~}\"\n"}
+{"text":"\r","yaml":"a: \"\\r\"\nb:\n  - c: \"\\r\"\n"}
+{"text":"\u0000 a[","yaml":"a: \"\\0 a[\"\nb:\n  - c: \"\\0 a[\"\n"}
+{"text":"|:\n\n  ","yaml":"a: |-\n  |:\n\n    \nb:\n  - c: |-\n      |:\n\n        \n"}
+{"text":"\n\u0000\u001b@,---","yaml":"a: \"\\n\\0\\e@,---\"\nb:\n  - c: \"\\n\\0\\e@,---\"\n"}
+{"text":">?word~\n---","yaml":"a: |-\n  >?word~\n  ---\nb:\n  - c: |-\n      >?word~\n      ---\n"}
+{"text":"%]}?.[#","yaml":"a: \"%]}?.[#\"\nb:\n  - c: \"%]}?.[#\"\n"}
+{"text":"{","yaml":"a: \"{\"\nb:\n  - c: \"{\"\n"}
+{"text":"{.---.","yaml":"a: \"{.---.\"\nb:\n  - c: \"{.---.\"\n"}
+{"text":"!~","yaml":"a: \"!~\"\nb:\n  - c: \"!~\"\n"}
+{"text":"  ","yaml":"a: \"  \"\nb:\n  - c: \"  \"\n"}
+{"text":"%`é","yaml":"a: \"%`é\"\nb:\n  - c: \"%`é\"\n"}
+{"text":"\rword---[~   ","yaml":"a: \"\\rword---[~   \"\nb:\n  - c: \"\\rword---[~   \"\n"}
+{"text":"::#\r %: ","yaml":"a: \"::#\\r %: \"\nb:\n  - c: \"::#\\r %: \"\n"}
+{"text":"é","yaml":"a: é\nb:\n  - c: é\n"}
+{"text":"atrue","yaml":"a: atrue\nb:\n  - c: atrue\n"}
+{"text":"~🎉[","yaml":"a: ~🎉[\nb:\n  - c: ~🎉[\n"}
+{"text":"@:\t- [","yaml":"a: \"@:\\t- [\"\nb:\n  - c: \"@:\\t- [\"\n"}
+{"text":"\\?","yaml":"a: \\?\nb:\n  - c: \\?\n"}
+{"text":"\t\t\t\n0:#&","yaml":"a: |-\n  \t\t\t\n  0:#&\nb:\n  - c: |-\n      \t\t\t\n      0:#&\n"}
+{"text":"\u0000\n\n: ","yaml":"a: \"\\0\\n\\n: \"\nb:\n  - c: \"\\0\\n\\n: \"\n"}
+{"text":"🎉-&~}","yaml":"a: 🎉-&~}\nb:\n  - c: 🎉-&~}\n"}
+{"text":": \\","yaml":"a: \": \\\\\"\nb:\n  - c: \": \\\\\"\n"}
+{"text":"é&\u0000[{}!'","yaml":"a: \"é&\\0[{}!'\"\nb:\n  - c: \"é&\\0[{}!'\"\n"}
+{"text":":}*🎉  \\...@","yaml":"a: :}*🎉  \\...@\nb:\n  - c: :}*🎉  \\...@\n"}
+{"text":"`!","yaml":"a: \"`!\"\nb:\n  - c: \"`!\"\n"}
+{"text":"- |éwordé","yaml":"a: \"- |éwordé\"\nb:\n  - c: \"- |éwordé\"\n"}
+{"text":"[%","yaml":"a: \"[%\"\nb:\n  - c: \"[%\"\n"}
+{"text":" 0&?]","yaml":"a: \" 0&?]\"\nb:\n  - c: \" 0&?]\"\n"}
+{"text":":\\","yaml":"a: :\\\nb:\n  - c: :\\\n"}
+{"text":"\t - ","yaml":"a: \"\\t - \"\nb:\n  - c: \"\\t - \"\n"}
+{"text":"\u001bword]word\n]>","yaml":"a: \"\\eword]word\\n]>\"\nb:\n  - c: \"\\eword]word\\n]>\"\n"}
+{"text":"a#\u0000#\r","yaml":"a: \"a#\\0#\\r\"\nb:\n  - c: \"a#\\0#\\r\"\n"}
+{"text":"\n|.\\\\","yaml":"a: |-\n  \n  |.\\\\\nb:\n  - c: |-\n      \n      |.\\\\\n"}
+{"text":"  \n\n...#\\","yaml":"a: |2-\n    \n\n  ...#\\\nb:\n  - c: |2-\n        \n\n      ...#\\\n"}
+{"text":"[","yaml":"a: \"[\"\nb:\n  - c: \"[\"\n"}
+{"text":"\r?>- ]{","yaml":"a: \"\\r?>- ]{\"\nb:\n  - c: \"\\r?>- ]{\"\n"}
+{"text":"'`\\","yaml":"a: \"'`\\\\\"\nb:\n  - c: \"'`\\\\\"\n"}
+{"text":"-true-","yaml":"a: \"-true-\"\nb:\n  - c: \"-true-\"\n"}
+{"text":"`\n\\","yaml":"a: |-\n  `\n  \\\nb:\n  - c: |-\n      `\n      \\\n"}
+{"text":"%#&.\n\na!","yaml":"a: |-\n  %#&.\n\n  a!\nb:\n  - c: |-\n      %#&.\n\n      a!\n"}
+{"text":"%\u0000   ","yaml":"a: \"%\\0   \"\nb:\n  - c: \"%\\0   \"\n"}
+{"text":"-   - ","yaml":"a: \"-   - \"\nb:\n  - c: \"-   - \"\n"}
+{"text":"00\"","yaml":"a: 00\"\nb:\n  - c: 00\"\n"}
+{"text":"0","yaml":"a: \"0\"\nb:\n  - c: \"0\"\n"}
+{"text":"'@,","yaml":"a: \"'@,\"\nb:\n  - c: \"'@,\"\n"}
+{"text":"null #[: ","yaml":"a: \"null #[: \"\nb:\n  - c: \"null #[: \"\n"}
+{"text":"%\t","yaml":"a: \"%\\t\"\nb:\n  - c: \"%\\t\"\n"}
+{"text":" ~0.'.\n","yaml":"a: |\n   ~0.'.\nb:\n  - c: |\n       ~0.'.\n"}
+{"text":"@\n'wordtrue@","yaml":"a: |-\n  @\n  'wordtrue@\nb:\n  - c: |-\n      @\n      'wordtrue@\n"}
+{"text":"\\- !,","yaml":"a: \\- !,\nb:\n  - c: \\- !,\n"}
+{"text":">  ","yaml":"a: \">  \"\nb:\n  - c: \">  \"\n"}
+{"text":"~.-é ","yaml":"a: \"~.-é \"\nb:\n  - c: \"~.-é \"\n"}
+{"text":"é\"","yaml":"a: é\"\nb:\n  - c: é\"\n"}
+{"text":"\n\n\n\n0\u001b","yaml":"a: \"\\n\\n\\n\\n0\\e\"\nb:\n  - c: \"\\n\\n\\n\\n0\\e\"\n"}
+{"text":"[: &  ","yaml":"a: \"[: &  \"\nb:\n  - c: \"[: &  \"\n"}
+{"text":"`a\n,","yaml":"a: |-\n  `a\n  ,\nb:\n  - c: |-\n      `a\n      ,\n"}
+{"text":"\t\r|.","yaml":"a: \"\\t\\r|.\"\nb:\n  - c: \"\\t\\r|.\"\n"}
+{"text":"`\n\n>*0|","yaml":"a: |-\n  `\n\n  >*0|\nb:\n  - c: |-\n      `\n\n      >*0|\n"}
+{"text":"-> ","yaml":"a: -> \nb:\n  - c: -> \n"}
+{"text":"🎉null---#","yaml":"a: 🎉null---#\nb:\n  - c: 🎉null---#\n"}
+{"text":"true*&a\\","yaml":"a: true*&a\\\nb:\n  - c: true*&a\\\n"}
+{"text":"[0|}@null","yaml":"a: \"[0|}@null\"\nb:\n  - c: \"[0|}@null\"\n"}
+{"text":">","yaml":"a: \">\"\nb:\n  - c: \">\"\n"}
+{"text":"---}@","yaml":"a: ---}@\nb:\n  - c: ---}@\n"}
+{"text":"word🎉|a","yaml":"a: \"word🎉|a\"\nb:\n  - c: \"word🎉|a\"\n"}
+{"text":"'null","yaml":"a: \"'null\"\nb:\n  - c: \"'null\"\n"}
+{"text":">'*","yaml":"a: \">'*\"\nb:\n  - c: \">'*\"\n"}
+{"text":" ","yaml":"a:  \nb:\n  - c:  \n"}
+{"text":"!🎉word|`]\\\n\n","yaml":"a: |+\n  !🎉word|`]\\\n\nb:\n  - c: |+\n      !🎉word|`]\\\n\n"}
+{"text":"\r\u001bnull","yaml":"a: \"\\r\\enull\"\nb:\n  - c: \"\\r\\enull\"\n"}
+{"text":"}","yaml":"a: \"}\"\nb:\n  - c: \"}\"\n"}
+{"text":"true\u0000'\"!","yaml":"a: \"true\\0'\\\"!\"\nb:\n  - c: \"true\\0'\\\"!\"\n"}
+{"text":"é{🎉\\🎉\n\n","yaml":"a: |+\n  é{🎉\\🎉\n\nb:\n  - c: |+\n      é{🎉\\🎉\n\n"}
+{"text":"%[\r]","yaml":"a: \"%[\\r]\"\nb:\n  - c: \"%[\\r]\"\n"}
+{"text":".|é|\n","yaml":"a: |\n  .|é|\nb:\n  - c: |\n      .|é|\n"}
+{"text":"#","yaml":"a: \"#\"\nb:\n  - c: \"#\"\n"}
+{"text":"a\r 🎉\n\n\t`","yaml":"a: \"a\\r 🎉\\n\\n\\t`\"\nb:\n  - c: \"a\\r 🎉\\n\\n\\t`\"\n"}
+{"text":":,: ,true:!","yaml":"a: \":,: ,true:!\"\nb:\n  - c: \":,: ,true:!\"\n"}
+{"text":"wordword - :0","yaml":"a: wordword - :0\nb:\n  - c: wordword - :0\n"}
+{"text":"\n\n  ~. >  0","yaml":"a: |2-\n  \n\n    ~. >  0\nb:\n  - c: |2-\n      \n\n        ~. >  0\n"}
+{"text":"","yaml":"a: \"\"\nb:\n  - c: \"\"\n"}
+{"text":"\n","yaml":"a: |+\n  \nb:\n  - c: |+\n      \n"}
+{"text":"\n\n? - ?🎉 ","yaml":"a: |-\n  \n\n  ? - ?🎉 \nb:\n  - c: |-\n      \n\n      ? - ?🎉 \n"}
+{"text":"\t\u0000%{\"#*\t","yaml":"a: \"\\t\\0%{\\\"#*\\t\"\nb:\n  - c: \"\\t\\0%{\\\"#*\\t\"\n"}
+{"text":"'?[\n\u001b","yaml":"a: \"'?[\\n\\e\"\nb:\n  - c: \"'?[\\n\\e\"\n"}
+{"text":".\r","yaml":"a: \".\\r\"\nb:\n  - c: \".\\r\"\n"}
+{"text":"-{#}","yaml":"a: -{#}\nb:\n  - c: -{#}\n"}
+{"text":"]\t* 🎉\n","yaml":"a: |\n  ]\t* 🎉\nb:\n  - c: |\n      ]\t* 🎉\n"}
+{"text":"- ","yaml":"a: \"- \"\nb:\n  - c: \"- \"\n"}
+{"text":"word\\]🎉{*","yaml":"a: word\\]🎉{*\nb:\n  - c: word\\]🎉{*\n"}
+{"text":".>","yaml":"a: .>\nb:\n  - c: .>\n"}
+{"text":"~\r...{","yaml":"a: \"~\\r...{\"\nb:\n  - c: \"~\\r...{\"\n"}
+{"text":"@\n'é%:null","yaml":"a: |-\n  @\n  'é%:null\nb:\n  - c: |-\n      @\n      'é%:null\n"}
+{"text":"true!","yaml":"a: true!\nb:\n  - c: true!\n"}
+{"text":"\u0000a-  ","yaml":"a: \"\\0a-  \"\nb:\n  - c: \"\\0a-  \"\n"}
+{"text":"-\r?","yaml":"a: \"-\\r?\"\nb:\n  - c: \"-\\r?\"\n"}
+{"text":"word:  ","yaml":"a: \"word:  \"\nb:\n  - c: \"word:  \"\n"}
+{"text":"word[@`🎉 ","yaml":"a: \"word[@`🎉 \"\nb:\n  - c: \"word[@`🎉 \"\n"}
+{"text":"🎉","yaml":"a: 🎉\nb:\n  - c: 🎉\n"}
+{"text":"---\n\ntrue é","yaml":"a: |-\n  ---\n\n  true é\nb:\n  - c: |-\n      ---\n\n      true é\n"}
+{"text":"-:*-\n0' ","yaml":"a: |-\n  -:*-\n  0' \nb:\n  - c: |-\n      -:*-\n      0' \n"}
+{"text":"*{é---","yaml":"a: \"*{é---\"\nb:\n  - c: \"*{é---\"\n"}
+{"text":"]  ","yaml":"a: \"]  \"\nb:\n  - c: \"]  \"\n"}
+{"text":"\n%- ","yaml":"a: |-\n  \n  %- \nb:\n  - c: |-\n      \n      %- \n"}
+{"text":":🎉}","yaml":"a: :🎉}\nb:\n  - c: :🎉}\n"}
+{"text":" ..}~é","yaml":"a:  ..}~é\nb:\n  - c:  ..}~é\n"}
+{"text":"!\"*","yaml":"a: '!\"*'\nb:\n  - c: '!\"*'\n"}
+{"text":"[--->-a","yaml":"a: \"[--->-a\"\nb:\n  - c: \"[--->-a\"\n"}
+{"text":" -\n\n%\u001b[","yaml":"a: \" -\\n\\n%\\e[\"\nb:\n  - c: \" -\\n\\n%\\e[\"\n"}
+{"text":"atrue\\:#","yaml":"a: atrue\\:#\nb:\n  - c: atrue\\:#\n"}
+{"text":" ]  \\~","yaml":"a:  ]  \\~\nb:\n  - c:  ]  \\~\n"}
+{"text":"{%- {.null~","yaml":"a: \"{%- {.null~\"\nb:\n  - c: \"{%- {.null~\"\n"}
+{"text":"\"\n\n-","yaml":"a: |-\n  \"\n\n  -\nb:\n  - c: |-\n      \"\n\n      -\n"}
+{"text":"! *#é*a","yaml":"a: \"! *#é*a\"\nb:\n  - c: \"! *#é*a\"\n"}
+{"text":"{ *","yaml":"a: \"{ *\"\nb:\n  - c: \"{ *\"\n"}
+{"text":" !- \ta\\","yaml":"a: \" !- \\ta\\\\\"\nb:\n  - c: \" !- \\ta\\\\\"\n"}
+{"text":"\\🎉&!- * ","yaml":"a: \\🎉&!- * \nb:\n  - c: \\🎉&!- * \n"}
+{"text":"...true  [a] '","yaml":"a: ...true  [a] '\nb:\n  - c: ...true  [a] '\n"}
+{"text":"[[---*","yaml":"a: \"[[---*\"\nb:\n  - c: \"[[---*\"\n"}
+{"text":" true🎉... }","yaml":"a:  true🎉... }\nb:\n  - c:  true🎉... }\n"}
+{"text":".|\n","yaml":"a: |\n  .|\nb:\n  - c: |\n      .|\n"}
+{"text":"nullé]~","yaml":"a: nullé]~\nb:\n  - c: nullé]~\n"}
+{"text":"true","yaml":"a: \"true\"\nb:\n  - c: \"true\"\n"}
+{"text":"\n\na","yaml":"a: |-\n  \n\n  a\nb:\n  - c: |-\n      \n\n      a\n"}
+{"text":" ?","yaml":"a: \" ?\"\nb:\n  - c: \" ?\"\n"}
+{"text":"a|[\u0000|!|","yaml":"a: \"a|[\\0|!|\"\nb:\n  - c: \"a|[\\0|!|\"\n"}
+{"text":"#> ]- ","yaml":"a: \"#> ]- \"\nb:\n  - c: \"#> ]- \"\n"}
+{"text":" -!","yaml":"a:  -!\nb:\n  - c:  -!\n"}
+{"text":" - @","yaml":"a:  - @\nb:\n  - c:  - @\n"}
+{"text":"|","yaml":"a: \"|\"\nb:\n  - c: \"|\"\n"}
+{"text":"...","yaml":"a: ...\nb:\n  - c: ...\n"}
+{"text":"🎉 |","yaml":"a: 🎉 |\nb:\n  - c: 🎉 |\n"}
+{"text":"[\n\n}","yaml":"a: |-\n  [\n\n  }\nb:\n  - c: |-\n      [\n\n      }\n"}
+{"text":" ,","yaml":"a:  ,\nb:\n  - c:  ,\n"}
+{"text":"#[🎉@-\n   ","yaml":"a: |-\n  #[🎉@-\n     \nb:\n  - c: |-\n      #[🎉@-\n         \n"}
+{"text":":","yaml":"a: \":\"\nb:\n  - c: \":\"\n"}
+{"text":"* true: ,!","yaml":"a: \"* true: ,!\"\nb:\n  - c: \"* true: ,!\"\n"}
+{"text":": ","yaml":"a: \": \"\nb:\n  - c: \": \"\n"}
+{"text":"\n\n\n","yaml":"a: |+\n  \n\n\nb:\n  - c: |+\n      \n\n\n"}
+{"text":"%\\","yaml":"a: \"%\\\\\"\nb:\n  - c: \"%\\\\\"\n"}
+{"text":"\"","yaml":"a: '\"'\nb:\n  - c: '\"'\n"}
+{"text":"\r- \t  ~?","yaml":"a: \"\\r- \\t  ~?\"\nb:\n  - c: \"\\r- \\t  ~?\"\n"}
+{"text":"&' {","yaml":"a: \"&' {\"\nb:\n  - c: \"&' {\"\n"}
+{"text":"nullé\u001b\n\n[?a","yaml":"a: \"nullé\\e\\n\\n[?a\"\nb:\n  - c: \"nullé\\e\\n\\n[?a\"\n"}
+{"text":":  *\u001b\u001b\\\n\n","yaml":"a: \":  *\\e\\e\\\\\\n\\n\"\nb:\n  - c: \":  *\\e\\e\\\\\\n\\n\"\n"}
+{"text":"\u0000]@&%🎉 0","yaml":"a: \"\\0]@&%🎉 0\"\nb:\n  - c: \"\\0]@&%🎉 0\"\n"}
+{"text":"|word","yaml":"a: \"|word\"\nb:\n  - c: \"|word\"\n"}
+{"text":"  ...true🎉-*true","yaml":"a:   ...true🎉-*true\nb:\n  - c:   ...true🎉-*true\n"}
+{"text":"#\\&{{%`","yaml":"a: \"#\\\\&{{%`\"\nb:\n  - c: \"#\\\\&{{%`\"\n"}
+{"text":"🎉%word[\n[","yaml":"a: |-\n  🎉%word[\n  [\nb:\n  - c: |-\n      🎉%word[\n      [\n"}
+{"text":"  >#\r\u0000🎉","yaml":"a: \"  >#\\r\\0🎉\"\nb:\n  - c: \"  >#\\r\\0🎉\"\n"}
+{"text":"\n\n","yaml":"a: |+\n  \n\nb:\n  - c: |+\n      \n\n"}
+{"text":"&:.- ","yaml":"a: \"&:.- \"\nb:\n  - c: \"&:.- \"\n"}
+{"text":"@`'","yaml":"a: \"@`'\"\nb:\n  - c: \"@`'\"\n"}
+{"text":",|:","yaml":"a: \",|:\"\nb:\n  - c: \",|:\"\n"}
+{"text":"~ \\0:","yaml":"a: \"~ \\\\0:\"\nb:\n  - c: \"~ \\\\0:\"\n"}
+{"text":"[","yaml":"a: \"[\"\nb:\n  - c: \"[\"\n"}
+{"text":"%&: *}\u0000\t ","yaml":"a: \"%&: *}\\0\\t \"\nb:\n  - c: \"%&: *}\\0\\t \"\n"}
+{"text":",  true&---?","yaml":"a: \",  true&---?\"\nb:\n  - c: \",  true&---?\"\n"}
+{"text":"0`true`🎉0@","yaml":"a: 0`true`🎉0@\nb:\n  - c: 0`true`🎉0@\n"}
+{"text":"word\u001b\\","yaml":"a: \"word\\e\\\\\"\nb:\n  - c: \"word\\e\\\\\"\n"}
+{"text":"  >","yaml":"a:   >\nb:\n  - c:   >\n"}
+{"text":"}{*","yaml":"a: \"}{*\"\nb:\n  - c: \"}{*\"\n"}
+{"text":"\u001bnull","yaml":"a: \"\\enull\"\nb:\n  - c: \"\\enull\"\n"}
+{"text":"#  \\\u0000~","yaml":"a: \"#  \\\\\\0~\"\nb:\n  - c: \"#  \\\\\\0~\"\n"}
+{"text":"{`>` `'","yaml":"a: \"{`>` `'\"\nb:\n  - c: \"{`>` `'\"\n"}
+{"text":"[{","yaml":"a: \"[{\"\nb:\n  - c: \"[{\"\n"}
+{"text":"\u0000#---%\n].","yaml":"a: \"\\0#---%\\n].\"\nb:\n  - c: \"\\0#---%\\n].\"\n"}
+{"text":".:: :\\\\","yaml":"a: \".:: :\\\\\\\\\"\nb:\n  - c: \".:: :\\\\\\\\\"\n"}
+{"text":"@&","yaml":"a: \"@&\"\nb:\n  - c: \"@&\"\n"}
+{"text":"? {-%[,","yaml":"a: ? {-%[,\nb:\n  - c: ? {-%[,\n"}
+{"text":"word---\u0000- \\\t}","yaml":"a: \"word---\\0- \\\\\\t}\"\nb:\n  - c: \"word---\\0- \\\\\\t}\"\n"}
+{"text":"\u001b","yaml":"a: \"\\e\"\nb:\n  - c: \"\\e\"\n"}
+{"text":"!{\t  [","yaml":"a: \"!{\\t  [\"\nb:\n  - c: \"!{\\t  [\"\n"}
+{"text":"word .","yaml":"a: word .\nb:\n  - c: word .\n"}
+{"text":",---!{","yaml":"a: \",---!{\"\nb:\n  - c: \",---!{\"\n"}
+{"text":"true\r","yaml":"a: \"true\\r\"\nb:\n  - c: \"true\\r\"\n"}
+{"text":"@true`|","yaml":"a: \"@true`|\"\nb:\n  - c: \"@true`|\"\n"}
+{"text":">@true 🎉{","yaml":"a: \">@true 🎉{\"\nb:\n  - c: \">@true 🎉{\"\n"}
+{"text":".?\n","yaml":"a: |\n  .?\nb:\n  - c: |\n      .?\n"}
+{"text":"'","yaml":"a: \"'\"\nb:\n  - c: \"'\"\n"}
+{"text":"}:  ","yaml":"a: \"}:  \"\nb:\n  - c: \"}:  \"\n"}
+{"text":"%word?\"","yaml":"a: '%word?\"'\nb:\n  - c: '%word?\"'\n"}
+{"text":"0- 🎉0","yaml":"a: 0- 🎉0\nb:\n  - c: 0- 🎉0\n"}
+{"text":"&-~","yaml":"a: \"&-~\"\nb:\n  - c: \"&-~\"\n"}
+{"text":"\"...---,","yaml":"a: \"\\\"...---,\"\nb:\n  - c: \"\\\"...---,\"\n"}
+{"text":"!:...","yaml":"a: \"!:...\"\nb:\n  - c: \"!:...\"\n"}
+{"text":"true!---|","yaml":"a: true!---|\nb:\n  - c: true!---|\n"}
+{"text":"  null*","yaml":"a: \"  null*\"\nb:\n  - c: \"  null*\"\n"}
+{"text":"null.{>%- ","yaml":"a: \"null.{>%- \"\nb:\n  - c: \"null.{>%- \"\n"}
+{"text":"`...   |}","yaml":"a: \"`...   |}\"\nb:\n  - c: \"`...   |}\"\n"}
+{"text":"  true","yaml":"a:   true\nb:\n  - c:   true\n"}
+{"text":"---[","yaml":"a: ---[\nb:\n  - c: ---[\n"}
+{"text":"&{! \"\u0000]\n","yaml":"a: \"&{! \\\"\\0]\\n\"\nb:\n  - c: \"&{! \\\"\\0]\\n\"\n"}
+{"text":"word*]'?>🎉","yaml":"a: word*]'?>🎉\nb:\n  - c: word*]'?>🎉\n"}
+{"text":"-#a|.. ","yaml":"a: -#a|.. \nb:\n  - c: -#a|.. \n"}
+{"text":".`null\\\t...|","yaml":"a: .`null\\\t...|\nb:\n  - c: .`null\\\t...|\n"}
+{"text":"% \"","yaml":"a: '% \"'\nb:\n  - c: '% \"'\n"}
+{"text":"~\n\n","yaml":"a: |+\n  ~\n\nb:\n  - c: |+\n      ~\n\n"}
+{"text":".\ttruea\n\n|","yaml":"a: |-\n  .\ttruea\n\n  |\nb:\n  - c: |-\n      .\ttruea\n\n      |\n"}
+{"text":"\u001bword","yaml":"a: \"\\eword\"\nb:\n  - c: \"\\eword\"\n"}
+{"text":"null,~","yaml":"a: null,~\nb:\n  - c: null,~\n"}
+{"text":"","yaml":"a: \"\"\nb:\n  - c: \"\"\n"}
+{"text":"...\r|🎉","yaml":"a: \"...\\r|🎉\"\nb:\n  - c: \"...\\r|🎉\"\n"}
+{"text":"|null`-{&\n\n","yaml":"a: |+\n  |null`-{&\n\nb:\n  - c: |+\n      |null`-{&\n\n"}
+{"text":"*' ","yaml":"a: \"*' \"\nb:\n  - c: \"*' \"\n"}
+{"text":"word*[#~\n\n-#","yaml":"a: |-\n  word*[#~\n\n  -#\nb:\n  - c: |-\n      word*[#~\n\n      -#\n"}
+{"text":"``\u0000","yaml":"a: \"``\\0\"\nb:\n  - c: \"``\\0\"\n"}
+{"text":"0'| %é\n\n","yaml":"a: |+\n  0'| %é\n\nb:\n  - c: |+\n      0'| %é\n\n"}
+{"text":"&\"\u0000|]","yaml":"a: \"&\\\"\\0|]\"\nb:\n  - c: \"&\\\"\\0|]\"\n"}
+{"text":">: *:\r\\ ","yaml":"a: \">: *:\\r\\\\ \"\nb:\n  - c: \">: *:\\r\\\\ \"\n"}
+{"text":"\t,...{🎉-  ","yaml":"a: \"\\t,...{🎉-  \"\nb:\n  - c: \"\\t,...{🎉-  \"\n"}
+{"text":"{ \t%\n\n'","yaml":"a: \"{ \\t%\\n\\n'\"\nb:\n  - c: \"{ \\t%\\n\\n'\"\n"}
+{"text":"é},!🎉]\"","yaml":"a: é},!🎉]\"\nb:\n  - c: é},!🎉]\"\n"}
+{"text":"\n\n","yaml":"a: |+\n  \n\nb:\n  - c: |+\n      \n\n"}
+{"text":"\n\n% \u001b\t\t","yaml":"a: \"\\n\\n% \\e\\t\\t\"\nb:\n  - c: \"\\n\\n% \\e\\t\\t\"\n"}
+{"text":"# :---word  ","yaml":"a: \"# :---word  \"\nb:\n  - c: \"# :---word  \"\n"}
+{"text":"...\t!,","yaml":"a: \"...\\t!,\"\nb:\n  - c: \"...\\t!,\"\n"}
+{"text":"[]`true.}","yaml":"a: \"[]`true.}\"\nb:\n  - c: \"[]`true.}\"\n"}
+{"text":"\n\n","yaml":"a: |+\n  \n\nb:\n  - c: |+\n      \n\n"}
+{"text":"\\~\u0000\"","yaml":"a: \"\\\\~\\0\\\"\"\nb:\n  - c: \"\\\\~\\0\\\"\"\n"}
+{"text":"🎉\n  ","yaml":"a: \"🎉\\n  \"\nb:\n  - c: \"🎉\\n  \"\n"}
+{"text":"...","yaml":"a: ...\nb:\n  - c: ...\n"}
+{"text":"'\u001b--- truetrue","yaml":"a: \"'\\e--- truetrue\"\nb:\n  - c: \"'\\e--- truetrue\"\n"}
+{"text":"\n\n","yaml":"a: |+\n  \n\nb:\n  - c: |+\n      \n\n"}
+{"text":"% `-%","yaml":"a: \"% `-%\"\nb:\n  - c: \"% `-%\"\n"}
+{"text":"éa{-word#\u001b\t","yaml":"a: \"éa{-word#\\e\\t\"\nb:\n  - c: \"éa{-word#\\e\\t\"\n"}
+{"text":": ","yaml":"a: \": \"\nb:\n  - c: \": \"\n"}
+{"text":": 0?","yaml":"a: \": 0?\"\nb:\n  - c: \": 0?\"\n"}
+{"text":".🎉 [","yaml":"a: .🎉 [\nb:\n  - c: .🎉 [\n"}
+{"text":"& ","yaml":"a: \"& \"\nb:\n  - c: \"& \"\n"}
+{"text":"..\t","yaml":"a: \"..\\t\"\nb:\n  - c: \"..\\t\"\n"}
+{"text":":","yaml":"a: \":\"\nb:\n  - c: \":\"\n"}
+{"text":"word# \r{>]","yaml":"a: \"word# \\r{>]\"\nb:\n  - c: \"word# \\r{>]\"\n"}
+{"text":":  *\r\t[:","yaml":"a: \":  *\\r\\t[:\"\nb:\n  - c: \":  *\\r\\t[:\"\n"}
+{"text":"0:","yaml":"a: \"0:\"\nb:\n  - c: \"0:\"\n"}
+{"text":"\"word.%~\\\\\u001b","yaml":"a: \"\\\"word.%~\\\\\\\\\\e\"\nb:\n  - c: \"\\\"word.%~\\\\\\\\\\e\"\n"}
+{"text":"\\>: }","yaml":"a: \"\\\\>: }\"\nb:\n  - c: \"\\\\>: }\"\n"}
+{"text":"%{\u001b# ","yaml":"a: \"%{\\e# \"\nb:\n  - c: \"%{\\e# \"\n"}
+{"text":"|\u001b: :-","yaml":"a: \"|\\e: :-\"\nb:\n  - c: \"|\\e: :-\"\n"}
+{"text":"-\na","yaml":"a: |-\n  -\n  a\nb:\n  - c: |-\n      -\n      a\n"}
+{"text":"\n@a\\","yaml":"a: \"\\n@a\\\\\"\nb:\n  - c: \"\\n@a\\\\\"\n"}
+{"text":".","yaml":"a: .\nb:\n  - c: .\n"}
+{"text":" nullé\n0,","yaml":"a: |-\n   nullé\n  0,\nb:\n  - c: |-\n       nullé\n      0,\n"}
+{"text":"  \\]:?.","yaml":"a: \"  \\\\]:?.\"\nb:\n  - c: \"  \\\\]:?.\"\n"}
+{"text":"&? --  ","yaml":"a: \"&? --  \"\nb:\n  - c: \"&? --  \"\n"}
+{"text":"é &  ","yaml":"a: \"é &  \"\nb:\n  - c: \"é &  \"\n"}
+{"text":"%\\\u0000","yaml":"a: \"%\\\\\\0\"\nb:\n  - c: \"%\\\\\\0\"\n"}
+{"text":"0 \r  % #","yaml":"a: \"0 \\r  % #\"\nb:\n  - c: \"0 \\r  % #\"\n"}
+{"text":"-- !null\t","yaml":"a: \"-- !null\\t\"\nb:\n  - c: \"-- !null\\t\"\n"}
+{"text":"\r} %: ","yaml":"a: \"\\r} %: \"\nb:\n  - c: \"\\r} %: \"\n"}
+{"text":"\t-\n\n,>","yaml":"a: |-\n  \t-\n\n  ,>\nb:\n  - c: |-\n      \t-\n\n      ,>\n"}
+{"text":"\t ","yaml":"a: \"\\t \"\nb:\n  - c: \"\\t \"\n"}
+{"text":"&...%:,!null","yaml":"a: \"&...%:,!null\"\nb:\n  - c: \"&...%:,!null\"\n"}
+{"text":"\n","yaml":"a: |+\n  \nb:\n  - c: |+\n      \n"}
+{"text":" \\","yaml":"a:  \\\nb:\n  - c:  \\\n"}
+{"text":"\t... ","yaml":"a: \"\\t... \"\nb:\n  - c: \"\\t... \"\n"}
+{"text":"\"","yaml":"a: '\"'\nb:\n  - c: '\"'\n"}
+{"text":"*,\t,[\r ","yaml":"a: \"*,\\t,[\\r \"\nb:\n  - c: \"*,\\t,[\\r \"\n"}
+{"text":"nullé\u0000null...\u001b","yaml":"a: \"nullé\\0null...\\e\"\nb:\n  - c: \"nullé\\0null...\\e\"\n"}
+{"text":"0","yaml":"a: \"0\"\nb:\n  - c: \"0\"\n"}
+{"text":"~\\- ,-","yaml":"a: ~\\- ,-\nb:\n  - c: ~\\- ,-\n"}
+{"text":"\u0000:]: [","yaml":"a: \"\\0:]: [\"\nb:\n  - c: \"\\0:]: [\"\n"}
+{"text":"0 }~}- word ","yaml":"a: 0 }~}- word \nb:\n  - c: 0 }~}- word \n"}
+{"text":"\u001b>é é\t---[","yaml":"a: \"\\e>é é\\t---[\"\nb:\n  - c: \"\\e>é é\\t---[\"\n"}
+{"text":"- ","yaml":"a: \"- \"\nb:\n  - c: \"- \"\n"}
+{"text":"} '\t\n🎉","yaml":"a: |-\n  } '\t\n  🎉\nb:\n  - c: |-\n      } '\t\n      🎉\n"}
+{"text":"- \u001b -?].","yaml":"a: \"- \\e -?].\"\nb:\n  - c: \"- \\e -?].\"\n"}
+{"text":"~\n\n%?\n&|","yaml":"a: |-\n  ~\n\n  %?\n  &|\nb:\n  - c: |-\n      ~\n\n      %?\n      &|\n"}
+{"text":"![---\u001b","yaml":"a: \"![---\\e\"\nb:\n  - c: \"![---\\e\"\n"}
+{"text":"@ ]\n🎉word\u0000|","yaml":"a: \"@ ]\\n🎉word\\0|\"\nb:\n  - c: \"@ ]\\n🎉word\\0|\"\n"}
+{"text":">true  [","yaml":"a: \">true  [\"\nb:\n  - c: \">true  [\"\n"}
+{"text":"word,*@!{","yaml":"a: word,*@!{\nb:\n  - c: word,*@!{\n"}
+{"text":"?],\"\"|?","yaml":"a: ?],\"\"|?\nb:\n  - c: ?],\"\"|?\n"}
+{"text":"-0: ?","yaml":"a: \"-0: ?\"\nb:\n  - c: \"-0: ?\"\n"}
+{"text":"{🎉...\t🎉","yaml":"a: \"{🎉...\\t🎉\"\nb:\n  - c: \"{🎉...\\t🎉\"\n"}
+{"text":"`a","yaml":"a: \"`a\"\nb:\n  - c: \"`a\"\n"}
+{"text":"null}\r &","yaml":"a: \"null}\\r &\"\nb:\n  - c: \"null}\\r &\"\n"}
+{"text":"\n*]?*","yaml":"a: \"\\n*]?*\"\nb:\n  - c: \"\\n*]?*\"\n"}
+{"text":"\\\n- |","yaml":"a: |-\n  \\\n  - |\nb:\n  - c: |-\n      \\\n      - |\n"}
+{"text":"...é>- \\","yaml":"a: ...é>- \\\nb:\n  - c: ...é>- \\\n"}
+{"text":"#>","yaml":"a: \"#>\"\nb:\n  - c: \"#>\"\n"}
+{"text":" \u0000\nword&\"","yaml":"a: \" \\0\\nword&\\\"\"\nb:\n  - c: \" \\0\\nword&\\\"\"\n"}
+{"text":"#\n!🎉`>|\n","yaml":"a: |\n  #\n  !🎉`>|\nb:\n  - c: |\n      #\n      !🎉`>|\n"}
+{"text":"\u001b🎉","yaml":"a: \"\\e🎉\"\nb:\n  - c: \"\\e🎉\"\n"}
+{"text":"word*&: \u0000","yaml":"a: \"word*&: \\0\"\nb:\n  - c: \"word*&: \\0\"\n"}
+{"text":"0null~0...null---.","yaml":"a: 0null~0...null---.\nb:\n  - c: 0null~0...null---.\n"}
+{"text":"true|","yaml":"a: \"true|\"\nb:\n  - c: \"true|\"\n"}
+{"text":"   ...é>\r","yaml":"a: \"   ...é>\\r\"\nb:\n  - c: \"   ...é>\\r\"\n"}
+{"text":"\u0000}.>é.null","yaml":"a: \"\\0}.>é.null\"\nb:\n  - c: \"\\0}.>é.null\"\n"}
+{"text":"\t]word'","yaml":"a: \"\\t]word'\"\nb:\n  - c: \"\\t]word'\"\n"}
+{"text":" \r,[ 0\u001b.","yaml":"a: \" \\r,[ 0\\e.\"\nb:\n  - c: \" \\r,[ 0\\e.\"\n"}
+{"text":"wordword%[","yaml":"a: wordword%[\nb:\n  - c: wordword%[\n"}
+{"text":"#.~}","yaml":"a: \"#.~}\"\nb:\n  - c: \"#.~}\"\n"}
+{"text":">\"\u0000\u0000null","yaml":"a: \">\\\"\\0\\0null\"\nb:\n  - c: \">\\\"\\0\\0null\"\n"}
+{"text":"-\u0000&'","yaml":"a: \"-\\0&'\"\nb:\n  - c: \"-\\0&'\"\n"}
+{"text":",","yaml":"a: \",\"\nb:\n  - c: \",\"\n"}
+{"text":":...&{}","yaml":"a: :...&{}\nb:\n  - c: :...&{}\n"}
+{"text":"a| }é","yaml":"a: a| }é\nb:\n  - c: a| }é\n"}
+{"text":"true\u001b- \r&'- -","yaml":"a: \"true\\e- \\r&'- -\"\nb:\n  - c: \"true\\e- \\r&'- -\"\n"}
+{"text":",---é","yaml":"a: \",---é\"\nb:\n  - c: \",---é\"\n"}
+{"text":"~\t{ null","yaml":"a: ~\t{ null\nb:\n  - c: ~\t{ null\n"}
+{"text":"\u001b...","yaml":"a: \"\\e...\"\nb:\n  - c: \"\\e...\"\n"}
+{"text":".,","yaml":"a: .,\nb:\n  - c: .,\n"}
+{"text":" |","yaml":"a:  |\nb:\n  - c:  |\n"}
+{"text":"#: !]0?\"🎉","yaml":"a: '#: !]0?\"🎉'\nb:\n  - c: '#: !]0?\"🎉'\n"}
+{"text":"}@...\"`%","yaml":"a: '}@...\"`%'\nb:\n  - c: '}@...\"`%'\n"}
+{"text":"~}#\u001b- !","yaml":"a: \"~}#\\e- !\"\nb:\n  - c: \"~}#\\e- !\"\n"}
+{"text":"'\rnull- \u0000!: ","yaml":"a: \"'\\rnull- \\0!: \"\nb:\n  - c: \"'\\rnull- \\0!: \"\n"}
+{"text":"*. \r,","yaml":"a: \"*. \\r,\"\nb:\n  - c: \"*. \\r,\"\n"}
+{"text":"#\t  truea","yaml":"a: \"#\\t  truea\"\nb:\n  - c: \"#\\t  truea\"\n"}
+{"text":"[- >","yaml":"a: \"[- >\"\nb:\n  - c: \"[- >\"\n"}
+{"text":"@","yaml":"a: \"@\"\nb:\n  - c: \"@\"\n"}
+{"text":"  ","yaml":"a: \"  \"\nb:\n  - c: \"  \"\n"}
+{"text":"[\\é\t>","yaml":"a: \"[\\\\é\\t>\"\nb:\n  - c: \"[\\\\é\\t>\"\n"}
+{"text":"- ...`]#","yaml":"a: \"- ...`]#\"\nb:\n  - c: \"- ...`]#\"\n"}
+{"text":"'@","yaml":"a: \"'@\"\nb:\n  - c: \"'@\"\n"}
+{"text":"...","yaml":"a: ...\nb:\n  - c: ...\n"}
+{"text":"null&- ","yaml":"a: \"null&- \"\nb:\n  - c: \"null&- \"\n"}
+{"text":"\u0000:- ","yaml":"a: \"\\0:- \"\nb:\n  - c: \"\\0:- \"\n"}
+{"text":" |\r","yaml":"a: \" |\\r\"\nb:\n  - c: \" |\\r\"\n"}
+{"text":"a","yaml":"a: a\nb:\n  - c: a\n"}
+{"text":"- - null...\n\n\n\n#","yaml":"a: |-\n  - - null...\n\n\n\n  #\nb:\n  - c: |-\n      - - null...\n\n\n\n      #\n"}
+{"text":"\\&\u0000>*","yaml":"a: \"\\\\&\\0>*\"\nb:\n  - c: \"\\\\&\\0>*\"\n"}
+{"text":"\u0000","yaml":"a: \"\\0\"\nb:\n  - c: \"\\0\"\n"}
+{"text":"\\:`...... \" ","yaml":"a: \\:`...... \" \nb:\n  - c: \\:`...... \" \n"}
+{"text":"?null*\u001b","yaml":"a: \"?null*\\e\"\nb:\n  - c: \"?null*\\e\"\n"}
+{"text":"\r  : a'","yaml":"a: \"\\r  : a'\"\nb:\n  - c: \"\\r  : a'\"\n"}
+{"text":":{🎉word|.0","yaml":"a: :{🎉word|.0\nb:\n  - c: :{🎉word|.0\n"}
+{"text":"é---&['🎉#'","yaml":"a: é---&['🎉#'\nb:\n  - c: é---&['🎉#'\n"}
+{"text":"\r\"~{-*","yaml":"a: \"\\r\\\"~{-*\"\nb:\n  - c: \"\\r\\\"~{-*\"\n"}
+{"text":" ","yaml":"a:  \nb:\n  - c:  \n"}
+{"text":"\t:[\n\n'","yaml":"a: |-\n  \t:[\n\n  '\nb:\n  - c: |-\n      \t:[\n\n      '\n"}
+{"text":"~  truetrue","yaml":"a: ~  truetrue\nb:\n  - c: ~  truetrue\n"}
+{"text":"!!","yaml":"a: \"!!\"\nb:\n  - c: \"!!\"\n"}
+{"text":"a:\t, ~","yaml":"a: \"a:\\t, ~\"\nb:\n  - c: \"a:\\t, ~\"\n"}
+{"text":": ","yaml":"a: \": \"\nb:\n  - c: \": \"\n"}
+{"text":" #\u001b\n`?","yaml":"a: \" #\\e\\n`?\"\nb:\n  - c: \" #\\e\\n`?\"\n"}
+{"text":"].\u0000]","yaml":"a: \"].\\0]\"\nb:\n  - c: \"].\\0]\"\n"}
+{"text":"null","yaml":"a: \"null\"\nb:\n  - c: \"null\"\n"}
+{"text":" @*-","yaml":"a: \" @*-\"\nb:\n  - c: \" @*-\"\n"}
+{"text":"!.]🎉~[[true","yaml":"a: \"!.]🎉~[[true\"\nb:\n  - c: \"!.]🎉~[[true\"\n"}
+{"text":"]!- é`.","yaml":"a: \"]!- é`.\"\nb:\n  - c: \"]!- é`.\"\n"}
+{"text":" : ,","yaml":"a: \" : ,\"\nb:\n  - c: \" : ,\"\n"}
+{"text":"-,","yaml":"a: -,\nb:\n  - c: -,\n"}
+{"text":"- }`\n","yaml":"a: |\n  - }`\nb:\n  - c: |\n      - }`\n"}
+{"text":"🎉}`{-~\tword","yaml":"a: 🎉}`{-~\tword\nb:\n  - c: 🎉}`{-~\tword\n"}
+{"text":"\u001b","yaml":"a: \"\\e\"\nb:\n  - c: \"\\e\"\n"}
+{"text":": -  & ","yaml":"a: \": -  & \"\nb:\n  - c: \": -  & \"\n"}
+{"text":".","yaml":"a: .\nb:\n  - c: .\n"}
+{"text":"& %é","yaml":"a: \"& %é\"\nb:\n  - c: \"& %é\"\n"}
+{"text":"[","yaml":"a: \"[\"\nb:\n  - c: \"[\"\n"}
+{"text":"- \n: word,","yaml":"a: |-\n  - \n  : word,\nb:\n  - c: |-\n      - \n      : word,\n"}
+{"text":"\u001b>","yaml":"a: \"\\e>\"\nb:\n  - c: \"\\e>\"\n"}
+{"text":" a'\\~","yaml":"a: \" a'\\\\~\"\nb:\n  - c: \" a'\\\\~\"\n"}
+{"text":"!.🎉\"","yaml":"a: '!.🎉\"'\nb:\n  - c: '!.🎉\"'\n"}
+{"text":"- é","yaml":"a: \"- é\"\nb:\n  - c: \"- é\"\n"}
+{"text":"? ,0","yaml":"a: ? ,0\nb:\n  - c: ? ,0\n"}
+{"text":"null\u0000 [.\r  ","yaml":"a: \"null\\0 [.\\r  \"\nb:\n  - c: \"null\\0 [.\\r  \"\n"}
+{"text":"[","yaml":"a: \"[\"\nb:\n  - c: \"[\"\n"}
+{"text":"\u0000a0,]","yaml":"a: \"\\0a0,]\"\nb:\n  - c: \"\\0a0,]\"\n"}
+{"text":"'#[\n\r&[\n","yaml":"a: \"'#[\\n\\r&[\\n\"\nb:\n  - c: \"'#[\\n\\r&[\\n\"\n"}
+{"text":"\u0000\r","yaml":"a: \"\\0\\r\"\nb:\n  - c: \"\\0\\r\"\n"}
+{"text":"é\n\n~ ","yaml":"a: |-\n  é\n\n  ~ \nb:\n  - c: |-\n      é\n\n      ~ \n"}
+{"text":"{ ","yaml":"a: \"{ \"\nb:\n  - c: \"{ \"\n"}
+{"text":":🎉|!{!","yaml":"a: :🎉|!{!\nb:\n  - c: :🎉|!{!\n"}
+{"text":". ]---?","yaml":"a: \". ]---?\"\nb:\n  - c: \". ]---?\"\n"}
+{"text":"🎉\n.*-&","yaml":"a: |-\n  🎉\n  .*-&\nb:\n  - c: |-\n      🎉\n      .*-&\n"}
+{"text":"{\r%]@null?`","yaml":"a: \"{\\r%]@null?`\"\nb:\n  - c: \"{\\r%]@null?`\"\n"}
+{"text":"`","yaml":"a: \"`\"\nb:\n  - c: \"`\"\n"}
+{"text":"!word'","yaml":"a: \"!word'\"\nb:\n  - c: \"!word'\"\n"}
+{"text":": \t","yaml":"a: \": \\t\"\nb:\n  - c: \": \\t\"\n"}
+{"text":" `- ?- ","yaml":"a: \" `- ?- \"\nb:\n  - c: \" `- ?- \"\n"}
+{"text":"@  }'","yaml":"a: \"@  }'\"\nb:\n  - c: \"@  }'\"\n"}
+{"text":"![?#:  a","yaml":"a: \"![?#:  a\"\nb:\n  - c: \"![?#:  a\"\n"}
+{"text":".é #🎉 >","yaml":"a: .é #🎉 >\nb:\n  - c: .é #🎉 >\n"}
+{"text":"{","yaml":"a: \"{\"\nb:\n  - c: \"{\"\n"}
+{"text":"`:---!'!","yaml":"a: \"`:---!'!\"\nb:\n  - c: \"`:---!'!\"\n"}
+{"text":"?: a|!","yaml":"a: \"?: a|!\"\nb:\n  - c: \"?: a|!\"\n"}
+{"text":"\tword,- \r","yaml":"a: \"\\tword,- \\r\"\nb:\n  - c: \"\\tword,- \\r\"\n"}
+{"text":"\t@>  ","yaml":"a: \"\\t@>  \"\nb:\n  - c: \"\\t@>  \"\n"}
+{"text":".","yaml":"a: .\nb:\n  - c: .\n"}
+{"text":"  a#\"","yaml":"a:   a#\"\nb:\n  - c:   a#\"\n"}
+{"text":"\t","yaml":"a: \"\\t\"\nb:\n  - c: \"\\t\"\n"}
+{"text":"{0?\u001b[","yaml":"a: \"{0?\\e[\"\nb:\n  - c: \"{0?\\e[\"\n"}
+{"text":"\\","yaml":"a: \\\nb:\n  - c: \\\n"}
+{"text":"\\|\n\n~@\"","yaml":"a: |-\n  \\|\n\n  ~@\"\nb:\n  - c: |-\n      \\|\n\n      ~@\"\n"}
+{"text":"  \\\r\t` nullé","yaml":"a: \"  \\\\\\r\\t` nullé\"\nb:\n  - c: \"  \\\\\\r\\t` nullé\"\n"}
+{"text":"%>word*%null\"","yaml":"a: '%>word*%null\"'\nb:\n  - c: '%>word*%null\"'\n"}
+{"text":"\"null]","yaml":"a: '\"null]'\nb:\n  - c: '\"null]'\n"}
+{"text":"\nnull","yaml":"a: |-\n  \n  null\nb:\n  - c: |-\n      \n      null\n"}
+{"text":"\r\u001b\r\n\n#","yaml":"a: \"\\r\\e\\r\\n\\n#\"\nb:\n  - c: \"\\r\\e\\r\\n\\n#\"\n"}
+{"text":"%\r ],\u001b~","yaml":"a: \"%\\r ],\\e~\"\nb:\n  - c: \"%\\r ],\\e~\"\n"}
+{"text":">","yaml":"a: \">\"\nb:\n  - c: \">\"\n"}
+{"text":"|---!  word\u0000}","yaml":"a: \"|---!  word\\0}\"\nb:\n  - c: \"|---!  word\\0}\"\n"}
+{"text":"? \u001b\":\\","yaml":"a: \"? \\e\\\":\\\\\"\nb:\n  - c: \"? \\e\\\":\\\\\"\n"}
+{"text":"?~?:@: :","yaml":"a: \"?~?:@: :\"\nb:\n  - c: \"?~?:@: :\"\n"}
+{"text":" ,\n\n}*  é","yaml":"a: |-\n   ,\n\n  }*  é\nb:\n  - c: |-\n       ,\n\n      }*  é\n"}
+{"text":" &:","yaml":"a: \" &:\"\nb:\n  - c: \" &:\"\n"}
+{"text":" }& \u001b","yaml":"a: \" }& \\e\"\nb:\n  - c: \" }& \\e\"\n"}
+{"text":"*@}|  \\","yaml":"a: \"*@}|  \\\\\"\nb:\n  - c: \"*@}|  \\\\\"\n"}
+{"text":"a\"*","yaml":"a: a\"*\nb:\n  - c: a\"*\n"}
+{"text":"@>0","yaml":"a: \"@>0\"\nb:\n  - c: \"@>0\"\n"}
+{"text":".","yaml":"a: .\nb:\n  - c: .\n"}
+{"text":" , word","yaml":"a: \" , word\"\nb:\n  - c: \" , word\"\n"}
+{"text":":","yaml":"a: \":\"\nb:\n  - c: \":\"\n"}
+{"text":"---","yaml":"a: ---\nb:\n  - c: ---\n"}
+{"text":"word,null\t🎉*\"\n","yaml":"a: |\n  word,null\t🎉*\"\nb:\n  - c: |\n      word,null\t🎉*\"\n"}
+{"text":"?🎉*---,'{","yaml":"a: ?🎉*---,'{\nb:\n  - c: ?🎉*---,'{\n"}
+{"text":"...*0[","yaml":"a: ...*0[\nb:\n  - c: ...*0[\n"}
+{"text":" \tword?-.: \n","yaml":"a: |2\n   \tword?-.: \nb:\n  - c: |2\n       \tword?-.: \n"}
+{"text":"a\rnull: ","yaml":"a: \"a\\rnull: \"\nb:\n  - c: \"a\\rnull: \"\n"}
+{"text":" #","yaml":"a:  #\nb:\n  - c:  #\n"}
+{"text":"...a| \n","yaml":"a: \"...a| \\n\"\nb:\n  - c: \"...a| \\n\"\n"}
+{"text":"true.-'true","yaml":"a: true.-'true\nb:\n  - c: true.-'true\n"}
+{"text":"0&\u001b\r a\u0000","yaml":"a: \"0&\\e\\r a\\0\"\nb:\n  - c: \"0&\\e\\r a\\0\"\n"}
+{"text":"&][~:\\\r🎉","yaml":"a: \"&][~:\\\\\\r🎉\"\nb:\n  - c: \"&][~:\\\\\\r🎉\"\n"}
+{"text":"}@","yaml":"a: \"}@\"\nb:\n  - c: \"}@\"\n"}
+{"text":"|#  '","yaml":"a: \"|#  '\"\nb:\n  - c: \"|#  '\"\n"}
+{"text":"%","yaml":"a: \"%\"\nb:\n  - c: \"%\"\n"}
+{"text":"{,-]","yaml":"a: \"{,-]\"\nb:\n  - c: \"{,-]\"\n"}
+{"text":"\u0000 ","yaml":"a: \"\\0 \"\nb:\n  - c: \"\\0 \"\n"}
+{"text":"é\n","yaml":"a: \"é\\n\"\nb:\n  - c: \"é\\n\"\n"}
+{"text":"a---.","yaml":"a: a---.\nb:\n  - c: a---.\n"}
+{"text":"*~\u0000: \u001b","yaml":"a: \"*~\\0: \\e\"\nb:\n  - c: \"*~\\0: \\e\"\n"}
+{"text":"\"?..[ -]","yaml":"a: '\"?..[ -]'\nb:\n  - c: '\"?..[ -]'\n"}
+{"text":": {`- ","yaml":"a: \": {`- \"\nb:\n  - c: \": {`- \"\n"}
+{"text":"%- [{...\n","yaml":"a: |\n  %- [{...\nb:\n  - c: |\n      %- [{...\n"}
+{"text":"|0- \r{  ","yaml":"a: \"|0- \\r{  \"\nb:\n  - c: \"|0- \\r{  \"\n"}
+{"text":"0é.","yaml":"a: 0é.\nb:\n  - c: 0é.\n"}
+{"text":"]...","yaml":"a: \"]...\"\nb:\n  - c: \"]...\"\n"}
+{"text":" !\rnull...a  ","yaml":"a: \" !\\rnull...a  \"\nb:\n  - c: \" !\\rnull...a  \"\n"}
+{"text":"- 0é|*...","yaml":"a: \"- 0é|*...\"\nb:\n  - c: \"- 0é|*...\"\n"}
+{"text":"'- ,.!","yaml":"a: \"'- ,.!\"\nb:\n  - c: \"'- ,.!\"\n"}
+{"text":"\t.: '%","yaml":"a: \"\\t.: '%\"\nb:\n  - c: \"\\t.: '%\"\n"}
+{"text":" ---","yaml":"a: \" ---\"\nb:\n  - c: \" ---\"\n"}
+{"text":"\\é'","yaml":"a: \\é'\nb:\n  - c: \\é'\n"}
+{"text":"?","yaml":"a: \"?\"\nb:\n  - c: \"?\"\n"}
+{"text":"\\-~","yaml":"a: \\-~\nb:\n  - c: \\-~\n"}
+{"text":"]\\.\n\u0000\"","yaml":"a: \"]\\\\.\\n\\0\\\"\"\nb:\n  - c: \"]\\\\.\\n\\0\\\"\"\n"}
+{"text":"%\"- :- ","yaml":"a: '%\"- :- '\nb:\n  - c: '%\"- :- '\n"}
+{"text":"|\t: null~","yaml":"a: \"|\\t: null~\"\nb:\n  - c: \"|\\t: null~\"\n"}
+{"text":"- [é: ,","yaml":"a: \"- [é: ,\"\nb:\n  - c: \"- [é: ,\"\n"}
+{"text":"🎉\\|@'","yaml":"a: \"🎉\\\\|@'\"\nb:\n  - c: \"🎉\\\\|@'\"\n"}
+{"text":"0{*  \n>","yaml":"a: |-\n  0{*  \n  >\nb:\n  - c: |-\n      0{*  \n      >\n"}
+{"text":"\u001b","yaml":"a: \"\\e\"\nb:\n  - c: \"\\e\"\n"}
+{"text":"  \rword :word\r\r","yaml":"a: \"  \\rword :word\\r\\r\"\nb:\n  - c: \"  \\rword :word\\r\\r\"\n"}
+{"text":"%.  ","yaml":"a: \"%.  \"\nb:\n  - c: \"%.  \"\n"}
+{"text":"}\u0000aa","yaml":"a: \"}\\0aa\"\nb:\n  - c: \"}\\0aa\"\n"}
+{"text":"  0","yaml":"a: \"  0\"\nb:\n  - c: \"  0\"\n"}
+{"text":"","yaml":"a: \"\"\nb:\n  - c: \"\"\n"}
+{"text":"~","yaml":"a: \"~\"\nb:\n  - c: \"~\"\n"}
+{"text":">true","yaml":"a: \">true\"\nb:\n  - c: \">true\"\n"}
+{"text":"0{é","yaml":"a: 0{é\nb:\n  - c: 0{é\n"}
+{"text":"é","yaml":"a: é\nb:\n  - c: é\n"}
+{"text":"nullnull- [-]","yaml":"a: nullnull- [-]\nb:\n  - c: nullnull- [-]\n"}
+{"text":"\u001b : !#","yaml":"a: \"\\e : !#\"\nb:\n  - c: \"\\e : !#\"\n"}
+{"text":"  !\ré","yaml":"a: \"  !\\ré\"\nb:\n  - c: \"  !\\ré\"\n"}
+{"text":"@\u001b","yaml":"a: \"@\\e\"\nb:\n  - c: \"@\\e\"\n"}
+{"text":"]~}\"\"","yaml":"a: ']~}\"\"'\nb:\n  - c: ']~}\"\"'\n"}
+{"text":">\r}:","yaml":"a: \">\\r}:\"\nb:\n  - c: \">\\r}:\"\n"}
+{"text":"|---\".{true","yaml":"a: \"|---\\\".{true\"\nb:\n  - c: \"|---\\\".{true\"\n"}
+{"text":"@","yaml":"a: \"@\"\nb:\n  - c: \"@\"\n"}
+{"text":"a \r&\u0000🎉\n\n","yaml":"a: \"a \\r&\\0🎉\\n\\n\"\nb:\n  - c: \"a \\r&\\0🎉\\n\\n\"\n"}
+{"text":"[\r,🎉>0\r","yaml":"a: \"[\\r,🎉>0\\r\"\nb:\n  - c: \"[\\r,🎉>0\\r\"\n"}
+{"text":": \n0\t>a`}","yaml":"a: |-\n  : \n  0\t>a`}\nb:\n  - c: |-\n      : \n      0\t>a`}\n"}
+{"text":" #>~","yaml":"a: \" #>~\"\nb:\n  - c: \" #>~\"\n"}
+{"text":"%é#","yaml":"a: \"%é#\"\nb:\n  - c: \"%é#\"\n"}
+{"text":"[' &@{","yaml":"a: \"[' &@{\"\nb:\n  - c: \"[' &@{\"\n"}
+{"text":">- }\u0000:>","yaml":"a: \">- }\\0:>\"\nb:\n  - c: \">- }\\0:>\"\n"}
+{"text":": !>- word: , ","yaml":"a: \": !>- word: , \"\nb:\n  - c: \": !>- word: , \"\n"}
+{"text":" &,","yaml":"a:  &,\nb:\n  - c:  &,\n"}
+{"text":"!🎉~\t -","yaml":"a: \"!🎉~\\t -\"\nb:\n  - c: \"!🎉~\\t -\"\n"}
+{"text":"[","yaml":"a: \"[\"\nb:\n  - c: \"[\"\n"}
+{"text":"...{!true: ","yaml":"a: \"...{!true: \"\nb:\n  - c: \"...{!true: \"\n"}
+{"text":"}\t>---","yaml":"a: \"}\\t>---\"\nb:\n  - c: \"}\\t>---\"\n"}
+{"text":"\n:---\n`%","yaml":"a: |-\n  \n  :---\n  `%\nb:\n  - c: |-\n      \n      :---\n      `%\n"}
+{"text":">: ,&?","yaml":"a: \">: ,&?\"\nb:\n  - c: \">: ,&?\"\n"}
+{"text":"word","yaml":"a: word\nb:\n  - c: word\n"}
+{"text":"-- ","yaml":"a: \"-- \"\nb:\n  - c: \"-- \"\n"}
+{"text":"- ","yaml":"a: \"- \"\nb:\n  - c: \"- \"\n"}
+{"text":"``.","yaml":"a: \"``.\"\nb:\n  - c: \"``.\"\n"}
+{"text":",  %>.","yaml":"a: \",  %>.\"\nb:\n  - c: \",  %>.\"\n"}
+{"text":"\"🎉: |","yaml":"a: \"\\\"🎉: |\"\nb:\n  - c: \"\\\"🎉: |\"\n"}
+{"text":"\r","yaml":"a: \"\\r\"\nb:\n  - c: \"\\r\"\n"}
+{"text":",\n-]","yaml":"a: |-\n  ,\n  -]\nb:\n  - c: |-\n      ,\n      -]\n"}
+{"text":"- -.","yaml":"a: \"- -.\"\nb:\n  - c: \"- -.\"\n"}
+{"text":"[...: ~ ","yaml":"a: \"[...: ~ \"\nb:\n  - c: \"[...: ~ \"\n"}
+{"text":">,","yaml":"a: \">,\"\nb:\n  - c: \">,\"\n"}
+{"text":"? \u001b`...%🎉","yaml":"a: \"? \\e`...%🎉\"\nb:\n  - c: \"? \\e`...%🎉\"\n"}
+{"text":"-]\n'","yaml":"a: |-\n  -]\n  '\nb:\n  - c: |-\n      -]\n      '\n"}
+{"text":": [","yaml":"a: : [\nb:\n  - c: : [\n"}
+{"text":"0","yaml":"a: \"0\"\nb:\n  - c: \"0\"\n"}
+{"text":" 0...\n,---","yaml":"a: |-\n   0...\n  ,---\nb:\n  - c: |-\n       0...\n      ,---\n"}
+{"text":"a0  : ] ","yaml":"a: \"a0  : ] \"\nb:\n  - c: \"a0  : ] \"\n"}
+{"text":"\n\n","yaml":"a: |+\n  \n\nb:\n  - c: |+\n      \n\n"}
+{"text":"'.{}🎉","yaml":"a: \"'.{}🎉\"\nb:\n  - c: \"'.{}🎉\"\n"}
+{"text":":🎉\r","yaml":"a: \":🎉\\r\"\nb:\n  - c: \":🎉\\r\"\n"}
+{"text":"]word!\"]","yaml":"a: ']word!\"]'\nb:\n  - c: ']word!\"]'\n"}
+{"text":"\n\nnullé?","yaml":"a: |-\n  \n\n  nullé?\nb:\n  - c: |-\n      \n\n      nullé?\n"}
+{"text":"  true\u0000  {","yaml":"a: \"  true\\0  {\"\nb:\n  - c: \"  true\\0  {\"\n"}
+{"text":": 0: >","yaml":"a: \": 0: >\"\nb:\n  - c: \": 0: >\"\n"}
+{"text":"[a","yaml":"a: \"[a\"\nb:\n  - c: \"[a\"\n"}
+{"text":"# 'null...","yaml":"a: \"# 'null...\"\nb:\n  - c: \"# 'null...\"\n"}
+{"text":"0>","yaml":"a: 0>\nb:\n  - c: 0>\n"}
+{"text":"awordé&\t\u0000 \n\n","yaml":"a: \"awordé&\\t\\0\\ \\n\\n\"\nb:\n  - c: \"awordé&\\t\\0\\ \\n\\n\"\n"}
+{"text":".0|%\\null","yaml":"a: .0|%\\null\nb:\n  - c: .0|%\\null\n"}
+{"text":"'","yaml":"a: \"'\"\nb:\n  - c: \"'\"\n"}
+{"text":"\\ 'a","yaml":"a: \"\\\\ 'a\"\nb:\n  - c: \"\\\\ 'a\"\n"}
+{"text":"word: `{&\"","yaml":"a: 'word: `{&\"'\nb:\n  - c: 'word: `{&\"'\n"}
+{"text":"?*@'' ---","yaml":"a: \"?*@'' ---\"\nb:\n  - c: \"?*@'' ---\"\n"}
+{"text":"-{- \r ","yaml":"a: \"-{- \\r \"\nb:\n  - c: \"-{- \\r \"\n"}
+{"text":"\"\"a  ...} *","yaml":"a: '\"\"a  ...} *'\nb:\n  - c: '\"\"a  ...} *'\n"}
+{"text":"\"","yaml":"a: '\"'\nb:\n  - c: '\"'\n"}
+{"text":"---:","yaml":"a: \"---:\"\nb:\n  - c: \"---:\"\n"}
+{"text":"% \"}}","yaml":"a: '% \"}}'\nb:\n  - c: '% \"}}'\n"}
+{"text":"*,\t","yaml":"a: \"*,\\t\"\nb:\n  - c: \"*,\\t\"\n"}
+{"text":"{étrue: %","yaml":"a: \"{étrue: %\"\nb:\n  - c: \"{étrue: %\"\n"}
+{"text":"~- }\t!","yaml":"a: ~- }\t!\nb:\n  - c: ~- }\t!\n"}
+{"text":"@~true\"","yaml":"a: '@~true\"'\nb:\n  - c: '@~true\"'\n"}
+{"text":"---:@*\n\n%","yaml":"a: |-\n  ---:@*\n\n  %\nb:\n  - c: |-\n      ---:@*\n\n      %\n"}
+{"text":"#\"\\!{-\\","yaml":"a: '#\"\\!{-\\'\nb:\n  - c: '#\"\\!{-\\'\n"}
+{"text":":,?'\u0000","yaml":"a: \":,?'\\0\"\nb:\n  - c: \":,?'\\0\"\n"}
+{"text":"null\n\n\\,true","yaml":"a: |-\n  null\n\n  \\,true\nb:\n  - c: |-\n      null\n\n      \\,true\n"}
+{"text":"?:,a?{","yaml":"a: ?:,a?{\nb:\n  - c: ?:,a?{\n"}
+{"text":"}.: %  ~","yaml":"a: \"}.: %  ~\"\nb:\n  - c: \"}.: %  ~\"\n"}
+{"text":".","yaml":"a: .\nb:\n  - c: .\n"}
+{"text":"- `🎉- ","yaml":"a: \"- `🎉- \"\nb:\n  - c: \"- `🎉- \"\n"}
+{"text":"%\u001b&|: ","yaml":"a: \"%\\e&|: \"\nb:\n  - c: \"%\\e&|: \"\n"}
+{"text":"\u0000.}\u0000🎉 ","yaml":"a: \"\\0.}\\0🎉 \"\nb:\n  - c: \"\\0.}\\0🎉 \"\n"}
+{"text":"...?word\"","yaml":"a: ...?word\"\nb:\n  - c: ...?word\"\n"}
+{"text":"\n-@\n\n{- ","yaml":"a: |-\n  \n  -@\n\n  {- \nb:\n  - c: |-\n      \n      -@\n\n      {- \n"}
+{"text":"\r*","yaml":"a: \"\\r*\"\nb:\n  - c: \"\\r*\"\n"}
+{"text":"\\%","yaml":"a: \\%\nb:\n  - c: \\%\n"}
+{"text":"{[","yaml":"a: \"{[\"\nb:\n  - c: \"{[\"\n"}
+{"text":"]","yaml":"a: \"]\"\nb:\n  - c: \"]\"\n"}
+{"text":"[null  a--- \u0000","yaml":"a: \"[null  a--- \\0\"\nb:\n  - c: \"[null  a--- \\0\"\n"}
+{"text":",word\t: @","yaml":"a: \",word\\t: @\"\nb:\n  - c: \",word\\t: @\"\n"}
+{"text":"---\n\n  ~","yaml":"a: |-\n  ---\n\n    ~\nb:\n  - c: |-\n      ---\n\n        ~\n"}
+{"text":"%[\u001b.🎉","yaml":"a: \"%[\\e.🎉\"\nb:\n  - c: \"%[\\e.🎉\"\n"}
+{"text":"null]@*...","yaml":"a: null]@*...\nb:\n  - c: null]@*...\n"}
+{"text":"a,","yaml":"a: a,\nb:\n  - c: a,\n"}
+{"text":",[é- ","yaml":"a: \",[é- \"\nb:\n  - c: \",[é- \"\n"}
+{"text":"|- *","yaml":"a: \"|- *\"\nb:\n  - c: \"|- *\"\n"}
+{"text":" \u0000---:null...,a","yaml":"a: \" \\0---:null...,a\"\nb:\n  - c: \" \\0---:null...,a\"\n"}
+{"text":"\n\\","yaml":"a: |-\n  \n  \\\nb:\n  - c: |-\n      \n      \\\n"}
+{"text":"?\t\u0000🎉---🎉`","yaml":"a: \"?\\t\\0🎉---🎉`\"\nb:\n  - c: \"?\\t\\0🎉---🎉`\"\n"}
+{"text":"\"\u0000","yaml":"a: \"\\\"\\0\"\nb:\n  - c: \"\\\"\\0\"\n"}
+{"text":" #null,é0:!","yaml":"a:  #null,é0:!\nb:\n  - c:  #null,é0:!\n"}
+{"text":"- \n\n\n\n🎉...","yaml":"a: |-\n  - \n\n\n\n  🎉...\nb:\n  - c: |-\n      - \n\n\n\n      🎉...\n"}
+{"text":"\\*\":true","yaml":"a: \\*\":true\nb:\n  - c: \\*\":true\n"}
+{"text":"  '.","yaml":"a:   '.\nb:\n  - c:   '.\n"}
+{"text":"*: `","yaml":"a: \"*: `\"\nb:\n  - c: \"*: `\"\n"}
+{"text":"\u0000: {\u0000]","yaml":"a: \"\\0: {\\0]\"\nb:\n  - c: \"\\0: {\\0]\"\n"}
+{"text":"%: |","yaml":"a: \"%: |\"\nb:\n  - c: \"%: |\"\n"}
+{"text":"étruenull","yaml":"a: étruenull\nb:\n  - c: étruenull\n"}
+{"text":"*-\",{a\u001b","yaml":"a: \"*-\\\",{a\\e\"\nb:\n  - c: \"*-\\\",{a\\e\"\n"}
+{"text":"'  ","yaml":"a: \"'  \"\nb:\n  - c: \"'  \"\n"}
+{"text":"#'[#🎉\"{","yaml":"a: \"#'[#🎉\\\"{\"\nb:\n  - c: \"#'[#🎉\\\"{\"\n"}
+{"text":"->🎉: ---","yaml":"a: \"->🎉: ---\"\nb:\n  - c: \"->🎉: ---\"\n"}
+{"text":"a}\u0000@","yaml":"a: \"a}\\0@\"\nb:\n  - c: \"a}\\0@\"\n"}
+{"text":"","yaml":"a: \"\"\nb:\n  - c: \"\"\n"}
+{"text":"%é\\","yaml":"a: \"%é\\\\\"\nb:\n  - c: \"%é\\\\\"\n"}
+{"text":"é ","yaml":"a: é \nb:\n  - c: é \n"}
+{"text":"truenull*","yaml":"a: truenull*\nb:\n  - c: truenull*\n"}
+{"text":"\r\t:@🎉#  &","yaml":"a: \"\\r\\t:@🎉#  &\"\nb:\n  - c: \"\\r\\t:@🎉#  &\"\n"}
+{"text":"  %?|]{","yaml":"a: \"  %?|]{\"\nb:\n  - c: \"  %?|]{\"\n"}
+{"text":"\"---: !\n]","yaml":"a: |-\n  \"---: !\n  ]\nb:\n  - c: |-\n      \"---: !\n      ]\n"}
+{"text":"[?\n}\u0000","yaml":"a: \"[?\\n}\\0\"\nb:\n  - c: \"[?\\n}\\0\"\n"}
+{"text":"\r","yaml":"a: \"\\r\"\nb:\n  - c: \"\\r\"\n"}
+{"text":"\u001b{ '.\"\n\n","yaml":"a: \"\\e{ '.\\\"\\n\\n\"\nb:\n  - c: \"\\e{ '.\\\"\\n\\n\"\n"}
+{"text":"}","yaml":"a: \"}\"\nb:\n  - c: \"}\"\n"}
+{"text":": ?`","yaml":"a: \": ?`\"\nb:\n  - c: \": ?`\"\n"}
+{"text":"\u0000","yaml":"a: \"\\0\"\nb:\n  - c: \"\\0\"\n"}
+{"text":"|","yaml":"a: \"|\"\nb:\n  - c: \"|\"\n"}
+{"text":"}...---","yaml":"a: \"}...---\"\nb:\n  - c: \"}...---\"\n"}
+{"text":"a{>{true\u0000","yaml":"a: \"a{>{true\\0\"\nb:\n  - c: \"a{>{true\\0\"\n"}
+{"text":"worda|---?a]","yaml":"a: worda|---?a]\nb:\n  - c: worda|---?a]\n"}
+{"text":">","yaml":"a: \">\"\nb:\n  - c: \">\"\n"}
+{"text":"- \t","yaml":"a: \"- \\t\"\nb:\n  - c: \"- \\t\"\n"}
+{"text":"\\\u001b`\\#.}","yaml":"a: \"\\\\\\e`\\\\#.}\"\nb:\n  - c: \"\\\\\\e`\\\\#.}\"\n"}
+{"text":": '","yaml":"a: \": '\"\nb:\n  - c: \": '\"\n"}
+{"text":"\u0000]#","yaml":"a: \"\\0]#\"\nb:\n  - c: \"\\0]#\"\n"}
+{"text":"  @-\t---\n*  ","yaml":"a: |2-\n    @-\t---\n  *  \nb:\n  - c: |2-\n        @-\t---\n      *  \n"}
+{"text":"\t","yaml":"a: \"\\t\"\nb:\n  - c: \"\\t\"\n"}
+{"text":"a\n\n \n\n]: '","yaml":"a: \"a\\n\\n \\n\\n]: '\"\nb:\n  - c: \"a\\n\\n \\n\\n]: '\"\n"}
+{"text":"'&&~?","yaml":"a: \"'&&~?\"\nb:\n  - c: \"'&&~?\"\n"}
+{"text":"trueé,:  &","yaml":"a: \"trueé,:  &\"\nb:\n  - c: \"trueé,:  &\"\n"}
+{"text":"é  *","yaml":"a: é  *\nb:\n  - c: é  *\n"}
+{"text":">\u0000-\n","yaml":"a: \">\\0-\\n\"\nb:\n  - c: \">\\0-\\n\"\n"}
+{"text":" :%","yaml":"a: \" :%\"\nb:\n  - c: \" :%\"\n"}
+{"text":"@","yaml":"a: \"@\"\nb:\n  - c: \"@\"\n"}
+{"text":"@\"  }%&","yaml":"a: '@\"  }%&'\nb:\n  - c: '@\"  }%&'\n"}
+{"text":"\"|🎉 ","yaml":"a: '\"|🎉 '\nb:\n  - c: '\"|🎉 '\n"}
+{"text":"}'\t","yaml":"a: \"}'\\t\"\nb:\n  - c: \"}'\\t\"\n"}
+{"text":"null---&","yaml":"a: null---&\nb:\n  - c: null---&\n"}
+{"text":"}\t \r&:  0","yaml":"a: \"}\\t \\r&:  0\"\nb:\n  - c: \"}\\t \\r&:  0\"\n"}
+{"text":": ?@","yaml":"a: \": ?@\"\nb:\n  - c: \": ?@\"\n"}
+{"text":"0.\n\n>","yaml":"a: |-\n  0.\n\n  >\nb:\n  - c: |-\n      0.\n\n      >\n"}
+{"text":"{| !---","yaml":"a: \"{| !---\"\nb:\n  - c: \"{| !---\"\n"}
+{"text":":\"word:","yaml":"a: ':\"word:'\nb:\n  - c: ':\"word:'\n"}
+{"text":"}\"\n","yaml":"a: |\n  }\"\nb:\n  - c: |\n      }\"\n"}
+{"text":"0","yaml":"a: \"0\"\nb:\n  - c: \"0\"\n"}
+{"text":">`! \rword\n\n\r","yaml":"a: \">`! \\rword\\n\\n\\r\"\nb:\n  - c: \">`! \\rword\\n\\n\\r\"\n"}
+{"text":"0\n\n }","yaml":"a: |-\n  0\n\n   }\nb:\n  - c: |-\n      0\n\n       }\n"}
+{"text":"---!","yaml":"a: ---!\nb:\n  - c: ---!\n"}
+{"text":"]","yaml":"a: \"]\"\nb:\n  - c: \"]\"\n"}
+{"text":"&\n\"...","yaml":"a: |-\n  &\n  \"...\nb:\n  - c: |-\n      &\n      \"...\n"}
+{"text":"` \u0000>\u0000\n\n","yaml":"a: \"` \\0>\\0\\n\\n\"\nb:\n  - c: \"` \\0>\\0\\n\\n\"\n"}
+{"text":"\"%","yaml":"a: '\"%'\nb:\n  - c: '\"%'\n"}
+{"text":"a      [true","yaml":"a: \"a      [true\"\nb:\n  - c: \"a      [true\"\n"}
+{"text":"&","yaml":"a: \"&\"\nb:\n  - c: \"&\"\n"}
+{"text":"-'\u001b\r%","yaml":"a: \"-'\\e\\r%\"\nb:\n  - c: \"-'\\e\\r%\"\n"}
+{"text":":---\u0000\u001b\r{\t","yaml":"a: \":---\\0\\e\\r{\\t\"\nb:\n  - c: \":---\\0\\e\\r{\\t\"\n"}
+{"text":": ?🎉|","yaml":"a: \": ?🎉|\"\nb:\n  - c: \": ?🎉|\"\n"}
+{"text":"[","yaml":"a: \"[\"\nb:\n  - c: \"[\"\n"}
+{"text":"!é\u001b% 0","yaml":"a: \"!é\\e% 0\"\nb:\n  - c: \"!é\\e% 0\"\n"}
+{"text":"\\","yaml":"a: \\\nb:\n  - c: \\\n"}
+{"text":"\n...","yaml":"a: |-\n  \n  ...\nb:\n  - c: |-\n      \n      ...\n"}
+{"text":"}word?  ","yaml":"a: \"}word?  \"\nb:\n  - c: \"}word?  \"\n"}
+{"text":"[---\"","yaml":"a: '[---\"'\nb:\n  - c: '[---\"'\n"}
+{"text":"a\u0000a0,:a'","yaml":"a: \"a\\0a0,:a'\"\nb:\n  - c: \"a\\0a0,:a'\"\n"}
+{"text":"\"---","yaml":"a: \"\\\"---\"\nb:\n  - c: \"\\\"---\"\n"}
+{"text":"é\n\n---&}","yaml":"a: |-\n  é\n\n  ---&}\nb:\n  - c: |-\n      é\n\n      ---&}\n"}
+{"text":"&\"","yaml":"a: '&\"'\nb:\n  - c: '&\"'\n"}
+{"text":"*...'","yaml":"a: \"*...'\"\nb:\n  - c: \"*...'\"\n"}
+{"text":"\n\n","yaml":"a: |+\n  \n\nb:\n  - c: |+\n      \n\n"}
+{"text":"\n\n{?","yaml":"a: |-\n  \n\n  {?\nb:\n  - c: |-\n      \n\n      {?\n"}
+{"text":" : ","yaml":"a: \" : \"\nb:\n  - c: \" : \"\n"}
+{"text":" @","yaml":"a:  @\nb:\n  - c:  @\n"}
+{"text":"?[\t ","yaml":"a: \"?[\\t \"\nb:\n  - c: \"?[\\t \"\n"}
+{"text":"`","yaml":"a: \"`\"\nb:\n  - c: \"`\"\n"}
+{"text":"~é!null\n:","yaml":"a: |-\n  ~é!null\n  :\nb:\n  - c: |-\n      ~é!null\n      :\n"}
+{"text":"}\"a\\\u0000 ","yaml":"a: \"}\\\"a\\\\\\0 \"\nb:\n  - c: \"}\\\"a\\\\\\0 \"\n"}
+{"text":"0~word","yaml":"a: 0~word\nb:\n  - c: 0~word\n"}
+{"text":"{&","yaml":"a: \"{&\"\nb:\n  - c: \"{&\"\n"}
+{"text":"\n?   {}","yaml":"a: |-\n  \n  ?   {}\nb:\n  - c: |-\n      \n      ?   {}\n"}
+{"text":" ","yaml":"a: \" \"\nb:\n  - c: \" \"\n"}
+{"text":"\t!","yaml":"a: \"\\t!\"\nb:\n  - c: \"\\t!\"\n"}
+{"text":"\n","yaml":"a: |+\n  \nb:\n  - c: |+\n      \n"}
+{"text":"🎉","yaml":"a: 🎉\nb:\n  - c: 🎉\n"}
+{"text":"{?*]...\u001bé","yaml":"a: \"{?*]...\\eé\"\nb:\n  - c: \"{?*]...\\eé\"\n"}
+{"text":"] -\n   \t","yaml":"a: |-\n  ] -\n     \t\nb:\n  - c: |-\n      ] -\n         \t\n"}
+{"text":">]#\n\n%","yaml":"a: \">]#\\n\\n%\"\nb:\n  - c: \">]#\\n\\n%\"\n"}
+{"text":"]---\u0000","yaml":"a: \"]---\\0\"\nb:\n  - c: \"]---\\0\"\n"}
+{"text":">","yaml":"a: \">\"\nb:\n  - c: \">\"\n"}
+{"text":"\\-","yaml":"a: \\-\nb:\n  - c: \\-\n"}
+{"text":"\\.&,","yaml":"a: \"\\\\.&,\"\nb:\n  - c: \"\\\\.&,\"\n"}
+{"text":"--- ","yaml":"a: --- \nb:\n  - c: --- \n"}
+{"text":"[","yaml":"a: \"[\"\nb:\n  - c: \"[\"\n"}
+{"text":"@","yaml":"a: \"@\"\nb:\n  - c: \"@\"\n"}
+{"text":"[\"","yaml":"a: '[\"'\nb:\n  - c: '[\"'\n"}
+{"text":"é\n","yaml":"a: \"é\\n\"\nb:\n  - c: \"é\\n\"\n"}
+{"text":"true🎉\\:,","yaml":"a: \"true🎉\\\\:,\"\nb:\n  - c: \"true🎉\\\\:,\"\n"}
+{"text":"null ---\u001b{","yaml":"a: \"null ---\\e{\"\nb:\n  - c: \"null ---\\e{\"\n"}
+{"text":"  ","yaml":"a: \"  \"\nb:\n  - c: \"  \"\n"}
+{"text":"🎉!","yaml":"a: 🎉!\nb:\n  - c: 🎉!\n"}
+{"text":"![,🎉#word\r\r","yaml":"a: \"![,🎉#word\\r\\r\"\nb:\n  - c: \"![,🎉#word\\r\\r\"\n"}
+{"text":"true  é\n\n{","yaml":"a: |-\n  true  é\n\n  {\nb:\n  - c: |-\n      true  é\n\n      {\n"}
+{"text":"\u0000&*[\n...","yaml":"a: \"\\0&*[\\n...\"\nb:\n  - c: \"\\0&*[\\n...\"\n"}
+{"text":"*\t🎉 '&\u001b- ","yaml":"a: \"*\\t🎉 '&\\e- \"\nb:\n  - c: \"*\\t🎉 '&\\e- \"\n"}
+{"text":"a\t-\r[*","yaml":"a: \"a\\t-\\r[*\"\nb:\n  - c: \"a\\t-\\r[*\"\n"}
+{"text":"~\u0000\r: \r!!","yaml":"a: \"~\\0\\r: \\r!!\"\nb:\n  - c: \"~\\0\\r: \\r!!\"\n"}
+{"text":"}-{}}","yaml":"a: \"}-{}}\"\nb:\n  - c: \"}-{}}\"\n"}
+{"text":"&?@\n{- \\","yaml":"a: |-\n  &?@\n  {- \\\nb:\n  - c: |-\n      &?@\n      {- \\\n"}
+{"text":"   é","yaml":"a:    é\nb:\n  - c:    é\n"}
+{"text":"&!~é ","yaml":"a: \"&!~é \"\nb:\n  - c: \"&!~é \"\n"}
+{"text":"%&[[}&{","yaml":"a: \"%&[[}&{\"\nb:\n  - c: \"%&[[}&{\"\n"}
+{"text":"é :~    a","yaml":"a: é :~    a\nb:\n  - c: é :~    a\n"}
+{"text":"%&\r","yaml":"a: \"%&\\r\"\nb:\n  - c: \"%&\\r\"\n"}
+{"text":"\u001b&-","yaml":"a: \"\\e&-\"\nb:\n  - c: \"\\e&-\"\n"}
+{"text":"[","yaml":"a: \"[\"\nb:\n  - c: \"[\"\n"}
+{"text":"true%-[","yaml":"a: true%-[\nb:\n  - c: true%-[\n"}
+{"text":"0\r\né","yaml":"a: \"0\\r\\né\"\nb:\n  - c: \"0\\r\\né\"\n"}
+{"text":"!null? \n\n","yaml":"a: |+\n  !null? \n\nb:\n  - c: |+\n      !null? \n\n"}
+{"text":"- '\u0000-","yaml":"a: \"- '\\0-\"\nb:\n  - c: \"- '\\0-\"\n"}
+{"text":"  :!\n\n\n\n-&","yaml":"a: |2-\n    :!\n\n\n\n  -&\nb:\n  - c: |2-\n        :!\n\n\n\n      -&\n"}
+{"text":"#-': \u001btrue- ","yaml":"a: \"#-': \\etrue- \"\nb:\n  - c: \"#-': \\etrue- \"\n"}
+{"text":",%aé...\n","yaml":"a: |\n  ,%aé...\nb:\n  - c: |\n      ,%aé...\n"}
+{"text":"🎉\r-\u0000\r\u0000","yaml":"a: \"🎉\\r-\\0\\r\\0\"\nb:\n  - c: \"🎉\\r-\\0\\r\\0\"\n"}
+{"text":"  ","yaml":"a: \"  \"\nb:\n  - c: \"  \"\n"}
+{"text":"]\r0#  [-","yaml":"a: \"]\\r0#  [-\"\nb:\n  - c: \"]\\r0#  [-\"\n"}
+{"text":"0``#- ...\u0000","yaml":"a: \"0``#- ...\\0\"\nb:\n  - c: \"0``#- ...\\0\"\n"}
+{"text":"true \"","yaml":"a: true \"\nb:\n  - c: true \"\n"}
+{"text":"true@\\%\u0000","yaml":"a: \"true@\\\\%\\0\"\nb:\n  - c: \"true@\\\\%\\0\"\n"}
+{"text":"|~🎉|\u0000é\u001b","yaml":"a: \"|~🎉|\\0é\\e\"\nb:\n  - c: \"|~🎉|\\0é\\e\"\n"}
+{"text":"🎉null]\"#  0","yaml":"a: \"🎉null]\\\"#  0\"\nb:\n  - c: \"🎉null]\\\"#  0\"\n"}
+{"text":"\u001b{\t!\n\\%...","yaml":"a: \"\\e{\\t!\\n\\\\%...\"\nb:\n  - c: \"\\e{\\t!\\n\\\\%...\"\n"}
+{"text":"...:'.","yaml":"a: ...:'.\nb:\n  - c: ...:'.\n"}
+{"text":">\nnull?\r{","yaml":"a: \">\\nnull?\\r{\"\nb:\n  - c: \">\\nnull?\\r{\"\n"}
+{"text":"0,","yaml":"a: 0,\nb:\n  - c: 0,\n"}
+{"text":"?& - \t||","yaml":"a: ?& - \t||\nb:\n  - c: ?& - \t||\n"}
+{"text":"[ word\\------a!","yaml":"a: \"[ word\\\\------a!\"\nb:\n  - c: \"[ word\\\\------a!\"\n"}
+{"text":": |:': ...?\t","yaml":"a: \": |:': ...?\\t\"\nb:\n  - c: \": |:': ...?\\t\"\n"}
+{"text":"\u0000:]?","yaml":"a: \"\\0:]?\"\nb:\n  - c: \"\\0:]?\"\n"}
+{"text":"{true\u0000\\ \" ","yaml":"a: \"{true\\0\\\\ \\\" \"\nb:\n  - c: \"{true\\0\\\\ \\\" \"\n"}
+{"text":"\t00: 0éword","yaml":"a: \"\\t00: 0éword\"\nb:\n  - c: \"\\t00: 0éword\"\n"}
+{"text":"\r- }#!|","yaml":"a: \"\\r- }#!|\"\nb:\n  - c: \"\\r- }#!|\"\n"}
+{"text":",: \\ \n","yaml":"a: |\n  ,: \\ \nb:\n  - c: |\n      ,: \\ \n"}
+{"text":">*","yaml":"a: \">*\"\nb:\n  - c: \">*\"\n"}
+{"text":", \r ","yaml":"a: \", \\r \"\nb:\n  - c: \", \\r \"\n"}
+{"text":"\u0000","yaml":"a: \"\\0\"\nb:\n  - c: \"\\0\"\n"}
+{"text":">''`","yaml":"a: \">''`\"\nb:\n  - c: \">''`\"\n"}
+{"text":"\n|. null* ","yaml":"a: |-\n  \n  |. null* \nb:\n  - c: |-\n      \n      |. null* \n"}
+{"text":"]---a","yaml":"a: \"]---a\"\nb:\n  - c: \"]---a\"\n"}
+{"text":"'\r","yaml":"a: \"'\\r\"\nb:\n  - c: \"'\\r\"\n"}
+{"text":" `]- @","yaml":"a:  `]- @\nb:\n  - c:  `]- @\n"}
+{"text":"\r:word🎉'0-","yaml":"a: \"\\r:word🎉'0-\"\nb:\n  - c: \"\\r:word🎉'0-\"\n"}
+{"text":"🎉-%","yaml":"a: 🎉-%\nb:\n  - c: 🎉-%\n"}
+{"text":"null[?-\"","yaml":"a: null[?-\"\nb:\n  - c: null[?-\"\n"}
+{"text":"~","yaml":"a: \"~\"\nb:\n  - c: \"~\"\n"}
+{"text":"'! -\r@a#","yaml":"a: \"'! -\\r@a#\"\nb:\n  - c: \"'! -\\r@a#\"\n"}
+{"text":"é\\\t`[","yaml":"a: é\\\t`[\nb:\n  - c: é\\\t`[\n"}
+{"text":":!\\`","yaml":"a: :!\\`\nb:\n  - c: :!\\`\n"}
+{"text":">>true\"&\r% ","yaml":"a: \">>true\\\"&\\r% \"\nb:\n  - c: \">>true\\\"&\\r% \"\n"}
+{"text":"\\","yaml":"a: \\\nb:\n  - c: \\\n"}
+{"text":"!----]\n`","yaml":"a: |-\n  !----]\n  `\nb:\n  - c: |-\n      !----]\n      `\n"}
+{"text":"\n,","yaml":"a: |-\n  \n  ,\nb:\n  - c: |-\n      \n      ,\n"}
+{"text":"--","yaml":"a: --\nb:\n  - c: --\n"}
+{"text":"@\u001b-@","yaml":"a: \"@\\e-@\"\nb:\n  - c: \"@\\e-@\"\n"}
+{"text":"#|\n\n,&é","yaml":"a: |-\n  #|\n\n  ,&é\nb:\n  - c: |-\n      #|\n\n      ,&é\n"}
+{"text":"0'&wordword#:","yaml":"a: \"0'&wordword#:\"\nb:\n  - c: \"0'&wordword#:\"\n"}
+{"text":"\u0000","yaml":"a: \"\\0\"\nb:\n  - c: \"\\0\"\n"}
+{"text":"\n\n \\é\\  ","yaml":"a: |-\n  \n\n   \\é\\  \nb:\n  - c: |-\n      \n\n       \\é\\  \n"}
+{"text":"  ,\u0000","yaml":"a: \"  ,\\0\"\nb:\n  - c: \"  ,\\0\"\n"}
+{"text":"- :'true>'","yaml":"a: \"- :'true>'\"\nb:\n  - c: \"- :'true>'\"\n"}
+{"text":"\n\n? #","yaml":"a: |-\n  \n\n  ? #\nb:\n  - c: |-\n      \n\n      ? #\n"}
+{"text":"\r","yaml":"a: \"\\r\"\nb:\n  - c: \"\\r\"\n"}
+{"text":"|,\r\"\u001ba","yaml":"a: \"|,\\r\\\"\\ea\"\nb:\n  - c: \"|,\\r\\\"\\ea\"\n"}
+{"text":"\\%","yaml":"a: \\%\nb:\n  - c: \\%\n"}
+{"text":",?: ~?]\u001b...","yaml":"a: \",?: ~?]\\e...\"\nb:\n  - c: \",?: ~?]\\e...\"\n"}
+{"text":"word`","yaml":"a: word`\nb:\n  - c: word`\n"}
+{"text":"]--- \"----&0","yaml":"a: ']--- \"----&0'\nb:\n  - c: ']--- \"----&0'\n"}
+{"text":"#?","yaml":"a: \"#?\"\nb:\n  - c: \"#?\"\n"}
+{"text":"-*  .","yaml":"a: -*  .\nb:\n  - c: -*  .\n"}
+{"text":"?{%...&🎉% ","yaml":"a: ?{%...&🎉% \nb:\n  - c: ?{%...&🎉% \n"}
+{"text":"[{ ","yaml":"a: \"[{ \"\nb:\n  - c: \"[{ \"\n"}
+{"text":"word","yaml":"a: word\nb:\n  - c: word\n"}
+{"text":":\t%~word","yaml":"a: \":\\t%~word\"\nb:\n  - c: \":\\t%~word\"\n"}
+{"text":"- [~","yaml":"a: \"- [~\"\nb:\n  - c: \"- [~\"\n"}
+{"text":"?|","yaml":"a: ?|\nb:\n  - c: ?|\n"}
+{"text":"  ,0@","yaml":"a: \"  ,0@\"\nb:\n  - c: \"  ,0@\"\n"}
+{"text":"--->","yaml":"a: --->\nb:\n  - c: --->\n"}
+{"text":"[\u0000  ","yaml":"a: \"[\\0  \"\nb:\n  - c: \"[\\0  \"\n"}
+{"text":"word ","yaml":"a: word \nb:\n  - c: word \n"}
+{"text":":\u001b`>","yaml":"a: \":\\e`>\"\nb:\n  - c: \":\\e`>\"\n"}
+{"text":"null\"","yaml":"a: null\"\nb:\n  - c: null\"\n"}
+{"text":". [0","yaml":"a: . [0\nb:\n  - c: . [0\n"}
+{"text":"","yaml":"a: \"\"\nb:\n  - c: \"\"\n"}
+{"text":": -\\\u001b'a%>","yaml":"a: \": -\\\\\\e'a%>\"\nb:\n  - c: \": -\\\\\\e'a%>\"\n"}
+{"text":".null\né~- ?: ","yaml":"a: |-\n  .null\n  é~- ?: \nb:\n  - c: |-\n      .null\n      é~- ?: \n"}
+{"text":"#.\u00000","yaml":"a: \"#.\\00\"\nb:\n  - c: \"#.\\00\"\n"}
+{"text":":{a,","yaml":"a: :{a,\nb:\n  - c: :{a,\n"}
+{"text":": - .##  ---\\","yaml":"a: \": - .##  ---\\\\\"\nb:\n  - c: \": - .##  ---\\\\\"\n"}
+{"text":"]\u0000}'%...\r*","yaml":"a: \"]\\0}'%...\\r*\"\nb:\n  - c: \"]\\0}'%...\\r*\"\n"}
+{"text":"[...'`@% ]","yaml":"a: \"[...'`@% ]\"\nb:\n  - c: \"[...'`@% ]\"\n"}
+{"text":"#&.","yaml":"a: \"#&.\"\nb:\n  - c: \"#&.\"\n"}
+{"text":"!é\u001b\n*~...","yaml":"a: \"!é\\e\\n*~...\"\nb:\n  - c: \"!é\\e\\n*~...\"\n"}
+{"text":"","yaml":"a: \"\"\nb:\n  - c: \"\"\n"}
+{"text":"!a% ","yaml":"a: \"!a% \"\nb:\n  - c: \"!a% \"\n"}
+{"text":"[-,-\u0000>🎉'","yaml":"a: \"[-,-\\0>🎉'\"\nb:\n  - c: \"[-,-\\0>🎉'\"\n"}
+{"text":"@  null\u0000?","yaml":"a: \"@  null\\0?\"\nb:\n  - c: \"@  null\\0?\"\n"}
+{"text":"\n\n\u001b0:\u001b","yaml":"a: \"\\n\\n\\e0:\\e\"\nb:\n  - c: \"\\n\\n\\e0:\\e\"\n"}
+{"text":"\n?#&]0","yaml":"a: \"\\n?#&]0\"\nb:\n  - c: \"\\n?#&]0\"\n"}
+{"text":" - \\","yaml":"a: \" - \\\\\"\nb:\n  - c: \" - \\\\\"\n"}
+{"text":"\\\u0000' #?---","yaml":"a: \"\\\\\\0' #?---\"\nb:\n  - c: \"\\\\\\0' #?---\"\n"}
+{"text":" ....\ntrue","yaml":"a: |-\n   ....\n  true\nb:\n  - c: |-\n       ....\n      true\n"}
+{"text":"\n?!","yaml":"a: |-\n  \n  ?!\nb:\n  - c: |-\n      \n      ?!\n"}
+{"text":"...word\\é","yaml":"a: \"...word\\\\é\"\nb:\n  - c: \"...word\\\\é\"\n"}
+{"text":"[.: éa?\u001b&","yaml":"a: \"[.: éa?\\e&\"\nb:\n  - c: \"[.: éa?\\e&\"\n"}
+{"text":"\u0000 \r~!","yaml":"a: \"\\0 \\r~!\"\nb:\n  - c: \"\\0 \\r~!\"\n"}
+{"text":"' :  ","yaml":"a: \"' :  \"\nb:\n  - c: \"' :  \"\n"}
+{"text":"|é","yaml":"a: \"|é\"\nb:\n  - c: \"|é\"\n"}
+{"text":"\t: \".``","yaml":"a: '\t: \".``'\nb:\n  - c: '\t: \".``'\n"}
+{"text":"?\n","yaml":"a: |\n  ?\nb:\n  - c: |\n      ?\n"}
+{"text":"\".- ","yaml":"a: '\".- '\nb:\n  - c: '\".- '\n"}
+{"text":": >\u0000","yaml":"a: \": >\\0\"\nb:\n  - c: \": >\\0\"\n"}
+{"text":"! '","yaml":"a: \"! '\"\nb:\n  - c: \"! '\"\n"}
+{"text":"0-","yaml":"a: 0-\nb:\n  - c: 0-\n"}
+{"text":",?- >\u0000é","yaml":"a: \",?- >\\0é\"\nb:\n  - c: \",?- >\\0é\"\n"}
+{"text":"% a,!\r~","yaml":"a: \"% a,!\\r~\"\nb:\n  - c: \"% a,!\\r~\"\n"}
+{"text":"*0#\"\"word","yaml":"a: \"*0#\\\"\\\"word\"\nb:\n  - c: \"*0#\\\"\\\"word\"\n"}
+{"text":"%\u001b[a...: 🎉\"","yaml":"a: \"%\\e[a...: 🎉\\\"\"\nb:\n  - c: \"%\\e[a...: 🎉\\\"\"\n"}
+{"text":"- é0{","yaml":"a: \"- é0{\"\nb:\n  - c: \"- é0{\"\n"}
+{"text":"| 0][`\u001b","yaml":"a: \"| 0][`\\e\"\nb:\n  - c: \"| 0][`\\e\"\n"}
+{"text":"*\r","yaml":"a: \"*\\r\"\nb:\n  - c: \"*\\r\"\n"}
+{"text":"\\'🎉'\"","yaml":"a: \\'🎉'\"\nb:\n  - c: \\'🎉'\"\n"}
+{"text":"\n\t,\u001b'[\n\n","yaml":"a: \"\\n\\t,\\e'[\\n\\n\"\nb:\n  - c: \"\\n\\t,\\e'[\\n\\n\"\n"}
+{"text":"*\\:","yaml":"a: \"*\\\\:\"\nb:\n  - c: \"*\\\\:\"\n"}
+{"text":"  é","yaml":"a: \"  é\"\nb:\n  - c: \"  é\"\n"}
+{"text":"\u001b  ,","yaml":"a: \"\\e  ,\"\nb:\n  - c: \"\\e  ,\"\n"}
+{"text":"&\n","yaml":"a: |\n  &\nb:\n  - c: |\n      &\n"}
+{"text":"\r\\&~🎉---.","yaml":"a: \"\\r\\\\&~🎉---.\"\nb:\n  - c: \"\\r\\\\&~🎉---.\"\n"}
+{"text":"\tword  @\t","yaml":"a: \"\\tword  @\\t\"\nb:\n  - c: \"\\tword  @\\t\"\n"}
+{"text":"{: ","yaml":"a: \"{: \"\nb:\n  - c: \"{: \"\n"}
+{"text":"\t\n","yaml":"a: |+\n  \t\nb:\n  - c: |+\n      \t\n"}
+{"text":"'    |\u0000#@🎉","yaml":"a: \"'    |\\0#@🎉\"\nb:\n  - c: \"'    |\\0#@🎉\"\n"}
+{"text":"%~","yaml":"a: \"%~\"\nb:\n  - c: \"%~\"\n"}
+{"text":"\u0000.\r?0","yaml":"a: \"\\0.\\r?0\"\nb:\n  - c: \"\\0.\\r?0\"\n"}
+{"text":"...{:# word!","yaml":"a: ...{:# word!\nb:\n  - c: ...{:# word!\n"}
+{"text":"?é-\r","yaml":"a: \"?é-\\r\"\nb:\n  - c: \"?é-\\r\"\n"}
+{"text":"~wordé]!","yaml":"a: ~wordé]!\nb:\n  - c: ~wordé]!\n"}
+{"text":"word\n\n","yaml":"a: \"word\\n\\n\"\nb:\n  - c: \"word\\n\\n\"\n"}
+{"text":"#\n\n\n\n🎉[: &","yaml":"a: |-\n  #\n\n\n\n  🎉[: &\nb:\n  - c: |-\n      #\n\n\n\n      🎉[: &\n"}
+{"text":"\té...\t","yaml":"a: \"\\té...\\t\"\nb:\n  - c: \"\\té...\\t\"\n"}
+{"text":" |","yaml":"a: \" |\"\nb:\n  - c: \" |\"\n"}
+{"text":"🎉@\u001b","yaml":"a: \"🎉@\\e\"\nb:\n  - c: \"🎉@\\e\"\n"}
+{"text":"~- \"\n\\0","yaml":"a: |-\n  ~- \"\n  \\0\nb:\n  - c: |-\n      ~- \"\n      \\0\n"}
+{"text":"true","yaml":"a: \"true\"\nb:\n  - c: \"true\"\n"}
+{"text":"\t: '","yaml":"a: \"\\t: '\"\nb:\n  - c: \"\\t: '\"\n"}
+{"text":"`- ]\n\n? ","yaml":"a: |-\n  `- ]\n\n  ? \nb:\n  - c: |-\n      `- ]\n\n      ? \n"}
+{"text":"\\\u001b\t","yaml":"a: \"\\\\\\e\\t\"\nb:\n  - c: \"\\\\\\e\\t\"\n"}
+{"text":"%[---","yaml":"a: \"%[---\"\nb:\n  - c: \"%[---\"\n"}
+{"text":"}' [","yaml":"a: \"}' [\"\nb:\n  - c: \"}' [\"\n"}
+{"text":" ","yaml":"a:  \nb:\n  - c:  \n"}
+{"text":"true%.'>\u001b","yaml":"a: \"true%.'>\\e\"\nb:\n  - c: \"true%.'>\\e\"\n"}
+{"text":"@%.'0","yaml":"a: \"@%.'0\"\nb:\n  - c: \"@%.'0\"\n"}
+{"text":"null \\","yaml":"a: null \\\nb:\n  - c: null \\\n"}
+{"text":"--- *\n\n&:\t-","yaml":"a: |-\n  --- *\n\n  &:\t-\nb:\n  - c: |-\n      --- *\n\n      &:\t-\n"}
+{"text":"null]- 0\n\né---{","yaml":"a: |-\n  null]- 0\n\n  é---{\nb:\n  - c: |-\n      null]- 0\n\n      é---{\n"}
+{"text":"trueword","yaml":"a: trueword\nb:\n  - c: trueword\n"}
+{"text":" ? -  :\r","yaml":"a: \" ? -  :\\r\"\nb:\n  - c: \" ? -  :\\r\"\n"}
+{"text":"'","yaml":"a: \"'\"\nb:\n  - c: \"'\"\n"}
+{"text":"~: *,:null","yaml":"a: \"~: *,:null\"\nb:\n  - c: \"~: *,:null\"\n"}
+{"text":"'\t&-!{\n\n","yaml":"a: |+\n  '\t&-!{\n\nb:\n  - c: |+\n      '\t&-!{\n\n"}
+{"text":" ","yaml":"a:  \nb:\n  - c:  \n"}
+{"text":"@null","yaml":"a: \"@null\"\nb:\n  - c: \"@null\"\n"}
+{"text":"\u001b true 🎉wordword","yaml":"a: \"\\e true 🎉wordword\"\nb:\n  - c: \"\\e true 🎉wordword\"\n"}
+{"text":"*#","yaml":"a: \"*#\"\nb:\n  - c: \"*#\"\n"}
+{"text":"-}:","yaml":"a: \"-}:\"\nb:\n  - c: \"-}:\"\n"}
+{"text":">\n\né?\"\n\n|'","yaml":"a: |-\n  >\n\n  é?\"\n\n  |'\nb:\n  - c: |-\n      >\n\n      é?\"\n\n      |'\n"}
+{"text":"!","yaml":"a: \"!\"\nb:\n  - c: \"!\"\n"}
+{"text":"true.","yaml":"a: true.\nb:\n  - c: true.\n"}
+{"text":"?@\n\n \u0000null  ","yaml":"a: \"?@\\n\\n \\0null  \"\nb:\n  - c: \"?@\\n\\n \\0null  \"\n"}
+{"text":"! \\🎉","yaml":"a: \"! \\\\🎉\"\nb:\n  - c: \"! \\\\🎉\"\n"}
+{"text":"{\\","yaml":"a: \"{\\\\\"\nb:\n  - c: \"{\\\\\"\n"}
+{"text":" ? {*","yaml":"a: \" ? {*\"\nb:\n  - c: \" ? {*\"\n"}
+{"text":"@]|  \r  .","yaml":"a: \"@]|  \\r  .\"\nb:\n  - c: \"@]|  \\r  .\"\n"}
+{"text":"a-: - 🎉","yaml":"a: \"a-: - 🎉\"\nb:\n  - c: \"a-: - 🎉\"\n"}
+{"text":"  \r#:.---\u0000","yaml":"a: \"  \\r#:.---\\0\"\nb:\n  - c: \"  \\r#:.---\\0\"\n"}
+{"text":">@","yaml":"a: \">@\"\nb:\n  - c: \">@\"\n"}
+{"text":"- &#a","yaml":"a: \"- &#a\"\nb:\n  - c: \"- &#a\"\n"}
+{"text":": .&- \u001b%null","yaml":"a: \": .&- \\e%null\"\nb:\n  - c: \": .&- \\e%null\"\n"}
+{"text":"\u001b{","yaml":"a: \"\\e{\"\nb:\n  - c: \"\\e{\"\n"}
+{"text":"|\"  ","yaml":"a: '|\"  '\nb:\n  - c: '|\"  '\n"}
+{"text":"\u001b","yaml":"a: \"\\e\"\nb:\n  - c: \"\\e\"\n"}
+{"text":": .@","yaml":"a: \": .@\"\nb:\n  - c: \": .@\"\n"}
+{"text":"-&: \r* ---a","yaml":"a: \"-&: \\r* ---a\"\nb:\n  - c: \"-&: \\r* ---a\"\n"}
+{"text":":\t- @","yaml":"a: \":\\t- @\"\nb:\n  - c: \":\\t- @\"\n"}
+{"text":"]`\u0000}!\u001b","yaml":"a: \"]`\\0}!\\e\"\nb:\n  - c: \"]`\\0}!\\e\"\n"}
+{"text":" \r\n{:@","yaml":"a: \" \\r\\n{:@\"\nb:\n  - c: \" \\r\\n{:@\"\n"}
+{"text":"\"]","yaml":"a: '\"]'\nb:\n  - c: '\"]'\n"}
+{"text":">énull? [@@","yaml":"a: \">énull? [@@\"\nb:\n  - c: \">énull? [@@\"\n"}
+{"text":"\\word!\t\u001b%: ","yaml":"a: \"\\\\word!\\t\\e%: \"\nb:\n  - c: \"\\\\word!\\t\\e%: \"\n"}
+{"text":"!word...:@#:\r","yaml":"a: \"!word...:@#:\\r\"\nb:\n  - c: \"!word...:@#:\\r\"\n"}
+{"text":"`'","yaml":"a: \"`'\"\nb:\n  - c: \"`'\"\n"}
+{"text":"@- ...:","yaml":"a: \"@- ...:\"\nb:\n  - c: \"@- ...:\"\n"}
+{"text":"\"@...true&---","yaml":"a: '\"@...true&---'\nb:\n  - c: '\"@...true&---'\n"}
+{"text":">?","yaml":"a: \">?\"\nb:\n  - c: \">?\"\n"}
+{"text":"*\u0000&","yaml":"a: \"*\\0&\"\nb:\n  - c: \"*\\0&\"\n"}
+{"text":" a>\r---#&","yaml":"a: \" a>\\r---#&\"\nb:\n  - c: \" a>\\r---#&\"\n"}
+{"text":"~&","yaml":"a: ~&\nb:\n  - c: ~&\n"}
+{"text":":🎉|]: \u001b\": ","yaml":"a: \":🎉|]: \\e\\\": \"\nb:\n  - c: \":🎉|]: \\e\\\": \"\n"}
+{"text":"- 0[true~\u0000","yaml":"a: \"- 0[true~\\0\"\nb:\n  - c: \"- 0[true~\\0\"\n"}
+{"text":"||é.","yaml":"a: \"||é.\"\nb:\n  - c: \"||é.\"\n"}
+{"text":"-`\"","yaml":"a: -`\"\nb:\n  - c: -`\"\n"}
+{"text":"0🎉 \\","yaml":"a: 0🎉 \\\nb:\n  - c: 0🎉 \\\n"}
+{"text":"- \\","yaml":"a: \"- \\\\\"\nb:\n  - c: \"- \\\\\"\n"}
+{"text":"{%]@}🎉","yaml":"a: \"{%]@}🎉\"\nb:\n  - c: \"{%]@}🎉\"\n"}
+{"text":"&","yaml":"a: \"&\"\nb:\n  - c: \"&\"\n"}
+{"text":"\\🎉~*a","yaml":"a: \\🎉~*a\nb:\n  - c: \\🎉~*a\n"}
+{"text":"\"null`|true*","yaml":"a: '\"null`|true*'\nb:\n  - c: '\"null`|true*'\n"}
+{"text":"null🎉","yaml":"a: null🎉\nb:\n  - c: null🎉\n"}
+{"text":"- :   .@#!","yaml":"a: \"- :   .@#!\"\nb:\n  - c: \"- :   .@#!\"\n"}
+{"text":" ","yaml":"a: \" \"\nb:\n  - c: \" \"\n"}
+{"text":"null\t'wordtrue","yaml":"a: null\t'wordtrue\nb:\n  - c: null\t'wordtrue\n"}
+{"text":"null: \n\na🎉 ","yaml":"a: |-\n  null: \n\n  a🎉 \nb:\n  - c: |-\n      null: \n\n      a🎉 \n"}
+{"text":" 🎉","yaml":"a: \" 🎉\"\nb:\n  - c: \" 🎉\"\n"}
+{"text":"\t","yaml":"a: \"\\t\"\nb:\n  - c: \"\\t\"\n"}
+{"text":"\n\n   ","yaml":"a: |-\n  \n\n     \nb:\n  - c: |-\n      \n\n         \n"}
+{"text":"énull?","yaml":"a: énull?\nb:\n  - c: énull?\n"}
+{"text":" >`\"","yaml":"a:  >`\"\nb:\n  - c:  >`\"\n"}
+{"text":"*{\r0[*","yaml":"a: \"*{\\r0[*\"\nb:\n  - c: \"*{\\r0[*\"\n"}
+{"text":"\u001b{ ``?0","yaml":"a: \"\\e{ ``?0\"\nb:\n  - c: \"\\e{ ``?0\"\n"}
+{"text":"null*- a\\a","yaml":"a: null*- a\\a\nb:\n  - c: null*- a\\a\n"}
+{"text":" \n...:\n\n\u0000: ","yaml":"a: \" \\n...:\\n\\n\\0: \"\nb:\n  - c: \" \\n...:\\n\\n\\0: \"\n"}
+{"text":"0[---","yaml":"a: 0[---\nb:\n  - c: 0[---\n"}
+{"text":"0\\~>a\rnull","yaml":"a: \"0\\\\~>a\\rnull\"\nb:\n  - c: \"0\\\\~>a\\rnull\"\n"}
+{"text":"\r...\u0000a","yaml":"a: \"\\r...\\0a\"\nb:\n  - c: \"\\r...\\0a\"\n"}
+{"text":" ]\u0000","yaml":"a: \" ]\\0\"\nb:\n  - c: \" ]\\0\"\n"}
+{"text":"null !`%\u001b...","yaml":"a: \"null !`%\\e...\"\nb:\n  - c: \"null !`%\\e...\"\n"}
+{"text":"]---#é\n>`:","yaml":"a: |-\n  ]---#é\n  >`:\nb:\n  - c: |-\n      ]---#é\n      >`:\n"}
+{"text":"\\.","yaml":"a: \\.\nb:\n  - c: \\.\n"}
+{"text":"]- .! é","yaml":"a: \"]- .! é\"\nb:\n  - c: \"]- .! é\"\n"}
+{"text":"🎉.","yaml":"a: 🎉.\nb:\n  - c: 🎉.\n"}
+{"text":"%-","yaml":"a: \"%-\"\nb:\n  - c: \"%-\"\n"}
+{"text":"*","yaml":"a: \"*\"\nb:\n  - c: \"*\"\n"}
+{"text":"word #","yaml":"a: word #\nb:\n  - c: word #\n"}
+{"text":"' ","yaml":"a: \"' \"\nb:\n  - c: \"' \"\n"}
+{"text":"\u001b \n\n~é","yaml":"a: \"\\e \\n\\n~é\"\nb:\n  - c: \"\\e \\n\\n~é\"\n"}
+{"text":" |\u001b","yaml":"a: \" |\\e\"\nb:\n  - c: \" |\\e\"\n"}
+{"text":"\n`#🎉{0","yaml":"a: |-\n  \n  `#🎉{0\nb:\n  - c: |-\n      \n      `#🎉{0\n"}
+{"text":"#\\","yaml":"a: \"#\\\\\"\nb:\n  - c: \"#\\\\\"\n"}
+{"text":"]","yaml":"a: \"]\"\nb:\n  - c: \"]\"\n"}
+{"text":"\n\n@---\t","yaml":"a: \"\\n\\n@---\\t\"\nb:\n  - c: \"\\n\\n@---\\t\"\n"}
+{"text":"0","yaml":"a: \"0\"\nb:\n  - c: \"0\"\n"}
+{"text":"-\u001b{?,[a]","yaml":"a: \"-\\e{?,[a]\"\nb:\n  - c: \"-\\e{?,[a]\"\n"}
+{"text":"] ,\n\n,0true\\","yaml":"a: |-\n  ] ,\n\n  ,0true\\\nb:\n  - c: |-\n      ] ,\n\n      ,0true\\\n"}
+{"text":"\n!","yaml":"a: |-\n  \n  !\nb:\n  - c: |-\n      \n      !\n"}
+{"text":"'.","yaml":"a: \"'.\"\nb:\n  - c: \"'.\"\n"}
+{"text":"0---[true#- ","yaml":"a: \"0---[true#- \"\nb:\n  - c: \"0---[true#- \"\n"}
+{"text":"  - \n\n","yaml":"a: |2+\n    - \n\nb:\n  - c: |2+\n        - \n\n"}
+{"text":"~true-  \r","yaml":"a: \"~true-  \\r\"\nb:\n  - c: \"~true-  \\r\"\n"}
+{"text":"\n%'[","yaml":"a: |-\n  \n  %'[\nb:\n  - c: |-\n      \n      %'[\n"}

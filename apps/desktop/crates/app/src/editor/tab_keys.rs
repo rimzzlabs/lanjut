@@ -1,0 +1,71 @@
+//! The keyboard of the tabs: their order, and the list of the "+".
+
+use gpui::{Context, Focusable as _, KeyDownEvent, Window};
+
+use super::{Editor, EditorEvent};
+
+impl Editor {
+    /// The keys of a tab: F2 names it, and Alt+Shift with an arrow moves it.
+    pub(super) fn on_tab_key(
+        &mut self,
+        id: &str,
+        event: &KeyDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        // The field of a name keeps its keys.
+        if self.tabs.renaming.is_some() {
+            return;
+        }
+        let keys = &event.keystroke;
+        let moves = keys.modifiers.alt && keys.modifiers.shift && !keys.modifiers.control;
+        let step: isize = match keys.key.as_str() {
+            "f2" => return self.start_rename(id, window, cx),
+            "left" if moves => -1,
+            "right" if moves => 1,
+            _ => return,
+        };
+        cx.stop_propagation();
+        let at = self.tabs.open.iter().position(|tab| tab.id == id);
+        let beside = at.and_then(|at| self.tabs.open.get(at.checked_add_signed(step)?));
+        if let Some(beside) = beside {
+            cx.emit(EditorEvent::Move(id.into(), beside.id.clone()));
+        }
+    }
+
+    /// The keys of the list of the "+": the arrows walk through it, and Enter
+    /// in the search opens the first match.
+    pub(super) fn on_list_key(
+        &mut self,
+        event: &KeyDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let search = self.tabs.search.as_ref().map(|(input, _)| input.clone());
+        match event.keystroke.key.as_str() {
+            "down" => window.focus_next(cx),
+            "up" => window.focus_prev(cx),
+            "enter" => {
+                let Some(search) = search else {
+                    return;
+                };
+                let query = search.read(cx).value().trim().to_owned();
+                let searches = search.focus_handle(cx).is_focused(window);
+                let first = self
+                    .tabs
+                    .listed(&query)
+                    .first()
+                    .map(|found| found.id.clone());
+                match first {
+                    Some(id) if searches && !query.is_empty() => {
+                        self.show_list(false, window, cx);
+                        cx.emit(EditorEvent::Show(id));
+                    }
+                    _ => return,
+                }
+            }
+            _ => return,
+        }
+        cx.stop_propagation();
+    }
+}

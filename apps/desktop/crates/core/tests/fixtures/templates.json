@@ -1,0 +1,1286 @@
+{
+  "templates": [
+    {
+      "id": "anggun",
+      "name": "Anggun",
+      "lineHeight": 1.45,
+      "icons": false,
+      "sans": "Inter",
+      "serif": "EBGaramond",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "awal",
+      "name": "Awal",
+      "lineHeight": 1.4,
+      "icons": true,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "elok",
+      "name": "Elok",
+      "lineHeight": 1.45,
+      "icons": true,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "garis",
+      "name": "Garis",
+      "lineHeight": 1.4,
+      "icons": true,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "jurnal",
+      "name": "Jurnal",
+      "lineHeight": 1.45,
+      "icons": false,
+      "sans": "Inter",
+      "serif": "SourceSerif4",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "kertas",
+      "name": "Kertas",
+      "lineHeight": 1.35,
+      "icons": false,
+      "sans": "Inter",
+      "serif": "Tinos",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "ketat",
+      "name": "Ketat",
+      "lineHeight": 1.4,
+      "icons": true,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "ketik",
+      "name": "Ketik",
+      "lineHeight": 1.4,
+      "icons": false,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "klasik",
+      "name": "Klasik",
+      "lineHeight": 1.45,
+      "icons": false,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "kode",
+      "name": "Kode",
+      "lineHeight": 1.4,
+      "icons": true,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "IBMPlexMono"
+    },
+    {
+      "id": "luasa",
+      "name": "Luasa",
+      "lineHeight": 1.45,
+      "icons": false,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "lugas",
+      "name": "Lugas",
+      "lineHeight": 1.4,
+      "icons": true,
+      "sans": "Roboto",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "mesin",
+      "name": "Mesin",
+      "lineHeight": 1.4,
+      "icons": false,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "CourierPrime"
+    },
+    {
+      "id": "polos",
+      "name": "Polos",
+      "lineHeight": 1.35,
+      "icons": false,
+      "sans": "Arimo",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "rapi",
+      "name": "Rapi",
+      "lineHeight": 1.4,
+      "icons": false,
+      "sans": "Carlito",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "ringkas",
+      "name": "Ringkas",
+      "lineHeight": 1.3,
+      "icons": false,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "segar",
+      "name": "Segar",
+      "lineHeight": 1.35,
+      "icons": true,
+      "sans": "OpenSans",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "tebal",
+      "name": "Tebal",
+      "lineHeight": 1.4,
+      "icons": true,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "tegas",
+      "name": "Tegas",
+      "lineHeight": 1.4,
+      "icons": true,
+      "sans": "SourceSans3",
+      "serif": "Merriweather",
+      "mono": "GeistMono"
+    },
+    {
+      "id": "tengah",
+      "name": "Tengah",
+      "lineHeight": 1.4,
+      "icons": false,
+      "sans": "Inter",
+      "serif": "Lora",
+      "mono": "GeistMono"
+    }
+  ],
+  "presets": [
+    {
+      "id": "kode",
+      "field": "software",
+      "layout": "kode",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "ketik",
+      "field": "software",
+      "layout": "ketik",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "mesin",
+      "field": "software",
+      "layout": "mesin",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "kode-teal",
+      "field": "software",
+      "layout": "kode",
+      "font": null,
+      "colors": {
+        "name": "#0f766e",
+        "heading": "#0f766e",
+        "rule": "#0f766e",
+        "link": "#0f766e"
+      }
+    },
+    {
+      "id": "kode-blue",
+      "field": "software",
+      "layout": "kode",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "ketik-green",
+      "field": "software",
+      "layout": "ketik",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "garis-blue",
+      "field": "software",
+      "layout": "garis",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "awal-teal",
+      "field": "software",
+      "layout": "awal",
+      "font": null,
+      "colors": {
+        "name": "#0f766e",
+        "heading": "#0f766e",
+        "rule": "#0f766e",
+        "link": "#0f766e"
+      }
+    },
+    {
+      "id": "lugas-slate",
+      "field": "software",
+      "layout": "lugas",
+      "font": null,
+      "colors": {
+        "name": "#334155",
+        "heading": "#334155",
+        "rule": "#334155",
+        "link": "#334155"
+      }
+    },
+    {
+      "id": "segar-blue",
+      "field": "software",
+      "layout": "segar",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "ringkas-teal",
+      "field": "software",
+      "layout": "ringkas",
+      "font": null,
+      "colors": {
+        "name": "#0f766e",
+        "heading": "#0f766e",
+        "rule": "#0f766e",
+        "link": "#0f766e"
+      }
+    },
+    {
+      "id": "elok-green",
+      "field": "software",
+      "layout": "elok",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "tegas-slate",
+      "field": "software",
+      "layout": "tegas",
+      "font": null,
+      "colors": {
+        "name": "#334155",
+        "heading": "#334155",
+        "rule": "#334155",
+        "link": "#334155"
+      }
+    },
+    {
+      "id": "lugas",
+      "field": "technology",
+      "layout": "lugas",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "garis",
+      "field": "technology",
+      "layout": "garis",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "segar",
+      "field": "technology",
+      "layout": "segar",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "lugas-navy",
+      "field": "technology",
+      "layout": "lugas",
+      "font": null,
+      "colors": {
+        "name": "#1e3a8a",
+        "heading": "#1e3a8a",
+        "rule": "#1e3a8a",
+        "link": "#1e3a8a"
+      }
+    },
+    {
+      "id": "garis-purple",
+      "field": "technology",
+      "layout": "garis",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "rapi-blue",
+      "field": "technology",
+      "layout": "rapi",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "segar-teal",
+      "field": "technology",
+      "layout": "segar",
+      "font": null,
+      "colors": {
+        "name": "#0f766e",
+        "heading": "#0f766e",
+        "rule": "#0f766e",
+        "link": "#0f766e"
+      }
+    },
+    {
+      "id": "ringkas-navy",
+      "field": "technology",
+      "layout": "ringkas",
+      "font": null,
+      "colors": {
+        "name": "#1e3a8a",
+        "heading": "#1e3a8a",
+        "rule": "#1e3a8a",
+        "link": "#1e3a8a"
+      }
+    },
+    {
+      "id": "tegas-blue",
+      "field": "technology",
+      "layout": "tegas",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "elok-purple",
+      "field": "technology",
+      "layout": "elok",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "ketat-navy",
+      "field": "technology",
+      "layout": "ketat",
+      "font": null,
+      "colors": {
+        "name": "#1e3a8a",
+        "heading": "#1e3a8a",
+        "rule": "#1e3a8a",
+        "link": "#1e3a8a"
+      }
+    },
+    {
+      "id": "tengah-teal",
+      "field": "technology",
+      "layout": "tengah",
+      "font": null,
+      "colors": {
+        "name": "#0f766e",
+        "heading": "#0f766e",
+        "rule": "#0f766e",
+        "link": "#0f766e"
+      }
+    },
+    {
+      "id": "tebal-blue",
+      "field": "technology",
+      "layout": "tebal",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "luasa",
+      "field": "creative",
+      "layout": "luasa",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "tebal",
+      "field": "creative",
+      "layout": "tebal",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "elok",
+      "field": "creative",
+      "layout": "elok",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "luasa-rust",
+      "field": "creative",
+      "layout": "luasa",
+      "font": null,
+      "colors": {
+        "name": "#9a3412",
+        "heading": "#9a3412",
+        "rule": "#9a3412",
+        "link": "#9a3412"
+      }
+    },
+    {
+      "id": "tebal-purple",
+      "field": "creative",
+      "layout": "tebal",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "jurnal-red",
+      "field": "creative",
+      "layout": "jurnal",
+      "font": null,
+      "colors": {
+        "name": "#b91c1c",
+        "heading": "#b91c1c",
+        "rule": "#b91c1c",
+        "link": "#b91c1c"
+      }
+    },
+    {
+      "id": "elok-rust",
+      "field": "creative",
+      "layout": "elok",
+      "font": null,
+      "colors": {
+        "name": "#9a3412",
+        "heading": "#9a3412",
+        "rule": "#9a3412",
+        "link": "#9a3412"
+      }
+    },
+    {
+      "id": "anggun-purple",
+      "field": "creative",
+      "layout": "anggun",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "tengah-red",
+      "field": "creative",
+      "layout": "tengah",
+      "font": null,
+      "colors": {
+        "name": "#b91c1c",
+        "heading": "#b91c1c",
+        "rule": "#b91c1c",
+        "link": "#b91c1c"
+      }
+    },
+    {
+      "id": "segar-purple",
+      "field": "creative",
+      "layout": "segar",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "mesin-rust",
+      "field": "creative",
+      "layout": "mesin",
+      "font": null,
+      "colors": {
+        "name": "#9a3412",
+        "heading": "#9a3412",
+        "rule": "#9a3412",
+        "link": "#9a3412"
+      }
+    },
+    {
+      "id": "garis-red",
+      "field": "creative",
+      "layout": "garis",
+      "font": null,
+      "colors": {
+        "name": "#b91c1c",
+        "heading": "#b91c1c",
+        "rule": "#b91c1c",
+        "link": "#b91c1c"
+      }
+    },
+    {
+      "id": "tegas-purple",
+      "field": "creative",
+      "layout": "tegas",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "kertas",
+      "field": "academic",
+      "layout": "kertas",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "jurnal",
+      "field": "academic",
+      "layout": "jurnal",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "anggun",
+      "field": "academic",
+      "layout": "anggun",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "kertas-navy",
+      "field": "academic",
+      "layout": "kertas",
+      "font": null,
+      "colors": {
+        "name": "#1e3a8a",
+        "heading": "#1e3a8a",
+        "rule": "#1e3a8a",
+        "link": "#1e3a8a"
+      }
+    },
+    {
+      "id": "klasik-navy",
+      "field": "academic",
+      "layout": "klasik",
+      "font": null,
+      "colors": {
+        "name": "#1e3a8a",
+        "heading": "#1e3a8a",
+        "rule": "#1e3a8a",
+        "link": "#1e3a8a"
+      }
+    },
+    {
+      "id": "anggun-green",
+      "field": "academic",
+      "layout": "anggun",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "jurnal-slate",
+      "field": "academic",
+      "layout": "jurnal",
+      "font": null,
+      "colors": {
+        "name": "#334155",
+        "heading": "#334155",
+        "rule": "#334155",
+        "link": "#334155"
+      }
+    },
+    {
+      "id": "ketat-rust",
+      "field": "academic",
+      "layout": "ketat",
+      "font": null,
+      "colors": {
+        "name": "#9a3412",
+        "heading": "#9a3412",
+        "rule": "#9a3412",
+        "link": "#9a3412"
+      }
+    },
+    {
+      "id": "polos-navy",
+      "field": "academic",
+      "layout": "polos",
+      "font": null,
+      "colors": {
+        "name": "#1e3a8a",
+        "heading": "#1e3a8a",
+        "rule": "#1e3a8a",
+        "link": "#1e3a8a"
+      }
+    },
+    {
+      "id": "tengah-slate",
+      "field": "academic",
+      "layout": "tengah",
+      "font": null,
+      "colors": {
+        "name": "#334155",
+        "heading": "#334155",
+        "rule": "#334155",
+        "link": "#334155"
+      }
+    },
+    {
+      "id": "mesin-slate",
+      "field": "academic",
+      "layout": "mesin",
+      "font": null,
+      "colors": {
+        "name": "#334155",
+        "heading": "#334155",
+        "rule": "#334155",
+        "link": "#334155"
+      }
+    },
+    {
+      "id": "klasik-green-garamond",
+      "field": "academic",
+      "layout": "klasik",
+      "font": "eb-garamond",
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "rapi",
+      "field": "business",
+      "layout": "rapi",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "ketat",
+      "field": "business",
+      "layout": "ketat",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "klasik",
+      "field": "business",
+      "layout": "klasik",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "ringkas",
+      "field": "business",
+      "layout": "ringkas",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "rapi-navy",
+      "field": "business",
+      "layout": "rapi",
+      "font": null,
+      "colors": {
+        "name": "#1e3a8a",
+        "heading": "#1e3a8a",
+        "rule": "#1e3a8a",
+        "link": "#1e3a8a"
+      }
+    },
+    {
+      "id": "polos-slate",
+      "field": "business",
+      "layout": "polos",
+      "font": null,
+      "colors": {
+        "name": "#334155",
+        "heading": "#334155",
+        "rule": "#334155",
+        "link": "#334155"
+      }
+    },
+    {
+      "id": "ketat-slate",
+      "field": "business",
+      "layout": "ketat",
+      "font": null,
+      "colors": {
+        "name": "#334155",
+        "heading": "#334155",
+        "rule": "#334155",
+        "link": "#334155"
+      }
+    },
+    {
+      "id": "klasik-blue",
+      "field": "business",
+      "layout": "klasik",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "tegas-navy",
+      "field": "business",
+      "layout": "tegas",
+      "font": null,
+      "colors": {
+        "name": "#1e3a8a",
+        "heading": "#1e3a8a",
+        "rule": "#1e3a8a",
+        "link": "#1e3a8a"
+      }
+    },
+    {
+      "id": "ringkas-slate",
+      "field": "business",
+      "layout": "ringkas",
+      "font": null,
+      "colors": {
+        "name": "#334155",
+        "heading": "#334155",
+        "rule": "#334155",
+        "link": "#334155"
+      }
+    },
+    {
+      "id": "lugas-blue",
+      "field": "business",
+      "layout": "lugas",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "garis-green",
+      "field": "business",
+      "layout": "garis",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "polos",
+      "field": "healthcare",
+      "layout": "polos",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "polos-teal",
+      "field": "healthcare",
+      "layout": "polos",
+      "font": null,
+      "colors": {
+        "name": "#0f766e",
+        "heading": "#0f766e",
+        "rule": "#0f766e",
+        "link": "#0f766e"
+      }
+    },
+    {
+      "id": "rapi-teal",
+      "field": "healthcare",
+      "layout": "rapi",
+      "font": null,
+      "colors": {
+        "name": "#0f766e",
+        "heading": "#0f766e",
+        "rule": "#0f766e",
+        "link": "#0f766e"
+      }
+    },
+    {
+      "id": "awal-green",
+      "field": "healthcare",
+      "layout": "awal",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "garis-teal",
+      "field": "healthcare",
+      "layout": "garis",
+      "font": null,
+      "colors": {
+        "name": "#0f766e",
+        "heading": "#0f766e",
+        "rule": "#0f766e",
+        "link": "#0f766e"
+      }
+    },
+    {
+      "id": "lugas-green",
+      "field": "healthcare",
+      "layout": "lugas",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "tengah-blue",
+      "field": "healthcare",
+      "layout": "tengah",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "segar-green",
+      "field": "healthcare",
+      "layout": "segar",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "klasik-teal",
+      "field": "healthcare",
+      "layout": "klasik",
+      "font": null,
+      "colors": {
+        "name": "#0f766e",
+        "heading": "#0f766e",
+        "rule": "#0f766e",
+        "link": "#0f766e"
+      }
+    },
+    {
+      "id": "ringkas-blue",
+      "field": "healthcare",
+      "layout": "ringkas",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "elok-teal",
+      "field": "healthcare",
+      "layout": "elok",
+      "font": null,
+      "colors": {
+        "name": "#0f766e",
+        "heading": "#0f766e",
+        "rule": "#0f766e",
+        "link": "#0f766e"
+      }
+    },
+    {
+      "id": "kertas-green",
+      "field": "healthcare",
+      "layout": "kertas",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "tengah",
+      "field": "education",
+      "layout": "tengah",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "awal",
+      "field": "education",
+      "layout": "awal",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "tengah-green",
+      "field": "education",
+      "layout": "tengah",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "awal-rust",
+      "field": "education",
+      "layout": "awal",
+      "font": null,
+      "colors": {
+        "name": "#9a3412",
+        "heading": "#9a3412",
+        "rule": "#9a3412",
+        "link": "#9a3412"
+      }
+    },
+    {
+      "id": "klasik-purple",
+      "field": "education",
+      "layout": "klasik",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "anggun-rust",
+      "field": "education",
+      "layout": "anggun",
+      "font": null,
+      "colors": {
+        "name": "#9a3412",
+        "heading": "#9a3412",
+        "rule": "#9a3412",
+        "link": "#9a3412"
+      }
+    },
+    {
+      "id": "rapi-green",
+      "field": "education",
+      "layout": "rapi",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "elok-blue",
+      "field": "education",
+      "layout": "elok",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "polos-blue",
+      "field": "education",
+      "layout": "polos",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "luasa-green",
+      "field": "education",
+      "layout": "luasa",
+      "font": null,
+      "colors": {
+        "name": "#15803d",
+        "heading": "#15803d",
+        "rule": "#15803d",
+        "link": "#15803d"
+      }
+    },
+    {
+      "id": "jurnal-purple",
+      "field": "education",
+      "layout": "jurnal",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "kertas-rust",
+      "field": "education",
+      "layout": "kertas",
+      "font": null,
+      "colors": {
+        "name": "#9a3412",
+        "heading": "#9a3412",
+        "rule": "#9a3412",
+        "link": "#9a3412"
+      }
+    },
+    {
+      "id": "tegas",
+      "field": "marketing",
+      "layout": "tegas",
+      "font": null,
+      "colors": null
+    },
+    {
+      "id": "tebal-red",
+      "field": "marketing",
+      "layout": "tebal",
+      "font": null,
+      "colors": {
+        "name": "#b91c1c",
+        "heading": "#b91c1c",
+        "rule": "#b91c1c",
+        "link": "#b91c1c"
+      }
+    },
+    {
+      "id": "segar-red",
+      "field": "marketing",
+      "layout": "segar",
+      "font": null,
+      "colors": {
+        "name": "#b91c1c",
+        "heading": "#b91c1c",
+        "rule": "#b91c1c",
+        "link": "#b91c1c"
+      }
+    },
+    {
+      "id": "lugas-red",
+      "field": "marketing",
+      "layout": "lugas",
+      "font": null,
+      "colors": {
+        "name": "#b91c1c",
+        "heading": "#b91c1c",
+        "rule": "#b91c1c",
+        "link": "#b91c1c"
+      }
+    },
+    {
+      "id": "elok-red",
+      "field": "marketing",
+      "layout": "elok",
+      "font": null,
+      "colors": {
+        "name": "#b91c1c",
+        "heading": "#b91c1c",
+        "rule": "#b91c1c",
+        "link": "#b91c1c"
+      }
+    },
+    {
+      "id": "luasa-purple",
+      "field": "marketing",
+      "layout": "luasa",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "garis-rust",
+      "field": "marketing",
+      "layout": "garis",
+      "font": null,
+      "colors": {
+        "name": "#9a3412",
+        "heading": "#9a3412",
+        "rule": "#9a3412",
+        "link": "#9a3412"
+      }
+    },
+    {
+      "id": "jurnal-rust",
+      "field": "marketing",
+      "layout": "jurnal",
+      "font": null,
+      "colors": {
+        "name": "#9a3412",
+        "heading": "#9a3412",
+        "rule": "#9a3412",
+        "link": "#9a3412"
+      }
+    },
+    {
+      "id": "tegas-red",
+      "field": "marketing",
+      "layout": "tegas",
+      "font": null,
+      "colors": {
+        "name": "#b91c1c",
+        "heading": "#b91c1c",
+        "rule": "#b91c1c",
+        "link": "#b91c1c"
+      }
+    },
+    {
+      "id": "tengah-purple",
+      "field": "marketing",
+      "layout": "tengah",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "awal-blue",
+      "field": "marketing",
+      "layout": "awal",
+      "font": null,
+      "colors": {
+        "name": "#1d4ed8",
+        "heading": "#1d4ed8",
+        "rule": "#1d4ed8",
+        "link": "#1d4ed8"
+      }
+    },
+    {
+      "id": "rapi-purple",
+      "field": "marketing",
+      "layout": "rapi",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    },
+    {
+      "id": "ketik-purple",
+      "field": "marketing",
+      "layout": "ketik",
+      "font": null,
+      "colors": {
+        "name": "#6d28d9",
+        "heading": "#6d28d9",
+        "rule": "#6d28d9",
+        "link": "#6d28d9"
+      }
+    }
+  ]
+}

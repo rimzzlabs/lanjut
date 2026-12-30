@@ -1,0 +1,151 @@
+//! Copy, cut, and paste in a rich text field, and what typing makes of the
+//! text: lists, bold, italic, and links.
+
+use gpui::{ClipboardItem, Context, Window};
+use lanjut_core::addresses::address;
+use lanjut_core::rich_edit::RichText;
+use serde_json::Value;
+
+use super::RichField;
+
+/// The HTML that another program put on the clipboard. GPUI gives plain text
+/// only.
+#[allow(unsafe_code)] // Calls to Windows. The lock ends before the clipboard closes.
+fn clipboard_html() -> Option<String> {
+    use windows::Win32::Foundation::HGLOBAL;
+    use windows::Win32::System::DataExchange::{
+        CloseClipboard, GetClipboardData, OpenClipboard, RegisterClipboardFormatW,
+    };
+    use windows::Win32::System::Memory::{GlobalLock, GlobalSize, GlobalUnlock};
+    use windows::core::w;
+
+    // SAFETY: the data belongs to the clipboard, which stays open while the
+    // bytes are copied out of the locked block, and only as many as it has.
+    unsafe {
+        let format = RegisterClipboardFormatW(w!("HTML Format"));
+        if format == 0 || OpenClipboard(None).is_err() {
+            return None;
+        }
+        let read = || {
+            let block = HGLOBAL(GetClipboardData(format).ok()?.0);
+            let start = GlobalLock(block).cast::<u8>().cast_const();
+            if start.is_null() {
+                return None;
+            }
+            let bytes = std::slice::from_raw_parts(start, GlobalSize(block)).to_vec();
+            let _ = GlobalUnlock(block);
+            Some(bytes)
+        };
+        let bytes = read();
+        let _ = CloseClipboard();
+        let bytes = bytes?;
+        let end = bytes.iter().position(|byte| *byte == 0);
+        let text = String::from_utf8_lossy(&bytes[..end.unwrap_or(bytes.len())]);
+        // The header of the format is no HTML.
+        let start = text.find('<')?;
+        Some(text[start..].to_owned())
+    }
+}
+
+impl RichField {
+    pub(super) fn copy(&self, cx: &mut Context<Self>) {
+        if self.selection.is_empty() {
+            return;
+        }
+        let part = self.text.slice(self.selection.clone());
+        let doc = part.to_doc(None).to_string();
+        let text = part.text().to_owned();
+        cx.write_to_clipboard(ClipboardItem::new_string_with_metadata(text, doc));
+    }
+
+    /// Pastes with bold, italic, lists, and links, or only the words.
+    pub(super) fn paste(&mut self, plain: bool, window: &Window, cx: &mut Context<Self>) {
+        let item = cx.read_from_clipboard();
+        let words = item.as_ref().and_then(ClipboardItem::text);
+        let own = item.as_ref().and_then(ClipboardItem::metadata);
+        let own = own.and_then(|doc| serde_json::from_str::<Value>(doc).ok());
+        let own = own.filter(|doc| doc["type"] == "doc");
+        let formatted = match own {
+            _ if plain => None,
+            Some(doc) => Some(RichText::from_doc(Some(&doc))),
+            None => clipboard_html().and_then(|html| RichText::from_html(&html)),
+        };
+        self.paste_text(formatted, words.as_deref().unwrap_or(""), window, cx);
+    }
+
+    pub fn paste_text(
+        &mut self,
+        formatted: Option<RichText>,
+        words: &str,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.is_one_line() {
+            if !words.trim().is_empty() {
+                self.insert(words, window, cx);
+            }
+            return;
+        }
+        // An address on selected words links them.
+        if !self.selection.is_empty()
+            && let Some(href) = address(words.trim())
+        {
+            self.text.set_link(self.selection.clone(), Some(&href));
+            return self.changed(window, cx);
+        }
+        let mut pasted =
+            formatted.unwrap_or_else(|| RichText::from_plain(words, &self.typing_style()));
+        if pasted.is_blank() {
+            return;
+        }
+        pasted.link_addresses();
+        let caret = self.text.paste(self.selection.clone(), &pasted);
+        self.selection = caret..caret;
+        self.reversed = false;
+        self.next_style = None;
+        self.changed(window, cx);
+    }
+
+    /// What a letter that was just typed makes of the text before it.
+    pub(super) fn after_typing(&mut self, typed: &str, window: &Window, cx: &mut Context<Self>) {
+        if self.is_one_line() {
+            return;
+        }
+        let mut letters = typed.chars();
+        let (Some(letter), None) = (letters.next(), letters.next()) else {
+            return;
+        };
+        let caret = self.head();
+        let before = (self.text.clone(), self.selection.clone());
+        if let Some(rule) = self.text.typed(caret) {
+            self.selection = rule.caret..rule.caret;
+            if let Some(mark) = rule.ends {
+                let mut style = self.typing_style();
+                style.set(mark, false);
+                self.next_style = Some(style);
+            }
+            self.changed(window, cx);
+            self.rule = Some(before);
+        } else if letter.is_whitespace()
+            && self
+                .text
+                .text()
+                .get(..caret)
+                .is_some_and(|text| text.ends_with(letter))
+            && self.text.link_word(caret - letter.len_utf8())
+        {
+            self.changed(window, cx);
+        }
+    }
+
+    /// Backspace right after a rule brings back what was typed.
+    pub(super) fn undo_rule(&mut self, window: &Window, cx: &mut Context<Self>) -> bool {
+        let Some((text, selection)) = self.rule.take() else {
+            return false;
+        };
+        (self.text, self.selection) = (text, selection);
+        self.next_style = None;
+        self.changed(window, cx);
+        true
+    }
+}

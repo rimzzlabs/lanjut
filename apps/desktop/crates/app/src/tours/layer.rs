@@ -1,0 +1,254 @@
+//! What a tour draws over the page: the shade with a hole for the part that the
+//! step is about, and the card beside it.
+
+use gpui::{
+    AnyElement, Bounds, Context, InteractiveElement as _, IntoElement, KeyDownEvent,
+    ParentElement as _, PathBuilder, Pixels, Point, StatefulInteractiveElement as _, Styled as _,
+    Window, canvas, div, point, prelude::FluentBuilder as _, px,
+};
+use gpui_component::{FocusTrapElement as _, h_flex, v_flex};
+
+use super::light::{Goal, Look as LightLook, WIDTH};
+use super::marks::Marks;
+use super::words;
+use crate::moving::{self, ask_frame};
+use crate::theme;
+use crate::ui::{self, Look};
+use crate::word::Word::Key;
+use crate::workspace::Workspace;
+
+/// The room between the part and the edge of the hole.
+const PADDING: f32 = 12.0;
+/// The arrow: how far it comes out of the card, and half of its foot.
+const ARROW: (f32, f32) = (11.0, 12.0);
+/// The window without the hole.
+fn shade(hole: Bounds<Pixels>, radius: f32, color: gpui::Hsla) -> impl IntoElement {
+    canvas(
+        |_, _, _| (),
+        move |whole, (), window, _| {
+            // Two outlines: what is inside both stays clear.
+            let mut path = PathBuilder::fill();
+            path.move_to(whole.origin);
+            path.line_to(whole.top_right());
+            path.line_to(whole.bottom_right());
+            path.line_to(whole.bottom_left());
+            path.close();
+            if hole.size.width > px(1.0) && hole.size.height > px(1.0) {
+                let r = px(radius)
+                    .min(hole.size.width / 2.0)
+                    .min(hole.size.height / 2.0);
+                let (left, right) = (hole.left(), hole.right());
+                let (top, bottom) = (hole.top(), hole.bottom());
+                path.move_to(point(left + r, top));
+                path.line_to(point(right - r, top));
+                path.curve_to(point(right, top + r), point(right, top));
+                path.line_to(point(right, bottom - r));
+                path.curve_to(point(right - r, bottom), point(right, bottom));
+                path.line_to(point(left + r, bottom));
+                path.curve_to(point(left, bottom - r), point(left, bottom));
+                path.line_to(point(left, top + r));
+                path.curve_to(point(left + r, top), point(left, top));
+                path.close();
+            }
+            if let Ok(path) = path.build() {
+                window.paint_path(path, color);
+            }
+        },
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_full()
+}
+
+/// The arrow of the card, under it.
+fn arrow(look: &LightLook, color: gpui::Hsla) -> impl IntoElement + use<> {
+    let (from, (x, y)) = (look.card + look.arrow, look.arrow_to);
+    canvas(
+        |_, _, _| (),
+        move |_, (), window, _| {
+            let at = |ahead: f32, aside: f32| {
+                let off = point(
+                    px(x.mul_add(ahead, -y * aside)),
+                    px(y.mul_add(ahead, x * aside)),
+                );
+                from + off
+            };
+            let mut path = PathBuilder::fill();
+            path.move_to(at(-1.0, -ARROW.1));
+            path.line_to(at(ARROW.0, 0.0));
+            path.line_to(at(-1.0, ARROW.1));
+            path.close();
+            if let Ok(path) = path.build() {
+                window.paint_path(path, color);
+            }
+        },
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_full()
+}
+
+impl Workspace {
+    pub(crate) fn tour_layer(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let size = window.viewport_size();
+        let goal = self.tours.step().map(|(tour, index, step)| {
+            let whole = Bounds::new(Point::default(), size);
+            let hole = step.spot.and_then(|spot| Marks::place(spot, cx));
+            let hole = hole.map(|place| place.dilate(px(PADDING)).intersect(&whole));
+            Goal {
+                tour,
+                index,
+                step,
+                hole,
+            }
+        });
+        let shows = goal.is_some();
+        if !shows && self.tours.light.is_out() {
+            return None;
+        }
+        let (now, still) = (cx.background_executor().now(), cx.reduce_motion());
+        let look = self.tours.light.step(goal, size, still, now);
+        if look.moves {
+            ask_frame(window);
+        }
+        let (tour, index, step) = self.tours.light.last?;
+        let words = moving::entrance("tour-step", &index, false, window, cx).opacity();
+        let color = if theme::extra(cx).dark {
+            gpui::white().opacity(0.15)
+        } else {
+            gpui::black().opacity(0.2)
+        };
+        let color = color.opacity(look.shade);
+        let last = index + 1 == tour.steps().len();
+        let measured = self.tours.light.measured.clone();
+        let content = div()
+            .relative()
+            .w(px(WIDTH))
+            .p(px(16.0))
+            .child(
+                canvas(
+                    move |bounds, window, cx| {
+                        let height = f32::from(bounds.size.height);
+                        if measured.replace(Some(height)) != Some(height) {
+                            window.defer(cx, |window, _| window.refresh());
+                        }
+                    },
+                    |_, (), _, _| {},
+                )
+                .absolute()
+                .top_0()
+                .left_0()
+                .size_full(),
+            )
+            .child(
+                v_flex()
+                    .opacity(words)
+                    .gap(px(6.0))
+                    .child(ui::label(words::title(tour, step.id)))
+                    .child(ui::muted(words::content(tour, step.id), 14.0, cx).whitespace_normal()),
+            )
+            .child(
+                h_flex()
+                    .pt(px(16.0))
+                    .gap(px(6.0))
+                    .child(div().opacity(words).child(ui::muted(
+                        format!("{} / {}", index + 1, tour.steps().len()),
+                        12.0,
+                        cx,
+                    )))
+                    .child(div().flex_1())
+                    .when(!last, |this| {
+                        this.child(
+                            ui::small(ui::plain(
+                                "tour-skip",
+                                Look::Ghost,
+                                Key("tour.controls.skip"),
+                                cx,
+                            ))
+                            .on_click(cx.listener(|this, _, window, cx| this.end_tour(window, cx))),
+                        )
+                    })
+                    .when(index > 0, |this| {
+                        this.child(
+                            ui::small(ui::plain(
+                                "tour-back",
+                                Look::Outline,
+                                Key("tour.controls.back"),
+                                cx,
+                            ))
+                            .on_click(
+                                cx.listener(|this, _, window, cx| {
+                                    this.move_tour(false, window, cx)
+                                }),
+                            ),
+                        )
+                    })
+                    .child(
+                        ui::small(ui::plain(
+                            "tour-next",
+                            Look::Primary,
+                            if last {
+                                Key("tour.controls.done")
+                            } else {
+                                Key("tour.controls.next")
+                            },
+                            cx,
+                        ))
+                        .track_focus(&self.tours.primary)
+                        .on_click(
+                            cx.listener(|this, _, window, cx| this.move_tour(true, window, cx)),
+                        ),
+                    ),
+            );
+        // Its height follows the words, which lie in it as they are.
+        let card = ui::popover(cx)
+            .id("tour-card")
+            .role(gpui::Role::Dialog)
+            .aria_label(words::title(tour, step.id))
+            .absolute()
+            .left(look.card.x)
+            .top(look.card.y)
+            .w(px(WIDTH))
+            .when_some(look.height, |this, height| this.h(px(height)))
+            .when(shows, |this| this.occlude())
+            .child(content.flex_none());
+        let card = div()
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+            .opacity(look.card_shown * if still { words } else { 1.0 })
+            .when(look.arrow_shown > 0.0, |this| {
+                let color = theme::card(cx).opacity(look.arrow_shown);
+                this.child(arrow(&look, color))
+            })
+            .child(card);
+        let whole = div().absolute().top_0().left_0().size_full();
+        let shade = shade(look.hole, look.radius, color);
+        if !shows {
+            // The page answers at once, while the tour goes.
+            return Some(whole.child(shade).child(card).into_any_element());
+        }
+        let layer = div()
+            .size_full()
+            .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
+                cx.stop_propagation();
+                match event.keystroke.key.as_str() {
+                    "escape" => this.end_tour(window, cx),
+                    "right" => this.move_tour(true, window, cx),
+                    "left" => this.move_tour(false, window, cx),
+                    _ => {}
+                }
+            }))
+            .child(shade)
+            .child(card)
+            .focus_trap("tour", &self.tours.focus);
+        Some(whole.occlude().child(layer).into_any_element())
+    }
+}
