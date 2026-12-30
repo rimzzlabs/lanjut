@@ -9,9 +9,7 @@ use gpui::{
     Styled as _, Window, div, point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _,
-    alert::Alert,
-    h_flex,
+    ActiveTheme as _, h_flex,
     scroll::{ScrollableElement as _, ScrollbarAxis},
     v_flex,
 };
@@ -27,6 +25,7 @@ use crate::glow::glow;
 use crate::leaving::fades;
 use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
 use crate::menu::{self, Menu, Row};
+use crate::notice::Notice;
 use crate::settle::places;
 use crate::sheet::sheet;
 use crate::shell::BAR;
@@ -476,7 +475,7 @@ impl LibraryView {
         Some(
             v_flex()
                 .gap(px(12.0))
-                .child(Alert::warning("bad-files", text::BAD_FILES_BODY).title(text::BAD_FILES))
+                .child(Notice::warning("bad-files", text::BAD_FILES_BODY).title(text::BAD_FILES))
                 .children(files.iter().enumerate().map(row)),
         )
     }
@@ -492,7 +491,7 @@ impl Render for LibraryView {
             v_flex()
                 .gap(px(12.0))
                 .items_start()
-                .child(Alert::error("load-failed", error).title(text::LOAD_FAILED))
+                .child(Notice::error("load-failed", error).title(text::LOAD_FAILED))
                 .child(
                     ui::plain("load-again", Look::Outline, text::TRY_AGAIN, cx)
                         .on_click(cx.listener(|this, _, _, cx| this.reload(cx))),

@@ -11,7 +11,6 @@ use gpui::{
 };
 use gpui_component::{
     ActiveTheme as _,
-    alert::Alert,
     scroll::{ScrollableElement as _, ScrollbarAxis},
     v_flex,
 };
@@ -28,6 +27,7 @@ use crate::blocks::{Blocks, Step};
 use crate::editor::Editor;
 use crate::editor::page_text::words;
 use crate::flight::{self, Place, Skin};
+use crate::notice::Notice;
 use crate::{copy, faces, moving, page, ui};
 
 /// What the pages show next.
@@ -448,7 +448,7 @@ impl Render for Preview {
         let notice = self
             .other_template
             .as_ref()
-            .map(|id| Alert::warning("other-template", copy::editor::other_template(id)));
+            .map(|id| Notice::warning("other-template", copy::editor::other_template(id)));
         let column = v_flex()
             .w_full()
             .gap(px(23.0))

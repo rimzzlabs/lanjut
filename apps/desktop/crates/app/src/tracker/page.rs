@@ -6,9 +6,7 @@ use gpui::{
     Styled as _, Subscription, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _,
-    alert::Alert,
-    h_flex,
+    ActiveTheme as _, h_flex,
     input::{InputEvent, InputState},
     scroll::{ScrollableElement as _, ScrollbarAxis},
     v_flex,
@@ -22,6 +20,7 @@ use crate::library::{LibraryView, shown_title};
 use crate::library_view::padding;
 use crate::menu::{self, Menu, Row};
 use crate::moving;
+use crate::notice::Notice;
 use crate::settle::places;
 use crate::ui::{self, Look};
 
@@ -248,7 +247,7 @@ impl Render for TrackerView {
             .gap(px(24.0))
             .child(self.toolbar(cx))
             .when(unknown > 0, |this| {
-                this.child(Alert::warning("unknown-stage", text::unknown(unknown)))
+                this.child(Notice::warning("unknown-stage", text::unknown(unknown)))
             })
             .map(|this| {
                 if is_empty {

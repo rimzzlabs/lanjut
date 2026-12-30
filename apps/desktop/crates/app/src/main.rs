@@ -42,6 +42,7 @@ mod menu;
 mod motion;
 mod moving;
 mod narrow;
+mod notice;
 mod open_tabs;
 mod page;
 mod pages;
