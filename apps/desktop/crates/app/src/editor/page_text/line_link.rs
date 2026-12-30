@@ -16,7 +16,7 @@ use crate::popup::Popup;
 use crate::ui::{self, Look};
 
 impl Editor {
-    /// Ctrl+K in a company, a project, or a certificate.
+    /// Ctrl+K, or Cmd+K on macOS, in a company, a project, or a certificate.
     pub(super) fn show_line_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some((entry, key)) = self.entry_behind() else {
             return;

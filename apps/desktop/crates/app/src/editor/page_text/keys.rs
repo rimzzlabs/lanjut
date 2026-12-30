@@ -120,7 +120,7 @@ impl Editor {
         self.settle_rest(window);
         let texts = self.texts_of(block, &self.preview.read(cx).drawn().texts);
         let key = stroke.key.as_str();
-        if held.control || held.alt || held.platform {
+        if (held.control || held.alt || held.platform) && !crate::keys::types_with_option(stroke) {
             return;
         }
         let Some(at) = self.rest_in(block, &texts) else {

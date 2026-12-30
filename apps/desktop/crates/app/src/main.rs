@@ -30,6 +30,7 @@ mod grab;
 mod icons;
 mod import_box;
 mod joined;
+mod keys;
 mod language;
 mod leave;
 mod leaving;
@@ -86,10 +87,13 @@ mod wrong;
 use std::path::PathBuf;
 
 use gpui::{App, AppContext as _, KeyBinding, Styled as _};
-use gpui_component::{Root, input};
+use gpui_component::Root;
+#[cfg(not(target_os = "macos"))]
+use gpui_component::input;
 use lanjut_core::store::Store;
 
 use crate::editor::{CONTEXT, PastePhoto, Redo, Save, Undo};
+use crate::keys::command;
 use crate::rich::{FIELD, Nest, Unnest};
 
 /// Another folder for the data, for tests.
@@ -117,21 +121,23 @@ fn init(cx: &mut App) {
     // A text field has an undo of its own, as in the web app. These keys only
     // reach the résumé when no field has the focus.
     cx.bind_keys([
-        KeyBinding::new("ctrl-z", Undo, in_editor),
-        KeyBinding::new("ctrl-y", Redo, in_editor),
-        KeyBinding::new("ctrl-shift-z", Redo, in_editor),
-        KeyBinding::new("ctrl-s", Save, in_editor),
-        KeyBinding::new("ctrl-v", PastePhoto, in_editor),
+        KeyBinding::new(command!("z"), Undo, in_editor),
+        KeyBinding::new(command!("y"), Redo, in_editor),
+        KeyBinding::new(command!("shift-z"), Redo, in_editor),
+        KeyBinding::new(command!("s"), Save, in_editor),
+        KeyBinding::new(command!("v"), PastePhoto, in_editor),
+        // On macOS the field has this key already.
+        #[cfg(not(target_os = "macos"))]
         KeyBinding::new("ctrl-shift-z", input::Redo, Some("Input")),
         KeyBinding::new("tab", Nest, Some(FIELD)),
         KeyBinding::new("shift-tab", Unnest, Some(FIELD)),
         // On some keyboards the plus needs Shift, and on others it does not.
-        KeyBinding::new("ctrl-=", scale::Larger, None),
-        KeyBinding::new("ctrl-+", scale::Larger, None),
-        KeyBinding::new("ctrl-shift-=", scale::Larger, None),
-        KeyBinding::new("ctrl-shift-+", scale::Larger, None),
-        KeyBinding::new("ctrl--", scale::Smaller, None),
-        KeyBinding::new("ctrl-0", scale::UsualSize, None),
+        KeyBinding::new(command!("="), scale::Larger, None),
+        KeyBinding::new(command!("+"), scale::Larger, None),
+        KeyBinding::new(command!("shift-="), scale::Larger, None),
+        KeyBinding::new(command!("shift-+"), scale::Larger, None),
+        KeyBinding::new(command!("-"), scale::Smaller, None),
+        KeyBinding::new(command!("0"), scale::UsualSize, None),
     ]);
 }
 
@@ -179,4 +185,37 @@ fn main() {
         }
     }
     run();
+}
+
+#[cfg(all(test, target_os = "macos"))]
+mod tests {
+    use gpui::{Action, TestAppContext};
+
+    use super::*;
+
+    #[gpui::test]
+    fn the_shortcuts_of_the_app_use_cmd_on_macos(cx: &mut TestAppContext) {
+        cx.update(init);
+        let keys = |action: &dyn Action| {
+            cx.update(|cx| {
+                let keymap = cx.key_bindings();
+                let keymap = keymap.borrow();
+                let bindings = keymap.bindings_for_action(action);
+                let strokes = bindings.flat_map(KeyBinding::keystrokes);
+                let os = gpui::OperatingSystem::Mac;
+                strokes
+                    .map(|key| key.inner().unparse(os))
+                    .collect::<Vec<_>>()
+            })
+        };
+        assert_eq!(keys(&Undo), ["cmd-z"]);
+        assert_eq!(keys(&Redo), ["cmd-y", "cmd-shift-z"]);
+        assert_eq!(keys(&Save), ["cmd-s"]);
+        assert_eq!(keys(&PastePhoto), ["cmd-v"]);
+        assert_eq!(keys(&scale::Smaller), ["cmd--"]);
+        assert_eq!(keys(&scale::UsualSize), ["cmd-0"]);
+        let larger = ["cmd-=", "cmd-+", "cmd-shift-=", "cmd-shift-+"];
+        assert_eq!(keys(&scale::Larger), larger);
+        assert_eq!(keys(&gpui_component::input::Redo), ["cmd-shift-z"]);
+    }
 }
