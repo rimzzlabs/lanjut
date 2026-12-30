@@ -339,7 +339,7 @@ pub fn single_line(text: &str) -> String {
 }
 
 /// It has the height of a line, prints nothing, and `js_trim` keeps it.
-const HOLD: &str = "\u{200b}";
+pub(crate) const HOLD: &str = "\u{200b}";
 
 /// Whether the page has nothing to show for a text but the line it holds.
 pub fn is_held(page: &Resume, address: &Address) -> bool {
@@ -347,7 +347,7 @@ pub fn is_held(page: &Resume, address: &Address) -> bool {
     js_trim(&shown.text().replace(HOLD, "")).is_empty()
 }
 
-fn with_held_lines(text: &RichText) -> RichText {
+pub(crate) fn with_held_lines(text: &RichText) -> RichText {
     let mut held = text.clone();
     let blank: Vec<Range<usize>> = text
         .lines()

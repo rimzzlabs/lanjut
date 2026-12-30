@@ -19,7 +19,8 @@ use kurbo::{BezPath, PathEl};
 
 use crate::fonts::FaceId;
 use crate::icons::{VIEW_BOX, path_data};
-use crate::layout::{PAGE_HEIGHT, PAGE_WIDTH, pages};
+use crate::layout::{PAGE_HEIGHT, PAGE_WIDTH, letter_pages, pages};
+use crate::letter_words::ResolvedLetter;
 use crate::model::Resume;
 use crate::photo::{PhotoKind, decode};
 use crate::scene::{Glyph, Link, Mark, Rgb, Scene};
@@ -240,6 +241,20 @@ fn draw_page(document: &mut Document, scene: &Scene, fonts: &mut HashMap<FaceId,
 
 /// The résumé as a PDF file.
 pub fn to_pdf(resume: &Resume) -> Result<Vec<u8>, String> {
+    write(resume, pages)
+}
+
+/// A cover letter as a PDF file, on the look of its résumé.
+pub fn letter_to_pdf(letter: &ResolvedLetter, resume: &Resume) -> Result<Vec<u8>, String> {
+    write(resume, |resume, template| {
+        letter_pages(letter, resume, template)
+    })
+}
+
+fn write(
+    resume: &Resume,
+    pages: impl FnOnce(&Resume, Template) -> Vec<Scene>,
+) -> Result<Vec<u8>, String> {
     let template = Template::of(resume);
     let mut document = Document::new();
     let mut fonts = HashMap::new();

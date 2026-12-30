@@ -426,10 +426,12 @@ fn printed_sections(resume: &Resume) -> impl Iterator<Item = &Section> {
         .map(|(_, section)| section)
 }
 
-pub fn page_of(resume: &Resume) -> Page {
+/// The header and the look of a résumé, with none of its sections. A cover
+/// letter has the same ones.
+pub(crate) fn frame_of(resume: &Resume) -> Page {
     let words = labels(&resume.language);
     let (contacts, keys) = contacts(resume).into_iter().unzip();
-    let mut blocks = vec![Block {
+    let header = Block {
         kind: BlockKind::Header(header_view(resume, contacts, words)),
         origin: Origin {
             entries: keys,
@@ -437,24 +439,12 @@ pub fn page_of(resume: &Resume) -> Page {
         },
         gap: 0.0,
         keep_with_next: false,
-    }];
-    let is_summary = |section: &&Section| section.kind() == Some(SectionKind::Summary);
-    let summary = printed_sections(resume).filter(is_summary);
-    let others = printed_sections(resume).filter(|section| !is_summary(section));
-    for section in summary.chain(others) {
-        blocks.extend(section_blocks(section, words));
-    }
-    let spacing = number(resume.section_spacing.as_ref(), 0.0).clamp(-24.0, 60.0);
-    for block in &mut blocks {
-        if matches!(block.kind, BlockKind::Heading(_)) {
-            block.gap = (block.gap + spacing).max(0.0);
-        }
-    }
+    };
     let colors = allowed(resume.colors.as_ref());
     let ink = |part: &str| colors.get(part).and_then(|hex| hex.as_str()).map(rgb);
     let scale = |value: Option<&Number>| number(value, 1.0).clamp(0.8, 1.2);
     Page {
-        blocks,
+        blocks: vec![header],
         language: resume.language.clone(),
         font: resume.font.clone(),
         letter_spacing: number(resume.letter_spacing.as_ref(), 0.0).clamp(-0.5, 0.5),
@@ -472,4 +462,22 @@ pub fn page_of(resume: &Resume) -> Page {
             link: ink("link"),
         },
     }
+}
+
+pub fn page_of(resume: &Resume) -> Page {
+    let words = labels(&resume.language);
+    let mut page = frame_of(resume);
+    let is_summary = |section: &&Section| section.kind() == Some(SectionKind::Summary);
+    let summary = printed_sections(resume).filter(is_summary);
+    let others = printed_sections(resume).filter(|section| !is_summary(section));
+    for section in summary.chain(others) {
+        page.blocks.extend(section_blocks(section, words));
+    }
+    let spacing = number(resume.section_spacing.as_ref(), 0.0).clamp(-24.0, 60.0);
+    for block in &mut page.blocks {
+        if matches!(block.kind, BlockKind::Heading(_)) {
+            block.gap = (block.gap + spacing).max(0.0);
+        }
+    }
+    page
 }

@@ -3,6 +3,7 @@
 
 mod header;
 mod heading;
+mod letter;
 mod paginate;
 mod rows;
 
@@ -13,8 +14,9 @@ use crate::paragraph::{Span, Style, lines};
 use crate::rich::{RichBlock, Run};
 use crate::scene::{Mark, Rgb, Scene};
 use crate::spot::{Part, Place, Source, Spot, cuts_of};
-use crate::templates::{Look, MUTED, Rule, Slot, Template, Type};
+use crate::templates::{Look, MUTED, Rule, Slot, Template, Type, text};
 use crate::view::{Block, BlockKind, Item, Origin, Page, page_of};
+pub use letter::{LetterSheets, letter_pages, letter_pages_on_screen, letter_pages_to_edit};
 use paginate::Pages;
 use rows::{Row, plain_line, stack, two_sides, with_gap};
 
@@ -41,6 +43,8 @@ struct Painter<'a> {
     /// The room for a line of text.
     width: f32,
     on_screen: bool,
+    /// The text of the rich fields and the lists.
+    prose: Type,
     /// Where the block comes from, when the page tells the places of its texts.
     origin: Option<&'a Origin>,
 }
@@ -69,19 +73,15 @@ impl Painter<'_> {
         }
     }
 
-    /// The text of the rich fields, the lists, and the company's context.
+    /// The prose in a color, also for the company's context.
     fn body(&self, color: Rgb) -> Style {
-        let kind = Type {
-            slot: self.look.body,
-            size: 12.0,
-            weight: 400,
-            italic: false,
-            upper: false,
-            underline: false,
-            tracking: 0.0,
-            color,
-        };
-        self.style(kind, self.page.body_scale)
+        self.style(
+            Type {
+                color,
+                ..self.prose
+            },
+            self.page.body_scale,
+        )
     }
 
     fn linked(&self, style: Style, href: Option<&str>) -> Style {
@@ -195,7 +195,7 @@ impl Painter<'_> {
         let style = Style {
             weight: if run.bold { 600 } else { 400 },
             italic: run.italic,
-            ..self.body(MUTED)
+            ..self.body(self.prose.color)
         };
         Span {
             text: run.text.clone(),
@@ -206,7 +206,7 @@ impl Painter<'_> {
 
     fn list_item(&self, marker: String, square: bool, spans: &[Span]) -> Vec<Row> {
         const INDENT: f32 = 20.0;
-        let mut style = self.body(MUTED);
+        let mut style = self.body(self.prose.color);
         if square {
             // A font whose "•" is a square, so the marker stays plain text.
             style.family = crate::fonts::SQUARE_BULLET;
@@ -532,6 +532,20 @@ fn lay_out(resume: &Resume, template: Template, on_screen: bool, pages: Pages) -
     draw(resume, template, (on_screen, false), pages)
 }
 
+fn painter_of(page: &Page, template: Template, on_screen: bool) -> Painter<'_> {
+    let look = template.look();
+    Painter {
+        page,
+        look,
+        line_height: page.line_height.unwrap_or(look.line_height as f32),
+        families: families(page, look),
+        width: WIDTH,
+        on_screen,
+        prose: text(look.body, 12.0).muted(),
+        origin: None,
+    }
+}
+
 fn draw(
     resume: &Resume,
     template: Template,
@@ -541,15 +555,9 @@ fn draw(
     let page = page_of(resume);
     // Each block brings its own. This one only says that they are wanted.
     let wanted = Origin::default();
-    let look = template.look();
     let painter = Painter {
-        page: &page,
-        look,
-        line_height: page.line_height.unwrap_or(look.line_height as f32),
-        families: families(&page, look),
-        width: WIDTH,
-        on_screen,
         origin: tells_places.then_some(&wanted),
+        ..painter_of(&page, template, on_screen)
     };
     let mut group = Vec::new();
     for block in &page.blocks {

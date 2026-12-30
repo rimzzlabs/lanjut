@@ -22,6 +22,7 @@ pub mod job_match;
 pub mod labels;
 pub mod layout;
 pub mod letter;
+pub mod letter_view;
 pub mod letter_words;
 pub mod links;
 pub mod markdown;

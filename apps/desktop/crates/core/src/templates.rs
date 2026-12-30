@@ -124,7 +124,7 @@ pub struct Look {
     pub bar: Option<Rule>,
 }
 
-const fn text(slot: Slot, size: f32) -> Type {
+pub(crate) const fn text(slot: Slot, size: f32) -> Type {
     Type {
         slot,
         size,
@@ -138,7 +138,7 @@ const fn text(slot: Slot, size: f32) -> Type {
 }
 
 impl Type {
-    const fn weight(self, weight: u16) -> Self {
+    pub(crate) const fn weight(self, weight: u16) -> Self {
         Self { weight, ..self }
     }
 
@@ -167,7 +167,7 @@ impl Type {
         }
     }
 
-    const fn muted(self) -> Self {
+    pub(crate) const fn muted(self) -> Self {
         Self {
             color: MUTED,
             ..self

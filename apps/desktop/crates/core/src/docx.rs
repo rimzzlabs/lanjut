@@ -10,6 +10,8 @@ use serde_json::Number;
 use zip::ZipWriter;
 use zip::write::SimpleFileOptions;
 
+use crate::letter_view::{LetterBlock, printed_blocks};
+use crate::letter_words::ResolvedLetter;
 use crate::model::{Resume, now_iso};
 use crate::photo::{PhotoKind, decode};
 use crate::rich::{RichBlock, Run};
@@ -40,10 +42,19 @@ fn escape(text: &str) -> String {
     out
 }
 
+/// The library of the web app writes a weight that is set, also a regular one.
+#[derive(Clone, Copy, Default)]
+enum Weight {
+    #[default]
+    Unset,
+    Regular,
+    Bold,
+}
+
 /// How a piece of text looks. `size` is in half points.
 #[derive(Clone, Copy, Default)]
 struct Look<'a> {
-    bold: bool,
+    weight: Weight,
     italic: bool,
     muted: bool,
     size: Option<u32>,
@@ -51,12 +62,41 @@ struct Look<'a> {
 }
 
 const PLAIN: Look = Look {
-    bold: false,
+    weight: Weight::Unset,
     italic: false,
     muted: false,
     size: None,
     href: None,
 };
+
+/// What a rich text sets apart from the defaults of the document: the space
+/// after a paragraph, the size in half points, and the line in 240ths.
+#[derive(Clone, Copy)]
+struct Prose {
+    after: u32,
+    size: Option<u32>,
+    line: Option<u32>,
+}
+
+const RESUME: Prose = Prose {
+    after: 80,
+    size: None,
+    line: None,
+};
+/// Word opens Calibri wider than the page does, so 1.25 lines look the same.
+const LETTER: Prose = Prose {
+    after: 200,
+    size: Some(22),
+    line: Some(300),
+};
+
+impl Prose {
+    fn spacing(self, after: u32) -> String {
+        let line = self.line.map(|line| format!(" w:line=\"{line}\""));
+        let line = line.unwrap_or_default();
+        format!("<w:spacing w:after=\"{after}\"{line}/>")
+    }
+}
 
 #[derive(Default)]
 struct Writer {
@@ -83,9 +123,11 @@ impl Writer {
 
     fn run(&mut self, text: &str, look: Look) -> String {
         let mut style = String::new();
-        if look.bold {
-            style.push_str("<w:b/><w:bCs/>");
-        }
+        style.push_str(match look.weight {
+            Weight::Unset => "",
+            Weight::Regular => "<w:b w:val=\"false\"/><w:bCs w:val=\"false\"/>",
+            Weight::Bold => "<w:b/><w:bCs/>",
+        });
         if look.italic {
             style.push_str("<w:i/><w:iCs/>");
         }
@@ -126,12 +168,17 @@ impl Writer {
         self.run(&format!("{prefix}{value}"), look)
     }
 
-    fn runs(&mut self, runs: &[Run]) -> String {
+    fn runs(&mut self, runs: &[Run], prose: Prose) -> String {
         runs.iter()
             .map(|run| {
                 let look = Look {
-                    bold: run.bold,
+                    weight: if run.bold {
+                        Weight::Bold
+                    } else {
+                        Weight::Unset
+                    },
                     italic: run.italic,
+                    size: prose.size,
                     href: run.href.as_deref(),
                     ..PLAIN
                 };
@@ -140,17 +187,17 @@ impl Writer {
             .collect()
     }
 
-    fn rich(&mut self, blocks: &[RichBlock]) {
+    fn rich(&mut self, blocks: &[RichBlock], prose: Prose) {
         for block in blocks {
             match block {
                 RichBlock::Paragraph(runs) => {
-                    let content = self.runs(runs);
-                    self.paragraph("<w:spacing w:after=\"80\"/>", &content);
+                    let content = self.runs(runs, prose);
+                    self.paragraph(&prose.spacing(prose.after), &content);
                 }
                 RichBlock::List { items, .. } => {
                     for item in items {
-                        let content = self.runs(item);
-                        self.paragraph(BULLET, &content);
+                        let content = self.runs(item, prose);
+                        self.paragraph(&format!("{BULLET}{}", prose.spacing(40)), &content);
                     }
                 }
             }
@@ -160,7 +207,7 @@ impl Writer {
     /// The title of an entry, with its dates at the right edge.
     fn title_row(&mut self, item: &Item, href: Option<&str>) {
         let look = Look {
-            bold: true,
+            weight: Weight::Bold,
             size: Some(19),
             href,
             ..PLAIN
@@ -214,7 +261,7 @@ impl Writer {
         let photo = header.photo.as_deref().unwrap_or("");
         let picture = self.picture(photo, photo_size);
         let look = Look {
-            bold: true,
+            weight: Weight::Bold,
             size: Some(36),
             ..PLAIN
         };
@@ -259,7 +306,7 @@ impl Writer {
             self.subtitle(&item.place, item.place_href.as_deref(), &suffix);
         }
         self.optional_subtitle(&item.context);
-        self.rich(&item.body);
+        self.rich(&item.body, RESUME);
     }
 
     fn block(&mut self, block: &Block, photo_size: f64) {
@@ -267,19 +314,19 @@ impl Writer {
             BlockKind::Header(header) => self.header(header, photo_size),
             BlockKind::Heading(title) => {
                 let look = Look {
-                    bold: true,
+                    weight: Weight::Bold,
                     size: Some(20),
                     ..PLAIN
                 };
                 let content = self.run(&title.to_uppercase(), look);
                 self.paragraph(HEADING, &content);
             }
-            BlockKind::Rich(blocks) => self.rich(blocks),
+            BlockKind::Rich(blocks) => self.rich(blocks, RESUME),
             BlockKind::Experience(item) => self.experience(item),
             BlockKind::Education(item) => {
                 self.title_row(item, None);
                 self.optional_subtitle(&join_present(&[&item.place, &item.location], ", "));
-                self.rich(&item.body);
+                self.rich(&item.body, RESUME);
             }
             BlockKind::Certificate(item) => {
                 // The web export prints no link on a certificate either.
@@ -289,12 +336,47 @@ impl Writer {
             BlockKind::Grid { items, .. } => {
                 for (name, level) in items {
                     let look = Look {
-                        bold: true,
+                        weight: Weight::Bold,
                         ..PLAIN
                     };
                     let content = self.run(name, look) + &self.tail(" - ", level);
                     self.paragraph("<w:spacing w:after=\"20\"/>", &content);
                 }
+            }
+        }
+    }
+
+    /// Lines that belong together, with the gap after the last one.
+    fn lines(&mut self, texts: &[&str], weight: Weight) {
+        let texts: Vec<_> = texts.iter().filter(|text| !text.is_empty()).collect();
+        for (index, text) in texts.iter().enumerate() {
+            let is_last = index + 1 == texts.len();
+            let look = Look {
+                weight,
+                size: LETTER.size,
+                ..PLAIN
+            };
+            let content = self.run(text, look);
+            let after = if is_last { LETTER.after } else { 0 };
+            self.paragraph(&LETTER.spacing(after), &content);
+        }
+    }
+
+    fn letter_block(&mut self, block: &LetterBlock, photo_size: f64) {
+        match block {
+            LetterBlock::Header(header) => self.header(header, photo_size),
+            LetterBlock::Recipient(lines) => {
+                let lines: Vec<_> = lines.iter().map(|(_, text)| text.as_str()).collect();
+                self.lines(&lines, Weight::Regular);
+            }
+            LetterBlock::Body(body) => self.rich(body, LETTER),
+            LetterBlock::SignOff { closing, signature } => {
+                self.lines(&[closing], Weight::Regular);
+                self.lines(&[signature], Weight::Regular);
+            }
+            LetterBlock::Subject(text) => self.lines(&[text], Weight::Bold),
+            LetterBlock::Date(text) | LetterBlock::Greeting(text) => {
+                self.lines(&[text], Weight::Regular);
             }
         }
     }
@@ -338,20 +420,34 @@ impl Writer {
     }
 }
 
-const BULLET: &str = "<w:pStyle w:val=\"ListParagraph\"/><w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"1\"/></w:numPr><w:spacing w:after=\"40\"/>";
+const BULLET: &str = "<w:pStyle w:val=\"ListParagraph\"/><w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"1\"/></w:numPr>";
 /// The right edge of an A4 page with margins of one inch.
 const DATE_TAB: &str = "<w:tabs><w:tab w:val=\"right\" w:pos=\"9026\"/></w:tabs>";
 const HEADING: &str = "<w:pBdr><w:bottom w:val=\"single\" w:color=\"A3A3A3\" w:sz=\"4\" w:space=\"2\"/></w:pBdr><w:spacing w:after=\"100\" w:before=\"220\"/>";
 
 /// The file of a résumé. Only a file too large for a zip gives an error.
 pub fn to_docx(resume: &Resume) -> Result<Vec<u8>, String> {
-    let size = resume.photo_size.as_ref().and_then(Number::as_f64);
-    let size = size.unwrap_or(56.0).clamp(40.0, 96.0);
+    let size = photo_size(resume);
     let mut writer = Writer::default();
     for block in &page_of(resume).blocks {
         writer.block(block, size);
     }
     package(&writer).map_err(|error| error.to_string())
+}
+
+/// The file of a cover letter.
+pub fn letter_to_docx(letter: &ResolvedLetter, resume: &Resume) -> Result<Vec<u8>, String> {
+    let size = photo_size(resume);
+    let mut writer = Writer::default();
+    for block in &printed_blocks(letter, resume) {
+        writer.letter_block(block, size);
+    }
+    package(&writer).map_err(|error| error.to_string())
+}
+
+fn photo_size(resume: &Resume) -> f64 {
+    let size = resume.photo_size.as_ref().and_then(Number::as_f64);
+    size.unwrap_or(56.0).clamp(40.0, 96.0)
 }
 
 fn package(writer: &Writer) -> zip::result::ZipResult<Vec<u8>> {

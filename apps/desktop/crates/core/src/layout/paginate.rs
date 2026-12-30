@@ -40,6 +40,25 @@ impl Pages {
         self.used += row.height;
     }
 
+    /// Adds a part of a letter. One that no page can hold starts where it is,
+    /// and goes on over the pages between two of its rows.
+    pub fn flow(&mut self, group: Vec<Row>) {
+        // A rounded height can stand a fraction of a pixel over the page's end.
+        const SLACK: f32 = 0.5;
+        let gap = group.first().map_or(0.0, |row| row.gap);
+        let height = height_of(&group) - gap;
+        if height <= HEIGHT + SLACK && self.used > 0.0 && self.used + gap + height > HEIGHT + SLACK
+        {
+            self.next();
+        }
+        for row in group {
+            if self.used > 0.0 && self.used + row.gap + row.height > HEIGHT + SLACK {
+                self.next();
+            }
+            self.put(row);
+        }
+    }
+
     pub fn add(&mut self, group: Vec<Row>) {
         const TOLERANCE: f32 = 0.01;
         if self.endless {

@@ -5,7 +5,12 @@
 use std::ops::Range;
 use std::sync::Arc;
 
+use crate::letter_words::LetterField;
 use crate::paragraph::Style;
+use crate::scene::Rgb;
+
+/// The color of the words in the place of an empty text.
+pub(crate) const QUIET: Rgb = [0x73, 0x73, 0x73];
 
 /// What a text of the page is, whatever the section stores it under.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -24,12 +29,17 @@ pub enum Part {
     End,
     ItemName,
     Level,
+    /// A line of a cover letter. Its body is `Body`, as every rich text.
+    Letter(LetterField),
 }
 
 impl Part {
     /// A date and a level open a list.
     pub const fn is_menu(self) -> bool {
-        matches!(self, Self::Start | Self::End | Self::Level)
+        matches!(
+            self,
+            Self::Start | Self::End | Self::Level | Self::Letter(LetterField::Date)
+        )
     }
 
     /// A text that the person types in. The others are buttons.
@@ -40,15 +50,19 @@ impl Part {
     /// The texts that leave a placeholder on the screen when they are empty,
     /// so the person finds the way back. Every other text leaves nothing.
     pub const fn has_placeholder(self) -> bool {
-        matches!(
-            self,
-            Self::Name | Self::Headline | Self::Heading | Self::Title | Self::ItemName
-        )
+        match self {
+            Self::Letter(field) => field.has_placeholder(),
+            _ => matches!(
+                self,
+                Self::Name | Self::Headline | Self::Heading | Self::Title | Self::ItemName
+            ),
+        }
     }
 }
 
 /// Where a text is on the page. The header has no section, and a heading has
-/// no entry. The entry of a contact is its field, or the id of its link.
+/// no entry. The entry of a contact is its field, or the id of its link. A text
+/// of a letter has its part of the letter as the section.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct Place {
     pub part: Part,
@@ -167,7 +181,6 @@ impl Spot {
     /// The words that stand in the place of an empty text, with the letters of
     /// the text itself.
     pub fn placeholder(&self, words: &str) -> crate::scene::Scene {
-        const QUIET: crate::scene::Rgb = [0x73, 0x73, 0x73];
         let style = Style {
             color: QUIET,
             underline: false,
