@@ -4,6 +4,7 @@
 //! change in the middle of a move turns it around. With reduced motion, a fade
 //! stays and a movement goes to its end at once.
 
+use std::cell::Cell;
 use std::time::Duration;
 
 use gpui::{
@@ -181,6 +182,24 @@ pub enum Side {
     Below,
     Left,
     Right,
+}
+
+thread_local! {
+    static HERE: Cell<f32> = const { Cell::new(1.0) };
+}
+
+/// Builds what comes and goes. Its shadow lies under all of it, so it follows
+/// the fade, or a card that is half there would look grey.
+pub fn with_shown<T>(shown: f32, build: impl FnOnce() -> T) -> T {
+    let before = HERE.replace(shown);
+    let built = build();
+    HERE.set(before);
+    built
+}
+
+/// How much of the menu around it shows.
+pub fn here() -> f32 {
+    HERE.get()
 }
 
 /// A menu that is `shown` from 0 to 1, a little nearer to its button until it

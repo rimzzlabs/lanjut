@@ -199,7 +199,7 @@ impl RenderOnce for Popup {
         });
         let on_key = self.on_key;
         let content = self.content.filter(|_| open || shown > 0.0).map(|content| {
-            let content = content(window, cx);
+            let content = motion::with_shown(shown * shown, || content(window, cx));
             let body = div().id("popup-body").key_context(CONTEXT).child(content);
             // What fades out takes no more clicks and no keys.
             let body = if open {

@@ -88,6 +88,50 @@ impl Smoke {
         self.rest(cx).await
     }
 
+    /// A menu, a select, and a tooltip show their way in and out.
+    async fn pops(&self, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |_, _, cx| {
+            cx.set_global(crate::popup::Places::default());
+        })?;
+        self.still(cx).await?;
+        self.film_pop("view-menu", cx).await?;
+        self.open_sample(cx).await?;
+        self.act(cx, |editor, _, cx| {
+            editor.show_tab(crate::editor::Tab::Styling, cx);
+        })?;
+        self.still(cx).await?;
+        self.film_pop("fonts", cx).await?;
+        // The name of the button that folds the sidebar.
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(moved(at(260.0, 26.0), false), cx);
+            window.draw(cx).clear(cx);
+        })?;
+        cx.background_executor()
+            .timer(Duration::from_millis(700))
+            .await;
+        self.fade_film("tip-in", 12, cx).await?;
+        self.point(700.0, 700.0, cx).await
+    }
+
+    async fn film_pop(&self, id: &str, cx: &mut AsyncApp) -> Check {
+        let (x, y, _) = self.place(id, cx)?;
+        self.point(x, y, cx).await?;
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(press(at(x, y)), cx);
+            window.dispatch_event(release(at(x, y)), cx);
+        })?;
+        self.fade_film(&format!("{id}-in"), 8, cx).await?;
+        self.still(cx).await?;
+        ensure(self.is_open(id, cx)?, "the menu is not open")?;
+        let escape = Keystroke::parse("escape").map_err(text)?;
+        self.update(cx, |_, window, cx| {
+            window.dispatch_keystroke(escape, cx);
+        })?;
+        self.fade_film(&format!("{id}-out"), 8, cx).await?;
+        self.still(cx).await?;
+        ensure(!self.is_open(id, cx)?, "the menu did not go")
+    }
+
     /// The question goes first, then the card, and then the others glide.
     async fn delete_card(&self, cx: &mut AsyncApp) -> Check {
         let resume = self.update(cx, |workspace, _, cx| {
@@ -158,6 +202,7 @@ impl Smoke {
         let open = self.update(cx, |_, window, cx| window.has_active_dialog(cx))?;
         ensure(!open, "the dialog did not go")?;
         self.delete_card(cx).await?;
+        self.pops(cx).await?;
 
         self.resize(1000, cx).await?;
         self.show_preferences(cx)?;

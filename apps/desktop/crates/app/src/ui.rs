@@ -55,13 +55,14 @@ fn shadow_sm() -> Vec<BoxShadow> {
 
 /// The surface of menus and popovers: a hairline ring and a soft shadow.
 pub fn popover(cx: &App) -> Div {
+    let share = crate::motion::here();
     v_flex()
         .bg(theme::card(cx))
         .rounded(px(RADIUS_MD))
         .shadow(vec![
-            ring(cx.theme().foreground.opacity(0.1)),
-            shadow(4.0, 6.0, -1.0, 0.1),
-            shadow(2.0, 4.0, -2.0, 0.1),
+            ring(cx.theme().foreground.opacity(0.1 * share)),
+            shadow(4.0, 6.0, -1.0, 0.1 * share),
+            shadow(2.0, 4.0, -2.0, 0.1 * share),
         ])
         .overflow_hidden()
 }
