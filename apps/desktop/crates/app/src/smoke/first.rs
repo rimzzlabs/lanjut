@@ -1,7 +1,7 @@
 //! The first start: an empty library, the ways to start, and the backup that a
 //! person drops on it.
 
-use gpui::{ExternalPaths, FileDropEvent, InputEvent as _, point};
+use gpui::{ExternalPaths, FileDropEvent, InputEvent as _};
 use gpui_component::WindowExt as _;
 use lanjut_core::backup::{Profile, ProfileBackup};
 use lanjut_core::backup_write::to_backup;
@@ -49,7 +49,7 @@ impl Smoke {
     /// bring the window to the front.
     fn let_go(&self, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
         self.update(cx, |_, window, cx| {
-            window.dispatch_event(super::speed::release(point(px(x), px(y))), cx);
+            window.dispatch_event(super::speed::release(super::speed::at(x, y)), cx);
         })
     }
 
@@ -132,7 +132,7 @@ impl Smoke {
 
     fn drag_at(&self, path: &Path, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
         let entered = FileDropEvent::Entered {
-            position: point(px(x), px(y)),
+            position: super::speed::at(x, y),
             paths: ExternalPaths([path.to_path_buf()].into_iter().collect()),
         };
         ensure(self.file_event(entered, cx)?, "no file is over the window")

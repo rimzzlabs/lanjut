@@ -332,13 +332,13 @@ impl Render for Splash {
         if let Phase::Failed(reason) = &self.phase {
             return whole
                 .child(self.failure(reason, cx))
-                .child(titlebar::layer(true, window, cx));
+                .child(titlebar::layer(window, cx));
         }
         let homes = cx.default_global::<Home>().homes;
         let stage = stage::draw(&self.parts, self.time, homes, window, cx);
         let whole = whole.capture_any_mouse_down(cx.listener(|this, _, _, cx| this.hurry(cx)));
         let Phase::Leaving(workspace) = &self.phase else {
-            return whole.child(stage).child(titlebar::layer(true, window, cx));
+            return whole.child(stage).child(titlebar::layer(window, cx));
         };
         // The page is there before the mark, and answers at once.
         let veil = (1.0 - self.time.go() * 1.6).clamp(0.0, 1.0);

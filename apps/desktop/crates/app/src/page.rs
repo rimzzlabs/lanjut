@@ -3,7 +3,8 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
+use std::time::Instant;
 
 use gpui::{
     App, Bounds, Corners, Div, GlyphId, Hsla, IntoElement, ParentElement as _, Pixels, Point,
@@ -16,10 +17,50 @@ use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
 use lanjut_core::model::{Header, Resume};
 use lanjut_core::scene::{Mark, Rgb, Scene};
 
-use crate::{faces, theme};
+use crate::{faces, motion, moving, theme};
 
 thread_local! {
     static PHOTOS: RefCell<HashMap<String, Option<Arc<RenderImage>>>> = RefCell::default();
+    static WIDTHS: RefCell<Vec<Width>> = RefCell::default();
+}
+
+/// How wide a page was at its last drawing, and when that changed.
+struct Width {
+    scene: Weak<Scene>,
+    wide: Pixels,
+    changed: Option<Instant>,
+}
+
+/// Whether the page has just become wider or narrower. A window that draws it
+/// draws it again then, so that it does not stay rough.
+fn is_sized(scene: &Arc<Scene>, wide: Pixels, window: &Window, cx: &App) -> bool {
+    let now = cx.background_executor().now();
+    let is_sized = WIDTHS.with_borrow_mut(|widths| {
+        widths.retain(|width| width.scene.strong_count() > 0);
+        let known = widths
+            .iter_mut()
+            .find(|width| width.scene.as_ptr() == Arc::as_ptr(scene));
+        let Some(width) = known else {
+            widths.push(Width {
+                scene: Arc::downgrade(scene),
+                wide,
+                changed: None,
+            });
+            return false;
+        };
+        if (width.wide - wide).abs() > px(0.01) {
+            width.wide = wide;
+            width.changed = Some(now);
+        }
+        width
+            .changed
+            .is_some_and(|changed| now.duration_since(changed) < motion::POP)
+    });
+    if is_sized {
+        moving::count_frame();
+        window.request_animation_frame();
+    }
+    is_sized
 }
 
 /// The decoded photo. Only the last few stay in memory.
@@ -67,9 +108,21 @@ struct Paper {
     scale: f32,
     /// White paper glares on a dark page, so the dark theme dims it a little.
     light: f32,
+    /// While the page changes its size, its letters do so in steps. Each new
+    /// size of a letter must be drawn from its outline, which is slow.
+    rough: bool,
 }
 
 impl Paper {
+    fn letter(&self, size: f32, window: &Window) -> Pixels {
+        let size = size * self.scale;
+        if !self.rough {
+            return px(size);
+        }
+        let steps = 2.0 * window.scale_factor();
+        px((size * steps).round().max(1.0) / steps)
+    }
+
     fn at(&self, x: f32, y: f32) -> Point<Pixels> {
         self.origin + point(px(x * self.scale), px(y * self.scale))
     }
@@ -131,13 +184,14 @@ impl Paper {
                 let Some(font) = faces::id(*face, cx) else {
                     return;
                 };
+                let letter = self.letter(*size, window);
                 for glyph in glyphs {
                     window
                         .paint_glyph(
                             self.at(x + glyph.x, y + glyph.y),
                             font,
                             GlyphId(u32::from(glyph.id)),
-                            px(size * self.scale),
+                            letter,
                             ink(*color, 1.0, self.light),
                         )
                         .ok();
@@ -249,6 +303,7 @@ pub fn over(scene: Arc<Scene>, cx: &App) -> impl IntoElement + use<> {
                 origin: bounds.origin,
                 scale: f32::from(bounds.size.width) / PAGE_WIDTH,
                 light,
+                rough: is_sized(&scene, bounds.size.width, window, cx),
             };
             paper.paint_all(&scene, window, cx);
         },

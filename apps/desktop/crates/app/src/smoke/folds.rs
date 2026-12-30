@@ -47,6 +47,152 @@ impl Smoke {
         self.places(cx).await
     }
 
+    fn hand(&self, event: gpui::PlatformInput, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(event, cx);
+            window.draw(cx).clear(cx);
+        })
+    }
+
+    /// Both edges follow the pointer only while the button is down, wherever
+    /// it comes up.
+    async fn edges(&self, cx: &mut AsyncApp) -> Check {
+        let left = |smoke: &Self, cx: &mut AsyncApp| {
+            smoke.update(cx, |workspace, window, cx| {
+                workspace.read(cx).sidebar_space(window)
+            })
+        };
+        let right = |smoke: &Self, cx: &mut AsyncApp| {
+            smoke.act(cx, |editor, window, _| {
+                f32::from(window.viewport_size().width) - editor.panel_width(window)
+            })
+        };
+        for (name, way) in [("sidebar", 60.0), ("panel", -60.0)] {
+            let edge = |cx: &mut AsyncApp| {
+                if name == "sidebar" {
+                    left(self, cx)
+                } else {
+                    right(self, cx)
+                }
+            };
+            let start = edge(cx)?;
+            // Over the edge itself, the strip, the page, and outside.
+            for (over, x, y) in [
+                ("the edge", start + way, 500.0),
+                ("the strip", start + way, -20.0),
+                ("the page", 700.0, 500.0),
+                ("nothing", -300.0, 1400.0),
+            ] {
+                let from = edge(cx)?;
+                // Beside the middle of the edge: it must not jump there.
+                self.hand(moved(at(from + 2.0, 500.0), false), cx)?;
+                self.hand(press(at(from + 2.0, 500.0)), cx)?;
+                ensure(
+                    (edge(cx)? - from).abs() < 1.0,
+                    &format!("the edge of the {name} jumped at the start"),
+                )?;
+                self.hand(moved(at(from + way / 2.0 + 2.0, 500.0), true), cx)?;
+                let there = edge(cx)?;
+                ensure(
+                    (there - from - way / 2.0).abs() < 1.5 || there == start + way,
+                    &format!("the edge of the {name} is not under the pointer: {there}"),
+                )?;
+                self.hand(moved(at(from + way + 2.0, 500.0), true), cx)?;
+                let last = edge(cx)?;
+                self.hand(release(at(x, y)), cx)?;
+                self.hand(moved(at(start, 500.0), false), cx)?;
+                self.hand(moved(at(500.0, 300.0), false), cx)?;
+                self.rest(cx).await?;
+                ensure(
+                    edge(cx)? == last,
+                    &format!("the {name} moves on after a release over {over}"),
+                )?;
+                // Twice on the edge brings the default back.
+                self.hand(moved(at(last, 500.0), false), cx)?;
+                let gpui::PlatformInput::MouseDown(mut twice) = press(at(last, 500.0)) else {
+                    return Err("no press".into());
+                };
+                twice.click_count = 2;
+                self.hand(gpui::PlatformInput::MouseDown(twice), cx)?;
+                self.hand(release(at(last, 500.0)), cx)?;
+                self.rest(cx).await?;
+                ensure(
+                    (edge(cx)? - start).abs() < 1.0,
+                    &format!("a double click did not bring the {name} back"),
+                )?;
+            }
+            // The release went somewhere else.
+            self.hand(press(at(start, 500.0)), cx)?;
+            self.hand(moved(at(start + way, 500.0), true), cx)?;
+            let last = edge(cx)?;
+            self.hand(moved(at(start, 500.0), false), cx)?;
+            self.hand(moved(at(start, 500.0), true), cx)?;
+            ensure(
+                edge(cx)? == last && last != start,
+                &format!("the {name} follows a pointer with no button"),
+            )?;
+            // Escape goes back.
+            self.hand(press(at(last, 500.0)), cx)?;
+            self.hand(moved(at(start, 500.0), true), cx)?;
+            self.key("escape", cx).await?;
+            self.hand(moved(at(start, 500.0), true), cx)?;
+            self.rest(cx).await?;
+            ensure(
+                (edge(cx)? - last).abs() < 1.0,
+                &format!("Escape did not take the {name} back"),
+            )?;
+            self.hand(release(at(start, 500.0)), cx)?;
+        }
+        Ok(())
+    }
+
+    /// A click on the grip of a section opens it, as one on its head does.
+    async fn grips(&self, cx: &mut AsyncApp) -> Check {
+        self.point_at(1032.0, 176.0, cx)?;
+        self.rest(cx).await?;
+        self.picture("grip", cx)?;
+        for open in [true, false] {
+            self.tap(1032.0, 176.0, cx)?;
+            self.rest(cx).await?;
+            let is_open = self.act(cx, |editor, _, _| editor.part.is_some())?;
+            ensure(is_open == open, "a click on the grip was lost")?;
+        }
+        Ok(())
+    }
+
+    fn point_at(&self, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
+        self.hand(moved(at(x, y), false), cx)?;
+        self.hand(moved(at(x, y), false), cx)
+    }
+
+    /// The letters of the page change in steps during the drag, and each is
+    /// drawn in its true size at rest.
+    async fn drag_panel(&self, cx: &mut AsyncApp) -> Check {
+        self.picture("panel-before", cx)?;
+        let edge = self.act(cx, |editor, window, _| {
+            f32::from(window.viewport_size().width) - editor.panel_width(window)
+        })?;
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(moved(at(edge, 500.0), false), cx);
+            window.dispatch_event(press(at(edge, 500.0)), cx);
+        })?;
+        for step in 0..8 {
+            self.update(cx, |_, window, cx| {
+                let x = edge - 11.0 * step as f32;
+                window.dispatch_event(moved(at(x, 500.0), true), cx);
+            })?;
+            self.film(&format!("panel-drag-{step}"), 1, cx).await?;
+        }
+        self.rest(cx).await?;
+        self.picture("panel-wide", cx)?;
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(moved(at(edge, 500.0), true), cx);
+            window.dispatch_event(release(at(edge, 500.0)), cx);
+        })?;
+        self.rest(cx).await?;
+        self.picture("panel-after", cx)
+    }
+
     /// The pointer comes over something and leaves it again.
     async fn glow(&self, name: &str, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
         for (way, place) in [("in", at(x, y)), ("out", at(700.0, 895.0))] {
@@ -70,6 +216,22 @@ impl Smoke {
         }
         self.glow("tab", 500.0, 74.0, cx).await?;
         self.glow("panel-tab", 1390.0, 74.0, cx).await?;
+        self.act(cx, |editor, _, cx| {
+            editor.show_tab(crate::editor::Tab::Styling, cx);
+        })?;
+        self.rest(cx).await?;
+        // The ring and the number of a slider, and a page that changes its size.
+        self.glow("slider", 1356.0, 386.0, cx).await?;
+        self.click(1356.0, 386.0, cx).await?;
+        self.fade_film("slider-held", 6, cx).await?;
+        self.rest(cx).await?;
+        self.drag_panel(cx).await?;
+        self.edges(cx).await?;
+        self.act(cx, |editor, _, cx| {
+            editor.show_tab(crate::editor::Tab::Content, cx);
+        })?;
+        self.rest(cx).await?;
+        self.grips(cx).await?;
         self.act(cx, |editor, _, cx| {
             let ids: Vec<_> = editor.tabs.open.iter().map(|tab| tab.id.clone()).collect();
             cx.emit(crate::editor::EditorEvent::Move(

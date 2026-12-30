@@ -30,6 +30,7 @@ use crate::settle::places;
 use crate::sheet::sheet;
 use crate::shell::BAR;
 use crate::splash;
+use crate::titlebar::STRIP;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -335,7 +336,7 @@ impl LibraryView {
         };
         let start = padding(self.room) + 36.0 + GAP + (at / count) as f32 * row;
         let end = start + row - space;
-        let room = f32::from(window.viewport_size().height) - BAR;
+        let room = f32::from(window.viewport_size().height) - STRIP - BAR;
         let offset = self.scroll.offset();
         let top = -f32::from(offset.y);
         let next = if start - GAP < top {

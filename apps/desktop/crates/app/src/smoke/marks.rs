@@ -34,7 +34,7 @@ impl Smoke {
         let Bounds { origin, size } = mark.ok_or("the sidebar has no mark")?;
         Ok((
             origin.x.into(),
-            origin.y.into(),
+            super::speed::down(origin.y),
             size.width.into(),
             size.height.into(),
         ))

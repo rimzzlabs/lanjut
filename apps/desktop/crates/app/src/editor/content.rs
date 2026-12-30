@@ -16,6 +16,7 @@ use super::drag::SECTIONS;
 use super::{Editor, Part, Tab};
 use crate::copy::editor as text;
 use crate::fold::{Fold, fold};
+use crate::glow::glow;
 use crate::icons;
 use crate::menu::{self, Menu, Row};
 use crate::settle::places;
@@ -149,10 +150,12 @@ impl Editor {
             .children(target.and_then(|target| self.mark(target, cx)))
             .child(div().flex_1())
             .child(fold.turn(ui::plain_icon("caret-down", cx)))
-            .on_click(cx.listener(move |this, _, _, cx| {
-                let next = (this.part.as_ref() != Some(&part)).then(|| part.clone());
-                this.show_part(next, cx);
-            }))
+            .on_click(cx.listener(move |this, _, _, cx| this.toggle_part(&part, cx)))
+    }
+
+    fn toggle_part(&mut self, part: &Part, cx: &mut Context<Self>) {
+        let next = (self.part.as_ref() != Some(part)).then(|| part.clone());
+        self.show_part(next, cx);
     }
 
     fn item(
@@ -225,6 +228,7 @@ impl Editor {
         let key = SharedString::from(format!("fold-{}", section.id));
         let fold = fold(key, open && !dragged, dragged, window, cx);
         let icon = icon_of(kind);
+        let taps = part.clone();
         let head = self.head(part, (icon, title.clone()), target, hidden, &fold, cx);
         let form = fold.shows().then(|| self.section_form(section, window, cx));
         let id = section.id.clone();
@@ -258,16 +262,31 @@ impl Editor {
                     .absolute()
                     .left_0()
                     .top_0()
-                    .w(px(16.0))
+                    .w(px(28.0))
                     .h(px(ROW - 1.0))
                     .flex()
                     .items_center()
-                    .justify_center()
                     .cursor_grab()
+                    .active(|this| this.cursor_grabbing())
                     .occlude()
                     .opacity(0.0)
                     .group_hover(group.clone(), |this| this.opacity(1.0))
-                    .child(ui::quiet_icon("dots-six-vertical", cx)),
+                    .child(
+                        glow("dots", cx.theme().foreground.opacity(0.1))
+                            .radius(6.0)
+                            .smaller(gpui::Edges {
+                                top: 13.0,
+                                right: 13.0,
+                                bottom: 13.0,
+                                left: 1.0,
+                            }),
+                    )
+                    .child(ui::plain_icon("dots-six-vertical", cx))
+                    // The grip lies over a part of the head, so a click on it
+                    // does what one on the head does.
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.toggle_part(&taps, cx);
+                    })),
                 SECTIONS,
                 &section.id,
                 text::REORDER_SECTION,

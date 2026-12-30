@@ -13,7 +13,7 @@ use crate::copy;
 
 pub const SETTING: &str = "window";
 const WIDTH: f32 = 1440.0;
-const HEIGHT: f32 = 900.0;
+const HEIGHT: f32 = 900.0 + crate::titlebar::STRIP;
 const LEAST: (f32, f32) = (900.0, 600.0);
 /// A window that could not draw shows after this long all the same.
 const LATEST: Duration = Duration::from_millis(1500);

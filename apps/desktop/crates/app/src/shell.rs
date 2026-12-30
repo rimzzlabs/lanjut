@@ -5,21 +5,22 @@ mod profile;
 
 use gpui::{
     Anchor, App, ClickEvent, Context, CursorStyle, FontWeight, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement as _, SharedString, Styled as _, Window,
-    WindowControlArea, div, img, point, prelude::FluentBuilder as _, px,
+    IntoElement, MouseButton, MouseDownEvent, ParentElement as _, SharedString, Styled as _,
+    Window, WindowControlArea, div, img, point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, switch::Switch, v_flex};
 use lanjut_core::backup::Profile;
 
 use crate::control::Control;
 use crate::copy::{self, shell as text};
+use crate::grab::{self, End};
 use crate::mark::{At, Mark, Shape};
 use crate::motion::Side;
 use crate::popup::Popup;
 use crate::profiles::Mode;
 use crate::splash::{self, Part};
 use crate::theme::{self, Choice};
-use crate::titlebar::{self, BUTTONS};
+use crate::titlebar;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -46,6 +47,11 @@ pub fn sidebar_width(picked: Option<f32>, window: f32) -> f32 {
     picked.unwrap_or(least).clamp(least, most)
 }
 
+/// The room beside the last control of the bar, as the web app gives it.
+pub fn bar_padding(window: f32) -> f32 {
+    window.mul_add(0.0054, 10.4).clamp(16.0, 24.0)
+}
+
 impl Workspace {
     /// The width that the sidebar takes in this frame, also while it folds.
     pub fn sidebar_space(&self, window: &Window) -> f32 {
@@ -66,6 +72,44 @@ impl Workspace {
     fn names(&self) -> Option<f32> {
         let share = self.unfolded.value();
         (share > 0.0).then_some((share * 2.0 - 1.0).clamp(0.0, 1.0))
+    }
+
+    /// The edge stays under the pointer where the pointer took it. A double
+    /// click brings the default width back.
+    fn take_sidebar_edge(
+        &mut self,
+        event: &MouseDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if event.click_count == 2 {
+            self.folded = false;
+            self.sidebar = None;
+            self.remember_sidebar(window, cx);
+            return cx.notify();
+        }
+        let before = (self.folded, self.sidebar);
+        let off = f32::from(event.position.x) - self.sidebar_space(window);
+        let (moves, ends) = (cx.entity(), cx.entity());
+        grab::start(
+            CursorStyle::ResizeLeftRight,
+            move |at, window, cx| {
+                moves.update(cx, |this, cx| {
+                    this.drag_sidebar(f32::from(at.x) - off, window, cx);
+                });
+            },
+            move |how, window, cx| {
+                ends.update(cx, |this, cx| {
+                    if how == End::Cancelled {
+                        (this.folded, this.sidebar) = before;
+                    }
+                    this.remember_sidebar(window, cx);
+                    cx.notify();
+                });
+            },
+            window,
+            cx,
+        );
     }
 
     pub fn drag_sidebar(&mut self, x: f32, window: &Window, cx: &mut Context<Self>) {
@@ -267,31 +311,31 @@ impl Workspace {
     }
 
     /// The line between the sidebar and the page. A drag changes the width.
-    pub fn sidebar_edge(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    pub fn sidebar_edge(cx: &App) -> gpui::Div {
+        div().h_full().w(px(1.0)).flex_none().bg(cx.theme().border)
+    }
+
+    /// What the pointer takes of the edge. It comes after the page, which would
+    /// lie over the half of it.
+    pub fn sidebar_handle(
+        &self,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
         div()
-            .id("sidebar-edge")
-            .relative()
-            .h_full()
-            .w(px(1.0))
-            .flex_none()
-            .bg(cx.theme().border)
-            .child(
-                div()
-                    .id("sidebar-handle")
-                    .absolute()
-                    .top_0()
-                    .bottom_0()
-                    .left(px(-3.0))
-                    .w(px(7.0))
-                    .cursor(CursorStyle::ResizeLeftRight)
-                    .occlude()
-                    .on_mouse_down(
-                        MouseButton::Left,
-                        cx.listener(|this, _, _, cx| {
-                            this.dragging = true;
-                            cx.notify();
-                        }),
-                    ),
+            .id("sidebar-handle")
+            .absolute()
+            .top_0()
+            .bottom_0()
+            .left(px(self.sidebar_space(window) - 3.0))
+            .w(px(7.0))
+            .cursor(CursorStyle::ResizeLeftRight)
+            .occlude()
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, event: &MouseDownEvent, window, cx| {
+                    this.take_sidebar_edge(event, window, cx);
+                }),
             )
     }
 
@@ -469,18 +513,19 @@ impl Workspace {
             )
     }
 
-    pub fn navbar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    pub fn navbar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let inner = self.page != Page::Library;
         let crumb = |label: SharedString| div().text_size(px(14.0)).child(label);
         let trail = h_flex()
             .gap(px(10.0))
             .when(inner, |this| {
                 this.child(titlebar::solid(
-                    ui::plain("crumb-workspace", Look::Ghost, text::WORKSPACE, cx)
+                    ui::plain("crumb-workspace", Look::Bare, text::WORKSPACE, cx)
+                        .quiet()
+                        .steady()
                         .h(px(28.0))
                         .px(px(0.0))
                         .font_weight(FontWeight::NORMAL)
-                        .text_color(cx.theme().muted_foreground)
                         .on_click(cx.listener(|this, _, window, cx| this.close(window, cx))),
                 ))
                 .child(
@@ -496,7 +541,7 @@ impl Workspace {
             .h(px(BAR + 1.0))
             .flex_none()
             .pl(px(20.0))
-            .pr(px(BUTTONS + 10.0))
+            .pr(px(bar_padding(window.viewport_size().width.into())))
             .gap(px(10.0))
             .border_b_1()
             .border_color(cx.theme().border)
@@ -514,11 +559,11 @@ impl Workspace {
             .children(self.unsaved_button(cx).map(titlebar::solid))
             .child(titlebar::solid(
                 ui::button("star", Look::Ghost, cx)
-                    .text_color(cx.theme().muted_foreground)
+                    .quiet()
                     .accessibility_label(text::STAR)
                     .child(
                         ui::content()
-                            .child(ui::quiet_icon("github-mark", cx))
+                            .child(ui::InkIcon("github-mark"))
                             .child(text::STAR),
                     )
                     .on_click(|_, _, cx| cx.open_url(links::REPOSITORY)),

@@ -8,7 +8,7 @@ use gpui::{AnyElement, Context, IntoElement as _, Window};
 
 use crate::copy;
 use crate::drawer::{self, Close, Drawer, LG};
-use crate::shell::BAR;
+use crate::titlebar::STRIP;
 use crate::word::Word;
 use crate::workspace::{Sheet, Workspace};
 use crate::{flight, preferences};
@@ -75,8 +75,8 @@ impl Workspace {
         Some(if low {
             drawer::from_below(drawer, focus, &self.slide, window, cx)
         } else {
-            // Below the bar, where the buttons of the window are.
-            drawer::from_right(drawer, (width, BAR + 1.0), focus, cx)
+            // Below the strip, where the buttons of the window are.
+            drawer::from_right(drawer, (width, STRIP), focus, cx)
         })
     }
 }

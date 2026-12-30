@@ -2,8 +2,9 @@
 //! it. It fades in and out, as the color of a button does.
 
 use gpui::{
-    App, Bounds, DispatchPhase, ElementId, HitboxBehavior, Hsla, IntoElement, MouseExitEvent,
-    MouseMoveEvent, Pixels, RenderOnce, Styled as _, Window, canvas, px, quad,
+    App, Bounds, DispatchPhase, Edges, ElementId, HitboxBehavior, Hsla, IntoElement,
+    MouseExitEvent, MouseMoveEvent, Pixels, RenderOnce, Styled as _, Window, canvas, point, px,
+    quad,
 };
 
 use crate::motion;
@@ -16,6 +17,7 @@ pub struct Glow {
     edge: Option<Hsla>,
     radius: f32,
     inset: [f32; 2],
+    shown: Edges<f32>,
 }
 
 pub fn glow(id: impl Into<ElementId>, ground: Hsla) -> Glow {
@@ -25,6 +27,7 @@ pub fn glow(id: impl Into<ElementId>, ground: Hsla) -> Glow {
         edge: None,
         radius: 0.0,
         inset: [0.0; 2],
+        shown: Edges::default(),
     }
 }
 
@@ -41,6 +44,12 @@ impl Glow {
         self
     }
 
+    /// It shows on less than the area that reacts, by this much on each side.
+    pub const fn smaller(mut self, by: Edges<f32>) -> Self {
+        self.shown = by;
+        self
+    }
+
     /// The room above and below that stays free.
     pub const fn room(mut self, room: f32) -> Self {
         self.inset[1] = room;
@@ -54,13 +63,18 @@ impl RenderOnce for Glow {
         let on = *hovered.read(cx);
         let share = motion::fade((self.id, "glow"), on, motion::TOUCH, window, cx);
         let (ground, edge, radius) = (self.ground, self.edge, self.radius);
+        let by = self.shown.map(|by| px(*by));
         canvas(
             |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
             move |bounds: Bounds<Pixels>, hitbox, window, cx| {
                 if share > 0.0 {
                     let faint = |color: Hsla| color.opacity(share);
+                    let shown = Bounds::from_corners(
+                        bounds.origin + point(by.left, by.top),
+                        bounds.bottom_right() - point(by.right, by.bottom),
+                    );
                     window.paint_quad(quad(
-                        bounds,
+                        shown,
                         px(radius),
                         faint(ground),
                         px(if edge.is_some() { 1.0 } else { 0.0 }),

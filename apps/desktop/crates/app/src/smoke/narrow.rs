@@ -30,8 +30,12 @@ impl Smoke {
     }
 
     pub(super) async fn resize(&self, width: i32, cx: &mut AsyncApp) -> Check {
+        self.resize_both(width, HEIGHT, cx).await
+    }
+
+    pub(super) async fn resize_both(&self, width: i32, height: i32, cx: &mut AsyncApp) -> Check {
         let number = self.update(cx, |_, window, _| window_number(window))??;
-        size_hidden(number, width)?;
+        size_hidden(number, width, height)?;
         cx.background_executor()
             .timer(Duration::from_millis(100))
             .await;
