@@ -64,7 +64,9 @@ impl Editor {
                                 .child(label),
                         ),
                 )
-                .on_click(cx.listener(move |this, _, _, cx| this.jump(check.target(), cx)))
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    this.jump_to_form(check.target(), window, cx);
+                }))
         });
         ui::popover(cx)
             .w(px(320.0))

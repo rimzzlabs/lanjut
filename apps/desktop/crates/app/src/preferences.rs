@@ -4,9 +4,10 @@ use gpui::{
     Context, Div, FontWeight, Hsla, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, div, prelude::FluentBuilder as _, px, relative,
 };
-use gpui_component::{ActiveTheme as _, h_flex, v_flex};
+use gpui_component::{ActiveTheme as _, h_flex, switch::Switch, v_flex};
 
 use crate::copy::preferences as text;
+use crate::editor::code::{Developer, words};
 use crate::motion;
 use crate::theme::{self, Choice};
 use crate::ui::{self, Look};
@@ -215,6 +216,24 @@ pub fn view(workspace: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElem
                     },
                     cx,
                 )),
+        )
+        .child(ui::separator(cx))
+        .child(
+            h_flex()
+                .gap(px(16.0))
+                .child(
+                    heading(words::DEVELOPER, words::DEVELOPER_HINT, cx)
+                        .flex_1()
+                        .min_w_0(),
+                )
+                .child(
+                    Switch::new("developer-mode")
+                        .accessibility_label(words::DEVELOPER)
+                        .checked(Developer::of(cx).enabled)
+                        .on_click(cx.listener(|this, on: &bool, window, cx| {
+                            this.set_developer_mode(*on, window, cx);
+                        })),
+                ),
         )
         .child(
             div().absolute().top(px(17.0)).right(px(17.0)).child(

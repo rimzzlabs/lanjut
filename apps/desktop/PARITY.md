@@ -21,7 +21,7 @@ true: change the row in the commit that changes the behavior.
 | Settings popover: theme, More settings, changelog, support          | same       | The changelog opens the browser, as a new tab does on the web.                                                                                                  |
 | Preferences: theme, animation                                       | same       |                                                                                                                                                                 |
 | Preferences: language                                               | missing    | The desktop app is in English only.                                                                                                                             |
-| Preferences: Developer mode                                         | missing    | It comes with the code mode.                                                                                                                                    |
+| Preferences: Developer mode                                         | same       |                                                                                                                                                                 |
 | Star on GitHub, with the count                                      | same       | The web app shows no count inside the app either.                                                                                                               |
 | Skip link, static shell, offline cache, search tags                 | not needed | They belong to a web page.                                                                                                                                      |
 
@@ -56,42 +56,42 @@ true: change the row in the commit that changes the behavior.
 
 ## Editor
 
-| Web behavior                                                  | State      | Note                                                                                           |
-| ------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| Forms of all sections, hide and show, order, drag             | to check   |                                                                                                |
-| Undo inside a text field stays in that field                  | same       |                                                                                                |
-| Long text: nested lists, Tab and Shift+Tab                    | same       | The page prints a nested item inside its parent, as the web page does.                         |
-| Long text: paste with formatting                              | different  | A paste keeps bold, italic, links, and lists. A copy gives other programs the plain text only. |
-| Long text: typed lists, bold, and italic                      | same       | Backspace right after brings back the typed signs.                                             |
-| Long text: an address becomes a link                          | same       |                                                                                                |
-| Phone field: digits only, formatted while typing              | different  | It keeps the digits and one "+", as the web stores them. It shows no spaces.                   |
-| Custom section name, at most 50 characters, with a message    | same       |                                                                                                |
-| Undo and redo, grouped by pause, kept for each tab            | same       | A rename and a move to another profile keep the steps.                                         |
-| Autosave with the state in the tab                            | same       |                                                                                                |
-| Tabs: open list, rename, duplicate, close, menu, drag         | same       |                                                                                                |
-| Tabs of another profile stay hidden and come back             | same       |                                                                                                |
-| F2 renames, Alt+Shift+Left and Right move a tab               | same       |                                                                                                |
-| Tabs come back after a reload                                 | different  | They also come back after a restart. The app starts on the library.                            |
-| Leave and close guards, with save, drop, and stay             | different  | The save comes first, and the question only when it fails.                                     |
-| Conflict dialog: keep the other version, copy, restore, close | same       |                                                                                                |
-| One window edits a résumé at a time                           | different  | There is no lock. A second window can edit until its save is refused. Then the dialog asks.    |
-| Readiness meter and its jumps                                 | same       |                                                                                                |
-| Résumé not found, with a suggestion                           | not needed | There is no address to mistype.                                                                |
-| Edit the text on the page                                     | missing    |                                                                                                |
-| Code mode: Markdown, YAML, JSON                               | missing    |                                                                                                |
-| Download: PDF, .txt                                           | same       |                                                                                                |
-| Download: .docx                                               | same       | The title of a certificate has no link, as on the web.                                         |
-| Backup: JSON download and copy                                | same       |                                                                                                |
-| Backup: YAML                                                  | same       |                                                                                                |
-| Import: JSON, with replace or create new                      | same       | Replace takes the header and the sections only.                                                |
-| Import: YAML                                                  | same       |                                                                                                |
-| Import: PDF, with the leftovers                               | same       | A few PDFs can read differently. A toast confirms a copied leftover, not a check mark.         |
-| Paste a résumé                                                | different  | No syntax colors.                                                                              |
-| Paste dialog: a check while typing                            | different  | The same checks. The details of an error have other words.                                     |
-| Import limits and messages                                    | same       | The report link opens the feedback page as a bug about Import.                                 |
-| Title and language of an imported résumé                      | same       |                                                                                                |
-| Lists follow another window                                   | different  | They follow when the window comes to the front.                                                |
-| Styling: font, spacing, colors, labels, photo                 | to check   |                                                                                                |
+| Web behavior                                                  | State      | Note                                                                                                                                                       |
+| ------------------------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Forms of all sections, hide and show, order, drag             | to check   |                                                                                                                                                            |
+| Undo inside a text field stays in that field                  | same       |                                                                                                                                                            |
+| Long text: nested lists, Tab and Shift+Tab                    | same       | The page prints a nested item inside its parent, as the web page does.                                                                                     |
+| Long text: paste with formatting                              | different  | A paste keeps bold, italic, links, and lists. A copy gives other programs the plain text only.                                                             |
+| Long text: typed lists, bold, and italic                      | same       | Backspace right after brings back the typed signs.                                                                                                         |
+| Long text: an address becomes a link                          | same       |                                                                                                                                                            |
+| Phone field: digits only, formatted while typing              | different  | It keeps the digits and one "+", as the web stores them. It shows no spaces.                                                                               |
+| Custom section name, at most 50 characters, with a message    | same       |                                                                                                                                                            |
+| Undo and redo, grouped by pause, kept for each tab            | same       | A rename and a move to another profile keep the steps.                                                                                                     |
+| Autosave with the state in the tab                            | same       |                                                                                                                                                            |
+| Tabs: open list, rename, duplicate, close, menu, drag         | same       |                                                                                                                                                            |
+| Tabs of another profile stay hidden and come back             | same       |                                                                                                                                                            |
+| F2 renames, Alt+Shift+Left and Right move a tab               | same       |                                                                                                                                                            |
+| Tabs come back after a reload                                 | different  | They also come back after a restart. The app starts on the library.                                                                                        |
+| Leave and close guards, with save, drop, and stay             | different  | The save comes first, and the question only when it fails.                                                                                                 |
+| Conflict dialog: keep the other version, copy, restore, close | same       |                                                                                                                                                            |
+| One window edits a résumé at a time                           | different  | There is no lock. A second window can edit until its save is refused. Then the dialog asks.                                                                |
+| Readiness meter and its jumps                                 | same       |                                                                                                                                                            |
+| Résumé not found, with a suggestion                           | not needed | There is no address to mistype.                                                                                                                            |
+| Edit the text on the page                                     | missing    |                                                                                                                                                            |
+| Code mode: Markdown, YAML, JSON                               | different  | A text that is still being read is applied before a switch, a save, or a close, not dropped. The words of a JSON or YAML error come from the Rust parsers. |
+| Download: PDF, .txt                                           | same       |                                                                                                                                                            |
+| Download: .docx                                               | same       | The title of a certificate has no link, as on the web.                                                                                                     |
+| Backup: JSON download and copy                                | same       |                                                                                                                                                            |
+| Backup: YAML                                                  | same       |                                                                                                                                                            |
+| Import: JSON, with replace or create new                      | same       | Replace takes the header and the sections only.                                                                                                            |
+| Import: YAML                                                  | same       |                                                                                                                                                            |
+| Import: PDF, with the leftovers                               | same       | A few PDFs can read differently. A toast confirms a copied leftover, not a check mark.                                                                     |
+| Paste a résumé                                                | different  | No syntax colors.                                                                                                                                          |
+| Paste dialog: a check while typing                            | different  | The same checks. The details of an error have other words.                                                                                                 |
+| Import limits and messages                                    | same       | The report link opens the feedback page as a bug about Import.                                                                                             |
+| Title and language of an imported résumé                      | same       |                                                                                                                                                            |
+| Lists follow another window                                   | different  | They follow when the window comes to the front.                                                                                                            |
+| Styling: font, spacing, colors, labels, photo                 | to check   |                                                                                                                                                            |
 
 ## Templates
 

@@ -47,7 +47,7 @@ impl Smoke {
         self.update(cx, |_, _, cx| editor.read(cx).resume().id.clone())
     }
 
-    fn go_to(&self, id: &str, cx: &mut AsyncApp) -> Check {
+    pub(super) fn go_to(&self, id: &str, cx: &mut AsyncApp) -> Check {
         self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |workspace, cx| workspace.open(id, window, cx));
         })
@@ -224,7 +224,7 @@ impl Smoke {
         )
     }
 
-    fn other_tab(&self, id: &str, cx: &mut AsyncApp) -> Check<String> {
+    pub(super) fn other_tab(&self, id: &str, cx: &mut AsyncApp) -> Check<String> {
         self.update(cx, |workspace, _, cx| {
             let tabs = &workspace.read(cx).tabs;
             tabs.iter().find(|tab| *tab != id).cloned()

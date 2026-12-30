@@ -500,6 +500,7 @@ impl Editor {
             .bg(theme::extra(cx).strip)
             // A click in the strip must not take the focus from a field.
             .on_mouse_down(MouseButton::Middle, |_, _, _| {})
+            .children(self.mode_switch(cx))
             .child(Self::takes_drops(list, cx))
             .child(self.add_tab(cx))
     }

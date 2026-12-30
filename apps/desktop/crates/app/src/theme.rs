@@ -66,7 +66,7 @@ impl Choice {
 }
 
 /// A CSS `oklch()` color.
-fn oklch(lightness: f32, chroma: f32, hue: f32) -> Hsla {
+pub fn oklch(lightness: f32, chroma: f32, hue: f32) -> Hsla {
     let (sin, cos) = hue.to_radians().sin_cos();
     let (a, b) = (chroma * cos, chroma * sin);
     let l = (lightness + 0.396_337_78 * a + 0.215_803_76 * b).powi(3);

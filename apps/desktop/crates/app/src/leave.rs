@@ -185,7 +185,7 @@ impl Workspace {
     pub fn unsaved_button(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
         let editor = self.editor.as_ref().filter(|_| self.page == Page::Editor)?;
         let unsaved = editor.read(cx).unsaved()?;
-        if matches!(unsaved, Unsaved::Waiting) {
+        if matches!(unsaved, Unsaved::Waiting | Unsaved::Code) {
             return None;
         }
         let (title, body) = text::status(&unsaved);

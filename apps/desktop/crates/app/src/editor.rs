@@ -1,6 +1,7 @@
 //! The editor of one résumé: its changes, its undo steps, and its saves. The
 //! parts that show are in the files of `editor/`.
 
+pub mod code;
 mod content;
 mod custom;
 mod dates;
@@ -144,6 +145,7 @@ pub struct Editor {
     link_memory: HashMap<(String, &'static str), String>,
     /// The photo as an image, with the text that it was read from.
     photo: Option<(String, Arc<Image>)>,
+    pub(crate) code: code::Code,
 }
 
 impl EventEmitter<EditorEvent> for Editor {}
@@ -186,6 +188,7 @@ impl Editor {
             tabs: tabs::Tabs::default(),
             link_memory: HashMap::new(),
             photo: None,
+            code: code::Code::default(),
         }
     }
 
@@ -229,7 +232,7 @@ impl Editor {
     }
 
     pub fn is_drawn(&self, cx: &gpui::App) -> bool {
-        self.looks_task.is_none() && self.preview.read(cx).is_drawn()
+        self.looks_task.is_none() && self.preview.read(cx).is_drawn() && self.code.is_read()
     }
 
     pub fn preview(&self) -> &Entity<Preview> {
@@ -256,6 +259,7 @@ impl Editor {
         cx: &mut Context<Self>,
         change: impl FnOnce(&mut Resume),
     ) {
+        self.settle_code(cx);
         if self.session.edit(Instant::now(), change) {
             self.changed(cx);
             self.refresh_inputs(window, cx);
@@ -263,6 +267,7 @@ impl Editor {
     }
 
     fn changed(&mut self, cx: &mut Context<Self>) {
+        self.code.outdated();
         if self.of_profile {
             cx.emit(EditorEvent::Edited);
             return cx.notify();
@@ -277,6 +282,7 @@ impl Editor {
     }
 
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.settle_code(cx);
         if self.session.undo() {
             self.changed(cx);
             self.refresh_inputs(window, cx);
@@ -431,6 +437,7 @@ impl Editor {
         self.date_open = None;
         self.readiness_open = false;
         self.document = None;
+        self.code = code::Code::default();
         self.link_memory.clear();
         self.state = SaveState::Rest;
         self.conflict = None;
@@ -449,7 +456,13 @@ impl Editor {
 
 impl Render for Editor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let panel = self.panel(window, cx);
+        let coding = self.is_coding(cx);
+        let panel = (!coding).then(|| self.panel(window, cx).into_any_element());
+        let body = if coding {
+            self.code_workspace(window, cx)
+        } else {
+            self.desk(window, cx).into_any_element()
+        };
         h_flex()
             .size_full()
             .items_start()
@@ -485,8 +498,8 @@ impl Render for Editor {
                     .min_w_0()
                     .h_full()
                     .child(self.strip(window, cx))
-                    .child(self.desk(window, cx)),
+                    .child(body),
             )
-            .child(panel)
+            .children(panel)
     }
 }

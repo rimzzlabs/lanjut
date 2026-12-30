@@ -58,6 +58,7 @@ pub fn reason(unsaved: &Unsaved) -> String {
             "This is an older version of Lanjut, so it cannot save your last changes."
         }
         Unsaved::Refused { why, .. } => return why.clone(),
+        Unsaved::Code => crate::editor::code::words::UNAPPLIED,
         Unsaved::Conflict(Kind::Changed) => {
             "Another window changed this resume, so this one cannot save its last changes."
         }
@@ -72,7 +73,7 @@ pub fn reason(unsaved: &Unsaved) -> String {
 pub fn status(unsaved: &Unsaved) -> (String, String) {
     const FAILED: &str = "Lanjut did not save your last change";
     match unsaved {
-        Unsaved::Waiting => (FAILED.into(), reason(unsaved)),
+        Unsaved::Waiting | Unsaved::Code => (FAILED.into(), reason(unsaved)),
         Unsaved::Failed(why) => (
             FAILED.into(),
             format!(

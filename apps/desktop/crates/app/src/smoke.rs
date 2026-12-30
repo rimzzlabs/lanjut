@@ -3,6 +3,7 @@
 //! exports. It works in a folder of its own, never on the person's data.
 
 mod browsing;
+mod code;
 mod editing;
 mod imports;
 mod limits;
@@ -51,8 +52,9 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 9] = [
+const PARTS: [&str; 10] = [
     "pages", "editor", "profiles", "tracker", "limits", "unsaved", "writing", "reach", "imports",
+    "code",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -224,6 +226,10 @@ impl Smoke {
             "imports" => {
                 self.open_sample(cx).await?;
                 self.imports(cx).await
+            }
+            "code" => {
+                self.open_sample(cx).await?;
+                self.code_mode(cx).await
             }
             "limits" => {
                 self.open_sample(cx).await?;

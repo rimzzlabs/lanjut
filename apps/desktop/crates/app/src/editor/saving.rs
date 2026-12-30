@@ -22,6 +22,8 @@ pub enum Unsaved {
         why: String,
     },
     Conflict(Kind),
+    /// The code holds a text with an error.
+    Code,
 }
 
 impl Unsaved {
@@ -51,6 +53,7 @@ impl Editor {
 
     /// Writes what waits. Gives whether nothing is left to save.
     pub fn save(&mut self, cx: &mut Context<Self>) -> bool {
+        self.settle_code(cx);
         self.waiting_since = None;
         if !self.session.is_dirty() {
             // Something else wrote it, or an undo took the change back.
@@ -59,12 +62,12 @@ impl Editor {
                 self.timer = None;
                 cx.notify();
             }
-            return true;
+            return !self.code.has_error();
         }
         match self.session.save(&self.store) {
             Ok(()) => {
                 self.landed(cx);
-                true
+                !self.code.has_error()
             }
             Err(error) => {
                 self.refused(error, cx);
@@ -118,7 +121,7 @@ impl Editor {
             return Some(Unsaved::Conflict(kind));
         }
         if !self.session.is_dirty() {
-            return None;
+            return self.code.has_error().then_some(Unsaved::Code);
         }
         Some(match &self.state {
             SaveState::Failed(SaveError::Refused(problem)) => Unsaved::Refused {
@@ -126,6 +129,7 @@ impl Editor {
                 why: problems::problem(problem),
             },
             SaveState::Failed(error) => Unsaved::Failed(problems::save_error(error)),
+            _ if self.code.has_error() => Unsaved::Code,
             _ => Unsaved::Waiting,
         })
     }
@@ -160,9 +164,12 @@ impl Editor {
     /// Names the résumé and saves it. A name that does not land goes away
     /// again, and gives false.
     pub fn rename(&mut self, title: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        self.settle_code(cx);
         match self.session.rename(title, &self.store) {
             Ok(()) => {
+                let text = self.code.keep_error();
                 self.changed(cx);
+                self.code.restore(text);
                 self.refresh_inputs(window, cx);
                 self.landed(cx);
                 true

@@ -113,6 +113,7 @@ impl Workspace {
             text(motion::SETTING).map_or_else(motion::Choice::default, motion::Choice::parse);
         theme::apply(choice, window, cx);
         motion::apply(motion, cx);
+        crate::editor::code::load(&settings, cx);
         let library = cx.new(|cx| LibraryView::new(store.clone(), window, cx));
         let subscriptions = vec![
             cx.subscribe_in(&library, window, Self::on_library),

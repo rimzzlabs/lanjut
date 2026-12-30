@@ -20,10 +20,12 @@ never with the text of a résumé. It is not released yet: there is no signed bu
 - Import of a PDF, of the web app's JSON or YAML file, and of a profile backup. Text of a PDF that finds
   no place stays beside the résumé until the person dismisses it. Export to PDF, `.docx`, plain text,
   JSON, and YAML.
+- The code mode: the open résumé as Markdown, YAML, or JSON, beside its page. Developer mode in the
+  preferences adds the switch to the editor.
 - Profiles with their backup, and the job tracker with its keyword match.
 - A light and a dark theme.
 
-Not here yet: the code mode, editing on the page, the tours, and an interface in other languages than
+Not here yet: editing on the page, the tours, and an interface in other languages than
 English. A résumé can be in any of the seven languages.
 
 ## Build and run
