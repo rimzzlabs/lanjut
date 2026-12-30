@@ -75,6 +75,8 @@ struct Wheel {
     y: Axis,
     last: Option<Instant>,
     modifiers: Modifiers,
+    /// What a wheel with Ctrl turned, and is less than a step of the size.
+    sizes: f32,
 }
 
 impl Global for Wheel {}
@@ -85,10 +87,19 @@ pub fn catcher() -> impl IntoElement {
         |_, _, _| (),
         |_, (), window, _| {
             window.on_mouse_event(|event: &ScrollEvent, phase, window, cx| {
+                if phase == DispatchPhase::Capture && event.modifiers.control {
+                    cx.stop_propagation();
+                    let mut left = cx.default_global::<Wheel>().sizes;
+                    crate::scale::turn(event.delta, &mut left, window, cx);
+                    cx.default_global::<Wheel>().sizes = left;
+                    return;
+                }
                 if phase == DispatchPhase::Capture
                     && let ScrollDelta::Lines(lines) = event.delta
                 {
                     cx.stop_propagation();
+                    // The size of the interface does not change how far a step goes.
+                    let lines = lines.map(|part| part / crate::scale::factor());
                     turn(lines, event.modifiers, window, cx);
                 }
             });

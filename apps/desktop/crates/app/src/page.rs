@@ -134,13 +134,17 @@ impl Paper {
         )
     }
 
-    /// A rule thinner than a screen pixel would round away. It gets one whole
-    /// pixel with as much less ink, which this gives as a share.
+    /// Gives a rule whole pixels of the screen, or the rules of one page would
+    /// get one or two by the place that each has. One thinner than a pixel
+    /// takes a whole one with as much less ink, which this gives as a share.
     fn thin(&self, area: &mut Bounds<Pixels>, window: &Window) -> f32 {
         let least = px(1.0 / window.scale_factor());
-        let share = (area.size.height / least).min(1.0);
-        area.size.height = area.size.height.max(least);
-        share
+        let pixels = area.size.height / least;
+        if pixels < 4.0 {
+            area.origin.y = window.pixel_snap(area.origin.y);
+            area.size.height = least * pixels.round().max(1.0);
+        }
+        pixels.min(1.0)
     }
 
     /// Text that is out of `view` costs as much as text in it, so it stays out.
@@ -224,13 +228,19 @@ impl Paper {
                     window.paint_quad(fill(area, ink(*color, *opacity * share, self.light)));
                     return;
                 }
-                let mut offset = 0.0;
-                while offset < *width {
-                    window.paint_quad(fill(
-                        self.area(x + offset, *y, dash.min(width - offset), 1.0),
-                        ink(*color, *opacity, self.light),
-                    ));
-                    offset += dash * 2.0;
+                // Dashes and gaps of whole pixels, so that all are alike.
+                let mut line = self.area(*x, *y, *width, 1.0);
+                self.thin(&mut line, window);
+                let pixel = 1.0 / window.scale_factor();
+                let long = px((dash * self.scale / pixel).round().max(1.0) * pixel);
+                let color = ink(*color, *opacity, self.light);
+                let mut left = window.pixel_snap(line.left());
+                while left < line.right() {
+                    let end = (left + long).min(line.right());
+                    let dash =
+                        Bounds::from_corners(point(left, line.top()), point(end, line.bottom()));
+                    window.paint_quad(fill(dash, color));
+                    left += long * 2.0;
                 }
             }
             Mark::Icon {

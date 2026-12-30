@@ -38,6 +38,7 @@ mod profiles;
 mod reach;
 mod rows;
 mod run;
+mod sizes;
 mod slides;
 mod speed;
 mod splash;
@@ -88,7 +89,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 30] = [
+const PARTS: [&str; 31] = [
     "pages",
     "editor",
     "profiles",
@@ -119,6 +120,7 @@ const PARTS: [&str; 30] = [
     "morph-more",
     "looks",
     "names",
+    "sizes",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -138,6 +140,19 @@ struct Smoke {
 }
 
 impl Smoke {
+    /// How far an edge can be from its place because it stands on a whole pixel
+    /// of the screen. It is nothing at a round scale.
+    fn snap(&self, cx: &mut AsyncApp) -> Check<f32> {
+        self.update(cx, |_, window, _| {
+            let scale = window.scale_factor();
+            if scale.fract() == 0.0 {
+                0.0
+            } else {
+                0.5 / scale
+            }
+        })
+    }
+
     fn update<R>(
         &self,
         cx: &mut AsyncApp,
@@ -289,6 +304,8 @@ impl Smoke {
             "morph-more" => self.morph_more(cx).await,
             "looks" => self.looks(cx).await,
             "names" => self.names(cx).await,
+            "sizes" => self.sizes(cx).await,
+            sizes::PICTURES => self.size_pictures(cx).await,
             "words" => self.words(cx).await,
             "code" => {
                 self.open_sample(cx).await?;

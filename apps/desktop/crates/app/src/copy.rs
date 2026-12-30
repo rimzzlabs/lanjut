@@ -99,6 +99,83 @@ pub mod language {
     }
 }
 
+/// The size of the interface. The web has none, because a browser has a zoom
+/// of its own, so these words are the desktop's. A native speaker still has to
+/// check all but the English and the Indonesian ones.
+pub mod size {
+    use lanjut_core::words;
+
+    use super::Word;
+    use crate::scale::Choice;
+    use crate::word::Word::Ours;
+
+    pub const LABEL: Word = Ours([
+        "UI size",
+        "Ukuran tampilan",
+        "Taille de l’interface",
+        "Tamaño de la interfaz",
+        "Anzeigegröße",
+        "Tamanho da interface",
+        "界面大小",
+    ]);
+    pub const HINT: Word = Ours([
+        "Makes all text, buttons, and pages larger or smaller.",
+        "Perbesar atau perkecil semua teks, tombol, dan halaman.",
+        "Agrandit ou réduit tous les textes, les boutons et les pages.",
+        "Amplía o reduce todos los textos, botones y páginas.",
+        "Macht alle Texte, Schaltflächen und Seiten größer oder kleiner.",
+        "Aumenta ou diminui todos os textos, botões e páginas.",
+        "放大或缩小所有文字、按钮和页面。",
+    ]);
+    pub const SMALLER: Word = Ours([
+        "Smaller",
+        "Lebih kecil",
+        "Plus petit",
+        "Más pequeño",
+        "Kleiner",
+        "Menor",
+        "缩小",
+    ]);
+    pub const LARGER: Word = Ours([
+        "Larger",
+        "Lebih besar",
+        "Plus grand",
+        "Más grande",
+        "Größer",
+        "Maior",
+        "放大",
+    ]);
+    const AUTOMATIC: Word = Ours([
+        "Automatic",
+        "Otomatis",
+        "Automatique",
+        "Automático",
+        "Automatisch",
+        "Automático",
+        "自动",
+    ]);
+
+    fn number(percent: u32) -> String {
+        // French, Spanish, and German put a space before the sign.
+        let space = match words::language() {
+            "fr" | "es" | "de" => "\u{a0}",
+            _ => "",
+        };
+        format!("{percent}{space}%")
+    }
+
+    pub fn value(choice: Choice, percent: u32) -> String {
+        match choice {
+            Choice::Automatic => format!("{AUTOMATIC} ({})", number(percent)),
+            Choice::Percent(percent) => number(percent),
+        }
+    }
+
+    pub fn now(choice: Choice, percent: u32) -> String {
+        format!("{LABEL}: {}", value(choice, percent))
+    }
+}
+
 pub mod preferences {
     use super::{Key, Word};
 

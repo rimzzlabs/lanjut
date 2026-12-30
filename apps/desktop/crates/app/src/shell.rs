@@ -413,8 +413,8 @@ impl Workspace {
             .open(self.settings_open)
             .on_open_change(move |open, window, cx| {
                 view.update(cx, |this, cx| {
-                    // The list of the languages opens over the settings.
-                    if open || !this.language_open.get() {
+                    // The lists of the languages and the sizes open over the settings.
+                    if open || !(this.language_open.get() || this.size_open.get()) {
                         this.show_settings(open, window, cx);
                     }
                 });
@@ -424,6 +424,13 @@ impl Workspace {
 
     fn settings_menu(&self, cx: &mut Context<Self>) -> gpui::Div {
         let dark = theme::extra(cx).dark;
+        let language = self.language_select(
+            "settings-language",
+            Some(self.language_open.clone()),
+            28.0,
+            cx,
+        );
+        let size = self.size_select("settings-size", Some(self.size_open.clone()), 28.0, cx);
         let row = |icon: &str, label: Word| {
             h_flex()
                 .h(px(36.0))
@@ -455,14 +462,8 @@ impl Workspace {
                                 })),
                         ),
                     )
-                    .child(row("translate", crate::copy::language::LABEL).child(
-                        self.language_select(
-                            "settings-language",
-                            Some(self.language_open.clone()),
-                            28.0,
-                            cx,
-                        ),
-                    ))
+                    .child(row("translate", crate::copy::language::LABEL).child(language))
+                    .child(row("text-aa", crate::copy::size::LABEL).child(size))
                     .child(
                         ui::menu_row(
                             "more-settings",

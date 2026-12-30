@@ -96,6 +96,10 @@ pub struct Workspace {
     pub settings_focus: FocusHandle,
     /// The list of the languages is open over the settings.
     pub language_open: Rc<Cell<bool>>,
+    /// As above, for the list of the sizes.
+    pub size_open: Rc<Cell<bool>>,
+    /// The new size of the interface waits for the end of the clicks.
+    pub size_timer: Option<gpui::Task<()>>,
     pub profile_open: bool,
     /// The profiles that are selected in the profile menu.
     pub picked: Vec<String>,
@@ -197,6 +201,8 @@ impl Workspace {
             settings_open: false,
             settings_focus: cx.focus_handle(),
             language_open: Rc::default(),
+            size_open: Rc::default(),
+            size_timer: None,
             profile_open: false,
             picked: Vec::new(),
             store,
@@ -532,7 +538,9 @@ impl Render for Workspace {
         theme::step(window, cx);
         let pages = self.pages(room, window, cx);
         let language = lanjut_core::words::language();
-        let words = moving::entrance("language", &language, false, window, cx).opacity();
+        // The page comes in again after another language or another size.
+        let drawn = (language, window.scale_factor());
+        let words = moving::entrance("language", &drawn, false, window, cx).opacity();
         v_flex()
             .id("workspace")
             .relative()

@@ -12,6 +12,8 @@ pub enum Word {
     Key(&'static str),
     /// A text that only the desktop app has, in English.
     Own(&'static str),
+    /// A text that only the desktop app has, in the order of `LANGUAGES`.
+    Ours([&'static str; words::LANGUAGES.len()]),
 }
 
 impl Word {
@@ -24,6 +26,11 @@ impl Word {
                 text
             }
             Self::Own(text) => text,
+            Self::Ours(texts) => {
+                let now = words::language();
+                let at = words::LANGUAGES.iter().position(|id| *id == now);
+                texts[at.unwrap_or(0)]
+            }
         }
     }
 }
@@ -56,7 +63,7 @@ impl From<Word> for gpui_component::text::Text {
 
 impl From<Word> for ElementId {
     fn from(word: Word) -> Self {
-        let (Word::Key(name) | Word::Own(name)) = word;
+        let (Word::Key(name) | Word::Own(name) | Word::Ours([name, ..])) = word;
         name.into()
     }
 }

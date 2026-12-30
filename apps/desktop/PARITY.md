@@ -10,19 +10,20 @@ true: change the row in the commit that changes the behavior.
 
 ## Frame
 
-| Web behavior                                                        | State      | Note                                                                                                                                                            |
-| ------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pages: Workspace, Browse Template                                   | same       |                                                                                                                                                                 |
-| Page: Profiles                                                      | not needed | Nothing in the web app links to `/profile`. It shows only to a person who types the address, and the avatar menu does all that it does, for the active profile. |
-| Page: Job tracker                                                   | same       |                                                                                                                                                                 |
-| Send feedback in the app                                            | different  | No search for similar issues, and plain text in the long answers. The site must have the desktop endpoint first.                                                |
-| Sidebar: drag, fold below the smallest width, saved width and state | same       |                                                                                                                                                                 |
-| Settings popover: theme, More settings, changelog, support          | same       | The changelog opens the browser, as a new tab does on the web.                                                                                                  |
-| Preferences: theme, animation                                       | same       |                                                                                                                                                                 |
-| Preferences: language                                               | same       | A switch keeps the open résumé and its undo steps. The settings stay open, where the web loads the page again.                                                  |
-| Preferences: Developer mode                                         | same       |                                                                                                                                                                 |
-| Star on GitHub, with the count                                      | same       | The web app shows no count inside the app either.                                                                                                               |
-| Skip link, static shell, offline cache, search tags                 | not needed | They belong to a web page.                                                                                                                                      |
+| Web behavior                                                        | State      | Note                                                                                                                                                                 |
+| ------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pages: Workspace, Browse Template                                   | same       |                                                                                                                                                                      |
+| Page: Profiles                                                      | not needed | Nothing in the web app links to `/profile`. It shows only to a person who types the address, and the avatar menu does all that it does, for the active profile.      |
+| Page: Job tracker                                                   | same       |                                                                                                                                                                      |
+| Send feedback in the app                                            | different  | No search for similar issues, and plain text in the long answers. The site must have the desktop endpoint first.                                                     |
+| Sidebar: drag, fold below the smallest width, saved width and state | same       |                                                                                                                                                                      |
+| Settings popover: theme, More settings, changelog, support          | same       | The changelog opens the browser, as a new tab does on the web.                                                                                                       |
+| Preferences: theme, animation                                       | same       |                                                                                                                                                                      |
+| UI size, in Settings and Preferences                                | different  | Only here, because a browser has a zoom of its own. Its words are not from the web, and a native speaker still has to check all but the English and Indonesian ones. |
+| Preferences: language                                               | same       | A switch keeps the open résumé and its undo steps. The settings stay open, where the web loads the page again.                                                       |
+| Preferences: Developer mode                                         | same       |                                                                                                                                                                      |
+| Star on GitHub, with the count                                      | same       | The web app shows no count inside the app either.                                                                                                                    |
+| Skip link, static shell, offline cache, search tags                 | not needed | They belong to a web page.                                                                                                                                           |
 
 ## Library
 
@@ -193,8 +194,8 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 
 - In German, the label "Dokumentsprache" of the Styling tab breaks in the middle
   of the word.
-- Checks at 125, 150, and 200 percent scaling. The dotted rules of Kode and the
-  dashed ones of Ketik look solid at some sizes.
+- The dotted rules of Kode and the dashed ones of Ketik look solid in some small
+  pictures of a page.
 - The focus ring can stay on Workspace after a move to Browse Template.
 - Template page: large headings are looser, bullets are smaller, the text column is
   2 px wider, and the tiles have no page counter.

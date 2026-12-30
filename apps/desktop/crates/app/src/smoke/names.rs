@@ -150,7 +150,7 @@ impl Smoke {
             "the name is not selected as a whole",
         )?;
         ensure(
-            near(caret.into(), rest.0 + TEXT_AT),
+            (f32::from(caret) - rest.0 - TEXT_AT).abs() < 0.51 + self.snap(cx)?,
             &format!(
                 "the first letter is at {caret:?}, and the tab at {}",
                 rest.0

@@ -29,6 +29,10 @@ never with the text of a résumé. It is not released yet: there is no signed bu
 - Cover letters for each résumé, in the editor and on the page, with their downloads.
 - Profiles with their backup, and the job tracker with its keyword match.
 - A light and a dark theme.
+- A UI size from 80 to 200 percent, like the zoom of a browser: in Settings, in Preferences,
+  with Ctrl and plus, minus, or 0, and with Ctrl and the wheel. Automatic goes by the screen:
+  100 percent up to 1920 by 1080, 128 at 2560 by 1440, and at most 150. It adds less to a scale
+  of Windows, and nothing from 150 percent on.
 - Its own title bar, a window that remembers its size and place, and motion for each page change
   (`MOTION.md` lists what moves and what does not yet).
 - Guided tours of the library, the templates, and the editor.
@@ -50,6 +54,7 @@ reads the pinned version from `rust-toolchain.toml`. Run these in `apps/desktop`
 | `cargo clippy --workspace --all-targets -- -D warnings` | Lint                                                     |
 | `lanjut.exe --smoke-test`                               | Check the main flows in hidden windows, then exit        |
 | `lanjut.exe --smoke-test=words`                         | Check one part only. `src/smoke.rs` names the parts      |
+| `lanjut.exe --ui-size=128 --smoke-test=words`           | Check a part at another UI size                          |
 | `lanjut.exe --measure`                                  | Print the frame times of the main flows                  |
 | `scripts/install.ps1`                                   | Install the release build for the current user, unsigned |
 

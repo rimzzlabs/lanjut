@@ -53,6 +53,7 @@ mod problems;
 mod profiles;
 mod rescue;
 mod rich;
+mod scale;
 mod settle;
 mod sheet;
 mod shell;
@@ -107,6 +108,13 @@ fn init(cx: &mut App) {
         KeyBinding::new("ctrl-shift-z", input::Redo, Some("Input")),
         KeyBinding::new("tab", Nest, Some(FIELD)),
         KeyBinding::new("shift-tab", Unnest, Some(FIELD)),
+        // On some keyboards the plus needs Shift, and on others it does not.
+        KeyBinding::new("ctrl-=", scale::Larger, None),
+        KeyBinding::new("ctrl-+", scale::Larger, None),
+        KeyBinding::new("ctrl-shift-=", scale::Larger, None),
+        KeyBinding::new("ctrl-shift-+", scale::Larger, None),
+        KeyBinding::new("ctrl--", scale::Smaller, None),
+        KeyBinding::new("ctrl-0", scale::UsualSize, None),
     ]);
 }
 
@@ -116,6 +124,7 @@ fn run() {
     let opened = splash::open(folder.as_ref());
     let settings = opened.as_ref().map(Store::settings).unwrap_or_default();
     let place = placement::Place::read(&settings);
+    scale::load(&settings);
     language::load(&settings, || sys_locale::get_locales().collect());
     gpui_platform::application()
         .with_assets(icons::Assets)
@@ -130,6 +139,7 @@ fn run() {
             })
             .detach();
             cx.open_window(placement::options(place, cx), move |window, cx| {
+                scale::install(window);
                 let splash = cx.new(|cx| splash::Splash::new(folder, opened, window, cx));
                 splash::reveal(place, window, cx);
                 cx.new(|cx| Root::new(splash, window, cx).font(theme::window_font()))

@@ -220,6 +220,7 @@ impl Splash {
         workspace.update(cx, |workspace, cx| {
             Workspace::watch_windows(window, cx);
             workspace.remember_place(window, cx);
+            Workspace::listen_for_size(window, cx);
         });
         self.phase = Phase::Leaving(workspace);
         cx.notify();

@@ -10,13 +10,13 @@ use crate::titlebar::BUTTONS;
 use crate::workspace::Page;
 
 const CAPTION: isize = 2;
-const MIN: isize = 8;
-const MAX: isize = 9;
-const CLOSE: isize = 20;
+pub(super) const MIN: isize = 8;
+pub(super) const MAX: isize = 9;
+pub(super) const CLOSE: isize = 20;
 
 /// What Windows finds at a place of the window, in pixels of the screen.
 #[allow(unsafe_code)] // Messages to the window of this test.
-fn found(number: isize, x: i32, y: i32) -> Check<isize> {
+pub(super) fn found(number: isize, x: i32, y: i32) -> Check<isize> {
     use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
     use windows::Win32::Graphics::Gdi::ClientToScreen;
     use windows::Win32::UI::WindowsAndMessaging::{SendMessageW, WM_NCHITTEST};

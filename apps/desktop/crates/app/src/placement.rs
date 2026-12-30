@@ -14,7 +14,7 @@ use crate::copy;
 pub const SETTING: &str = "window";
 const WIDTH: f32 = 1440.0;
 const HEIGHT: f32 = 900.0 + crate::titlebar::STRIP;
-const LEAST: (f32, f32) = (900.0, 600.0);
+pub const LEAST: (f32, f32) = (900.0, 600.0);
 /// A window that could not draw shows after this long all the same.
 const LATEST: Duration = Duration::from_millis(1500);
 
@@ -46,6 +46,8 @@ impl Place {
             WindowBounds::Maximized(bounds) => (bounds, true),
             WindowBounds::Windowed(bounds) | WindowBounds::Fullscreen(bounds) => (bounds, false),
         };
+        // In the points of Windows, so it does not depend on the UI size.
+        let bounds = bounds.map(|side| side * crate::scale::factor());
         Self { bounds, maximized }
     }
 
@@ -63,10 +65,13 @@ impl Place {
 
 /// The place for a new window. The saved one counts while its middle is on a
 /// screen. Else the window keeps its size, as far as the first screen has room,
-/// and goes to the middle of it. `screens` are the parts without the taskbar.
-pub fn place(saved: Option<Place>, screens: &[Bounds<Pixels>]) -> Place {
+/// and goes to the middle of it. `screens` are the parts without the taskbar,
+/// and `ui` is the size of the interface.
+pub fn place(saved: Option<Place>, screens: &[Bounds<Pixels>], ui: f32) -> Place {
     let least = size(px(LEAST.0), px(LEAST.1));
-    let wanted = saved.map_or(size(px(WIDTH), px(HEIGHT)), |saved| saved.bounds.size);
+    let wanted = saved.map_or(size(px(WIDTH * ui), px(HEIGHT * ui)), |saved| {
+        saved.bounds.size
+    });
     let wanted = wanted.max(&least);
     let maximized = saved.is_some_and(|saved| saved.maximized);
     if let Some(saved) = saved
@@ -101,7 +106,7 @@ pub fn options(saved: Option<Place>, cx: &App) -> WindowOptions {
         .iter()
         .map(|display| display.visible_bounds())
         .collect();
-    let place = place(saved, &screens);
+    let place = place(saved, &screens, crate::scale::of_first_screen());
     let center = place.bounds.center();
     let display = displays
         .iter()
@@ -189,7 +194,8 @@ pub fn reveal(maximized: bool, window: &mut Window, cx: &App) {
 
 fn show_after(frames: usize, maximized: bool, number: isize, window: &Window) {
     window.on_next_frame(move |window, _| {
-        if frames == 0 && window.is_maximized() == maximized {
+        let is_ready = window.is_maximized() == maximized && crate::scale::is_settled();
+        if frames == 0 && is_ready {
             cloak(number, false);
         } else {
             window.refresh();
@@ -219,15 +225,21 @@ mod tests {
             at(0.0, 0.0, 1920.0, 1040.0),
             at(1920.0, 0.0, 1920.0, 1040.0),
         ];
-        let place = place(None, &screens);
-        assert_eq!(place.bounds, at(240.0, 70.0, 1440.0, 900.0));
+        let place = place(None, &screens, 1.0);
+        assert_eq!(place.bounds, at(240.0, 54.0, 1440.0, 932.0));
         assert!(!place.maximized);
     }
 
     #[test]
     fn a_small_screen_gets_a_window_that_fits() {
-        let place = place(None, &[at(0.0, 0.0, 1366.0, 728.0)]);
+        let place = place(None, &[at(0.0, 0.0, 1366.0, 728.0)], 1.0);
         assert_eq!(place.bounds, at(0.0, 0.0, 1366.0, 728.0));
+    }
+
+    #[test]
+    fn a_first_window_has_the_same_room_at_another_size() {
+        let place = place(None, &[at(0.0, 0.0, 2560.0, 1400.0)], 1.25);
+        assert_eq!(place.bounds, at(380.0, 117.5, 1800.0, 1165.0));
     }
 
     #[test]
@@ -237,7 +249,7 @@ mod tests {
             at(-1920.0, 0.0, 1920.0, 1040.0),
         ];
         let before = at(-1700.0, 40.0, 1200.0, 800.0);
-        let place = place(saved(before), &screens);
+        let place = place(saved(before), &screens, 1.28);
         assert_eq!(place.bounds, before);
         assert!(place.maximized);
     }
@@ -247,6 +259,7 @@ mod tests {
         let place = place(
             saved(at(-1700.0, 40.0, 1200.0, 800.0)),
             &[at(0.0, 0.0, 1920.0, 1040.0)],
+            1.0,
         );
         assert_eq!(place.bounds, at(360.0, 120.0, 1200.0, 800.0));
     }

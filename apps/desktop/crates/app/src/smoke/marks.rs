@@ -47,12 +47,13 @@ impl Smoke {
         self.rest(cx).await?;
         let (left, top, width, height) = self.page_mark(cx)?;
         let name = page.name();
+        let snap = self.snap(cx)?;
         ensure(
-            (left - 8.0).abs() < 0.1 && (width - (space - 16.0)).abs() < 0.6,
+            (left - 8.0).abs() < 0.1 + snap && (width - (space - 16.0)).abs() < 0.6 + snap,
             &format!("the mark of {name} is at {left} and {width} wide, in {space}"),
         )?;
         ensure(
-            (height - 32.0).abs() < 0.1,
+            (height - 32.0).abs() < 0.1 + snap,
             &format!("the mark of {name} is {height} high"),
         )?;
         let away = if page == Page::Library {

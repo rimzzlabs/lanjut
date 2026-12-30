@@ -23,14 +23,30 @@ pub fn size_hidden(number: isize, width: i32, height: i32) -> Check {
         SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOZORDER, SetWindowPos,
     };
     let handle = HWND(number as *mut _);
+    // The page keeps its points at each size of the interface.
+    let grown = |side: i32, frame: i32| {
+        ((side - frame) as f32 * crate::scale::factor()).round() as i32 + frame
+    };
+    let (width, height) = (grown(width, 16), grown(height, 8));
     let flags = SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOZORDER;
     unsafe { SetWindowPos(handle, None, 0, 0, width, height, flags) }.map_err(text)
 }
+
+const UI_SIZE: &str = "--ui-size=";
 
 impl Smoke {
     /// Gives the window its size and the light theme.
     pub(super) async fn prepare(&self, cx: &mut AsyncApp) -> Check {
         let number = self.update(cx, |_, window, _| window_number(window))??;
+        // `--ui-size=128` runs a part at another size of the interface.
+        let size = std::env::args().find_map(|arg| arg.strip_prefix(UI_SIZE)?.parse().ok());
+        if let Some(size) = size {
+            self.update(cx, |_, window, _| {
+                crate::scale::choose(crate::scale::Choice::percent(size));
+                crate::scale::install(window);
+            })?;
+            cx.background_executor().timer(ANIMATION).await;
+        }
         size_hidden(number, WIDTH, HEIGHT)?;
         cx.background_executor()
             .timer(Duration::from_millis(100))

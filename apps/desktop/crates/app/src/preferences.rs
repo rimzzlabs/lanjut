@@ -6,7 +6,7 @@ use gpui::{
 };
 use gpui_component::{ActiveTheme as _, h_flex, switch::Switch, v_flex};
 
-use crate::copy::{language, preferences as text};
+use crate::copy::{language, preferences as text, size};
 use crate::editor::code::{Developer, words};
 use crate::motion;
 use crate::theme::{self, Choice};
@@ -207,6 +207,13 @@ pub fn view(workspace: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElem
                         .min_w_0(),
                 )
                 .child(workspace.language_select("preferences-language", None, 36.0, cx)),
+        )
+        .child(ui::separator(cx))
+        .child(
+            h_flex()
+                .gap(px(16.0))
+                .child(heading(size::LABEL, size::HINT, cx).flex_1().min_w_0())
+                .child(workspace.size_field(cx)),
         )
         .child(ui::separator(cx))
         .child(
