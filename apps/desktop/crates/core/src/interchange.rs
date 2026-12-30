@@ -5,6 +5,7 @@ use serde_json::{Map, Number, Value, json};
 
 use crate::colors;
 use crate::interchange_check::{Issue, check};
+use crate::labels::{self, Labels};
 use crate::links::{
     EMAIL_LABEL, LEGACY_KEYS, move_legacy_links, new_link, printed_links, usable_labels,
 };
@@ -12,6 +13,7 @@ use crate::markdown::{from_markdown, to_markdown};
 use crate::model::{Entry, Header, Resume, Section};
 use crate::registry::{CANONICAL_ORDER, FieldKind, FieldSchema, HEADER_FIELDS, SectionKind};
 use crate::text::js_trim;
+use crate::view::heading_text;
 
 pub const FORMAT: &str = "lanjut-resume";
 
@@ -43,7 +45,7 @@ fn entry_values(entry: &Entry, fields: &[FieldSchema]) -> Value {
         .into()
 }
 
-fn section_value(section: &Section) -> Option<Value> {
+fn section_value(section: &Section, words: &Labels) -> Option<Value> {
     let kind = section.kind()?;
     let mut out = Map::new();
     out.insert("type".into(), kind.id().into());
@@ -51,7 +53,7 @@ fn section_value(section: &Section) -> Option<Value> {
         let variant = section.variant.as_deref().unwrap_or("rich");
         out.insert("variant".into(), variant.into());
     }
-    out.insert("title".into(), section.title.clone().into());
+    out.insert("title".into(), heading_text(section, kind, words).into());
     out.insert("hidden".into(), section.is_hidden().into());
     if section.is_body() {
         let body = section
@@ -139,7 +141,11 @@ pub fn to_interchange(resume: &Resume) -> Value {
     put("photoSize", number(&resume.photo_size));
     put("photoRadius", number(&resume.photo_radius));
     put("photoAlign", text(&resume.photo_align));
-    let sections: Vec<_> = resume.sections.iter().filter_map(section_value).collect();
+    let words = labels::labels(&resume.language);
+    let sections = resume.sections.iter();
+    let sections: Vec<_> = sections
+        .filter_map(|section| section_value(section, words))
+        .collect();
     put("sections", Some(sections.into()));
     out.into()
 }
@@ -189,7 +195,9 @@ fn read_section(item: &Value) -> Option<Section> {
     } else {
         Section::empty(kind)
     };
-    if let Some(title) = item.get("title").and_then(Value::as_str)
+    // The heading of a core section is fixed, so a title of the text is not kept.
+    if kind == SectionKind::Custom
+        && let Some(title) = item.get("title").and_then(Value::as_str)
         && !title.is_empty()
     {
         section.title = title.into();

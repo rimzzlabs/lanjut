@@ -167,7 +167,7 @@ struct Draft {
     text: String,
     /// What the last read gave: the blocks that are left out, or an error.
     /// Nothing until the first read of a new text comes back.
-    read: Option<Result<usize, Failure>>,
+    read: Option<Result<Option<gpui::SharedString>, Failure>>,
 }
 
 /// A text with an error, on its way over a rename.
@@ -209,12 +209,10 @@ impl Code {
         matches!(read, Some(Err(_)))
     }
 
-    /// How many blocks of the text have no field in their section.
-    pub fn left_out(&self) -> usize {
+    /// Whether the line under the text says that a part of it has no effect.
+    pub fn has_note(&self) -> bool {
         let read = self.draft.as_ref().and_then(|draft| draft.read.as_ref());
-        read.and_then(|read| read.as_ref().ok())
-            .copied()
-            .unwrap_or(0)
+        matches!(read, Some(Ok(Some(_))))
     }
 
     /// The text to keep over a rename. A text that was applied goes, because
@@ -349,7 +347,13 @@ impl Editor {
             return;
         };
         let (next, read) = match edit {
-            Ok(edit) => (edit.resume, Ok(edit.ignored)),
+            Ok(edit) => {
+                let note = match edit.ignored {
+                    0 => edit.fixed.map(|fixed| words::fixed(&fixed)),
+                    count => Some(words::ignored(count)),
+                };
+                (edit.resume, Ok(note.map(Into::into)))
+            }
             Err(error) => (None, Err(error.into())),
         };
         draft.read = Some(read);

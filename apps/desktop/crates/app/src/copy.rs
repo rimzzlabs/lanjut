@@ -145,7 +145,7 @@ pub mod library {
     pub const BAD_FILES: Word = Own("Some files could not be opened");
     pub const BAD_FILES_BODY: Word = Own("Lanjut left them as they are.");
     pub const SHOW_FILE: Word = Own("Show in folder");
-    pub const MISSING: Word = Own("This resume is not on this computer any more.");
+    pub const MISSING: Word = Own("This résumé is not on this computer any more.");
     pub const LOAD_FAILED: Word = Key("platform.grid.errorTitle");
     pub const TRY_AGAIN: Word = Own("Try again");
     pub const UNDO: Word = Key("forms.common.undo");
@@ -184,7 +184,10 @@ pub mod library {
     }
 
     pub fn delete_body(title: &str) -> String {
-        fill("forms.delete.description", &[("title", &title)])
+        fill(
+            "forms.delete.description",
+            &[("title", &title), ("letters", &0)],
+        )
     }
 
     pub fn deleted(title: &str) -> String {

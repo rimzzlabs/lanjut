@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use regex::Regex;
 use serde_json::{Map, Value};
 
-use crate::labels::LANGUAGES;
+use crate::labels::{LANGUAGES, Labels, labels};
 use crate::links::{PLATFORMS, platform_of};
 use crate::markdown::parse_blocks;
 use crate::registry::{
@@ -475,31 +475,29 @@ fn grid_blocks(entries: &[Value], kind: SectionKind) -> Vec<String> {
     blocks
 }
 
-fn heading_attributes(title: &str, kind: SectionKind, is_empty_list: bool) -> String {
+fn heading_attributes(title: &str, kind: SectionKind, is_empty_list: bool) -> &'static str {
+    // The fixed heading of a core section always names its type.
+    if kind != SectionKind::Custom {
+        return "";
+    }
     // Braces at the end of a title that read as attributes need real ones
     // after them.
     let is_ambiguous = read_section_heading(title).title != title;
     let named = type_of_title(title);
-    if kind != SectionKind::Custom {
-        if named == Some(kind) && !is_ambiguous {
-            return String::new();
-        }
-        return format!(" {{type={}}}", kind.id());
-    }
     match (named.is_some() || is_ambiguous, is_empty_list) {
         (true, true) => " {type=custom variant=list}",
         (true, false) => " {type=custom}",
         (false, true) => " {variant=list}",
         (false, false) => "",
     }
-    .into()
 }
 
-fn section_blocks(section: &Value) -> Vec<String> {
+fn section_blocks(section: &Value, words: &Labels) -> Vec<String> {
     let Some(kind) = SectionKind::parse(text_of(section, "type")) else {
         return Vec::new();
     };
     let title = match text_of(section, "title") {
+        _ if kind != SectionKind::Custom => words.heading(kind),
         "" => kind.default_title(),
         title => title,
     };
@@ -556,9 +554,11 @@ pub fn write(document: &Value) -> String {
     let empty = Value::Object(Map::new());
     let header = document.get("header").unwrap_or(&empty);
     let sections = document.get("sections").and_then(Value::as_array);
+    let sections = sections.into_iter().flatten();
+    let words = labels(document["language"].as_str().unwrap_or("en"));
     let blocks: Vec<_> = header_block(header)
         .into_iter()
-        .chain(sections.into_iter().flatten().flat_map(section_blocks))
+        .chain(sections.flat_map(|section| section_blocks(section, words)))
         .collect();
     if blocks.is_empty() {
         return String::new();

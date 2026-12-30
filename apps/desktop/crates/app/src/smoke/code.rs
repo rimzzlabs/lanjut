@@ -231,9 +231,9 @@ impl Smoke {
         self.type_fast("Stray", cx)?;
         self.settled(cx).await?;
         self.draw("code-left-out", cx).await?;
-        let count = self.act(cx, |editor, _, _| editor.code.left_out())?;
+        let noted = self.act(cx, |editor, _, _| editor.code.has_note())?;
         ensure(
-            count > 0 && !self.has_code_error(cx)?,
+            noted && !self.has_code_error(cx)?,
             "a block with no field is not counted",
         )?;
         self.act(cx, |editor, window, cx| {

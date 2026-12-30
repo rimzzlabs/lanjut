@@ -1,7 +1,7 @@
 {
   "format": "lanjut-resume",
   "version": 1,
-  "title": "Untitled resume",
+  "title": "Untitled résumé",
   "template": "awal",
   "language": "es",
   "showIcons": true,
@@ -34,7 +34,7 @@
   "sections": [
     {
       "type": "summary",
-      "title": "Perfil",
+      "title": "Resumen",
       "hidden": false,
       "body": "Ingeniera de software con **más de 8 años** de experiencia en el desarrollo de servicios y aplicaciones web fiables para fintech y SaaS. Sólida experiencia en **TypeScript**, **Go** y PostgreSQL, con foco en la *fiabilidad de los sistemas* y en resultados medibles. Cómoda liderando proyectos de principio a fin y mentorizando equipos."
     },

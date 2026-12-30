@@ -6,7 +6,7 @@ https://orcid.org/0000-0001
 https://zoe.example.com
 Paris, France
 
-À PROPOS
+SYNTHÈSE
 Text with * stars, [brackets], a \ slash and bold  italicbold italic link
 - not a list
 1. not a list either

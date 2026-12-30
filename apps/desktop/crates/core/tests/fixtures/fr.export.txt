@@ -7,10 +7,10 @@ https://linkedin.com/in/camillemartin
 https://github.com/camillemartin
 Lyon, Rhône, France
 
-PROFIL
+SYNTHÈSE
 Ingénieure logiciel avec plus de 8 ans d'expérience dans la conception de services web et d'applications fiables pour la fintech et le SaaS. Solide maîtrise de TypeScript, Go et PostgreSQL, avec un accent sur la fiabilité des systèmes et des résultats mesurables. À l'aise pour piloter des projets de bout en bout et accompagner des équipes.
 
-EXPÉRIENCE PROFESSIONNELLE
+EXPÉRIENCE
 Ingénieure logiciel senior - Acme Corp, Lyon, France - Mars 2022 - Présent
 Plateforme de paiement B2B pour 2 millions de commerçants
 - Pilotage de la migration d'un monolithe de 200 000 lignes vers des services TypeScript plus petits, avec une baisse des incidents en production de 40 %.
@@ -31,7 +31,7 @@ Développeuse logiciel junior - Initech, Grenoble, France - Août 2016 - Juin 20
 - Automatisation des tests de non-régression, avec une réduction du temps de test manuel de 20 %.
 - Publication d'une bibliothèque de validation de données toujours utilisée dans trois applications internes.
 
-STAGES
+STAGE
 Stagiaire en ingénierie logicielle - Hooli, Toulouse, France - Juin 2015 - Août 2015
 Entreprise de produits tech grand public
 - Livraison d'une API de paramètres d'appareils en Go, utilisée par tous les bêta-testeurs à la fin du stage.
@@ -42,7 +42,7 @@ pg-jobs - Créatrice et mainteneuse - 2020 - Présent
 - File de tâches open source pour Node.js sur PostgreSQL, avec plus de 2 000 étoiles et plus de 40 contributeurs.
 - Utilisée en production par plusieurs équipes paiement et SaaS pour exécuter leurs tâches de fond.
 
-ENGAGEMENT ASSOCIATIF
+ASSOCIATIONS
 Organisatrice - Lyon Backend Engineers Meetup - Janv 2021 - Présent
 - Organisation de rencontres mensuelles pour une communauté de 1 800 membres, avec la gestion des intervenants, des lieux et des sponsors.
 - Création d'une session de lightning talks qui a déjà offert une scène à plus de 30 nouveaux intervenants.

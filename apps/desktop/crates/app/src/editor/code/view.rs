@@ -215,24 +215,24 @@ impl Editor {
         let row = h_flex().flex_1().min_w_0().gap(px(6.0)).overflow_hidden();
         let icon = |name: &str, color| icons::icon(name).size(px(14.0)).text_color(color);
         let read = match &self.code.draft {
-            None => Some(&Ok(0)),
+            None => Some(&Ok(None)),
             Some(draft) => draft.read.as_ref(),
         };
         match read {
             None => row.child(words::PENDING),
-            Some(Ok(0)) => row
+            Some(Ok(None)) => row
                 .child(icon("check-circle-fill", cx.theme().link))
                 .child(words::VALID),
-            Some(Ok(count)) => row.child(icon("info", cx.theme().muted_foreground)).child(
+            Some(Ok(Some(note))) => row.child(icon("info", cx.theme().muted_foreground)).child(
                 div()
                     .id("code-left-out")
                     .min_w_0()
                     .truncate()
                     .tooltip({
-                        let words = SharedString::from(words::ignored(*count));
+                        let words = note.clone();
                         move |window, cx| Tooltip::new(words.clone()).build(window, cx)
                     })
-                    .child(words::ignored(*count)),
+                    .child(note.clone()),
             ),
             Some(Err(failure)) => {
                 let danger = cx.theme().danger;

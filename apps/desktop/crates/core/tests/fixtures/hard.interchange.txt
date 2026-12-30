@@ -48,7 +48,7 @@
   "sections": [
     {
       "type": "summary",
-      "title": "À propos",
+      "title": "Synthèse",
       "hidden": false,
       "body": "Text with \\* stars, \\[brackets\\], a \\\\ slash and **bold**  *italic*[***bold italic link***](https://example.com/a(b\\)c)\n\n\\- not a list\n\n1\\. not a list either\n\nunsafe stays text"
     },
@@ -69,7 +69,7 @@
     },
     {
       "type": "skills",
-      "title": "Skills",
+      "title": "Compétences",
       "hidden": false,
       "entries": [
         {
@@ -86,7 +86,7 @@
     },
     {
       "type": "experience",
-      "title": "Experience",
+      "title": "Expérience",
       "hidden": false,
       "entries": [
         {
@@ -120,7 +120,7 @@
     },
     {
       "type": "languages",
-      "title": "Languages",
+      "title": "Langues",
       "hidden": false,
       "entries": [
         {
@@ -133,7 +133,7 @@
     },
     {
       "type": "education",
-      "title": "Education",
+      "title": "Formation",
       "hidden": true,
       "entries": [
         {
@@ -148,13 +148,13 @@
     },
     {
       "type": "projects",
-      "title": "Projects",
+      "title": "Projets",
       "hidden": false,
       "entries": []
     },
     {
       "type": "organizations",
-      "title": "Organizations",
+      "title": "Associations",
       "hidden": false,
       "entries": []
     },

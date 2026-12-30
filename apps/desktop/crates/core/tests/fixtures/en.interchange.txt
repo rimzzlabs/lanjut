@@ -1,7 +1,7 @@
 {
   "format": "lanjut-resume",
   "version": 1,
-  "title": "Untitled resume",
+  "title": "Untitled résumé",
   "template": "awal",
   "language": "en",
   "showIcons": true,
@@ -153,7 +153,7 @@
     },
     {
       "type": "certifications",
-      "title": "Certifications",
+      "title": "Certificates",
       "hidden": false,
       "entries": [
         {

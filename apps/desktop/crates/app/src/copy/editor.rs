@@ -29,11 +29,11 @@ pub const PROFICIENCY: Word = Key("editor.skills.proficiency");
 pub const SHOW_PROFICIENCY: Word = Key("editor.skills.proficiencyLabel");
 pub const COLUMNS: Word = Key("editor.skills.columnsLabel");
 pub const UNKNOWN_SECTION: Word =
-    Own("This version of Lanjut cannot edit this section. It stays in the resume.");
+    Own("This version of Lanjut cannot edit this section. It stays in the résumé.");
 
 pub fn other_template(id: &str) -> String {
     format!(
-        "This resume uses the template “{id}”, which the desktop app cannot draw yet. The preview and the PDF use Awal. The resume keeps “{id}” until you pick another template."
+        "This résumé uses the template “{id}”, which the desktop app cannot draw yet. The preview and the PDF use Awal. The résumé keeps “{id}” until you pick another template."
     )
 }
 

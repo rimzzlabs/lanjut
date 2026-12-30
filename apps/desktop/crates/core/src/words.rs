@@ -170,7 +170,10 @@ impl Writer<'_> {
         let mut parts = inside.splitn(3, ',');
         let name = parts.next().unwrap_or_default().trim();
         let kind = parts.next().map(str::trim);
-        let Some(value) = self.value(name) else {
+        // A message that also speaks of letters asks which thing it means. Where
+        // the caller does not say, it is the résumé.
+        let which = || (kind == Some("select")).then(|| "resume".to_owned());
+        let Some(value) = self.value(name).or_else(which) else {
             self.push(&format!("{{{name}}}"));
             return;
         };
@@ -253,12 +256,14 @@ mod tests {
     fn a_message_takes_its_values_and_the_plural_of_the_language() {
         let count =
             |language, count: usize| fill_in(language, "profile.resumeCount", &[("count", &count)]);
-        assert_eq!(count("en", 0), "No resumes");
-        assert_eq!(count("en", 1), "1 resume");
-        assert_eq!(count("en", 12), "12 resumes");
+        assert_eq!(count("en", 0), "No résumés");
+        assert_eq!(count("en", 1), "1 résumé");
+        assert_eq!(count("en", 12), "12 résumés");
         assert!(count("id", 1).starts_with('1'));
         let one = fill_in("en", "conflict.changedTitle", &[("item", &"resume")]);
-        assert_eq!(one, "Another window changed this resume");
+        assert_eq!(one, "Another window changed this résumé");
+        let label = fill_in("en", "forms.rename.label", &[]);
+        assert_eq!(label, "Résumé label", "a message about a letter shows");
         assert_eq!(category("fr", "0"), "one");
         assert_eq!(category("de", "0"), "other");
     }

@@ -165,6 +165,17 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 - A row that is dropped outside its list can hold the tour of the editor back.
   The tour then starts later, and nothing is lost.
 
+## Cover letters
+
+The web app has them since #322. This app has none of it yet.
+
+| Flow                                                                   | State   | Note                                                                |
+| ---------------------------------------------------------------------- | ------- | ------------------------------------------------------------------- |
+| Letters of a résumé: write, rename, duplicate, delete, download        | missing |                                                                     |
+| The letter of a job in the tracker                                     | missing | A `letterId` that a file holds stays in it.                         |
+| Backup of version 4, which holds the letters                           | missing | The app refuses it as made by a newer version, and changes nothing. |
+| Fixed headings of the core sections, in each file and in the code mode | same    | A test compares the text with the web code.                         |
+
 ## Look, still open
 
 `MOTION.md` lists each page change and interaction with its motion.

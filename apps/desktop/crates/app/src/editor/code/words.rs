@@ -1,5 +1,6 @@
 //! The words of the code mode, as in `editor.code` of the web copy.
 
+use lanjut_core::code_edit::FixedHeading;
 use lanjut_core::words::fill;
 
 use crate::word::Word::{self, Key};
@@ -27,6 +28,14 @@ pub fn label(format: &str) -> String {
 
 pub fn more(count: usize) -> String {
     fill("editor.code.moreIssues", &[("count", &count)])
+}
+
+/// A title of the text that does not print.
+pub fn fixed(heading: &FixedHeading) -> String {
+    fill(
+        "editor.code.fixedHeading",
+        &[("title", &heading.title), ("heading", &heading.heading)],
+    )
 }
 
 pub fn ignored(count: usize) -> String {

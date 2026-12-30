@@ -1,8 +1,18 @@
 //! The search of the library. It forgives typing errors, and the closest
 //! title comes first.
 
+use unicode_normalization::UnicodeNormalization as _;
+use unicode_normalization::char::is_combining_mark;
+
 /// The share of the search that can be wrong before a title is left out.
 const TOLERANCE: f64 = 0.4;
+
+/// A text as a search compares it: no case and no accents, so "resume" finds
+/// "Résumé". Use it on the query and on the text.
+pub fn searchable(text: &str) -> String {
+    let letters = text.nfd().filter(|sign| !is_combining_mark(*sign));
+    letters.collect::<String>().to_lowercase()
+}
 
 /// The fewest changed letters that make `query` a part of `text`.
 pub fn distance(query: &str, text: &str) -> usize {
@@ -29,14 +39,14 @@ pub fn distance(query: &str, text: &str) -> usize {
     reason = "a search has few letters"
 )]
 pub fn ranked<T>(items: Vec<T>, query: &str, title: impl Fn(&T) -> &str) -> Vec<T> {
-    let query = query.trim().to_lowercase();
+    let query = searchable(query.trim());
     if query.is_empty() {
         return items;
     }
     let most = (query.chars().count() as f64 * TOLERANCE).floor() as usize;
     let mut found: Vec<_> = items
         .into_iter()
-        .map(|item| (distance(&query, &title(&item).to_lowercase()), item))
+        .map(|item| (distance(&query, &searchable(title(&item))), item))
         .filter(|(distance, _)| *distance <= most)
         .collect();
     found.sort_by_key(|(distance, _)| *distance);
@@ -57,6 +67,8 @@ mod tests {
         assert_eq!(find("nusre"), ["Nurse"]);
         assert!(find("plumber").is_empty());
         assert_eq!(find("").len(), 4);
+        let titles = vec!["Untitled Résumé"];
+        assert_eq!(ranked(titles, "resume", |title| title).len(), 1);
     }
 
     #[test]

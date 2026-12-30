@@ -1,7 +1,7 @@
 {
   "format": "lanjut-resume",
   "version": 1,
-  "title": "Untitled resume",
+  "title": "Untitled résumé",
   "template": "awal",
   "language": "pt",
   "showIcons": true,

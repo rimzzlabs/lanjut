@@ -131,6 +131,23 @@ fn an_edit_gives_the_resume_of_the_web_app() {
 }
 
 #[test]
+fn the_heading_of_a_core_section_is_fixed_and_the_edit_says_so() {
+    let resume = resume("en");
+    let text = code_text(&resume, CodeFormat::Markdown);
+    let edited = text.replacen("## Experience", "## Work {type=experience}", 1);
+    assert_ne!(edited, text);
+    let edit = apply_code(&resume, &edited, CodeFormat::Markdown).unwrap();
+    assert!(edit.resume.is_none(), "the title counts as a change");
+    let fixed = edit.fixed.unwrap();
+    assert_eq!(
+        (fixed.title.as_str(), fixed.heading),
+        ("Work", "Experience")
+    );
+    let edit = apply_code(&resume, &text, CodeFormat::Markdown).unwrap();
+    assert_eq!(edit.fixed, None);
+}
+
+#[test]
 fn a_hostile_text_never_hangs_or_panics() {
     let resume = resume("hard");
     let many = 100_000;

@@ -4,9 +4,11 @@
 use serde_json::{Map, Value};
 
 use crate::interchange::{ReadError, from_interchange, to_interchange, to_json};
+use crate::labels::labels;
 use crate::links::printed_links;
 use crate::model::{Entry, Resume, Section};
 use crate::registry::SectionKind;
+use crate::text::js_trim;
 use crate::yaml::{read_value, to_yaml};
 use crate::{resume_md, resume_md_read};
 
@@ -42,6 +44,31 @@ pub struct CodeEdit {
     /// The blocks of Markdown with no field in their section. They are left
     /// out, and the line under the code says how many there are.
     pub ignored: usize,
+    /// The first core section whose title in the text is not what prints.
+    pub fixed: Option<FixedHeading>,
+}
+
+/// A title that the text gives to a core section, and the heading that prints.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FixedHeading {
+    pub title: String,
+    pub heading: &'static str,
+}
+
+fn fixed_heading(document: &Value, language: &str) -> Option<FixedHeading> {
+    let sections = document["sections"].as_array().into_iter().flatten();
+    let mut core = sections.filter_map(|section| {
+        let kind = SectionKind::parse(section["type"].as_str()?)?;
+        let title = js_trim(section["title"].as_str()?);
+        let is_core = kind != SectionKind::Custom && !title.is_empty();
+        is_core.then(|| (title, labels(language).heading(kind)))
+    });
+    let same = |a: &str, b: &str| resume_md::normalize_label(a) == resume_md::normalize_label(b);
+    let (title, heading) = core.find(|(title, heading)| !same(title, heading))?;
+    Some(FixedHeading {
+        title: title.into(),
+        heading,
+    })
 }
 
 fn keep_entry_ids(entries: &mut [Entry], previous: &[Entry]) {
@@ -176,6 +203,11 @@ pub fn apply_code(resume: &Resume, text: &str, format: CodeFormat) -> Result<Cod
         keep_link_labels(&mut next, &base);
     }
     let next = merge(resume, next, &document);
+    let fixed = fixed_heading(&document, &next.language);
     let resume = (!same_content(&next, resume)).then_some(next);
-    Ok(CodeEdit { resume, ignored })
+    Ok(CodeEdit {
+        resume,
+        ignored,
+        fixed,
+    })
 }

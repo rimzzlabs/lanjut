@@ -155,17 +155,14 @@ fn body(kind: BlockKind, origin: Origin) -> Block {
     }
 }
 
-/// The heading of a section. A title that nobody changed prints in the
-/// document's language.
-fn heading_text(section: &Section, kind: SectionKind, words: &Labels) -> String {
+/// The heading of a section, on the page and in every text. Only a custom
+/// section has a title of its own. The stored title of another one can hold an
+/// old name, and nothing reads it.
+pub(crate) fn heading_text(section: &Section, kind: SectionKind, words: &Labels) -> String {
     if kind == SectionKind::Custom {
         return section.title.clone();
     }
-    let title = js_trim(&section.title);
-    if title.is_empty() || title == kind.default_title() {
-        return words.heading(kind).into();
-    }
-    title.into()
+    words.heading(kind).into()
 }
 
 /// The keys of an entry that print as its title, place, and link.

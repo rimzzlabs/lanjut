@@ -320,19 +320,34 @@ const application = {
   createdAt: WHEN,
   updatedAt: WHEN,
 };
-const backup = JSON.parse(
+const written = JSON.parse(
   profileBackupToJson(
     [
       {
         profile,
         resumes: [HARD_RESUME, SAMPLE_RESUMES.id],
+        letters: [],
         applications: [application],
       },
-      { profile: second, resumes: [], applications: [] },
+      { profile: second, resumes: [], letters: [], applications: [] },
     ],
     WHEN,
   ),
 );
+// The app reads and writes version 3, which has no cover letters.
+const backup = {
+  ...written,
+  version: 3,
+  profiles: written.profiles.map(
+    (item: { resumes: { letters: unknown }[] }) => ({
+      ...item,
+      resumes: item.resumes.map((resume) => ({
+        ...resume,
+        letters: undefined,
+      })),
+    }),
+  ),
+};
 writeJson(join(FIXTURES, "backup-v3.json"), backup);
 const v2Profiles = backup.profiles.map((item: { applications?: unknown }) => ({
   ...item,

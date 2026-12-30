@@ -144,6 +144,7 @@ const BACKUPS = [
       dated({ ...SAMPLE_RESUMES.zh, id: "r-zh" }),
       dated({ ...HARD_RESUME, id: "r-hard" }),
     ],
+    letters: [],
     applications: [
       withStage(job("a-1", "p-work"), "interview", LATER),
       job("a-2", "p-work"),
@@ -153,18 +154,20 @@ const BACKUPS = [
   {
     profile: dated(createProfile("Freelance", "p-fr")),
     resumes: [],
+    letters: [],
     applications: [],
   },
 ] as ReadonlyArray<ProfileBackup>;
 const stored = (resume: Resume) => ({ ...resume, profileId: "p-work" });
 const LOCALS = [
-  { profiles: [], resumes: [], applications: [] },
+  { profiles: [], resumes: [], letters: [], applications: [] },
   {
     profiles: [person],
     resumes: [
       { id: "r-en", updatedAt: AT },
       { id: "r-zh", updatedAt: "2025-01-01T00:00:00.000Z" },
     ],
+    letters: [],
     applications: [
       { id: "a-1", updatedAt: AT },
       { id: "a-2", updatedAt: LATER },
@@ -176,11 +179,13 @@ const LOCALS = [
       { ...BACKUPS[1].profile, name: "Empty", updatedAt: LATER },
     ],
     resumes: [],
+    letters: [],
     applications: [],
   },
   {
     profiles: [{ ...person, name: "Old", updatedAt: "2025-01-01T00:00:00Z" }],
     resumes: [],
+    letters: [],
     applications: [],
   },
 ];
@@ -191,7 +196,11 @@ writeLines("backup-write", [
       resumes: backup.resumes.map(stored),
     })),
     at: LATER,
-    file: profileBackupToJson(BACKUPS, LATER),
+    // The app writes version 3, which has no cover letters.
+    file: profileBackupToJson(BACKUPS, LATER)
+      .replace('"version":4', '"version":3')
+      .replaceAll('"letters":[],', "")
+      .replaceAll(',"letters":[]', ""),
     plans: LOCALS.map((local) => ({
       local,
       plans: planBackupImport(BACKUPS, local).map((plan) => ({

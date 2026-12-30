@@ -1,7 +1,7 @@
 {
   "format": "lanjut-resume",
   "version": 1,
-  "title": "Untitled resume",
+  "title": "Untitled résumé",
   "template": "awal",
   "language": "fr",
   "showIcons": true,
@@ -34,13 +34,13 @@
   "sections": [
     {
       "type": "summary",
-      "title": "Profil",
+      "title": "Synthèse",
       "hidden": false,
       "body": "Ingénieure logiciel avec **plus de 8 ans** d'expérience dans la conception de services web et d'applications fiables pour la fintech et le SaaS. Solide maîtrise de **TypeScript**, **Go** et PostgreSQL, avec un accent sur la *fiabilité des systèmes* et des résultats mesurables. À l'aise pour piloter des projets de bout en bout et accompagner des équipes."
     },
     {
       "type": "experience",
-      "title": "Expérience professionnelle",
+      "title": "Expérience",
       "hidden": false,
       "entries": [
         {
@@ -77,7 +77,7 @@
     },
     {
       "type": "internship",
-      "title": "Stages",
+      "title": "Stage",
       "hidden": false,
       "entries": [
         {
@@ -109,7 +109,7 @@
     },
     {
       "type": "organizations",
-      "title": "Engagement associatif",
+      "title": "Associations",
       "hidden": false,
       "entries": [
         {

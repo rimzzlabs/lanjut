@@ -120,7 +120,8 @@ mod tests {
         }
         let names = message.split('{').skip(1);
         let names = names.filter_map(|rest| rest.split(['}', ',']).next());
-        let is_name = |name: &&str| name.chars().all(|sign| sign.is_ascii_lowercase());
+        let is_name =
+            |name: &&str| !name.is_empty() && name.chars().all(|sign| sign.is_ascii_lowercase());
         names.filter(is_name).collect()
     }
 

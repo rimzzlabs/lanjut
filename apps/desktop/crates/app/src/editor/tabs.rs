@@ -16,6 +16,8 @@ use gpui_component::{
 
 use super::drag::TABS;
 use super::{Editor, EditorEvent, SaveState};
+use lanjut_core::search::searchable;
+
 use crate::copy::editor::tabs as text;
 use crate::menu::{self, ContextMenu, Row};
 use crate::popup::Popup;
@@ -60,14 +62,14 @@ impl Tabs {
     /// What the list shows: the résumés without a tab, or every one that
     /// matches a search.
     pub(super) fn listed(&self, query: &str) -> Vec<&SavedResume> {
-        let query = query.trim().to_lowercase();
+        let query = searchable(query.trim());
         self.saved
             .iter()
             .filter(|resume| {
                 if query.is_empty() {
                     !self.is_open(&resume.id)
                 } else {
-                    resume.title.to_lowercase().contains(&query)
+                    searchable(&resume.title).contains(&query)
                 }
             })
             .collect()
