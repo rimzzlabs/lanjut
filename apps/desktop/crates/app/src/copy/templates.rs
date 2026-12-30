@@ -4,6 +4,7 @@ use lanjut_core::fonts::CATALOG;
 use lanjut_core::presets::{Field, Preset};
 use lanjut_core::words::{self, fill, message};
 
+use crate::bar::Says;
 use crate::word::Word::{self, Key};
 
 pub const FIELD: Word = Key("platform.templates.fieldLabel");
@@ -14,16 +15,16 @@ pub const WITH: Word = Key("platform.templates.previewWith");
 pub const IN_USE: Word = Key("platform.templates.inUse");
 pub const SAMPLE: Word = Key("forms.create.sourceSample");
 
-pub fn use_it(name: &str) -> String {
-    fill("platform.templates.use", &[("name", &name)])
+pub fn use_it(name: &str) -> Says {
+    Says::fill("platform.templates.use", &[("name", &name)])
 }
 
-pub fn apply_to(title: &str) -> String {
-    fill("platform.templates.applyTo", &[("title", &title)])
+pub fn apply_to(title: &str) -> Says {
+    Says::fill("platform.templates.applyTo", &[("title", &title)])
 }
 
-pub fn open(title: &str) -> String {
-    fill("platform.grid.open", &[("title", &title)])
+pub fn open(title: &str) -> Says {
+    Says::fill("platform.grid.open", &[("title", &title)])
 }
 
 pub fn preview_of(name: &str) -> String {

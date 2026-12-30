@@ -12,6 +12,7 @@ use gpui_component::{
 };
 
 use super::Editor;
+use crate::bar;
 use crate::copy::editor as text;
 use crate::grab::{self, End, Start};
 use crate::mark::{At, Mark, Shape};
@@ -141,12 +142,13 @@ impl Editor {
                     .items_center()
                     .justify_center()
                     .cursor_pointer()
+                    .children(bar::note(&tab.label().into(), (0.0, 0.0), cx))
                     .text_size(px(14.0))
                     .font_weight(gpui::FontWeight::MEDIUM)
                     .text_color(if on { ink } else { cx.theme().muted_foreground })
                     .child(crate::glow::glow("glow", ink.opacity(0.04)))
                     .focus_visible(|this| this.bg(ink.opacity(0.08)))
-                    .child(tab.label())
+                    .child(bar::Says::from(tab.label()).shown)
                     .children(on.then(|| at.here(tab as usize)))
                     .on_click(cx.listener(move |this, _, _, cx| this.show_tab(tab, cx)))
             }))

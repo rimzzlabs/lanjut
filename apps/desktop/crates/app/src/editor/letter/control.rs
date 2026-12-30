@@ -12,6 +12,7 @@ use lanjut_core::words::fill;
 
 use super::super::{Editor, EditorEvent};
 use super::{LetterAct, LetterRow};
+use crate::bar::{self, Says};
 use crate::copy::{letter as text, library};
 use crate::menu::{self, Menu, Row, Tool};
 use crate::ui::{self, Look};
@@ -39,6 +40,14 @@ fn label(icon: &str, name: SharedString, caret: bool, cx: &App) -> gpui::Div {
                     .text_color(cx.theme().muted_foreground),
             )
         })
+}
+
+/// What the control shows for a name. A letter without a name of its own has
+/// words of the app, and the person's own words stay.
+fn short(name: &str) -> SharedString {
+    let words = [text::ADD, text::RESUME, text::TITLE];
+    let known = words.into_iter().find(|word| **word == *name);
+    known.map_or_else(|| name.to_owned().into(), |word| Says::from(word).shown)
 }
 
 impl Editor {
@@ -154,15 +163,15 @@ impl Editor {
     ) -> AnyElement {
         let has_letters = !self.letters.rows.is_empty() || self.shows_letter();
         let (icon, name): (_, SharedString) = match (has_letters, self.shows_letter()) {
-            (false, _) => (LETTER_ICON, text::ADD.into()),
-            (true, false) => (RESUME_ICON, text::RESUME.into()),
-            (true, true) => (LETTER_ICON, self.letter_name().into()),
+            (false, _) => (LETTER_ICON, short(&text::ADD)),
+            (true, false) => (RESUME_ICON, short(&text::RESUME)),
+            (true, true) => (LETTER_ICON, short(&self.letter_name())),
         };
         let mut names = vec![(icon, name.clone())];
         if has_letters {
-            names.push((RESUME_ICON, text::RESUME.into()));
+            names.push((RESUME_ICON, short(&text::RESUME)));
             let rows = self.letters.rows.iter();
-            names.extend(rows.map(|row| (LETTER_ICON, self.name_of(row).into())));
+            names.extend(rows.map(|row| (LETTER_ICON, short(&self.name_of(row)))));
         }
         names.sort();
         names.dedup();
@@ -186,9 +195,17 @@ impl Editor {
             .max_w(px(WIDEST - 9.0))
             .rounded(px(8.0))
             .child(label(icon, name.clone(), has_letters, cx).opacity(shown));
+        let whole: SharedString = match (has_letters, self.shows_letter()) {
+            (false, _) => text::ADD.into(),
+            (true, false) => text::RESUME.into(),
+            (true, true) => self.letter_name().into(),
+        };
+        let button = button
+            .children(bar::note(&"document".into(), (8.0, 8.0), cx))
+            .when(whole != name, |this| this.tooltip(whole.clone()));
         let control = if has_letters {
             let editor = cx.entity();
-            let button = button.accessibility_label(format!("{}: {name}", text::LABEL));
+            let button = button.accessibility_label(format!("{}: {whole}", text::LABEL));
             Menu::new("document-menu", button, move |cx| {
                 editor.read(cx).document_rows(editor.downgrade())
             })
@@ -197,7 +214,7 @@ impl Editor {
             .into_any_element()
         } else {
             ui::enabled(button, !self.is_frozen())
-                .accessibility_label(name)
+                .accessibility_label(whole)
                 .on_click(cx.listener(|_, _, _, cx| {
                     cx.emit(EditorEvent::Letter(LetterAct::New));
                 }))

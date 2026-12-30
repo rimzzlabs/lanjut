@@ -26,6 +26,7 @@ use lanjut_core::store::{Library, RemovedLetters, SaveError, Store};
 use lanjut_core::templates::Template;
 
 use crate::asks;
+use crate::bar;
 use crate::copy::{self, library as text};
 use crate::leaving::Leaving;
 use crate::toast;
@@ -395,11 +396,11 @@ impl LibraryView {
                 ))
                 .on_ok(move |_, _, cx| confirm(cx))
                 .button(
-                    ui::labeled("cancel", Look::Outline, "x", copy::create::CANCEL, cx)
+                    bar::labeled("cancel", Look::Outline, "x", copy::create::CANCEL, cx)
                         .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
                 .button(
-                    ui::labeled(
+                    bar::labeled(
                         "confirm",
                         Look::Primary,
                         "floppy-disk",
@@ -467,11 +468,11 @@ impl LibraryView {
                 text::delete_body(title, letters),
             )
             .button(
-                ui::plain("cancel", Look::Outline, copy::create::CANCEL, cx)
+                bar::plain("cancel", Look::Outline, copy::create::CANCEL, cx)
                     .on_click(|_, window, cx| window.close_dialog(cx)),
             )
             .button(
-                ui::plain("delete", Look::Danger, text::DELETE, cx).on_click(
+                bar::plain("delete", Look::Danger, text::DELETE, cx).on_click(
                     move |_, window, cx| {
                         window.close_dialog(cx);
                         view.update(cx, |view, cx| view.delete(&resume, window, cx));

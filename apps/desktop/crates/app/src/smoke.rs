@@ -2,6 +2,7 @@
 //! draws the library and the editor with sample résumés, edits, saves, and
 //! exports. It works in a folder of its own, never on the person's data.
 
+mod bars;
 mod browsing;
 mod buttons;
 mod changes;
@@ -93,7 +94,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 35] = [
+const PARTS: [&str; 36] = [
     "pages",
     "editor",
     "profiles",
@@ -129,6 +130,7 @@ const PARTS: [&str; 35] = [
     "drags",
     "glides",
     "toasts",
+    "bars",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -319,6 +321,7 @@ impl Smoke {
             "glides" => self.glides_all(cx).await,
             "toasts" => self.toasts_part(cx).await,
             "words" => self.words(cx).await,
+            "bars" => self.bars(cx).await,
             "code" => {
                 self.open_sample(cx).await?;
                 self.code_mode(cx).await

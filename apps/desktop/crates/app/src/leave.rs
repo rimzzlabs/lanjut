@@ -11,6 +11,7 @@ use gpui::{
 use gpui_component::{WindowExt as _, alert::Alert};
 
 use crate::asks;
+use crate::bar;
 use crate::conflict::{self, Choice, Kind};
 use crate::copy::{conflict as versions, leave as text};
 use crate::editor::letter::DocumentKind;
@@ -77,12 +78,12 @@ fn ask(
             ask = ask.child(Alert::error("save-failed", text::save_failed(kind.item())));
         }
         ask = ask.button(
-            ui::plain("stay", Look::Outline, words.stay, cx)
+            bar::plain("stay", Look::Outline, words.stay, cx)
                 .on_click(|_, window, cx| window.close_dialog(cx)),
         );
         if unsaved.is_some() {
             let go = go.clone();
-            ask = ask.button(ui::plain("drop", Look::Danger, words.drop, cx).on_click(
+            ask = ask.button(bar::plain("drop", Look::Danger, words.drop, cx).on_click(
                 move |_, window, cx| {
                     window.close_dialog(cx);
                     go(window, cx);
@@ -96,7 +97,7 @@ fn ask(
             } else {
                 words.leave
             };
-            ask = ask.button(ui::plain("save", Look::Primary, label, cx).on_click(
+            ask = ask.button(bar::plain("save", Look::Primary, label, cx).on_click(
                 move |_, window, cx| {
                     if editor.update(cx, |editor, cx| editor.save_one(kind, cx)) {
                         window.close_dialog(cx);
@@ -246,7 +247,7 @@ impl Workspace {
                         cx.notify();
                     });
                 })
-                .trigger(ui::small(ui::labeled(
+                .trigger(ui::small(bar::labeled(
                     "not-saved-button",
                     Look::Danger,
                     "warning",

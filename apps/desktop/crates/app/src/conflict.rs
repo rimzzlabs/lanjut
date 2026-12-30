@@ -7,8 +7,9 @@ use gpui::{App, Window};
 use gpui_component::WindowExt as _;
 
 use crate::asks;
+use crate::bar;
 use crate::copy::conflict as text;
-use crate::ui::{self, Look};
+use crate::ui::Look;
 
 /// What a button of the dialog does.
 pub type Act = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -47,7 +48,7 @@ pub fn ask(
                 Look::Primary
             };
             let act = choice.act.clone();
-            ask = ask.button(ui::plain(choice.label, look, choice.label, cx).on_click(
+            ask = ask.button(bar::plain(choice.label, look, choice.label, cx).on_click(
                 move |_, window, cx| {
                     window.close_dialog(cx);
                     act(window, cx);

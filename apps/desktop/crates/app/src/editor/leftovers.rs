@@ -6,6 +6,7 @@ use gpui_component::{ActiveTheme as _, WindowExt as _, h_flex, v_flex};
 
 use super::Editor;
 use crate::asks;
+use crate::bar;
 use crate::copy::editor::leftovers as text;
 use crate::files;
 use crate::toast;
@@ -122,11 +123,11 @@ impl Editor {
                 .hint(text::DESCRIPTION)
                 .child(v_flex().gap(px(8.0)).children(rows))
                 .button(
-                    ui::plain("close-leftovers", Look::Outline, text::CLOSE, cx)
+                    bar::plain("close-leftovers", Look::Outline, text::CLOSE, cx)
                         .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
                 .button(
-                    ui::plain("dismiss-leftovers", Look::Danger, text::DISMISS, cx).on_click(
+                    bar::plain("dismiss-leftovers", Look::Danger, text::DISMISS, cx).on_click(
                         move |_, window, cx| {
                             editor
                                 .update(cx, |editor, cx| {

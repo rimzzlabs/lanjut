@@ -3,6 +3,7 @@
 use lanjut_core::backup_plan::ImportPlan;
 use lanjut_core::words::fill;
 
+use crate::bar::Says;
 use crate::word::Word::{self, Key, Own};
 
 pub const NEW: Word = Key("profile.newTitle");
@@ -87,20 +88,20 @@ pub fn delete_move(count: usize) -> String {
     fill("profile.delete.move", &[("count", &count)])
 }
 
-pub fn delete_action(count: usize) -> String {
-    fill("profile.delete.action", &[("count", &count)])
+pub fn delete_action(count: usize) -> Says {
+    Says::fill("profile.delete.action", &[("count", &count)])
 }
 
-pub fn download(count: usize) -> String {
-    fill("profile.export.download", &[("count", &count)])
+pub fn download(count: usize) -> Says {
+    Says::fill("profile.export.download", &[("count", &count)])
 }
 
 pub fn restore_title(count: usize) -> String {
     fill("profile.restore.title", &[("count", &count)])
 }
 
-pub fn restore_action(count: usize) -> String {
-    fill("profile.restore.confirm", &[("count", &count)])
+pub fn restore_action(count: usize) -> Says {
+    Says::fill("profile.restore.confirm", &[("count", &count)])
 }
 
 pub fn restored(names: &[String]) -> String {

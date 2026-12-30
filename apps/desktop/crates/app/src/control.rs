@@ -6,16 +6,17 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, Context, DispatchPhase, ElementId, Entity, FocusHandle, Hsla,
-    InteractiveElement, Interactivity, IntoElement, MouseExitEvent, MouseMoveEvent, ParentElement,
-    RenderOnce, ScrollEvent, SharedString, StyleRefinement, Styled, Window, canvas,
-    linear_color_stop, linear_gradient, px,
+    AbsoluteLength, AnyElement, App, ClickEvent, Context, DefiniteLength, DispatchPhase, ElementId,
+    Entity, FocusHandle, Hsla, InteractiveElement, Interactivity, IntoElement, MouseExitEvent,
+    MouseMoveEvent, ParentElement, RenderOnce, ScrollEvent, SharedString, StyleRefinement, Styled,
+    Window, canvas, linear_color_stop, linear_gradient, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable, Selectable as _,
     button::{Button, ButtonCustomVariant, ButtonVariants as _},
 };
 
+use crate::bar::{self, Text};
 use crate::ui::Look;
 use crate::{motion, theme};
 
@@ -29,6 +30,7 @@ pub struct Control {
     /// It opens something over the page, and stays where it is when pressed.
     is_steady: bool,
     is_quiet: bool,
+    says: Option<Text>,
 }
 
 impl Control {
@@ -42,6 +44,7 @@ impl Control {
             is_open: false,
             is_steady: false,
             is_quiet: false,
+            says: None,
         }
     }
 
@@ -68,6 +71,14 @@ impl Control {
 
     pub fn track_focus(self, focus: &FocusHandle) -> Self {
         self.with(|button| button.track_focus(focus))
+    }
+
+    /// It stands in a bar and says this. When it does not show the whole word,
+    /// its tooltip has it.
+    pub fn says(mut self, text: Text) -> Self {
+        let full = text.says.full.clone();
+        self.says = Some(text);
+        self.accessibility_label(full)
     }
 
     /// Its text is muted, and only the pointer gives it its full color.
@@ -181,8 +192,10 @@ fn leaves(here: Rc<Cell<bool>>, hovered: Entity<bool>) -> impl IntoElement {
 
 impl RenderOnce for Control {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let hidden = self.says.as_ref().and_then(|text| text.hidden(window));
         let hovered = window.use_keyed_state((self.id.clone(), "hovered"), cx, |_, _| false);
         let on = !self.is_off && (self.is_open || *hovered.read(cx));
+        let id = self.id.clone();
         let key = (self.id, "hover");
         let share = motion::fade(key, on, motion::TOUCH, window, cx);
         let (mut ink, ground, under) = colors(self.look, cx);
@@ -190,6 +203,13 @@ impl RenderOnce for Control {
             ink = theme::mixed(cx.theme().muted_foreground, ink, share);
         }
         let mut button = self.button;
+        let padding = &button.style().padding;
+        let side = |side: &Option<DefiniteLength>| match side {
+            Some(DefiniteLength::Absolute(AbsoluteLength::Pixels(side))) => f32::from(*side),
+            _ => 0.0,
+        };
+        let sides = (side(&padding.left), side(&padding.right));
+        let noted = self.says.as_ref().and_then(|_| bar::note(&id, sides, cx));
         // The ground that the caller chose, if there is one.
         let own = button.style().background.as_ref();
         let own = own.and_then(gpui::Fill::color).and_then(|it| it.as_solid());
@@ -234,5 +254,7 @@ impl RenderOnce for Control {
                 }
             })
             .child(away)
+            .children(noted)
+            .when_some(hidden, Button::tooltip)
     }
 }

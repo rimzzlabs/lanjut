@@ -17,6 +17,7 @@ use lanjut_core::job_match::{ApplicationMatch, MatchReport, Term};
 
 use super::form::{ApplicationSheet, Closing, Tab};
 use super::{card, stage_icon, stage_icon_on};
+use crate::bar;
 use crate::copy::tracker as text;
 use crate::library::shown_title;
 use crate::mark::{At, Mark, Shape};
@@ -454,6 +455,7 @@ impl Render for ApplicationSheet {
             Tab::Notes => div().child(self.long_field(FormField::Notes, text::NOTES, cx)),
         };
         let foot = (!self.is_new()).then(|| {
+            let delete = bar::Text::new(text::DELETE, bar::ICON);
             h_flex()
                 .flex_none()
                 .p(px(16.0))
@@ -461,12 +463,12 @@ impl Render for ApplicationSheet {
                 .border_color(cx.theme().border)
                 .child(
                     ui::button("delete-application", Look::Ghost, cx)
-                        .accessibility_label(text::DELETE)
+                        .says(delete.clone())
                         .child(
                             ui::content()
                                 .text_color(cx.theme().danger)
                                 .child(icons::icon("trash").text_color(cx.theme().danger))
-                                .child(text::DELETE),
+                                .child(delete),
                         )
                         .on_click(cx.listener(|this, _, window, cx| this.delete(window, cx))),
                 )

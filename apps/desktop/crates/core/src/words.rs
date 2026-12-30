@@ -92,13 +92,23 @@ pub fn pieces(key: &'static str, values: &[Value]) -> Vec<Piece> {
 }
 
 pub fn pieces_in(language: &str, key: &'static str, values: &[Value]) -> Vec<Piece> {
+    pieces_of(language, word_in(language, key), values)
+}
+
+/// A message that is not in the files of the web, with its values.
+pub fn fill_message(language: &str, message: &str, values: &[Value]) -> String {
+    let parts = pieces_of(language, message, values);
+    parts.into_iter().map(|part| part.text).collect()
+}
+
+fn pieces_of(language: &str, message: &str, values: &[Value]) -> Vec<Piece> {
     let mut writer = Writer {
         language,
         values,
         tag: None,
         out: Vec::new(),
     };
-    writer.write(word_in(language, key), None);
+    writer.write(message, None);
     writer.out
 }
 

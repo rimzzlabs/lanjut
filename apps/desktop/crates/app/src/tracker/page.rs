@@ -16,6 +16,7 @@ use gpui_component::{
 use lanjut_core::application::{Application, Stage, count_at, filtered};
 
 use super::{card, stage_icon};
+use crate::bar;
 use crate::copy::tracker as text;
 use crate::leaving::{Leaving, fades};
 use crate::library::{LibraryView, shown_title};
@@ -87,7 +88,10 @@ impl TrackerView {
 
     fn stage_menu(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let name = self.stage.map_or(text::ALL, text::stage);
-        let button = ui::labeled("stage", Look::Outline, "funnel-simple", name, cx);
+        // It is as wide as its choice, also in English.
+        let choices = std::iter::once(text::ALL).chain(Stage::ALL.map(text::stage));
+        let says = bar::Says::from(name).among(choices);
+        let button = bar::labeled("stage", Look::Outline, "funnel-simple", says, cx);
         let view = cx.entity();
         let rows = move |cx: &App| {
             let this = view.read(cx);
@@ -131,7 +135,7 @@ impl TrackerView {
             )
             .child(self.stage_menu(cx))
             .child(
-                ui::labeled("new-application", Look::Primary, "plus", text::NEW, cx)
+                bar::labeled("new-application", Look::Primary, "plus", text::NEW, cx)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(TrackerEvent::Open(None)))),
             )
     }

@@ -18,6 +18,7 @@ use gpui_component::{
 
 use super::colors::Kind;
 use super::{Developer, FORMATS, View, format_name, words};
+use crate::bar;
 use crate::editor::Editor;
 use crate::menu::{self, Menu};
 use crate::ui::{self, Look};
@@ -81,14 +82,15 @@ fn switch<T: Copy + PartialEq + 'static>(
         .map(|(index, choice)| {
             let on = choice.value == current;
             let value = choice.value;
+            let says = bar::Text::new(choice.label, 20.0).size(12.0);
             let shown = match choice.icon {
                 Some(name) => icons::icon(name)
                     .text_color(if on { cx.theme().foreground } else { quiet })
                     .into_any_element(),
-                None => div().child(choice.label).into_any_element(),
+                None => says.clone().into_any_element(),
             };
             ui::button((id, index), Look::Ghost, cx)
-                .accessibility_label(choice.label)
+                .says(says)
                 .when(choice.icon.is_some(), |this| this.tooltip(choice.label))
                 .child(
                     ui::content()

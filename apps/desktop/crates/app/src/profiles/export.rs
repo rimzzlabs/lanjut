@@ -8,6 +8,7 @@ use gpui_component::{WindowExt as _, h_flex, v_flex};
 
 use super::pick::{self, Pick};
 use crate::asks;
+use crate::bar;
 use crate::copy::{self, profiles as text};
 use crate::library::LibraryView;
 use crate::ui::{self, Look};
@@ -96,10 +97,10 @@ impl Render for ExportForm {
                 })
                 .child(pick::boxed("export-list", rows, cx)),
         );
-        let cancel = ui::plain("cancel", Look::Outline, text::CANCEL, cx)
+        let cancel = bar::plain("cancel", Look::Outline, text::CANCEL, cx)
             .on_click(|_, window, cx| window.close_dialog(cx));
         let go = ui::enabled(
-            ui::labeled(
+            bar::labeled(
                 "export",
                 Look::Primary,
                 "download-simple",
