@@ -11,10 +11,10 @@ use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::scene::Scene;
 
 use crate::flight::{self, Place, Skin};
+use crate::over::Over;
 use crate::sheet::sheet;
 use crate::{icons, theme, ui};
 
-const GROUP: &str = "tile";
 const CORNER: f32 = 9.6;
 
 /// The sheet while its page is not drawn yet: white paper with faint lines.
@@ -64,38 +64,15 @@ pub fn tile_at(
         || waiting(cx).relative(),
         |scene| sheet(Some(scene), px(CORNER).into(), cx),
     );
-    let ring = div()
-        .absolute()
-        .top(px(-6.0))
-        .bottom(px(-6.0))
-        .left(px(-6.0))
-        .right(px(-6.0))
-        .rounded(px(CORNER + 5.0))
-        .border_2()
-        .border_color(cx.theme().primary);
+    let edge = ui::ring(edge.opacity(if dark { 0.1 } else { 0.05 }));
     let shadows = vec![
-        ui::ring(edge.opacity(if dark { 0.1 } else { 0.05 })),
+        edge.clone(),
         ui::shadow(1.0, 2.0, 0.0, 0.06),
         ui::shadow(8.0, 20.0, -10.0, 0.25),
     ];
     let away = place
         .as_ref()
         .is_some_and(|place| flight::is_away(place, cx));
-    let paper = div()
-        .relative()
-        .w_full()
-        .rounded(px(CORNER))
-        .shadow(shadows.clone())
-        .group_hover(GROUP, |this| {
-            this.top(px(-2.0)).shadow(vec![
-                ui::ring(edge.opacity(if dark { 0.1 } else { 0.05 })),
-                ui::shadow(2.0, 4.0, 0.0, 0.06),
-                ui::shadow(14.0, 28.0, -12.0, 0.32),
-            ])
-        })
-        .child(sheet.rounded(px(CORNER)))
-        .when(on, |this| this.child(ring))
-        .when(away, |this| this.opacity(0.0));
     let spot = place.map(|place| {
         let skin = Skin {
             radius: CORNER,
@@ -104,41 +81,70 @@ pub fn tile_at(
         };
         flight::spot(place, skin)
     });
-    let paper = div().relative().w_full().child(paper).children(spot);
-    let ink = if on {
-        cx.theme().foreground
-    } else {
-        cx.theme().muted_foreground
-    };
-    let foreground = cx.theme().foreground;
     let name = name.into();
+    let label = name.clone();
+    let face = Over::new(move |share, cx| {
+        let between = |rest: f32, over: f32| (over - rest).mul_add(share, rest);
+        let theme = cx.theme();
+        let lift = if cx.reduce_motion() { 0.0 } else { share };
+        let ring = div()
+            .absolute()
+            .top(px(-6.0))
+            .bottom(px(-6.0))
+            .left(px(-6.0))
+            .right(px(-6.0))
+            .rounded(px(CORNER + 5.0))
+            .border_2()
+            .border_color(theme.primary);
+        let paper = div()
+            .relative()
+            .top(px(-2.0 * lift))
+            .w_full()
+            .rounded(px(CORNER))
+            .shadow(vec![
+                edge,
+                ui::shadow(between(1.0, 2.0), between(2.0, 4.0), 0.0, 0.06),
+                ui::shadow(
+                    between(8.0, 14.0),
+                    between(20.0, 28.0),
+                    between(-10.0, -12.0),
+                    between(0.25, 0.32),
+                ),
+            ])
+            .child(sheet.rounded(px(CORNER)))
+            .when(on, |this| this.child(ring))
+            .when(away, |this| this.opacity(0.0));
+        let ink = if on { 1.0 } else { share };
+        let ink = theme::mixed(theme.muted_foreground, theme.foreground, ink);
+        v_flex()
+            .w_full()
+            .gap(px(10.0))
+            .child(div().relative().w_full().child(paper).children(spot))
+            .child(
+                h_flex()
+                    .px(px(2.0))
+                    .gap(px(6.0))
+                    .text_size(px(14.0))
+                    .line_height(px(20.0))
+                    .font_weight(gpui::FontWeight::MEDIUM)
+                    .text_color(ink)
+                    .child(div().min_w_0().truncate().child(label))
+                    .when(on, |this| {
+                        this.child(icons::icon("check-circle-fill").text_color(theme.link))
+                    }),
+            )
+    });
     v_flex()
         .id(id)
-        .group(GROUP)
         .role(if chosen.is_some() {
             gpui::Role::RadioButton
         } else {
             gpui::Role::Button
         })
-        .aria_label(name.clone())
+        .aria_label(name)
         .when_some(chosen, |this, on| this.aria_selected(on))
         .w_full()
-        .gap(px(10.0))
         .rounded(px(ui::RADIUS_MD))
         .cursor_pointer()
-        .child(paper)
-        .child(
-            h_flex()
-                .px(px(2.0))
-                .gap(px(6.0))
-                .text_size(px(14.0))
-                .line_height(px(20.0))
-                .font_weight(gpui::FontWeight::MEDIUM)
-                .text_color(ink)
-                .group_hover(GROUP, |this| this.text_color(foreground))
-                .child(div().min_w_0().truncate().child(name))
-                .when(on, |this| {
-                    this.child(icons::icon("check-circle-fill").text_color(cx.theme().link))
-                }),
-        )
+        .child(face)
 }

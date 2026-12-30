@@ -7,9 +7,9 @@ use std::rc::Rc;
 
 use gpui::{
     AbsoluteLength, AnyElement, App, ClickEvent, Context, DefiniteLength, DispatchPhase, ElementId,
-    Entity, FocusHandle, Hsla, InteractiveElement, Interactivity, IntoElement, MouseExitEvent,
-    MouseMoveEvent, ParentElement, RenderOnce, ScrollEvent, SharedString, StyleRefinement, Styled,
-    Window, canvas, linear_color_stop, linear_gradient, px,
+    Entity, FocusHandle, Hsla, InteractiveElement, Interactivity, IntoElement, MouseButton,
+    MouseExitEvent, MouseMoveEvent, ParentElement, RenderOnce, ScrollEvent, SharedString,
+    StyleRefinement, Styled, Window, canvas, linear_color_stop, linear_gradient, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable, FocusableExt, Selectable as _,
@@ -66,6 +66,18 @@ impl Control {
 
     pub fn on_click(self, act: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.with(|button| button.on_click(act))
+    }
+
+    /// Acts as the left button of the mouse goes down.
+    pub fn on_press(self, act: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        let is_off = self.is_off;
+        self.with(|button| {
+            button.capture_any_mouse_down(move |event, window, cx| {
+                if event.button == MouseButton::Left && !is_off {
+                    act(window, cx);
+                }
+            })
+        })
     }
 
     pub fn tooltip(self, text: impl Into<SharedString>) -> Self {
@@ -180,7 +192,7 @@ fn colors(look: Look, cx: &App) -> (Hsla, Hsla, Hsla) {
     }
 }
 
-fn note(on: bool) -> impl FnOnce(&mut bool, &mut Context<bool>) {
+pub(crate) fn note(on: bool) -> impl FnOnce(&mut bool, &mut Context<bool>) {
     move |hovered, cx| {
         *hovered = on;
         cx.notify();
@@ -190,7 +202,7 @@ fn note(on: bool) -> impl FnOnce(&mut bool, &mut Context<bool>) {
 /// Hears that the pointer is no longer over the button. The tooltip has the
 /// one listener that a button can have for this, so each move is first taken
 /// as one beside the button, until the button says that it is on it.
-fn leaves(here: Rc<Cell<bool>>, hovered: Entity<bool>) -> impl IntoElement {
+pub(crate) fn leaves(here: Rc<Cell<bool>>, hovered: Entity<bool>) -> impl IntoElement {
     canvas(
         |_, _, _| {},
         move |_, (), window, cx| {

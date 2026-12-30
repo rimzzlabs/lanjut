@@ -310,13 +310,15 @@ impl Editor {
                 this.child(self.custom_menu(section, cx))
             })
             .child(
-                ui::icon_button("visibility", icon, label, 32.0, cx).on_click(cx.listener(
-                    move |this, _, window, cx| {
+                // The eye stays soft under the pointer. Only its ground comes.
+                ui::icon_button("visibility", icon, label, 32.0, cx)
+                    .quiet()
+                    .inked(cx.theme().muted_foreground)
+                    .on_click(cx.listener(move |this, _, window, cx| {
                         this.change(window, cx, |resume| {
                             edit::set_hidden(resume, &id, !hidden);
                         });
-                    },
-                )),
+                    })),
             );
         // The sign that the row moves, in the place of the icon, and the way in
         // for the keyboard. It lies under the head, which has the pointer.

@@ -63,6 +63,52 @@ impl Smoke {
         })
     }
 
+    /// The menu is there as the button of the mouse goes down. The person goes
+    /// on to a row, and lets go there. A short click leaves it open.
+    async fn press_and_let_go(&self, end: &str, cx: &mut AsyncApp) -> Check {
+        let is_list = |smoke: &Self, cx: &mut AsyncApp| {
+            smoke.update(cx, |workspace, _, cx| {
+                workspace.read(cx).library.read(cx).list
+            })
+        };
+        let to = |smoke: &Self, x: f32, y: f32, cx: &mut AsyncApp| {
+            smoke.update(cx, |_, window, cx| {
+                window.dispatch_event(moved(gpui::point(px(x), px(y)), true), cx);
+            })
+        };
+        let (_, x, y) = LIBRARY[4];
+        let at = gpui::point(px(x), px(y));
+        for row in [199.0, 231.0, 199.0] {
+            let was = is_list(self, cx)?;
+            self.update(cx, |_, window, cx| {
+                window.dispatch_event(moved(at, false), cx);
+                window.dispatch_event(press(at), cx);
+            })?;
+            cx.background_executor().timer(ANIMATION).await;
+            self.rest(cx).await?;
+            to(self, 1200.0, 199.0, cx)?;
+            self.rest(cx).await?;
+            to(self, 1080.0, row, cx)?;
+            self.rest(cx).await?;
+            self.draw(&format!("press-menu-{end}"), cx).await?;
+            ensure(
+                is_list(self, cx)? == was,
+                "a row acts before the button is up",
+            )?;
+            self.update(cx, |_, window, cx| {
+                window.dispatch_event(release(gpui::point(px(1080.0), px(row))), cx);
+            })?;
+            self.rest(cx).await?;
+            ensure(
+                is_list(self, cx)? == (row > 200.0),
+                "the row where the button came up did nothing",
+            )?;
+            self.key("escape", cx).await?;
+            self.rest(cx).await?;
+        }
+        Ok(())
+    }
+
     async fn under(&self, page: &str, spots: &[Spot], end: &str, cx: &mut AsyncApp) -> Check {
         // A hidden window draws the page that just came only when it is told to.
         self.settled(cx).await?;
@@ -87,8 +133,10 @@ impl Smoke {
             })?;
             cx.background_executor().timer(ANIMATION).await;
             self.under("library", &LIBRARY, end, cx).await?;
+            self.press_and_let_go(end, cx).await?;
             for (name, x, y) in [LIBRARY[4], LIBRARY[5], LIBRARY[6]] {
                 self.held(&format!("press-{name}-{end}"), x, y, cx).await?;
+                self.key("escape", cx).await?;
             }
             self.click_at(1404.0, 50.0, cx)?;
             cx.background_executor().timer(ANIMATION).await;

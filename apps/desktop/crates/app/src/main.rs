@@ -44,6 +44,7 @@ mod moving;
 mod narrow;
 mod notice;
 mod open_tabs;
+mod over;
 mod page;
 mod pages;
 mod panels;
