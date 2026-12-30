@@ -400,7 +400,8 @@ impl Render for LibraryView {
             .id("library")
             .size_full()
             // A backup drops on a device with nothing saved, as in the web app.
-            .when(self.is_new(), |this| {
+            // A library that was not read may hold something.
+            .when(self.is_new() && self.error.is_none(), |this| {
                 this.on_drop(cx.listener(|this, paths: &ExternalPaths, window, cx| {
                     if let Some(path) = paths.paths().first() {
                         this.import(path, window, cx);

@@ -4,6 +4,7 @@
 use std::rc::Rc;
 
 use gpui::{AnyElement, Context, IntoElement as _, Window};
+use gpui_component::WindowExt as _;
 
 use crate::drawer::{self, LG};
 use crate::preferences;
@@ -15,12 +16,21 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
+        let covered = self.sheet.is_some() || window.has_active_dialog(cx);
+        if let Some(editor) = self.editor.as_ref().filter(|_| self.page != Page::Editor) {
+            editor.update(cx, |editor, _| editor.leave_forms());
+        }
+        if let Some(templates) = &self.templates
+            && self.page != Page::Templates
+        {
+            templates.update(cx, |templates, _| templates.leave());
+        }
         match (self.page, &self.editor, &self.templates) {
             (Page::Editor, Some(editor), _) => {
-                editor.update(cx, |editor, cx| editor.forms_sheet(window, cx))
+                editor.update(cx, |editor, cx| editor.forms_sheet(covered, window, cx))
             }
             (Page::Templates, _, Some(templates)) => {
-                templates.update(cx, |templates, cx| templates.drawer(window, cx))
+                templates.update(cx, |templates, cx| templates.drawer(covered, window, cx))
             }
             _ => None,
         }

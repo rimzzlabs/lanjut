@@ -470,13 +470,14 @@ impl Editor {
     /// the forms first, where the field is.
     pub fn jump_to_form(&mut self, target: Target, window: &mut Window, cx: &mut Context<Self>) {
         // The forms are in a sheet when the window is narrow.
-        self.forms_open = Self::is_narrow(window);
         if !self.is_coding(cx) {
+            self.forms_open = Self::is_narrow(window);
             return self.jump(target, cx);
         }
         self.show_readiness(false, cx);
         self.after_code(window, cx, move |this, window, cx| {
             this.show_form(window, cx);
+            this.forms_open = Self::is_narrow(window);
             this.jump(target, cx);
         });
     }

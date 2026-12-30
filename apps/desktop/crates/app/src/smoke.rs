@@ -13,6 +13,7 @@ mod limits;
 mod locks;
 mod menus;
 mod narrow;
+mod narrow_focus;
 mod page;
 mod page_contacts;
 mod page_gone;

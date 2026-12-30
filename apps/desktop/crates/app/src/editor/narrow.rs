@@ -62,8 +62,35 @@ impl Editor {
         })
     }
 
+    /// Its page went away, and the forms may still be open there.
+    pub fn leave_forms(&mut self) {
+        self.forms_layer.leave();
+    }
+
+    /// The keys of the editor work only while the focus is in it. A field that
+    /// left the screen takes the focus with it, so the editor gets it.
+    fn catch_focus(&self, window: &mut Window, cx: &mut Context<Self>) {
+        let lost = |window: &Window, cx: &gpui::App| {
+            let focused = window.focused(cx);
+            focused.is_none_or(|focused| !focused.is_rendered(window))
+        };
+        if !lost(window, cx) || self.focus.is_focused(window) {
+            return;
+        }
+        let editor = self.focus.clone();
+        let had = window.focused(cx);
+        // What gets the focus on this frame is not lost.
+        window.defer(cx, move |window, cx| {
+            if lost(window, cx) && window.focused(cx) == had && editor.is_rendered(window) {
+                editor.focus(window, cx);
+            }
+        });
+    }
+
+    /// `covered`: something else over the page has the keyboard.
     pub fn forms_sheet(
         &mut self,
+        covered: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
@@ -71,7 +98,12 @@ impl Editor {
             self.forms_open = false;
         }
         let shows = self.shows_forms(window, cx);
-        self.forms_layer.follow(shows, window, cx);
+        if !covered {
+            self.forms_layer.follow(self.forms_open, shows, window, cx);
+            if !self.is_frozen() {
+                self.catch_focus(window, cx);
+            }
+        }
         if !shows {
             return None;
         }

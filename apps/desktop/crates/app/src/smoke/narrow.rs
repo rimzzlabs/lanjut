@@ -23,6 +23,7 @@ impl Smoke {
     pub(super) async fn narrow(&self, cx: &mut AsyncApp) -> Check {
         self.resize(NARROW, cx).await?;
         self.narrow_forms(cx).await?;
+        self.narrow_focus(cx).await?;
         self.narrow_templates(cx).await?;
         self.narrow_create(cx).await?;
         self.narrow_people(cx).await

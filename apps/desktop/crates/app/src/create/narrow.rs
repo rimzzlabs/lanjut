@@ -231,7 +231,7 @@ impl CreateSheet {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let shows = self.zoomed && !self.on_content && drawer::is_below(drawer::LG, window);
-        self.layer.follow(shows, window, cx);
+        self.layer.follow(self.zoomed, shows, window, cx);
         if !shows {
             return None;
         }

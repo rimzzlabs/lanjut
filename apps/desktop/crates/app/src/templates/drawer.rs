@@ -29,9 +29,23 @@ impl TemplatesView {
         }
     }
 
-    pub fn drawer(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+    /// The page went away. The preset may still be open for the way back.
+    pub fn leave(&mut self) {
+        self.layer.leave();
+    }
+
+    /// `covered`: something else over the page has the keyboard.
+    pub fn drawer(
+        &mut self,
+        covered: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
         let open = self.open.filter(|_| drawer::is_below(LG, window));
-        self.layer.follow(open.is_some(), window, cx);
+        if !covered {
+            let is_open = self.open.is_some();
+            self.layer.follow(is_open, open.is_some(), window, cx);
+        }
         let open = open?;
         let view = cx.weak_entity();
         let close: drawer::Close = Rc::new(move |_, cx| {

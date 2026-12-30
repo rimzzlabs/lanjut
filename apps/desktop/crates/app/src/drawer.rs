@@ -27,12 +27,16 @@ pub fn is_below(edge: f32, window: &Window) -> bool {
 
 pub type Close = Rc<dyn Fn(&mut Window, &mut App)>;
 
-/// The focus of something over the page: it goes in as it opens, and back to
-/// where it was as it closes.
+/// The focus of something over the page. It goes in as the person opens it, and
+/// back to where it was as they close it. When only the width of the window
+/// takes it away or brings it back, the focus stays in the field that has it.
 pub struct Layer {
     pub focus: FocusHandle,
     before: Option<FocusHandle>,
+    open: bool,
     shown: bool,
+    /// It came back on this frame, maybe with the field that has the focus.
+    returned: bool,
 }
 
 impl Layer {
@@ -40,24 +44,48 @@ impl Layer {
         Self {
             focus: cx.focus_handle(),
             before: None,
+            open: false,
             shown: false,
+            returned: false,
         }
     }
 
-    /// Call it before each frame.
-    pub fn follow(&mut self, shows: bool, window: &mut Window, cx: &mut App) {
+    fn take(&mut self, window: &mut Window, cx: &mut App) {
+        self.before = window.focused(cx);
+        self.focus.focus(window, cx);
+    }
+
+    /// Call it before each frame. `open` is what the person chose, and `shows`
+    /// whether it is on the screen too.
+    pub fn follow(&mut self, open: bool, shows: bool, window: &mut Window, cx: &mut App) {
+        let opened = open && !std::mem::replace(&mut self.open, open);
+        let has_focus = self.focus.contains_focused(window, cx);
         if shows == self.shown {
+            // The frame that it came back with is drawn now.
+            if std::mem::take(&mut self.returned) && shows && !has_focus {
+                self.take(window, cx);
+            }
             return;
         }
         self.shown = shows;
-        if shows {
-            self.before = window.focused(cx);
-            self.focus.focus(window, cx);
+        self.returned = shows && !opened;
+        if self.returned {
+            window.defer(cx, |window, _| window.refresh());
+        } else if shows {
+            self.take(window, cx);
         } else if let Some(before) = self.before.take()
-            && self.focus.contains_focused(window, cx)
+            && !open
+            && has_focus
         {
             before.focus(window, cx);
         }
+    }
+
+    /// Its page went away, and it may still be open there.
+    pub fn leave(&mut self) {
+        self.shown = false;
+        self.returned = false;
+        self.before = None;
     }
 }
 

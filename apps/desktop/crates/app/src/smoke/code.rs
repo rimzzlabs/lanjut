@@ -106,6 +106,7 @@ impl Smoke {
         self.wrong_text(cx).await?;
         self.leave_wrong_text(cx).await?;
         self.off_with_error(cx).await?;
+        self.keeps_forms_shut(cx).await?;
         self.copy_and_delete(cx).await?;
         self.changed_under_code(cx).await?;
         self.looks_of_code(cx).await
@@ -420,6 +421,35 @@ impl Smoke {
 
     /// Developer mode goes off over a text with an error. The person cannot see
     /// that text any more, so nothing asks about it.
+    /// "Keep editing" after a check of the readiness leaves the forms closed,
+    /// also at the next switch to them.
+    async fn keeps_forms_shut(&self, cx: &mut AsyncApp) -> Check {
+        self.resize(1000, cx).await?;
+        self.act(cx, |editor, window, cx| editor.show_code(window, cx))?;
+        self.show_format(CodeFormat::Yaml, cx).await?;
+        self.break_code(cx).await?;
+        self.act(cx, |editor, window, cx| {
+            editor.jump_to_form(lanjut_core::readiness::Target::Personal, window, cx);
+        })?;
+        let asks = self.update(cx, |_, window, cx| {
+            let asks = window.has_active_dialog(cx);
+            window.close_all_dialogs(cx);
+            asks
+        })?;
+        ensure(asks, "a check does not ask about the code")?;
+        self.act(cx, |editor, window, cx| {
+            editor.code.outdated();
+            editor.show_form(window, cx);
+        })?;
+        self.still(cx).await?;
+        let (coding, forms) = self.act(cx, |editor, window, cx| {
+            (editor.is_coding(cx), editor.shows_forms(window, cx))
+        })?;
+        ensure(!coding && !forms, "the forms open later by themselves")?;
+        self.act(cx, |editor, window, cx| editor.show_code(window, cx))?;
+        self.resize(WIDTH, cx).await
+    }
+
     async fn off_with_error(&self, cx: &mut AsyncApp) -> Check {
         let id = self.open_id(cx)?;
         let other = self.other_tab(&id, cx)?;
