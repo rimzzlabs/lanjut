@@ -122,14 +122,21 @@ impl Smoke {
             return Ok(());
         }
         let first = times[0];
+        // Which frames were late, as the first ones of a motion often are.
+        let slow: Vec<_> = (times.iter().enumerate())
+            .filter(|(_, time)| **time > BUDGET)
+            .map(|(at, time)| format!("{at}:{time:.0}"))
+            .take(8)
+            .collect();
         times.sort_by(f32::total_cmp);
         let part = |share: f32| times[((times.len() - 1) as f32 * share) as usize];
         let late = times.iter().filter(|time| **time > BUDGET).count();
         println!(
-            "{name:<22} median {:>6.2}  p95 {:>6.2}  worst {:>6.2}  first {first:>6.2} (work {acts:>5.2}) ms  over {BUDGET} ms: {late}/{frames}",
+            "{name:<22} median {:>6.2}  p95 {:>6.2}  worst {:>6.2}  first {first:>6.2} (work {acts:>5.2}) ms  over {BUDGET} ms: {late}/{frames}  {}",
             part(0.5),
             part(0.95),
             part(1.0),
+            slow.join(" "),
         );
         Ok(())
     }

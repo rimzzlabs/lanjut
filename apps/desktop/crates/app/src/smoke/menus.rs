@@ -36,6 +36,7 @@ impl Smoke {
 
     /// Draws until what moves has come to its place.
     pub(super) async fn still(&self, cx: &mut AsyncApp) -> Check {
+        self.shows_what_is_new(cx).await?;
         for _ in 0..12 {
             self.update(cx, |_, window, cx| {
                 window.refresh();

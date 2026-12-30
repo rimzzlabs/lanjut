@@ -377,7 +377,7 @@ impl Render for Toaster {
             .any(|card| card.note.toast.kind == Kind::Loading)
             && !cx.reduce_motion()
         {
-            window.request_animation_frame();
+            crate::moving::next_frame(window);
         }
         let region = self.region(window);
         // The newest one is drawn last, over the others.

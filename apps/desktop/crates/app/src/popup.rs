@@ -186,6 +186,9 @@ impl RenderOnce for Popup {
         });
         if open && !was && self.takes_focus {
             focus.focus(window, cx);
+            // The focus goes there in the middle of a frame, and what is drawn
+            // already still shows the ring of before.
+            window.defer(cx, |window, _| window.refresh());
         }
         if !open && was && (focused.is_none() || focus.contains_focused(window, cx)) {
             let before = state.update(cx, |state, _| state.before.take());

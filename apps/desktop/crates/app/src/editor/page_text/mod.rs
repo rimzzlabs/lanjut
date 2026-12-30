@@ -188,7 +188,7 @@ impl Editor {
         self.show_page(false, cx);
     }
 
-    fn repaint(&self, cx: &mut Context<Self>) {
+    pub(super) fn repaint(&self, cx: &mut Context<Self>) {
         self.preview.update(cx, |_, cx| cx.notify());
         cx.notify();
     }
