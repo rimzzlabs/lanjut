@@ -5,9 +5,9 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, CursorStyle, DispatchPhase, Global, InteractiveElement as _, IntoElement,
-    MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Point,
-    Styled as _, Subscription, Window, canvas, deferred, div, prelude::FluentBuilder as _,
+    AnyElement, App, CursorStyle, DispatchPhase, Global, IntoElement, MouseButton, MouseDownEvent,
+    MouseMoveEvent, MouseUpEvent, ParentElement as _, Pixels, Point, Styled as _, Subscription,
+    Window, canvas, deferred, div, prelude::FluentBuilder as _,
 };
 
 use crate::titlebar::ON_TOP;
@@ -49,6 +49,8 @@ struct Grab {
     waits: Option<(Point<Pixels>, Start)>,
     moved: Moved,
     ended: Ended,
+    /// Escape ended it, and the button is still down. Its release is no click.
+    spent: bool,
     /// The window had the focus at the start. When it loses that, the release
     /// can go to another window.
     was_active: bool,
@@ -82,6 +84,7 @@ pub fn start(
         waits,
         moved: Rc::new(moved),
         ended: Rc::new(ended),
+        spent: false,
         was_active: window.is_window_active(),
         _keys: keys,
     };
@@ -91,7 +94,7 @@ pub fn start(
 
 pub fn is_on(cx: &App) -> bool {
     let held = cx.try_global::<Held>().and_then(|held| held.0.as_ref());
-    held.is_some_and(|grab| grab.waits.is_none())
+    held.is_some_and(|grab| grab.waits.is_none() && !grab.spent)
 }
 
 /// The drag starts when the pointer is far enough from the press.
@@ -111,12 +114,21 @@ fn begins(at: Point<Pixels>, window: &mut Window, cx: &mut App) -> bool {
 
 /// Ends the drag that runs, if there is one.
 pub fn end(how: End, window: &mut Window, cx: &mut App) {
-    if let Some(grab) = cx.default_global::<Held>().0.take() {
-        if grab.waits.is_none() {
-            (grab.ended)(how, window, cx);
-        }
-        window.refresh();
+    let held = &mut cx.default_global::<Held>().0;
+    let Some(grab) = held else {
+        return;
+    };
+    let ran = grab.waits.is_none() && !grab.spent;
+    let ended = ran.then(|| grab.ended.clone());
+    if how == End::Cancelled {
+        grab.spent = true;
+    } else {
+        *held = None;
     }
+    if let Some(ended) = ended {
+        ended(how, window, cx);
+    }
+    window.refresh();
 }
 
 /// Lies over the whole window during a drag, so that nothing else reacts to
@@ -124,7 +136,7 @@ pub fn end(how: End, window: &mut Window, cx: &mut App) {
 pub fn layer(window: &mut Window, cx: &mut App) -> Option<AnyElement> {
     let grab = cx.try_global::<Held>()?.0.as_ref()?;
     let (cursor, moved) = (grab.cursor, grab.moved.clone());
-    let begun = grab.waits.is_none();
+    let (begun, spent) = (grab.waits.is_none(), grab.spent);
     if grab.was_active && !window.is_window_active() {
         window.defer(cx, |window, cx| end(End::Released, window, cx));
     }
@@ -137,6 +149,8 @@ pub fn layer(window: &mut Window, cx: &mut App) -> Option<AnyElement> {
                 }
                 if event.pressed_button != Some(MouseButton::Left) {
                     end(End::Released, window, cx);
+                } else if spent {
+                    cx.stop_propagation();
                 } else if begins(event.position, window, cx) {
                     cx.stop_propagation();
                     moved(event.position, window, cx);
@@ -159,7 +173,8 @@ pub fn layer(window: &mut Window, cx: &mut App) -> Option<AnyElement> {
         .top_0()
         .left_0()
         .size_full()
-        .when(begun, |this| this.occlude().cursor(cursor))
+        .when(begun, gpui::InteractiveElement::occlude)
+        .when(begun && !spent, |this| this.cursor(cursor))
         .child(listen.size_full());
     Some(deferred(layer).with_priority(ON_TOP + 2).into_any_element())
 }
