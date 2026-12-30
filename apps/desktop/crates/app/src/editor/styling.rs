@@ -28,6 +28,7 @@ use crate::slider::{Change, Scale, slider};
 use crate::theme;
 use crate::ui::{self, Look};
 use crate::word::Word;
+use crate::wrong::Framed as _;
 
 /// The block that a check of the readiness scrolls to.
 pub(super) const LABELS: &str = "contact-labels-block";
@@ -369,9 +370,7 @@ impl Editor {
             .child(
                 ui::field(&state, text::HEX, cx)
                     .font_family("Cascadia Mono")
-                    .when(problem.is_some(), |this| {
-                        this.border_color(cx.theme().danger)
-                    }),
+                    .framed(problem.is_some(), cx),
             )
             .child(crate::wrong::wrong(
                 SharedString::from(format!("wrong-{part:?}")),

@@ -320,7 +320,7 @@ impl Smoke {
                     input.replace_all(words.to_string(), window, cx);
                 });
             })?;
-            self.draw(name, cx).await?;
+            self.draw_both(name, cx).await?;
             if name == "paste-schema" {
                 self.short_window("paste-short", cx).await?;
             }

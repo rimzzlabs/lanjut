@@ -360,6 +360,17 @@ impl Smoke {
         })
     }
 
+    /// One picture in the light theme and one in the dark.
+    async fn draw_both(&self, name: &str, cx: &mut AsyncApp) -> Check {
+        self.draw(name, cx).await?;
+        let theme = self.update(cx, |workspace, _, cx| workspace.read(cx).theme)?;
+        self.set_dark(cx)?;
+        self.draw(&format!("{name}-dark"), cx).await?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.set_theme(theme, window, cx));
+        })
+    }
+
     /// Opens two résumés, and stays on the second one.
     async fn open_sample(&self, cx: &mut AsyncApp) -> Check {
         self.update(cx, |workspace, window, cx| {
@@ -455,6 +466,7 @@ impl Smoke {
             workspace.show_sheet(Sheet::Preferences, window, cx);
         })
         .await?;
+        self.draw_both("sheet-preferences", cx).await?;
         let escape = Keystroke::parse("escape").map_err(text)?;
         self.update(cx, |_, window, cx| window.dispatch_keystroke(escape, cx))?;
         let closed = self.update(cx, |workspace, _, cx| workspace.read(cx).sheet.is_none())?;

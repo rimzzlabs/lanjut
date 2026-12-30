@@ -3,7 +3,7 @@
 
 use gpui::{
     AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, SharedString,
-    Styled as _, Subscription, WeakEntity, Window, div, px,
+    Styled as _, Subscription, WeakEntity, Window, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable as _, WindowExt as _, h_flex,
@@ -16,13 +16,17 @@ use lanjut_core::model::Resume;
 use lanjut_core::yaml::{from_text, is_json};
 
 use super::Editor;
+use super::code::MONO;
 use super::document::is_blank;
 use crate::asks;
 use crate::copy::editor::document as text;
 use crate::copy::export;
 use crate::icons;
+use crate::notice::{Line, Notice};
+use crate::theme;
 use crate::toast;
 use crate::ui::{self, Look};
+use crate::wrong::Framed as _;
 
 const SHOWN: usize = 3;
 
@@ -105,7 +109,12 @@ impl PasteForm {
         } else {
             export::YAML
         };
-        let (title, lines): (SharedString, Vec<String>) = match self.read.as_ref()? {
+        let line = |place, says: SharedString, is_code| Line {
+            place,
+            says,
+            is_code,
+        };
+        let (title, lines): (SharedString, Vec<Line>) = match self.read.as_ref()? {
             Ok(_) => {
                 return Some(
                     h_flex()
@@ -127,42 +136,41 @@ impl PasteForm {
             }
             Err(ReadError::Syntax(why)) => (
                 text::paste_syntax(&format).into(),
-                vec![why.lines().next().unwrap_or("").into()],
+                vec![line(
+                    None,
+                    why.lines().next().unwrap_or("").to_owned().into(),
+                    true,
+                )],
             ),
             Err(ReadError::Schema(issues)) => {
                 let shown = issues.iter().take(SHOWN);
                 let mut lines: Vec<_> = shown
-                    .map(|issue| format!("{}: {}", issue.path, issue.message))
+                    .map(|issue| {
+                        let says = format!(": {}", issue.message);
+                        line(Some(issue.path.clone().into()), says.into(), false)
+                    })
                     .collect();
                 if issues.len() > SHOWN {
-                    lines.push(text::more_problems(issues.len() - SHOWN));
+                    lines.push(line(
+                        None,
+                        text::more_problems(issues.len() - SHOWN).into(),
+                        false,
+                    ));
                 }
                 (text::PASTE_SCHEMA.into(), lines)
             }
         };
         Some(
-            h_flex().child(
-                v_flex()
-                    .w_full()
-                    .p(px(12.0))
-                    .gap(px(2.0))
-                    .rounded(px(ui::RADIUS_MD))
-                    .border_1()
-                    .border_color(cx.theme().danger.opacity(0.4))
-                    .child(ui::error(title, cx))
-                    .children(lines.into_iter().map(|line| {
-                        div()
-                            .text_size(px(12.0))
-                            .whitespace_normal()
-                            .child(ui::error(line, cx).text_size(px(12.0)))
-                    })),
-            ),
+            h_flex()
+                .w_full()
+                .child(Notice::problems("paste-problem", lines).title(title)),
         )
     }
 }
 
 impl Render for PasteForm {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let wrong = matches!(self.read, Some(Err(_)));
         let waits = !matches!(self.read, Some(Ok(_)));
         let frozen = self.is_frozen(cx);
         let button = |id, look, label, replaces, cx: &mut Context<Self>| {
@@ -191,7 +199,16 @@ impl Render for PasteForm {
             .child(
                 Textarea::new(&self.input)
                     .aria_label(text::PASTE_LABEL)
-                    .h(px(288.0)),
+                    .h((window.viewport_size().height * 0.5).min(px(384.0)))
+                    .rounded(px(ui::RADIUS_MD))
+                    .bg(theme::extra(cx).field)
+                    // The field adds 10 px of its own at the sides.
+                    .px(px(2.0))
+                    .py(px(4.0))
+                    .font_family(MONO)
+                    .text_size(px(14.0))
+                    .line_height(px(24.0))
+                    .framed(wrong, cx),
             )
             .children(self.status(cx));
         let buttons = buttons.into_iter().map(IntoElement::into_any_element);

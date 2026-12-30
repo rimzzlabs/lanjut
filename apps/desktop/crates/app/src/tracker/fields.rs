@@ -23,6 +23,7 @@ use crate::mark::{At, Mark, Shape};
 use crate::menu::{self, Menu};
 use crate::ui::{self, Look};
 use crate::word::Word;
+use crate::wrong::Framed as _;
 use crate::{icons, limit, theme};
 
 /// The terms of one group that show.
@@ -234,9 +235,7 @@ impl ApplicationSheet {
                 )
             });
         }
-        let input = input.when(problem.is_some(), |this| {
-            this.border_color(cx.theme().danger)
-        });
+        let input = input.framed(problem.is_some(), cx);
         Some(ui::form_field(label, input).child(crate::wrong::wrong(
             gpui::SharedString::from(format!("wrong-{field:?}")),
             problem,
@@ -335,6 +334,12 @@ impl ApplicationSheet {
             .border_color(cx.theme().input)
             .bg(theme::extra(cx).field)
             .text_size(px(14.0))
+            .line_height(px(20.0))
+            .h(px(if field == FormField::Notes {
+                256.0
+            } else {
+                192.0
+            }))
             .into_any_element()
     }
 
@@ -377,7 +382,7 @@ impl ApplicationSheet {
                                 .relative()
                                 .size(px(80.0))
                                 .flex_none()
-                                .child(ui::progress_ring(score, 80.0, cx))
+                                .child(crate::ring::progress_ring(score, 80.0, cx))
                                 .child(
                                     h_flex()
                                         .absolute()

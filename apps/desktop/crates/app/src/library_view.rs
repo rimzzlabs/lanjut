@@ -71,7 +71,7 @@ fn latest_mark(cx: &App) -> Div {
 fn ready_line(percent: u32, cx: &App) -> Div {
     h_flex()
         .gap(px(6.0))
-        .child(ui::progress_ring(percent, 16.0, cx))
+        .child(crate::ring::progress_ring(percent, 16.0, cx))
         .child(ui::muted(text::ready(percent), 12.0, cx))
 }
 

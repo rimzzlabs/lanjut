@@ -10,6 +10,7 @@ use lanjut_core::feedback::{Account, Field, Input, Kind};
 use super::{FeedbackView, words};
 use crate::menu::{self, Menu};
 use crate::ui::{self, Look};
+use crate::wrong::Framed as _;
 use crate::{icons, theme};
 
 /// A choice with an icon and one line about it.
@@ -197,9 +198,7 @@ impl FeedbackView {
             Input::Line => self.lines.get(&field).map(|input| {
                 ui::field(input, label, cx)
                     .disabled(sending)
-                    .when(problem.is_some(), |this| {
-                        this.border_color(cx.theme().danger)
-                    })
+                    .framed(problem.is_some(), cx)
                     .into_any_element()
             }),
             Input::Short | Input::Long => self.areas.get(&field).map(|input| {
@@ -212,13 +211,10 @@ impl FeedbackView {
                     .aria_label(label)
                     .h(px(rows))
                     .rounded(px(ui::RADIUS_MD))
-                    .border_color(if problem.is_some() {
-                        cx.theme().danger
-                    } else {
-                        cx.theme().input
-                    })
                     .bg(theme::extra(cx).field)
                     .text_size(px(14.0))
+                    .line_height(px(20.0))
+                    .framed(problem.is_some(), cx)
                     .into_any_element()
             }),
             Input::Choice(ids) => Some(self.choice(field, ids, cx)),

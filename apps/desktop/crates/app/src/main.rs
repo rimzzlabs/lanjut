@@ -59,6 +59,7 @@ mod problems;
 mod profiles;
 mod rescue;
 mod rich;
+mod ring;
 mod scale;
 mod settle;
 mod sheet;
