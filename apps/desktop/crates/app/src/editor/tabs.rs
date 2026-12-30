@@ -26,7 +26,7 @@ use crate::copy::editor::tabs as text;
 use crate::glow::glow;
 use crate::menu::{self, ContextMenu, Row};
 use crate::popup::Popup;
-use crate::settle::places;
+use crate::settle::{Places, places};
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -65,6 +65,11 @@ pub struct Tabs {
 }
 
 impl Tabs {
+    /// The row has more tabs than room.
+    pub(super) fn scrolls(&self) -> bool {
+        self.scroll.max_offset().x > px(CORNER)
+    }
+
     fn is_open(&self, id: &str) -> bool {
         self.open.iter().any(|tab| tab.id == id)
     }
@@ -194,11 +199,13 @@ impl Editor {
         &mut self,
         index: usize,
         tab: &OpenTab,
+        places: &Places,
         window: &Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let field = self.name_field(tab, window, cx);
         let active = tab.id == self.resume().id;
+        let lifted = self.is_dragged(&tab.id) || places.is_lifted(&tab.id);
         let title = self.title_of_tab(tab);
         let group = SharedString::from(format!("tab-{}", tab.id));
         let ink = cx.theme().foreground;
@@ -251,7 +258,19 @@ impl Editor {
             .when(!active, |this| {
                 this.child(glow("glow", ink.opacity(0.06)).radius(CORNER).room(2.0))
             })
-            .when(self.is_dragged(&tab.id, cx), |this| this.opacity(0.5))
+            // Over the others it has a ground of its own.
+            .when(!active && lifted, |this| {
+                this.child(
+                    div()
+                        .absolute()
+                        .left_0()
+                        .right_0()
+                        .top(px(2.0))
+                        .bottom(px(2.0))
+                        .rounded(px(CORNER))
+                        .bg(theme::extra(cx).strip.blend(ink.opacity(0.06))),
+                )
+            })
             .child(self.tab_icon(active, cx));
         // While the name is edited, the tab does nothing else.
         if let Some(field) = field {
@@ -261,7 +280,7 @@ impl Editor {
         let body = body
             .when_some(focus, |this, focus| this.track_focus(focus))
             .cursor_pointer()
-            .child(self.tab_name(tab, active, cx))
+            .child(self.tab_name(tab, active || lifted, cx))
             .child(close)
             .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                 if shows == this.resume().id {
@@ -284,8 +303,12 @@ impl Editor {
                     cx.emit(EditorEvent::Close(closes.clone()));
                 }
             }));
-        let body = Self::drags(body, TABS, &tab.id, title, cx);
-        let body = Self::makes_room(body, TABS, &tab.id, cx);
+        // No tab moves while one of the names is edited.
+        let body = if self.tabs.renaming.is_none() {
+            Self::drags(body, TABS, &tab.id, places, cx)
+        } else {
+            body
+        };
         self.with_menu(index, tab, body, cx)
     }
 
@@ -469,12 +492,13 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
+        self.carry_on(true, window, cx);
         // What is beside a name that grows goes with it, and does not glide.
         let names = self.tabs.renaming.is_some();
         let places = places("tab-places", names, window, cx);
         let ends = self::places("strip-places", names, window, cx);
         let ids = self.tabs.open.iter().map(|tab| tab.id.clone()).collect();
-        let order = self.drawn_order(ids, cx);
+        let order = self.drawn_order(ids);
         let find = |id: &String| self.tabs.open.iter().find(|tab| tab.id == *id).cloned();
         let order: Vec<_> = order.iter().filter_map(find).collect();
         let tabs: Vec<_> = order
@@ -483,11 +507,11 @@ impl Editor {
             .map(|(index, tab)| {
                 let view = div()
                     .flex_none()
-                    .child(self.tab_view(index, &tab, window, cx));
+                    .child(self.tab_view(index, &tab, &places, window, cx));
                 places.item(tab.id, view, window, cx)
             })
             .collect();
-        let scrolls = self.tabs.scroll.max_offset().x > px(CORNER);
+        let scrolls = self.tabs.scrolls();
         let list = h_flex()
             .id("tabs")
             .relative()
@@ -503,7 +527,8 @@ impl Editor {
             // the right.
             .when(scrolls, |this| this.overflow_x_scroll())
             .track_scroll(&self.tabs.scroll)
-            .children(tabs);
+            .children(tabs)
+            .child(places.top());
         h_flex()
             .w_full()
             .relative()
@@ -517,7 +542,7 @@ impl Editor {
             // A click in the strip must not take the focus from a field.
             .on_mouse_down(MouseButton::Middle, |_, _, _| {})
             .children(self.mode_switch(cx))
-            .child(Self::takes_drops(list, cx))
+            .child(list)
             .child(ends.item("add", self.add_tab(cx), window, cx))
             .child(div().flex_1())
             .child(self.document_menu(window, cx))

@@ -200,7 +200,7 @@ impl Workspace {
         input.update(cx, |input, cx| input.focus(window, cx));
         let (this, id) = (cx.entity(), id.to_owned());
         let tried = std::rc::Rc::new(std::cell::Cell::new(false));
-        window.open_dialog(cx, move |dialog, _, cx| {
+        window.open_dialog(cx, move |dialog, window, cx| {
             let (state, this, id) = (input.clone(), this.clone(), id.clone());
             let (asked, was) = (tried.clone(), was.clone());
             // Gives whether the name is one that the dialog can close with.
@@ -249,7 +249,7 @@ impl Workspace {
                         }
                     }),
                 )
-                .show(cx)
+                .show(window, cx)
         });
     }
 
@@ -282,7 +282,7 @@ impl Workspace {
             return;
         };
         let (this, name) = (cx.entity(), self.name_of_letter(&letter, cx));
-        window.open_dialog(cx, move |dialog, _, cx| {
+        window.open_dialog(cx, move |dialog, window, cx| {
             let (this, id, named) = (this.clone(), letter.id.clone(), name.clone());
             let (title, body) = (
                 copy::library::delete_title(&name),
@@ -303,7 +303,7 @@ impl Workspace {
                         },
                     ),
                 )
-                .show(cx)
+                .show(window, cx)
         });
     }
 

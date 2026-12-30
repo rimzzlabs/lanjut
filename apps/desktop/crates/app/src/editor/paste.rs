@@ -219,14 +219,14 @@ impl Editor {
         let editor = cx.weak_entity();
         let form = cx.new(|cx| PasteForm::new(editor, blank, window, cx));
         let input = form.read(cx).input.clone();
-        window.open_dialog(cx, move |dialog, _, cx| {
+        window.open_dialog(cx, move |dialog, window, cx| {
             asks::form(dialog, text::PASTE)
                 .w(672.0)
                 .hint(text::PASTE_HINT)
                 // Enter would close it, and the pasted text would go.
                 .on_ok(|_, _, _| false)
                 .child(form.clone())
-                .show(cx)
+                .show(window, cx)
         });
         input
     }

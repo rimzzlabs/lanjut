@@ -60,11 +60,22 @@ pub struct Card {
     pub ready: u32,
 }
 
+/// A résumé that is gone from the disk. Its card stays until the question that
+/// deleted it is away, and then fades.
+#[derive(Clone)]
+pub struct Leaving {
+    pub at: usize,
+    pub resume: Arc<Resume>,
+    pub goes: bool,
+}
+
 pub struct LibraryView {
     pub(crate) store: Rc<Store>,
     library: Library,
     pub(crate) error: Option<String>,
     cards: HashMap<String, Card>,
+    /// The one that was deleted a moment ago, while its card still goes.
+    pub(crate) leaving: Option<Leaving>,
     /// The résumés of the active profile, the one edited last first.
     rows: Vec<Arc<Resume>>,
     /// Its applications that this version can read, and how many it cannot.
@@ -131,6 +142,7 @@ impl LibraryView {
             room: 0.0,
             scroll: ScrollHandle::new(),
             importing: false,
+            leaving: None,
             guest: Profile::guest(),
             store,
         };
@@ -250,8 +262,9 @@ impl LibraryView {
             Err(error) => self.error = Some(error.to_string()),
         }
         let resumes = &self.library.resumes;
+        let leaving = self.leaving.as_ref().map(|leaving| &leaving.resume.id);
         self.cards
-            .retain(|id, _| resumes.iter().any(|resume| resume.id == *id));
+            .retain(|id, _| leaving == Some(id) || resumes.iter().any(|resume| resume.id == *id));
         self.list_rows();
         cx.notify();
     }
@@ -355,7 +368,7 @@ impl LibraryView {
         limit::set(&input, files::TITLE_MAX, window, cx);
         let (view, id) = (cx.entity(), resume.id.clone());
         let (tried, was) = (Rc::new(Cell::new(false)), resume.title.clone());
-        window.open_dialog(cx, move |dialog, _, cx| {
+        window.open_dialog(cx, move |dialog, window, cx| {
             let (state, view, id) = (input.clone(), view.clone(), id.clone());
             // Gives whether the name is one that the dialog can close with.
             let (asked, was) = (tried.clone(), was.clone());
@@ -404,7 +417,7 @@ impl LibraryView {
                         }
                     }),
                 )
-                .show(cx)
+                .show(window, cx)
         });
     }
 
@@ -450,7 +463,7 @@ impl LibraryView {
     pub fn ask_delete(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
         let (view, resume) = (cx.entity(), resume.clone());
         let letters = self.library().letters_of(&resume.id).len();
-        window.open_dialog(cx, move |dialog, _, cx| {
+        window.open_dialog(cx, move |dialog, window, cx| {
             let (view, resume) = (view.clone(), resume.clone());
             let title = shown_title(&resume);
             asks::delete(
@@ -470,8 +483,18 @@ impl LibraryView {
                     },
                 ),
             )
-            .show(cx)
+            .show(window, cx)
         });
+    }
+
+    fn leaves(&self, id: &str, cx: &gpui::App) -> Option<Leaving> {
+        let found = self.found(&self.resumes(), cx);
+        let at = found.iter().position(|resume| resume.id == id)?;
+        (!cx.reduce_motion()).then(|| Leaving {
+            at,
+            resume: found[at].clone(),
+            goes: false,
+        })
     }
 
     /// Deletes a résumé and offers it back for ten seconds.
@@ -485,8 +508,22 @@ impl LibraryView {
             Ok(letters) => (letters, Ok(())),
             Err(error) => (RemovedLetters::default(), Err(error)),
         };
+        self.leaving = self.leaves(&resume.id, cx);
         if !self.after(result, window, cx) {
+            self.leaving = None;
             return;
+        }
+        if self.leaving.is_some() {
+            cx.spawn(async move |this, cx| {
+                cx.background_executor().timer(crate::motion::ASK_OUT).await;
+                this.update(cx, |this, cx| {
+                    if let Some(leaving) = &mut this.leaving {
+                        leaving.goes = true;
+                        cx.notify();
+                    }
+                })
+            })
+            .detach();
         }
         cx.emit(LibraryEvent::Deleted(resume.id.clone()));
         let view = cx.entity();

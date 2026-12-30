@@ -332,6 +332,8 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
         theme.notification.margins.bottom = px(26.0);
         theme.notification.placement = gpui::Anchor::BottomRight;
         theme.motion.distance_short = gpui::rems(0.5);
+        theme.motion.easing_enter = crate::motion::ask_ease();
+        theme.motion.duration_normal = crate::motion::ASK_IN;
         theme.scrollbar_mode = gpui_component::scroll::ScrollbarMode::Scrolling;
     });
     let now = Shades::between(&from, &to, share.value());
@@ -411,8 +413,8 @@ fn show(shades: &Shades, cx: &mut App) {
         c.ring = p.primary_ink;
         c.caret = p.foreground;
         c.selection = primary.opacity(0.3);
-        // The web blurs what is behind it too, which this window cannot.
-        c.overlay = gpui::black().opacity(0.1);
+        // `asks::backdrop` draws the one of the dialogs.
+        c.overlay = gpui::transparent_black();
         c.switch = p.input;
         c.switch_thumb = gpui::white();
         c.danger = p.danger;

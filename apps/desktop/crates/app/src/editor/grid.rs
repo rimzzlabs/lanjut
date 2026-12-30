@@ -15,7 +15,19 @@ use super::Editor;
 use super::entries::Place;
 use crate::copy::editor as text;
 use crate::menu::{self, Menu};
+use crate::settle::{Places, places};
 use crate::ui;
+
+/// A list with rows that a person can take.
+fn sorted(gap: f32, places: &Places, rows: Vec<AnyElement>) -> Div {
+    v_flex()
+        .relative()
+        .w_full()
+        .gap(px(gap))
+        .child(places.frame(false))
+        .children(rows)
+        .child(places.top())
+}
 
 impl Editor {
     /// Changes the open section itself, and not one of its entries.
@@ -90,12 +102,12 @@ impl Editor {
     fn sortable(
         &self,
         place: Place<'_>,
-        label: String,
+        places: &Places,
         top: bool,
         form: impl IntoElement,
-        cx: &Context<Self>,
+        (window, cx): (&Window, &Context<Self>),
     ) -> AnyElement {
-        let grip = Self::grip(place, label, cx);
+        let grip = Self::grip(place, places, cx);
         let row = h_flex()
             .w_full()
             .gap(px(8.0))
@@ -104,8 +116,10 @@ impl Editor {
             .child(div().flex_1().min_w_0().child(form))
             .relative()
             .child(self.anchor(place.entry))
-            .when(self.is_dragged(place.entry, cx), |this| this.opacity(0.4));
-        Self::makes_room(row, place.section, place.entry, cx).into_any_element()
+            .when(self.is_dragged(place.entry), |this| this.opacity(0.6));
+        let row = div().w_full().child(row);
+        let row = places.item(place.entry.to_owned(), row, window, cx);
+        row.into_any_element()
     }
 
     pub(super) fn grid_form(
@@ -130,7 +144,10 @@ impl Editor {
         }
         let shows = section.shows_proficiency();
         let ids = section.entries.iter().map(|entry| entry.id.clone());
-        let order = self.drawn_order(ids.collect(), cx);
+        let order = self.drawn_order(ids.collect());
+        let key = SharedString::from(format!("entry-places-{}", section.id));
+        let places = places(key, !self.holds_a_row(), window, cx);
+        self.entry_places = Some(places.clone());
         let rows: Vec<_> = order
             .iter()
             .filter_map(|id| section.entries.iter().find(|entry| entry.id == *id))
@@ -146,8 +163,7 @@ impl Editor {
                     .child(div().flex_1().min_w_0().child(input))
                     .children(shows.then(|| self.level(place, entry, levels, cx)))
                     .child(self.remove_button(place, cx));
-                let name = entry.fields.plain("name").to_owned();
-                self.sortable(place, name, false, row, cx)
+                self.sortable(place, &places, false, row, (window, cx))
             })
             .collect();
         let (editor, by_columns, by_level) = (cx.entity(), section.id.clone(), section.id.clone());
@@ -180,10 +196,7 @@ impl Editor {
                 })),
             cx,
         ))
-        .child(Self::takes_drops(
-            v_flex().w_full().gap(px(8.0)).children(rows),
-            cx,
-        ))
+        .child(sorted(8.0, &places, rows))
     }
 
     pub(super) fn certificates_form(
@@ -201,8 +214,11 @@ impl Editor {
             return form.child(Self::empty("certificate", kind, cx));
         }
         let ids = section.entries.iter().map(|entry| entry.id.clone());
-        let order = self.drawn_order(ids.collect(), cx);
+        let order = self.drawn_order(ids.collect());
         let count = order.len();
+        let key = SharedString::from(format!("entry-places-{}", section.id));
+        let places = places(key, !self.holds_a_row(), window, cx);
+        self.entry_places = Some(places.clone());
         let rows: Vec<_> = order
             .iter()
             .filter_map(|id| section.entries.iter().find(|entry| entry.id == *id))
@@ -223,14 +239,10 @@ impl Editor {
                             .border_b_1()
                             .border_color(cx.theme().border)
                     });
-                let name = entry.fields.plain("name").to_owned();
-                self.sortable(place, name, true, row, cx)
+                self.sortable(place, &places, true, row, (window, cx))
             })
             .collect();
-        form.child(Self::takes_drops(
-            v_flex().w_full().gap(px(16.0)).children(rows),
-            cx,
-        ))
+        form.child(sorted(16.0, &places, rows))
     }
 
     pub(super) fn custom_form(

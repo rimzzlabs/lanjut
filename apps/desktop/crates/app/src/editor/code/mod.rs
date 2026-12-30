@@ -401,7 +401,7 @@ impl Editor {
         }
         let editor = cx.entity();
         let go = std::rc::Rc::new(go);
-        window.open_dialog(cx, move |dialog, _, cx| {
+        window.open_dialog(cx, move |dialog, window, cx| {
             let (editor, go) = (editor.clone(), go.clone());
             let keep = ui::plain("keep", Look::Outline, words::KEEP, cx)
                 .on_click(|_, window, cx| window.close_dialog(cx));
@@ -418,7 +418,7 @@ impl Editor {
                 .hint(words::DISCARD_HINT)
                 .button(keep)
                 .button(discard)
-                .show(cx)
+                .show(window, cx)
         });
     }
 

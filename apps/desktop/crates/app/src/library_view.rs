@@ -29,6 +29,7 @@ use crate::menu::{self, Menu, Row};
 use crate::settle::places;
 use crate::sheet::sheet;
 use crate::shell::BAR;
+use crate::slide::ghost;
 use crate::splash;
 use crate::titlebar::STRIP;
 use crate::tours::{self, steps::Spot};
@@ -73,6 +74,14 @@ fn ready_line(percent: u32, cx: &App) -> Div {
         .gap(px(6.0))
         .child(ui::progress_ring(percent, 16.0, cx))
         .child(ui::muted(text::ready(percent), 12.0, cx))
+}
+
+/// A card that goes takes no press any more.
+fn fades(item: gpui::Div, id: &str, gone: Option<&(String, f32)>) -> gpui::Div {
+    match gone.filter(|(gone, _)| gone == id) {
+        Some((_, share)) => div().opacity(*share).child(ghost(item, true)),
+        None => item,
+    }
 }
 
 impl LibraryView {
@@ -303,7 +312,7 @@ impl LibraryView {
     }
 
     /// The résumés that the search leaves, in the order that shows.
-    fn found(&self, resumes: &[Arc<Resume>], cx: &App) -> Vec<Arc<Resume>> {
+    pub(crate) fn found(&self, resumes: &[Arc<Resume>], cx: &App) -> Vec<Arc<Resume>> {
         let query = self.search.read(cx).value().trim().to_string();
         let mut found = ranked(resumes.to_vec(), &query, |resume| shown_title(resume));
         if self.by_name {
@@ -350,6 +359,31 @@ impl LibraryView {
         true
     }
 
+    /// Puts the card that goes back into its place. Gives its id, and how much
+    /// of it still shows.
+    fn with_leaving(
+        &mut self,
+        found: &mut Vec<Arc<Resume>>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<(String, f32)> {
+        let leaving = self.leaving.clone()?;
+        let id = leaving.resume.id.clone();
+        // The undo can bring it back before it is away.
+        if found.iter().any(|resume| resume.id == id) {
+            self.leaving = None;
+            return None;
+        }
+        let key = SharedString::from(format!("leaving-{id}"));
+        let share = motion::fade(key, !leaving.goes, motion::ASK_OUT, window, cx);
+        if share <= 0.0 {
+            self.leaving = None;
+            return None;
+        }
+        found.insert(leaving.at.min(found.len()), leaving.resume);
+        Some((id, share))
+    }
+
     fn collection(
         &mut self,
         resumes: &[Arc<Resume>],
@@ -357,11 +391,12 @@ impl LibraryView {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let latest = resumes.first().map(|resume| resume.id.clone());
-        let found = self.found(resumes, cx);
+        let mut found = self.found(resumes, cx);
         if found.is_empty() {
             let query = self.search.read(cx).value().trim().to_string();
             return self.no_match(query, cx).into_any_element();
         }
+        let gone = self.with_leaving(&mut found, window, cx);
         let is_latest = |resume: &Resume| Some(&resume.id) == latest.as_ref();
         if self.list {
             let places = places("list-places", false, window, cx);
@@ -373,6 +408,7 @@ impl LibraryView {
             for (index, resume) in found.iter().enumerate() {
                 let item = self.list_item(resume, is_latest(resume), cx);
                 let item = splash::rise(div().w_full(), 2 + index, cx).child(item);
+                let item = fades(item, &resume.id, gone.as_ref());
                 list = list.child(places.item(resume.id.clone(), item, window, cx));
             }
             return list.into_any_element();
@@ -399,6 +435,7 @@ impl LibraryView {
             } else {
                 div().h(px(row - 40.0))
             };
+            let item = fades(item, &resume.id, gone.as_ref());
             grid = grid.child(places.item(resume.id.clone(), item, window, cx));
         }
         grid.into_any_element()

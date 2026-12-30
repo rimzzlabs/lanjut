@@ -20,6 +20,7 @@ pub mod page_text;
 mod panel;
 mod paste;
 mod photo;
+mod reorder;
 mod saving;
 mod scroll;
 mod styling;
@@ -158,6 +159,9 @@ pub struct Editor {
     drop: Option<(String, String)>,
     /// Whether the keyboard moves that row, and not the pointer.
     carried: bool,
+    pull: Option<drag::Pull>,
+    /// The rows of the open section, for the smoke test.
+    entry_places: Option<crate::settle::Places>,
     /// What the panel scrolls to when it draws next.
     aim: scroll::Aim,
     pub(crate) document: Option<DocumentTab>,
@@ -223,6 +227,8 @@ impl Editor {
             date_open: None,
             drop: None,
             carried: false,
+            pull: None,
+            entry_places: None,
             aim: scroll::Aim::default(),
             document: None,
             leftovers: leftovers::Leftovers::default(),

@@ -112,8 +112,24 @@ pub fn at(spring: SpringConfig, passed: Duration) -> f32 {
 
 /// Hover, press, and a page that comes in.
 pub const TOUCH: Duration = Duration::from_millis(120);
-/// Menus, popovers, and dialogs, as `duration-100` of the web app.
-pub const POP: Duration = Duration::from_millis(100);
+/// Menus and popovers. The web takes 100 ms, of which a person sees hardly any.
+pub const POP: Duration = Duration::from_millis(150);
+/// A dialog that comes in, and one that goes. The library counts these by the
+/// clock, and most of the way is over long before the end.
+pub const ASK_IN: Duration = Duration::from_millis(280);
+pub const ASK_OUT: Duration = Duration::from_millis(170);
+/// How far a dialog rises as it comes in.
+pub const ASK_WAY: f32 = 16.0;
+
+const SOFT: [f32; 4] = [0.3, 0.3, 0.2, 1.0];
+
+/// It starts softly, so that a slow first frame takes nothing away that the eye
+/// would see, and it settles softly.
+pub fn ask_ease() -> gpui_base::motion::Easing {
+    let [x1, y1, x2, y2] = SOFT;
+    gpui_base::motion::Easing::cubic_bezier(x1, y1, x2, y2).unwrap_or_default()
+}
+
 /// How far a menu slides as it comes in.
 const SLIDE: f32 = 8.0;
 /// `--ease-snappy` of the web app.
@@ -121,9 +137,19 @@ fn snappy(at: f32) -> f32 {
     gpui_base::animation::cubic_bezier(0.22, 1.0, 0.36, 1.0)(at)
 }
 
+/// A color answers at once. What comes and goes starts softly, or it would be
+/// there after two frames.
 fn fade_policy(duration: Duration) -> Transition {
+    let [x1, y1, x2, y2] = SOFT;
+    let soft = gpui_base::animation::cubic_bezier(x1, y1, x2, y2);
     Transition::new(duration)
-        .ease(snappy)
+        .ease(move |at| {
+            if duration > TOUCH {
+                soft(at)
+            } else {
+                snappy(at)
+            }
+        })
         .reduced_motion(ReducedMotion::Continue)
 }
 

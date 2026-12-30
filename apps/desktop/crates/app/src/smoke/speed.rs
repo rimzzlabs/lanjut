@@ -150,6 +150,26 @@ impl Smoke {
         })
     }
 
+    async fn drag_a_tab(&self, cx: &mut AsyncApp) -> Check {
+        let (left, width) = self.tab_box(0, cx)?;
+        let start = at(left + width / 2.0, 74.0);
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(moved(start, false), cx);
+            window.dispatch_event(press(start), cx);
+            window.draw(cx).clear(cx);
+        })?;
+        self.gesture("drag of a tab", 90, cx, |frame, _, window, cx| {
+            let share = 1.0 - (frame as f32 / 30.0 - 1.0).abs();
+            let to = start + gpui::point(px(400.0 * share.max(0.0)), px(200.0));
+            if frame < 60 {
+                window.dispatch_event(moved(to, true), cx);
+            } else if frame == 60 {
+                window.dispatch_event(release(to), cx);
+            }
+        })
+        .await
+    }
+
     pub(super) async fn measure(&self, cx: &mut AsyncApp) -> Check {
         self.prepare(cx).await?;
         let store = Store::open(&self.folder).map_err(text)?;
@@ -194,6 +214,15 @@ impl Smoke {
         })?;
         self.drag("sidebar drag", edge, 60.0, cx).await?;
 
+        self.motion("dialog opens", cx, |workspace, window, cx| {
+            workspace.library.update(cx, |library, cx| {
+                let resume = library.resumes()[0].clone();
+                library.ask_delete(&resume, window, cx);
+            });
+        })
+        .await?;
+        self.motion("dialog closes", cx, |_, window, cx| window.close_dialog(cx))
+            .await?;
         self.motion("open a résumé", cx, |workspace, window, cx| {
             workspace.open(&first, window, cx);
         })
@@ -251,6 +280,7 @@ impl Smoke {
             },
         )
         .await?;
+        self.drag_a_tab(cx).await?;
         for (name, choice) in [("to dark", Choice::Dark), ("to light", Choice::Light)] {
             self.motion(name, cx, |workspace, window, cx| {
                 workspace.set_theme(choice, window, cx);

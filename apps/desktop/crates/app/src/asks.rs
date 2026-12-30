@@ -5,11 +5,11 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, FontWeight, IntoElement, ParentElement, SharedString, Styled as _,
-    Window, div, prelude::FluentBuilder as _, px,
+    AnyElement, App, ClickEvent, Div, FontWeight, IntoElement, ParentElement, SharedString,
+    Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _, WindowExt as _,
+    ActiveTheme as _, Theme, WindowExt as _,
     dialog::{Dialog, DialogEntrance},
     h_flex,
     scroll::ScrollableElement as _,
@@ -17,7 +17,8 @@ use gpui_component::{
 };
 use lanjut_core::words::Piece;
 
-use crate::{copy, theme, ui};
+use crate::moving::Moving;
+use crate::{copy, motion, theme, ui};
 
 const PADDING: f32 = 24.0;
 /// Where the content of the library starts, under its own title: a line of
@@ -78,6 +79,54 @@ pub fn delete(dialog: Dialog, title: Vec<Piece>, hint: Vec<Piece>) -> Ask {
     ask
 }
 
+/// Dims what is behind the dialogs. It is one for all of them, so it stays when
+/// one goes and the next one comes. The web blurs it too, which this window
+/// cannot.
+pub fn backdrop(window: &mut Window, cx: &mut App) -> Option<Div> {
+    let asks = window.has_active_dialog(cx);
+    let time = pace(asks, cx);
+    let share = motion::fade("dialog-backdrop", asks, time, window, cx);
+    (share > 0.0).then(|| {
+        div()
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+            .bg(gpui::black().opacity(0.1 * share))
+    })
+}
+
+/// The library asks the theme how long a dialog takes, in and out.
+fn pace(comes: bool, cx: &mut App) -> std::time::Duration {
+    let time = if comes {
+        motion::ASK_IN
+    } else {
+        motion::ASK_OUT
+    };
+    if Theme::global(cx).motion.duration_normal != time {
+        Theme::global_mut(cx).motion.duration_normal = time;
+    }
+    time
+}
+
+/// How far under its place a dialog still is.
+fn rise(window: &mut Window, cx: &mut App) -> f32 {
+    let asks = window.has_active_dialog(cx);
+    pace(asks, cx);
+    let way = window.use_keyed_state("dialog-rise", cx, |_, _| {
+        let mut way = Moving::new(motion::ASK_WAY, motion::PAGE, 0.1);
+        way.to(0.0);
+        way
+    });
+    way.update(cx, |way, cx| {
+        way.to(if asks { 0.0 } else { motion::ASK_WAY / 2.0 });
+        if cx.reduce_motion() {
+            way.finish();
+        }
+        way.frame(window, cx)
+    })
+}
+
 impl Ask {
     fn new(dialog: Dialog, kind: Kind, title: SharedString) -> Self {
         Self {
@@ -122,7 +171,8 @@ impl Ask {
         self.with(|dialog| dialog.on_ok(act))
     }
 
-    pub fn show(self, cx: &App) -> Dialog {
+    pub fn show(self, window: &mut Window, cx: &mut App) -> Dialog {
+        let rise = rise(window, cx);
         let has_close = self.kind == Kind::Form;
         let is_question = self.kind == Kind::Question;
         // A screen reader reads a question with what it asks about.
@@ -184,7 +234,11 @@ impl Ask {
         let content = Rc::new(RefCell::new(Some(content.into_any_element())));
         self.dialog
             .centered()
-            .entrance(DialogEntrance::FadeSlide)
+            // The library fades it. The way up is `rise`, because its own one
+            // comes from above.
+            .entrance(DialogEntrance::Fade)
+            .relative()
+            .top(px(rise))
             .close_button(false)
             .bg(theme::card(cx))
             .rounded(px(ui::RADIUS_XL))

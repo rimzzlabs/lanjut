@@ -88,6 +88,39 @@ impl Smoke {
         self.rest(cx).await
     }
 
+    /// The question goes first, then the card, and then the others glide.
+    async fn delete_card(&self, cx: &mut AsyncApp) -> Check {
+        let resume = self.update(cx, |workspace, _, cx| {
+            workspace.read(cx).library.read(cx).resumes()[1].clone()
+        })?;
+        self.go(cx, |workspace, window, cx| {
+            let resume = resume.clone();
+            workspace.library.update(cx, |library, cx| {
+                library.ask_delete(&resume, window, cx);
+            });
+        })?;
+        self.film("ask-delete", 10, cx).await?;
+        self.settled(cx).await?;
+        self.update(cx, |workspace, window, cx| {
+            window.close_dialog(cx);
+            workspace.update(cx, |workspace, cx| {
+                workspace.library.update(cx, |library, cx| {
+                    library.delete(&resume, window, cx);
+                });
+            });
+        })?;
+        self.film("card-gone", 34, cx).await?;
+        self.rest(cx).await?;
+        self.picture("card-gone-rest", cx)?;
+        self.update(cx, |workspace, _, cx| {
+            let library = workspace.read(cx).library.read(cx);
+            ensure(
+                library.leaving.is_none(),
+                "the card of a deleted résumé stays",
+            )
+        })?
+    }
+
     pub(super) async fn slides(&self, cx: &mut AsyncApp) -> Check {
         self.hover(cx).await?;
         self.show_preferences(cx)?;
@@ -124,6 +157,7 @@ impl Smoke {
         self.rest(cx).await?;
         let open = self.update(cx, |_, window, cx| window.has_active_dialog(cx))?;
         ensure(!open, "the dialog did not go")?;
+        self.delete_card(cx).await?;
 
         self.resize(1000, cx).await?;
         self.show_preferences(cx)?;
