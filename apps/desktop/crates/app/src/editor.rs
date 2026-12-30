@@ -51,6 +51,7 @@ use crate::edit_lock::{self, Hold};
 use crate::field::Field;
 use crate::limit;
 use crate::preview::Preview;
+use crate::rescue;
 use crate::rich::{RichEvent, RichField};
 
 pub use self::document::DocumentTab;
@@ -495,6 +496,7 @@ impl Editor {
     /// Shows another résumé, and gives the undo steps of the one before.
     pub fn open(&mut self, session: Session, cx: &mut Context<Self>) -> Session {
         let before = std::mem::replace(&mut self.session, session);
+        rescue::forget(&before.resume().id);
         self.inputs.clear();
         self.looks.clear();
         self.looks_old = true;
@@ -516,6 +518,12 @@ impl Editor {
         });
         cx.notify();
         before
+    }
+}
+
+impl Drop for Editor {
+    fn drop(&mut self) {
+        rescue::forget(&self.resume().id);
     }
 }
 

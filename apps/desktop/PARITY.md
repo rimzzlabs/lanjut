@@ -126,6 +126,17 @@ true: change the row in the commit that changes the behavior.
 | Guides             | different | See Frame. |
 | Feedback flow      | different | See Frame. |
 
+## A graphics reset
+
+Windows can take the graphics device away: a driver update, sleep, or a game. This is what the source
+of gpui 0.3.0 does then. We did not cause a reset to test it.
+
+- It waits, makes the device again, and draws each window again. It tries five times.
+- If the fifth try fails, gpui panics and the app ends. The panic hook (`rescue.rs`) first writes the
+  changes of the open résumé that wait for the autosave. A test covers that write, not the reset.
+- What is lost then: the last 1.5 seconds in a profile or in an application, and a text with an error in
+  the code mode.
+
 ## Look and motion, left for later
 
 The person judges the look later, so this work stopped here:

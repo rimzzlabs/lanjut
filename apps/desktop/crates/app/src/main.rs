@@ -31,6 +31,7 @@ mod preferences;
 mod preview;
 mod problems;
 mod profiles;
+mod rescue;
 mod rich;
 mod sheet;
 mod shell;
@@ -108,6 +109,7 @@ fn run() -> Result<(), String> {
         .with_assets(icons::Assets)
         .run(move |cx| {
             init(cx);
+            rescue::install();
             feedback::outside::connect(cx);
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {

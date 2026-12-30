@@ -9,7 +9,7 @@ use lanjut_core::store::{Problem, SaveError};
 
 use super::{CHECK_SHOWS, Editor, EditorEvent, LONGEST_WAIT, PAUSE, SaveState};
 use crate::conflict::Kind;
-use crate::{copy, files, problems};
+use crate::{copy, files, problems, rescue};
 
 /// Why the last changes are not on disk.
 pub enum Unsaved {
@@ -35,6 +35,7 @@ impl Unsaved {
 
 impl Editor {
     pub(super) fn schedule_save(&mut self, cx: &mut Context<Self>) {
+        rescue::remember(&self.store, &self.session);
         let since = *self.waiting_since.get_or_insert_with(Instant::now);
         if matches!(self.state, SaveState::Rest | SaveState::Landed) {
             self.state = SaveState::Waiting;
@@ -93,6 +94,7 @@ impl Editor {
 
     /// Shows the check in the tab for a moment.
     fn landed(&mut self, cx: &mut Context<Self>) {
+        rescue::forget(&self.resume().id);
         cx.notify();
         self.waiting_since = None;
         self.conflict = None;
