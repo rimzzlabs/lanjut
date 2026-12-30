@@ -6,6 +6,7 @@ use lanjut_core::page_text::{Address, write_line};
 use lanjut_core::registry::SectionKind;
 
 use super::*;
+use crate::editor::page_text::Arrival;
 
 impl Smoke {
     pub(super) async fn page_rest(&self, cx: &mut AsyncApp) -> Check {
@@ -14,6 +15,7 @@ impl Smoke {
         self.ring_in_view(cx).await?;
         self.ring_comes_back(cx).await?;
         self.ring_after_panel(cx).await?;
+        self.close_stays(cx).await?;
         self.ring_over_pages(cx).await
     }
 
@@ -170,6 +172,71 @@ impl Smoke {
                 && !self.ring(cx)?.is_some_and(|ring| same_entry(&ring, &date)),
             "Tab went on text by text after the focus was in the panel",
         )
+    }
+
+    /// The pages do not move when a text or a list closes, also when its start
+    /// is above the view.
+    async fn close_stays(&self, cx: &mut AsyncApp) -> Check {
+        let body = self.entry(SectionKind::Experience, "description", cx)?;
+        let date = self.entry(SectionKind::Experience, "startDate", cx)?;
+        let offset = |cx: &mut AsyncApp| {
+            self.act(cx, |editor, _, cx| {
+                editor.preview().read(cx).scroll().offset().y
+            })
+        };
+        for (address, from_top, by_key) in [
+            (&body, 60.0, false),
+            (&body, 60.0, true),
+            (&date, 750.0, false),
+            (&date, 20.0, true),
+        ] {
+            self.show_on_page(address, cx).await?;
+            if by_key {
+                // The ring of the keyboard, and Enter opens it.
+                self.act(cx, |editor, window, cx| {
+                    let texts = editor.preview().read(cx).drawn().texts.clone();
+                    if let Some(text) = texts.iter().find(|text| text.address == *address) {
+                        if text.spot.place.part.is_typed() {
+                            let end = Arrival::End;
+                            editor.open_text(text, end, false, window, cx);
+                        } else {
+                            editor.open_value(text, false, window, cx);
+                        }
+                    }
+                })?;
+            } else {
+                let lines = self.printed(address, cx)?;
+                let last = lines.last().ok_or("the text is not on the page")?;
+                self.click_text(address, last.spot.start(), cx).await?;
+            }
+            self.settled(cx).await?;
+            // The first line goes to its place, above the view for the text.
+            let line = self.printed(address, cx)?;
+            let line = line.first().ok_or("the text is not on the page")?;
+            let y = self.on_window(line.page, 0.0, line.spot.y, cx)?.y;
+            self.act(cx, |editor, _, cx| {
+                editor.preview().update(cx, |preview, cx| {
+                    let scroll = preview.scroll();
+                    let mut offset = scroll.offset();
+                    offset.y = (offset.y + px(from_top) - y).min(px(0.0));
+                    scroll.set_offset(offset);
+                    cx.notify();
+                });
+            })?;
+            self.settled(cx).await?;
+            let before = offset(cx)?;
+            self.key("escape", cx).await?;
+            self.settled(cx).await?;
+            ensure(
+                self.field(cx)?.is_none() && !self.act(cx, |e, _, _| e.has_open_value())?,
+                "Escape did not close it",
+            )?;
+            ensure(
+                offset(cx)? == before,
+                &format!("the pages moved from {before} as {address:?} closed"),
+            )?;
+        }
+        Ok(())
     }
 
     /// A list of skills over two pages is one stop with one ring.

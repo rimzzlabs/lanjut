@@ -113,7 +113,10 @@ impl Smoke {
                     "Ctrl+K did not open the address of a company",
                 )?;
             }
-            let place = self.on_window(0, 4.0, 4.0, cx)?;
+            // In the margin beside that text, which is in view.
+            let line = self.printed(&company, cx)?;
+            let line = line.first().ok_or("the company is not on the page")?;
+            let place = self.on_window(line.page, 4.0, line.spot.y, cx)?;
             self.click(place.x.into(), place.y.into(), cx).await?;
             self.settled(cx).await?;
             ensure(

@@ -340,14 +340,15 @@ impl Editor {
         self.repaint(cx);
     }
 
-    /// Gives a block the focus, at one of its texts.
+    /// Gives a block the focus, at one of its texts. The pages stay where they
+    /// are, because the person looks at that text already.
     fn focus_place(&mut self, place: &Place, window: &mut Window, cx: &mut Context<Self>) {
         self.page.at = Some(place.clone());
         let block = view::block_of(place);
         let stop = self.page.stops.get(&block);
         let focus = stop.unwrap_or(&self.focus).clone();
         self.page.resting = stop.is_some().then_some(block);
-        self.page.reveal = true;
+        self.page.reveal = false;
         focus.focus(window, cx);
         self.repaint(cx);
     }

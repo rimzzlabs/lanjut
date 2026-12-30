@@ -51,6 +51,7 @@ impl Editor {
             self.page.quiet = false;
             self.focus_place(&next.spot.place, window, cx);
             self.page.tabbed = true;
+            self.page.reveal = true;
         }
     }
 
