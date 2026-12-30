@@ -21,6 +21,7 @@ mod limits;
 mod locks;
 
 mod drags;
+mod head;
 mod letters;
 mod looks;
 mod marks;
@@ -44,6 +45,7 @@ mod sizes;
 mod slides;
 mod speed;
 mod splash;
+mod toasts;
 mod tours;
 mod tracker;
 mod unsaved;
@@ -83,7 +85,7 @@ type Check<T = ()> = Result<T, String>;
 
 /// The frame of the window takes 16 by 8 of it.
 const WIDTH: i32 = 1456;
-const HEIGHT: i32 = 908 + STRIP as i32;
+const HEIGHT: i32 = 908 + speed::LOWER as i32;
 const ANIMATION: Duration = Duration::from_millis(400);
 const TIMEOUT: Duration = Duration::from_secs(400);
 
@@ -91,7 +93,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 33] = [
+const PARTS: [&str; 35] = [
     "pages",
     "editor",
     "profiles",
@@ -110,6 +112,7 @@ const PARTS: [&str; 33] = [
     "marks",
     "slides",
     "buttons",
+    "head",
     "folds",
     "letters",
     "covers",
@@ -125,6 +128,7 @@ const PARTS: [&str; 33] = [
     "sizes",
     "drags",
     "glides",
+    "toasts",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -284,6 +288,7 @@ impl Smoke {
             "marks" => self.marks(cx).await,
             "slides" => self.slides(cx).await,
             "buttons" => self.buttons(cx).await,
+            "head" => self.heads(cx).await,
             "folds" => self.folds(cx).await,
             "letters" => self.letters(cx).await,
             "covers" => {
@@ -312,6 +317,7 @@ impl Smoke {
             sizes::PICTURES => self.size_pictures(cx).await,
             "drags" => self.drags(cx).await,
             "glides" => self.glides_all(cx).await,
+            "toasts" => self.toasts_part(cx).await,
             "words" => self.words(cx).await,
             "code" => {
                 self.open_sample(cx).await?;

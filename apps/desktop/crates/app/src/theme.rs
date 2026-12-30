@@ -326,11 +326,6 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
         theme.radius = px(12.8);
         theme.radius_lg = px(16.0);
         theme.shadow = false;
-        theme.notification.width = px(356.0);
-        theme.notification.margins = gpui_component::Edges::all(px(24.0));
-        // Its stack ends 2 px below that.
-        theme.notification.margins.bottom = px(26.0);
-        theme.notification.placement = gpui::Anchor::BottomRight;
         theme.motion.distance_short = gpui::rems(0.5);
         theme.motion.easing_enter = crate::motion::ask_ease();
         theme.motion.duration_normal = crate::motion::ASK_IN;

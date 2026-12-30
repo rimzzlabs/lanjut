@@ -33,7 +33,7 @@ use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
 use crate::tracker::{self, ApplicationSheet, OpenLetter, TrackerEvent, TrackerView};
 use crate::word::Word;
-use crate::{copy, files, motion, moving, placement, titlebar};
+use crate::{copy, files, motion, moving, placement, titlebar, toast};
 
 const SIDEBAR: &str = "sidebarWidth";
 const PLACE_REST: std::time::Duration = std::time::Duration::from_millis(400);
@@ -541,13 +541,13 @@ impl Render for Workspace {
         // The page comes in again after another language or another size.
         let drawn = (language, window.scale_factor());
         let words = moving::entrance("language", &drawn, false, window, cx).opacity();
+        let covered = self.sheet.is_some() || self.tours.shown().is_some();
         v_flex()
             .id("workspace")
             .relative()
             .size_full()
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
-            .child(titlebar::ground(cx))
             .child(
                 h_flex()
                     .w_full()
@@ -589,6 +589,7 @@ impl Render for Workspace {
             .children(crate::asks::backdrop(window, cx))
             .child(titlebar::layer(window, cx))
             .children(crate::grab::layer(window, cx))
+            .child(toast::layer(covered, window, cx))
             .child(crate::wheel::catcher())
     }
 }

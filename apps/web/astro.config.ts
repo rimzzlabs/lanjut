@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import { stripLocale } from "@lanjut/i18n/routing";
 import { A, F, O, pipe } from "@mobily/ts-belt";
 import tailwindcss from "@tailwindcss/vite";
+import type { AstroIntegration } from "astro";
 import { defineConfig, envField, fontProviders } from "astro/config";
 import type { Plugin } from "vite";
 import { serviceWorker } from "./service-worker/build";
@@ -41,6 +42,41 @@ function appRoutesInDev(): Plugin {
   };
 }
 
+/**
+ * Vite trusts a dependency cache whose hashes match, even when it is not
+ * complete. The first load then gets 504 answers while Vite bundles the rest,
+ * so each dev start builds the cache again. `astro dev --force` does not do
+ * this: it clears the content cache only. `ownCacheForSync` protects the cache
+ * after the start.
+ */
+function freshDepsInDev(): AstroIntegration {
+  return {
+    name: "lanjut:fresh-deps",
+    hooks: {
+      "astro:config:setup": (setup) => {
+        if (setup.command !== "dev") return;
+        setup.updateConfig({ vite: { optimizeDeps: { force: true } } });
+      },
+    },
+  };
+}
+
+/**
+ * `astro check`, `astro sync`, and `astro build` start a short Vite server that
+ * bundles a few libraries only. In a shared cache folder it deletes the files
+ * that an open dev server needs, and that server then answers 504 for them.
+ * Only the short server turns the discovery of libraries off.
+ */
+function ownCacheForSync(): Plugin {
+  return {
+    name: "lanjut:own-cache-for-sync",
+    config(config) {
+      if (!config.optimizeDeps?.noDiscovery) return;
+      return { cacheDir: "node_modules/.vite-sync" };
+    },
+  };
+}
+
 export default defineConfig({
   site: "https://lanjut.org",
   // Pages land where their source sits: template.astro becomes template.html, and id/404.astro the localized id/404.html.
@@ -63,6 +99,7 @@ export default defineConfig({
       babel: { plugins: [["babel-plugin-react-compiler", { target: "19" }]] },
     }),
     serviceWorker(),
+    freshDepsInDev(),
     sitemap({
       filter: (page) => A.includes(INDEXED_PATHS, stripLocale(pathOf(page))),
       i18n: {
@@ -149,7 +186,12 @@ export default defineConfig({
     },
   ],
   vite: {
-    plugins: [tailwindcss(), appRoutesInDev(), islandMessages()],
+    plugins: [
+      tailwindcss(),
+      appRoutesInDev(),
+      islandMessages(),
+      ownCacheForSync(),
+    ],
     // The PDF worker loads its modules on demand, which needs ES output. A
     // build gives workers only the plugins listed here, and the PDF styles
     // import the compiled app stylesheet.

@@ -66,18 +66,12 @@ impl LibraryView {
             return;
         }
         let view = cx.entity();
-        let note = toast::info(text::deleted(&stored.company))
-            .action(move |_, _, cx| {
-                let (view, stored) = (view.clone(), stored.clone());
-                toast::action("undo-delete-application", text::UNDO, cx).on_click(cx.listener(
-                    move |note, _, window, cx| {
-                        view.update(cx, |view, cx| {
-                            // The call tells the person how it went.
-                            let _ = view.save_application(&stored, None, window, cx);
-                        });
-                        note.dismiss(window, cx);
-                    },
-                ))
+        let note = toast::plain(text::deleted(&stored.company))
+            .action(text::UNDO, move |window, cx| {
+                view.update(cx, |view, cx| {
+                    // The call tells the person how it went.
+                    let _ = view.save_application(&stored, None, window, cx);
+                });
             })
             .timeout(Some(UNDO_SHOWS));
         toast::show(note, window, cx);

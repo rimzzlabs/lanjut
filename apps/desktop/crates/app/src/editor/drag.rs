@@ -12,7 +12,10 @@ use lanjut_core::sections;
 use super::entries::Place;
 use super::reorder::{self, RowView, Span};
 use super::{Editor, EditorEvent};
+use gpui_component::ActiveTheme as _;
+
 use crate::copy::editor as text;
+use crate::glow::glow;
 use crate::grab::{self, End, Start};
 use crate::moving::{self, Clock};
 use crate::settle::Places;
@@ -59,7 +62,7 @@ impl Editor {
     }
 
     /// The order to draw a list in while one of its rows is on its way.
-    pub(super) fn drawn_order(&self, ids: Vec<String>) -> Vec<String> {
+    pub(crate) fn drawn_order(&self, ids: Vec<String>) -> Vec<String> {
         match &self.drop {
             Some((dragged, over)) if self.is_moving() => landed(ids, dragged, over),
             _ => ids,
@@ -186,13 +189,17 @@ impl Editor {
         } else {
             reorder::keep_in_list(way.y.into(), *own, &pull.spots)
         };
+        let is_free = by == f32::from(if is_tab { way.x } else { way.y });
         let now = Span::new(own.start + by, own.end + by);
         let over = reorder::under_drag(&pull.spots, &pull.id, now);
-        pull.places.pull(if is_tab {
-            point(px(by), px(0.0))
-        } else {
-            point(px(0.0), px(by))
-        });
+        pull.places.pull(
+            if is_tab {
+                point(px(by), px(0.0))
+            } else {
+                point(px(0.0), px(by))
+            },
+            is_free,
+        );
         self.drop = over.map(|over| (pull.id.clone(), over));
     }
 
@@ -228,7 +235,7 @@ impl Editor {
         };
         let speed = reorder::pace(at.into(), Span::new(start.into(), end.into()), zone);
         if speed == 0.0 || (is_tabs && !self.tabs.scrolls()) {
-            return;
+            return self.stay_under();
         }
         let old = scroll.offset();
         let step = px(-speed * fast * (now - before));
@@ -257,8 +264,15 @@ impl Editor {
     }
 
     pub(crate) fn row_middle(&self, id: &str) -> Option<f32> {
-        let middle = self.entry_places.as_ref()?.middle(id)?;
-        Some(middle.y.into())
+        let lists = [&self.entry_places, &self.section_places];
+        let mut middles = lists.into_iter().flatten().filter_map(|all| all.middle(id));
+        Some(middles.next()?.y.into())
+    }
+
+    pub(crate) fn row_top(&self, id: &str) -> Option<f32> {
+        let lists = [&self.entry_places, &self.section_places];
+        let mut tops = lists.into_iter().flatten().filter_map(|all| all.seen(id));
+        Some(tops.next()?.y.into())
     }
 
     pub(crate) fn pulled_id(&self) -> Option<String> {
@@ -399,8 +413,11 @@ impl Editor {
     /// The grip of a row, as a 24px square.
     pub(super) fn grip(place: Place<'_>, places: &Places, cx: &Context<Self>) -> Stateful<Div> {
         let (list, id) = (place.section, place.entry);
+        let group = SharedString::from(format!("grip-{id}"));
         let handle = div()
-            .id(SharedString::from(format!("grip-{id}")))
+            .id(group.clone())
+            .group(group.clone())
+            .child(glow("dots", cx.theme().foreground.opacity(0.1)).radius(ui::RADIUS_MD))
             .size(px(32.0))
             .flex_none()
             .flex()
@@ -408,7 +425,12 @@ impl Editor {
             .justify_center()
             .rounded(px(ui::RADIUS_MD))
             .cursor_grab()
-            .child(ui::quiet_icon("dots-six-vertical", cx));
+            .child(
+                ui::plain_icon("dots-six-vertical-bold", cx)
+                    .size(px(super::content::DOTS))
+                    .opacity(0.6)
+                    .group_hover(group.clone(), |this| this.opacity(1.0)),
+            );
         let handle = Self::takes_keys(handle, list, id, text::reorder(place.kind), cx);
         Self::drags(handle, list, id, places, cx)
     }

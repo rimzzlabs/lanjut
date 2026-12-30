@@ -1,5 +1,6 @@
-//! The strip at the top of the window, over the sidebar and the page. It holds
-//! the three buttons, and the rest of it moves the window. Windows itself moves
+//! The strip at the top of the window. Over the page it is one surface with the
+//! bar under it, and the sidebar goes up to the edge of the window. It holds the
+//! three buttons, and the rest of it moves the window. Windows itself moves
 //! and snaps the window and runs the buttons: it asks which part of the window
 //! the pointer is on (`WindowControlArea`).
 
@@ -15,8 +16,8 @@ use crate::copy::window as text;
 use crate::motion;
 use crate::word::Word;
 
-/// The height of the strip. The app starts under it.
-pub const STRIP: f32 = 32.0;
+/// The height of the strip. The bar of the page starts under it.
+pub const STRIP: f32 = 28.0;
 /// The box of a button that shows.
 const BOX: (f32, f32) = (28.0, 24.0);
 /// Between two boxes, and beside the last one.
@@ -146,15 +147,6 @@ fn button(sign: &Sign, window: &mut Window, cx: &mut App) -> impl IntoElement + 
                     .size_full(),
                 ),
         )
-}
-
-/// The ground of the strip, which what covers the page covers too.
-pub fn ground(cx: &App) -> gpui::Div {
-    div()
-        .h(px(STRIP))
-        .w_full()
-        .flex_none()
-        .bg(crate::theme::extra(cx).sidebar)
 }
 
 /// The part that moves the window and the three buttons, over everything.

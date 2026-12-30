@@ -182,8 +182,7 @@ impl Smoke {
         self.key("escape", cx).await?;
         self.drag_at(&self.folder, 800.0, 400.0, cx)?;
         self.settled(cx).await?;
-        let noted =
-            |cx: &mut AsyncApp| self.update(cx, |_, window, cx| window.notifications(cx).len());
+        let noted = |cx: &mut AsyncApp| self.update(cx, |_, _, cx| crate::toast::check::count(cx));
         let before = noted(cx)?;
         self.let_go(800.0, 400.0, cx)?;
         self.settled(cx).await?;

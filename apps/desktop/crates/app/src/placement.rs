@@ -226,7 +226,7 @@ mod tests {
             at(1920.0, 0.0, 1920.0, 1040.0),
         ];
         let place = place(None, &screens, 1.0);
-        assert_eq!(place.bounds, at(240.0, 54.0, 1440.0, 932.0));
+        assert_eq!(place.bounds, at(240.0, 56.0, 1440.0, 928.0));
         assert!(!place.maximized);
     }
 
@@ -239,7 +239,7 @@ mod tests {
     #[test]
     fn a_first_window_has_the_same_room_at_another_size() {
         let place = place(None, &[at(0.0, 0.0, 2560.0, 1400.0)], 1.25);
-        assert_eq!(place.bounds, at(380.0, 117.5, 1800.0, 1165.0));
+        assert_eq!(place.bounds, at(380.0, 120.0, 1800.0, 1160.0));
     }
 
     #[test]

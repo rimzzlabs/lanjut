@@ -10,6 +10,7 @@ use gpui::{
 use lanjut_core::sections::Order;
 
 use super::*;
+use crate::shell::BAR;
 use crate::theme::Choice;
 use crate::tours::steps::Tour;
 
@@ -18,14 +19,37 @@ const RESUMES: usize = 24;
 /// The time that a frame may take on a 120 Hz screen.
 const BUDGET: f32 = 8.0;
 
-/// A place of the app, which starts under the strip of the window.
-pub(super) fn at(x: f32, y: f32) -> Point<Pixels> {
-    point(px(x), px(y + STRIP))
+/// What the strip and the bar are higher than the bar of the web.
+pub(super) const LOWER: f32 = STRIP + BAR - 52.0;
+
+/// How much lower a place of the web app is in the window. The sidebar goes up
+/// to the edge of the window, and its foot is the foot of the window.
+fn lower(x: f32, y: f32) -> f32 {
+    if x < 225.0 && y < 500.0 {
+        0.0
+    } else if y < 52.0 {
+        STRIP + (BAR - 52.0) / 2.0
+    } else {
+        LOWER
+    }
 }
 
-/// How far down in the app a measured place of the window is.
-pub(super) fn down(y: Pixels) -> f32 {
-    f32::from(y) - STRIP
+/// A place of the web app in the window.
+pub(super) fn at(x: f32, y: f32) -> Point<Pixels> {
+    point(px(x), px(y + lower(x, y)))
+}
+
+/// The other way round, for a measured place of the window.
+pub(super) fn down(place: Point<Pixels>) -> f32 {
+    let (x, y) = (f32::from(place.x), f32::from(place.y));
+    let bar = y - lower(500.0, 0.0);
+    if x < 225.0 && y < 500.0 {
+        y
+    } else if bar < 52.0 {
+        bar
+    } else {
+        y - LOWER
+    }
 }
 
 pub(super) fn wheel(position: Point<Pixels>, lines: f32) -> PlatformInput {
@@ -364,6 +388,22 @@ impl Smoke {
         .await?;
         self.motion("tracker to library", cx, |workspace, window, cx| {
             workspace.close(window, cx);
+        })
+        .await?;
+        self.motion("three toasts", cx, |workspace, window, cx| {
+            for _ in 0..3 {
+                workspace.library.update(cx, |library, cx| {
+                    let resume = library.resumes()[0].clone();
+                    library.delete(&resume, window, cx);
+                });
+            }
+        })
+        .await?;
+        self.gesture("toasts spread", 80, cx, |frame, _, window, cx| {
+            if frame % 20 == 0 {
+                let y = if frame % 40 == 0 { 847.0 } else { 400.0 };
+                window.dispatch_event(moved(at(1200.0, y), false), cx);
+            }
         })
         .await?;
         let folder = self.folder.clone();

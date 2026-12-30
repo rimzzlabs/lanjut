@@ -135,7 +135,7 @@ impl Smoke {
             !self.renames(cx)? && title.as_deref() == Some("abc"),
             "the new name of the tab was not saved",
         )?;
-        self.update(cx, |_, window, cx| window.clear_notifications(cx))?;
+        self.update(cx, |_, window, cx| crate::toast::check::clear(window, cx))?;
         self.tab_moves(&id, cx).await?;
         self.list_keys(cx).await
     }

@@ -59,6 +59,9 @@ struct Held {
     key: SharedString,
     start: Point<Pixels>,
     by: Point<Pixels>,
+    /// Where the list was then. A list that scrolls does not take it along,
+    /// unless it is at the end of its way.
+    list: Option<Point<Pixels>>,
 }
 
 /// Where a thing of the list is, from the start of the list.
@@ -136,14 +139,25 @@ impl Places {
             key: key.clone(),
             start: item.place.unwrap_or_default() + off,
             by: Point::default(),
+            list: None,
         });
     }
 
     /// Brings what it holds that far from where it took it.
-    pub fn pull(&self, by: Point<Pixels>) {
-        if let Some(held) = &mut self.0.borrow_mut().held {
+    pub fn pull(&self, by: Point<Pixels>, is_free: bool) {
+        let state = &mut *self.0.borrow_mut();
+        if let Some(held) = &mut state.held {
             held.by = by;
+            held.list = is_free.then_some(state.list.origin);
         }
+    }
+
+    /// Where a person sees the start of a thing, for the smoke test.
+    pub fn seen(&self, key: &str) -> Option<Point<Pixels>> {
+        let state = self.0.borrow();
+        let item = state.items.get(key)?;
+        let off = point(px(item.x.value()), px(item.y.value()));
+        Some(state.list.origin + item.place? + off)
     }
 
     /// The middle of a thing in the window, for the smoke test.
@@ -266,7 +280,8 @@ impl Element for Settle {
                     item.size = bounds.size;
                     let held = state.held.as_ref().filter(|held| held.key == self.key);
                     if let Some(held) = held {
-                        let off = held.start + held.by - place;
+                        let moved = held.list.map(|list| list - state.list.origin);
+                        let off = held.start + held.by + moved.unwrap_or_default() - place;
                         item.x.hold(off.x.into());
                         item.y.hold(off.y.into());
                         item.lifted = true;

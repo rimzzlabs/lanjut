@@ -81,7 +81,7 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | What                                                     | Motion                                                                                                                                                   | State |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | Segmented pills, tracker tabs, stage stepper             | The mark slides                                                                                                                                          | done  |
-| Menus and popovers                                       | A fade and a short slide in 150 ms, and back out                                                                                                         | to do |
+| Menus and popovers                                       | A fade and a short slide in 150 ms, and back out. The shadow follows the fade                                                                            | done  |
 | Sheets from the right                                    | `PAPER`, a short way and a fade, with the backdrop; turns around in the middle                                                                           | done  |
 | Drawers from below                                       | `PAPER`, the full height, with the backdrop; a drag pulls one down and a throw closes it                                                                 | done  |
 | Dialogs                                                  | They fade in and rise by 16 px in 280 ms, and go in 170 ms. The backdrop is one for all of them, and stays when the next one comes                       | done  |
@@ -90,9 +90,11 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | Side panel that shows an entry or a check                | The panel glides to it                                                                                                                                   | done  |
 | Edges of the sidebar and the side panel                  | They stay under the pointer while the button is down, and Escape takes them back                                                                         | done  |
 | Path in the page bar                                     | The color of the text fades, with no ground                                                                                                              | done  |
-| Grip of a section                                        | It shows with the pointer on the row, and a ground fades in under it                                                                                     | done  |
-| Toasts                                                   | Slide in and fade out, as the component library moves them                                                                                               | to do |
-| Tooltips                                                 | Fade in and rise by 4 px, as the component library moves them                                                                                            | to do |
+| Grip of a section                                        | It takes the place of the icon in 120 ms, while the pointer is on the row or the keyboard is on the grip                                                 | done  |
+| Toasts                                                   | Rise from below on `ENTRANCE` and fade in. Older ones go back and get smaller. Under the pointer they spread, and the time stands still                  | done  |
+| Toasts that leave                                        | Down with a fade, or on with the swipe of the pointer. The others move up. They turn around in the middle                                                | done  |
+| The ring of an undo                                      | It runs down, about 20 times a second. It is the only thing that draws while a toast rests                                                               | done  |
+| Tooltips                                                 | They fade in and rise by 4 px, as the component library moves them. They go at once                                                                      | done  |
 | Accordions of the sections                               | The height opens and closes, the caret turns, and it turns around in the middle                                                                          | done  |
 | Cards and rows that come, go, or move                    | They glide to their places, and new ones fade in. A deleted résumé fades after its question is away, and then the others glide. Another one goes at once | done  |
 | Drag of a tab                                            | The tab itself moves, sideways only and never out of its row. The others make room, a long row goes on by itself, and it glides home                     | done  |
@@ -102,7 +104,8 @@ row says "done" only when frame pictures of the hidden window were looked at.
 
 ## What GPUI cannot do here
 
-- An element has no scale. The library fades behind a page that flies and does
+- An element has no scale. A toast behind another one gets narrower and lower,
+  and its text, which is hidden then, keeps its size. The library fades behind a page that flies and does
   not shrink back.
 - A page in flight is a picture, and its letters have gray edges. The letters of
   the real page have the colored edges of ClearType. The picture therefore fades

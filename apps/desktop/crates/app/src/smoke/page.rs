@@ -88,7 +88,7 @@ impl Smoke {
         let spot = &line.spot;
         let (x, y) = (spot.caret(col), spot.y + spot.height / 2.0);
         let place = self.on_window(line.page, x, y, cx)?;
-        self.click(place.x.into(), super::speed::down(place.y), cx)
+        self.click(place.x.into(), super::speed::down(place), cx)
             .await?;
         self.settled(cx).await
     }
@@ -326,7 +326,7 @@ impl Smoke {
         let spot = self.printed(&title, cx)?.remove(0);
         let y = spot.spot.y + spot.spot.height / 2.0;
         let place = self.on_window(spot.page, 12.0, y, cx)?;
-        self.click(place.x.into(), super::speed::down(place.y), cx)
+        self.click(place.x.into(), super::speed::down(place), cx)
             .await?;
         ensure(
             self.page_value(cx)? == (self.line_value(&title, cx)?, 0),
@@ -335,7 +335,7 @@ impl Smoke {
         // A drag from there is no click.
         self.key("escape", cx).await?;
         self.update(cx, |_, window, cx| {
-            let (x, y) = (f32::from(place.x), super::speed::down(place.y));
+            let (x, y) = (f32::from(place.x), super::speed::down(place));
             window.dispatch_event(press(at(x, y)), cx);
             window.dispatch_event(moved(at(x + 30.0, y), true), cx);
             window.dispatch_event(release(at(x + 30.0, y)), cx);

@@ -10,7 +10,6 @@ use gpui_base::input::Enter;
 use gpui_component::{
     ActiveTheme as _,
     input::{Input, InputEvent, InputState},
-    notification::Notification,
     v_flex,
 };
 
@@ -107,7 +106,7 @@ impl Editor {
         if let Some(problem) = files::title_problem(&title) {
             renaming.refused = Some(title);
             // The next one takes the place of this one.
-            let note: Notification = toast::error(problem).id::<Renaming>();
+            let note = toast::error(problem).id::<Renaming>();
             toast::show(note, window, cx);
             if !by_enter {
                 self.end_rename(false, window, cx);

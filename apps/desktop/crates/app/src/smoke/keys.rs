@@ -31,7 +31,7 @@ impl Smoke {
             let found = places.iter().find(|(key, _)| key.starts_with(id));
             found.map(|(_, (bounds, open))| {
                 let middle = bounds.center();
-                (middle.x.into(), super::speed::down(middle.y), *open)
+                (middle.x.into(), super::speed::down(middle), *open)
             })
         })?;
         found.ok_or_else(|| format!("{id} is not in the window"))
@@ -211,7 +211,14 @@ impl Smoke {
         let known = CATALOG.iter().any(|known| Some(known.0) == font.as_deref());
         ensure(known, "End and Enter did not pick a font")?;
         self.open_by_key("fonts", cx).await?;
-        self.press_all(&["l", "o", "enter"], cx).await?;
+        // A pause between two letters starts a new word, also on a busy PC.
+        let letters = [Keystroke::parse("l"), Keystroke::parse("o")];
+        self.update(cx, |_, window, cx| {
+            for letter in letters.into_iter().flatten() {
+                window.dispatch_keystroke(letter, cx);
+            }
+        })?;
+        self.press_all(&["enter"], cx).await?;
         let font = self.open_resume(cx, |resume| resume.font.clone())?;
         ensure(
             font.as_deref() == Some("lora"),

@@ -32,7 +32,11 @@ pub const NAME: f32 = 14.0;
 pub const TAGLINE: f32 = 12.0;
 
 const RAIL: f32 = 48.0;
-pub const BAR: f32 = 52.0;
+/// The head of the sidebar, as high as the bar of the web.
+const HEAD: f32 = 52.0;
+/// The bar of the page. It is lower than on the web, because the strip of the
+/// window lies over it on the same ground.
+pub const BAR: f32 = 44.0;
 
 /// The narrowest sidebar in a window of this width.
 fn narrowest(window: f32) -> f32 {
@@ -224,7 +228,7 @@ impl Workspace {
         let brand = h_flex()
             .id("brand")
             .window_control_area(WindowControlArea::Drag)
-            .h(px(BAR))
+            .h(px(HEAD))
             .flex_none()
             .overflow_hidden()
             .px(px(2.0f32.mul_add(-self.unfolded.value(), 10.0)))
@@ -540,7 +544,8 @@ impl Workspace {
         h_flex()
             .id("navbar")
             .window_control_area(WindowControlArea::Drag)
-            .h(px(BAR + 1.0))
+            .h(px(titlebar::STRIP + BAR + 1.0))
+            .pt(px(titlebar::STRIP))
             .flex_none()
             .pl(px(20.0))
             .pr(px(bar_padding(window.viewport_size().width.into())))

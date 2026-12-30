@@ -14,6 +14,7 @@ use crate::copy::{self, editor as text};
 use crate::menu::{self, Menu, Row};
 use crate::passage::opacity_of;
 use crate::popup::Popup;
+use crate::toast;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::{icons, theme};
@@ -266,13 +267,14 @@ impl Editor {
                     .right(px(16.0))
                     .gap(px(8.0))
                     .child(div().flex_1())
-                    .child(tours::marked(Spot::Readiness, self.bar(cx)).flex_none())
                     .child(
-                        h_flex()
-                            .flex_1()
-                            .justify_end()
-                            .children(edit.map(|button| tours::marked(Spot::Edit, button))),
-                    ),
+                        tours::marked(Spot::Readiness, self.bar(cx))
+                            .flex_none()
+                            .child(toast::keep_clear()),
+                    )
+                    .child(h_flex().flex_1().justify_end().children(edit.map(|button| {
+                        tours::marked(Spot::Edit, button).child(toast::keep_clear())
+                    }))),
                 busy.then(|| opacity_of(self.arrival)),
             ))
     }

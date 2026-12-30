@@ -25,6 +25,10 @@ use crate::ui::{self, Look};
 
 /// The height of a closed row, with the line under it.
 pub(super) const ROW: f32 = 55.0;
+/// From the edge of the panel to the name of the section.
+const GRIP: f32 = 44.0;
+/// The size of the dots of a grip.
+pub(super) const DOTS: f32 = 20.0;
 
 const fn icon_of(kind: Option<SectionKind>) -> &'static str {
     match kind {
@@ -122,7 +126,7 @@ impl Editor {
         part: Part,
         (icon, title): (&str, SharedString),
         target: Option<Target>,
-        hidden: bool,
+        (hidden, held): (bool, f32),
         fold: &Fold,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
@@ -142,7 +146,12 @@ impl Editor {
             .gap(px(12.0))
             .cursor_pointer()
             .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
-            .child(icons::icon(icon).text_color(ink))
+            // The icon goes first, and then the grip comes in its place.
+            .child(
+                icons::icon(icon)
+                    .text_color(ink)
+                    .opacity((1.0 - held * 2.0).max(0.0)),
+            )
             .child(ui::label(title).min_w_0().truncate().text_color(if hidden {
                 muted
             } else {
@@ -231,7 +240,34 @@ impl Editor {
         let fold = fold(key, open && !dragged, dragged, window, cx);
         let icon = icon_of(kind);
         let taps = part.clone();
-        let head = self.head(part, (icon, title.clone()), target, hidden, &fold, cx);
+        let group = SharedString::from(format!("section-{}", section.id));
+        let movable = is_movable(section);
+        let is_over = |part: &'static str, window: &mut Window, cx: &mut Context<Self>| {
+            let key = (gpui::ElementId::from(group.clone()), part);
+            window.use_keyed_state(key, cx, |_, _| false)
+        };
+        let row_over = is_over("row", window, cx);
+        let grip_over = is_over("grip", window, cx);
+        let focus = window.use_keyed_state(
+            (gpui::ElementId::from(group.clone()), "focus"),
+            cx,
+            |_, cx| cx.focus_handle(),
+        );
+        let focus = focus.read(cx).clone();
+        let by_key = focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows = movable && (dragged || by_key || *row_over.read(cx) || *grip_over.read(cx));
+        let held = motion::fade(
+            (gpui::ElementId::from(group.clone()), "held"),
+            shows,
+            motion::TOUCH,
+            window,
+            cx,
+        );
+        if shows {
+            self.grip_share = held;
+        }
+        let name = (icon, title.clone());
+        let head = self.head(part, name, target, (hidden, held), &fold, cx);
         let form = fold.shows().then(|| self.section_form(section, window, cx));
         let id = section.id.clone();
         let (icon, label) = if hidden {
@@ -256,36 +292,46 @@ impl Editor {
                     },
                 )),
             );
-        let group = SharedString::from(format!("section-{}", section.id));
-        let grip = is_movable(section).then(|| {
+        let grip = movable.then(|| {
             let handle = Self::takes_keys(
                 div()
                     .id("grip")
                     .absolute()
                     .left_0()
                     .top_0()
-                    .w(px(28.0))
+                    .w(px(GRIP))
                     .h(px(ROW - 1.0))
-                    .flex()
-                    .items_center()
+                    .track_focus(&focus)
+                    .rounded(px(ui::RADIUS_MD))
                     .cursor_grab()
                     .active(|this| this.cursor_grabbing())
                     .occlude()
-                    .opacity(if dragged { 1.0 } else { 0.0 })
-                    .group_hover(group.clone(), |this| this.opacity(1.0))
                     // It covers the row, which then has no pointer over it.
-                    .hover(|this| this.opacity(1.0))
+                    .on_hover(move |on, _, cx| {
+                        grip_over.update(cx, |over, cx| {
+                            *over = *on;
+                            cx.notify();
+                        });
+                    })
                     .child(
                         glow("dots", cx.theme().foreground.opacity(0.1))
-                            .radius(6.0)
+                            .radius(8.0)
                             .smaller(gpui::Edges {
                                 top: 13.0,
-                                right: 13.0,
+                                right: GRIP - 38.0,
                                 bottom: 13.0,
-                                left: 1.0,
+                                left: 10.0,
                             }),
                     )
-                    .child(ui::plain_icon("dots-six-vertical", cx))
+                    // Their middle is the middle of the icon.
+                    .child(
+                        ui::plain_icon("dots-six-vertical-bold", cx)
+                            .absolute()
+                            .left(px(24.0 - DOTS / 2.0))
+                            .top(px((ROW - 1.0 - DOTS) / 2.0))
+                            .size(px(DOTS))
+                            .opacity((held * 2.0 - 1.0).max(0.0)),
+                    )
                     // The grip lies over a part of the head, so a click on it
                     // does what one on the head does.
                     .on_click(cx.listener(move |this, _, _, cx| {
@@ -308,8 +354,13 @@ impl Editor {
         let theme = cx.theme();
         let ring = theme.foreground.opacity(0.1 * up);
         Self::item(fold, head, form, cx)
-            .id(group.clone())
-            .group(group)
+            .id(group)
+            .on_hover(move |on, _, cx| {
+                row_over.update(cx, |over, cx| {
+                    *over = *on;
+                    cx.notify();
+                });
+            })
             .child(tools)
             .children(grip)
             .child(self.anchor(&section.id))
@@ -336,7 +387,7 @@ impl Editor {
             Part::Personal,
             ("user", text::personal::TITLE.into()),
             Some(Target::Personal),
-            false,
+            (false, 0.0),
             &fold,
             cx,
         );
@@ -348,6 +399,7 @@ impl Editor {
         let ids = sections.iter().map(|section| section.id.clone()).collect();
         // A part that opens or closes moves the rows under it already.
         let places = places("section-places", !self.holds_a_row(), window, cx);
+        self.section_places = Some(places.clone());
         let rows: Vec<_> = self
             .drawn_order(ids)
             .iter()

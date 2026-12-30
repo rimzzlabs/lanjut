@@ -181,7 +181,7 @@ impl Smoke {
         let x = line.spot.caret(span.start - row + 3);
         let y = line.spot.y + line.spot.height / 2.0;
         let place = self.on_window(line.page, x, y, cx)?;
-        self.click(place.x.into(), super::speed::down(place.y), cx)
+        self.click(place.x.into(), super::speed::down(place), cx)
             .await?;
         self.settled(cx).await?;
         self.draw("cover-placeholder", cx).await?;
@@ -200,7 +200,7 @@ impl Smoke {
             selected(self, cx)? == (span.start + 2..span.start + 2),
             "an arrow key does not stop in a placeholder",
         )?;
-        self.click(place.x.into(), super::speed::down(place.y), cx)
+        self.click(place.x.into(), super::speed::down(place), cx)
             .await?;
         self.type_fast("the team", cx)?;
         self.settled(cx).await?;

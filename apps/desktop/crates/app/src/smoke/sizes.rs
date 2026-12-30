@@ -162,8 +162,8 @@ impl Smoke {
     /// A click at the place that the control has in points.
     async fn click_settings(&self, cx: &mut AsyncApp) -> Check {
         let high = self.update(cx, |_, window, _| window.viewport_size().height)?;
-        self.click(100.0, f32::from(high) - STRIP - 32.0, cx)
-            .await?;
+        let foot = gpui::point(px(100.0), high - px(32.0));
+        self.click(100.0, super::speed::down(foot), cx).await?;
         let open = self.update(cx, |workspace, _, cx| workspace.read(cx).settings_open)?;
         ensure(open, "a click did not open the settings")
     }
