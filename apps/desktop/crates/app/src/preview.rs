@@ -1,10 +1,13 @@
 //! The live A4 pages on their desk.
 
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    App, AppContext as _, Context, Div, InteractiveElement as _, IntoElement, ParentElement as _,
-    Render, ScrollHandle, StatefulInteractiveElement as _, Styled as _, Task, Window, div, px,
+    AnyElement, App, AppContext as _, Bounds, Context, Div, InteractiveElement as _, IntoElement,
+    MouseButton, ParentElement as _, Pixels, Render, ScrollHandle, StatefulInteractiveElement as _,
+    Styled as _, Task, WeakEntity, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _,
@@ -12,42 +15,176 @@ use gpui_component::{
     scroll::{ScrollableElement as _, ScrollbarAxis},
     v_flex,
 };
-use lanjut_core::layout::{PAGE_WIDTH, pages_on_screen};
+use lanjut_core::layout::{PAGE_WIDTH, pages_on_screen, pages_to_edit};
 use lanjut_core::model::Resume;
-use lanjut_core::scene::Scene;
+use lanjut_core::page_text::{Address, address_of, is_held, on_page};
+use lanjut_core::rich_edit::RichText;
+use lanjut_core::scene::{Mark, Scene};
+use lanjut_core::spot::Spot;
 use lanjut_core::templates::Template;
 
+use crate::editor::Editor;
+use crate::editor::page_text::words;
 use crate::{copy, faces, page, ui};
 
+/// What the pages show next.
+pub struct Request {
+    pub resume: Arc<Resume>,
+    pub to_top: bool,
+    /// Whether the pages tell the place of each text, for the edits there.
+    pub places: bool,
+    /// The texts that keep their place although they are empty.
+    pub held: Vec<Address>,
+    /// The text in use, as it is in its field.
+    pub open: Option<(Address, RichText)>,
+}
+
+/// The words in the place of an empty text.
+#[derive(Debug)]
+pub struct Ghost {
+    pub marks: Vec<Mark>,
+    pub left: f32,
+    pub width: f32,
+}
+
+/// One printed line of a text of the résumé.
+#[derive(Clone, Debug)]
+pub struct Printed {
+    pub page: usize,
+    pub spot: Spot,
+    pub address: Address,
+    pub ghost: Option<Arc<Ghost>>,
+}
+
+/// The pages that show now, and what they were laid out from.
+pub struct Drawn {
+    pub pages: Vec<Arc<Scene>>,
+    pub resume: Arc<Resume>,
+    pub texts: Rc<Vec<Printed>>,
+    pub open: Option<(Address, RichText)>,
+}
+
+fn ghost(spot: &Spot, words: &str) -> Ghost {
+    let ghost = |spot: &Spot| {
+        let marks = spot.placeholder(words).marks;
+        let right = marks.iter().filter_map(|mark| match mark {
+            Mark::Text {
+                x, glyphs, size, ..
+            } => glyphs.last().map(|glyph| x + glyph.x + size * 0.6),
+            _ => None,
+        });
+        let width = right.fold(spot.x, f32::max) - spot.x;
+        (marks, width)
+    };
+    let (marks, width) = ghost(spot);
+    // The words stand as the text would: from the middle, or from the right.
+    let share = if (spot.x - PAGE_WIDTH / 2.0).abs() < 3.0 {
+        0.5
+    } else if spot.x > PAGE_WIDTH * 0.9 {
+        1.0
+    } else {
+        0.0
+    };
+    if share == 0.0 {
+        return Ghost {
+            marks,
+            left: spot.x,
+            width,
+        };
+    }
+    let left = spot.x - width * share;
+    let moved = Spot {
+        x: left,
+        ..spot.clone()
+    };
+    Ghost {
+        marks: ghost(&moved).0,
+        left,
+        width,
+    }
+}
+
+/// The part of a layout that another thread does.
+fn lay_out(request: &Request) -> (Vec<Scene>, Vec<Printed>) {
+    let resume = &*request.resume;
+    if !request.places {
+        return (pages_on_screen(resume, Template::of(resume)), Vec::new());
+    }
+    let open = request.open.as_ref();
+    let open = open.map(|(address, text)| (address, text));
+    let page = on_page(resume, &request.held, open);
+    let mut scenes = pages_to_edit(&page, Template::of(resume));
+    let mut texts = Vec::new();
+    for (index, scene) in scenes.iter_mut().enumerate() {
+        for spot in std::mem::take(&mut scene.spots) {
+            let Some(address) = address_of(&page, &spot.place) else {
+                continue;
+            };
+            let part = spot.place.part;
+            let empty = part.has_placeholder() && is_held(&page, &address);
+            texts.push(Printed {
+                page: index,
+                ghost: empty.then(|| ghost(&spot, &words::kind(resume, part, &address)).into()),
+                spot,
+                address,
+            });
+        }
+    }
+    (scenes, texts)
+}
+
 pub struct Preview {
-    pages: Vec<Arc<Scene>>,
+    /// The editor whose person can change the texts on the pages.
+    editor: Option<WeakEntity<Editor>>,
+    drawn: Drawn,
+    /// Where the pages were in the window at the last frame.
+    boxes: Rc<RefCell<Vec<Bounds<Pixels>>>>,
     /// The template of the résumé when this app cannot draw it.
     other_template: Option<String>,
     scroll: ScrollHandle,
-    /// The résumé to lay out next, and whether the desk goes to its top then.
-    next: Option<(Resume, bool)>,
+    /// What to lay out next.
+    next: Option<Request>,
     drawing: Option<Task<()>>,
 }
 
 impl Preview {
-    pub fn new(resume: &Resume, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        resume: &Resume,
+        editor: Option<WeakEntity<Editor>>,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let resume = Arc::new(resume.clone());
         let mut preview = Self {
-            pages: Vec::new(),
+            editor,
+            drawn: Drawn {
+                pages: Vec::new(),
+                resume: resume.clone(),
+                texts: Rc::default(),
+                open: None,
+            },
+            boxes: Rc::default(),
             other_template: None,
             scroll: ScrollHandle::new(),
             next: None,
             drawing: None,
         };
-        preview.show(resume, true, cx);
+        let first = Request {
+            resume,
+            to_top: true,
+            places: false,
+            held: Vec::new(),
+            open: None,
+        };
+        preview.request(first, cx);
         preview
     }
 
     /// Lays the résumé out away from the window's thread. The pages from
     /// before stay until then. Of the edits that come meanwhile only the last
     /// one is laid out.
-    pub fn show(&mut self, resume: &Resume, to_top: bool, cx: &mut Context<Self>) {
-        let to_top = to_top || self.next.as_ref().is_some_and(|(_, to_top)| *to_top);
-        self.next = Some((resume.clone(), to_top));
+    pub fn request(&mut self, mut request: Request, cx: &mut Context<Self>) {
+        request.to_top |= self.next.as_ref().is_some_and(|next| next.to_top);
+        self.next = Some(request);
         if self.drawing.is_some() {
             return;
         }
@@ -60,22 +197,27 @@ impl Preview {
                     }
                     next
                 });
-                let Ok(Some((resume, to_top))) = next else {
+                let Ok(Some(request)) = next else {
                     return;
                 };
-                let other = Template::parse(&resume.template_id)
-                    .is_none()
-                    .then(|| resume.template_id.clone());
-                let scenes = cx
-                    .background_spawn(
-                        async move { pages_on_screen(&resume, Template::of(&resume)) },
-                    )
+                let id = &request.resume.template_id;
+                let other = Template::parse(id).is_none().then(|| id.clone());
+                let (request, (scenes, texts)) = cx
+                    .background_spawn(async move {
+                        let laid_out = lay_out(&request);
+                        (request, laid_out)
+                    })
                     .await;
                 let shown = this.update(cx, |this, cx| {
                     faces::load(&scenes, cx);
-                    this.pages = scenes.into_iter().map(Arc::new).collect();
+                    this.drawn = Drawn {
+                        pages: scenes.into_iter().map(Arc::new).collect(),
+                        resume: request.resume,
+                        texts: texts.into(),
+                        open: request.open,
+                    };
                     this.other_template = other;
-                    if to_top {
+                    if request.to_top {
                         this.scroll_to_top();
                     }
                     cx.notify();
@@ -96,12 +238,30 @@ impl Preview {
     }
 
     pub fn page_count(&self) -> usize {
-        self.pages.len()
+        self.drawn.pages.len()
+    }
+
+    pub const fn drawn(&self) -> &Drawn {
+        &self.drawn
+    }
+
+    pub const fn boxes(&self) -> &Rc<RefCell<Vec<Bounds<Pixels>>>> {
+        &self.boxes
+    }
+
+    pub const fn scroll(&self) -> &ScrollHandle {
+        &self.scroll
     }
 }
 
 /// The pages under each other, as wide as there is room for, at most A4.
 pub fn sheets(pages: &[Arc<Scene>], cx: &App) -> Div {
+    sheets_under(pages, Vec::new(), cx)
+}
+
+/// The same with something over each page.
+fn sheets_under(pages: &[Arc<Scene>], layers: Vec<Option<AnyElement>>, cx: &App) -> Div {
+    let mut layers = layers.into_iter();
     let count = pages.len();
     // The paper is always light, so the counter keeps its light ink.
     let ink = gpui::rgb(0x52_52_52);
@@ -118,6 +278,7 @@ pub fn sheets(pages: &[Arc<Scene>], cx: &App) -> Div {
                 ui::shadow(1.0, 2.0, -1.0, 0.1),
             ])
             .child(page::page(scene.clone(), cx).rounded(px(3.0)))
+            .children(layers.next().flatten())
             .child(
                 div()
                     .absolute()
@@ -137,7 +298,23 @@ pub fn sheets(pages: &[Arc<Scene>], cx: &App) -> Div {
 }
 
 impl Render for Preview {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let editor = self.editor.as_ref().and_then(WeakEntity::upgrade);
+        let editor = editor.filter(|editor| editor.read(cx).edits_page());
+        let count = self.drawn.pages.len();
+        let drawn = (&self.drawn.pages, self.drawn.texts.clone());
+        let layers = editor.as_ref().map(|editor| {
+            let layer = |index| {
+                editor.update(cx, |editor, cx| {
+                    editor.page_layer(index, &drawn.1, &self.boxes, window, cx)
+                })
+            };
+            (0..count).map(layer).collect::<Vec<_>>()
+        });
+        let floating = editor
+            .as_ref()
+            .and_then(|editor| editor.update(cx, |editor, cx| editor.page_floating(cx)));
+        let cursor = editor.as_ref().map(|editor| editor.read(cx).page_cursor());
         let notice = self
             .other_template
             .as_ref()
@@ -146,7 +323,7 @@ impl Render for Preview {
             .w_full()
             .gap(px(23.0))
             .children(notice)
-            .child(sheets(&self.pages, cx));
+            .child(sheets_under(drawn.0, layers.unwrap_or_default(), cx));
         div()
             .relative()
             .size_full()
@@ -156,6 +333,22 @@ impl Render for Preview {
                     .size_full()
                     .overflow_y_scroll()
                     .track_scroll(&self.scroll)
+                    .when_some(editor.zip(cursor), |this, (editor, cursor)| {
+                        let [down, moved, up, out] = std::array::from_fn(|_| editor.clone());
+                        this.cursor(cursor)
+                            .on_mouse_down(MouseButton::Left, move |event, window, cx| {
+                                down.update(cx, |this, cx| this.page_down(event, window, cx));
+                            })
+                            .on_mouse_move(move |event, window, cx| {
+                                moved.update(cx, |this, cx| this.page_move(event, window, cx));
+                            })
+                            .on_mouse_up(MouseButton::Left, move |event, window, cx| {
+                                up.update(cx, |this, cx| this.page_up(event, window, cx));
+                            })
+                            .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
+                                out.update(cx, |this, cx| this.page_out(cx));
+                            })
+                    })
                     .child(
                         div()
                             .w_full()
@@ -166,5 +359,6 @@ impl Render for Preview {
                     ),
             )
             .scrollbar(&self.scroll, ScrollbarAxis::Vertical)
+            .children(floating)
     }
 }

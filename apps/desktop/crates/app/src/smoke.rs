@@ -11,11 +11,17 @@ mod keys;
 mod limits;
 mod locks;
 mod menus;
+mod page;
+mod page_contacts;
+mod page_gone;
+mod page_locks;
+mod page_values;
 mod profiles;
 mod reach;
 mod speed;
 mod tracker;
 mod unsaved;
+mod window;
 mod writing;
 
 use std::cell::Cell;
@@ -66,31 +72,6 @@ fn text(error: impl std::fmt::Display) -> String {
 
 fn ensure(holds: bool, what: &str) -> Check {
     if holds { Ok(()) } else { Err(what.into()) }
-}
-
-fn window_number(window: &Window) -> Check<isize> {
-    use raw_window_handle::{HasWindowHandle, RawWindowHandle};
-    match HasWindowHandle::window_handle(window)
-        .map_err(text)?
-        .as_raw()
-    {
-        RawWindowHandle::Win32(handle) => Ok(handle.hwnd.get()),
-        _ => Err("the window is not a Windows window".into()),
-    }
-}
-
-/// Gives the hidden window the size of a real one. GPUI sets the size of a
-/// window only when it first shows, and its own resize would activate it. Call
-/// it outside an update, because GPUI hears of the new size at once.
-#[allow(unsafe_code)] // A call to Windows, with the handle of an open window.
-fn size_hidden(number: isize) -> Check {
-    use windows::Win32::Foundation::HWND;
-    use windows::Win32::UI::WindowsAndMessaging::{
-        SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOZORDER, SetWindowPos,
-    };
-    let handle = HWND(number as *mut _);
-    let flags = SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOZORDER;
-    unsafe { SetWindowPos(handle, None, 0, 0, WIDTH, HEIGHT, flags) }.map_err(text)
 }
 
 struct Smoke {
@@ -180,26 +161,12 @@ impl Smoke {
         .ok_or_else(|| "no editor is open".into())
     }
 
-    /// Gives the window its size and the light theme.
-    async fn prepare(&self, cx: &mut AsyncApp) -> Check {
-        let number = self.update(cx, |_, window, _| window_number(window))??;
-        size_hidden(number)?;
-        cx.background_executor()
-            .timer(Duration::from_millis(100))
-            .await;
-        let width = self.update(cx, |_, window, _| window.viewport_size().width)?;
-        ensure(width > px(600.0), "the hidden window has no room to draw")?;
-        self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| {
-                workspace.set_theme(Choice::Light, window, cx);
-            });
-        })
-    }
-
     async fn check(&self, part: &str, cx: &mut AsyncApp) -> Check {
         self.prepare(cx).await?;
-        if part == locks::SECOND {
-            return self.second(cx).await;
+        match part {
+            locks::SECOND => return self.second(cx).await,
+            page_locks::SECOND => return self.page_second(cx).await,
+            _ => {}
         }
         self.draw("library-empty", cx).await?;
         self.library(cx).await?;
@@ -256,6 +223,10 @@ impl Smoke {
                 self.open_sample(cx).await?;
                 self.writing(cx).await
             }
+            _ if part.starts_with("page") && part != "pages" => {
+                self.open_sample(cx).await?;
+                self.page_part(part, cx).await
+            }
             _ => Err(format!("there is no part {part}")),
         }
     }
@@ -304,7 +275,10 @@ impl Smoke {
         let count = self.update(cx, |workspace, _, cx| {
             workspace.read(cx).library.read(cx).library().resumes.len()
         })?;
-        ensure(count == 3, "the library does not list the new résumés")
+        ensure(
+            count == 3,
+            &format!("the library lists {count} résumés, and not the 3 new ones"),
+        )
     }
 
     /// Shows one thing over the library and gives it time to come in.
@@ -519,7 +493,8 @@ fn remove(folder: &Path) {
 /// because more windows than that can make Windows reset the graphics card.
 pub fn run_all() -> i32 {
     let mut failed = Vec::new();
-    for parts in PARTS.chunks(3) {
+    let parts: Vec<_> = PARTS.into_iter().chain(page_locks::PARTS).collect();
+    for parts in parts.chunks(3) {
         let started = parts.iter().map(|part| {
             let mut program = std::process::Command::new(std::env::current_exe()?);
             program.arg(format!("{SMOKE}={part}"));
@@ -550,6 +525,11 @@ pub fn run(part: String) -> i32 {
     let is_first = given.is_none();
     let own = || std::env::temp_dir().join(format!("lanjut-smoke-{}", std::process::id()));
     let folder = given.unwrap_or_else(own);
+    // A run that was stopped leaves its folder, and Windows gives the number of
+    // its process again.
+    if is_first && folder.exists() {
+        remove(&folder);
+    }
     let store = match Store::open(&folder) {
         Ok(store) => store,
         Err(error) => {

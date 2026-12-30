@@ -132,6 +132,8 @@ struct State {
     scroll: ScrollHandle,
     /// Where the menu beside a row is.
     beside: Rc<Cell<Bounds<Pixels>>>,
+    /// A choice is made before the menu closes. Its owner takes the focus.
+    at_once: bool,
 }
 
 impl State {
@@ -152,6 +154,7 @@ pub struct Menu {
     gap: f32,
     least: f32,
     wide: bool,
+    tells: Option<Rc<Cell<bool>>>,
 }
 
 impl Menu {
@@ -168,6 +171,7 @@ impl Menu {
             gap: 4.0,
             least: 128.0,
             wide: false,
+            tells: None,
         }
     }
 
@@ -188,16 +192,87 @@ impl Menu {
         self.wide = true;
         self
     }
+
+    /// Says whether it is open, for the popover that it is in.
+    pub fn tells(mut self, open: Option<Rc<Cell<bool>>>) -> Self {
+        self.tells = open;
+        self
+    }
 }
 
 impl RenderOnce for Menu {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = window.use_keyed_state((self.id.clone(), "menu"), cx, |_, _| State::default());
+        if let Some(tells) = self.tells {
+            tells.set(state.read(cx).open);
+        }
         let popup = list(&self.id, &state, self.rows, self.least, cx)
             .trigger(self.trigger)
             .anchor(self.anchor)
             .gap(self.gap);
         if self.wide { popup.wide() } else { popup }
+    }
+}
+
+/// A menu that is open from its first frame, at a place of the window. Give it
+/// an id of its own for each visit.
+#[derive(IntoElement)]
+pub struct OpenMenu {
+    id: ElementId,
+    at: Point<Pixels>,
+    anchor: Anchor,
+    rows: Rows,
+    least: f32,
+    done: Run,
+}
+
+impl OpenMenu {
+    pub fn new(
+        id: impl Into<ElementId>,
+        at: Point<Pixels>,
+        anchor: Anchor,
+        rows: impl Fn(&App) -> Vec<Row> + 'static,
+        done: impl Fn(&mut Window, &mut App) + 'static,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            at,
+            anchor,
+            rows: Rc::new(rows),
+            least: 128.0,
+            done: Rc::new(done),
+        }
+    }
+
+    /// The least width of the list.
+    pub const fn least(mut self, width: f32) -> Self {
+        self.least = width;
+        self
+    }
+}
+
+impl RenderOnce for OpenMenu {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let rows = self.rows.clone();
+        let key = (self.id.clone(), "menu");
+        let state = window.use_keyed_state(key, cx, |window, cx| {
+            let rows = rows(cx);
+            let first = window.last_input_was_keyboard();
+            let first = first.then(|| step(&rows, None, true)).flatten();
+            State {
+                open: true,
+                at_once: true,
+                at: chosen(&rows).or(first),
+                ..State::default()
+            }
+        });
+        if !state.read(cx).open {
+            let done = self.done;
+            window.defer(cx, move |window, cx| done(window, cx));
+        }
+        list(&self.id, &state, self.rows, self.least, cx)
+            .at(self.at)
+            .anchor(self.anchor)
     }
 }
 
@@ -245,6 +320,12 @@ impl RenderOnce for ContextMenu {
     }
 }
 
+/// The row of the choice that is on.
+fn chosen(rows: &[Row]) -> Option<usize> {
+    rows.iter()
+        .position(|row| matches!(row, Row::Item(item) if item.check == Check::On && !item.stays))
+}
+
 fn list(id: &ElementId, state: &Entity<State>, rows: Rows, least: f32, cx: &App) -> Popup {
     let (changes, content) = (state.clone(), state.clone());
     let (on_change, keys) = (rows.clone(), (state.clone(), rows.clone()));
@@ -260,9 +341,7 @@ fn list(id: &ElementId, state: &Entity<State>, rows: Rows, least: f32, cx: &App)
             }
             // A list of choices starts at the one that is on.
             let rows = on_change(cx);
-            let on = rows.iter().position(
-                |row| matches!(row, Row::Item(item) if item.check == Check::On && !item.stays),
-            );
+            let on = chosen(&rows);
             let first = window
                 .last_input_was_keyboard()
                 .then(|| step(&rows, None, true));
@@ -298,7 +377,7 @@ fn run(state: &Entity<State>, item: &Item, window: &mut Window, cx: &mut App) {
     let run = item.run.clone();
     // After the menu gave the focus back, so that a dialog that the row opens
     // keeps its own.
-    if item.stays {
+    if item.stays || state.read(cx).at_once {
         run(window, cx);
     } else {
         crate::after::draw(window, cx, move |window, cx| run(window, cx));

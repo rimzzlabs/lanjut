@@ -1,0 +1,76 @@
+//! How a long text looks in a form: its tools, its box, and its words.
+
+use gpui::{
+    Context, InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Render,
+    StatefulInteractiveElement as _, Styled as _, Window, div, prelude::FluentBuilder as _, px,
+};
+use gpui_component::{ActiveTheme as _, v_flex};
+
+use super::element::RichElement;
+use super::{FIELD, Nest, RichField, Unnest};
+use crate::editor::{Redo, Undo};
+use crate::{theme, ui};
+
+impl RichField {
+    fn body(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let focused = self.focus.is_focused(window);
+        let ring = cx.theme().ring;
+        div()
+            .id("rich-text")
+            .aria_label(self.label.clone())
+            .key_context(FIELD)
+            .track_focus(&self.focus)
+            .on_action(cx.listener(|this, _: &Undo, window, cx| this.undo(window, cx)))
+            .on_action(cx.listener(|this, _: &Redo, window, cx| this.redo(window, cx)))
+            .on_action(cx.listener(|this, _: &Nest, window, cx| this.nest(true, window, cx)))
+            .on_action(cx.listener(|this, _: &Unnest, window, cx| this.nest(false, window, cx)))
+            .cursor_text()
+            .w_full()
+            .min_h(px(96.0))
+            .max_h(px(224.0))
+            .overflow_y_scroll()
+            .track_scroll(&self.scroll)
+            .px(px(12.0))
+            .py(px(8.0))
+            .rounded(px(ui::RADIUS_MD))
+            .border_1()
+            .border_color(if focused { ring } else { cx.theme().input })
+            // The ring is drawn under the whole field, so its fill is opaque.
+            .bg(cx.theme().background.blend(theme::extra(cx).field))
+            .when(focused, |this| this.shadow(ui::focus_ring(cx)))
+            .on_key_down(cx.listener(Self::on_key))
+            .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
+            .on_mouse_move(cx.listener(Self::on_drag))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|this, _, _, _| this.dragging = false),
+            )
+            .on_mouse_up_out(
+                MouseButton::Left,
+                cx.listener(|this, _, _, _| this.dragging = false),
+            )
+            .when(self.text.is_blank(), |this| {
+                this.child(
+                    div()
+                        .h(px(0.0))
+                        .child(ui::muted(self.placeholder.clone(), 14.0, cx)),
+                )
+            })
+            .child(RichElement { field: cx.entity() })
+    }
+}
+
+impl Render for RichField {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.page.is_some() {
+            return self.bare(window, cx).into_any_element();
+        }
+        v_flex()
+            .w_full()
+            .gap(px(6.0))
+            .child(self.toolbar(window, cx))
+            .child(self.body(window, cx))
+            .children(self.bubble(window, cx))
+            .into_any_element()
+    }
+}

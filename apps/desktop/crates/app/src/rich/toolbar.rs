@@ -208,10 +208,10 @@ impl RichField {
         if self.selection.is_empty() || self.dragging || !shown {
             return None;
         }
-        let (layout, bounds) = self.layout.as_ref()?;
+        let (_, bounds) = self.layout.as_ref()?;
         let (from, to) = (
-            layout.position(self.selection.start),
-            layout.position(self.selection.end),
+            self.point_of(self.selection.start)?,
+            self.point_of(self.selection.end)?,
         );
         let middle = if from.y == to.y {
             (from.x + to.x) / 2.0
@@ -220,7 +220,8 @@ impl RichField {
         };
         let top = bounds.origin.y + from.y;
         // It stays out of the way when the selection scrolled out of the box.
-        if top < self.scroll.bounds().top() || top > self.scroll.bounds().bottom() {
+        let view = self.scroll.bounds();
+        if self.page.is_none() && (top < view.top() || top > view.bottom()) {
             return None;
         }
         let bar = h_flex()

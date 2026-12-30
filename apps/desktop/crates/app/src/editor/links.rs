@@ -1,5 +1,8 @@
 //! The personal form, and the links of the header.
 
+use std::cell::Cell;
+use std::rc::Rc;
+
 use gpui::{
     AnyElement, Context, Div, IntoElement, ParentElement as _, SharedString, Styled as _, Window,
     div, prelude::FluentBuilder as _, px,
@@ -21,7 +24,7 @@ fn name_of(platform: &str) -> &'static str {
 }
 
 impl Editor {
-    fn header_field(
+    pub(super) fn header_field(
         &mut self,
         key: &'static str,
         window: &mut Window,
@@ -58,7 +61,11 @@ impl Editor {
         });
     }
 
-    fn platform_menu(link: &Link, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn platform_menu(
+        link: &Link,
+        inner: Option<Rc<Cell<bool>>>,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
         let (editor, id, chosen) = (cx.entity(), link.id.clone(), link.platform);
         let button = ui::button(
             SharedString::from(format!("platform-{id}")),
@@ -95,11 +102,15 @@ impl Editor {
             rows.collect()
         })
         .least(240.0)
+        .tells(inner)
     }
 
-    fn link_row(
+    /// A link with its platform. In the form on the page it cannot go away,
+    /// and `inner` says whether its list of platforms is open.
+    pub(super) fn link_row(
         &mut self,
         link: &Link,
+        inner: Option<Rc<Cell<bool>>>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
@@ -124,6 +135,7 @@ impl Editor {
         let input = ui::prefixed(ui::field(&state, text::address(name), cx), shown, cx)
             .when(wrong, |this| this.border_color(cx.theme().danger));
         let id = link.id.clone();
+        let stays = inner.is_some();
         v_flex()
             .w_full()
             .gap(px(6.0))
@@ -131,9 +143,9 @@ impl Editor {
                 h_flex()
                     .w_full()
                     .gap(px(8.0))
-                    .child(Self::platform_menu(link, cx))
+                    .child(Self::platform_menu(link, inner, cx))
                     .child(div().flex_1().min_w_0().child(input))
-                    .child(
+                    .children((!stays).then(|| {
                         ui::button(
                             SharedString::from(format!("remove-link-{id}")),
                             Look::Ghost,
@@ -148,8 +160,8 @@ impl Editor {
                             move |this, _, window, cx| {
                                 this.change(window, cx, |resume| edit::remove_link(resume, &id));
                             },
-                        )),
-                    ),
+                        ))
+                    })),
             )
             .when(wrong, |this| {
                 this.child(ui::error(text::NOT_AN_ADDRESS, cx))
@@ -161,7 +173,7 @@ impl Editor {
         let full = links.len() >= MAX_LINKS;
         let rows: Vec<_> = links
             .iter()
-            .map(|link| self.link_row(link, window, cx).into_any_element())
+            .map(|link| self.link_row(link, None, window, cx).into_any_element())
             .collect();
         let label = if full {
             text::LINKS_FULL

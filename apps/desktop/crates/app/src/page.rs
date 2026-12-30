@@ -6,8 +6,9 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use gpui::{
-    App, Bounds, Corners, Div, GlyphId, Hsla, ParentElement as _, Pixels, Point, RenderImage, Rgba,
-    Styled as _, TransformationMatrix, Window, canvas, div, fill, point, px, size,
+    App, Bounds, Corners, Div, GlyphId, Hsla, IntoElement, ParentElement as _, Pixels, Point,
+    RenderImage, Rgba, Styled as _, TransformationMatrix, Window, canvas, div, fill, point, px,
+    size,
 };
 use lanjut_core::export_text::to_text;
 use lanjut_core::icons;
@@ -199,10 +200,19 @@ impl Paper {
     }
 }
 
-/// An A4 page as wide as its container.
-pub fn page(scene: Arc<Scene>, cx: &App) -> Div {
-    let light = if theme::extra(cx).dark { 0.9 } else { 1.0 };
-    let drawing = canvas(
+fn light(cx: &App) -> f32 {
+    if theme::extra(cx).dark { 0.9 } else { 1.0 }
+}
+
+/// The color of the paper.
+pub fn paper(cx: &App) -> Hsla {
+    ink([255; 3], 1.0, light(cx))
+}
+
+/// The marks of a scene with no paper under them, for what shows over a page.
+pub fn over(scene: Arc<Scene>, cx: &App) -> impl IntoElement + use<> {
+    let light = light(cx);
+    canvas(
         |_, _, _| (),
         move |bounds, (), window, cx| {
             if !window.content_mask().bounds.intersects(&bounds) {
@@ -217,11 +227,16 @@ pub fn page(scene: Arc<Scene>, cx: &App) -> Div {
                 paper.paint(mark, window, cx);
             }
         },
-    );
+    )
+    .size_full()
+}
+
+/// An A4 page as wide as its container.
+pub fn page(scene: Arc<Scene>, cx: &App) -> Div {
     div()
         .w_full()
         .aspect_ratio(PAGE_WIDTH / PAGE_HEIGHT)
-        .bg(ink([255; 3], 1.0, light))
+        .bg(paper(cx))
         .overflow_hidden()
-        .child(drawing.size_full())
+        .child(over(scene, cx))
 }

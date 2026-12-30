@@ -32,11 +32,18 @@ const fn key(end: bool) -> &'static str {
     if end { "endDate" } else { "startDate" }
 }
 
+/// The last row of a date menu.
+pub(super) fn last() -> usize {
+    MONTHS.len() + years().len() - 1
+}
+
 /// The date menu that is open.
 pub struct Open {
     section: String,
     entry: String,
     end: bool,
+    /// The page opened it, and not the side panel.
+    on_page: bool,
     /// The date as the menu opened.
     before: String,
     /// It opens over its button, and not under it.
@@ -46,7 +53,7 @@ pub struct Open {
     order: Vec<String>,
     /// The row that the keyboard or the pointer is at: the months, then the
     /// years.
-    at: Option<usize>,
+    pub at: Option<usize>,
     scroll: [ScrollHandle; 2],
 }
 
@@ -68,11 +75,16 @@ fn ids(section: &Section) -> Vec<String> {
 }
 
 impl Editor {
+    /// The date menu of the side panel, while it is open.
+    fn panel_date(&self) -> Option<&Open> {
+        self.date_open.as_ref().filter(|open| !open.on_page)
+    }
+
     /// The section with its entries in the order of the form.
     pub(super) fn in_form_order(&self, section: &Section) -> Section {
         let mut section = section.clone();
         sections::sort_by_date(&mut section);
-        let open = self.date_open.as_ref();
+        let open = self.panel_date();
         if let Some(open) = open.filter(|open| open.section == section.id) {
             let place = |id: &str| open.order.iter().position(|other| other == id);
             section.entries.sort_by_key(|entry| place(&entry.id));
@@ -82,7 +94,7 @@ impl Editor {
 
     /// The entries in the form while a date menu is open.
     pub(crate) fn shown_dates(&self) -> Option<Vec<String>> {
-        let open = self.date_open.as_ref()?;
+        let open = self.panel_date()?;
         Some(self.form_order(&open.section))
     }
 
@@ -106,7 +118,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if let Some(before) = self.date_open.take()
+        if let Some(before) = self.date_open.take_if(|open| !open.on_page)
             && self.date_of(&before.section, &before.entry, before.end) != before.before
         {
             self.adjust(window, cx, |resume| {
@@ -114,25 +126,48 @@ impl Editor {
             });
             self.follow(&before.section, &before.entry, &before.order, cx);
         }
-        self.date_open = open.map(|(entry, end)| {
-            let value = self.date_of(section, &entry, end);
-            let month = month_and_year(&value).0;
-            let chosen = MONTHS.iter().position(|name| Some(*name) == month);
-            // Near the bottom of the window the menu opens over the button.
-            let room = window.viewport_size().height - window.mouse_position().y;
-            let by_key = window.last_input_was_keyboard();
-            Open {
-                order: self.form_order(section),
-                section: section.to_owned(),
-                before: value,
-                entry,
-                end,
-                above: !by_key && room < px(290.0),
-                at: chosen.or(by_key.then_some(0)),
-                scroll: Default::default(),
-            }
-        });
+        self.date_open = open.map(|(entry, end)| self.date_state(section, entry, end, window));
         cx.notify();
+    }
+
+    fn date_state(&self, section: &str, entry: String, end: bool, window: &Window) -> Open {
+        let value = self.date_of(section, &entry, end);
+        let month = month_and_year(&value).0;
+        let chosen = MONTHS.iter().position(|name| Some(*name) == month);
+        // Near the bottom of the window the menu opens over the button.
+        let room = window.viewport_size().height - window.mouse_position().y;
+        let by_key = window.last_input_was_keyboard();
+        Open {
+            order: self.form_order(section),
+            section: section.to_owned(),
+            before: value,
+            entry,
+            end,
+            on_page: false,
+            above: !by_key && room < px(290.0),
+            at: chosen.or(by_key.then_some(0)),
+            scroll: Default::default(),
+        }
+    }
+
+    /// Opens the same menu for a date on the page. There an entry never moves,
+    /// as on the web.
+    pub(super) fn show_page_date(
+        &mut self,
+        section: &str,
+        entry: &str,
+        end: bool,
+        window: &Window,
+    ) {
+        let open = self.date_state(section, entry.to_owned(), end, window);
+        self.date_open = Some(Open {
+            on_page: true,
+            ..open
+        });
+    }
+
+    pub(super) fn hide_page_date(&mut self) {
+        self.date_open.take_if(|open| open.on_page);
     }
 
     fn date_of(&self, section: &str, entry: &str, end: bool) -> String {
@@ -153,7 +188,9 @@ impl Editor {
         };
         let (section, entry, end) = (open.section.clone(), open.entry.clone(), open.end);
         let value = self.date_of(&section, &entry, end);
-        let (month, year) = month_and_year(&value);
+        // Work that still goes on has no month and no year to keep.
+        let value = if value == text::PRESENT { "" } else { &value };
+        let (month, year) = month_and_year(value);
         let next = match row.checked_sub(MONTHS.len()) {
             None => from_parts(Some(MONTHS[row]), year),
             Some(row) => {
@@ -166,7 +203,12 @@ impl Editor {
         });
     }
 
-    fn on_date_key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn on_date_key(
+        &mut self,
+        event: &KeyDownEvent,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Some(open) = &mut self.date_open else {
             return;
         };
@@ -249,6 +291,20 @@ impl Editor {
         end: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
+        ui::popover(cx)
+            .id("dates")
+            .role(gpui::Role::Menu)
+            .child(self.date_columns(section, entry, end, cx))
+    }
+
+    /// The months and the years of a date.
+    pub(super) fn date_columns(
+        &self,
+        section: &str,
+        entry: &str,
+        end: bool,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let value = self.date_of(section, entry, end);
         let (month, year) = month_and_year(&value);
         let years = years();
@@ -256,10 +312,9 @@ impl Editor {
         let year = years.iter().position(|name| Some(name.as_str()) == year);
         let months = text::MONTHS.map(SharedString::from).to_vec();
         let years = years.into_iter().map(SharedString::from).collect();
-        ui::popover(cx)
+        div()
+            .flex()
             .flex_row()
-            .id("dates")
-            .role(gpui::Role::Menu)
             .child(self.date_column(0, 144.0, months, month, cx))
             .child(div().w(px(1.0)).flex_none().bg(cx.theme().border))
             .child(self.date_column(1, 96.0, years, year, cx))
@@ -296,7 +351,7 @@ impl Editor {
                     .child(shown)
                     .child(ui::quiet_icon("caret-down", cx)),
             );
-        let menu_open = self.date_open.as_ref();
+        let menu_open = self.panel_date();
         let menu_open = menu_open.filter(|open| open.entry == entry.id && open.end == end);
         let (open, above) = (
             menu_open.is_some(),

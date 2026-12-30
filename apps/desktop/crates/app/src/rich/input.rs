@@ -6,7 +6,6 @@ use std::ops::Range;
 use gpui::{Bounds, Context, EntityInputHandler, Pixels, Point, UTF16Selection, Window, size};
 
 use super::RichField;
-use super::element::LINE;
 
 impl RichField {
     fn to_utf16(&self, offset: usize) -> usize {
@@ -117,11 +116,12 @@ impl EntityInputHandler for RichField {
             .unwrap_or_else(|| self.selection.clone());
         let start = range.start;
         self.put(range, text, window, cx);
-        self.marked = (!text.is_empty()).then(|| start..start + text.len());
+        // A plain text can have less room than the words need.
+        let end = self.selection.end;
+        self.marked = (end > start).then_some(start..end);
         if let Some(selected) = selected {
             let base = self.to_utf16(start);
             let next = self.range_from_utf16(&(base + selected.start..base + selected.end));
-            let end = start + text.len();
             self.selection = next.start.min(end)..next.end.min(end);
         }
     }
@@ -134,14 +134,17 @@ impl EntityInputHandler for RichField {
         _: &mut Context<Self>,
     ) -> Option<Bounds<Pixels>> {
         let range = self.range_from_utf16(&range);
-        let (layout, _) = self.layout.as_ref()?;
-        let (from, to) = (layout.position(range.start), layout.position(range.end));
+        let (_, own) = self.layout.as_ref()?;
+        // The page tells its own place, and not that of the element.
+        let bounds = if self.page.is_some() { *own } else { bounds };
+        let (from, to) = (self.point_of(range.start)?, self.point_of(range.end)?);
         let width = if from.y == to.y {
             to.x - from.x
         } else {
             Pixels::ZERO
         };
-        Some(Bounds::new(bounds.origin + from, size(width, LINE)))
+        let height = self.height_at(range.start);
+        Some(Bounds::new(bounds.origin + from, size(width, height)))
     }
 
     fn character_index_for_point(

@@ -10,9 +10,11 @@ mod document;
 pub(crate) mod drag;
 mod entries;
 mod grid;
+mod inputs;
 mod layout;
 mod leftovers;
 mod links;
+pub mod page_text;
 mod panel;
 mod paste;
 mod photo;
@@ -162,6 +164,7 @@ pub struct Editor {
     notice: FocusHandle,
     /// The document and the panel, while they are frozen.
     inside: [FocusHandle; 2],
+    pub(crate) page: page_text::PageText,
 }
 
 impl EventEmitter<EditorEvent> for Editor {}
@@ -174,7 +177,8 @@ impl Focusable for Editor {
 
 impl Editor {
     pub fn new(store: Rc<Store>, session: Session, cx: &mut Context<Self>) -> Self {
-        let preview = cx.new(|cx| Preview::new(session.resume(), cx));
+        let editor = cx.weak_entity();
+        let preview = cx.new(|cx| Preview::new(session.resume(), Some(editor), cx));
         Self {
             store,
             readiness: readiness::measure(session.resume()),
@@ -210,6 +214,7 @@ impl Editor {
             hold: Hold::None,
             notice: cx.focus_handle(),
             inside: [cx.focus_handle(), cx.focus_handle()],
+            page: page_text::PageText::default(),
         }
     }
 
@@ -298,6 +303,7 @@ impl Editor {
         }
         self.hold = hold;
         if hold.is_frozen() {
+            self.close_page(cx);
             self.resizing = false;
             self.date_open = None;
             self.readiness_open = false;
@@ -344,10 +350,8 @@ impl Editor {
             cx.emit(EditorEvent::Edited);
             return cx.notify();
         }
-        let resume = self.session.resume();
-        self.preview
-            .update(cx, |preview, cx| preview.show(resume, false, cx));
-        self.readiness = readiness::measure(resume);
+        self.show_page(false, cx);
+        self.readiness = readiness::measure(self.session.resume());
         self.looks_old = true;
         self.schedule_save(cx);
         cx.notify();
@@ -355,7 +359,10 @@ impl Editor {
 
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.settle_code(cx);
-        if !self.is_frozen() && self.session.undo() {
+        if self.is_frozen() || self.undo_emptied_name(window, cx) {
+            return;
+        }
+        if self.session.undo() {
             self.changed(cx);
             self.refresh_inputs(window, cx);
         }
@@ -371,30 +378,11 @@ impl Editor {
     /// Shows the résumé's text in every input that says something else, and
     /// drops the inputs of what is gone.
     fn refresh_inputs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.follow_document(window, cx);
         let resume = self.session.resume();
-        self.inputs.retain(|field, (input, _)| {
-            let Some(text) = field.read(resume) else {
-                return false;
-            };
-            match input {
-                Input::Line(state) => {
-                    // A color that is not whole yet stays while other things
-                    // change.
-                    let typing = matches!(field, Field::Color(_)) && {
-                        use gpui::Focusable as _;
-                        state.focus_handle(cx).is_focused(window)
-                    };
-                    if !typing && !field.agrees(resume, &state.read(cx).value()) {
-                        state.update(cx, |state, cx| state.set_value(text, window, cx));
-                    }
-                }
-                Input::Rich(state) => {
-                    let doc = field.doc(resume);
-                    state.update(cx, |state, cx| state.show(doc, cx));
-                }
-            }
-            true
-        });
+        for inputs in [&mut self.inputs, &mut self.page.inputs] {
+            inputs::follow(inputs, resume, window, cx);
+        }
     }
 
     pub(crate) fn line(
@@ -441,7 +429,9 @@ impl Editor {
                             this.changed(cx);
                             // A pasted address can move a link to its platform, and
                             // the field then shows only the rest of it.
-                            if matches!(target, Field::LinkUrl(_) | Field::ContactLabel(_)) {
+                            if matches!(target, Field::LinkUrl(_) | Field::ContactLabel(_))
+                                || this.has_page_form()
+                            {
                                 this.refresh_inputs(window, cx);
                             }
                         }
@@ -500,6 +490,8 @@ impl Editor {
                         }
                     }
                     RichEvent::Left => this.session.end_step(),
+                    // Only a text on the page sends these.
+                    RichEvent::Done | RichEvent::Next(_) | RichEvent::Link => {}
                 },
             );
         self.inputs
@@ -520,17 +512,15 @@ impl Editor {
         self.document = None;
         self.code = code::Code::default();
         self.left_links.clear();
+        self.leave_page();
         self.link_memory.clear();
         self.state = SaveState::Rest;
         self.conflict = None;
         self.timer = None;
         self.waiting_since = None;
         self.panel_scroll.set_offset(gpui::Point::default());
-        let resume = self.session.resume();
-        self.readiness = readiness::measure(resume);
-        self.preview.update(cx, |preview, cx| {
-            preview.show(resume, true, cx);
-        });
+        self.readiness = readiness::measure(self.session.resume());
+        self.show_page(true, cx);
         cx.notify();
         before
     }
@@ -544,6 +534,7 @@ impl Drop for Editor {
 
 impl Render for Editor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.settle_page(window, cx);
         let coding = self.is_coding(cx);
         let panel = (!coding).then(|| {
             let panel = self.panel(window, cx).into_any_element();

@@ -13,7 +13,7 @@ use crate::leave::Leaving;
 const PHOTO: &str = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
 impl Smoke {
-    fn act<R>(
+    pub(super) fn act<R>(
         &self,
         cx: &mut AsyncApp,
         act: impl FnOnce(&mut Editor, &mut Window, &mut Context<Editor>) -> R,
@@ -46,7 +46,7 @@ impl Smoke {
         self.act(cx, |editor, _, _| editor.code.has_error())
     }
 
-    fn now(&self, cx: &mut AsyncApp) -> Check<Resume> {
+    pub(super) fn now(&self, cx: &mut AsyncApp) -> Check<Resume> {
         self.act(cx, |editor, _, _| editor.resume().clone())
     }
 
@@ -64,7 +64,7 @@ impl Smoke {
     }
 
     /// Types with no pause and no frame between the keys.
-    fn type_fast(&self, words: &str, cx: &mut AsyncApp) -> Check {
+    pub(super) fn type_fast(&self, words: &str, cx: &mut AsyncApp) -> Check {
         self.update(cx, |_, window, cx| {
             for letter in words.chars() {
                 let stroke = gpui::Keystroke {

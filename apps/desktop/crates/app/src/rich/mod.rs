@@ -1,10 +1,12 @@
 //! A rich text field with what a résumé allows: paragraphs, lists, bold,
 //! italic, and links. The text shows as it prints, as in the web app.
 
+mod body;
 mod clipboard;
 mod element;
 mod history;
 mod input;
+pub mod page;
 mod toolbar;
 
 use std::ops::Range;
@@ -12,22 +14,19 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gpui::{
-    AppContext as _, Bounds, Context, Entity, EventEmitter, FocusHandle, Focusable,
-    InteractiveElement as _, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent,
-    MouseMoveEvent, ParentElement as _, Pixels, Point, Render, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, actions, div, point,
-    prelude::FluentBuilder as _, px,
+    AppContext as _, Bounds, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent,
+    MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, Point, ScrollHandle, SharedString,
+    Subscription, Task, Window, actions, point, px,
 };
-use gpui_component::{ActiveTheme as _, input::InputState, v_flex};
+use gpui_component::input::InputState;
 use lanjut_core::rich_edit::{Kind, Mark, RichText, Style};
 use serde_json::Value;
 use unicode_segmentation::UnicodeSegmentation as _;
 
-use self::element::{LINE, Layout, RichElement};
+use self::element::{LINE, Layout};
 use self::history::{History, Step};
+use self::page::{Lines, PageMode};
 use crate::copy::editor::rich as text;
-use crate::editor::{Redo, Undo};
-use crate::{theme, ui};
 
 actions!(lanjut, [Nest, Unnest]);
 
@@ -38,10 +37,18 @@ pub enum RichEvent {
     Changed,
     /// The person left the field.
     Left,
+    /// Enter in a plain text of the page, or Escape.
+    Done,
+    /// Tab on the page goes on to the next text, or back.
+    Next(bool),
+    /// Ctrl+K in a plain text asks for the address behind it.
+    Link,
 }
 
 pub struct RichField {
     pub(super) text: RichText,
+    /// The page of the résumé draws the text, and not this field.
+    page: Option<PageMode>,
     label: SharedString,
     placeholder: SharedString,
     pub(super) selection: Range<usize>,
@@ -52,7 +59,9 @@ pub struct RichField {
     next_style: Option<Style>,
     pub(super) focus: FocusHandle,
     scroll: ScrollHandle,
-    layout: Option<(Rc<Layout>, Bounds<Pixels>)>,
+    layout: Option<(Lines, Bounds<Pixels>)>,
+    /// The caret is at the end of a line that wraps, not at the next start.
+    ends_line: bool,
     dragging: bool,
     pub(super) caret_shows: bool,
     blink: Option<Task<()>>,
@@ -101,6 +110,7 @@ impl RichField {
         Self {
             history: History::new(text.clone()),
             text,
+            page: None,
             label: label.into(),
             placeholder: placeholder.into(),
             selection: 0..0,
@@ -110,6 +120,7 @@ impl RichField {
             focus,
             scroll: ScrollHandle::new(),
             layout: None,
+            ends_line: false,
             dragging: false,
             caret_shows: true,
             blink: None,
@@ -169,11 +180,14 @@ impl RichField {
             }
             self.scroll.set_offset(offset);
         }
-        self.layout = Some((layout, bounds));
+        self.layout = Some((Lines::Own(layout), bounds));
     }
 
     fn restart_blink(&mut self, cx: &mut Context<Self>) {
         self.caret_shows = true;
+        if self.page.is_some() && cx.reduce_motion() {
+            return cx.notify();
+        }
         self.blink = Some(cx.spawn(async move |this, cx| {
             loop {
                 cx.background_executor().timer(BLINK).await;
@@ -191,6 +205,7 @@ impl RichField {
 
     fn moved(&mut self, window: &Window, cx: &mut Context<Self>) {
         self.next_style = None;
+        self.ends_line = false;
         self.follow = true;
         window.notify_text_selection_changed(&self.focus);
         self.restart_blink(cx);
@@ -220,6 +235,7 @@ impl RichField {
 
     fn redraw(&mut self, window: &Window, cx: &mut Context<Self>) {
         self.column = None;
+        self.ends_line = false;
         self.follow = true;
         window.notify_text_input_changed(&self.focus);
         self.restart_blink(cx);
@@ -283,6 +299,7 @@ impl RichField {
     ) {
         let style = self.typing_style();
         let before = self.text.len();
+        let text = &self.fitting(&range, text);
         self.text.replace(range.clone(), text, &style);
         let end = self.text.len() + range.end - before;
         self.selection = end..end;
@@ -336,11 +353,15 @@ impl RichField {
 
     /// The place one line up or down, under the same column.
     fn line_step(&mut self, down: bool) -> usize {
-        let Some((layout, _)) = &self.layout else {
+        let Some(at) = self.point_of(self.head()) else {
             return self.head();
         };
-        let at = layout.position(self.head());
         let column = *self.column.get_or_insert(at.x);
+        let layout = match &self.layout {
+            Some((Lines::Own(layout), _)) => layout,
+            Some((Lines::Page(lines), _)) => return self.page_step(lines, column, down),
+            None => return self.head(),
+        };
         let y = if down {
             at.y + LINE * 1.5
         } else {
@@ -357,8 +378,10 @@ impl RichField {
 
     /// The start or the end of the line on the screen.
     fn line_end(&self, end: bool) -> usize {
-        let Some((layout, _)) = &self.layout else {
-            return self.head();
+        let layout = match &self.layout {
+            Some((Lines::Own(layout), _)) => layout,
+            Some((Lines::Page(lines), _)) => return self.page_edge(lines, end),
+            None => return self.head(),
         };
         let y = layout.position(self.head()).y + LINE / 2.0;
         layout.offset(point(if end { px(1e6) } else { px(0.0) }, y))
@@ -372,6 +395,9 @@ impl RichField {
         }
         let head = self.head();
         let key = keys.key.as_str();
+        if self.page.is_some() && self.page_key(key, ctrl, window, cx) {
+            return cx.stop_propagation();
+        }
         if key != "backspace" {
             self.rule = None;
         }
@@ -404,6 +430,7 @@ impl RichField {
                     self.line_end(true)
                 };
                 self.go(to, shift, window, cx);
+                self.ends_line = !ctrl;
             }
             "backspace" if self.undo_rule(window, cx) => {}
             "backspace" => {
@@ -473,9 +500,7 @@ impl RichField {
     }
 
     fn place_at(&self, position: Point<Pixels>) -> usize {
-        self.layout.as_ref().map_or(0, |(layout, bounds)| {
-            layout.offset(position - bounds.origin)
-        })
+        self.offset_at(position).0
     }
 
     fn on_mouse_down(
@@ -508,6 +533,7 @@ impl RichField {
             _ => {
                 self.dragging = true;
                 self.go(at, event.modifiers.shift, window, cx);
+                self.ends_line = self.offset_at(event.position).1;
             }
         }
     }
@@ -516,63 +542,5 @@ impl RichField {
         if self.dragging && event.pressed_button == Some(MouseButton::Left) {
             self.go(self.place_at(event.position), true, window, cx);
         }
-    }
-
-    fn body(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let focused = self.focus.is_focused(window);
-        let ring = cx.theme().ring;
-        div()
-            .id("rich-text")
-            .aria_label(self.label.clone())
-            .key_context(FIELD)
-            .track_focus(&self.focus)
-            .on_action(cx.listener(|this, _: &Undo, window, cx| this.undo(window, cx)))
-            .on_action(cx.listener(|this, _: &Redo, window, cx| this.redo(window, cx)))
-            .on_action(cx.listener(|this, _: &Nest, window, cx| this.nest(true, window, cx)))
-            .on_action(cx.listener(|this, _: &Unnest, window, cx| this.nest(false, window, cx)))
-            .cursor_text()
-            .w_full()
-            .min_h(px(96.0))
-            .max_h(px(224.0))
-            .overflow_y_scroll()
-            .track_scroll(&self.scroll)
-            .px(px(12.0))
-            .py(px(8.0))
-            .rounded(px(ui::RADIUS_MD))
-            .border_1()
-            .border_color(if focused { ring } else { cx.theme().input })
-            // The ring is drawn under the whole field, so its fill is opaque.
-            .bg(cx.theme().background.blend(theme::extra(cx).field))
-            .when(focused, |this| this.shadow(ui::focus_ring(cx)))
-            .on_key_down(cx.listener(Self::on_key))
-            .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
-            .on_mouse_move(cx.listener(Self::on_drag))
-            .on_mouse_up(
-                MouseButton::Left,
-                cx.listener(|this, _, _, _| this.dragging = false),
-            )
-            .on_mouse_up_out(
-                MouseButton::Left,
-                cx.listener(|this, _, _, _| this.dragging = false),
-            )
-            .when(self.text.is_blank(), |this| {
-                this.child(
-                    div()
-                        .h(px(0.0))
-                        .child(ui::muted(self.placeholder.clone(), 14.0, cx)),
-                )
-            })
-            .child(RichElement { field: cx.entity() })
-    }
-}
-
-impl Render for RichField {
-    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        v_flex()
-            .w_full()
-            .gap(px(6.0))
-            .child(self.toolbar(window, cx))
-            .child(self.body(window, cx))
-            .children(self.bubble(window, cx))
     }
 }

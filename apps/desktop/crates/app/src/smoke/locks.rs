@@ -16,7 +16,7 @@ pub const FOLDER: &str = "--smoke-folder=";
 const HANDOVER: Duration = Duration::from_secs(4);
 
 /// Stops the second program if the first one fails.
-struct Second(Child);
+pub(super) struct Second(pub Child);
 
 impl Drop for Second {
     fn drop(&mut self) {
@@ -30,11 +30,11 @@ impl Smoke {
         self.folder.join(format!("signal-{name}"))
     }
 
-    fn say(&self, name: &str) -> Check {
+    pub(super) fn say(&self, name: &str) -> Check {
         std::fs::write(self.signal(name), "").map_err(text)
     }
 
-    async fn hear(&self, name: &str, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn hear(&self, name: &str, cx: &mut AsyncApp) -> Check {
         for _ in 0..1500 {
             if self.signal(name).exists() {
                 return Ok(());
@@ -49,7 +49,7 @@ impl Smoke {
         Err(format!("the other program never said {name}"))
     }
 
-    async fn until(
+    pub(super) async fn until(
         &self,
         what: &str,
         cx: &mut AsyncApp,
@@ -67,7 +67,7 @@ impl Smoke {
         Err(what.into())
     }
 
-    fn is_frozen(&self, cx: &mut AsyncApp) -> Check<bool> {
+    pub(super) fn is_frozen(&self, cx: &mut AsyncApp) -> Check<bool> {
         let editor = self.editor(cx)?;
         self.update(cx, |_, _, cx| editor.read(cx).is_frozen())
     }
@@ -91,14 +91,14 @@ impl Smoke {
         })
     }
 
-    fn edit_here(&self, cx: &mut AsyncApp) -> Check {
+    pub(super) fn edit_here(&self, cx: &mut AsyncApp) -> Check {
         let editor = self.editor(cx)?;
         self.update(cx, |_, _, cx| {
             editor.update(cx, |_, cx| cx.emit(EditorEvent::EditHere));
         })
     }
 
-    fn watch(&self, cx: &mut AsyncApp) -> Check {
+    pub(super) fn watch(&self, cx: &mut AsyncApp) -> Check {
         self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |_, cx| Workspace::watch_windows(window, cx));
         })
@@ -190,7 +190,7 @@ impl Smoke {
         Err("the second program did not end".into())
     }
 
-    fn settle_here(&self, cx: &mut AsyncApp) -> Check {
+    pub(super) fn settle_here(&self, cx: &mut AsyncApp) -> Check {
         self.update(cx, |workspace, _, cx| {
             workspace.update(cx, |workspace, cx| workspace.settle(cx));
         })

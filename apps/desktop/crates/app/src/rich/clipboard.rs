@@ -80,6 +80,12 @@ impl RichField {
         window: &Window,
         cx: &mut Context<Self>,
     ) {
+        if self.is_one_line() {
+            if !words.trim().is_empty() {
+                self.insert(words, window, cx);
+            }
+            return;
+        }
         // An address on selected words links them.
         if !self.selection.is_empty()
             && let Some(href) = address(words.trim())
@@ -102,6 +108,9 @@ impl RichField {
 
     /// What a letter that was just typed makes of the text before it.
     pub(super) fn after_typing(&mut self, typed: &str, window: &Window, cx: &mut Context<Self>) {
+        if self.is_one_line() {
+            return;
+        }
         let mut letters = typed.chars();
         let (Some(letter), None) = (letters.next(), letters.next()) else {
             return;
