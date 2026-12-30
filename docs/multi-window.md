@@ -1,5 +1,7 @@
 # One editing window
 
+This page is for developers who change how Lanjut saves or locks a résumé, a letter, or a profile.
+
 Two windows of one browser share one IndexedDB. Lanjut lets one window edit a résumé, with its cover letters, or a profile at a time, and checks each write against the copy that the window read. No server is involved.
 
 RFC: [#230](https://github.com/rimzzlabs/lanjut/issues/230).

@@ -1,5 +1,7 @@
 # Offline web app
 
+This page is for developers who change the service worker or the files that it keeps.
+
 The web app keeps its own build files on the device with a service worker, so the site opens, edits, and exports with no network. Résumés already live in IndexedDB.
 
 RFC: [#229](https://github.com/rimzzlabs/lanjut/issues/229).
@@ -22,7 +24,7 @@ On `astro:build:done`, the build lists every file in `dist/`, gives each one a r
 
 | Files                                                          | When                                    |
 | -------------------------------------------------------------- | --------------------------------------- |
-| Every HTML page in both languages, except `splashscreen.html`  | At install                              |
+| Every HTML page in every language                              | At install                              |
 | `_astro/`: JS, CSS, UI fonts, and the PDF engine (WebAssembly) | At install                              |
 | Icons, `brand/`, `brands/`, `site.webmanifest`                 | At install                              |
 | `fonts/`: the PDF fonts                                        | The first time the app fetches each one |

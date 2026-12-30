@@ -1,5 +1,7 @@
 # Schema versioning and migrations
 
+This page is for developers who change the shape of a saved document or the database.
+
 How résumés and cover letters survive schema changes without losing user data. This is
 the canonical reference for the two version numbers, the migration ladder, the
 pre-migration backup store, and what the UI does when a document can't be read.

@@ -1,6 +1,7 @@
 # Markdown dialect
 
-The code mode shows a résumé as Markdown. This page gives the rules of that text. The
+The code mode shows a résumé as Markdown. This page gives the rules of that text, for
+developers who change it and for people who write it. The
 writer is `packages/resume/src/interchange/resume-md-write.ts`, the reader is
 `resume-md-read.ts`, and the rules that the two share are in `resume-md-schema.ts`.
 The reader parses with [comark](https://github.com/comarkdown/comark), which
