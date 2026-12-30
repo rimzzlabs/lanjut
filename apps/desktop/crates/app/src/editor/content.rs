@@ -271,6 +271,8 @@ impl Editor {
                     .occlude()
                     .opacity(0.0)
                     .group_hover(group.clone(), |this| this.opacity(1.0))
+                    // It covers the row, which then has no pointer over it.
+                    .hover(|this| this.opacity(1.0))
                     .child(
                         glow("dots", cx.theme().foreground.opacity(0.1))
                             .radius(6.0)
