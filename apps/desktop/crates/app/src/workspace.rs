@@ -372,6 +372,9 @@ impl Workspace {
         self.sheet_events = None;
         if let Some(before) = self.before_layer.take() {
             before.focus(window, cx);
+        } else if self.layer_focus.contains_focused(window, cx) {
+            // It is still drawn on its way out, and hears no more keys.
+            window.blur(cx);
         }
         cx.notify();
     }

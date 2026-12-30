@@ -236,7 +236,7 @@ struct Turn {
 
 impl Global for Turn {}
 
-fn mixed(from: Hsla, to: Hsla, share: f32) -> Hsla {
+pub fn mixed(from: Hsla, to: Hsla, share: f32) -> Hsla {
     let (from, to) = (Rgba::from(from), Rgba::from(to));
     let mix = |from: f32, to: f32| (to - from).mul_add(share, from);
     // A color that shows nothing takes the hue of the other one.
@@ -326,6 +326,7 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
         theme.radius = px(12.8);
         theme.radius_lg = px(16.0);
         theme.shadow = false;
+        theme.motion.distance_short = gpui::rems(0.5);
         theme.scrollbar_mode = gpui_component::scroll::ScrollbarMode::Scrolling;
     });
     let now = Shades::between(&from, &to, share.value());

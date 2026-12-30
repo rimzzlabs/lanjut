@@ -8,15 +8,10 @@ use gpui::{
     IntoElement, MouseButton, ParentElement as _, SharedString, Styled as _, Window,
     WindowControlArea, div, img, point, prelude::FluentBuilder as _, px,
 };
-use gpui_component::{
-    ActiveTheme as _, Disableable as _,
-    button::{Button, ButtonVariants as _},
-    h_flex,
-    switch::Switch,
-    v_flex,
-};
+use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, switch::Switch, v_flex};
 use lanjut_core::backup::Profile;
 
+use crate::control::Control;
 use crate::copy::{self, shell as text};
 use crate::mark::{At, Mark, Shape};
 use crate::motion::Side;
@@ -92,7 +87,7 @@ impl Workspace {
         active: bool,
         act: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
         cx: &mut Context<Self>,
-    ) -> Button {
+    ) -> Control {
         let ink = if active {
             cx.theme().link
         } else {
@@ -124,7 +119,7 @@ impl Workspace {
     }
 
     /// Starts the tour of the page, as on the web.
-    fn guide_item(&self, window: &Window, cx: &mut Context<Self>) -> Button {
+    fn guide_item(&self, window: &Window, cx: &mut Context<Self>) -> Control {
         let item = self.nav_row(
             "nav-guide",
             "question",
@@ -321,7 +316,7 @@ impl Workspace {
             .w_full()
             .px(px(if folded { 0.0 } else { 8.0 }))
             .accessibility_label(text::SETTINGS)
-            .aria_expanded(self.settings_open)
+            .opens(self.settings_open)
             .when(folded, |this| this.tooltip(text::SETTINGS))
             .when(self.settings_open, |this| {
                 this.bg(theme::extra(cx).sidebar_hover)

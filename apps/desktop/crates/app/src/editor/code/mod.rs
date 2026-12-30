@@ -12,7 +12,7 @@ use std::time::Instant;
 
 use gpui::{
     App, AppContext as _, Context, Entity, Focusable as _, Global, HighlightStyle,
-    ParentElement as _, Styled as _, Subscription, Task, Window, px,
+    ParentElement as _, Subscription, Task, Window, px,
 };
 use gpui_component::{
     WindowExt as _,
@@ -409,9 +409,8 @@ impl Editor {
                     });
                 },
             );
-            dialog
+            ui::dialog(dialog, cx)
                 .w(px(512.0))
-                .bg(theme::card(cx))
                 .title(words::DISCARD_TITLE)
                 .close_button(false)
                 .overlay_closable(false)

@@ -5,6 +5,7 @@
 mod after;
 mod avatar;
 mod conflict;
+mod control;
 mod copy;
 mod create;
 mod download;

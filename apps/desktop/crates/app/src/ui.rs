@@ -5,17 +5,17 @@ use std::rc::Rc;
 
 use gpui::{
     App, BoxShadow, Div, ElementId, Entity, FontWeight, Hsla, IntoElement, ParentElement as _,
-    SharedString, Styled, Window, div, linear_color_stop, linear_gradient, point,
-    prelude::FluentBuilder as _, px, relative,
+    SharedString, Styled, Window, div, point, prelude::FluentBuilder as _, px, relative,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable as _,
-    button::{Button, ButtonCustomVariant, ButtonVariants as _},
+    dialog::{Dialog, DialogEntrance},
     h_flex,
     input::{Input, InputState},
     v_flex,
 };
 
+use crate::control::Control;
 use crate::mark::{At, Mark, Shape};
 use crate::word::Word;
 use crate::{icons, limit, motion, theme};
@@ -91,45 +91,8 @@ pub enum Look {
 }
 
 /// A button 36px high, with the content that the caller puts in it.
-pub fn button(id: impl Into<ElementId>, look: Look, cx: &App) -> Button {
-    let colors = theme::extra(cx);
-    let theme = cx.theme();
-    let clear = gpui::transparent_black();
-    let variant = ButtonCustomVariant::new(cx);
-    let variant = match look {
-        Look::Primary => variant
-            .color(theme.primary)
-            .foreground(gpui::white())
-            .hover_foreground(gpui::white())
-            .hover(theme.primary)
-            .active(theme.primary),
-        Look::Outline => variant
-            .color(colors.outline)
-            .foreground(theme.foreground)
-            .hover_foreground(theme.foreground)
-            .hover(colors.outline_hover)
-            .active(colors.outline_hover),
-        Look::Ghost => variant
-            .color(clear)
-            .foreground(theme.foreground)
-            .hover_foreground(theme.foreground)
-            .hover(colors.ghost_hover)
-            .active(colors.ghost_hover),
-        Look::Link => variant
-            .color(clear)
-            .foreground(theme.link)
-            .hover_foreground(theme.link)
-            .hover(clear)
-            .active(clear),
-        Look::Danger => variant
-            .color(theme.danger.opacity(0.1))
-            .foreground(theme.danger)
-            .hover_foreground(theme.danger)
-            .hover(theme.danger.opacity(0.2))
-            .active(theme.danger.opacity(0.2)),
-    };
-    Button::new(id)
-        .custom(variant)
+pub fn button(id: impl Into<ElementId>, look: Look, cx: &App) -> Control {
+    Control::new(id, look)
         .rounded(px(RADIUS_MD))
         .h(px(36.0))
         .px(px(10.0))
@@ -137,17 +100,19 @@ pub fn button(id: impl Into<ElementId>, look: Look, cx: &App) -> Button {
         .text_size(px(14.0))
         .font_weight(FontWeight::MEDIUM)
         .when(look == Look::Primary, |this| {
-            this.bg(linear_gradient(
-                180.0,
-                linear_color_stop(colors.primary_top, 0.0),
-                linear_color_stop(theme.primary, 1.0),
-            ))
-            .shadow(shadow_xs())
+            let mut shadows = shadow_xs();
+            shadows.push(BoxShadow {
+                color: theme::mixed(theme::extra(cx).primary_top, gpui::white(), 0.02),
+                offset: point(px(0.0), px(1.0)),
+                blur_radius: px(0.0),
+                spread_radius: px(0.0),
+                inset: true,
+            });
+            this.shadow(shadows)
         })
         .when(look == Look::Outline, |this| {
-            this.bg(colors.outline)
-                .border_1()
-                .border_color(colors.outline_border)
+            this.border_1()
+                .border_color(theme::extra(cx).outline_border)
                 .shadow(shadow_xs())
         })
 }
@@ -178,7 +143,7 @@ pub fn labeled(
     icon: &str,
     label: impl Into<SharedString>,
     cx: &App,
-) -> Button {
+) -> Control {
     let label = label.into();
     button(id, look, cx)
         .pl(px(8.0))
@@ -196,7 +161,7 @@ pub fn plain(
     look: Look,
     label: impl Into<SharedString>,
     cx: &App,
-) -> Button {
+) -> Control {
     let label = label.into();
     button(id, look, cx)
         .accessibility_label(label.clone())
@@ -210,7 +175,7 @@ pub fn icon_button(
     label: impl Into<SharedString>,
     size: f32,
     cx: &App,
-) -> Button {
+) -> Control {
     let label = label.into();
     let radius = if size < 28.0 {
         8.0
@@ -234,7 +199,7 @@ pub fn menu_row(
     icon: impl IntoElement,
     label: impl Into<SharedString>,
     cx: &App,
-) -> Button {
+) -> Control {
     let label = label.into();
     button(id, Look::Ghost, cx)
         .w_full()
@@ -329,6 +294,14 @@ pub fn progress_ring(percent: u32, size: f32, cx: &App) -> impl IntoElement {
     )
     .size(px(size))
     .flex_none()
+}
+
+/// A dialog in the middle of the window. It fades in and out where it is.
+pub fn dialog(dialog: Dialog, cx: &App) -> Dialog {
+    dialog
+        .centered()
+        .entrance(DialogEntrance::FadeSlide)
+        .bg(theme::card(cx))
 }
 
 /// A row of choices of which one is on.
@@ -447,12 +420,12 @@ pub fn focus_ring(cx: &App) -> Vec<BoxShadow> {
 }
 
 /// The 32px size of a button.
-pub fn small(button: Button) -> Button {
+pub fn small(button: Control) -> Control {
     button.h(px(32.0)).rounded(px(10.0))
 }
 
 /// A square 24px button that is on or off.
-pub fn toggle(id: impl Into<ElementId>, icon: &str, label: Word, on: bool, cx: &App) -> Button {
+pub fn toggle(id: impl Into<ElementId>, icon: &str, label: Word, on: bool, cx: &App) -> Control {
     button(id, Look::Ghost, cx)
         .size(px(24.0))
         .px(px(0.0))
@@ -469,7 +442,7 @@ pub fn toggle(id: impl Into<ElementId>, icon: &str, label: Word, on: bool, cx: &
 }
 
 /// The square button that takes an entry away.
-pub fn trash(id: impl Into<ElementId>, label: Word, cx: &App) -> Button {
+pub fn trash(id: impl Into<ElementId>, label: Word, cx: &App) -> Control {
     small(button(id, Look::Outline, cx))
         .size(px(32.0))
         .px(px(0.0))
@@ -489,7 +462,7 @@ pub fn select(
     label: impl Into<SharedString>,
     shown: impl IntoElement,
     cx: &App,
-) -> Button {
+) -> Control {
     button(id, Look::Ghost, cx)
         .border_1()
         .border_color(cx.theme().input)
@@ -506,7 +479,7 @@ pub fn select(
 }
 
 /// A button that does something only when `on`, and is half clear when not.
-pub fn enabled(button: Button, on: bool) -> Button {
+pub fn enabled(button: Control, on: bool) -> Control {
     button.disabled(!on).when(!on, |this| this.opacity(0.5))
 }
 

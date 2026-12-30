@@ -14,7 +14,6 @@ use lanjut_core::model::Resume;
 
 use crate::copy::download as text;
 use crate::files::{self, Format};
-use crate::theme;
 use crate::ui::{self, Look};
 
 pub struct DownloadForm {
@@ -65,9 +64,8 @@ pub fn open(resume: &Resume, window: &mut Window, cx: &mut gpui::App) {
         .clone()
         .update(cx, |name, cx| name.focus(window, cx));
     window.open_dialog(cx, move |dialog, _, cx| {
-        dialog
+        ui::dialog(dialog, cx)
             .w(px(384.0))
-            .bg(theme::card(cx))
             .title(title.clone())
             .on_ok(|_, _, _| false)
             .child(form.clone())

@@ -20,8 +20,8 @@ use super::Editor;
 use super::document::is_blank;
 use crate::copy::editor::document as text;
 use crate::copy::export;
+use crate::icons;
 use crate::ui::{self, Look};
-use crate::{icons, theme};
 
 const SHOWN: usize = 3;
 
@@ -220,9 +220,8 @@ impl Editor {
         let form = cx.new(|cx| PasteForm::new(editor, blank, window, cx));
         let input = form.read(cx).input.clone();
         window.open_dialog(cx, move |dialog, _, cx| {
-            dialog
+            ui::dialog(dialog, cx)
                 .w(px(672.0))
-                .bg(theme::card(cx))
                 .title(text::PASTE)
                 // Enter would close it, and the pasted text would go.
                 .on_ok(|_, _, _| false)

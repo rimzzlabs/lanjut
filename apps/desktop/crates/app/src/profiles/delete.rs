@@ -13,7 +13,6 @@ use crate::avatar;
 use crate::copy::{self, profiles as text};
 use crate::library::LibraryView;
 use crate::menu::{self, Menu};
-use crate::theme;
 use crate::ui::{self, Look};
 
 pub struct DeleteForm {
@@ -53,9 +52,8 @@ pub fn ask_delete(
     });
     let shown = form.clone();
     window.open_dialog(cx, move |dialog, _, cx| {
-        dialog
+        ui::dialog(dialog, cx)
             .w(px(512.0))
-            .bg(theme::card(cx))
             .title(title.clone())
             .child(shown.clone())
     });

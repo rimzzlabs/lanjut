@@ -9,7 +9,6 @@ use gpui_component::{WindowExt as _, h_flex, v_flex};
 use super::pick::{self, Pick};
 use crate::copy::{self, profiles as text};
 use crate::library::LibraryView;
-use crate::theme;
 use crate::ui::{self, Look};
 
 struct ExportForm {
@@ -27,9 +26,8 @@ pub fn ask_export(
     let library = library.clone();
     let form = cx.new(|_| ExportForm { library, picked });
     window.open_dialog(cx, move |dialog, _, cx| {
-        dialog
+        ui::dialog(dialog, cx)
             .w(px(512.0))
-            .bg(theme::card(cx))
             .title(text::EXPORT_TITLE)
             .child(form.clone())
     });

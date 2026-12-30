@@ -40,7 +40,56 @@ impl Smoke {
         })
     }
 
+    /// The fades of the component library ask Windows for their next frame,
+    /// and a hidden window gets none.
+    pub(super) async fn fade_film(&self, name: &str, frames: usize, cx: &mut AsyncApp) -> Check {
+        for frame in 0..frames {
+            self.update(cx, |_, window, cx| {
+                window.refresh();
+                window.draw(cx).clear(cx);
+            })?;
+            self.picture(&format!("film-{name}-{frame:02}"), cx)?;
+        }
+        Ok(())
+    }
+
+    /// The pointer goes over the button of a new résumé, presses it, and
+    /// leaves with the press.
+    async fn hover(&self, cx: &mut AsyncApp) -> Check {
+        for (theme, name) in [(Choice::Light, "light"), (Choice::Dark, "dark")] {
+            self.go(cx, |workspace, window, cx| {
+                workspace.set_theme(theme, window, cx);
+            })?;
+            self.rest(cx).await?;
+            for (control, x) in [("view", 1260.0), ("new", 1360.0)] {
+                let place = at(x, 97.0);
+                self.update(cx, |_, window, cx| {
+                    window.dispatch_event(moved(place, false), cx);
+                })?;
+                self.fade_film(&format!("over-{control}-{name}"), 8, cx)
+                    .await?;
+                self.rest(cx).await?;
+            }
+            self.update(cx, |_, window, cx| {
+                window.dispatch_event(press(at(1360.0, 97.0)), cx);
+            })?;
+            self.fade_film(&format!("press-{name}"), 2, cx).await?;
+            let away = at(700.0, 700.0);
+            self.update(cx, |_, window, cx| {
+                window.dispatch_event(moved(away, true), cx);
+                window.dispatch_event(release(away), cx);
+            })?;
+            self.fade_film(&format!("leave-{name}"), 8, cx).await?;
+            self.rest(cx).await?;
+        }
+        self.go(cx, |workspace, window, cx| {
+            workspace.set_theme(Choice::Light, window, cx);
+        })?;
+        self.rest(cx).await
+    }
+
     pub(super) async fn slides(&self, cx: &mut AsyncApp) -> Check {
+        self.hover(cx).await?;
         self.show_preferences(cx)?;
         self.film("sheet-in", 26, cx).await?;
         self.rest(cx).await?;
@@ -59,6 +108,22 @@ impl Smoke {
         let page = self.update(cx, |workspace, _, cx| workspace.read(cx).page)?;
         ensure(page == Page::Templates, "a sheet that goes catches a press")?;
         self.rest(cx).await?;
+
+        self.go(cx, |workspace, window, cx| workspace.close(window, cx))?;
+        self.rest(cx).await?;
+        self.go(cx, |workspace, window, cx| {
+            workspace.library.update(cx, |library, cx| {
+                let resume = library.resumes()[0].clone();
+                library.ask_delete(&resume, window, cx);
+            });
+        })?;
+        self.film("dialog-in", 14, cx).await?;
+        self.rest(cx).await?;
+        self.update(cx, |_, window, cx| window.close_dialog(cx))?;
+        self.film("dialog-out", 14, cx).await?;
+        self.rest(cx).await?;
+        let open = self.update(cx, |_, window, cx| window.has_active_dialog(cx))?;
+        ensure(!open, "the dialog did not go")?;
 
         self.resize(1000, cx).await?;
         self.show_preferences(cx)?;

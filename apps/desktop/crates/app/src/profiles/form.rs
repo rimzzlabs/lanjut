@@ -23,7 +23,6 @@ use crate::copy::{conflict, profiles as text};
 use crate::edit_lock::{self, Hold};
 use crate::editor::{Editor, EditorEvent};
 use crate::library::LibraryView;
-use crate::theme;
 use crate::ui::{self, Look};
 
 /// The pause after the last change before it saves itself.
@@ -309,9 +308,8 @@ impl ProfileForm {
         let view = cx.entity();
         window.open_dialog(cx, move |dialog, _, cx| {
             let view = view.clone();
-            dialog
+            ui::dialog(dialog, cx)
                 .w(px(512.0))
-                .bg(theme::card(cx))
                 .title(text::same_title(&name))
                 .child(ui::muted(text::SAME_CONFIRM, 14.0, cx))
                 .footer(

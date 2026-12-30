@@ -11,8 +11,9 @@ use gpui::{
     Styled as _, Window, anchored, canvas, deferred, div, px,
 };
 use gpui_base::Popup as Host;
-use gpui_component::{FocusTrapElement as _, Selectable as _, button::Button};
+use gpui_component::FocusTrapElement as _;
 
+use crate::control::Control;
 use crate::motion::{self, Side};
 
 type Content = Rc<dyn Fn(&mut Window, &mut App) -> AnyElement>;
@@ -45,7 +46,7 @@ struct State {
 #[derive(IntoElement)]
 pub struct Popup {
     id: ElementId,
-    trigger: Option<Button>,
+    trigger: Option<Control>,
     /// Where it opens without a button.
     at: Option<Point<Pixels>>,
     anchor: Anchor,
@@ -80,7 +81,7 @@ impl Popup {
         }
     }
 
-    pub fn trigger(mut self, trigger: Button) -> Self {
+    pub fn trigger(mut self, trigger: Control) -> Self {
         self.trigger = Some(trigger);
         self
     }
@@ -240,7 +241,7 @@ impl RenderOnce for Popup {
         let trigger = self.trigger.map(|trigger| {
             trigger
                 .track_focus(&button)
-                .open(open)
+                .opens(open)
                 .on_click(move |_, window, cx| change(!open, window, cx))
         });
         let noted = cx.has_global::<Places>().then(|| {

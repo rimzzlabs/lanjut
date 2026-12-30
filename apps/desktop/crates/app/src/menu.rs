@@ -15,8 +15,9 @@ use gpui::{
     SharedString, StatefulInteractiveElement as _, Styled as _, Window, anchored, deferred, div,
     prelude::FluentBuilder as _, px,
 };
-use gpui_component::{ActiveTheme as _, ElementExt as _, button::Button, h_flex, v_flex};
+use gpui_component::{ActiveTheme as _, ElementExt as _, h_flex, v_flex};
 
+use crate::control::Control;
 use crate::motion::{self, Side};
 use crate::popup::Popup;
 use crate::ui;
@@ -159,7 +160,7 @@ impl State {
 #[derive(IntoElement)]
 pub struct Menu {
     id: ElementId,
-    trigger: Button,
+    trigger: Control,
     rows: Rows,
     anchor: Anchor,
     gap: f32,
@@ -171,7 +172,7 @@ pub struct Menu {
 impl Menu {
     pub fn new(
         id: impl Into<ElementId>,
-        trigger: Button,
+        trigger: Control,
         rows: impl Fn(&App) -> Vec<Row> + 'static,
     ) -> Self {
         Self {

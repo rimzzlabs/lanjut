@@ -84,11 +84,16 @@ impl Layer {
             window.defer(cx, |window, _| window.refresh());
         } else if shows {
             self.take(window, cx);
-        } else if let Some(before) = self.before.take()
-            && !open
-            && has_focus
-        {
-            before.focus(window, cx);
+        } else {
+            let before = self.before.take();
+            if open || !has_focus {
+                return;
+            }
+            // What goes out is still drawn, and must not keep the keyboard.
+            match before {
+                Some(before) => before.focus(window, cx),
+                None => window.blur(cx),
+            }
         }
     }
 

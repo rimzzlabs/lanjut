@@ -3,11 +3,10 @@
 
 use std::rc::Rc;
 
-use gpui::{App, ParentElement as _, Styled as _, Window, px};
+use gpui::{App, ParentElement as _, Window, px};
 use gpui_component::{WindowExt as _, dialog::DialogFooter, v_flex};
 
 use crate::copy::conflict as text;
-use crate::theme;
 use crate::ui::{self, Look};
 
 /// What a button of the dialog does.
@@ -54,9 +53,8 @@ pub fn ask(
                 },
             ));
         }
-        dialog
+        ui::dialog(dialog, cx)
             .w(px(512.0))
-            .bg(theme::card(cx))
             .title(title)
             .close_button(false)
             .overlay_closable(false)

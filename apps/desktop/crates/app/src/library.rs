@@ -14,7 +14,7 @@ use gpui::{
 use gpui_component::{
     WindowExt as _,
     button::{Button, ButtonVariant},
-    dialog::DialogFooter,
+    dialog::{DialogEntrance, DialogFooter},
     input::{InputEvent, InputState},
     notification::Notification,
     v_flex,
@@ -373,9 +373,8 @@ impl LibraryView {
             });
             let problem = files::title_problem(&input.read(cx).value());
             let confirm = rename.clone();
-            dialog
+            ui::dialog(dialog, cx)
                 .w(px(448.0))
-                .bg(theme::card(cx))
                 .title(copy::rename::TITLE)
                 .child(
                     v_flex()
@@ -465,6 +464,8 @@ impl LibraryView {
             let (view, resume) = (view.clone(), resume.clone());
             let title = shown_title(&resume);
             alert
+                .centered()
+                .entrance(DialogEntrance::FadeSlide)
                 .bg(theme::card(cx))
                 .title(text::delete_title(title))
                 .description(text::delete_body(title, letters))

@@ -20,8 +20,7 @@ impl Workspace {
         let name = self.library.read(cx).profile_name();
         let (view, toggled) = (cx.entity(), cx.entity());
         let picture = active.map(|profile| avatar::avatar(&profile, 36.0, cx));
-        let trigger = Button::new("profile")
-            .ghost()
+        let trigger = ui::button("profile", ui::Look::Ghost, cx)
             .size(px(36.0))
             .p_0()
             .rounded(px(18.0))
@@ -143,8 +142,7 @@ impl Workspace {
                     .text_color(cx.theme().foreground),
             );
         let edit = div().relative().flex_none().child(
-            Button::new("edit-profile")
-                .ghost()
+            ui::button("edit-profile", ui::Look::Ghost, cx)
                 .size(px(40.0))
                 .p_0()
                 .rounded(px(20.0))
@@ -380,16 +378,19 @@ impl Workspace {
             .rounded(px(ui::RADIUS_MD))
             .when(picked, |this| this.bg(cx.theme().primary.opacity(0.08)))
             .child(
-                Button::new(SharedString::from(format!("select-{}", profile.id)))
-                    .ghost()
-                    .size(px(32.0))
-                    .p_0()
-                    .flex_none()
-                    .rounded(px(16.0))
-                    .accessibility_label(words::select(&name))
-                    .toggled(picked)
-                    .child(mark)
-                    .on_click(cx.listener(move |this, _, _, cx| this.pick_profile(&box_id, cx))),
+                ui::button(
+                    SharedString::from(format!("select-{}", profile.id)),
+                    ui::Look::Ghost,
+                    cx,
+                )
+                .size(px(32.0))
+                .p_0()
+                .flex_none()
+                .rounded(px(16.0))
+                .accessibility_label(words::select(&name))
+                .toggled(picked)
+                .child(mark)
+                .on_click(cx.listener(move |this, _, _, cx| this.pick_profile(&box_id, cx))),
             )
             .child(
                 ui::button(

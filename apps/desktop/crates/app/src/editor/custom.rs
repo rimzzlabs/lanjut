@@ -12,7 +12,7 @@ use lanjut_core::edit;
 use super::{Editor, Part};
 use crate::copy::editor::custom as text;
 use crate::ui::{self, Look};
-use crate::{copy, limit, theme};
+use crate::{copy, limit};
 
 const LONGEST: usize = 50;
 
@@ -95,9 +95,8 @@ impl Editor {
                 true
             });
             let confirm = submit.clone();
-            dialog
+            ui::dialog(dialog, cx)
                 .w(px(448.0))
-                .bg(theme::card(cx))
                 .title(title)
                 .child(
                     v_flex()

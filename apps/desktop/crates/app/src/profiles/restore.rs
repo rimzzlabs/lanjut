@@ -10,7 +10,6 @@ use lanjut_core::backup_plan::{ImportPlan, ProfileAction};
 use super::pick::{self, Pick};
 use crate::copy::profiles as text;
 use crate::library::LibraryView;
-use crate::theme;
 use crate::ui::{self, Look};
 
 pub struct RestoreForm {
@@ -34,9 +33,8 @@ pub fn ask(
     });
     let shown = form.clone();
     window.open_dialog(cx, move |dialog, _, cx| {
-        dialog
+        ui::dialog(dialog, cx)
             .w(px(512.0))
-            .bg(theme::card(cx))
             .title(title.clone())
             .child(shown.clone())
     });

@@ -15,7 +15,6 @@ use crate::conflict::{self, Choice, Kind};
 use crate::copy::{conflict as versions, leave as text};
 use crate::editor::{Editor, Unsaved};
 use crate::popup::Popup;
-use crate::theme;
 use crate::ui::{self, Look};
 use crate::workspace::{Page, Workspace};
 
@@ -77,9 +76,8 @@ fn ask(leaving: Leaving, editor: &Entity<Editor>, go: Go, window: &mut Window, c
             || text::SAVED.into(),
             |unsaved| format!("{} {}", text::reason(unsaved), text::DROP),
         );
-        dialog
+        ui::dialog(dialog, cx)
             .w(px(512.0))
-            .bg(theme::card(cx))
             .title(text::title(leaving, &title))
             .close_button(false)
             .overlay_closable(false)

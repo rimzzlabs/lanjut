@@ -11,8 +11,8 @@ use gpui_component::{
 
 use super::Editor;
 use crate::copy::editor::leftovers as text;
+use crate::files;
 use crate::ui::{self, Look};
-use crate::{files, theme};
 
 /// The text for one résumé, by its id.
 #[derive(Default)]
@@ -120,9 +120,8 @@ impl Editor {
                 })
                 .collect();
             let editor = editor.clone();
-            dialog
+            ui::dialog(dialog, cx)
                 .w(px(512.0))
-                .bg(theme::card(cx))
                 .title(text::TITLE)
                 .child(
                     v_flex()
