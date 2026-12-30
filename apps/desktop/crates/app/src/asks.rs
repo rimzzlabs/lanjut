@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, BoxShadow, ClickEvent, Div, FontWeight, InteractiveElement as _, IntoElement,
-    MouseButton, ParentElement, SharedString, Styled as _, Window, WindowControlArea, div, point,
+    MouseButton, ParentElement, SharedString, Styled as _, Window, WindowControlArea, div,
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
@@ -325,15 +325,10 @@ fn beside(closes: bool) -> impl IntoElement {
 
 /// `shadow-lg/5` of the web.
 fn shadow() -> Vec<BoxShadow> {
-    [(10.0, 15.0, -3.0), (4.0, 6.0, -4.0)]
-        .map(|(y, blur, spread)| BoxShadow {
-            color: gpui::black().opacity(0.05),
-            offset: point(px(0.0), px(y)),
-            blur_radius: px(blur),
-            spread_radius: px(spread),
-            inset: false,
-        })
-        .into()
+    vec![
+        ui::shadow(10.0, 15.0, -3.0, 0.05),
+        ui::shadow(4.0, 6.0, -4.0, 0.05),
+    ]
 }
 
 impl ParentElement for Ask {

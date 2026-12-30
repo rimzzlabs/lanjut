@@ -280,7 +280,7 @@ fn glow(place: Place, time: Time, cx: &App) -> gpui::Canvas<()> {
         move |_, (), window, _| {
             let corner = middle - point(px(half), px(half));
             let bounds = Bounds::new(corner, size(px(half * 2.0), px(half * 2.0)));
-            let mut light = ui::shadow(0.0, MARK * 1.2, 0.0, 0.0);
+            let mut light = ui::shadow(0.0, MARK * 2.4, 0.0, 0.0);
             light.color = color;
             window.paint_drop_shadows(bounds, Corners::all(px(half)), &[light]);
         },
