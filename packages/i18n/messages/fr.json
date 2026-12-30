@@ -253,7 +253,7 @@
           },
           {
             "title": "Corrections de bugs",
-            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Dans le mode code, le texte en gras ou en italique juste avant un caractère chinois se relit maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre."
+            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Si vous modifiez votre CV sous forme de texte en mode développeur, les mots en gras ou en italique juste avant un caractère chinois restent maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre."
           }
         ],
         "1_8_4": [
@@ -403,7 +403,7 @@
         "0_26_0": [
           {
             "title": "Mode développeur : votre CV en texte",
-            "description": "Activez le mode développeur dans Préférences, et l'éditeur reçoit un sélecteur Formulaire et Code. Code affiche votre CV en Markdown, YAML ou JSON, seul ou à côté de la page, et la page suit le texte pendant la saisie. Lanjut n'applique pas un texte qui contient une erreur, donc votre CV reste tel qu'il était. Le mode développeur reste désactivé tant que vous ne l'activez pas."
+            "description": "Le mode développeur s'adresse à ceux qui préfèrent modifier leur CV sous forme de texte plutôt que dans un formulaire. Activez-le dans Préférences, et l'éditeur vous laisse passer de Formulaire à Code. Code affiche votre CV en Markdown, YAML ou JSON, seul ou à côté de la page, et la page change pendant que vous écrivez. Si le texte contient une erreur, Lanjut ne l'utilise pas, donc votre CV reste tel qu'il était. Le mode développeur reste désactivé tant que vous ne l'activez pas."
           }
         ],
         "0_25_0": [
@@ -555,15 +555,15 @@
           },
           {
             "title": "Un onglet Document plus clair",
-            "description": "L'onglet Document est maintenant groupé en Téléchargement, Sauvegarde et Import. Chaque format de téléchargement indique quand l'utiliser, et une sauvegarde JSON ou YAML se copie ou se télécharge au même endroit."
+            "description": "L'onglet Document est maintenant groupé en Téléchargement, Sauvegarde et Import. Chaque format de téléchargement indique quand l'utiliser, et vous pouvez copier ou télécharger une sauvegarde de votre CV au même endroit."
           },
           {
             "title": "Des formulaires qui profitent d'un panneau plus large",
             "description": "Élargissez le panneau d'édition, et les champs de chaque section se placent côte à côte sur deux colonnes."
           },
           {
-            "title": "Collez du JSON ou du YAML",
-            "description": "Collez dans l'onglet Document un CV copié en JSON ou en YAML. Le texte s'affiche en couleur, et toute erreur s'affiche avant l'import."
+            "title": "Collez une sauvegarde",
+            "description": "Vous avez copié une sauvegarde de votre CV ? Collez-la dans l'onglet Document pour retrouver ce CV. Le texte s'affiche en couleur, et toute erreur s'affiche avant l'import."
           },
           {
             "title": "Sauvegardez un profil",
@@ -633,7 +633,7 @@
         "0_14_0": [
           {
             "title": "Ajoutez une photo à votre en-tête",
-            "description": "Vous pouvez maintenant mettre une photo sur votre CV. Elle est facultative et désactivée par défaut. Ajoutez-la dans Informations personnelles, puis choisissez la taille, l'arrondi des coins et la position. Elle figure dans les exports PDF et Word, et le texte de votre CV reste entièrement lisible par les logiciels d'analyse."
+            "description": "Vous pouvez maintenant mettre une photo sur votre CV. Elle est facultative et désactivée par défaut. Ajoutez-la dans Informations personnelles, puis choisissez la taille, l'arrondi des coins et la position. Elle figure dans les exports PDF et Word, et le texte de votre CV reste entièrement lisible par les logiciels de recrutement."
           },
           {
             "title": "Un nouveau look",
@@ -685,11 +685,11 @@
         "0_10_0": [
           {
             "title": "Des retours sans compte GitHub",
-            "description": "Signalez un bug ou demandez une fonctionnalité directement depuis l'application : nous créons le ticket GitHub pour vous sous le nom que vous donnez, protégé par une vérification rapide."
+            "description": "Signalez un bug ou demandez une fonctionnalité directement depuis l'application. Nous publions votre message sur GitHub pour vous, sous le nom que vous donnez, après une vérification rapide que vous êtes bien une personne."
           },
           {
-            "title": "Export et import JSON et YAML",
-            "description": "Copiez ou téléchargez votre CV en JSON ou en YAML, et réimportez l'un ou l'autre sans aucune perte. Le texte enrichi passe en Markdown simple."
+            "title": "Sauvegardez un CV et retrouvez-le",
+            "description": "Copiez votre CV ou téléchargez-le comme fichier de sauvegarde, puis réimportez-le sans rien perdre. Le gras, l'italique, les liens et les listes reviennent aussi."
           },
           {
             "title": "Masquer des sections",
@@ -705,11 +705,11 @@
           },
           {
             "title": "Choisissez votre police",
-            "description": "Choisissez parmi quinze polices adaptées aux CV, groupées en sans serif, serif et mono, et tout le document suit dans l'aperçu et le PDF. Chaque modèle garde sa police par défaut tant que vous n'en choisissez pas, et l'aperçu utilise maintenant exactement les mêmes fichiers de police que le PDF."
+            "description": "Choisissez parmi quinze polices adaptées aux CV, groupées en sans serif, serif et mono, et tout le document suit dans l'aperçu et le PDF. Chaque modèle garde sa police par défaut tant que vous n'en choisissez pas, et l'aperçu utilise maintenant exactement les mêmes polices que le PDF."
           },
           {
             "title": "Interligne et espacement des lettres",
-            "description": "Deux curseurs de plus dans l'onglet Document, réglés sur les vraies valeurs de chaque modèle : resserrez ou desserrez l'interligne et l'espacement des lettres, dans les deux sens, toujours dans la plage où le texte du PDF s'extrait correctement, pour que votre style ne nuise jamais à la lecture ATS."
+            "description": "Deux curseurs de plus dans l'onglet Document, réglés au départ sur les valeurs de chaque modèle. Resserrez ou desserrez l'interligne et l'espacement des lettres. Les deux restent dans la plage où les logiciels de recrutement peuvent encore lire le texte de votre PDF."
           },
           {
             "title": "Réglage des tailles de police",
@@ -803,7 +803,7 @@
           },
           {
             "title": "Langue par CV",
-            "description": "Choisissez l'anglais ou l'indonésien pour chaque document, et les titres de section et les dates de vos exports PDF, DOCX et TXT suivent ce choix."
+            "description": "Choisissez l'anglais ou l'indonésien pour chaque document, et les titres de section et les dates de vos exports PDF, Word et texte brut suivent ce choix."
           },
           {
             "title": "Réorganiser compétences et langues",
@@ -845,7 +845,7 @@
           },
           {
             "title": "Des mises à jour plus sûres",
-            "description": "Une copie de sauvegarde est gardée sur votre appareil avant toute mise à niveau du format des données, et un CV que l'application ne sait pas encore lire est signalé par un avis au lieu de disparaître."
+            "description": "Une copie de sauvegarde est gardée sur votre appareil avant qu'une mise à jour change la façon dont vos CV sont enregistrés, et un CV que l'application ne sait pas encore lire est signalé par un avis au lieu de disparaître."
           },
           {
             "title": "Visite guidée",
@@ -857,7 +857,7 @@
           },
           {
             "title": "Signaler bugs et demandes",
-            "description": "Signalez un bug ou demandez une fonctionnalité depuis la barre latérale : nous préremplissons le ticket GitHub pour vous."
+            "description": "Signalez un bug ou demandez une fonctionnalité depuis la barre latérale. Nous remplissons le message sur GitHub pour vous, il ne reste qu'à l'envoyer."
           },
           {
             "title": "Panneaux sur mobile",
@@ -891,7 +891,7 @@
         "0_2_0": [
           {
             "title": "Exportez votre CV",
-            "description": "Enregistrez votre CV en PDF, en DOCX ou en texte brut."
+            "description": "Enregistrez votre CV en PDF, en Word ou en texte brut."
           },
           {
             "title": "Texte enrichi dans l'aperçu",
@@ -2251,7 +2251,7 @@
       },
       "companyIcons": {
         "title": "Icônes des entreprises dans Candidatures.",
-        "body": "Quand vous ajoutez le site d’une entreprise à une candidature, votre navigateur charge l’icône de ce site depuis l’adresse de l’entreprise, qui peut donc voir la requête. L’application de bureau ne la charge pas et affiche la première lettre à la place."
+        "body": "Quand vous ajoutez le site d’une entreprise à une candidature, votre navigateur charge l’icône de ce site depuis l’adresse de l’entreprise, qui peut donc voir la requête."
       },
       "donations": {
         "title": "Dons.",

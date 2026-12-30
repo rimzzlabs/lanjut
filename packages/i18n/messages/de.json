@@ -253,7 +253,7 @@
           },
           {
             "title": "Fehlerbehebungen",
-            "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Im Code-Modus wird fetter oder kursiver Text direkt vor einem chinesischen Zeichen jetzt wieder fett oder kursiv gelesen. Wenn du deine Bibliothek als Liste anzeigst, öffnet sie sich jetzt sofort als Liste, ohne vorher das Raster zu zeigen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz. Wenn sich deine letzten Änderungen nicht speichern lassen, fragt Lanjut jetzt nach, bevor du die Seite wechselst, und warnt dich, bevor du das Fenster schließt."
+            "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Wenn du deinen Lebenslauf im Entwicklermodus als Text bearbeitest, bleiben fette oder kursive Wörter direkt vor einem chinesischen Zeichen jetzt fett oder kursiv. Wenn du deine Bibliothek als Liste anzeigst, öffnet sie sich jetzt sofort als Liste, ohne vorher das Raster zu zeigen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz. Wenn sich deine letzten Änderungen nicht speichern lassen, fragt Lanjut jetzt nach, bevor du die Seite wechselst, und warnt dich, bevor du das Fenster schließt."
           }
         ],
         "1_8_4": [
@@ -283,7 +283,7 @@
         "1_8_0": [
           {
             "title": "Arbeite mit deinem KI-Assistenten",
-            "description": "Öffne in der Desktop-App die Einstellungen, dann KI-Assistent, und schalte „Mit einem KI-Assistenten arbeiten“ ein. Verbinde dann den Assistenten, den du schon nutzt: Claude Code, Codex, Cursor, LM Studio, Claude Desktop oder einen anderen. Bitte ihn, deine Stichpunkte zu kürzen, deine Zusammenfassung an eine Stellenanzeige anzupassen, die Vorlage zu wechseln oder ein neues Profil einzurichten, und dein Lebenslauf ändert sich auf dem Bildschirm. Jede Änderung an einem Lebenslauf ist ein Schritt zum Rückgängigmachen, und er fragt dich, bevor er einen Lebenslauf löscht oder eine Datei speichert. Er bleibt aus, bis du ihn einschaltest, und Lanjut sendet nichts an einen eigenen Server."
+            "description": "Öffne in der Desktop-App die Einstellungen, dann KI-Assistent, und schalte „Mit einem KI-Assistenten arbeiten“ ein. Verbinde dann den Assistenten, den du schon nutzt: Claude Code, Codex, Cursor, LM Studio, Claude Desktop oder einen anderen. Bitte ihn, deine Stichpunkte zu kürzen, deine Zusammenfassung an eine Stellenanzeige anzupassen, die Vorlage zu wechseln oder ein neues Profil einzurichten, und dein Lebenslauf ändert sich auf dem Bildschirm. Jede Änderung machst du mit einem Schritt rückgängig, und der Assistent fragt dich, bevor er einen Lebenslauf löscht oder eine Datei speichert. Er bleibt aus, bis du ihn einschaltest, und Lanjut sendet nichts an einen eigenen Server."
           },
           {
             "title": "Lanjut auf Französisch",
@@ -403,7 +403,7 @@
         "0_26_0": [
           {
             "title": "Entwicklermodus: dein Lebenslauf als Text",
-            "description": "Schalte den Entwicklermodus in den Einstellungen ein, und der Editor bekommt einen Schalter zwischen Formular und Code. Code zeigt deinen Lebenslauf als Markdown, YAML oder JSON, allein oder neben der Seite, und die Seite folgt dem Text, während du tippst. Lanjut übernimmt keinen Text mit einem Fehler, sodass dein Lebenslauf bleibt, wie er war. Der Entwicklermodus ist aus, bis du ihn einschaltest."
+            "description": "Der Entwicklermodus ist für alle, die ihren Lebenslauf lieber als Text bearbeiten als in einem Formular. Schalte ihn in den Einstellungen ein, und du kannst im Editor zwischen Formular und Code wechseln. Code zeigt deinen Lebenslauf in Markdown, YAML oder JSON, allein oder neben der Seite, und die Seite ändert sich, während du tippst. Wenn der Text einen Fehler hat, übernimmt Lanjut ihn nicht, und dein Lebenslauf bleibt, wie er war. Der Entwicklermodus ist aus, bis du ihn einschaltest."
           }
         ],
         "0_25_0": [
@@ -555,15 +555,15 @@
           },
           {
             "title": "Ein klarerer Tab Dokument",
-            "description": "Der Tab Dokument ist jetzt in Download, Backup und Import gegliedert. Jedes Download-Format sagt, wann du es nutzt, und ein JSON- oder YAML-Backup lässt sich an einer Stelle kopieren oder herunterladen."
+            "description": "Der Tab Dokument ist jetzt in Download, Backup und Import gegliedert. Jedes Download-Format sagt, wann du es nutzt, und du kannst ein Backup deines Lebenslaufs an einer Stelle kopieren oder herunterladen."
           },
           {
             "title": "Formulare, die ein breiteres Panel nutzen",
             "description": "Ziehe das Bearbeitungspanel breiter, und die Felder in jedem Abschnitt stehen in zwei Spalten nebeneinander."
           },
           {
-            "title": "JSON oder YAML einfügen",
-            "description": "Füge einen als JSON oder YAML kopierten Lebenslauf in den Tab Dokument ein. Der Text erscheint farbig, und jeder Fehler zeigt sich vor dem Import."
+            "title": "Ein Backup einfügen",
+            "description": "Du hast ein Backup deines Lebenslaufs kopiert? Füge es in den Tab Dokument ein, um den Lebenslauf zurückzuholen. Der Text erscheint farbig, und jeder Fehler zeigt sich vor dem Import."
           },
           {
             "title": "Ein Profil sichern",
@@ -633,7 +633,7 @@
         "0_14_0": [
           {
             "title": "Ein Foto in deinem Kopfbereich",
-            "description": "Du kannst jetzt ein Foto auf deinen Lebenslauf setzen. Es ist optional und standardmäßig aus. Füge es unter Persönliche Daten hinzu und wähle dann Größe, Eckenrundung und Position. Es kommt in PDF- und Word-Exporten mit, und der Text deines Lebenslaufs bleibt für Parser voll lesbar."
+            "description": "Du kannst jetzt ein Foto auf deinen Lebenslauf setzen. Es ist optional und standardmäßig aus. Füge es unter Persönliche Daten hinzu und wähle dann Größe, Eckenrundung und Position. Es kommt in PDF- und Word-Exporten mit, und der Text deines Lebenslaufs bleibt für Bewerbersoftware voll lesbar."
           },
           {
             "title": "Ein frischer neuer Look",
@@ -685,11 +685,11 @@
         "0_10_0": [
           {
             "title": "Feedback ohne GitHub-Konto",
-            "description": "Melde einen Fehler oder wünsche dir eine Funktion direkt in der App. Wir legen das GitHub-Ticket unter dem Namen an, den du angibst, geschützt durch eine kurze Überprüfung."
+            "description": "Melde einen Fehler oder wünsche dir eine Funktion direkt in der App. Wir veröffentlichen deine Meldung für dich auf GitHub, unter dem Namen, den du angibst, nach einer kurzen Prüfung, dass du ein Mensch bist."
           },
           {
-            "title": "JSON- und YAML-Export und -Import",
-            "description": "Kopiere oder lade deinen Lebenslauf als JSON oder YAML herunter und importiere beides verlustfrei zurück. Formatierter Text wird als einfaches Markdown übertragen."
+            "title": "Lebenslauf sichern und zurückholen",
+            "description": "Kopiere deinen Lebenslauf oder lade ihn als Backup-Datei herunter und importiere ihn wieder, ohne etwas zu verlieren. Auch Fettes, Kursives, Links und Listen kommen zurück."
           },
           {
             "title": "Abschnitte ausblenden",
@@ -705,11 +705,11 @@
           },
           {
             "title": "Wähle deine Schrift",
-            "description": "Wähle aus fünfzehn lebenslauftauglichen Schriften, gegliedert in Sans, Serif und Mono, und das ganze Dokument folgt in Vorschau und PDF. Jede Vorlage behält ihren eigenen Standard, bis du wählst, und die Vorschau zeigt jetzt genau die Schriftdateien, die das PDF einbettet."
+            "description": "Wähle aus fünfzehn lebenslauftauglichen Schriften, gegliedert in Sans, Serif und Mono, und das ganze Dokument folgt in Vorschau und PDF. Jede Vorlage behält ihren eigenen Standard, bis du wählst, und die Vorschau nutzt jetzt genau dieselben Schriften wie das PDF."
           },
           {
             "title": "Zeilenhöhe und Buchstabenabstand",
-            "description": "Zwei weitere Regler im Tab Dokument, die auf den echten Werten jeder Vorlage stehen: Verringere oder erhöhe Zeilenhöhe und Buchstabenabstand in beide Richtungen. Beide bleiben in einem Bereich, in dem sich PDF-Text noch sauber auslesen lässt, sodass dein Stil dich nie das ATS-Parsing kostet."
+            "description": "Zwei weitere Regler im Tab Dokument, die mit den Werten jeder Vorlage beginnen. Verringere oder erhöhe Zeilenhöhe und Buchstabenabstand. Beide bleiben in dem Bereich, in dem Bewerbersoftware den Text deines PDFs noch lesen kann."
           },
           {
             "title": "Schriftgrößen einstellen",
@@ -803,7 +803,7 @@
           },
           {
             "title": "Sprache pro Lebenslauf",
-            "description": "Wähle Englisch oder Indonesisch pro Dokument, und die Abschnittsüberschriften und Daten in deinen PDF-, DOCX- und TXT-Exporten folgen dieser Wahl."
+            "description": "Wähle Englisch oder Indonesisch pro Dokument, und die Abschnittsüberschriften und Daten in deinen Exporten als PDF, Word und reiner Text folgen dieser Wahl."
           },
           {
             "title": "Kenntnisse und Sprachen neu ordnen",
@@ -814,7 +814,7 @@
             "description": "Statt einer einzelnen Schaltfläche zeigt jeder Abschnitt ohne Einträge einen kurzen Hinweis, was du hinzufügen kannst."
           },
           {
-            "title": "Neuer Farbverlauf im Hero-Bereich",
+            "title": "Neuer Farbverlauf für den Titel der Startseite",
             "description": "Die Hauptüberschrift der Startseite hat einen neuen Farbverlauf, abgestimmt auf den hellen und den dunklen Modus."
           }
         ],
@@ -845,7 +845,7 @@
           },
           {
             "title": "Sicherere App-Updates",
-            "description": "Vor jedem Upgrade des Datenformats bleibt eine Sicherungskopie auf deinem Gerät, und ein Lebenslauf, den die App noch nicht lesen kann, wird mit einem Hinweis markiert, statt zu verschwinden."
+            "description": "Bevor ein Update ändert, wie deine Lebensläufe gespeichert werden, legt Lanjut eine Sicherungskopie auf deinem Gerät an, und ein Lebenslauf, den die App noch nicht lesen kann, wird mit einem Hinweis markiert, statt zu verschwinden."
           },
           {
             "title": "Geführte Tour",
@@ -857,7 +857,7 @@
           },
           {
             "title": "Fehler und Wünsche melden",
-            "description": "Melde einen Fehler oder Funktionswunsch aus der Seitenleiste. Wir füllen das GitHub-Ticket für dich vor."
+            "description": "Melde einen Fehler oder Funktionswunsch aus der Seitenleiste. Wir füllen die Meldung auf GitHub für dich aus, du musst sie nur noch absenden."
           },
           {
             "title": "Fenster von unten auf dem Handy",
@@ -891,7 +891,7 @@
         "0_2_0": [
           {
             "title": "Lebenslauf exportieren",
-            "description": "Speichere deinen Lebenslauf als PDF, DOCX oder reinen Text."
+            "description": "Speichere deinen Lebenslauf als PDF, Word oder reinen Text."
           },
           {
             "title": "Formatierter Text in der Vorschau",
@@ -2251,7 +2251,7 @@
       },
       "companyIcons": {
         "title": "Firmensymbole in den Bewerbungen.",
-        "body": "Wenn du einer Bewerbung eine Firmenwebsite hinzufügst, lädt dein Browser das Symbol dieser Seite von der Adresse der Firma, sodass die Firma die Anfrage sehen kann. Die Desktop-App lädt es nicht und zeigt stattdessen den ersten Buchstaben."
+        "body": "Wenn du einer Bewerbung eine Firmenwebsite hinzufügst, lädt dein Browser das Symbol dieser Seite von der Adresse der Firma, sodass die Firma die Anfrage sehen kann."
       },
       "donations": {
         "title": "Spenden.",
