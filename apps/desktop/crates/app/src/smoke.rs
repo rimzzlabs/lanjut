@@ -6,6 +6,8 @@ mod browsing;
 mod buttons;
 mod changes;
 mod code;
+mod cover_locks;
+mod cover_motion;
 mod cover_text;
 mod covers;
 mod editing;
@@ -83,7 +85,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 26] = [
+const PARTS: [&str; 28] = [
     "pages",
     "editor",
     "profiles",
@@ -106,6 +108,8 @@ const PARTS: [&str; 26] = [
     "letters",
     "covers",
     "cover-text",
+    "cover-locks",
+    "cover-motion",
     "morph",
     "splash",
     "changes",
@@ -210,6 +214,7 @@ impl Smoke {
             locks::SECOND => return self.second(cx).await,
             tours::PART => return self.guided(cx).await,
             first::PART => return self.first_start(cx).await,
+            cover_locks::SECOND => return self.cover_second(cx).await,
             page_locks::SECOND => return self.page_second(cx).await,
             _ => {}
         }
@@ -260,6 +265,14 @@ impl Smoke {
             "covers" => {
                 self.open_sample(cx).await?;
                 self.covers(cx).await
+            }
+            "cover-locks" => {
+                self.open_sample(cx).await?;
+                self.cover_locks(cx).await
+            }
+            "cover-motion" => {
+                self.open_sample(cx).await?;
+                self.cover_motion(cx).await
             }
             "cover-text" => {
                 self.open_sample(cx).await?;

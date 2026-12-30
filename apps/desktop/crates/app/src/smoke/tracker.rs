@@ -247,6 +247,18 @@ impl Smoke {
         let form = self
             .sheet(Some(&job.id), "tracker-letter-linked", cx)
             .await?;
+        self.rest(cx).await?;
+        for (name, letter) in [
+            ("letter-off", None),
+            ("letter-on", Some(job.letter_id.clone())),
+        ] {
+            self.update(cx, |_, window, cx| {
+                form.update(cx, |form, cx| {
+                    form.link_letter(letter.flatten(), window, cx)
+                });
+            })?;
+            self.moves(name, 12, cx).await?;
+        }
         // Without its résumé the job loses the letter, which stays on disk.
         self.update(cx, |_, window, cx| {
             form.update(cx, |form, cx| form.link_resume(None, window, cx));

@@ -5,7 +5,7 @@ use gpui::{App, AppContext as _, Context, ParentElement as _, Styled as _, Windo
 use gpui_component::{
     WindowExt as _,
     button::{Button, ButtonVariant},
-    dialog::DialogFooter,
+    dialog::{DialogEntrance, DialogFooter},
     input::InputState,
     notification::Notification,
     v_flex,
@@ -298,6 +298,8 @@ impl Workspace {
         window.open_alert_dialog(cx, move |alert, _, cx| {
             let (this, id, named) = (this.clone(), letter.id.clone(), name.clone());
             alert
+                .centered()
+                .entrance(DialogEntrance::FadeSlide)
                 .bg(theme::card(cx))
                 .title(copy::library::delete_title(&name))
                 .description(copy::library::delete_body(&name, 0))

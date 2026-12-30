@@ -201,7 +201,17 @@ impl Editor {
     /// Follows what another window did to the file of the open letter. Work
     /// that is not saved stays, and its save meets the revision check.
     pub fn follow_letter(&mut self, cx: &mut Context<Self>) {
-        let frozen = self.is_frozen();
+        // What is frozen stays as it was, until "Edit here".
+        self.read_letter(!self.is_frozen(), cx);
+    }
+
+    /// The same, right before the person edits here: a letter that is still
+    /// frozen shows what the other window saved.
+    pub fn take_letter(&mut self, cx: &mut Context<Self>) {
+        self.read_letter(true, cx);
+    }
+
+    fn read_letter(&mut self, takes: bool, cx: &mut Context<Self>) {
         let Some(open) = &mut self.letters.open else {
             return;
         };
@@ -214,7 +224,7 @@ impl Editor {
                 cx.notify();
             }
             Ok(Some(Ok(stored)))
-                if !frozen
+                if takes
                     && !open.session.is_dirty()
                     && open.conflict.is_none()
                     && open.session.revision() != Some(stored.revision.unwrap_or(0)) =>

@@ -177,6 +177,8 @@ pub struct Preview {
     /// What to lay out next.
     next: Option<Request>,
     drawing: Option<Task<()>>,
+    /// The résumé of the last frame.
+    faded: Option<String>,
 }
 
 impl Preview {
@@ -201,6 +203,7 @@ impl Preview {
             scroll: ScrollHandle::new(),
             next: None,
             drawing: None,
+            faded: None,
         };
         let first = Request {
             resume,
@@ -309,12 +312,13 @@ impl Preview {
 
 /// The pages under each other, as wide as there is room for, at most A4.
 pub fn sheets(pages: &[Arc<Scene>], cx: &App) -> Div {
-    sheets_under(pages, Place::Sheet, Vec::new(), cx)
+    sheets_under(pages, 1.0, Place::Sheet, Vec::new(), cx)
 }
 
-/// The same with something over each page.
+/// The same with something over each page, and with a share of the ink.
 fn sheets_under(
     pages: &[Arc<Scene>],
+    printed: f32,
     place: fn(usize) -> Place,
     layers: Vec<Option<AnyElement>>,
     cx: &App,
@@ -345,6 +349,10 @@ fn sheets_under(
             .when(away, |this| this.opacity(0.0))
             .child(page::page(scene.clone(), cx).rounded(px(3.0)))
             .children(layers.next().flatten())
+            .when(printed < 1.0, |this| {
+                let veil = page::paper(cx).opacity(1.0 - printed);
+                this.child(div().absolute().inset_0().bg(veil))
+            })
             .child(
                 div()
                     .absolute()
@@ -376,9 +384,13 @@ impl Render for Preview {
         // Another résumé comes in as soon as its pages are there.
         let letter = self.drawn.letter.as_ref();
         let letter = letter.map_or_else(String::new, |letter| letter.id.clone());
-        let id = (self.drawn.resume.id.clone(), letter);
+        let id = self.drawn.resume.id.clone();
         let busy = flight::is_busy(cx);
+        let other = self.faded.replace(id.clone()) != Some(id.clone());
         let shown = moving::entrance("pages", &id, busy, window, cx).opacity();
+        // Between a résumé and its letters the paper stays, and what is on it
+        // comes in.
+        let printed = moving::entrance("print", &letter, busy || other, window, cx).opacity();
         let count = self.drawn.pages.len();
         let drawn = (&self.drawn.pages, self.drawn.texts.clone());
         let layers = editor.as_ref().map(|editor| {
@@ -404,6 +416,7 @@ impl Render for Preview {
             .children(notice)
             .child(sheets_under(
                 drawn.0,
+                printed,
                 Place::Desk,
                 layers.unwrap_or_default(),
                 cx,
@@ -418,7 +431,7 @@ impl Render for Preview {
                     .overflow_y_scroll()
                     .track_scroll(&self.scroll)
                     .when_some(editor.zip(cursor), |this, (editor, cursor)| {
-                        let [down, moved, up, out] = std::array::from_fn(|_| editor.clone());
+                        let [down, moved, up, out, left] = std::array::from_fn(|_| editor.clone());
                         this.cursor(cursor)
                             .on_mouse_down(MouseButton::Left, move |event, window, cx| {
                                 down.update(cx, |this, cx| this.page_down(event, window, cx));
@@ -431,6 +444,11 @@ impl Render for Preview {
                             })
                             .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
                                 out.update(cx, |this, cx| this.page_out(cx));
+                            })
+                            .on_hover(move |is_over, _, cx| {
+                                if !is_over {
+                                    left.update(cx, |this, cx| this.page_leave(cx));
+                                }
                             })
                     })
                     .child(

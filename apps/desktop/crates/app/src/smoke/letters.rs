@@ -36,7 +36,7 @@ impl Smoke {
         })?;
         ensure(ask.is_some(), "the backup of version 4 was refused")?;
         self.draw("letters-restore", cx).await?;
-        self.click(890.0, 584.0, cx).await?;
+        self.click(890.0, 566.0, cx).await?;
         self.draw("letters-library", cx).await?;
         self.has_letters(Some(1), "the restore")?;
         // The menu of the first card, its last row, and the red button.

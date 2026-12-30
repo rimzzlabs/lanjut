@@ -13,11 +13,11 @@ use super::super::{Editor, EditorEvent, Input};
 use super::LetterAct;
 use super::calendar::{Chosen, DayCalendar};
 use crate::copy::letter::{self as text, panel};
+use crate::limit;
 use crate::popup::Popup;
 use crate::rich::{RichEvent, RichField};
 use crate::ui::{self, Look};
 use crate::word::Word::{self, Key, Own};
-use crate::{limit, theme};
 
 fn block(head: (&'static str, Word, Word), last: bool, cx: &Context<Editor>) -> Div {
     v_flex()
@@ -147,11 +147,8 @@ impl Editor {
         } else {
             printed
         };
-        let button = ui::button("letter-date", Look::Ghost, cx)
+        let button = ui::button("letter-date", Look::Outline, cx)
             .w_full()
-            .border_1()
-            .border_color(cx.theme().input)
-            .bg(theme::extra(cx).field)
             .accessibility_label(format!("{label}: {shown}"))
             .child(
                 ui::content()

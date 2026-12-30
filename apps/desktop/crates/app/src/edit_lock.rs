@@ -296,7 +296,7 @@ impl Workspace {
             return;
         }
         if editor.read(cx).unsaved_resume(cx).is_some() {
-            return editor.update(cx, Editor::follow_letter);
+            return editor.update(cx, Editor::take_letter);
         }
         match self.store.read_resume(id) {
             Ok(Some(Ok(stored))) => editor.update(cx, |editor, cx| {
@@ -307,7 +307,7 @@ impl Workspace {
             Ok(None) => editor.update(cx, |editor, cx| editor.was_deleted(cx)),
             _ => {}
         }
-        editor.update(cx, Editor::follow_letter);
+        editor.update(cx, Editor::take_letter);
         self.library.update(cx, |library, cx| library.reload(cx));
         self.show_tabs(cx);
     }

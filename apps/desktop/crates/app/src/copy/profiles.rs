@@ -133,10 +133,6 @@ pub fn plan(status: &str, plan: &ImportPlan) -> String {
     parts.join(" · ")
 }
 
-/// Until the app has a screen for the cover letters.
-pub const LETTERS_KEPT: Word =
-    Own("Lanjut keeps the cover letters. This version cannot show them yet.");
-
 pub const STATUS_ADD: Word = Key("profile.restore.statusAdd");
 pub const STATUS_UPDATE: Word = Key("profile.restore.statusUpdate");
 pub const STATUS_HERE: Word = Key("profile.restore.statusHere");

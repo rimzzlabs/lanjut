@@ -103,6 +103,19 @@ impl Editor {
         }
     }
 
+    /// The pointer is no longer over the desk.
+    pub fn page_leave(&mut self, cx: &mut Context<Self>) {
+        let had_text = self.page.hover.take().is_some();
+        let had_block = self.page.hover_block.take().is_some();
+        if had_text || had_block {
+            self.repaint(cx);
+        }
+    }
+
+    pub const fn page_is_hovered(&self) -> bool {
+        self.page.hover_block.is_some()
+    }
+
     /// The button came up somewhere else.
     pub fn page_out(&mut self, cx: &mut Context<Self>) {
         self.page.press = None;

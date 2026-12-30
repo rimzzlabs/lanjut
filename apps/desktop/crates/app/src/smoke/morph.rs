@@ -31,7 +31,12 @@ impl Smoke {
     pub(super) async fn film(&self, name: &str, frames: usize, cx: &mut AsyncApp) -> Check {
         crate::moving::slow_down(Some(FRAME));
         for frame in 0..frames {
-            self.update(cx, |_, window, cx| window.draw(cx).clear(cx))?;
+            // A hidden window gets no frame from Windows, so what moves in a
+            // view that is kept would stand still.
+            self.update(cx, |_, window, cx| {
+                window.refresh();
+                window.draw(cx).clear(cx);
+            })?;
             self.picture(&format!("film-{name}-{frame:02}"), cx)?;
             cx.background_executor().timer(FRAME).await;
         }

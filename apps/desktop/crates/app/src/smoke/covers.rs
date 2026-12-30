@@ -12,7 +12,7 @@ use crate::leave::Leaving;
 use crate::popup::Places;
 
 impl Smoke {
-    fn letters_now(&self) -> Check<Vec<Letter>> {
+    pub(super) fn letters_now(&self) -> Check<Vec<Letter>> {
         let store = Store::open(&self.folder).map_err(text)?;
         Ok(store.load().map_err(text)?.letters)
     }
@@ -34,7 +34,7 @@ impl Smoke {
         Ok(())
     }
 
-    fn stored_company(&self, id: &str) -> Check<String> {
+    pub(super) fn stored_company(&self, id: &str) -> Check<String> {
         let letters = self.letters_now()?;
         let letter = letters.into_iter().find(|letter| letter.id == id);
         Ok(letter.ok_or("the letter is not on disk")?.recipient.company)

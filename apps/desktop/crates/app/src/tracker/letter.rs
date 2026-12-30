@@ -111,7 +111,7 @@ impl ApplicationSheet {
                 .is_none()
                 .then(|| ui::muted(text::LETTER_NEEDS_RESUME, 14.0, cx)),
         );
-        let shown = moving::entrance("letter-act", &linked.is_some(), true, window, cx);
+        let shown = moving::entrance("letter-act", &linked.is_some(), false, window, cx);
         let act = match (linked, resume) {
             (Some((letter, _)), Some(resume)) => {
                 ui::plain("letter-open", Look::Outline, text::LETTER_OPEN, cx).on_click(

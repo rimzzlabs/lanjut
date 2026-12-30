@@ -26,6 +26,7 @@ never with the text of a résumé. It is not released yet: there is no signed bu
   preferences adds the switch to the editor.
 - Two running copies of the app: one of them edits a résumé or a profile at a time, and the other one
   offers "Edit here".
+- Cover letters for each résumé, in the editor and on the page, with their downloads.
 - Profiles with their backup, and the job tracker with its keyword match.
 - A light and a dark theme.
 - Its own title bar, a window that remembers its size and place, and motion for each page change

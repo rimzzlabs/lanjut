@@ -71,7 +71,6 @@ impl RestoreForm {
 impl Render for RestoreForm {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let count = self.picked().len();
-        let letters = self.plans.iter().any(|plan| !plan.letters.is_empty());
         let nothing = !self.plans.iter().any(ImportPlan::changes_device);
         let view = cx.entity();
         let mut rows = Vec::new();
@@ -106,7 +105,6 @@ impl Render for RestoreForm {
             .gap(px(16.0))
             .child(ui::muted(hint, 14.0, cx))
             .child(pick::boxed("restore-list", rows, cx))
-            .children(letters.then(|| ui::muted(text::LETTERS_KEPT, 14.0, cx)))
             .child(
                 h_flex()
                     .justify_end()

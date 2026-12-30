@@ -2,8 +2,8 @@
 //! both as two files.
 
 use gpui::{
-    AnyElement, App, AppContext as _, Context, Div, Entity, IntoElement as _, ParentElement as _,
-    Styled as _, Subscription, Window, div, px,
+    AnyElement, App, AppContext as _, Context, Div, Entity, FontWeight, IntoElement as _,
+    ParentElement as _, Styled as _, Subscription, Window, div, px,
 };
 use gpui_component::input::{InputEvent, InputState};
 use gpui_component::{Disableable as _, WindowExt as _, dialog::DialogFooter};
@@ -61,7 +61,14 @@ fn ask(
         let go = go.clone();
         ui::dialog(dialog, cx)
             .w(px(512.0))
-            .title(copy::placeholders::title(count))
+            .p(px(24.0))
+            .title(
+                div()
+                    .text_size(px(18.0))
+                    .line_height(px(28.0))
+                    .font_weight(FontWeight::MEDIUM)
+                    .child(copy::placeholders::title(count)),
+            )
             .close_button(false)
             .overlay_closable(false)
             .child(ui::muted(copy::placeholders::BODY, 14.0, cx))

@@ -46,6 +46,19 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | Form and Code                     | The pill slides, and the new view fades in                               | done  |
 | Grid and list                     | The new view fades in and rises                                          | done  |
 
+## Cover letters
+
+| What                                 | Motion                                                                                    | State |
+| ------------------------------------ | ----------------------------------------------------------------------------------------- | ----- |
+| Résumé to letter, and back           | The paper stays. The new text on it, the panel, and the name in the document menu fade in | done  |
+| One letter to another                | The same                                                                                  | done  |
+| Document menu                        | As each menu                                                                              | done  |
+| Calendar of the date                 | `POP`, as a menu, in and out. Another month fades in                                      | done  |
+| Hints for the recipient on the page  | They fade in as the pointer comes to the block, and out as it goes                        | done  |
+| What to download                     | The new form fades in                                                                     | done  |
+| Question about placeholders          | As each dialog                                                                            | done  |
+| "Write one" to "Open" in the tracker | The new button fades in                                                                   | done  |
+
 ## The tour
 
 | What                | Motion                                                                                   | State |

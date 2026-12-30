@@ -232,7 +232,12 @@ impl Render for DayCalendar {
         let first = usize::from(words.first.unsigned_abs());
         let names = words.days.iter().cycle().skip(first).take(words.days.len());
         let names: Vec<_> = names
-            .map(|name| ui::muted(*name, 12.8, cx).w(px(CELL)).text_center())
+            .map(|name| {
+                ui::muted(*name, 12.8, cx)
+                    .line_height(px(20.0))
+                    .w(px(CELL))
+                    .text_center()
+            })
             .collect();
         let weeks: Vec<_> = words
             .weeks(self.month)
