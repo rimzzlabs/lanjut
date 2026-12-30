@@ -91,7 +91,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 32] = [
+const PARTS: [&str; 33] = [
     "pages",
     "editor",
     "profiles",

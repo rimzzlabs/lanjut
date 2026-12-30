@@ -94,7 +94,7 @@ impl Smoke {
         self.still(cx).await?;
         self.picture("toast-three", cx)?;
         let tops = |all: &[Seen]| -> Vec<f32> {
-            let tops = all.iter().map(|one| down(one.bounds.top()).round());
+            let tops = all.iter().map(|one| down(one.bounds.origin).round());
             tops.collect()
         };
         let all = self.toasts(cx)?;
@@ -252,7 +252,7 @@ impl Smoke {
         self.open_sample(cx).await?;
         self.toast(toast::success("Saved."), cx)?;
         self.still(cx).await?;
-        let foot = |all: Vec<Seen>| all.first().map(|one| down(one.bounds.bottom()));
+        let foot = |all: Vec<Seen>| all.first().map(|one| down(one.bounds.bottom_right()));
         ensure(
             foot(self.toasts(cx)?) == Some(876.0),
             "beside the page it stands in another place",
@@ -280,7 +280,7 @@ impl Smoke {
         let all = self.toasts(cx)?;
         let one = all.first().ok_or("no toast without motion")?;
         ensure(
-            down(one.bounds.bottom()) == 876.0 && one.opacity < 1.0,
+            down(one.bounds.bottom_right()) == 876.0 && one.opacity < 1.0,
             "without motion it moves",
         )?;
         self.still(cx).await?;
