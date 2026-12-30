@@ -19,7 +19,7 @@ use crate::popup::Popup;
 use crate::profiles::Mode;
 use crate::splash::{self, Part};
 use crate::theme::{self, Choice};
-use crate::titlebar::{self, BUTTONS};
+use crate::titlebar;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -44,6 +44,11 @@ pub fn sidebar_width(picked: Option<f32>, window: f32) -> f32 {
     let least = narrowest(window);
     let most = (window * 0.25).clamp(least, 480.0_f32.max(least));
     picked.unwrap_or(least).clamp(least, most)
+}
+
+/// The room beside the last control of the bar, as the web app gives it.
+pub fn bar_padding(window: f32) -> f32 {
+    window.mul_add(0.0054, 10.4).clamp(16.0, 24.0)
 }
 
 impl Workspace {
@@ -469,18 +474,19 @@ impl Workspace {
             )
     }
 
-    pub fn navbar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    pub fn navbar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let inner = self.page != Page::Library;
         let crumb = |label: SharedString| div().text_size(px(14.0)).child(label);
         let trail = h_flex()
             .gap(px(10.0))
             .when(inner, |this| {
                 this.child(titlebar::solid(
-                    ui::plain("crumb-workspace", Look::Ghost, text::WORKSPACE, cx)
+                    ui::plain("crumb-workspace", Look::Bare, text::WORKSPACE, cx)
+                        .quiet()
+                        .steady()
                         .h(px(28.0))
                         .px(px(0.0))
                         .font_weight(FontWeight::NORMAL)
-                        .text_color(cx.theme().muted_foreground)
                         .on_click(cx.listener(|this, _, window, cx| this.close(window, cx))),
                 ))
                 .child(
@@ -496,7 +502,7 @@ impl Workspace {
             .h(px(BAR + 1.0))
             .flex_none()
             .pl(px(20.0))
-            .pr(px(BUTTONS + 10.0))
+            .pr(px(bar_padding(window.viewport_size().width.into())))
             .gap(px(10.0))
             .border_b_1()
             .border_color(cx.theme().border)
@@ -514,11 +520,11 @@ impl Workspace {
             .children(self.unsaved_button(cx).map(titlebar::solid))
             .child(titlebar::solid(
                 ui::button("star", Look::Ghost, cx)
-                    .text_color(cx.theme().muted_foreground)
+                    .quiet()
                     .accessibility_label(text::STAR)
                     .child(
                         ui::content()
-                            .child(ui::quiet_icon("github-mark", cx))
+                            .child(ui::InkIcon("github-mark"))
                             .child(text::STAR),
                     )
                     .on_click(|_, _, cx| cx.open_url(links::REPOSITORY)),

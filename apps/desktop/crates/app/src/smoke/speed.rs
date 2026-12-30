@@ -16,8 +16,14 @@ const RESUMES: usize = 24;
 /// The time that a frame may take on a 120 Hz screen.
 const BUDGET: f32 = 8.0;
 
+/// A place of the app, which starts under the strip of the window.
 pub(super) fn at(x: f32, y: f32) -> Point<Pixels> {
-    point(px(x), px(y))
+    point(px(x), px(y + STRIP))
+}
+
+/// How far down in the app a measured place of the window is.
+pub(super) fn down(y: Pixels) -> f32 {
+    f32::from(y) - STRIP
 }
 
 pub(super) fn wheel(position: Point<Pixels>, lines: f32) -> PlatformInput {

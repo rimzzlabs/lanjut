@@ -536,12 +536,10 @@ impl Render for Workspace {
         let pages = self.pages(room, window, cx);
         let language = lanjut_core::words::language();
         let words = moving::entrance("language", &language, false, window, cx).opacity();
-        let covered = self.sheet.is_some() || self.tours.shown().is_some();
-        h_flex()
+        v_flex()
             .id("workspace")
             .relative()
             .size_full()
-            .items_start()
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
             .when(self.dragging, |this| {
@@ -560,22 +558,30 @@ impl Render for Workspace {
                         }),
                     )
             })
+            .child(titlebar::ground(cx))
             .child(
-                div()
-                    .h_full()
-                    .flex_none()
-                    .opacity(words)
-                    .child(self.sidebar(window, cx)),
-            )
-            .child(self.sidebar_edge(cx))
-            .child(
-                v_flex()
+                h_flex()
+                    .w_full()
                     .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .opacity(words)
-                    .child(self.navbar(cx))
-                    .child(pages),
+                    .min_h_0()
+                    .items_start()
+                    .child(
+                        div()
+                            .h_full()
+                            .flex_none()
+                            .opacity(words)
+                            .child(self.sidebar(window, cx)),
+                    )
+                    .child(self.sidebar_edge(cx))
+                    .child(
+                        v_flex()
+                            .flex_1()
+                            .min_w_0()
+                            .h_full()
+                            .opacity(words)
+                            .child(self.navbar(window, cx))
+                            .child(pages),
+                    ),
             )
             .child(self.settings_layer(window, cx))
             .children(self.narrow_layer(window, cx))
@@ -589,7 +595,7 @@ impl Render for Workspace {
             )
             .children(self.sheet_layer(window, cx))
             .children(self.tour_layer(window, cx))
-            .child(titlebar::layer(covered, window, cx))
+            .child(titlebar::layer(window, cx))
             .child(crate::wheel::catcher())
     }
 }

@@ -70,6 +70,7 @@ use crate::field::Field;
 use crate::files::Format;
 use crate::library::LibraryView;
 use crate::theme::Choice;
+use crate::titlebar::STRIP;
 use crate::workspace::{Sheet, Workspace};
 use crate::{faces, init};
 
@@ -77,7 +78,7 @@ type Check<T = ()> = Result<T, String>;
 
 /// The frame of the window takes 16 by 8 of it.
 const WIDTH: i32 = 1456;
-const HEIGHT: i32 = 908;
+const HEIGHT: i32 = 908 + STRIP as i32;
 const ANIMATION: Duration = Duration::from_millis(400);
 const TIMEOUT: Duration = Duration::from_secs(400);
 

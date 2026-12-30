@@ -86,6 +86,8 @@ pub enum Look {
     Primary,
     Outline,
     Ghost,
+    /// Text with no ground, also under the pointer.
+    Bare,
     Link,
     Danger,
 }
@@ -130,7 +132,7 @@ pub fn content() -> Div {
 fn ink(look: Look, cx: &App) -> Hsla {
     match look {
         Look::Primary => gpui::white(),
-        Look::Outline | Look::Ghost => cx.theme().foreground,
+        Look::Outline | Look::Ghost | Look::Bare => cx.theme().foreground,
         Look::Link => cx.theme().link,
         Look::Danger => cx.theme().danger,
     }
@@ -232,6 +234,16 @@ pub fn separator(cx: &App) -> Div {
 /// An icon in the text color, or in the quiet one.
 pub fn quiet_icon(name: &str, cx: &App) -> gpui::Svg {
     icons::icon(name).text_color(cx.theme().muted_foreground)
+}
+
+/// An icon in the color of the text around it, also while that changes.
+#[derive(gpui::IntoElement)]
+pub struct InkIcon(pub &'static str);
+
+impl gpui::RenderOnce for InkIcon {
+    fn render(self, window: &mut Window, _: &mut App) -> impl IntoElement {
+        icons::icon(self.0).text_color(window.text_style().color)
+    }
 }
 
 pub fn plain_icon(name: &str, cx: &App) -> gpui::Svg {

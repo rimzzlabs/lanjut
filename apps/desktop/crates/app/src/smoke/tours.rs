@@ -130,7 +130,8 @@ impl Smoke {
         // A click on what the step points at does nothing.
         let button = self.update(cx, |_, _, cx| place(Spot::Create, cx))?;
         let button = button.ok_or("the button has no place")?.center();
-        self.click(button.x.into(), button.y.into(), cx).await?;
+        self.click(button.x.into(), super::speed::down(button.y), cx)
+            .await?;
         self.settled(cx).await?;
         ensure(
             self.tours(cx, |workspace, _, _| workspace.sheet.is_none())?

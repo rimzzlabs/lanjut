@@ -18,7 +18,8 @@ impl Smoke {
         let x = spot.x + (spot.width / 2.0).max(4.0);
         let y = spot.y + spot.height / 2.0;
         let place = self.on_window(line.page, x, y, cx)?;
-        self.click(place.x.into(), place.y.into(), cx).await?;
+        self.click(place.x.into(), super::speed::down(place.y), cx)
+            .await?;
         self.settled(cx).await?;
         ensure(
             self.act(cx, |editor, _, _| editor.shows_value(address))?,
@@ -119,7 +120,8 @@ impl Smoke {
             let line = self.printed(&company, cx)?;
             let line = line.first().ok_or("the company is not on the page")?;
             let place = self.on_window(line.page, 4.0, line.spot.y, cx)?;
-            self.click(place.x.into(), place.y.into(), cx).await?;
+            self.click(place.x.into(), super::speed::down(place.y), cx)
+                .await?;
             self.settled(cx).await?;
             ensure(
                 self.field(cx)?.is_none() == form
@@ -201,7 +203,7 @@ impl Smoke {
         self.click_text(&title, 0, cx).await?;
         let number = self.update(cx, |_, window, _| window_number(window))??;
         for (width, on) in [(WIDTH - 240, false), (WIDTH, true)] {
-            size_hidden(number, width)?;
+            size_hidden(number, width, HEIGHT)?;
             cx.background_executor()
                 .timer(Duration::from_millis(100))
                 .await;
@@ -264,7 +266,10 @@ impl Smoke {
         // The first item says that the work goes on. A click takes that back.
         let place = self.act(cx, |editor, _, _| editor.value_place())?;
         let place = place.ok_or("the list has no place")?;
-        let (x, y) = (f32::from(place.x) - 60.0, f32::from(place.y) + 20.0);
+        let (x, y) = (
+            f32::from(place.x) - 60.0,
+            super::speed::down(place.y) + 20.0,
+        );
         self.click(x, y, cx).await?;
         self.settled(cx).await?;
         ensure(

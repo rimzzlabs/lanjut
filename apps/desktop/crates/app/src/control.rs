@@ -28,6 +28,7 @@ pub struct Control {
     is_open: bool,
     /// It opens something over the page, and stays where it is when pressed.
     is_steady: bool,
+    is_quiet: bool,
 }
 
 impl Control {
@@ -40,6 +41,7 @@ impl Control {
             is_off: false,
             is_open: false,
             is_steady: false,
+            is_quiet: false,
         }
     }
 
@@ -66,6 +68,18 @@ impl Control {
 
     pub fn track_focus(self, focus: &FocusHandle) -> Self {
         self.with(|button| button.track_focus(focus))
+    }
+
+    /// Its text is muted, and only the pointer gives it its full color.
+    pub const fn quiet(mut self) -> Self {
+        self.is_quiet = true;
+        self
+    }
+
+    /// It stays where it is when pressed.
+    pub const fn steady(mut self) -> Self {
+        self.is_steady = true;
+        self
     }
 
     /// It opens what is over the page, which is there now or not.
@@ -110,6 +124,7 @@ fn colors(look: Look, cx: &App) -> (Hsla, Hsla, Hsla) {
         Look::Primary => (gpui::white(), theme.primary, theme.primary),
         Look::Outline => (theme.foreground, colors.outline, colors.outline_hover),
         Look::Ghost => (theme.foreground, clear, colors.ghost_hover),
+        Look::Bare => (theme.foreground, clear, clear),
         Look::Link => (theme.link, clear, clear),
         Look::Danger => {
             let red = theme.danger;
@@ -169,7 +184,10 @@ impl RenderOnce for Control {
         let on = !self.is_off && (self.is_open || *hovered.read(cx));
         let key = (self.id, "hover");
         let share = motion::fade(key, on, motion::TOUCH, window, cx);
-        let (ink, ground, under) = colors(self.look, cx);
+        let (mut ink, ground, under) = colors(self.look, cx);
+        if self.is_quiet {
+            ink = theme::mixed(cx.theme().muted_foreground, ink, share);
+        }
         let mut button = self.button;
         // The ground that the caller chose, if there is one.
         let own = button.style().background.as_ref();

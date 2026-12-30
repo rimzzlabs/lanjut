@@ -107,7 +107,7 @@ impl Smoke {
             let spot = &lines.first().ok_or("a text is not on the page")?;
             let (x, y) = (spot.spot.x + 4.0, spot.spot.y + spot.spot.height / 2.0);
             let place = self.on_window(spot.page, x, y, cx)?;
-            places += &format!("{} {}\n", f32::from(place.x), f32::from(place.y));
+            places += &format!("{} {}\n", f32::from(place.x), super::speed::down(place.y));
         }
         std::fs::write(self.folder.join("signal-places"), places).map_err(text)?;
         std::fs::write(self.folder.join("signal-id"), &id).map_err(text)?;

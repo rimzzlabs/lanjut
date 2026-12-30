@@ -1,7 +1,7 @@
-//! The top of the window. The bar of the page and the head of the sidebar are
-//! the title bar too, so the app has one bar and not two. Windows moves the
-//! window, snaps it, and runs the three buttons: it asks which part of the
-//! window the pointer is on (`WindowControlArea`).
+//! The strip at the top of the window, over the sidebar and the page. It holds
+//! the three buttons, and the rest of it moves the window. Windows itself moves
+//! and snaps the window and runs the buttons: it asks which part of the window
+//! the pointer is on (`WindowControlArea`).
 
 use gpui::{
     AnyElement, App, Bounds, Hsla, InteractiveElement as _, IntoElement, ParentElement as _,
@@ -9,28 +9,28 @@ use gpui::{
     WindowControlArea, canvas, deferred, div, fill, outline, point, prelude::FluentBuilder as _,
     px, rgb, size,
 };
-use gpui_component::{ActiveTheme as _, WindowExt as _, h_flex};
+use gpui_component::{ActiveTheme as _, h_flex};
 
 use crate::copy::window as text;
 use crate::motion;
-use crate::shell::BAR;
-use crate::ui::RADIUS_MD;
 use crate::word::Word;
 
+/// The height of the strip. The app starts under it.
+pub const STRIP: f32 = 32.0;
 /// The box of a button that shows.
-const BOX: f32 = 28.0;
+const BOX: (f32, f32) = (28.0, 24.0);
 /// Between two boxes, and beside the last one.
 const GAP: f32 = 2.0;
 const EDGE: f32 = 8.0;
 /// The size of a sign.
 const SIGN: f32 = 9.0;
-/// What the three buttons take of the bar.
-pub const BUTTONS: f32 = (BOX + GAP) * 3.0 - GAP / 2.0 + EDGE;
+/// What the three buttons take of the strip.
+pub const BUTTONS: f32 = (BOX.0 + GAP) * 3.0 - GAP / 2.0 + EDGE;
 /// Over every menu, dialog, and tour.
 pub const ON_TOP: usize = gpui_base::POPUP_PRIORITY + 1000;
 
-/// A control in the bar that takes its own clicks. All the rest of the bar
-/// moves the window.
+/// A control in the bar of the page that takes its own clicks. All the rest
+/// of that bar moves the window too.
 pub fn solid(control: impl IntoElement) -> gpui::Div {
     div().flex_none().occlude().child(control)
 }
@@ -132,8 +132,9 @@ fn button(sign: &Sign, window: &mut Window, cx: &mut App) -> impl IntoElement + 
         })
         .child(
             div()
-                .size(px(BOX))
-                .rounded(px(RADIUS_MD))
+                .w(px(BOX.0))
+                .h(px(BOX.1))
+                .rounded(px(8.0))
                 .bg(hover.opacity(share))
                 .id("box")
                 .group_active(sign.id, move |style| style.bg(press))
@@ -147,9 +148,17 @@ fn button(sign: &Sign, window: &mut Window, cx: &mut App) -> impl IntoElement + 
         )
 }
 
-/// The three buttons, over everything. While something modal covers the page,
-/// the rest of the bar still moves the window.
-pub fn layer(covered: bool, window: &mut Window, cx: &mut App) -> AnyElement {
+/// The ground of the strip, which what covers the page covers too.
+pub fn ground(cx: &App) -> gpui::Div {
+    div()
+        .h(px(STRIP))
+        .w_full()
+        .flex_none()
+        .bg(crate::theme::extra(cx).sidebar)
+}
+
+/// The part that moves the window and the three buttons, over everything.
+pub fn layer(window: &mut Window, cx: &mut App) -> AnyElement {
     let max = if window.is_maximized() {
         (Shape::TwoSquares, text::RESTORE)
     } else {
@@ -175,23 +184,21 @@ pub fn layer(covered: bool, window: &mut Window, cx: &mut App) -> AnyElement {
             area: WindowControlArea::Close,
         },
     ];
-    let covered = covered || window.has_active_dialog(cx);
     let buttons = signs.each_ref().map(|sign| button(sign, window, cx));
     let bar = h_flex()
         .absolute()
         .top_0()
+        .left_0()
         .right_0()
-        .h(px(BAR))
-        .when(covered, |this| {
-            this.left_0().child(
-                div()
-                    .id("window-drag")
-                    .window_control_area(WindowControlArea::Drag)
-                    .occlude()
-                    .flex_1()
-                    .h_full(),
-            )
-        })
+        .h(px(STRIP))
+        .child(
+            div()
+                .id("window-drag")
+                .window_control_area(WindowControlArea::Drag)
+                .occlude()
+                .flex_1()
+                .h_full(),
+        )
         .children(buttons);
     deferred(bar).with_priority(ON_TOP).into_any_element()
 }
