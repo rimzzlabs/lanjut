@@ -18,7 +18,6 @@ import { scrollPageToTop } from "@/lib/page-scroll";
 import {
   documentOf,
   isPageMove,
-  LETTER_PATHNAME,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
@@ -38,9 +37,7 @@ function isAppPathname(pathname: string) {
     pathname === TEMPLATE_PATHNAME ||
     pathname === PROFILE_PATHNAME ||
     pathname === TRACKER_PATHNAME ||
-    pathname === LETTER_PATHNAME ||
-    S.startsWith(pathname, `${WORKSPACE_PATHNAME}/`) ||
-    S.startsWith(pathname, `${LETTER_PATHNAME}/`)
+    S.startsWith(pathname, `${WORKSPACE_PATHNAME}/`)
   );
 }
 

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { EditorDock, EditorFloatingBar } from "./editor-floating-bar";
 import { EditorPreviewSkeleton } from "./editor-preview-skeleton";
 import { EditorReadinessSkeleton } from "./editor-readiness/editor-readiness-skeleton";
+import { EditorSectionListSkeleton } from "./editor-sections/ed-section-list-skeleton";
 import {
   EditorIconButtonSkeleton,
   EditorSidebarSkeleton,
@@ -28,6 +29,13 @@ export function EditorWorkspaceSkeleton() {
           <EditorIconButtonSkeleton />
         </>
       }
+      panel={
+        <EditorSidebarSkeleton
+          tabs={["content", "layout", "styling", "document"]}
+        >
+          <EditorSectionListSkeleton />
+        </EditorSidebarSkeleton>
+      }
     />
   );
 }
@@ -40,6 +48,7 @@ export function EditorWorkspaceSkeleton() {
 export function EditorFrameSkeleton(props: {
   strip: ReactNode;
   bar: ReactNode;
+  panel: ReactNode;
 }) {
   return (
     <div className="flex h-full min-h-0 overflow-clip">
@@ -59,7 +68,7 @@ export function EditorFrameSkeleton(props: {
       </div>
 
       <div className="hidden w-[clamp(22rem,29vw,28rem)] shrink-0 xl:block">
-        <EditorSidebarSkeleton />
+        {props.panel}
       </div>
     </div>
   );

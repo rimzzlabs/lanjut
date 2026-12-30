@@ -51,29 +51,27 @@ export async function buildProfilesBackup(
   const library = await readyLibrary();
   const backups = await Promise.all(
     A.map(profiles, async (profile) => {
-      const ownedIds = (
-        entries: ReadonlyArray<{ id: string; profileId?: string }>,
-      ) =>
-        pipe(
-          entries,
-          A.filter(
-            (entry) =>
-              resolveResumeProfileId(entry.profileId, library.profiles) ===
-              profile.id,
-          ),
-          A.map((entry) => entry.id),
-        );
+      const resumeIds = pipe(
+        library.resumes,
+        A.filter(
+          (entry) =>
+            resolveResumeProfileId(entry.profileId, library.profiles) ===
+            profile.id,
+        ),
+        A.map((entry) => entry.id),
+      );
+      const letterIds = pipe(
+        library.letters,
+        A.filter((entry) => A.includes(resumeIds, entry.resumeId)),
+        A.map((entry) => entry.id),
+      );
       // An unreadable document is left out rather than failing the whole backup.
       const [resumes, letters, applications] = await Promise.all([
         Promise.all(
-          A.map(ownedIds(library.resumes), (id) =>
-            getResume(id).catch(() => undefined),
-          ),
+          A.map(resumeIds, (id) => getResume(id).catch(() => undefined)),
         ),
         Promise.all(
-          A.map(ownedIds(library.letters), (id) =>
-            getLetter(id).catch(() => undefined),
-          ),
+          A.map(letterIds, (id) => getLetter(id).catch(() => undefined)),
         ),
         listApplications(profile.id),
       ]);
@@ -161,6 +159,7 @@ export async function applyBackupImport(
   await useResumeStore
     .getState()
     .importResumes(A.flatMap(plans, (plan) => A.concat(plan.add, plan.update)));
+  // A letter needs its résumé on the device first.
   await useLetterStore
     .getState()
     .importLetters(A.flatMap(plans, (plan) => plan.letters));

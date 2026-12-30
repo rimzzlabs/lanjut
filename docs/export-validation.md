@@ -40,7 +40,8 @@ date, recipient, subject, greeting, body, closing, and name. It checks:
 - **An empty letter**: no placeholder and no held line goes into a file.
 
 `apps/web/scripts/letter-page-checks.tsx` draws a letter as the editor does, in every template.
-Each text must have exactly one place to click, also in a letter with nothing in it.
+Each text of the letter must have exactly one place to click, also in a letter with nothing
+in it. The header must have none, because it belongs to the résumé.
 
 `apps/web/scripts/heading-checks.ts` gives every core section an old title of its own
 and exports the samples as `.txt` and `.docx`, and one sample as a PDF from every

@@ -44,15 +44,18 @@ describe("appPageFor", () => {
     expect(appPageFor("/id/workspace/abc/")).toBe("/id/workspace");
   });
 
-  it("serves /letter/<id> with the letter page of its language", () => {
-    expect(appPageFor("/letter/abc")).toBe("/letter");
-    expect(appPageFor("/zh/letter/abc")).toBe("/zh/letter");
+  it("serves the cover letters of a résumé with the workspace page", () => {
+    expect(appPageFor("/workspace/abc/letter")).toBe("/workspace");
+    expect(appPageFor("/zh/workspace/abc/letter/def")).toBe("/zh/workspace");
+  });
+
+  it("gives null for a deeper path", () => {
+    expect(appPageFor("/workspace/abc/other")).toBeNull();
+    expect(appPageFor("/workspace/abc/letter/def/x")).toBeNull();
   });
 
   it("gives null for an address with its own file", () => {
     expect(appPageFor("/workspace")).toBeNull();
-    expect(appPageFor("/letter")).toBeNull();
-    expect(appPageFor("/de/letter/")).toBeNull();
     expect(appPageFor("/template")).toBeNull();
   });
 });

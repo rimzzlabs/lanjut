@@ -1,19 +1,22 @@
+import { createEmptyResume } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
-import type { CoverLetter } from "@lanjut/resume/letter/letter";
-import { createProfile } from "@lanjut/resume/profile";
+import {
+  type ResolvedLetter,
+  resolveLetter,
+} from "@lanjut/resume/letter/resolve-letter";
+import { O } from "@mobily/ts-belt";
 import { describe, expect, it } from "vitest";
 import { recipientRows, withHeldPlaces } from "@/components/letter/letter-held";
 import { letterToPreview } from "@/components/letter/letter-to-preview";
-import { withPageText } from "@/lib/page-text";
+import { pageTextAddress, withPageText } from "@/lib/page-text";
 import { withHeldLetter } from "@/lib/page-text-print";
 
-const LETTER: CoverLetter = {
-  ...createLetter({
-    title: "Letter",
-    date: "2026-12-30",
-    profile: createProfile("Profile"),
-    language: "en",
-  }),
+const RESUME = createEmptyResume("Resume");
+const LETTER: ResolvedLetter = {
+  ...resolveLetter(
+    createLetter({ resumeId: RESUME.id, date: "2026-12-30" }),
+    RESUME,
+  ),
   recipient: {
     name: "Alex Morgan",
     role: "",
@@ -55,25 +58,12 @@ describe("withHeldLetter", () => {
   });
 });
 
-describe("the signature", () => {
-  const signature = { kind: "letter", field: "signature" } as const;
-  const name = { kind: "name" } as const;
-  const type = (letter: CoverLetter, firstName: string) =>
-    withPageText(letter, name, { firstName, lastName: "" });
+describe("the header of a letter", () => {
+  const name = { firstName: "Ana", lastName: "" };
 
-  it("follows each letter of the name until the person signs", () => {
-    expect(type(type(LETTER, "A"), "Ana").signature).toBe("Ana");
-    const signed = withPageText(LETTER, signature, "Ana");
-    expect(type(type(signed, "Ana"), "Anabel").signature).toBe("Ana");
-  });
-
-  it("stays empty after the person emptied it", () => {
-    const emptied = withPageText(type(LETTER, "Ana"), signature, "");
-    expect(type(type(emptied, ""), "Jo").signature).toBe("");
-  });
-
-  it("is not the person's own after a visit that changed nothing", () => {
-    const named = type(LETTER, "Ana");
-    expect(withPageText(named, signature, "Ana")).toBe(named);
+  it("belongs to the résumé, so the page of the letter cannot change it", () => {
+    const place = { blockId: "header", index: 0, part: "name" } as const;
+    expect(O.isNone(pageTextAddress(LETTER, place))).toBe(true);
+    expect(withPageText(LETTER, { kind: "name" }, name)).toBe(LETTER);
   });
 });

@@ -14,9 +14,6 @@ export interface OpenDocumentState {
   redo: () => void;
 }
 
-/** A change that both kinds of document take. */
-export type DocumentChange = <T extends PageDocument>(document: T) => T;
-
 /** The one open document that a part of the editor reads and writes. */
 export interface OpenDocument {
   kind: "resume" | "letter";
@@ -24,7 +21,6 @@ export interface OpenDocument {
     StoreApi<OpenDocumentState>,
     "getState" | "getInitialState" | "subscribe"
   >;
-  update: (change: DocumentChange) => void;
   /** Writes an edit made on the page. False when the document did not take it. */
   writeText: (edit: PageTextEdit) => boolean;
   /**

@@ -8,13 +8,11 @@ import { EditLockFrame } from "@/components/shared/edit-lock-frame";
 import { useDocumentStage } from "@/hooks/use-document-stage";
 import type { useEditLock } from "@/hooks/use-edit-lock";
 import { MEDIA_XL, useMediaQuery } from "@/hooks/use-media-query";
-import type { EditKind } from "@/lib/window-channel";
 import { EditorDocumentHold } from "./editor-document-hold";
 import { EditorSidebar } from "./editor-sidebar";
 import { EditorUndoShortcuts } from "./editor-undo-shortcuts";
 
 interface EditorFrameProps {
-  item: EditKind;
   lock: ReturnType<typeof useEditLock>;
   /** The strip above the document. It works while the document is frozen. */
   strip: ReactNode;
@@ -22,6 +20,8 @@ interface EditorFrameProps {
   missing: ReactNode;
   /** The side panel, from xl. Left out when the document has no panel now. */
   panel?: ReactNode;
+  /** A document is on screen that the undo keys can change. */
+  editing: boolean;
   children: ReactNode;
 }
 
@@ -41,7 +41,7 @@ export function EditorFrame(props: EditorFrameProps) {
     <div className="grid h-full min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)]">
       {props.strip}
       <EditLockFrame
-        item={props.item}
+        item="resume"
         frozen={lock.frozen}
         taking={lock.taking}
         onTakeOver={lock.takeOver}
@@ -62,7 +62,7 @@ export function EditorFrame(props: EditorFrameProps) {
   // a tour's scrollIntoView would shift the whole editor out of place.
   return (
     <div className="h-full min-h-0 overflow-clip">
-      {stage === "ready" && <EditorUndoShortcuts />}
+      {stage === "ready" && props.editing && <EditorUndoShortcuts />}
       {!isDesktop && column}
       {isDesktop && (
         <ResizablePanelGroup style={{ overflow: "clip" }}>

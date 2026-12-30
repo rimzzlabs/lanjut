@@ -7,25 +7,18 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@lanjut/ui/components/empty";
-import { cn } from "@lanjut/ui/lib/utils";
 import { PencilSimpleLineIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import { PlatformEmptyPaper } from "@/components/platform/platform-empty-paper";
-import { useResumeCreateSheet } from "@/hooks/use-resume-create-sheet";
+import { useLetterActions } from "@/hooks/use-letter-actions";
 
-/**
- * What a cover letter is for, and the one way to start. `unknown`: the letters
- * are not counted yet, so it keeps its room and stays unseen.
- */
-export function LetterEmptyState(props: { unknown?: boolean }) {
-  const t = useTranslations("letter.library");
-  const [, setCreateOpen] = useResumeCreateSheet();
+/** What a cover letter is for, and the one way to start. */
+export function LetterEmptyState(props: { resumeId: string }) {
+  const t = useTranslations("letter.list");
+  const { write } = useLetterActions();
 
   return (
-    <Empty
-      className={cn("px-4 py-12 md:py-20", props.unknown && "invisible")}
-      aria-hidden={props.unknown}
-    >
+    <Empty className="px-4 py-12 md:py-20">
       <EmptyHeader className="max-w-md">
         <EmptyMedia className="mb-4">
           <PlatformEmptyPaper />
@@ -36,7 +29,7 @@ export function LetterEmptyState(props: { unknown?: boolean }) {
         <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent className="mt-2">
-        <Button size="lg" onClick={() => setCreateOpen(true)}>
+        <Button size="lg" onClick={() => void write(props.resumeId)}>
           <PencilSimpleLineIcon data-icon="inline-start" />
           {t("emptyAction")}
         </Button>

@@ -1,4 +1,3 @@
-import { getLetter } from "@lanjut/resume/db";
 import { Button } from "@lanjut/ui/components/button";
 import {
   DropdownMenu,
@@ -21,19 +20,29 @@ import { useTranslations } from "use-intl";
 import { preloadPdfExport } from "@/components/editor/preload-pdf-export";
 import { PlatformResumeActionDelete } from "@/components/platform/platform-resume-action-delete";
 import { PlatformResumeActionRename } from "@/components/platform/platform-resume-action-rename";
-import { useLetterStore } from "@/lib/store";
-import { deleteLetterWithUndo } from "../delete-letter";
+import { useLetterActions } from "@/hooks/use-letter-actions";
+import { useLetterName } from "@/hooks/use-letter-name";
+import { useLetterStore, useResumeStore } from "@/lib/store";
+import { deleteLetterWithUndo } from "./delete-letter";
 import { LetterDownloadDialog } from "./letter-download-dialog";
 
 type LetterDialog = "rename" | "delete" | "download";
 
-/** What a person can do with a letter without opening it. */
-export function LetterItemMenu(props: {
-  letter: { id: string; title: string };
-}) {
+interface LetterItemMenuProps {
+  letter: { id: string; title: string; company: string };
+  /** The list offers the duplicate here. The editor has a menu for new letters. */
+  withDuplicate?: boolean;
+  onDeleted?: () => void;
+}
+
+/** What a person can do with one letter, in the list and in the editor. */
+export function LetterItemMenu(props: LetterItemMenuProps) {
   const { letter } = props;
+  const nameOf = useLetterName();
+  const { duplicate } = useLetterActions();
+  const named = { id: letter.id, title: nameOf(letter) };
   const t = useTranslations("platform.grid");
-  const duplicateLetter = useLetterStore((state) => state.duplicateLetter);
+  const td = useTranslations("letter.duplicate");
   const renameLetter = useLetterStore((state) => state.renameLetter);
   const [dialog, setDialog] = useState<LetterDialog | null>(null);
   const dialogProps = (name: LetterDialog) => ({
@@ -42,9 +51,9 @@ export function LetterItemMenu(props: {
   });
 
   const openDownload = () => {
-    void getLetter(letter.id)
-      .then((stored) => stored && preloadPdfExport(stored))
-      .catch(() => undefined);
+    // The letter prints with the look of its résumé, which is open.
+    const { open } = useResumeStore.getState();
+    if (open) preloadPdfExport(open);
     setDialog("download");
   };
 
@@ -63,16 +72,11 @@ export function LetterItemMenu(props: {
             <DropdownMenuItem onClick={() => setDialog("rename")}>
               <PencilSimpleIcon /> {t("rename")}
             </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() =>
-                void duplicateLetter(
-                  letter.id,
-                  t("copyOf", { title: letter.title }),
-                )
-              }
-            >
-              <CopyIcon /> {t("duplicate")}
-            </DropdownMenuItem>
+            {props.withDuplicate && (
+              <DropdownMenuItem onClick={() => void duplicate(letter)}>
+                <CopyIcon /> {td("action")}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem onClick={openDownload}>
               <DownloadSimpleIcon /> {t("download")}
             </DropdownMenuItem>
@@ -97,11 +101,12 @@ export function LetterItemMenu(props: {
         {...dialogProps("rename")}
       />
       <PlatformResumeActionDelete
-        resume={letter}
+        resume={named}
         deleteWithUndo={deleteLetterWithUndo}
+        onConfirm={(remove) => void remove().then(props.onDeleted)}
         {...dialogProps("delete")}
       />
-      <LetterDownloadDialog letter={letter} {...dialogProps("download")} />
+      <LetterDownloadDialog letter={named} {...dialogProps("download")} />
     </>
   );
 }

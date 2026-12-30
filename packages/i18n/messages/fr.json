@@ -245,7 +245,7 @@
           },
           {
             "title": "Écrivez une lettre de motivation",
-            "description": "L’espace de travail a maintenant une liste de lettres de motivation. Une nouvelle lettre reprend les coordonnées, le modèle, la police et les couleurs d’un CV, avec une formule d’appel et une formule de politesse. Vous écrivez le reste, sur la page ou dans le panneau latéral, puis vous la téléchargez en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
+            "description": "Chaque CV a maintenant ses propres lettres de motivation, juste à côté dans l’éditeur. Une lettre affiche toujours les coordonnées, le modèle, la police et les couleurs de son CV, même quand vous les modifiez. Elle commence avec une formule d’appel et une formule de politesse, et vous écrivez le reste sur la page ou dans le panneau latéral. Vous postulez ailleurs ? Dupliquez la lettre pour une autre entreprise. Téléchargez la lettre, le CV ou les deux en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
           },
           {
             "title": "Des titres de section standard",
@@ -977,6 +977,7 @@
       "open": "Ouvrir {title}",
       "emptyDocument": "CV vierge, rien d'ajouté pour l'instant",
       "edited": "Modifié",
+      "letters": "{count, plural, one {# lettre} other {# lettres}}",
       "menu": "Menu",
       "rename": "Renommer",
       "duplicate": "Dupliquer",
@@ -1229,7 +1230,7 @@
     },
     "delete": {
       "title": "Supprimer <b>{title}</b> ?",
-      "description": "<b>{title}</b> sera supprimé. Vous aurez quelques secondes pour annuler. Voulez-vous continuer ?",
+      "description": "<b>{title}</b>{letters, plural, =0 { sera supprimé} one { et sa lettre de motivation seront supprimés} other { et ses # lettres de motivation seront supprimés}}. Vous aurez quelques secondes pour annuler. Voulez-vous continuer ?",
       "toast": "Suppression de \"{title}\"..."
     },
     "download": {
@@ -1248,6 +1249,7 @@
       },
       "fileName": "Nom du fichier",
       "fileNamePlaceholder": "Ingénieur logiciel",
+      "files": "Fichiers",
       "downloadAs": "Télécharger en {format}",
       "offlineTitle": "Cet export a besoin d'Internet une fois",
       "offlineDescription": "Certains fichiers nécessaires, comme les polices de ce modèle, ne sont pas encore sur cet appareil. Connectez-vous à Internet, puis relancez l'export. Ensuite, il fonctionnera hors ligne."
@@ -2214,7 +2216,7 @@
     "deletedDescription": "Vos modifications dans cette fenêtre ne sont pas enregistrées. Restaurez-le avec vos modifications, ou fermez-le.",
     "restore": "Le restaurer",
     "close": "Fermer",
-    "frozenTitle": "{item, select, resume {Ce CV est ouvert} letter {Cette lettre est ouverte} other {Ce profil est ouvert}} dans une autre fenêtre",
+    "frozenTitle": "{item, select, resume {Ce CV est ouvert} other {Ce profil est ouvert}} dans une autre fenêtre",
     "frozenDescription": "Une seule fenêtre le modifie à la fois, pour qu'aucun changement ne soit perdu. Ce que vous voyez ici peut ne pas être à jour.",
     "editHere": "Modifier ici"
   },
@@ -2328,7 +2330,8 @@
       "companyUrlPlaceholder": "entreprise.fr",
       "autoSaving": "Enregistrement de la candidature…",
       "autoSaved": "Candidature enregistrée sur cet appareil",
-      "notSaved": "Non enregistrée : ajoutez un poste et une entreprise."
+      "notSaved": "Non enregistrée : ajoutez un poste et une entreprise.",
+      "letterNeedsResume": "Choisissez d’abord le CV. Une lettre appartient à un CV."
     },
     "list": {
       "noneAtStage": "Rien à cette étape pour l’instant.",
@@ -2384,6 +2387,24 @@
     "cta": "Ouvrir l'éditeur"
   },
   "letter": {
+    "untitled": "Lettre sans titre",
+    "saveFailed": "La lettre n’a pas pu être enregistrée. Le stockage est peut-être plein ou bloqué.",
+    "switch": {
+      "label": "CV ou lettre de motivation",
+      "resume": "CV",
+      "letter": "Lettre"
+    },
+    "new": {
+      "action": "Nouvelle lettre",
+      "hint": "Vide au départ, avec une formule d’appel et une formule de politesse."
+    },
+    "duplicate": {
+      "action": "Dupliquer pour une autre entreprise",
+      "hint": "Reprend votre texte. Le destinataire et l’objet repartent de zéro.",
+      "done": "Copie prête pour une autre entreprise",
+      "check": "Relisez votre texte : il peut encore citer {company}.",
+      "checkAny": "Relisez votre texte : il peut encore citer l’ancienne entreprise."
+    },
     "fields": {
       "date": "Date",
       "recipientName": "Nom du destinataire",
@@ -2396,48 +2417,23 @@
       "closing": "Formule de politesse",
       "signature": "Nom sous la lettre"
     },
-    "views": {
-      "label": "Vues de l’espace de travail",
-      "resumes": "CV",
-      "letters": "Lettres de motivation"
-    },
-    "library": {
+    "list": {
       "title": "Lettres de motivation",
-      "all": "Toutes les lettres de motivation",
-      "search": "Rechercher une lettre",
-      "new": "Nouvelle lettre",
-      "noMatch": "Aucune lettre ne correspond à « {query} ».",
       "emptyTitle": "Aucune lettre pour l’instant",
-      "emptyDescription": "Une lettre de motivation explique à un employeur pourquoi vous voulez ce poste et ce qui montre que vous en êtes capable. Elle est facultative. Écrivez-en une si l’annonce la demande, ou si votre CV a besoin d’un mot de contexte.",
+      "emptyDescription": "Une lettre de motivation explique à un employeur pourquoi vous voulez ce poste et ce qui montre que vous en êtes capable. Elle est facultative, et elle reprend les coordonnées et l’apparence de ce CV.",
       "emptyAction": "Écrire une lettre",
       "errorTitle": "Vos lettres n’ont pas pu être chargées",
       "errorDescription": "Ce navigateur n’a pas donné accès à son stockage. Actualisez la page pour réessayer.",
       "unreadableTitle": "Certaines lettres n’ont pas pu être lues",
       "unreadableDescription": "{count, plural, one {# lettre est toujours} other {# lettres sont toujours}} sur cet appareil, mais cette version de Lanjut ne peut pas {count, plural, one {l’ouvrir} other {les ouvrir}}. Actualisez la page pour mettre l’app à jour."
     },
-    "create": {
-      "title": "Nouvelle lettre de motivation",
-      "description": "Elle commence avec vos coordonnées, une formule d’appel et une formule de politesse. Vous écrivez le reste.",
-      "resume": "Assortir à ce CV",
-      "resumeHint": "Reprend ses coordonnées, son modèle, sa police et ses couleurs.",
-      "resumeNone": "Aucun, utiliser mon profil",
-      "application": "Poste de votre suivi",
-      "applicationHint": "Remplit l’entreprise et l’objet.",
-      "applicationNone": "Aucun pour l’instant",
-      "applicationItem": "{role}, {company}",
-      "submit": "Créer la lettre",
-      "untitled": "Lettre sans titre",
-      "failed": "La lettre n’a pas pu être enregistrée. Le stockage est peut-être plein ou bloqué."
-    },
     "editor": {
       "title": "Éditeur de lettre",
-      "description": "Modifiez le texte et l’apparence de votre lettre, puis téléchargez-la.",
+      "description": "Modifiez le texte de votre lettre, puis téléchargez-la.",
       "back": "Toutes les lettres",
+      "all": "Toutes les lettres ({count})",
+      "add": "Nouvelle",
       "rename": "Renommer la lettre",
-      "match": "Assortir à mon CV",
-      "matchHint": "Reprend les coordonnées, le modèle, la police et les couleurs d’un CV. Votre texte reste. Annuler rétablit l’ancienne apparence.",
-      "matchDone": "La lettre est maintenant assortie à « {title} ».",
-      "matchFailed": "Ce CV n’a pas pu être lu. La lettre n’a pas changé.",
       "pages": "{count} pages. Une seule page se lit mieux.",
       "pagesShort": "{count} pages",
       "notFound": "Cette lettre n’est pas sur cet appareil",
@@ -2452,16 +2448,19 @@
       "toHint": "Qui lit la lettre. Laissez vide ce que vous ignorez.",
       "letter": "Lettre",
       "letterHint": "Trois ou quatre courts paragraphes suffisent.",
-      "from": "Vos coordonnées",
-      "fromHint": "Une copie pour cette lettre. Votre CV ne change pas.",
+      "from": "Vos coordonnées et l’apparence",
+      "fromHint": "Les coordonnées, le modèle, la police et les couleurs viennent de votre CV. Une modification du CV apparaît dans toutes ses lettres.",
+      "editResume": "Modifier le CV",
       "optional": "Facultatif",
       "ideas": "Ce que chaque paragraphe peut dire",
       "downloadHint": "Le fichier est créé sur cet appareil. Envoyez un PDF, sauf si l’employeur demande un autre format.",
       "downloadFailed": "Le fichier n’a pas pu être créé. Réessayez.",
-      "match": "CV",
-      "matchWith": "CV à reprendre",
-      "matchNone": "Enregistrez d’abord un CV. La lettre pourra ensuite reprendre son apparence.",
-      "matchPick": "Choisir un CV"
+      "what": "À télécharger",
+      "download": {
+        "letter": "Lettre",
+        "resume": "CV",
+        "both": "Les deux"
+      }
     }
   }
 }

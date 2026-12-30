@@ -11,7 +11,6 @@ import { useTranslations } from "use-intl";
 import { useWorkspaceView } from "@/hooks/use-workspace-view";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
-  LETTER_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
   WORKSPACE_PATHNAME,
@@ -25,9 +24,7 @@ export function PlatformSidebarPlatform() {
   const pathname = usePathname();
   const view = useWorkspaceView();
   const t = useTranslations("platform.sidebar");
-  const onWorkspace =
-    S.startsWith(pathname, WORKSPACE_PATHNAME) ||
-    S.startsWith(pathname, LETTER_PATHNAME);
+  const onWorkspace = S.startsWith(pathname, WORKSPACE_PATHNAME);
   const onTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
   const onTracker = S.startsWith(pathname, TRACKER_PATHNAME);
   // Everywhere but on its own page, the link names the section that is open.

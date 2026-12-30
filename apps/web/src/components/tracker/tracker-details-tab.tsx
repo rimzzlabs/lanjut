@@ -11,6 +11,7 @@ import { TrackerTextField } from "./tracker-text-field";
 /** What the job is and where to find it. Every required field sits here. */
 export function TrackerDetailsTab(props: {
   control: Control<ApplicationForm>;
+  onResumeChange: (resumeId: string) => void;
   onWriteLetter: () => Promise<void>;
 }) {
   const t = useTranslations("tracker.form");
@@ -31,7 +32,10 @@ export function TrackerDetailsTab(props: {
           placeholder={t("companyPlaceholder")}
         />
         <div className="@md/field-group:col-span-2">
-          <TrackerResumeField control={props.control} />
+          <TrackerResumeField
+            control={props.control}
+            onResumeChange={props.onResumeChange}
+          />
         </div>
         <div className="@md/field-group:col-span-2">
           <TrackerLetterField

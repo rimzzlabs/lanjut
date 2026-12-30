@@ -245,7 +245,7 @@
           },
           {
             "title": "Escreva uma carta de apresentação",
-            "description": "O espaço de trabalho agora tem uma lista de cartas de apresentação. Uma carta nova usa os contatos, o modelo, a fonte e as cores de um currículo, e começa com uma saudação e uma despedida. Você escreve o resto, na página ou no painel lateral, e baixa em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
+            "description": "Cada currículo agora tem suas próprias cartas de apresentação, bem ao lado dele no editor. Uma carta sempre mostra os contatos, o modelo, a fonte e as cores do currículo dela, mesmo depois que você muda algo. Ela começa com uma saudação e uma despedida, e você escreve o resto na página ou no painel lateral. Vai se candidatar a outro lugar? Duplique a carta para outra empresa. Baixe a carta, o currículo ou ambos em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
           },
           {
             "title": "Títulos de seção padrão",
@@ -977,6 +977,7 @@
       "open": "Abrir {title}",
       "emptyDocument": "Currículo em branco, nada adicionado ainda",
       "edited": "Editado",
+      "letters": "{count, plural, one {# carta} other {# cartas}}",
       "menu": "Menu",
       "rename": "Renomear",
       "duplicate": "Duplicar",
@@ -1229,7 +1230,7 @@
     },
     "delete": {
       "title": "Excluir <b>{title}</b>?",
-      "description": "Isto vai excluir <b>{title}</b>. Você terá alguns segundos para desfazer. Tem certeza?",
+      "description": "Isto vai excluir <b>{title}</b>{letters, plural, =0 {} one { e a carta de apresentação dele} other { e as # cartas de apresentação dele}}. Você terá alguns segundos para desfazer. Tem certeza?",
       "toast": "Excluindo \"{title}\"..."
     },
     "download": {
@@ -1248,6 +1249,7 @@
       },
       "fileName": "Nome do arquivo",
       "fileNamePlaceholder": "Engenheiro de Software",
+      "files": "Arquivos",
       "downloadAs": "Baixar {format}",
       "offlineTitle": "Esta exportação precisa de internet uma vez",
       "offlineDescription": "Alguns arquivos de que ela precisa, como as fontes deste modelo, ainda não estão neste dispositivo. Conecte-se à internet e exporte de novo. Depois disso, ela funciona offline."
@@ -2214,7 +2216,7 @@
     "deletedDescription": "Suas mudanças nesta janela não foram salvas. Restaure com as suas mudanças ou feche.",
     "restore": "Restaurar",
     "close": "Fechar",
-    "frozenTitle": "{item, select, resume {Este currículo está aberto} letter {Esta carta está aberta} other {Este perfil está aberto}} em outra janela",
+    "frozenTitle": "{item, select, resume {Este currículo está aberto} other {Este perfil está aberto}} em outra janela",
     "frozenDescription": "Só uma janela edita por vez, para que nenhuma mudança se perca. O que você vê aqui pode estar desatualizado.",
     "editHere": "Editar aqui"
   },
@@ -2328,7 +2330,8 @@
       "companyUrlPlaceholder": "empresa.com",
       "autoSaving": "Salvando a candidatura…",
       "autoSaved": "Candidatura salva neste dispositivo",
-      "notSaved": "Não salva: adicione um cargo e uma empresa."
+      "notSaved": "Não salva: adicione um cargo e uma empresa.",
+      "letterNeedsResume": "Escolha primeiro o currículo. Uma carta pertence a um currículo."
     },
     "list": {
       "noneAtStage": "Nada nesta etapa ainda.",
@@ -2384,6 +2387,24 @@
     "cta": "Abrir o editor"
   },
   "letter": {
+    "untitled": "Carta sem título",
+    "saveFailed": "Não foi possível salvar a carta. O armazenamento pode estar cheio ou bloqueado.",
+    "switch": {
+      "label": "Currículo ou carta de apresentação",
+      "resume": "Currículo",
+      "letter": "Carta"
+    },
+    "new": {
+      "action": "Nova carta",
+      "hint": "Começa vazia, com uma saudação e uma despedida."
+    },
+    "duplicate": {
+      "action": "Duplicar para outra empresa",
+      "hint": "Copia seu texto. O destinatário e o assunto começam do zero.",
+      "done": "Cópia pronta para outra empresa",
+      "check": "Leia seu texto: ele ainda pode citar {company}.",
+      "checkAny": "Leia seu texto: ele ainda pode citar a empresa anterior."
+    },
     "fields": {
       "date": "Data",
       "recipientName": "Nome do destinatário",
@@ -2396,48 +2417,23 @@
       "closing": "Despedida",
       "signature": "Nome no fim da carta"
     },
-    "views": {
-      "label": "Visões do espaço de trabalho",
-      "resumes": "Currículos",
-      "letters": "Cartas de apresentação"
-    },
-    "library": {
+    "list": {
       "title": "Cartas de apresentação",
-      "all": "Todas as cartas de apresentação",
-      "search": "Buscar cartas",
-      "new": "Nova carta",
-      "noMatch": "Nenhuma carta corresponde a “{query}”.",
       "emptyTitle": "Nenhuma carta ainda",
-      "emptyDescription": "Uma carta de apresentação conta a uma empresa por que você quer esta vaga e o que mostra que você dá conta dela. É opcional. Escreva uma quando a vaga pedir, ou quando seu currículo precisar de contexto.",
+      "emptyDescription": "Uma carta de apresentação conta a uma empresa por que você quer esta vaga e o que mostra que você dá conta dela. É opcional, e usa os contatos e o visual deste currículo.",
       "emptyAction": "Escrever uma carta",
       "errorTitle": "Não foi possível carregar suas cartas",
       "errorDescription": "Este navegador não deu acesso ao armazenamento. Atualize a página para tentar de novo.",
       "unreadableTitle": "Algumas cartas não puderam ser lidas",
       "unreadableDescription": "{count, plural, one {# carta continua} other {# cartas continuam}} neste dispositivo, mas esta versão do Lanjut não consegue {count, plural, one {abri-la} other {abri-las}}. Atualize a página para atualizar o app."
     },
-    "create": {
-      "title": "Nova carta de apresentação",
-      "description": "Ela começa com seus contatos, uma saudação e uma despedida. O resto é você que escreve.",
-      "resume": "Combinar com este currículo",
-      "resumeHint": "Copia os contatos, o modelo, a fonte e as cores.",
-      "resumeNone": "Nenhum, usar meu perfil",
-      "application": "Vaga do seu acompanhamento",
-      "applicationHint": "Preenche a empresa e o assunto.",
-      "applicationNone": "Nenhuma ainda",
-      "applicationItem": "{role}, {company}",
-      "submit": "Criar carta",
-      "untitled": "Carta sem título",
-      "failed": "Não foi possível salvar a carta. O armazenamento pode estar cheio ou bloqueado."
-    },
     "editor": {
       "title": "Editor de cartas",
-      "description": "Edite o texto e o visual da sua carta e baixe o arquivo.",
+      "description": "Edite o texto da sua carta e baixe o arquivo.",
       "back": "Todas as cartas",
+      "all": "Todas as cartas ({count})",
+      "add": "Nova",
       "rename": "Renomear carta",
-      "match": "Combinar com meu currículo",
-      "matchHint": "Pega de novo os contatos, o modelo, a fonte e as cores de um currículo. Seu texto fica. Desfazer traz o visual antigo de volta.",
-      "matchDone": "A carta agora combina com “{title}”.",
-      "matchFailed": "Não foi possível ler esse currículo, então a carta não mudou.",
       "pages": "{count} páginas. Uma só é mais fácil de ler.",
       "pagesShort": "{count} páginas",
       "notFound": "Esta carta não está neste dispositivo",
@@ -2452,16 +2448,19 @@
       "toHint": "Quem lê a carta. Deixe em branco o que você não souber.",
       "letter": "Carta",
       "letterHint": "Três ou quatro parágrafos curtos bastam.",
-      "from": "Seus dados",
-      "fromHint": "Uma cópia para esta carta. Seu currículo não muda.",
+      "from": "Seus dados e o visual",
+      "fromHint": "Os contatos, o modelo, a fonte e as cores vêm do seu currículo. Uma mudança lá aparece em todas as cartas dele.",
+      "editResume": "Editar o currículo",
       "optional": "Opcional",
       "ideas": "O que cada parágrafo pode dizer",
       "downloadHint": "O arquivo é criado neste dispositivo. Envie um PDF, a não ser que a empresa peça outro formato.",
       "downloadFailed": "Não foi possível criar o arquivo. Tente de novo.",
-      "match": "Currículo",
-      "matchWith": "Currículo para combinar",
-      "matchNone": "Salve um currículo primeiro. Depois a carta pode usar o visual dele.",
-      "matchPick": "Escolher um currículo"
+      "what": "O que baixar",
+      "download": {
+        "letter": "Carta",
+        "resume": "Currículo",
+        "both": "Ambos"
+      }
     }
   }
 }

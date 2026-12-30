@@ -1,7 +1,7 @@
 /**
- * One window edits a résumé, a letter, or a profile at a time. The window that holds the
- * item's Web Lock edits it, and every other window that has it open is frozen
- * until its person asks to edit there. The revision check on each write
+ * One window edits a résumé, with its letters, or a profile at a time. The
+ * window that holds the item's Web Lock edits it, and every other window that
+ * has it open is frozen until its person asks to edit there. The revision check on each write
  * (`writeRevised`) stays the second guard, for a window this lock cannot
  * reach: an older build, or a write that lands after a steal.
  */

@@ -245,7 +245,7 @@
           },
           {
             "title": "Tulis surat lamaran",
-            "description": "Ruang kerja sekarang punya daftar Surat lamaran. Surat baru mengambil kontak, templat, font, dan warna dari CV-mu, lalu mulai dengan salam pembuka dan penutup. Sisanya kamu yang tulis, langsung di halaman atau di panel samping, lalu unduh sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
+            "description": "Tiap CV sekarang punya surat lamarannya sendiri, tepat di sebelahnya di editor. Surat selalu memakai kontak, templat, font, dan warna CV-nya, juga setelah kamu mengubahnya. Suratnya mulai dengan salam pembuka dan penutup, sisanya kamu yang tulis, di halaman atau di panel samping. Mau melamar ke tempat lain? Duplikat suratnya untuk perusahaan lain. Unduh suratnya, CV-nya, atau keduanya sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
           },
           {
             "title": "Judul bagian standar",
@@ -977,6 +977,7 @@
       "open": "Buka {title}",
       "emptyDocument": "CV kosong, belum ada isinya",
       "edited": "Diedit",
+      "letters": "{count} surat",
       "menu": "Menu",
       "rename": "Ganti nama",
       "duplicate": "Duplikat",
@@ -1229,7 +1230,7 @@
     },
     "delete": {
       "title": "Hapus <b>{title}</b>?",
-      "description": "Ini bakal ngehapus <b>{title}</b>. Kamu punya beberapa detik buat ngebatalin. Yakin?",
+      "description": "Ini bakal ngehapus <b>{title}</b>{letters, plural, =0 {} other { dan # surat lamarannya}}. Kamu punya beberapa detik buat ngebatalin. Yakin?",
       "toast": "Menghapus \"{title}\"..."
     },
     "download": {
@@ -1248,6 +1249,7 @@
       },
       "fileName": "Nama berkas",
       "fileNamePlaceholder": "Software Engineer",
+      "files": "Berkas",
       "downloadAs": "Unduh {format}",
       "offlineTitle": "Ekspor ini butuh internet sekali dulu",
       "offlineDescription": "Beberapa file yang dibutuhin, misalnya font template ini, belum ada di perangkat kamu. Nyalain internet, terus ekspor lagi. Setelah itu, bisa jalan tanpa internet."
@@ -2214,7 +2216,7 @@
     "deletedDescription": "Perubahanmu di jendela ini belum tersimpan. Pulihkan dengan perubahanmu, atau tutup.",
     "restore": "Pulihkan",
     "close": "Tutup",
-    "frozenTitle": "{item, select, resume {CV} letter {Surat lamaran} other {Profil}} ini lagi dibuka di jendela lain",
+    "frozenTitle": "{item, select, resume {CV} other {Profil}} ini lagi dibuka di jendela lain",
     "frozenDescription": "Cuma satu jendela yang bisa mengedit dalam satu waktu, biar nggak ada perubahan yang hilang. Yang kamu lihat di sini bisa belum terbaru.",
     "editHere": "Edit di sini"
   },
@@ -2328,7 +2330,8 @@
       "companyUrlPlaceholder": "perusahaan.com",
       "autoSaving": "Lagi nyimpen lamaran…",
       "autoSaved": "Lamaran tersimpan di perangkat ini",
-      "notSaved": "Belum tersimpan: isi posisi dan perusahaan dulu."
+      "notSaved": "Belum tersimpan: isi posisi dan perusahaan dulu.",
+      "letterNeedsResume": "Pilih CV-nya dulu. Surat lamaran selalu ikut satu CV."
     },
     "list": {
       "noneAtStage": "Belum ada di tahap ini.",
@@ -2384,6 +2387,24 @@
     "cta": "Buka editor"
   },
   "letter": {
+    "untitled": "Surat lamaran tanpa judul",
+    "saveFailed": "Surat lamaran gagal disimpan. Penyimpanan bisa penuh atau diblokir.",
+    "switch": {
+      "label": "CV atau surat lamaran",
+      "resume": "CV",
+      "letter": "Surat lamaran"
+    },
+    "new": {
+      "action": "Surat lamaran baru",
+      "hint": "Mulai kosong, dengan salam pembuka dan penutup."
+    },
+    "duplicate": {
+      "action": "Duplikat untuk perusahaan lain",
+      "hint": "Menyalin teksmu. Penerima dan perihalnya mulai dari awal.",
+      "done": "Salinan untuk perusahaan lain sudah siap",
+      "check": "Baca lagi teksmu: bisa jadi masih menyebut {company}.",
+      "checkAny": "Baca lagi teksmu: bisa jadi masih menyebut perusahaan lama."
+    },
     "fields": {
       "date": "Tanggal",
       "recipientName": "Nama penerima",
@@ -2396,48 +2417,23 @@
       "closing": "Salam penutup",
       "signature": "Nama di bawah surat"
     },
-    "views": {
-      "label": "Tampilan ruang kerja",
-      "resumes": "CV",
-      "letters": "Surat lamaran"
-    },
-    "library": {
+    "list": {
       "title": "Surat lamaran",
-      "all": "Semua surat lamaran",
-      "search": "Cari surat lamaran",
-      "new": "Surat lamaran baru",
-      "noMatch": "Nggak ada surat lamaran yang cocok dengan “{query}”.",
       "emptyTitle": "Belum ada surat lamaran",
-      "emptyDescription": "Surat lamaran menjelaskan ke satu perusahaan kenapa kamu mau pekerjaan ini dan apa buktinya kamu mampu. Sifatnya opsional. Tulis kalau lowongannya minta, atau kalau CV-mu butuh sedikit konteks.",
+      "emptyDescription": "Surat lamaran menjelaskan ke satu perusahaan kenapa kamu mau pekerjaan ini dan apa buktinya kamu mampu. Sifatnya opsional, dan kontak serta tampilannya ikut CV ini.",
       "emptyAction": "Tulis surat lamaran",
       "errorTitle": "Surat lamaranmu gagal dimuat",
       "errorDescription": "Browser ini nggak memberi akses ke penyimpanannya. Segarkan halaman untuk coba lagi.",
       "unreadableTitle": "Beberapa surat lamaran nggak bisa dibaca",
       "unreadableDescription": "{count} surat lamaran masih ada di perangkat ini, tapi versi Lanjut ini nggak bisa membukanya. Segarkan halaman untuk memperbarui aplikasinya."
     },
-    "create": {
-      "title": "Surat lamaran baru",
-      "description": "Suratnya dimulai dengan kontakmu, salam pembuka, dan salam penutup. Sisanya kamu yang tulis.",
-      "resume": "Samakan dengan CV ini",
-      "resumeHint": "Menyalin kontak, templat, font, dan warnanya.",
-      "resumeNone": "Nggak ada, pakai profilku",
-      "application": "Pekerjaan dari pelacakmu",
-      "applicationHint": "Mengisi nama perusahaan dan baris perihal.",
-      "applicationNone": "Belum ada",
-      "applicationItem": "{role}, {company}",
-      "submit": "Buat surat lamaran",
-      "untitled": "Surat lamaran tanpa judul",
-      "failed": "Surat lamaran gagal disimpan. Penyimpanan bisa penuh atau diblokir."
-    },
     "editor": {
       "title": "Editor surat lamaran",
-      "description": "Edit isi dan tampilan surat lamaranmu, lalu unduh.",
+      "description": "Edit isi surat lamaranmu, lalu unduh.",
       "back": "Semua surat lamaran",
+      "all": "Semua surat ({count})",
+      "add": "Baru",
       "rename": "Ganti nama surat lamaran",
-      "match": "Samakan dengan CV-ku",
-      "matchHint": "Mengambil lagi kontak, templat, font, dan warna dari CV. Teksmu tetap. Urungkan untuk mengembalikan tampilan lama.",
-      "matchDone": "Suratnya sekarang sama dengan “{title}”.",
-      "matchFailed": "CV itu nggak bisa dibaca, jadi suratnya nggak berubah.",
       "pages": "{count} halaman. Satu halaman lebih enak dibaca.",
       "pagesShort": "{count} halaman",
       "notFound": "Surat lamaran ini nggak ada di perangkat ini",
@@ -2452,16 +2448,19 @@
       "toHint": "Siapa yang membaca suratnya. Kosongkan yang kamu nggak tahu.",
       "letter": "Surat",
       "letterHint": "Tiga atau empat paragraf pendek sudah cukup.",
-      "from": "Datamu",
-      "fromHint": "Salinan untuk surat ini. CV-mu nggak berubah.",
+      "from": "Datamu dan tampilannya",
+      "fromHint": "Kontak, templat, font, dan warnanya ikut CV-mu. Kalau kamu ubah di sana, semua suratnya ikut berubah.",
+      "editResume": "Edit CV",
       "optional": "Opsional",
       "ideas": "Isi tiap paragraf",
       "downloadHint": "Filenya dibuat di perangkat ini. Kirim PDF kecuali perusahaannya minta format lain.",
       "downloadFailed": "Filenya gagal dibuat. Coba lagi.",
-      "match": "CV",
-      "matchWith": "CV yang disamakan",
-      "matchNone": "Simpan satu CV dulu. Setelah itu suratnya bisa memakai tampilannya.",
-      "matchPick": "Pilih CV"
+      "what": "Yang diunduh",
+      "download": {
+        "letter": "Surat",
+        "resume": "CV",
+        "both": "Keduanya"
+      }
     }
   }
 }

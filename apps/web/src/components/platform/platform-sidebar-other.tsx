@@ -31,9 +31,8 @@ export function PlatformSidebarOther() {
   const tour =
     baseTour === EDITOR_TOUR && !isDesktop ? EDITOR_SHEET_TOUR : baseTour;
   // The tours are about résumés.
-  const onLetters = view === "letters" || view === "letter";
   const guideDisabled =
-    onLetters || (baseTour === EDITOR_TOUR && openStatus !== "ready");
+    view === "letter" || (baseTour === EDITOR_TOUR && openStatus !== "ready");
 
   return (
     <SidebarGroup>

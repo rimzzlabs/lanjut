@@ -245,7 +245,7 @@
           },
           {
             "title": "写求职信",
-            "description": "工作区现在有了求职信列表。新的求职信会沿用某份简历的联系方式、模板、字体和颜色，并带有称呼和结尾敬语。其余内容由你来写，可以直接在页面上写，也可以在侧边栏里写，然后下载为 PDF、Word 或纯文本。你也可以从求职追踪里的职位开始写，备份文件也会包含你的求职信。"
+            "description": "现在每份简历都有自己的求职信，就在编辑器里简历的旁边。求职信始终使用所属简历的联系方式、模板、字体和颜色，你修改简历后也会同步。它带有称呼和结尾敬语，其余内容由你在页面上或侧边栏里写。要申请另一家公司？把求职信复制给另一家公司即可。你可以下载求职信、简历或两者，格式为 PDF、Word 或纯文本。你也可以从求职追踪里的职位开始写，备份文件也会包含你的求职信。"
           },
           {
             "title": "统一的标准栏目标题",
@@ -977,6 +977,7 @@
       "open": "打开 {title}",
       "emptyDocument": "空白简历，还没有添加内容",
       "edited": "编辑于",
+      "letters": "{count} 封求职信",
       "menu": "菜单",
       "rename": "重命名",
       "duplicate": "创建副本",
@@ -1229,7 +1230,7 @@
     },
     "delete": {
       "title": "删除 <b>{title}</b>？",
-      "description": "这会删除 <b>{title}</b>。你有几秒钟可以撤销。确定吗？",
+      "description": "这会删除 <b>{title}</b>{letters, plural, =0 {} other {及其 # 封求职信}}。你有几秒钟可以撤销。确定吗？",
       "toast": "正在删除“{title}”..."
     },
     "download": {
@@ -1248,6 +1249,7 @@
       },
       "fileName": "文件名",
       "fileNamePlaceholder": "软件工程师",
+      "files": "文件",
       "downloadAs": "下载 {format}",
       "offlineTitle": "这次导出需要联网一次",
       "offlineDescription": "它需要的一些文件，比如这个模板的字体，还不在这台设备上。请联网后再导出一次。之后就可以离线使用。"
@@ -2214,7 +2216,7 @@
     "deletedDescription": "你在这个窗口里的修改没有保存。可以带着你的修改恢复它，或者关闭。",
     "restore": "恢复",
     "close": "关闭",
-    "frozenTitle": "{item, select, resume {这份简历} letter {这封求职信} other {这份档案}}已在另一个窗口中打开",
+    "frozenTitle": "这份{item, select, resume {简历} other {档案}}已在另一个窗口中打开",
     "frozenDescription": "同一时间只有一个窗口可以编辑，这样不会丢失任何修改。你在这里看到的内容可能已经过时。",
     "editHere": "在这里编辑"
   },
@@ -2328,7 +2330,8 @@
       "companyUrlPlaceholder": "company.com",
       "autoSaving": "正在保存投递…",
       "autoSaved": "投递已保存在这台设备上",
-      "notSaved": "未保存：请填写职位和公司。"
+      "notSaved": "未保存：请填写职位和公司。",
+      "letterNeedsResume": "请先选择简历。每封求职信都属于一份简历。"
     },
     "list": {
       "noneAtStage": "这个阶段还没有内容。",
@@ -2384,6 +2387,24 @@
     "cta": "打开编辑器"
   },
   "letter": {
+    "untitled": "未命名求职信",
+    "saveFailed": "无法保存求职信。存储空间可能已满或被禁用。",
+    "switch": {
+      "label": "简历或求职信",
+      "resume": "简历",
+      "letter": "求职信"
+    },
+    "new": {
+      "action": "新建求职信",
+      "hint": "从空白开始，带有称呼和结尾敬语。"
+    },
+    "duplicate": {
+      "action": "复制给另一家公司",
+      "hint": "复制你的文字，收件人和主题重新填写。",
+      "done": "给另一家公司的副本已准备好",
+      "check": "请检查你的文字：里面可能还提到 {company}。",
+      "checkAny": "请检查你的文字：里面可能还提到原来的公司。"
+    },
     "fields": {
       "date": "日期",
       "recipientName": "收件人姓名",
@@ -2396,48 +2417,23 @@
       "closing": "结尾敬语",
       "signature": "落款姓名"
     },
-    "views": {
-      "label": "工作区视图",
-      "resumes": "简历",
-      "letters": "求职信"
-    },
-    "library": {
+    "list": {
       "title": "求职信",
-      "all": "所有求职信",
-      "search": "搜索求职信",
-      "new": "新建求职信",
-      "noMatch": "没有与“{query}”匹配的求职信。",
       "emptyTitle": "还没有求职信",
-      "emptyDescription": "求职信向一家公司说明你为什么想要这份工作，以及什么能证明你可以胜任。它不是必需的。职位要求时再写，或者在简历需要补充说明时写一封。",
+      "emptyDescription": "求职信向一家公司说明你为什么想要这份工作，以及什么能证明你可以胜任。它不是必需的，联系方式和外观都来自这份简历。",
       "emptyAction": "写一封求职信",
       "errorTitle": "无法加载你的求职信",
       "errorDescription": "浏览器没有允许访问存储空间。刷新页面再试一次。",
       "unreadableTitle": "部分求职信无法读取",
       "unreadableDescription": "有 {count} 封求职信仍在这台设备上，但当前版本的 Lanjut 无法打开。刷新页面以更新应用。"
     },
-    "create": {
-      "title": "新建求职信",
-      "description": "它会带上你的联系方式、称呼和结尾敬语。其余由你来写。",
-      "resume": "与这份简历一致",
-      "resumeHint": "复制它的联系方式、模板、字体和颜色。",
-      "resumeNone": "不选，使用我的档案",
-      "application": "来自跟踪器的职位",
-      "applicationHint": "自动填写公司和主题。",
-      "applicationNone": "暂无",
-      "applicationItem": "{company}，{role}",
-      "submit": "创建求职信",
-      "untitled": "未命名求职信",
-      "failed": "无法保存求职信。存储空间可能已满或被禁用。"
-    },
     "editor": {
       "title": "求职信编辑器",
-      "description": "编辑求职信的内容和外观，然后下载。",
+      "description": "编辑求职信的文字，然后下载。",
       "back": "所有求职信",
+      "all": "所有求职信（{count}）",
+      "add": "新建",
       "rename": "重命名求职信",
-      "match": "与我的简历一致",
-      "matchHint": "重新采用简历的联系方式、模板、字体和颜色。你的文字保持不变，撤销可恢复原来的外观。",
-      "matchDone": "求职信现在与“{title}”一致。",
-      "matchFailed": "无法读取那份简历，求职信没有改变。",
       "pages": "共 {count} 页。一页更容易阅读。",
       "pagesShort": "{count} 页",
       "notFound": "这台设备上没有这封求职信",
@@ -2452,16 +2448,19 @@
       "toHint": "谁会读这封信。不清楚的可以留空。",
       "letter": "信件",
       "letterHint": "三四个短段落就够了。",
-      "from": "你的信息",
-      "fromHint": "仅用于这封信的副本，你的简历不会改变。",
+      "from": "你的信息和外观",
+      "fromHint": "联系方式、模板、字体和颜色都来自你的简历。在简历里修改后，它的所有求职信都会随之更新。",
+      "editResume": "编辑简历",
       "optional": "可选",
       "ideas": "每一段可以写什么",
       "downloadHint": "文件在这台设备上生成。除非对方要求其他格式，否则发送 PDF。",
       "downloadFailed": "无法生成文件，请重试。",
-      "match": "简历",
-      "matchWith": "要匹配的简历",
-      "matchNone": "请先保存一份简历，然后求职信才能采用它的外观。",
-      "matchPick": "选择一份简历"
+      "what": "下载内容",
+      "download": {
+        "letter": "求职信",
+        "resume": "简历",
+        "both": "两者"
+      }
     }
   }
 }

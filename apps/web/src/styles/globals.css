@@ -567,12 +567,6 @@ html:not([data-recent]) [data-library-loading="some"] {
   display: none;
 }
 
-/* The list of cover letters does the same with a mark of its own. */
-html[data-recent-letters] [data-letters-loading="empty"],
-html:not([data-recent-letters]) [data-letters-loading="some"] {
-  display: none;
-}
-
 /* The static shell holds the loading résumés as a grid and as a list. The head
    script marks a saved list on <html>, and with no mark the grid shows. The
    mark is as old as the page load, so it counts only inside the static shell. */
@@ -589,12 +583,14 @@ html:not([data-developer-mode]) [data-static-shell] [data-editor-mode-switch] {
   display: none;
 }
 
-/* /workspace and /workspace/<id> are one file with a static shell for each route,
-   and so are /letter and /letter/<id>.
-   The head script names the route on <html>, and the other shell stays out.
-   With no script, the library shows. */
-html[data-workspace="editor"] [data-workspace-view="library"],
-html:not([data-workspace="editor"]) [data-workspace-view="editor"] {
+/* /workspace, /workspace/<id>, and the cover letters under it are one file with
+   a static shell for each route. The head script names the route on <html>, and
+   the other shells stay out. With no script, the library shows. */
+html:is([data-workspace="editor"], [data-workspace^="letter"])
+[data-workspace-view="library"],
+html:not([data-workspace="editor"]) [data-workspace-view="editor"],
+html:not([data-workspace="letters"]) [data-workspace-view="letters"],
+html:not([data-workspace="letter"]) [data-workspace-view="letter"] {
   display: none;
 }
 

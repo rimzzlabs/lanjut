@@ -26,6 +26,7 @@ interface SelectFieldProps {
   onValueChange: (value: string) => void;
   /** Shows while nothing is chosen. */
   placeholder?: string;
+  disabled?: boolean;
 }
 
 /** A labelled select of one group. */
@@ -38,6 +39,7 @@ export function SelectField(props: SelectFieldProps) {
       <Select
         items={props.items}
         value={props.value}
+        disabled={props.disabled}
         onValueChange={(value) => {
           if (value !== null) props.onValueChange(value);
         }}

@@ -5,8 +5,8 @@
  * and the star count,
  * pick the visitor's language, forward addresses from older layouts, answer
  * an agent that asks for Markdown with the page's Markdown copy, and
- * serve the workspace page for /workspace/<id> and the letter page for
- * /letter/<id>. No résumé or letter content ever reaches it.
+ * serve the workspace page for /workspace/<id> and for the cover letters under
+ * it. No résumé or letter content ever reaches it.
  */
 import { O, S } from "@mobily/ts-belt";
 import { CONTRIBUTORS_PATH } from "../src/lib/contributors";

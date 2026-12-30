@@ -42,7 +42,7 @@ Customization applies to how the resume looks. It does not extend to layouts tha
 - Export to PDF (linear reading order preserved) and plain text / .docx
 - Copy, download, and re-import a résumé as JSON or YAML, from a file or as pasted text shown in color
 - Developer mode (off by default, in Settings): a Form/Code switch in the editor shows the résumé as Markdown, YAML, or JSON in three views (code, split, preview). The page follows the text as you type, and a text with an error never reaches the résumé
-- Cover letters: a letter takes the header and the look of a résumé, or of your profile. Edit it on its page or in the side panel, take the look of a résumé again in one step, and download it as PDF, .docx, or .txt. Lanjut writes a greeting and a closing, never the letter
+- Cover letters: each résumé has its own letters, in the same editor. A letter always shows the header and the look of its résumé. Edit it on its page or in the side panel, duplicate it for another company, and download the letter, the résumé, or both as PDF, .docx, or .txt. Lanjut writes a greeting and a closing, never the letter
 - Job tracker: keep each job you apply to with its stage, the résumé and the cover letter you sent, links to the posting, the application portal, and the company, and notes. Paste the job description to see a keyword match score and the terms your résumé is missing. It runs on the device, and nothing is sent anywhere.
 - Back up one profile, the profiles you pick, or all of them, with their résumés, cover letters, and job applications, as one small file, and restore it on another device. A new device offers the restore on its first visit. Nothing goes to a server, a restore never deletes anything, and where both devices have a résumé or an application, the newer one wins
 - A readiness meter that shows what your résumé still needs, counting only your own words, never the sample's
@@ -52,7 +52,7 @@ Customization applies to how the resume looks. It does not extend to layouts tha
 - A privacy page at `/privacy` that lists what stays on the device and every time the site talks to a server
 - Send feedback in-app: a guided form for bugs, ideas, and wording fixes that checks for similar issues and shows the technical details it attaches (never the text of your résumé). Without a GitHub account, Lanjut posts it for you and links to the issue; with one, it opens the issue prefilled for you to post
 - Local persistence via IndexedDB, no data leaves the browser. The editor's top bar confirms each save to the device and warns when the browser refuses one
-- Safe in two tabs: one tab edits a résumé, a cover letter, or a profile at a time, the other shows it frozen with "Edit here", and a save never overwrites another tab's changes
+- Safe in two tabs: one tab edits a résumé, with its cover letters, or a profile at a time, the other shows it frozen with "Edit here", and a save never overwrites another tab's changes
 - Works offline: after the first visit to the app, the site opens, edits, and exports with no network. The PDF fonts of a template download the first time it uses them (see [docs/offline.md](docs/offline.md))
 
 ## Templates

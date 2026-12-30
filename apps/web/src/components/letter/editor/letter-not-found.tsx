@@ -10,10 +10,10 @@ import {
 import { FileDashedIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
 import { Link } from "@/i18n/navigation";
-import { LETTER_PATHNAME } from "@/lib/routes";
+import { lettersHref } from "@/lib/routes";
 
-/** Stands in for the letter when its address names none on this device. */
-export function LetterNotFound() {
+/** Stands in for the letter when its address names none of this résumé. */
+export function LetterNotFound(props: { resumeId: string }) {
   const t = useTranslations("letter.editor");
 
   return (
@@ -26,7 +26,10 @@ export function LetterNotFound() {
         <EmptyDescription>{t("notFoundHint")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button nativeButton={false} render={<Link href={LETTER_PATHNAME} />}>
+        <Button
+          nativeButton={false}
+          render={<Link href={lettersHref(props.resumeId)} />}
+        >
           {t("back")}
         </Button>
       </EmptyContent>

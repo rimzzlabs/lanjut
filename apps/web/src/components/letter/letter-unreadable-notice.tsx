@@ -10,7 +10,7 @@ import { useLetterStore } from "@/lib/store";
 /** Says that some letters are on the device and this version cannot open them. */
 export function LetterUnreadableNotice() {
   const count = useLetterStore((state) => state.unreadableCount);
-  const t = useTranslations("letter.library");
+  const t = useTranslations("letter.list");
 
   if (count === 0) return null;
   return (

@@ -28,7 +28,10 @@ export interface FeedbackContext {
  */
 export function useAppFeedbackContext(): FeedbackContext {
   const pathname = usePathname();
-  const editing = useWorkspaceView() === "editor";
+  const view = useWorkspaceView();
+  const editing = view === "editor";
+  // A letter has the look of its résumé.
+  const look = view !== "library";
   const locale = useLocale() as WordingLanguage;
   const resume = useResumeStore((state) => state.open);
 
@@ -38,10 +41,10 @@ export function useAppFeedbackContext(): FeedbackContext {
       details: {
         ...webDetails(locale),
         page: pageName(pathname, editing),
-        ...(editing ? resumeDetails(resume) : {}),
+        ...(look ? resumeDetails(resume) : {}),
       },
     }),
-    [pathname, editing, locale, resume],
+    [pathname, editing, look, locale, resume],
   );
 }
 

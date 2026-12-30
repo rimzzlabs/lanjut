@@ -6,7 +6,6 @@ import { markUndoHistory, useResumeStore } from "./resume-store";
 export const RESUME_DOCUMENT: OpenDocument = {
   kind: "resume",
   store: useResumeStore,
-  update: (change) => useResumeStore.getState().updateOpen(change),
   writeText: writePageText,
   startVisit() {
     const mark = markUndoHistory();

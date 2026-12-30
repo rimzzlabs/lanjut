@@ -15,5 +15,5 @@ export async function deleteLetterWithUndo(
   const store = useLetterStore.getState();
   const removed = await store.removeLetter(id);
   if (!removed) return;
-  showDeleteUndo(messages, () => store.restoreLetter(removed));
+  showDeleteUndo(messages, () => store.restoreLetters([removed]));
 }

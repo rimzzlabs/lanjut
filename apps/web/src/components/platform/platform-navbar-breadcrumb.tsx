@@ -8,10 +8,9 @@ import {
 } from "@lanjut/ui/components/breadcrumb";
 import { S } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
-import { useWorkspaceView } from "@/hooks/use-workspace-view";
+import { useEditorAddress } from "@/hooks/use-editor-id";
 import { Link, usePathname } from "@/i18n/navigation";
 import {
-  LETTER_PATHNAME,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
@@ -20,16 +19,15 @@ import {
 
 export function PlatformNavbarBreadcrumb() {
   const pathname = usePathname();
-  const view = useWorkspaceView();
+  const address = useEditorAddress();
   const t = useTranslations("platform.breadcrumb");
   const tp = useTranslations("profile");
   const tt = useTranslations("tracker");
-  const tl = useTranslations("letter.library");
+  const tl = useTranslations("letter.list");
   const atTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
   const atProfiles = S.startsWith(pathname, PROFILE_PATHNAME);
   const atTracker = S.startsWith(pathname, TRACKER_PATHNAME);
-  const atLibrary =
-    !atTemplates && !atProfiles && !atTracker && view === "library";
+  const atLibrary = !atTemplates && !atProfiles && !atTracker && !address;
 
   return (
     <Breadcrumb>
@@ -43,40 +41,14 @@ export function PlatformNavbarBreadcrumb() {
           )}
         </BreadcrumbItem>
 
-        {view === "letters" && (
+        {address && (
           <>
             <BreadcrumbSeparator />
 
             <BreadcrumbItem>
-              <BreadcrumbPage>{tl("title")}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </>
-        )}
-
-        {view === "letter" && (
-          <>
-            <BreadcrumbSeparator />
-
-            <BreadcrumbItem>
-              <BreadcrumbLink render={<Link href={LETTER_PATHNAME} />}>
-                {tl("title")}
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-
-            <BreadcrumbSeparator />
-
-            <BreadcrumbItem>
-              <BreadcrumbPage>{t("editor")}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </>
-        )}
-
-        {view === "editor" && !atTemplates && (
-          <>
-            <BreadcrumbSeparator />
-
-            <BreadcrumbItem>
-              <BreadcrumbPage>{t("editor")}</BreadcrumbPage>
+              <BreadcrumbPage>
+                {address.letters ? tl("title") : t("editor")}
+              </BreadcrumbPage>
             </BreadcrumbItem>
           </>
         )}

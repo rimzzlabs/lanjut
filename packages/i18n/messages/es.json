@@ -245,7 +245,7 @@
           },
           {
             "title": "Escribe una carta de presentación",
-            "description": "El espacio de trabajo ahora tiene una lista de cartas de presentación. Una carta nueva toma los datos de contacto, la plantilla, la fuente y los colores de un CV, y empieza con un saludo y una despedida. Tú escribes el resto, en la página o en el panel lateral, y la descargas en PDF, Word o texto sin formato. También puedes empezar desde una de tus candidaturas, y tu copia de seguridad incluye tus cartas."
+            "description": "Cada CV tiene ahora sus propias cartas de presentación, a su lado en el editor. Una carta muestra siempre los datos de contacto, la plantilla, la fuente y los colores de su CV, también cuando los cambias. Empieza con un saludo y una despedida, y tú escribes el resto en la página o en el panel lateral. ¿Te postulas a otro sitio? Duplica la carta para otra empresa. Descarga la carta, el CV o ambos en PDF, Word o texto sin formato. También puedes empezar desde una de tus candidaturas, y tu copia de seguridad incluye tus cartas."
           },
           {
             "title": "Títulos de sección estándar",
@@ -977,6 +977,7 @@
       "open": "Abrir {title}",
       "emptyDocument": "CV en blanco, aún sin contenido",
       "edited": "Editado",
+      "letters": "{count, plural, one {# carta} other {# cartas}}",
       "menu": "Menú",
       "rename": "Renombrar",
       "duplicate": "Duplicar",
@@ -1229,7 +1230,7 @@
     },
     "delete": {
       "title": "¿Eliminar <b>{title}</b>?",
-      "description": "Se eliminará <b>{title}</b>. Tendrás unos segundos para deshacerlo. ¿Seguro?",
+      "description": "Se eliminará <b>{title}</b>{letters, plural, =0 {} one { y su carta de presentación} other { y sus # cartas de presentación}}. Tendrás unos segundos para deshacerlo. ¿Seguro?",
       "toast": "Eliminando \"{title}\"..."
     },
     "download": {
@@ -1248,6 +1249,7 @@
       },
       "fileName": "Nombre del archivo",
       "fileNamePlaceholder": "Ingeniero de software",
+      "files": "Archivos",
       "downloadAs": "Descargar {format}",
       "offlineTitle": "Esta exportación necesita internet una vez",
       "offlineDescription": "Algunos archivos que necesita, como las fuentes de esta plantilla, aún no están en este dispositivo. Conéctate a internet y vuelve a exportar. Después funciona sin conexión."
@@ -2214,7 +2216,7 @@
     "deletedDescription": "Tus cambios en esta ventana no se guardaron. Restáuralo con tus cambios o ciérralo.",
     "restore": "Restaurarlo",
     "close": "Cerrar",
-    "frozenTitle": "{item, select, resume {Este CV está abierto} letter {Esta carta está abierta} other {Este perfil está abierto}} en otra ventana",
+    "frozenTitle": "{item, select, resume {Este CV está abierto} other {Este perfil está abierto}} en otra ventana",
     "frozenDescription": "Solo una ventana lo edita a la vez, así que no se pierde ningún cambio. Lo que ves aquí puede estar desactualizado.",
     "editHere": "Editar aquí"
   },
@@ -2328,7 +2330,8 @@
       "companyUrlPlaceholder": "empresa.com",
       "autoSaving": "Guardando la candidatura…",
       "autoSaved": "Candidatura guardada en este dispositivo",
-      "notSaved": "No se guardó: añade un puesto y una empresa."
+      "notSaved": "No se guardó: añade un puesto y una empresa.",
+      "letterNeedsResume": "Elige primero el CV. Una carta pertenece a un CV."
     },
     "list": {
       "noneAtStage": "Todavía no hay nada en esta etapa.",
@@ -2384,6 +2387,24 @@
     "cta": "Abrir el editor"
   },
   "letter": {
+    "untitled": "Carta sin título",
+    "saveFailed": "No se pudo guardar la carta. El almacenamiento puede estar lleno o bloqueado.",
+    "switch": {
+      "label": "CV o carta de presentación",
+      "resume": "CV",
+      "letter": "Carta"
+    },
+    "new": {
+      "action": "Nueva carta",
+      "hint": "Empieza vacía, con un saludo y una despedida."
+    },
+    "duplicate": {
+      "action": "Duplicar para otra empresa",
+      "hint": "Copia tu texto. El destinatario y el asunto empiezan de cero.",
+      "done": "Copia lista para otra empresa",
+      "check": "Lee tu texto: aún puede nombrar a {company}.",
+      "checkAny": "Lee tu texto: aún puede nombrar a la empresa anterior."
+    },
     "fields": {
       "date": "Fecha",
       "recipientName": "Nombre del destinatario",
@@ -2396,48 +2417,23 @@
       "closing": "Despedida",
       "signature": "Nombre al pie de la carta"
     },
-    "views": {
-      "label": "Vistas del espacio de trabajo",
-      "resumes": "CV",
-      "letters": "Cartas de presentación"
-    },
-    "library": {
+    "list": {
       "title": "Cartas de presentación",
-      "all": "Todas las cartas de presentación",
-      "search": "Buscar cartas",
-      "new": "Nueva carta",
-      "noMatch": "Ninguna carta coincide con «{query}».",
       "emptyTitle": "Aún no hay cartas",
-      "emptyDescription": "Una carta de presentación le cuenta a una empresa por qué quieres este puesto y qué demuestra que puedes hacerlo. Es opcional. Escribe una si la oferta la pide o si tu CV necesita algo de contexto.",
+      "emptyDescription": "Una carta de presentación le cuenta a una empresa por qué quieres este puesto y qué demuestra que puedes hacerlo. Es opcional, y toma los datos de contacto y el aspecto de este CV.",
       "emptyAction": "Escribir una carta",
       "errorTitle": "No se pudieron cargar tus cartas",
       "errorDescription": "Este navegador no dio acceso a su almacenamiento. Actualiza la página para volver a intentarlo.",
       "unreadableTitle": "Algunas cartas no se pudieron leer",
       "unreadableDescription": "{count, plural, one {# carta sigue} other {# cartas siguen}} en este dispositivo, pero esta versión de Lanjut no puede {count, plural, one {abrirla} other {abrirlas}}. Actualiza la página para actualizar la app."
     },
-    "create": {
-      "title": "Nueva carta de presentación",
-      "description": "Empieza con tus datos de contacto, un saludo y una despedida. Tú escribes el resto.",
-      "resume": "Igualar a este CV",
-      "resumeHint": "Copia sus datos de contacto, plantilla, fuente y colores.",
-      "resumeNone": "Ninguno, usar mi perfil",
-      "application": "Empleo de tu seguimiento",
-      "applicationHint": "Rellena la empresa y el asunto.",
-      "applicationNone": "Ninguno todavía",
-      "applicationItem": "{role}, {company}",
-      "submit": "Crear carta",
-      "untitled": "Carta sin título",
-      "failed": "No se pudo guardar la carta. El almacenamiento puede estar lleno o bloqueado."
-    },
     "editor": {
       "title": "Editor de cartas",
-      "description": "Edita el texto y el aspecto de tu carta, y descárgala.",
+      "description": "Edita el texto de tu carta y descárgala.",
       "back": "Todas las cartas",
+      "all": "Todas las cartas ({count})",
+      "add": "Nueva",
       "rename": "Cambiar nombre de la carta",
-      "match": "Igualar a mi CV",
-      "matchHint": "Vuelve a tomar los datos de contacto, la plantilla, la fuente y los colores de un CV. Tu texto se queda. Deshacer recupera el aspecto anterior.",
-      "matchDone": "La carta ahora coincide con «{title}».",
-      "matchFailed": "No se pudo leer ese CV, así que la carta no cambió.",
       "pages": "{count} páginas. Una sola se lee mejor.",
       "pagesShort": "{count} páginas",
       "notFound": "Esta carta no está en este dispositivo",
@@ -2452,16 +2448,19 @@
       "toHint": "Quién lee la carta. Deja vacío lo que no sepas.",
       "letter": "Carta",
       "letterHint": "Bastan tres o cuatro párrafos cortos.",
-      "from": "Tus datos",
-      "fromHint": "Una copia para esta carta. Tu CV no cambia.",
+      "from": "Tus datos y el aspecto",
+      "fromHint": "Los datos de contacto, la plantilla, la fuente y los colores vienen de tu CV. Un cambio allí se ve en todas sus cartas.",
+      "editResume": "Editar el CV",
       "optional": "Opcional",
       "ideas": "Qué puede decir cada párrafo",
       "downloadHint": "El archivo se crea en este dispositivo. Envía un PDF, salvo que la empresa pida otro formato.",
       "downloadFailed": "No se pudo crear el archivo. Inténtalo de nuevo.",
-      "match": "CV",
-      "matchWith": "CV que igualar",
-      "matchNone": "Guarda primero un CV. Después la carta podrá tomar su aspecto.",
-      "matchPick": "Elige un CV"
+      "what": "Qué descargar",
+      "download": {
+        "letter": "Carta",
+        "resume": "CV",
+        "both": "Ambos"
+      }
     }
   }
 }

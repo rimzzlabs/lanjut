@@ -11,13 +11,16 @@ import { useFormatter, useTranslations } from "use-intl";
 interface PlatformResumeMetaProps {
   resume: ResumeIndexEntry;
   document: Pick<Resume, "templateId"> | null;
+  /** How many cover letters it has. None is not worth a word. */
+  letters?: number;
   className?: string;
 }
 
-/** The template name, once the document loads, and when it was last edited. */
+/** The template name, once the document loads, the letters, and the last edit. */
 export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
   const t = useTranslations("platform.grid");
   const formatter = useFormatter();
+  const letters = props.letters ?? 0;
   const updatedAt = new Date(props.resume.updatedAt);
 
   return (
@@ -32,6 +35,12 @@ export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
           <span className="truncate">
             {templateNameOf(props.document.templateId)}
           </span>
+          <span aria-hidden>·</span>
+        </>
+      )}
+      {letters > 0 && (
+        <>
+          <span className="shrink-0">{t("letters", { count: letters })}</span>
           <span aria-hidden>·</span>
         </>
       )}

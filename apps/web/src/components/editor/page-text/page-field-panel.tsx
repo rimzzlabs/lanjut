@@ -6,9 +6,8 @@ import {
 } from "@lanjut/ui/components/popover";
 import { O } from "@mobily/ts-belt";
 import { useRef, useState } from "react";
-import { useOpenDocument } from "@/hooks/use-open-document";
-import type { PageDocument } from "@/lib/page-document";
 import { type PageTextAddress, readPageLink } from "@/lib/page-text";
+import { useResumeStore } from "@/lib/store";
 import { buildAnchor } from "./page-anchor";
 import { PageFieldInputs } from "./page-field-inputs";
 import type { PageTextTarget } from "./page-text-context";
@@ -25,10 +24,8 @@ function firstInput(form: HTMLElement | null): HTMLElement | true {
   return form?.querySelector<HTMLElement>("input:not([aria-hidden])") ?? true;
 }
 
-function holdsUnusableLink(
-  open: PageDocument | null,
-  address: PageTextAddress,
-): boolean {
+function holdsUnusableLink(address: PageTextAddress): boolean {
+  const { open } = useResumeStore.getState();
   if (!open || address.kind !== "link") return false;
   return O.mapWithDefault(
     readPageLink(open, address.linkId),
@@ -45,11 +42,10 @@ function blurActive(): void {
 
 /**
  * The stored fields behind one printed value, in a popover at that value. Each
- * change goes to the document at once, as in the side panel.
+ * change goes to the résumé at once, as in the side panel.
  */
 export function PageFieldPanel(props: PageFieldPanelProps) {
   const { target } = props;
-  const { store } = useOpenDocument();
   const [open, setOpen] = useState(true);
   const formRef = useRef<HTMLFormElement>(null);
   const [anchor] = useState(() => buildAnchor(props.find));
@@ -76,8 +72,7 @@ export function PageFieldPanel(props: PageFieldPanelProps) {
           onSubmit={(event) => {
             event.preventDefault();
             // The error shows once the input loses the focus.
-            const { open: document } = store.getState();
-            if (holdsUnusableLink(document, target.address)) blurActive();
+            if (holdsUnusableLink(target.address)) blurActive();
             else setOpen(false);
           }}
         >

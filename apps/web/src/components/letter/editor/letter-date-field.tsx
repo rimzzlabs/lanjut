@@ -11,7 +11,7 @@ import { S } from "@mobily/ts-belt";
 import { CalendarBlankIcon } from "@phosphor-icons/react";
 import { useId, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
-import { useLetterStore } from "@/lib/store";
+import { useOpenLetter } from "@/hooks/use-open-letter";
 import { DayCalendar, focusedDay } from "./day-calendar";
 import { useLetterText } from "./letter-text-field";
 
@@ -19,7 +19,7 @@ import { useLetterText } from "./letter-text-field";
 export function LetterDateField() {
   const id = useId();
   const t = useTranslations("letter");
-  const language = useLetterStore((state) => state.open?.language);
+  const language = useOpenLetter((letter) => letter?.language);
   const [value, setValue] = useLetterText({ kind: "letter", field: "date" });
   const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);

@@ -1,5 +1,6 @@
 import type { ResumeIndexEntry } from "@lanjut/resume";
 import { useResumeDocument } from "@/hooks/use-resume-document";
+import { useResumeLetters } from "@/hooks/use-resume-letters";
 import { Link } from "@/i18n/navigation";
 import { editorHref } from "@/lib/routes";
 import { TruncatedLabel } from "../../shared/truncated-label";
@@ -24,6 +25,7 @@ interface PlatformResumeGridItemProps {
 export function PlatformResumeGridItem(props: PlatformResumeGridItemProps) {
   const { resume } = props;
   const document = useResumeDocument(resume.id, resume.updatedAt);
+  const { length: letters } = useResumeLetters(resume.id);
 
   return (
     <article className="group/card relative flex h-full flex-col gap-4 rounded-[3px] outline-offset-4 has-focus-visible:outline-2 has-focus-visible:outline-ring">
@@ -44,7 +46,11 @@ export function PlatformResumeGridItem(props: PlatformResumeGridItemProps) {
             </h3>
             {props.latest && <PlatformResumeLatestLabel />}
           </div>
-          <PlatformResumeMeta resume={resume} document={document} />
+          <PlatformResumeMeta
+            resume={resume}
+            document={document}
+            letters={letters}
+          />
           <PlatformResumeReadinessLine document={document} />
         </div>
         <div className="relative z-10 -mt-1.5 -mr-1.5">

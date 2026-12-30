@@ -1,7 +1,7 @@
 import { getLetter, revisionOf } from "@lanjut/resume/db";
 import { letterIndexEntry } from "@lanjut/resume/letter/letter";
 import { A, R } from "@mobily/ts-belt";
-import { isItemShown } from "../edit-lock";
+import { isLetterShown } from "../shown-letter";
 import { putLetterAnnounced } from "./announced-writes";
 import {
   releaseOpenLetter,
@@ -14,7 +14,8 @@ import { upsertIndexEntry } from "./resume-store-index";
 import { useLetterSaveStatusStore } from "./save-status-store";
 
 // What this window does when another window got to a letter first. The rules
-// are those of the résumé (`resume-store-windows.ts`), with no tab to close.
+// are those of the résumé (`resume-store-windows.ts`), with no tab to close. The
+// edit lock is the one of the résumé, and it covers its letters.
 
 /** Replaces the open letter with its stored copy, and drops what is unsaved. */
 export async function reloadOpenLetter(): Promise<void> {
@@ -39,6 +40,13 @@ export async function reloadOpenLetter(): Promise<void> {
   setStatus("saved");
 }
 
+/** Reads the open letter again when it belongs to this résumé. */
+export async function reloadLetterOf(resumeId: string): Promise<void> {
+  if (useLetterStore.getState().open?.resumeId === resumeId) {
+    await reloadOpenLetter();
+  }
+}
+
 /** Writes the open letter back after another window deleted it. */
 export async function restoreOpenLetter(): Promise<void> {
   const open = useLetterStore.getState().open;
@@ -61,6 +69,14 @@ export async function restoreOpenLetter(): Promise<void> {
   );
 }
 
+/** Writes the open letter back after its résumé came back, if it went along. */
+export async function restoreLetterOf(resumeId: string): Promise<void> {
+  const isOfResume =
+    useLetterStore.getState().open?.resumeId === resumeId &&
+    useLetterSaveStatusStore.getState().status === "deleted";
+  if (isOfResume) await restoreOpenLetter();
+}
+
 /** Drops the open letter after another window deleted it. */
 export function closeOpenLetter(): void {
   const open = useLetterStore.getState().open;
@@ -71,7 +87,7 @@ export function closeOpenLetter(): void {
   }));
 }
 
-/** Drops the unsaved edits. The library then shows the stored copy again. */
+/** Drops the unsaved edits. The lists then show the stored copy again. */
 export async function discardOpenLetter(): Promise<void> {
   const open = useLetterStore.getState().open;
   if (!open) return;
@@ -88,12 +104,12 @@ export async function discardOpenLetter(): Promise<void> {
 function isIdleOpen(id: string): boolean {
   return (
     useLetterStore.getState().open?.id === id &&
-    !isItemShown("letter", id) &&
+    !isLetterShown(id) &&
     useLetterSaveStatusStore.getState().status === "saved"
   );
 }
 
-/** Another window saved this letter: its library entry follows. */
+/** Another window saved this letter: its entry in the lists follows. */
 export async function syncLetterFromDisk(id: string): Promise<void> {
   const stored = await getLetter(id).catch(() => undefined);
   if (!stored) return;

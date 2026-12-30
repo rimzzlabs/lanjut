@@ -23,7 +23,7 @@ export function EditorPaper(props: { resume: Resume }) {
   const { resume } = props;
   // In the code mode, the text is the only writer.
   const inForms = useEditorMode() === "form";
-  const editable = usePageEditable("resume", resume.id) && inForms;
+  const editable = usePageEditable(resume.id) && inForms;
   const text = usePageText({ document: resume, editable });
   const { session, field } = text;
   // A list needs no held line: its empty value has a control of its own.

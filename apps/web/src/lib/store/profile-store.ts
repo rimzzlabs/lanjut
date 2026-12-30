@@ -21,7 +21,6 @@ import {
   deleteProfileAnnounced,
   putProfileAnnounced,
 } from "./announced-writes";
-import { useLetterStore } from "./letter-store";
 import { useResumeStore } from "./resume-store";
 
 type ProfileStatus = "idle" | "loading" | "ready" | "error";
@@ -63,14 +62,15 @@ interface ProfileStoreState {
    * Save profiles from a backup file as they are, edit times included,
    * except those where this device's copy is kept, then make `activeId` the
    * active one. The guest is saved first, as when adding a profile, unless it
-   * was never saved, holds nothing, and owns no document: then it goes.
+   * was never saved, holds nothing, and owns no résumé: then it goes.
    */
   importProfiles: (
     imports: ReadonlyArray<ProfileImport>,
     activeId: string,
   ) => Promise<void>;
+  /** Delete a profile after its résumés move to `targetId`. */
   /**
-   * Delete profiles after moving all that they own to `targetId`. At least one
+   * Delete profiles after moving their résumés to `targetId`. At least one
    * profile stays. A deleted active profile hands over to the next one.
    */
   removeProfiles: (
@@ -84,48 +84,6 @@ interface ProfileStoreState {
 export interface ProfileImport {
   profile: Profile;
   keepLocal: boolean;
-}
-
-/** The lists of résumés and letters, read from disk when they were not yet. */
-async function readyDocuments() {
-  const resumes = useResumeStore.getState();
-  const letters = useLetterStore.getState();
-  await Promise.all([
-    resumes.indexStatus === "ready" ? undefined : resumes.hydrateIndex(),
-    letters.indexStatus === "ready" ? undefined : letters.hydrateIndex(),
-  ]);
-  return {
-    resumes: useResumeStore.getState().index,
-    letters: useLetterStore.getState().index,
-  };
-}
-
-interface OwnedEntry {
-  id: string;
-  profileId?: string;
-}
-
-function idsOf(
-  entries: ReadonlyArray<OwnedEntry>,
-  isWanted: (entry: OwnedEntry) => boolean,
-): ReadonlyArray<string> {
-  return pipe(
-    entries,
-    A.filter(isWanted),
-    A.map((entry) => entry.id),
-  );
-}
-
-async function moveDocuments(
-  ids: Record<"resumes" | "letters", ReadonlyArray<string>>,
-  profileId: string,
-): Promise<void> {
-  if (!A.isEmpty(ids.resumes)) {
-    await useResumeStore.getState().moveToProfile(ids.resumes, profileId);
-  }
-  if (!A.isEmpty(ids.letters)) {
-    await useLetterStore.getState().moveToProfile(ids.letters, profileId);
-  }
 }
 
 const GUEST = createGuestProfile();
@@ -216,34 +174,39 @@ export const useProfileStore = create<ProfileStoreState>()((set, get) => ({
   },
 
   async importProfiles(imports, activeId) {
-    // A document with no known profile belongs to the oldest one. An imported
-    // profile can be older, so pin those documents where they show now first.
-    const documents = await readyDocuments();
-    const isUnowned = (entry: OwnedEntry) =>
-      !A.some(get().profiles, (item) => item.id === entry.profileId);
-    const unowned = {
-      resumes: idsOf(documents.resumes, isUnowned),
-      letters: idsOf(documents.letters, isUnowned),
-    };
+    // A résumé with no known profile belongs to the oldest one. An imported
+    // profile can be older, so pin those résumés where they show now first.
+    const resumes = useResumeStore.getState();
+    if (resumes.indexStatus !== "ready") await resumes.hydrateIndex();
+    const index = useResumeStore.getState().index;
+    const known = (id: string | undefined) =>
+      A.some(get().profiles, (item) => item.id === id);
+    const unowned = pipe(
+      index,
+      A.reject((entry) => known(entry.profileId)),
+      A.map((entry) => entry.id),
+    );
     const importedIds = A.map(imports, (item) => item.profile.id);
     const guest = A.filter(
       get().profiles,
       (item) =>
         item.id === GUEST_PROFILE_ID && !A.includes(importedIds, item.id),
     );
-    const isOfGuest = (entry: OwnedEntry) =>
-      resolveResumeProfileId(entry.profileId, get().profiles) ===
-      GUEST_PROFILE_ID;
-    const guestOwnsDocuments =
-      A.some(documents.resumes, isOfGuest) ||
-      A.some(documents.letters, isOfGuest);
+    const guestOwnsResumes = A.some(
+      index,
+      (entry) =>
+        resolveResumeProfileId(entry.profileId, get().profiles) ===
+        GUEST_PROFILE_ID,
+    );
     // The guest of a new device: nothing to keep, so a restore replaces it.
     const dropGuest =
       !A.isEmpty(guest) &&
-      !guestOwnsDocuments &&
+      !guestOwnsResumes &&
       A.every(guest, (item) => revisionOf(item) === 0 && isProfileEmpty(item));
-    if (!dropGuest) {
-      await moveDocuments(unowned, firstId(get().profiles));
+    if (!A.isEmpty(unowned) && !dropGuest) {
+      await useResumeStore
+        .getState()
+        .moveToProfile(unowned, firstId(get().profiles));
     }
     if (dropGuest) {
       set((state) => ({
@@ -331,16 +294,16 @@ export const useProfileStore = create<ProfileStoreState>()((set, get) => ({
     const { profiles } = get();
     const kept = A.reject(profiles, (item) => A.includes(ids, item.id));
     if (A.isEmpty(ids) || A.isEmpty(kept) || A.includes(ids, targetId)) return;
-    const documents = await readyDocuments();
-    const isOwned = (entry: OwnedEntry) =>
-      A.includes(ids, resolveResumeProfileId(entry.profileId, profiles));
-    await moveDocuments(
-      {
-        resumes: idsOf(documents.resumes, isOwned),
-        letters: idsOf(documents.letters, isOwned),
-      },
-      targetId,
+    const resumes = useResumeStore.getState();
+    if (resumes.indexStatus !== "ready") await resumes.hydrateIndex();
+    const owned = pipe(
+      useResumeStore.getState().index,
+      A.filter((entry) =>
+        A.includes(ids, resolveResumeProfileId(entry.profileId, profiles)),
+      ),
+      A.map((entry) => entry.id),
     );
+    await useResumeStore.getState().moveToProfile(owned, targetId);
     await Promise.all(
       A.map(ids, (id) => moveApplicationsToProfile(id, targetId)),
     );

@@ -22,7 +22,7 @@ export function useApplyTemplate() {
     templateId: TemplateId,
     look?: PresetLook,
   ) {
-    await guardSwitch({ kind: "resume", id }, async () => {
+    await guardSwitch({ id, letters: false }, async () => {
       if ((await openResume(id)) !== "ready") return;
       updateOpen((resume) => {
         if (!look && resume.templateId === templateId) return resume;

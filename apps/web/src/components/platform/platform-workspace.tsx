@@ -5,7 +5,6 @@ import { PlatformLibraryTour } from "./platform-library-tour";
 import { PlatformPageScroll } from "./platform-page-scroll";
 import { PlatformResumeCreateSheet } from "./platform-resume-create/platform-resume-create-sheet";
 import { PlatformResumeUnreadableNotice } from "./platform-resume-unreadable-notice";
-import { PlatformWorkspaceViews } from "./platform-workspace-views";
 
 /**
  * The résumé library: the workspace when no résumé is open. Its controls sit
@@ -22,7 +21,6 @@ export function PlatformWorkspace() {
       {/* The page names itself for screen readers only: the sidebar and the
           breadcrumb already say where the person is. */}
       <h1 className="sr-only">{t("myResume")}</h1>
-      <PlatformWorkspaceViews />
       <PlatformResumeUnreadableNotice />
       <PlatformLibrary />
       <PlatformLibraryTour />

@@ -7,11 +7,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@lanjut/ui/components/select";
-import { A } from "@mobily/ts-belt";
+import { A, D } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
-import { useOpenDocument, useOpenState } from "@/hooks/use-open-document";
 import { FONT_LABELS, FONTS, type FontCategory } from "@/lib/fonts";
-import { withoutKeys } from "./styling-values";
+import { useResumeStore } from "@/lib/store";
 
 const CATEGORIES: FontCategory[] = ["sans", "serif", "mono"];
 const GROUP_KEY = {
@@ -24,9 +23,9 @@ const GROUP_KEY = {
 const TEMPLATE_DEFAULT = "template-default";
 
 export function EditorStylingFont() {
-  const hasOpen = useOpenState((state) => state.open !== null);
-  const font = useOpenState((state) => state.open?.font ?? TEMPLATE_DEFAULT);
-  const { update } = useOpenDocument();
+  const hasOpen = useResumeStore((state) => state.open !== null);
+  const font = useResumeStore((state) => state.open?.font ?? TEMPLATE_DEFAULT);
+  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.layout");
 
   if (!hasOpen) return null;
@@ -40,9 +39,9 @@ export function EditorStylingFont() {
 
   const onValueChange = (value: string | null) => {
     if (!value) return;
-    update((document) => {
-      if (value === TEMPLATE_DEFAULT) return withoutKeys(document, ["font"]);
-      return { ...document, font: value };
+    updateOpen((resume) => {
+      if (value === TEMPLATE_DEFAULT) return D.deleteKey(resume, "font");
+      return { ...resume, font: value };
     });
   };
 

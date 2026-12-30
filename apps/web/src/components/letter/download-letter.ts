@@ -1,4 +1,4 @@
-import type { CoverLetter } from "@lanjut/resume/letter/letter";
+import type { ResolvedLetter } from "@lanjut/resume/letter/resolve-letter";
 import { resolveTemplateId, type TemplateId } from "@lanjut/resume/templates";
 import { safeFileName, triggerDownload } from "../editor/download-file";
 import { runPdfJobInWorker } from "../editor/pdf-worker/pdf-worker-client";
@@ -7,7 +7,7 @@ import type { LetterPreview } from "./letter-preview";
 import { letterToPreview } from "./letter-to-preview";
 
 export interface LetterExportRequest {
-  letter: CoverLetter;
+  letter: ResolvedLetter;
   format: LetterFormat;
   /** Without the file extension. */
   fileName: string;

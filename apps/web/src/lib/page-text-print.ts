@@ -1,5 +1,5 @@
 import { emptyRichTextValue } from "@lanjut/resume";
-import type { CoverLetter } from "@lanjut/resume/letter/letter";
+import type { ResolvedLetter } from "@lanjut/resume/letter/resolve-letter";
 import { A, O, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import type { PageDocument } from "./page-document";
@@ -152,9 +152,9 @@ export function withHeldLines<T extends PageDocument>(
  * the person has it open.
  */
 export function withHeldLetter(
-  letter: CoverLetter,
+  letter: ResolvedLetter,
   address: PageTextAddress,
-): CoverLetter {
+): ResolvedLetter {
   const isBody = address.kind === "letter" && address.field === "body";
   if (isBody && isTextEmpty(letter.body)) return letter;
   return withHeldLines(letter, address);

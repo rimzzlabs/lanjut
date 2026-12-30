@@ -1,12 +1,13 @@
-import { createApplication, createProfile, SEED_RESUME } from "@lanjut/resume";
+import { type Resume, SEED_RESUME } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
 import type { CoverLetter } from "@lanjut/resume/letter/letter";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-// The stored letters, in place of IndexedDB. A write follows the revision
-// rule of `writeRevised`, and can be made to fail or to wait.
+// The stored letters and résumés, in place of IndexedDB. A write follows the
+// revision rule of `writeRevised`, and can be made to fail or to wait.
 const disk = vi.hoisted(() => ({
   letters: new Map<string, unknown>(),
+  resumes: new Map<string, unknown>(),
   failing: false,
   gate: Promise.resolve() as Promise<void>,
 }));
@@ -28,6 +29,10 @@ vi.mock("@lanjut/resume/db", async () => {
     ) => {
       await disk.gate;
       if (disk.failing) throw new Error("full");
+      if (!disk.resumes.has(value.resumeId)) {
+        const { R } = await import("@mobily/ts-belt");
+        return R.makeError("deleted");
+      }
       return writeRevised({
         store: {
           get: async (key: string) => disk.letters.get(key) as CoverLetter,
@@ -39,6 +44,24 @@ vi.mock("@lanjut/resume/db", async () => {
       });
     },
     deleteLetter: async (id: string) => disk.letters.delete(id),
+    getResume: async (id: string) => disk.resumes.get(id),
+    putResume: async (value: Resume) => {
+      const { R } = await import("@mobily/ts-belt");
+      const written = { ...value, revision: (value.revision ?? 0) + 1 };
+      disk.resumes.set(value.id, written);
+      return R.makeOk(written);
+    },
+    deleteResume: async (id: string) => {
+      const letters = ([...disk.letters.values()] as CoverLetter[]).filter(
+        (letter) => letter.resumeId === id,
+      );
+      for (const letter of letters) disk.letters.delete(letter.id);
+      disk.resumes.delete(id);
+      return letters;
+    },
+    getActiveProfileId: async () => null,
+    setLastOpenedResumeId: async () => undefined,
+    putLeftovers: async () => undefined,
   };
 });
 
@@ -49,20 +72,19 @@ const windows = await import("@/lib/store/letter-store-windows");
 const { useLetterSaveStatusStore, useSaveStatusStore } = await import(
   "@/lib/store/save-status-store"
 );
-const { linkLetter } = await import("@/lib/store/new-letter");
-const { useApplicationStore } = await import("@/lib/store/application-store");
+const { useResumeStore } = await import("@/lib/store/resume-store");
+const { releaseOpenResume } = await import("@/lib/store/resume-store-windows");
+const { LETTER_DOCUMENT, letterDocumentStore } = await import(
+  "@/lib/store/letter-document"
+);
 const { editLockKey } = await import("@/lib/edit-lock");
 const { useEditLockStore } = await import("@/lib/store/edit-lock-store");
 
-const stored = (id: string): CoverLetter => ({
-  ...createLetter({
-    title: id,
-    date: "2026-12-30",
-    profile: createProfile("Work", "p-1"),
-    language: "en",
-    resume: SEED_RESUME,
-  }),
+const resume = (id: string): Resume => ({ ...SEED_RESUME, id, revision: 1 });
+const stored = (id: string, resumeId = "r"): CoverLetter => ({
+  ...createLetter({ resumeId, date: "2026-12-30" }),
   id,
+  title: id,
   revision: 1,
 });
 const store = () => useLetterStore.getState();
@@ -74,12 +96,14 @@ const setSubject = (subject: string) =>
 beforeEach(async () => {
   vi.useRealTimers();
   releaseOpenLetter();
+  releaseOpenResume();
   useEditLockStore.setState({ statuses: {} });
   disk.letters = new Map(["a", "b"].map((id) => [id, stored(id)]));
+  disk.resumes = new Map(["r", "r-2"].map((id) => [id, resume(id)]));
   disk.failing = false;
   disk.gate = Promise.resolve();
   await store().hydrateIndex();
-  await store().openLetter("a");
+  await store().openLetter("a", "r");
 });
 
 describe("editing a letter", () => {
@@ -96,25 +120,25 @@ describe("editing a letter", () => {
     setSubject("N");
     setSubject("New");
     store().undo();
-    expect(store().open?.subject).toBe("");
+    expect(store().open?.subject).toBeUndefined();
     expect(store().canUndo).toBe(false);
     store().redo();
     expect(store().open?.subject).toBe("New");
   });
 
-  it("refuses an edit while another window edits the letter", () => {
+  it("refuses an edit while another window edits its résumé", () => {
     useEditLockStore.setState({
-      statuses: { [editLockKey("letter", "a")]: "frozen" },
+      statuses: { [editLockKey("resume", "r")]: "frozen" },
     });
     setSubject("New");
-    expect(store().open?.subject).toBe("");
+    expect(store().open?.subject).toBeUndefined();
   });
 });
 
 describe("opening another letter", () => {
   it("saves the first one before the second opens", async () => {
     setSubject("New");
-    expect(await store().openLetter("b")).toBe("ready");
+    expect(await store().openLetter("b", "r")).toBe("ready");
     expect(onDisk("a").subject).toBe("New");
     expect(store().open?.id).toBe("b");
     expect(store().canUndo).toBe(false);
@@ -123,13 +147,18 @@ describe("opening another letter", () => {
   it("keeps the first one open when its save fails", async () => {
     disk.failing = true;
     setSubject("New");
-    expect(await store().openLetter("b")).toBe("blocked");
+    expect(await store().openLetter("b", "r")).toBe("blocked");
     expect(store().open).toMatchObject({ id: "a", subject: "New" });
     expect(status()).toBe("failed");
   });
 
+  it("does not open a letter under another résumé", async () => {
+    expect(await store().openLetter("b", "r-2")).toBe("missing");
+    expect(store().open).toBeNull();
+  });
+
   it("says that a letter is missing", async () => {
-    expect(await store().openLetter("gone")).toBe("missing");
+    expect(await store().openLetter("gone", "r")).toBe("missing");
     expect(store().openStatus).toBe("missing");
   });
 });
@@ -166,13 +195,13 @@ describe("another window", () => {
   });
 });
 
-describe("the library of letters", () => {
+describe("the letters of a résumé", () => {
   it("deletes a letter and puts it back", async () => {
     setSubject("New");
     const removed = await store().removeLetter("a");
     expect(disk.letters.has("a")).toBe(false);
     expect(store().open).toBeNull();
-    if (removed) await store().restoreLetter(removed);
+    if (removed) await store().restoreLetters([removed]);
     expect(onDisk("a").subject).toBe("New");
   });
 
@@ -198,16 +227,6 @@ describe("the library of letters", () => {
     expect(await store().renameLetter("b", "New name")).toBe(false);
   });
 
-  it("moves letters to another profile and keeps their edit time", async () => {
-    const before = onDisk("b").updatedAt;
-    setSubject("New");
-    await store().moveToProfile(["a", "b"], "p-2");
-    expect(onDisk("a").profileId).toBe("p-2");
-    expect(onDisk("b")).toMatchObject({ profileId: "p-2", updatedAt: before });
-    store().undo();
-    expect(store().open?.profileId).toBe("p-2");
-  });
-
   it("reports a restore that left a letter out", async () => {
     await store().importLetters([stored("c")]);
     expect(disk.letters.has("c")).toBe(true);
@@ -216,30 +235,133 @@ describe("the library of letters", () => {
   });
 });
 
-describe("the letter of a job", () => {
-  const job = { ...createApplication("p-1"), company: "Northwind" };
-
-  it("links the first letter, and keeps it when a second one comes", async () => {
-    const save = vi.fn(async () => undefined as never);
-    useApplicationStore.setState({ save });
-    disk.letters.set("a", stored("a"));
-    await useLetterStore.getState().hydrateIndex();
-
-    await linkLetter(job, "a");
-    expect(save).toHaveBeenCalledWith(
-      expect.objectContaining({ letterId: "a" }),
-      0,
-    );
-    await linkLetter({ ...job, letterId: "a" }, "b");
-    expect(save).toHaveBeenCalledTimes(1);
+describe("a new letter", () => {
+  it("starts blank under its résumé", async () => {
+    const letter = await store().createLetter({ resumeId: "r" });
+    expect(letter).toMatchObject({ resumeId: "r", title: "" });
+    expect(store().index.map((entry) => entry.id)).toContain(letter?.id);
+    expect(onDisk(letter?.id ?? "")).toBeDefined();
   });
 
-  it("takes a new letter when the linked one was deleted", async () => {
-    const save = vi.fn(async () => undefined as never);
-    useApplicationStore.setState({ save });
-    await useLetterStore.getState().hydrateIndex();
+  it("says that it did not land", async () => {
+    disk.failing = true;
+    expect(await store().createLetter({ resumeId: "r" })).toBeNull();
+    disk.failing = false;
+    expect(await store().createLetter({ resumeId: "gone" })).toBeNull();
+    expect(store().index).toHaveLength(2);
+  });
 
-    await linkLetter({ ...job, letterId: "gone" }, "b");
-    expect(save).toHaveBeenCalledTimes(1);
+  it("copies the text on screen for another company, and not the job", async () => {
+    store().updateOpen((letter) => ({
+      ...letter,
+      title: "Northwind",
+      subject: "Platform engineer at Northwind",
+      greeting: "Dear Northwind team",
+      recipient: { ...letter.recipient, company: "Northwind" },
+      closing: "Warm regards",
+    }));
+    const source = store().open;
+    const copy = await store().duplicateForCompany("a");
+    expect(copy).toMatchObject({
+      resumeId: "r",
+      title: "",
+      recipient: { name: "", role: "", company: "", address: "" },
+      closing: "Warm regards",
+    });
+    expect(JSON.stringify(copy)).not.toContain("Northwind");
+    expect(store().open).toBe(source);
+  });
+});
+
+describe("the letter on the look of its résumé", () => {
+  const shown = () => letterDocumentStore.getState();
+  const editResume = (change: Partial<Resume>) =>
+    useResumeStore.getState().updateOpen((open) => ({ ...open, ...change }));
+
+  beforeEach(async () => {
+    await useResumeStore.getState().openResume("r");
+    await store().openLetter("a", "r");
+  });
+
+  it("follows the header, the look, and the language at once", () => {
+    const listener = vi.fn();
+    const stop = letterDocumentStore.subscribe(listener);
+    editResume({
+      templateId: "ketat",
+      language: "fr",
+      header: {
+        ...SEED_RESUME.header,
+        fields: {
+          ...SEED_RESUME.header.fields,
+          firstName: { kind: "plain", value: "Ana" },
+          lastName: { kind: "plain", value: "Lima" },
+        },
+      },
+    });
+    expect(listener).toHaveBeenCalled();
+    expect(shown().open).toMatchObject({
+      templateId: "ketat",
+      language: "fr",
+      signature: "Ana Lima",
+    });
+    expect(shown().open?.greeting).not.toBe("Dear Hiring Manager,");
+    // The stored letter holds none of it.
+    expect(store().open).toEqual(onDisk("a"));
+    stop();
+  });
+
+  it("keeps the words of the person when the language changes", () => {
+    const address = { kind: "letter", field: "greeting" } as const;
+    LETTER_DOCUMENT.writeText({ address, value: "Dear Alex" });
+    editResume({ language: "de" });
+    expect(shown().open?.greeting).toBe("Dear Alex");
+  });
+
+  it("gives the same object until something changes", () => {
+    expect(shown()).toBe(shown());
+    expect(shown().open).toBe(shown().open);
+  });
+
+  it("shows nothing under another résumé", async () => {
+    await useResumeStore.getState().openResume("r-2");
+    expect(shown().open).toBeNull();
+  });
+});
+
+describe("deleting a résumé", () => {
+  beforeEach(async () => {
+    disk.letters.set("other", stored("other", "r-2"));
+    await store().hydrateIndex();
+    await useResumeStore.getState().openResume("r");
+    await store().openLetter("a", "r");
+  });
+
+  it("deletes its letters, and the undo brings them all back", async () => {
+    setSubject("New");
+    const removed = await useResumeStore.getState().removeResume("r");
+    expect([...disk.letters.keys()]).toEqual(["other"]);
+    expect(store().index.map((entry) => entry.id)).toEqual(["other"]);
+    expect(store().open).toBeNull();
+    if (removed) await useResumeStore.getState().restoreResume(removed);
+    expect(disk.resumes.has("r")).toBe(true);
+    expect(onDisk("a").subject).toBe("New");
+    expect(onDisk("b").resumeId).toBe("r");
+    expect(store().index).toHaveLength(3);
+  });
+
+  it("brings back an edit that could not be saved", async () => {
+    disk.failing = true;
+    setSubject("New");
+    await store().flush();
+    const removed = await useResumeStore.getState().removeResume("r");
+    disk.failing = false;
+    if (removed) await useResumeStore.getState().restoreResume(removed);
+    expect(onDisk("a").subject).toBe("New");
+  });
+
+  it("does not copy the letters with a copy of the résumé", async () => {
+    const copy = await useResumeStore.getState().duplicateResume("r", "Copy");
+    expect(copy).toBeDefined();
+    expect(disk.letters.size).toBe(3);
   });
 });

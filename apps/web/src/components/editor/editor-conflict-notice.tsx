@@ -4,7 +4,15 @@ import { ConflictDialog } from "@/components/shared/conflict-dialog";
 import { useRouter } from "@/i18n/navigation";
 import { hrefAfterLeaving } from "@/lib/resume-tab-actions";
 import { editorHref } from "@/lib/routes";
-import { useResumeStore, useSaveStatusStore } from "@/lib/store";
+import {
+  useLetterStore,
+  useResumeStore,
+  useSaveStatusStore,
+} from "@/lib/store";
+import {
+  closeOpenLetter,
+  restoreLetterOf,
+} from "@/lib/store/letter-store-windows";
 import {
   closeOpenResume,
   discardOpenResume,
@@ -39,11 +47,19 @@ export function EditorConflictNotice() {
     await dropped;
   }
 
+  async function restore() {
+    const open = useResumeStore.getState().open;
+    await restoreOpenResume();
+    if (open) await restoreLetterOf(open.id);
+  }
+
   // Another window deleted it, so its tab goes too.
   async function close() {
     const open = useResumeStore.getState().open;
     if (!open) return;
     const next = hrefAfterLeaving(open.id);
+    // Its letters went with it.
+    if (useLetterStore.getState().open?.resumeId === open.id) closeOpenLetter();
     closeOpenResume();
     await router.replace(next);
   }
@@ -54,7 +70,7 @@ export function EditorConflictNotice() {
       item="resume"
       onKeepOther={() => void reloadOpenResume()}
       onSaveCopy={() => void saveCopy()}
-      onRestore={() => void restoreOpenResume()}
+      onRestore={() => void restore()}
       onClose={() => void close()}
     />
   );

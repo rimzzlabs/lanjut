@@ -1,6 +1,7 @@
 import { RECIPIENT_FIELDS } from "@lanjut/resume/letter/letter";
 import { LETTER_LABELS } from "@lanjut/resume/letter/letter-labels";
 import { PROSE_FEATURES } from "@lanjut/resume/schema-registry";
+import { Button } from "@lanjut/ui/components/button";
 import { Field, FieldGroup, FieldLabel } from "@lanjut/ui/components/field";
 import {
   EnvelopeSimpleOpenIcon,
@@ -10,16 +11,14 @@ import {
 import { useId } from "react";
 import { useTranslations } from "use-intl";
 import { EditorPanelSection } from "@/components/editor/editor-panel-section";
-import { EditorSectionPersonalPhoto } from "@/components/editor/editor-sections/ed-section-personal/ed-section-personal-photo";
-import { labelsOfLinks } from "@/components/editor/editor-sections/resume-form-adapter-profile";
 import { RECIPIENT_LABELS } from "@/components/editor/page-text/use-page-text-label";
 import { RichTextField } from "@/components/editor/rich-text/rich-text-field";
-import { HeaderLinksField } from "@/components/shared/header-links-field";
-import { PhoneNumberInput } from "@/components/shared/phone-number-input";
 import { useOpenDocument } from "@/hooks/use-open-document";
-import { useLetterStore } from "@/lib/store";
+import { useOpenLetter } from "@/hooks/use-open-letter";
+import { Link } from "@/i18n/navigation";
+import { editorHref } from "@/lib/routes";
 import { LetterDateField } from "./letter-date-field";
-import { LetterTextField, useLetterText } from "./letter-text-field";
+import { LetterTextField } from "./letter-text-field";
 
 /** Every text of the letter as a labelled input, in the order of the page. */
 export function LetterFields() {
@@ -77,17 +76,35 @@ export function LetterFields() {
         title={t("from")}
         description={t("fromHint")}
       >
-        <LetterHeaderFields />
+        <LetterResumeLink />
       </EditorPanelSection>
     </div>
+  );
+}
+
+/** The header and the look belong to the résumé, so the person edits them there. */
+function LetterResumeLink() {
+  const t = useTranslations("letter.panel");
+  const resumeId = useOpenLetter((letter) => letter?.resumeId);
+
+  if (!resumeId) return null;
+  return (
+    <Button
+      variant="outline"
+      nativeButton={false}
+      className="w-full"
+      render={<Link href={editorHref(resumeId)} />}
+    >
+      {t("editResume")}
+    </Button>
   );
 }
 
 function LetterBodyField() {
   const id = useId();
   const t = useTranslations("letter");
-  const body = useLetterStore((state) => state.open?.body);
-  const language = useLetterStore((state) => state.open?.language);
+  const body = useOpenLetter((letter) => letter?.body);
+  const language = useOpenLetter((letter) => letter?.language);
   const { writeText } = useOpenDocument();
 
   if (!body || !language) return null;
@@ -113,61 +130,5 @@ function LetterBodyField() {
         </ul>
       </div>
     </Field>
-  );
-}
-
-function LetterHeaderFields() {
-  const t = useTranslations("editor.personal");
-  const { update } = useOpenDocument();
-  const links = useLetterStore((state) => state.open?.header.links);
-  const phoneId = useId();
-  const [phone, setPhone] = useLetterText({ kind: "header", field: "phone" });
-
-  return (
-    <FieldGroup className="gap-4">
-      <EditorSectionPersonalPhoto />
-      <div className="grid grid-cols-2 gap-3">
-        <LetterTextField
-          address={{ kind: "header", field: "firstName" }}
-          label={t("firstName")}
-        />
-        <LetterTextField
-          address={{ kind: "header", field: "lastName" }}
-          label={t("lastName")}
-        />
-      </div>
-      <LetterTextField
-        address={{ kind: "header", field: "jobTitle" }}
-        label={t("jobTitle")}
-      />
-      <LetterTextField
-        address={{ kind: "header", field: "email" }}
-        label={t("email")}
-      />
-      <Field>
-        <FieldLabel htmlFor={phoneId}>{t("phone")}</FieldLabel>
-        <PhoneNumberInput id={phoneId} value={phone} onChange={setPhone} />
-      </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <LetterTextField
-          address={{ kind: "header", field: "city" }}
-          label={t("cityState")}
-        />
-        <LetterTextField
-          address={{ kind: "header", field: "country" }}
-          label={t("country")}
-        />
-      </div>
-      <HeaderLinksField
-        value={links ?? []}
-        onChange={(next) =>
-          update((document) => ({
-            ...document,
-            contactLabels: labelsOfLinks(document.contactLabels, next),
-            header: { ...document.header, links: next },
-          }))
-        }
-      />
-    </FieldGroup>
   );
 }

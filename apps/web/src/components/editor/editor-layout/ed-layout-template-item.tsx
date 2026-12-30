@@ -1,13 +1,13 @@
 import type { TemplateSummary } from "@lanjut/resume/templates";
 import { RadioCard } from "@lanjut/ui/components/radio-card";
 import { CheckIcon } from "@phosphor-icons/react";
-import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
+import type { ResumePreview } from "../resume-preview";
+import { ResumeThumbnail } from "../resume-thumbnail";
 
 interface EditorLayoutTemplateItemProps {
   template: TemplateSummary;
-  /** The first page of the document in this template. */
-  thumbnail: ReactNode;
+  preview: ResumePreview;
 }
 
 export function EditorLayoutTemplateItem(props: EditorLayoutTemplateItemProps) {
@@ -24,7 +24,10 @@ export function EditorLayoutTemplateItem(props: EditorLayoutTemplateItemProps) {
         className="pointer-events-none relative aspect-square overflow-hidden border-b bg-muted/50"
       >
         <div className="absolute inset-x-2 top-2 overflow-hidden rounded-lg bg-white shadow-md ring-1 ring-black/5">
-          {props.thumbnail}
+          <ResumeThumbnail
+            resume={props.preview}
+            template={props.template.id}
+          />
         </div>
       </div>
 

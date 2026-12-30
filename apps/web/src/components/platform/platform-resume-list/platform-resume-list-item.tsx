@@ -1,5 +1,6 @@
 import type { ResumeIndexEntry } from "@lanjut/resume";
 import { useResumeDocument } from "@/hooks/use-resume-document";
+import { useResumeLetters } from "@/hooks/use-resume-letters";
 import { Link } from "@/i18n/navigation";
 import { editorHref } from "@/lib/routes";
 import { TruncatedLabel } from "../../shared/truncated-label";
@@ -24,6 +25,7 @@ interface PlatformResumeListItemProps {
 export function PlatformResumeListItem(props: PlatformResumeListItemProps) {
   const { resume } = props;
   const document = useResumeDocument(resume.id, resume.updatedAt);
+  const { length: letters } = useResumeLetters(resume.id);
 
   return (
     <div className="relative flex items-center gap-4 rounded-xl p-2 pr-3 transition-colors duration-(--motion-2) hover:bg-muted/60 has-focus-visible:bg-muted/60 has-focus-visible:outline-2 has-focus-visible:outline-ring">
@@ -43,7 +45,11 @@ export function PlatformResumeListItem(props: PlatformResumeListItemProps) {
           </h3>
           {props.latest && <PlatformResumeLatestLabel />}
         </div>
-        <PlatformResumeMeta resume={resume} document={document} />
+        <PlatformResumeMeta
+          resume={resume}
+          document={document}
+          letters={letters}
+        />
       </div>
 
       <div className="w-32 shrink-0 max-md:hidden">

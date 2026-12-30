@@ -50,14 +50,11 @@ function application(id: string, profileId: string): Application {
   };
 }
 
-function letter(id: string, resume: Resume, owner: Profile): CoverLetter {
+function letter(id: string, resumeId: string): CoverLetter {
   return {
     ...createLetter({
-      title: "Northwind",
+      resumeId,
       date: "2026-12-30",
-      profile: owner,
-      language: resume.language,
-      resume,
       application: { company: "Northwind", role: "Platform engineer" },
     }),
     id,
@@ -78,7 +75,7 @@ const BACKUPS: ReadonlyArray<ProfileBackup> = [
       owned(withPhoto(SEED_RESUME), "r-en", "p-work"),
       owned(SEED_RESUME_ID, "r-id", "p-work"),
     ],
-    letters: [letter("l-1", withPhoto(SEED_RESUME), profile("p-work", "Work"))],
+    letters: [letter("l-1", "r-en"), letter("l-2", "r-id")],
     applications: [
       withStage(application("a-1", "p-work"), "interview", AT),
       application("a-2", "p-work"),
@@ -94,7 +91,11 @@ const BACKUPS: ReadonlyArray<ProfileBackup> = [
 
 function v1File(): string {
   const file = JSON.parse(profileBackupToJson(A.take(BACKUPS, 1), AT));
-  const { resumes, letters: _, applications: __, ...first } = file.profiles[0];
+  const {
+    resumes,
+    applications: _,
+    ...first
+  } = JSON.parse(olderFile(1, [])).profiles[0];
   return JSON.stringify({
     format: file.format,
     version: 1,
@@ -105,15 +106,22 @@ function v1File(): string {
   });
 }
 
-/** The file as an older version wrote it, without the lists it had no name for. */
+type Item = Record<string, unknown>;
+
+/** The file as an older version wrote it, with no letters under a résumé. */
 function olderFile(version: number, missing: ReadonlyArray<string>): string {
   const file = JSON.parse(profileBackupToJson(BACKUPS, AT));
   return JSON.stringify({
     ...file,
     version,
     profiles: A.map(
-      file.profiles as ReadonlyArray<Record<string, unknown>>,
-      (item) => D.deleteKeys(item, missing),
+      file.profiles as ReadonlyArray<Item & { resumes: ReadonlyArray<Item> }>,
+      (item) => ({
+        ...D.deleteKeys(item, missing),
+        resumes: A.map(item.resumes, (resume) =>
+          D.deleteKey(resume, "letters"),
+        ),
+      }),
     ),
   });
 }
@@ -194,15 +202,15 @@ export function runBackupChecks(): ReadonlyArray<string> {
   return A.flat([
     roundTrip,
     photos,
-    shapeFailure("the written file", json, "p-work:2:1:2,p-fr:1:0:0"),
+    shapeFailure("the written file", json, "p-work:2:2:2,p-fr:1:0:0"),
     shapeFailure(
       "a version 3 file",
-      olderFile(3, ["letters"]),
+      olderFile(3, []),
       "p-work:2:0:2,p-fr:1:0:0",
     ),
     shapeFailure(
       "a version 2 file",
-      olderFile(2, ["letters", "applications"]),
+      olderFile(2, ["applications"]),
       "p-work:2:0:0,p-fr:1:0:0",
     ),
     shapeFailure("a version 1 file", v1File(), "p-work:2:0:0"),

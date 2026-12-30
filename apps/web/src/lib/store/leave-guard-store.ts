@@ -1,7 +1,9 @@
+import { letterIndexEntry, letterName } from "@lanjut/resume/letter/letter";
 import { A, O } from "@mobily/ts-belt";
 import { create } from "zustand";
 import { isItemShown } from "../edit-lock";
 import type { DocumentRef } from "../routes";
+import { isLetterShown } from "../shown-letter";
 import { leaveStep, type OpenWork } from "../unsaved-work";
 import {
   codeReadSettled,
@@ -25,11 +27,15 @@ import {
   useSaveStatusStore,
 } from "./save-status-store";
 
-type DocumentKind = DocumentRef["kind"];
+type DocumentKind = "resume" | "letter";
 
 /** What the guard needs to know of the open document of one kind. */
 interface GuardedDocument {
   open: () => { id: string; title: string } | null;
+  /** Whether a view of it is on screen, so its conflict dialog can speak. */
+  isShown: (id: string) => boolean;
+  /** Its id in an address of the editor. */
+  idIn: (to: DocumentRef) => string | undefined;
   status: () => SaveStatus;
   hasUnappliedCode: () => boolean;
   /** Saves the open work as far as it can be saved. */
@@ -38,9 +44,19 @@ interface GuardedDocument {
   discard: () => Promise<void>;
 }
 
+/** The open letter, by the name that the lists show. */
+function openLetter() {
+  const { open } = useLetterStore.getState();
+  if (!open) return null;
+  const name = letterName(letterIndexEntry(open));
+  return { id: open.id, title: O.getWithDefault(name, "") };
+}
+
 const DOCUMENTS: Record<DocumentKind, GuardedDocument> = {
   resume: {
     open: () => useResumeStore.getState().open,
+    isShown: (id) => isItemShown("resume", id),
+    idIn: (to) => to.id,
     status: () => useSaveStatusStore.getState().status,
     hasUnappliedCode,
     async settle() {
@@ -53,7 +69,9 @@ const DOCUMENTS: Record<DocumentKind, GuardedDocument> = {
     },
   },
   letter: {
-    open: () => useLetterStore.getState().open,
+    open: openLetter,
+    isShown: isLetterShown,
+    idIn: (to) => to.letterId,
     status: () => useLetterSaveStatusStore.getState().status,
     hasUnappliedCode: () => false,
     settle: letterPersistence.settle,
@@ -100,7 +118,7 @@ export function readOpenWork(kind: DocumentKind): OpenWork {
   return {
     status: document.status(),
     unappliedCode: document.hasUnappliedCode(),
-    shown: isItemShown(kind, open.id),
+    shown: document.isShown(open.id),
   };
 }
 
@@ -120,11 +138,15 @@ function ask(request: Omit<LeaveRequest, "title">) {
 
 const KINDS: ReadonlyArray<DocumentKind> = ["resume", "letter"];
 
-/** The open documents that a move to this place leaves. A page leaves both. */
+/**
+ * The open documents that a move to this place leaves. A page leaves both. A
+ * move between a résumé and its letters leaves the letter only.
+ */
 function leftBehind(to: DocumentRef | undefined): ReadonlyArray<DocumentKind> {
   return A.filter(KINDS, (kind) => {
-    const open = DOCUMENTS[kind].open();
-    return open !== null && !(to?.kind === kind && to.id === open.id);
+    const { open, idIn } = DOCUMENTS[kind];
+    const left = open();
+    return left !== null && !(to && idIn(to) === left.id);
   });
 }
 
@@ -187,12 +209,19 @@ export function registerUnloadWarning(): () => void {
 }
 
 /**
- * Runs before the tab of the open résumé closes. Unsaved work asks at once,
- * and its pending write waits for the answer.
+ * Runs before the tab of the open résumé closes. Its letter is saved first, and
+ * asks only when that fails. Unsaved work of the résumé asks at once, and its
+ * pending write waits for the answer.
  */
 export async function guardClose(
   proceed: LeaveRequest["proceed"],
 ): Promise<void> {
+  const letterStep = await settleOpenWork("letter");
+  if (letterStep === "ask") {
+    const next = () => guardClose(proceed);
+    ask({ kind: "close", item: "letter", proceed: next });
+  }
+  if (letterStep !== "go") return;
   await codeReadSettled();
   const step = leaveStep(readOpenWork("resume"));
   if (step === "go") await proceed();

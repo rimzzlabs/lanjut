@@ -1,8 +1,11 @@
 // @vitest-environment happy-dom
 import en from "@lanjut/i18n/messages/en.json";
+import { createEmptyResume } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
-import type { CoverLetter } from "@lanjut/resume/letter/letter";
-import { createProfile } from "@lanjut/resume/profile";
+import {
+  type ResolvedLetter,
+  resolveLetter,
+} from "@lanjut/resume/letter/resolve-letter";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { IntlProvider } from "use-intl";
@@ -25,13 +28,12 @@ const paragraph = (text: string) => ({
   content: [{ type: "text", text }],
 });
 
-const EMPTY: CoverLetter = createLetter({
-  title: "Letter",
-  date: "2026-12-30",
-  profile: createProfile("Profile"),
-  language: "en",
-});
-const withBody = (...texts: ReadonlyArray<string>): CoverLetter => ({
+const RESUME = createEmptyResume("Resume");
+const EMPTY = resolveLetter(
+  createLetter({ resumeId: RESUME.id, date: "2026-12-30" }),
+  RESUME,
+);
+const withBody = (...texts: ReadonlyArray<string>): ResolvedLetter => ({
   ...EMPTY,
   body: { type: "doc", content: texts.map(paragraph) },
 });
@@ -54,7 +56,7 @@ describe("the editor in the body of a letter", () => {
   const placed = vi.fn();
   const view = { dom, placed } as never;
 
-  function draw(letter: CoverLetter) {
+  function draw(letter: ResolvedLetter) {
     const page: PageTextPage = {
       document: letter,
       open: { id: "body/body", view },
@@ -128,7 +130,7 @@ describe("the page count of a letter", () => {
   }
 
   /** The count that the page reports. */
-  function count(letter: CoverLetter) {
+  function count(letter: ResolvedLetter) {
     const onPages = vi.fn();
     const preview = letterToPreview(letter);
     act(() =>

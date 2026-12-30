@@ -20,6 +20,7 @@ import {
 } from "@lanjut/ui/components/drawer";
 import { useIsMobile } from "@lanjut/ui/hooks/use-mobile";
 import { useTranslations } from "use-intl";
+import { useResumeLetters } from "@/hooks/use-resume-letters";
 import { deleteResumeWithUndo } from "./platform-resume-delete-undo";
 
 interface PlatformResumeActionDeleteProps {
@@ -38,6 +39,8 @@ export function PlatformResumeActionDelete(
   const isMobile = useIsMobile();
   const t = useTranslations("forms.delete");
   const tc = useTranslations("forms.common");
+  // Only a résumé has letters, so a letter counts none.
+  const { length: letters } = useResumeLetters(props.resume.id);
 
   function handleDelete() {
     const { id, title } = props.resume;
@@ -56,6 +59,7 @@ export function PlatformResumeActionDelete(
   const title = t.rich("title", { title: props.resume.title, b: bold });
   const description = t.rich("description", {
     title: props.resume.title,
+    letters,
     b: bold,
   });
 

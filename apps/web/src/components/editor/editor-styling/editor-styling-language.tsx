@@ -2,12 +2,11 @@ import { RESUME_LANGUAGES, type ResumeLanguage } from "@lanjut/resume";
 import { A, S } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
 import { SegmentedControl } from "@/components/shared/segmented-control";
-import { useOpenDocument, useOpenState } from "@/hooks/use-open-document";
-import { withDocumentLanguage } from "@/lib/page-document";
+import { useResumeStore } from "@/lib/store";
 
 export function EditorStylingLanguage() {
-  const language = useOpenState((state) => state.open?.language);
-  const { update } = useOpenDocument();
+  const language = useResumeStore((state) => state.open?.language);
+  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.layout");
   const tl = useTranslations("language");
 
@@ -20,9 +19,7 @@ export function EditorStylingLanguage() {
   }));
 
   const onChange = (value: string) => {
-    update((document) =>
-      withDocumentLanguage(document, value as ResumeLanguage),
-    );
+    updateOpen((resume) => ({ ...resume, language: value as ResumeLanguage }));
   };
 
   return (

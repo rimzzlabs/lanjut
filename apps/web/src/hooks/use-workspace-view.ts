@@ -1,19 +1,11 @@
-import { useRoute } from "wouter";
-import {
-  LETTER_DOCUMENT_ROUTE,
-  LETTER_PATHNAME,
-  WORKSPACE_DOCUMENT_ROUTE,
-} from "@/lib/routes";
+import { useEditorAddress } from "./use-editor-id";
 
-/** The two lists, and the editor that each one opens. */
-export type WorkspaceView = "library" | "editor" | "letters" | "letter";
+/** The library, the editor of a résumé, or the cover letters of that résumé. */
+export type WorkspaceView = "library" | "editor" | "letter";
 
 /** Which part of the workspace shows. Every other page counts as the library. */
 export function useWorkspaceView(): WorkspaceView {
-  const [atResume] = useRoute(WORKSPACE_DOCUMENT_ROUTE);
-  const [atLetter] = useRoute(LETTER_DOCUMENT_ROUTE);
-  const [atLetters] = useRoute(LETTER_PATHNAME);
-  if (atResume) return "editor";
-  if (atLetter) return "letter";
-  return atLetters ? "letters" : "library";
+  const address = useEditorAddress();
+  if (!address) return "library";
+  return address.letters ? "letter" : "editor";
 }

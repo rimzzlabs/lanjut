@@ -1,6 +1,5 @@
 import { updateSectionById, updateSections } from "@lanjut/resume";
 import { RESUME_LABELS } from "@lanjut/resume/labels";
-import { withSignedName } from "@lanjut/resume/letter/create-letter";
 import { joinName, type PersonName } from "@lanjut/resume/person-name";
 import { joinPresent } from "@lanjut/resume/text";
 import type {
@@ -278,15 +277,16 @@ function headerAddress(place: PageTextPlace): O.Option<PageTextAddress> {
 export const HEADER_BLOCK_ID = "header";
 
 /**
- * The address of a text on the page. None for a text that the app writes. The
- * location prints several fields and gives the first.
+ * The address of a text on the page. None for a text that the app writes, and
+ * for the header of a letter, which belongs to its résumé. The location prints
+ * several fields and gives the first.
  */
 export function pageTextAddress(
   document: PageDocument,
   place: PageTextPlace,
 ): O.Option<PageTextAddress> {
-  if (place.blockId === HEADER_BLOCK_ID) return headerAddress(place);
   if (isLetter(document)) return letterTextAddress(place);
+  if (place.blockId === HEADER_BLOCK_ID) return headerAddress(place);
   return pipe(
     document.sections,
     A.filterMap((section) => addressIn(section, place)),
@@ -427,42 +427,37 @@ function withEntryField(
   );
 }
 
-function withHeaderField<T extends PageDocument>(
-  document: T,
+function withHeaderField(
+  resume: Resume,
   field: FieldKey,
   value: string,
-): T {
-  const { fields } = document.header;
+): Resume {
+  const { fields } = resume.header;
   const next = D.set(fields, field, { kind: "plain", value } as Field);
   const joined =
     field === "city"
       ? D.set(next, "province", { kind: "plain", value: "" } as Field)
       : next;
-  return { ...document, header: { ...document.header, fields: joined } };
+  return { ...resume, header: { ...resume.header, fields: joined } };
 }
 
-/** The same document when the name is the same, as after a space at its end. */
-function withName<T extends PageDocument>(document: T, name: PersonName): T {
-  const { firstName, lastName } = readName(document);
-  if (firstName === name.firstName && lastName === name.lastName)
-    return document;
+/** The same résumé when the name is the same, as after a space at its end. */
+function withName(resume: Resume, name: PersonName): Resume {
+  const { firstName, lastName } = readName(resume);
+  if (firstName === name.firstName && lastName === name.lastName) return resume;
   return withHeaderField(
-    withHeaderField(document, "firstName", name.firstName),
+    withHeaderField(resume, "firstName", name.firstName),
     "lastName",
     name.lastName,
   );
 }
 
-function withLink<T extends PageDocument>(
-  document: T,
-  linkId: string,
-  link: HeaderLink,
-): T {
-  if (O.isNone(readPageLink(document, linkId))) return document;
-  const links = A.map(document.header.links ?? [], (item) =>
+function withLink(resume: Resume, linkId: string, link: HeaderLink): Resume {
+  if (O.isNone(readPageLink(resume, linkId))) return resume;
+  const links = A.map(resume.header.links ?? [], (item) =>
     item.id === linkId ? link : item,
   );
-  return { ...document, header: { ...document.header, links } };
+  return { ...resume, header: { ...resume.header, links } };
 }
 
 /** The document with this one text replaced. The same object when it has none. */
@@ -471,33 +466,35 @@ export function withPageText<T extends PageDocument>(
   address: PageTextAddress,
   value: PageTextValue,
 ): T {
+  if (!isLetter(document)) {
+    return withResumeText(document as Resume, address, value) as T;
+  }
+  if (address.kind !== "letter" && address.kind !== "recipient") {
+    return document;
+  }
+  return withLetterText(document, address, value as string) as T;
+}
+
+function withResumeText(
+  resume: Resume,
+  address: PageTextAddress,
+  value: PageTextValue,
+): Resume {
   if (address.kind === "link") {
-    return withLink(document, address.linkId, value as HeaderLink);
+    return withLink(resume, address.linkId, value as HeaderLink);
   }
   if (address.kind === "name") {
     const name =
       typeof value === "string"
         ? { firstName: value, lastName: "" }
         : (value as PersonName);
-    return signedAs(document, withName(document, name));
+    return withName(resume, name);
   }
   if (address.kind === "header") {
-    if (typeof value !== "string") return document;
-    return signedAs(document, withHeaderField(document, address.field, value));
+    if (typeof value !== "string") return resume;
+    return withHeaderField(resume, address.field, value);
   }
-  if (isLetter(document)) {
-    if (address.kind !== "letter" && address.kind !== "recipient") {
-      return document;
-    }
-    return withLetterText(document, address, value as string) as T;
-  }
-  return withSectionText(document as Resume, address, value) as T;
-}
-
-/** The name under a letter follows the name in its header. */
-function signedAs<T extends PageDocument>(before: T, after: T): T {
-  if (before === after || !isLetter(after)) return after;
-  return withSignedName(after) as T & typeof after;
+  return withSectionText(resume, address, value);
 }
 
 function withSectionText(

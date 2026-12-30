@@ -5,7 +5,7 @@ import {
   TooltipTrigger,
 } from "@lanjut/ui/components/tooltip";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
-import { useOpenDocument, useOpenState } from "@/hooks/use-open-document";
+import { useResumeStore } from "@/lib/store";
 import { STYLE_GROUPS, type StyleGroupId } from "./style-groups";
 
 /**
@@ -17,10 +17,10 @@ export function EditorStylingReset(props: {
   label: string;
 }) {
   const group = STYLE_GROUPS[props.group];
-  const isDefault = useOpenState(
+  const isDefault = useResumeStore(
     (state) => state.open === null || group.isDefault(state.open),
   );
-  const { update } = useOpenDocument();
+  const updateOpen = useResumeStore((state) => state.updateOpen);
 
   return (
     <Tooltip>
@@ -30,7 +30,7 @@ export function EditorStylingReset(props: {
             variant="ghost"
             size="icon-sm"
             disabled={isDefault}
-            onClick={() => update(group.reset)}
+            onClick={() => updateOpen(group.reset)}
           />
         }
       >

@@ -1,7 +1,9 @@
 import { SAMPLE_RESUMES } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
-import type { CoverLetter } from "@lanjut/resume/letter/letter";
-import { createProfile } from "@lanjut/resume/profile";
+import {
+  type ResolvedLetter,
+  resolveLetter,
+} from "@lanjut/resume/letter/resolve-letter";
 import { describe, expect, it } from "vitest";
 import {
   allLetterBlocks,
@@ -11,18 +13,13 @@ import { letterPushCss } from "@/components/letter/letter-push-css";
 import { letterToPreview } from "@/components/letter/letter-to-preview";
 import { letterToText } from "@/components/letter/letter-to-text";
 
-function letter(changes: Partial<CoverLetter> = {}): CoverLetter {
-  return {
-    ...createLetter({
-      title: "Letter",
-      date: "2026-12-30",
-      profile: createProfile("Profile"),
-      language: "en",
-      resume: SAMPLE_RESUMES.en,
-      application: { company: "Northwind", role: "Platform engineer" },
-    }),
-    ...changes,
-  };
+function letter(changes: Partial<ResolvedLetter> = {}): ResolvedLetter {
+  const stored = createLetter({
+    resumeId: SAMPLE_RESUMES.en.id,
+    date: "2026-12-30",
+    application: { company: "Northwind", role: "Platform engineer" },
+  });
+  return { ...resolveLetter(stored, SAMPLE_RESUMES.en), ...changes };
 }
 
 const BODY = {

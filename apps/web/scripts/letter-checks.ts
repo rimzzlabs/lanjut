@@ -1,12 +1,15 @@
 import {
+  createEmptyResume,
   type Resume,
   type ResumeLanguage,
   SAMPLE_RESUMES,
 } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
-import type { CoverLetter } from "@lanjut/resume/letter/letter";
 import { LETTER_LABELS } from "@lanjut/resume/letter/letter-labels";
-import { createProfile } from "@lanjut/resume/profile";
+import {
+  type ResolvedLetter,
+  resolveLetter,
+} from "@lanjut/resume/letter/resolve-letter";
 import { TEMPLATES, type TemplateId } from "@lanjut/resume/templates";
 import { A, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
@@ -51,16 +54,16 @@ interface LetterParams {
   body: JSONContent;
 }
 
-function letterOf(params: LetterParams): CoverLetter {
+function letterOf(params: LetterParams): ResolvedLetter {
   const { resume, body } = params;
-  const letter = createLetter({
-    title: "Platform engineer, Northwind",
-    date: "2026-12-30",
-    profile: createProfile("Profile"),
-    language: resume.language,
+  const letter = resolveLetter(
+    createLetter({
+      resumeId: resume.id,
+      date: "2026-12-30",
+      application: { company: "Northwind", role: "Platform engineer" },
+    }),
     resume,
-    application: { company: "Northwind", role: "Platform engineer" },
-  });
+  );
   return {
     ...letter,
     recipient: {
@@ -163,7 +166,7 @@ function orderErrors(
 
 /** The parts of a letter in the one order that every export must keep. */
 function letterMarks(
-  letter: CoverLetter,
+  letter: ResolvedLetter,
   body: ReadonlyArray<string>,
 ): ReadonlyArray<string> {
   const preview = letterToPreview(letter);
@@ -183,7 +186,7 @@ function letterMarks(
 
 interface RenderParams {
   takumi: TakumiRenderer;
-  letter: CoverLetter;
+  letter: ResolvedLetter;
   template: TemplateId;
 }
 
@@ -329,12 +332,11 @@ async function checkLanguage(
 async function checkEmpty(
   takumi: TakumiRenderer,
 ): Promise<ReadonlyArray<string>> {
-  const letter = createLetter({
-    title: "Untitled",
-    date: "2026-12-30",
-    profile: createProfile("Profile"),
-    language: "en",
-  });
+  const resume = createEmptyResume("Resume");
+  const letter = resolveLetter(
+    createLetter({ resumeId: resume.id, date: "2026-12-30" }),
+    resume,
+  );
   const preview = letterToPreview(letter);
   const files = {
     PDF: await render({ takumi, letter, template: "awal" }).then(

@@ -37,6 +37,7 @@ import {
   undoStep,
 } from "../undo-history";
 import { deleteResumeAnnounced, putResumeAnnounced } from "./announced-writes";
+import { useLetterStore } from "./letter-store";
 import { buildNewResume } from "./new-resume";
 import {
   cancelOpenResumePersist,
@@ -172,7 +173,8 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
 
   async removeResume(id) {
     const current = get().open;
-    const removed = editableOpen(id) ?? (await getResume(id));
+    const resume = editableOpen(id) ?? (await getResume(id));
+    const letter = await useLetterStore.getState().releaseLettersOf(id);
     if (current?.id === id) resetUndoHistory();
     forgetParkedHistory(id);
     useResumeTabsStore.getState().close(id);
@@ -190,14 +192,21 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
       cancelOpenResumePersist();
       useSaveStatusStore.getState().setStatus("saved");
     }
-    await deleteResumeAnnounced(id);
-    return removed;
+    const stored = await deleteResumeAnnounced(id);
+    if (!resume) return undefined;
+    // The open letter can hold an edit that was not saved.
+    const letters = A.map(stored, (item) =>
+      letter?.id === item.id ? letter : item,
+    );
+    return { resume, letters };
   },
 
-  async restoreResume(resume) {
+  async restoreResume(removed) {
+    const { resume, letters } = removed;
     const saved = await putResumeAnnounced(resume, "new");
     if (R.isError(saved)) return;
     set((state) => ({ index: syncIndexEntry(state.index, resume) }));
+    await useLetterStore.getState().restoreLetters(letters);
   },
 
   async importResumes(resumes) {

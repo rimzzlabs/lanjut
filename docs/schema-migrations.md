@@ -18,11 +18,12 @@ the pre-fill profiles. A profile's `header` has the résumé header's shape and 
 not versioned, so a step that changes `HEADER_SCHEMA` must also carry the saved
 profiles across. Version 5 adds the `applications` store for the job
 tracker, with a `by-profileId` index. An application has no schema version
-either. Version 6 adds the `letters` store for cover letters, with a `by-profileId`
-index. A letter has its own `schemaVersion` and its own ladder
+either. Version 6 adds the `letters` store for cover letters. It has
+no index. A letter has its own `schemaVersion` and its own ladder
 (`packages/resume/src/letter/letter-migrations.ts`), so a change to the résumé
-shape never changes a letter by itself. A letter copies the résumé's header and look, so
-a change to `HEADER_SCHEMA`, to the links, or to a look setting needs a rung in both ladders. The `upgrade` callback only creates stores
+shape never changes a letter by itself. A letter stores no header and no look: it takes
+them from its résumé when it shows, so a change to them needs no rung in the letter ladder.
+A delete of a résumé deletes its letters in the same transaction. The `upgrade` callback only creates stores
 guarded by `objectStoreNames.contains`, so opening the database can never drop
 existing data.
 

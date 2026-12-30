@@ -11,8 +11,8 @@ import type { Editor } from "@tiptap/react";
 import { BubbleMenu, type BubbleMenuProps } from "@tiptap/react/menus";
 import { useTranslations } from "use-intl";
 import { UrlInput } from "@/components/shared/url-input";
-import { useOpenState } from "@/hooks/use-open-document";
 import { type EntryAddress, entryPlace, readPageLine } from "@/lib/page-text";
+import { useResumeStore } from "@/lib/store";
 import { StoredInput } from "./page-field-inputs";
 
 interface PageLineLinkProps {
@@ -34,7 +34,7 @@ const LINK_LABELS = {
 
 function useLinkLabel(address: EntryAddress): string {
   const t = useTranslations("editor");
-  const type = useOpenState((state) => {
+  const type = useResumeStore((state) => {
     if (!state.open) return undefined;
     return O.toUndefined(
       O.map(entryPlace(state.open, address), (found) => found.section.type),
@@ -52,7 +52,7 @@ export function PageLineLink(props: PageLineLinkProps) {
   const { editor, address } = props;
   const t = useTranslations("editor.pageText");
   const label = useLinkLabel(address);
-  const url = useOpenState((state) => {
+  const url = useResumeStore((state) => {
     if (!state.open) return "";
     return O.getWithDefault(readPageLine(state.open, address), "");
   });

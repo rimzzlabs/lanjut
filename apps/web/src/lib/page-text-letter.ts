@@ -1,10 +1,13 @@
-import type { CoverLetter, RecipientField } from "@lanjut/resume/letter/letter";
-import { RECIPIENT_FIELDS } from "@lanjut/resume/letter/letter";
+import {
+  RECIPIENT_FIELDS,
+  type RecipientField,
+} from "@lanjut/resume/letter/letter";
+import type { ResolvedLetter } from "@lanjut/resume/letter/resolve-letter";
 import { A, D, O } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import type { LetterPart, PageTextPlace } from "./page-text";
 
-/** The stored fields of a letter that its page prints, besides its header. */
+/** The stored fields of a letter that its page prints, under the header. */
 export type LetterField =
   | "date"
   | "subject"
@@ -44,7 +47,7 @@ export function letterTextAddress(
 
 /** The stored plain value. None for the body, which is rich text. */
 export function readLetterLine(
-  letter: CoverLetter,
+  letter: ResolvedLetter,
   address: LetterAddress,
 ): O.Option<string> {
   if (address.kind === "recipient") {
@@ -56,10 +59,10 @@ export function readLetterLine(
 
 /** The letter with one text replaced. The same object when it does not fit. */
 export function withLetterText(
-  letter: CoverLetter,
+  letter: ResolvedLetter,
   address: LetterAddress,
   value: JSONContent | string,
-): CoverLetter {
+): ResolvedLetter {
   if (address.kind === "letter" && address.field === "body") {
     return typeof value === "string" ? letter : { ...letter, body: value };
   }
@@ -67,10 +70,6 @@ export function withLetterText(
   if (address.kind === "recipient") {
     const recipient = { ...letter.recipient, [address.field]: value };
     return { ...letter, recipient };
-  }
-  if (address.field === "signature") {
-    if (value === letter.signature) return letter;
-    return { ...letter, signature: value, ownSignature: true };
   }
   return { ...letter, [address.field]: value };
 }

@@ -245,7 +245,7 @@
           },
           {
             "title": "Write a cover letter",
-            "description": "Workspace now has a Cover letters list. A new letter takes the contact details, template, font, and colors of a résumé, and starts with a greeting and a closing. You write the rest, right on the page or in the side panel, and download it as PDF, Word, or plain text. You can start one from a job in the Job tracker, and your backup file holds your letters too."
+            "description": "Each résumé now has its own cover letters, right beside it in the editor. A letter always shows the contact details, template, font, and colors of its résumé, also after you change them. It starts with a greeting and a closing, and you write the rest on the page or in the side panel. Applying somewhere else? Duplicate the letter for another company. Download the letter, the résumé, or both as PDF, Word, or plain text. You can start one from a job in the Job tracker, and your backup file holds your letters too."
           },
           {
             "title": "Standard section headings",
@@ -977,6 +977,7 @@
       "open": "Open {title}",
       "emptyDocument": "Blank resume, nothing added yet",
       "edited": "Edited",
+      "letters": "{count, plural, one {# letter} other {# letters}}",
       "menu": "Menu",
       "rename": "Rename",
       "duplicate": "Duplicate",
@@ -1229,7 +1230,7 @@
     },
     "delete": {
       "title": "Delete <b>{title}</b>?",
-      "description": "This will delete <b>{title}</b>. You'll have a few seconds to undo. Are you sure?",
+      "description": "This will delete <b>{title}</b>{letters, plural, =0 {} one { and its cover letter} other { and its # cover letters}}. You'll have a few seconds to undo. Are you sure?",
       "toast": "Deleting \"{title}\"..."
     },
     "download": {
@@ -1248,6 +1249,7 @@
       },
       "fileName": "File name",
       "fileNamePlaceholder": "Software Engineer",
+      "files": "Files",
       "downloadAs": "Download {format}",
       "offlineTitle": "This export needs the internet once",
       "offlineDescription": "Some files it needs, such as the fonts for this template, are not on this device yet. Connect to the internet, then export again. After that, it works offline."
@@ -2214,7 +2216,7 @@
     "deletedDescription": "Your changes in this window are not saved. Restore it with your changes, or close it.",
     "restore": "Restore it",
     "close": "Close",
-    "frozenTitle": "This {item, select, resume {resume} letter {cover letter} other {profile}} is open in another window",
+    "frozenTitle": "This {item, select, resume {resume} other {profile}} is open in another window",
     "frozenDescription": "Only one window edits it at a time, so no change is lost. What you see here can be out of date.",
     "editHere": "Edit here"
   },
@@ -2328,7 +2330,8 @@
       "companyUrlPlaceholder": "company.com",
       "autoSaving": "Saving the application…",
       "autoSaved": "Application saved on this device",
-      "notSaved": "Not saved: add a role and a company."
+      "notSaved": "Not saved: add a role and a company.",
+      "letterNeedsResume": "Pick the resume first. A cover letter belongs to one."
     },
     "list": {
       "noneAtStage": "Nothing at this stage yet.",
@@ -2384,6 +2387,24 @@
     "cta": "Open the editor"
   },
   "letter": {
+    "untitled": "Untitled cover letter",
+    "saveFailed": "The cover letter could not be saved. Storage can be full or blocked.",
+    "switch": {
+      "label": "Resume or cover letter",
+      "resume": "Resume",
+      "letter": "Cover letter"
+    },
+    "new": {
+      "action": "New cover letter",
+      "hint": "Starts empty, with a greeting and a closing."
+    },
+    "duplicate": {
+      "action": "Duplicate for another company",
+      "hint": "Copies your text. The recipient and the subject start fresh.",
+      "done": "Copy ready for another company",
+      "check": "Read your text: it can still name {company}.",
+      "checkAny": "Read your text: it can still name the old company."
+    },
     "fields": {
       "date": "Date",
       "recipientName": "Recipient’s name",
@@ -2396,48 +2417,23 @@
       "closing": "Closing",
       "signature": "Name under the letter"
     },
-    "views": {
-      "label": "Workspace views",
-      "resumes": "Resumes",
-      "letters": "Cover letters"
-    },
-    "library": {
+    "list": {
       "title": "Cover letters",
-      "all": "All cover letters",
-      "search": "Search cover letters",
-      "new": "New cover letter",
-      "noMatch": "No cover letter matches “{query}”.",
       "emptyTitle": "No cover letters yet",
-      "emptyDescription": "A cover letter tells one employer why you want this job and what shows you can do it. It is optional. Write one when the posting asks for it, or when your resume needs a word of context.",
+      "emptyDescription": "A cover letter tells one employer why you want this job and what shows you can do it. It is optional, and it takes its contact details and look from this resume.",
       "emptyAction": "Write a cover letter",
       "errorTitle": "Your cover letters could not be loaded",
       "errorDescription": "This browser did not give access to its storage. Refresh the page to try again.",
       "unreadableTitle": "Some cover letters could not be read",
       "unreadableDescription": "{count, plural, one {# cover letter is} other {# cover letters are}} still on this device, but this version of Lanjut cannot open {count, plural, one {it} other {them}}. Refresh the page to update the app."
     },
-    "create": {
-      "title": "New cover letter",
-      "description": "It starts with your contact details, a greeting, and a closing. You write the rest.",
-      "resume": "Match this resume",
-      "resumeHint": "Copies its contact details, template, font, and colors.",
-      "resumeNone": "None, use my profile",
-      "application": "Job from your tracker",
-      "applicationHint": "Fills in the company and the subject line.",
-      "applicationNone": "None yet",
-      "applicationItem": "{role}, {company}",
-      "submit": "Create cover letter",
-      "untitled": "Untitled cover letter",
-      "failed": "The cover letter could not be saved. Storage can be full or blocked."
-    },
     "editor": {
       "title": "Cover letter editor",
-      "description": "Edit the text and the look of your cover letter, and download it.",
+      "description": "Edit the text of your cover letter, and download it.",
       "back": "All cover letters",
+      "all": "All letters ({count})",
+      "add": "New",
       "rename": "Rename cover letter",
-      "match": "Match my resume",
-      "matchHint": "Takes the contact details, template, font, and colors of a resume again. Your text stays. Undo brings the old look back.",
-      "matchDone": "The letter now matches “{title}”.",
-      "matchFailed": "That resume could not be read, so the letter did not change.",
       "pages": "{count} pages. One page is easier to read.",
       "pagesShort": "{count} pages",
       "notFound": "This cover letter is not on this device",
@@ -2452,16 +2448,19 @@
       "toHint": "Who reads the letter. Leave out what you do not know.",
       "letter": "Letter",
       "letterHint": "Three or four short paragraphs are enough.",
-      "from": "Your details",
-      "fromHint": "A copy for this letter. Your resume does not change.",
+      "from": "Your details and look",
+      "fromHint": "The contact details, template, font, and colors come from your resume. A change there shows in all its letters.",
+      "editResume": "Edit the resume",
       "optional": "Optional",
       "ideas": "What each paragraph can say",
       "downloadHint": "The file is made on this device. Send a PDF unless the employer asks for another format.",
       "downloadFailed": "The file could not be made. Try again.",
-      "match": "Resume",
-      "matchWith": "Resume to match",
-      "matchNone": "Save a resume first. Then the letter can take its look.",
-      "matchPick": "Pick a resume"
+      "what": "What to download",
+      "download": {
+        "letter": "Letter",
+        "resume": "Resume",
+        "both": "Both"
+      }
     }
   }
 }

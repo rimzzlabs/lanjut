@@ -245,7 +245,7 @@
           },
           {
             "title": "Schreib ein Anschreiben",
-            "description": "Im Arbeitsbereich gibt es jetzt eine Liste für Anschreiben. Ein neues Anschreiben übernimmt Kontaktdaten, Vorlage, Schrift und Farben eines Lebenslaufs und beginnt mit Anrede und Grußformel. Den Rest schreibst du, direkt auf der Seite oder im Seitenbereich, und lädst es als PDF, Word oder reinen Text herunter. Du kannst auch mit einer deiner Bewerbungen beginnen, und dein Backup enthält auch deine Anschreiben."
+            "description": "Jeder Lebenslauf hat jetzt seine eigenen Anschreiben, direkt daneben im Editor. Ein Anschreiben zeigt immer Kontaktdaten, Vorlage, Schrift und Farben seines Lebenslaufs, auch wenn du sie später änderst. Es beginnt mit Anrede und Grußformel, den Rest schreibst du direkt auf der Seite oder im Seitenbereich. Du bewirbst dich noch woanders? Kopiere das Anschreiben für ein anderes Unternehmen. Lade das Anschreiben, den Lebenslauf oder beides als PDF, Word oder reinen Text herunter. Du kannst auch mit einer deiner Bewerbungen beginnen, und dein Backup enthält auch deine Anschreiben."
           },
           {
             "title": "Einheitliche Abschnittsüberschriften",
@@ -977,6 +977,7 @@
       "open": "{title} öffnen",
       "emptyDocument": "Leerer Lebenslauf, noch nichts hinzugefügt",
       "edited": "Bearbeitet",
+      "letters": "{count, plural, one {# Anschreiben} other {# Anschreiben}}",
       "menu": "Menü",
       "rename": "Umbenennen",
       "duplicate": "Duplizieren",
@@ -1229,7 +1230,7 @@
     },
     "delete": {
       "title": "<b>{title}</b> löschen?",
-      "description": "Dadurch wird <b>{title}</b> gelöscht. Du hast ein paar Sekunden Zeit, es rückgängig zu machen. Bist du sicher?",
+      "description": "Dadurch wird <b>{title}</b>{letters, plural, =0 {} one { mit seinem Anschreiben} other { mit seinen # Anschreiben}} gelöscht. Du hast ein paar Sekunden Zeit, es rückgängig zu machen. Bist du sicher?",
       "toast": "\"{title}\" wird gelöscht..."
     },
     "download": {
@@ -1248,6 +1249,7 @@
       },
       "fileName": "Dateiname",
       "fileNamePlaceholder": "Softwareentwickler",
+      "files": "Dateien",
       "downloadAs": "{format}-Download",
       "offlineTitle": "Dieser Export braucht einmal Internet",
       "offlineDescription": "Einige benötigte Dateien, etwa die Schriften dieser Vorlage, sind noch nicht auf diesem Gerät. Verbinde dich mit dem Internet und exportiere dann erneut. Danach funktioniert es offline."
@@ -2214,7 +2216,7 @@
     "deletedDescription": "Deine Änderungen in diesem Fenster sind nicht gespeichert. Stelle es mit deinen Änderungen wieder her oder schließe es.",
     "restore": "Wiederherstellen",
     "close": "Schließen",
-    "frozenTitle": "{item, select, resume {Dieser Lebenslauf ist in einem anderen Fenster geöffnet} letter {Dieses Anschreiben ist in einem anderen Fenster geöffnet} other {Dieses Profil ist in einem anderen Fenster geöffnet}}",
+    "frozenTitle": "{item, select, resume {Dieser Lebenslauf ist in einem anderen Fenster geöffnet} other {Dieses Profil ist in einem anderen Fenster geöffnet}}",
     "frozenDescription": "Nur ein Fenster bearbeitet ihn zur selben Zeit, damit keine Änderung verloren geht. Was du hier siehst, kann veraltet sein.",
     "editHere": "Hier bearbeiten"
   },
@@ -2328,7 +2330,8 @@
       "companyUrlPlaceholder": "firma.de",
       "autoSaving": "Bewerbung wird gespeichert…",
       "autoSaved": "Bewerbung auf diesem Gerät gespeichert",
-      "notSaved": "Nicht gespeichert: Gib eine Stelle und eine Firma an."
+      "notSaved": "Nicht gespeichert: Gib eine Stelle und eine Firma an.",
+      "letterNeedsResume": "Wähle zuerst den Lebenslauf. Ein Anschreiben gehört zu einem Lebenslauf."
     },
     "list": {
       "noneAtStage": "In dieser Phase noch nichts.",
@@ -2384,6 +2387,24 @@
     "cta": "Editor öffnen"
   },
   "letter": {
+    "untitled": "Unbenanntes Anschreiben",
+    "saveFailed": "Das Anschreiben konnte nicht gespeichert werden. Der Speicher ist vielleicht voll oder gesperrt.",
+    "switch": {
+      "label": "Lebenslauf oder Anschreiben",
+      "resume": "Lebenslauf",
+      "letter": "Anschreiben"
+    },
+    "new": {
+      "action": "Neues Anschreiben",
+      "hint": "Beginnt leer, mit Anrede und Grußformel."
+    },
+    "duplicate": {
+      "action": "Für ein anderes Unternehmen kopieren",
+      "hint": "Übernimmt deinen Text. Empfänger und Betreff beginnen neu.",
+      "done": "Kopie für ein anderes Unternehmen ist bereit",
+      "check": "Lies deinen Text: Er kann noch {company} nennen.",
+      "checkAny": "Lies deinen Text: Er kann noch das alte Unternehmen nennen."
+    },
     "fields": {
       "date": "Datum",
       "recipientName": "Name der Empfängerin oder des Empfängers",
@@ -2396,48 +2417,23 @@
       "closing": "Grußformel",
       "signature": "Name unter dem Brief"
     },
-    "views": {
-      "label": "Ansichten des Arbeitsbereichs",
-      "resumes": "Lebensläufe",
-      "letters": "Anschreiben"
-    },
-    "library": {
+    "list": {
       "title": "Anschreiben",
-      "all": "Alle Anschreiben",
-      "search": "Anschreiben suchen",
-      "new": "Neues Anschreiben",
-      "noMatch": "Kein Anschreiben passt zu „{query}“.",
       "emptyTitle": "Noch keine Anschreiben",
-      "emptyDescription": "Ein Anschreiben erklärt einem Arbeitgeber, warum du diese Stelle willst und was zeigt, dass du sie kannst. Es ist optional. Schreib eins, wenn die Anzeige danach fragt oder dein Lebenslauf etwas Kontext braucht.",
+      "emptyDescription": "Ein Anschreiben erklärt einem Arbeitgeber, warum du diese Stelle willst und was zeigt, dass du sie kannst. Es ist optional und übernimmt Kontaktdaten und Aussehen von diesem Lebenslauf.",
       "emptyAction": "Anschreiben verfassen",
       "errorTitle": "Deine Anschreiben konnten nicht geladen werden",
       "errorDescription": "Dieser Browser hat keinen Zugriff auf seinen Speicher gegeben. Lade die Seite neu, um es noch einmal zu versuchen.",
       "unreadableTitle": "Einige Anschreiben konnten nicht gelesen werden",
       "unreadableDescription": "{count, plural, one {# Anschreiben ist} other {# Anschreiben sind}} noch auf diesem Gerät, aber diese Version von Lanjut kann {count, plural, one {es} other {sie}} nicht öffnen. Lade die Seite neu, um die App zu aktualisieren."
     },
-    "create": {
-      "title": "Neues Anschreiben",
-      "description": "Es beginnt mit deinen Kontaktdaten, einer Anrede und einer Grußformel. Den Rest schreibst du.",
-      "resume": "An diesen Lebenslauf anpassen",
-      "resumeHint": "Übernimmt Kontaktdaten, Vorlage, Schrift und Farben.",
-      "resumeNone": "Keiner, mein Profil verwenden",
-      "application": "Stelle aus deiner Übersicht",
-      "applicationHint": "Füllt Unternehmen und Betreff aus.",
-      "applicationNone": "Noch keine",
-      "applicationItem": "{role}, {company}",
-      "submit": "Anschreiben erstellen",
-      "untitled": "Unbenanntes Anschreiben",
-      "failed": "Das Anschreiben konnte nicht gespeichert werden. Der Speicher ist vielleicht voll oder gesperrt."
-    },
     "editor": {
       "title": "Anschreiben bearbeiten",
-      "description": "Bearbeite Text und Aussehen deines Anschreibens und lade es herunter.",
+      "description": "Bearbeite den Text deines Anschreibens und lade es herunter.",
       "back": "Alle Anschreiben",
+      "all": "Alle Anschreiben ({count})",
+      "add": "Neu",
       "rename": "Anschreiben umbenennen",
-      "match": "An Lebenslauf anpassen",
-      "matchHint": "Übernimmt Kontaktdaten, Vorlage, Schrift und Farben eines Lebenslaufs noch einmal. Dein Text bleibt. Rückgängig stellt das alte Aussehen wieder her.",
-      "matchDone": "Das Anschreiben passt jetzt zu „{title}“.",
-      "matchFailed": "Dieser Lebenslauf konnte nicht gelesen werden. Das Anschreiben ist unverändert.",
       "pages": "{count} Seiten. Eine Seite liest sich leichter.",
       "pagesShort": "{count} Seiten",
       "notFound": "Dieses Anschreiben ist nicht auf diesem Gerät",
@@ -2452,16 +2448,19 @@
       "toHint": "Wer das Anschreiben liest. Lass weg, was du nicht weißt.",
       "letter": "Anschreiben",
       "letterHint": "Drei oder vier kurze Absätze genügen.",
-      "from": "Deine Angaben",
-      "fromHint": "Eine Kopie für dieses Anschreiben. Dein Lebenslauf bleibt gleich.",
+      "from": "Deine Angaben und das Aussehen",
+      "fromHint": "Kontaktdaten, Vorlage, Schrift und Farben kommen aus deinem Lebenslauf. Eine Änderung dort zeigt sich in allen seinen Anschreiben.",
+      "editResume": "Lebenslauf bearbeiten",
       "optional": "Optional",
       "ideas": "Was jeder Absatz sagen kann",
       "downloadHint": "Die Datei entsteht auf diesem Gerät. Schick ein PDF, außer der Arbeitgeber will ein anderes Format.",
       "downloadFailed": "Die Datei konnte nicht erstellt werden. Versuch es noch einmal.",
-      "match": "Lebenslauf",
-      "matchWith": "Lebenslauf zum Anpassen",
-      "matchNone": "Speichere zuerst einen Lebenslauf. Dann kann das Anschreiben sein Aussehen übernehmen.",
-      "matchPick": "Lebenslauf wählen"
+      "what": "Was du herunterlädst",
+      "download": {
+        "letter": "Anschreiben",
+        "resume": "Lebenslauf",
+        "both": "Beides"
+      }
     }
   }
 }

@@ -1,12 +1,8 @@
-import {
-  getLetter,
-  listLetterIndex,
-  type PutLetterError,
-  revisionOf,
-} from "@lanjut/resume/db";
+import { getLetter, listLetterIndex, revisionOf } from "@lanjut/resume/db";
 import {
   cloneLetterAsNew,
   createLetter,
+  duplicateForCompany,
   type NewLetter,
 } from "@lanjut/resume/letter/create-letter";
 import {
@@ -14,12 +10,12 @@ import {
   type LetterIndexEntry,
   letterIndexEntry,
 } from "@lanjut/resume/letter/letter";
+import { isoDay } from "@lanjut/resume/letter/letter-labels";
 import { A, O, R, S } from "@mobily/ts-belt";
 import { create } from "zustand";
 import { isEditFrozen } from "../edit-lock";
 import {
   dropStepsSince,
-  mapHistory,
   NO_STEPS,
   recordEdit,
   redoStep,
@@ -28,12 +24,12 @@ import {
 } from "../undo-history";
 import { deleteLetterAnnounced, putLetterAnnounced } from "./announced-writes";
 import { letterPersistence } from "./persistence";
-import { upsertIndexEntry, withProfileId } from "./resume-store-index";
+import { upsertIndexEntry } from "./resume-store-index";
 import type { OpenResult, OpenStatus } from "./resume-store-state";
 import { useLetterSaveStatusStore } from "./save-status-store";
 
 // The steps of the open letter, outside the reactive state as for the résumé.
-// A letter has no tab, so its steps go when another letter opens.
+// A letter has no tab of its own, so its steps go when another letter opens.
 let history: UndoHistory<CoverLetter> = NO_STEPS;
 
 // The last letter asked for. A slower load of an earlier one must not win.
@@ -42,7 +38,7 @@ let openRequest = 0;
 const SLOW_OPEN_MS = 300;
 
 interface LetterStoreState {
-  /** The library list, newest first. */
+  /** The letters of every résumé, newest first. */
   index: ReadonlyArray<LetterIndexEntry>;
   indexStatus: "idle" | "loading" | "ready" | "error";
   /** Letters that failed migration. They are still on disk. */
@@ -57,27 +53,34 @@ interface LetterStoreState {
   canRedo: boolean;
 
   hydrateIndex: () => Promise<void>;
-  createLetter: (params: NewLetter) => Promise<CoverLetter>;
+  /**
+   * Makes and saves a letter of today. Null when it did not land, for example
+   * with a full storage.
+   */
+  createLetter: (
+    params: Omit<NewLetter, "date">,
+  ) => Promise<CoverLetter | null>;
   /** False when the new name was not saved. The old one then stays. */
   renameLetter: (id: string, title: string) => Promise<boolean>;
-  duplicateLetter: (
-    id: string,
-    title: string,
-  ) => Promise<CoverLetter | undefined>;
+  /** Copies a letter whole. Null when the copy did not land. */
+  copyLetter: (id: string, title: string) => Promise<CoverLetter | null>;
+  /** Copies the text for another company (`duplicateForCompany`). */
+  duplicateForCompany: (id: string) => Promise<CoverLetter | null>;
   /** Deletes a letter, and returns it so that an undo can put it back. */
   removeLetter: (id: string) => Promise<CoverLetter | undefined>;
-  restoreLetter: (letter: CoverLetter) => Promise<void>;
+  restoreLetters: (letters: ReadonlyArray<CoverLetter>) => Promise<void>;
+  /**
+   * Lets the letters of a résumé go, before the résumé is deleted with them.
+   * Returns the open one with its last edits, if it is one of them.
+   */
+  releaseLettersOf: (resumeId: string) => Promise<CoverLetter | null>;
   /**
    * Writes letters from a backup as they are. Rejects when one does not land,
    * so a restore never reports a success that left a letter out.
    */
   importLetters: (letters: ReadonlyArray<CoverLetter>) => Promise<void>;
-  /** Moves letters to another profile. The edit time stays. */
-  moveToProfile: (
-    ids: ReadonlyArray<string>,
-    profileId: string,
-  ) => Promise<void>;
-  openLetter: (id: string) => Promise<OpenResult>;
+  /** Opens a letter of this résumé. One of another résumé is missing. */
+  openLetter: (id: string, resumeId: string) => Promise<OpenResult>;
   updateOpen: (update: (letter: CoverLetter) => CoverLetter) => void;
   /** Takes an edit back, and forgets the undo steps since `mark`. */
   takeBackOpen: (
@@ -103,6 +106,10 @@ export function markLetterHistory(): UndoHistory<CoverLetter> {
 
 export function resetLetterHistory(): void {
   history = NO_STEPS;
+}
+
+function today(): string {
+  return isoDay(new Date());
 }
 
 function stamped(letter: CoverLetter): CoverLetter {
@@ -134,11 +141,8 @@ export const useLetterStore = create<LetterStoreState>()((set, get) => ({
     }
   },
 
-  async createLetter(params) {
-    const letter = createLetter({ ...params, title: S.trim(params.title) });
-    await putLetterAnnounced(letter, "new");
-    addToIndex(letter);
-    return letter;
+  createLetter(params) {
+    return addLetter(createLetter({ ...params, date: today() }));
   },
 
   async renameLetter(id, title) {
@@ -161,13 +165,14 @@ export const useLetterStore = create<LetterStoreState>()((set, get) => ({
     }
   },
 
-  async duplicateLetter(id, title) {
-    const source = editableOpen(id) ?? (await getLetter(id));
-    if (!source) return undefined;
-    const copy = cloneLetterAsNew(source, title);
-    await putLetterAnnounced(copy, "new");
-    addToIndex(copy);
-    return copy;
+  async copyLetter(id, title) {
+    const source = await latestOf(id);
+    return source ? addLetter(cloneLetterAsNew(source, title)) : null;
+  },
+
+  async duplicateForCompany(id) {
+    const source = await latestOf(id);
+    return source ? addLetter(duplicateForCompany(source, today())) : null;
   },
 
   async removeLetter(id) {
@@ -180,9 +185,21 @@ export const useLetterStore = create<LetterStoreState>()((set, get) => ({
     return removed;
   },
 
-  async restoreLetter(letter) {
-    const saved = await putLetterAnnounced(letter, "new");
-    if (R.isOk(saved)) addToIndex(letter);
+  async restoreLetters(letters) {
+    await Promise.all(A.map(letters, addLetter));
+  },
+
+  async releaseLettersOf(resumeId) {
+    const open = get().open;
+    const isOfResume = open?.resumeId === resumeId;
+    if (isOfResume) {
+      await letterPersistence.settle();
+      releaseOpenLetter();
+    }
+    set((state) => ({
+      index: A.reject(state.index, (item) => item.resumeId === resumeId),
+    }));
+    return isOfResume && !isEditFrozen("resume", resumeId) ? open : null;
   },
 
   async importLetters(letters) {
@@ -207,37 +224,11 @@ export const useLetterStore = create<LetterStoreState>()((set, get) => ({
     if (A.some(results, R.isError)) throw new Error("A letter was not saved.");
   },
 
-  async moveToProfile(ids, profileId) {
-    const move = withProfileId<CoverLetter>(ids, profileId);
-    const results = await letterPersistence.queueWrite(() =>
-      Promise.all(
-        A.map(ids, async (id) => {
-          const open = editableOpen(id);
-          if (open) return putLetterAnnounced(move(open), get().openRevision);
-          const stored = await getLetter(id);
-          if (!stored)
-            return R.makeError<CoverLetter, PutLetterError>("deleted");
-          return putLetterAnnounced(move(stored), revisionOf(stored));
-        }),
-      ),
-    );
-    const written = A.filterMap(results, R.toOption);
-    const movedIds = A.map(written, (item) => item.id);
-    const moved = withProfileId<CoverLetter>(movedIds, profileId);
-    const reopened = A.find(written, (letter) => letter.id === get().open?.id);
-    // The snapshots follow, so an undo never carries it to the old profile.
-    history = mapHistory(history, moved);
-    set((state) => ({
-      index: A.map(state.index, withProfileId(movedIds, profileId)),
-      open: state.open ? moved(state.open) : state.open,
-      openRevision: O.mapWithDefault(reopened, state.openRevision, revisionOf),
-    }));
-  },
-
-  async openLetter(id) {
+  async openLetter(id, resumeId) {
     openRequest += 1;
     const request = openRequest;
-    if (get().open?.id === id) {
+    const open = get().open;
+    if (open?.id === id && open.resumeId === resumeId) {
       set({ openStatus: "ready" });
       return "ready";
     }
@@ -258,7 +249,7 @@ export const useLetterStore = create<LetterStoreState>()((set, get) => ({
     }
     if (request !== openRequest) return "superseded";
     resetLetterHistory();
-    if (!letter) {
+    if (letter?.resumeId !== resumeId) {
       set({ open: null, openStatus: "missing", ...undoFlags() });
       return "missing";
     }
@@ -316,10 +307,24 @@ function dropFromIndex(id: string): void {
   }));
 }
 
-/** The open letter, when this window edits it. */
+/** Saves a new letter. Null when it did not land. */
+async function addLetter(letter: CoverLetter): Promise<CoverLetter | null> {
+  const saved = await putLetterAnnounced(letter, "new").catch(() => null);
+  if (saved === null || R.isError(saved)) return null;
+  const written = R.getWithDefault(saved, letter);
+  addToIndex(written);
+  return written;
+}
+
+/** A letter with the edits that this window has not saved yet. */
+async function latestOf(id: string): Promise<CoverLetter | undefined> {
+  return editableOpen(id) ?? (await getLetter(id).catch(() => undefined));
+}
+
+/** The open letter, when this window edits its résumé. */
 function editable(): CoverLetter | null {
   const open = useLetterStore.getState().open;
-  return open && !isEditFrozen("letter", open.id) ? open : null;
+  return open && !isEditFrozen("resume", open.resumeId) ? open : null;
 }
 
 function editableOpen(id: string): CoverLetter | null {

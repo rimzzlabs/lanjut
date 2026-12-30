@@ -9,7 +9,7 @@ import {
   ResponsiveDialogTitle,
 } from "@/components/shared/responsive-dialog";
 import { useLetterDocument } from "@/hooks/use-letter-document";
-import { LetterDownloadForm } from "../letter-download-form";
+import { LetterDownloadForm } from "./letter-download-form";
 
 interface LetterDownloadDialogProps {
   letter: { id: string; title: string };

@@ -1,12 +1,12 @@
 import { templateHasContactIcons } from "@lanjut/resume/templates";
 import { Switch } from "@lanjut/ui/components/switch";
 import { useTranslations } from "use-intl";
-import { useOpenDocument, useOpenState } from "@/hooks/use-open-document";
+import { useResumeStore } from "@/lib/store";
 
 export function EditorStylingIcons() {
-  const templateId = useOpenState((state) => state.open?.templateId);
-  const showIcons = useOpenState((state) => state.open?.showIcons ?? true);
-  const { update } = useOpenDocument();
+  const templateId = useResumeStore((state) => state.open?.templateId);
+  const showIcons = useResumeStore((state) => state.open?.showIcons ?? true);
+  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.layout");
 
   if (templateId === undefined) return null;
@@ -14,7 +14,7 @@ export function EditorStylingIcons() {
   const hasIcons = templateHasContactIcons(templateId);
 
   function handleChange(next: boolean) {
-    update((document) => ({ ...document, showIcons: next }));
+    updateOpen((resume) => ({ ...resume, showIcons: next }));
   }
 
   return (

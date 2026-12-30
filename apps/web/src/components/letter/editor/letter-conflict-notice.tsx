@@ -1,9 +1,10 @@
 import { useTranslations } from "use-intl";
 import { conflictOf } from "@/components/editor/editor-conflict-notice";
 import { ConflictDialog } from "@/components/shared/conflict-dialog";
+import { useLetterName } from "@/hooks/use-letter-name";
 import { useRouter } from "@/i18n/navigation";
-import { LETTER_PATHNAME, letterHref } from "@/lib/routes";
-import { useLetterStore } from "@/lib/store";
+import { letterHref, lettersHref } from "@/lib/routes";
+import { useLetterStore, useSaveStatusStore } from "@/lib/store";
 import {
   closeOpenLetter,
   discardOpenLetter,
@@ -12,36 +13,45 @@ import {
 } from "@/lib/store/letter-store-windows";
 import { useLetterSaveStatusStore } from "@/lib/store/save-status-store";
 
-/** Asks which version to keep when another window saved or deleted the open letter first. */
+/**
+ * Asks which version to keep when another window saved or deleted the open
+ * letter first. A conflict of its résumé asks before it, because a letter
+ * cannot be saved without its résumé.
+ */
 export function LetterConflictNotice() {
   const t = useTranslations("platform.grid");
+  const nameOf = useLetterName();
   const router = useRouter();
   const kind = useLetterSaveStatusStore((state) => conflictOf(state.status));
-  const duplicateLetter = useLetterStore((state) => state.duplicateLetter);
+  const waits = useSaveStatusStore(
+    (state) => conflictOf(state.status) !== null,
+  );
+  const copyLetter = useLetterStore((state) => state.copyLetter);
 
   async function saveCopy() {
     const { open } = useLetterStore.getState();
     if (!open) return;
-    const copy = await duplicateLetter(
-      open.id,
-      t("copyOf", { title: open.title }),
-    );
+    const { title, recipient } = open;
+    const name = nameOf({ title, company: recipient.company });
+    const copy = await copyLetter(open.id, t("copyOf", { title: name }));
     if (!copy) return;
     // The copy holds this window's edits, and the letter keeps the version of
     // the other window.
     const dropped = discardOpenLetter();
-    await router.push(letterHref(copy.id));
+    await router.push(letterHref(copy));
     await dropped;
   }
 
   async function close() {
+    const { open } = useLetterStore.getState();
+    if (!open) return;
     closeOpenLetter();
-    await router.replace(LETTER_PATHNAME);
+    await router.replace(lettersHref(open.resumeId));
   }
 
   return (
     <ConflictDialog
-      kind={kind}
+      kind={waits ? null : kind}
       item="letter"
       onKeepOther={() => void reloadOpenLetter()}
       onSaveCopy={() => void saveCopy()}

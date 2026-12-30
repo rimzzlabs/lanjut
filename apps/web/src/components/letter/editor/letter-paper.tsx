@@ -1,5 +1,5 @@
-import type { CoverLetter } from "@lanjut/resume/letter/letter";
 import { LETTER_LABELS } from "@lanjut/resume/letter/letter-labels";
+import type { ResolvedLetter } from "@lanjut/resume/letter/resolve-letter";
 import { resolveTemplateId } from "@lanjut/resume/templates";
 import { A } from "@mobily/ts-belt";
 import { useMemo } from "react";
@@ -14,11 +14,11 @@ import { letterToPreview } from "../letter-to-preview";
 
 /** The pages of the open letter, with texts that the person can edit in place. */
 export function LetterPaper(props: {
-  letter: CoverLetter;
+  letter: ResolvedLetter;
   onPages: (pages: number) => void;
 }) {
   const { letter } = props;
-  const editable = usePageEditable("letter", letter.id);
+  const editable = usePageEditable(letter.resumeId);
   const text = usePageText({ document: letter, editable });
   const { session, field } = text;
   // A calendar needs no held line: an empty date has a control of its own.

@@ -1,4 +1,4 @@
-import { createProfile, type Resume, SEED_RESUME } from "@lanjut/resume";
+import { type Resume, SEED_RESUME } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
 import type { CoverLetter } from "@lanjut/resume/letter/letter";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -50,13 +50,9 @@ const guard = await import("@/lib/store/leave-guard-store");
 
 const RESUME: Resume = { ...SEED_RESUME, id: "r", title: "r", revision: 1 };
 const LETTER: CoverLetter = {
-  ...createLetter({
-    title: "l",
-    date: "2026-12-30",
-    profile: createProfile("Work", "p-1"),
-    language: "en",
-  }),
+  ...createLetter({ resumeId: "r", date: "2026-12-30" }),
   id: "l",
+  title: "l",
   revision: 1,
 };
 
@@ -83,19 +79,26 @@ beforeEach(async () => {
   disk.resumes = new Map([["r", RESUME]]);
   disk.letters = new Map([["l", LETTER]]);
   await useResumeStore.getState().openResume("r");
-  await useLetterStore.getState().openLetter("l");
+  await useLetterStore.getState().openLetter("l", "r");
 });
 
 afterEach(() => vi.unstubAllGlobals());
 
 const MOVES = [
-  ["resume", "a letter", { kind: "letter", id: "l" }],
-  ["resume", "another résumé", { kind: "resume", id: "r-2" }],
+  ["resume", "another résumé", { id: "r-2", letters: false }],
+  [
+    "resume",
+    "a letter of another",
+    { id: "r-2", letters: true, letterId: "x" },
+  ],
   ["resume", "a page with no document", undefined],
-  ["letter", "a résumé", { kind: "resume", id: "r" }],
-  ["letter", "another letter", { kind: "letter", id: "l-2" }],
+  ["letter", "its résumé", { id: "r", letters: false }],
+  ["letter", "another letter", { id: "r", letters: true, letterId: "l-2" }],
+  ["letter", "the list", { id: "r", letters: true }],
   ["letter", "a page with no document", undefined],
 ] as const;
+
+const AT_LETTER = { id: "r", letters: true, letterId: "l" };
 
 describe("a move away from an open document", () => {
   it.each(MOVES)(
@@ -129,7 +132,15 @@ describe("a move away from an open document", () => {
   it("does not ask on a move within the same document", async () => {
     await failSave(["letter"]);
     const proceed = vi.fn();
-    await guard.guardSwitch({ kind: "letter", id: "l" }, proceed);
+    await guard.guardSwitch(AT_LETTER, proceed);
+    expect(proceed).toHaveBeenCalledOnce();
+  });
+
+  it("does not ask about a résumé on the way to its letters", async () => {
+    await failSave(["resume"]);
+    const proceed = vi.fn();
+    expect(guard.mustHoldMove(AT_LETTER)).toBe(false);
+    await guard.guardSwitch(AT_LETTER, proceed);
     expect(proceed).toHaveBeenCalledOnce();
   });
 
@@ -146,6 +157,28 @@ describe("a move away from an open document", () => {
     expect(proceed).toHaveBeenCalledOnce();
     expect(disk.resumes.get("r")).toMatchObject({ title: "r" });
     expect(disk.letters.get("l")).toMatchObject({ title: "l2" });
+  });
+});
+
+describe("closing the tab of a résumé", () => {
+  it("saves its letter first and does not ask about it", async () => {
+    EDITS.letter();
+    const proceed = vi.fn();
+    await guard.guardClose(proceed);
+    expect(disk.letters.get("l")).toMatchObject({ title: "l2" });
+    expect(proceed).toHaveBeenCalledOnce();
+  });
+
+  it("asks about the letter and then about the résumé", async () => {
+    await failSave(["resume", "letter"]);
+    const proceed = vi.fn();
+    await guard.guardClose(proceed);
+    expect(request()).toMatchObject({ kind: "close", item: "letter" });
+    await guard.dropAndLeave();
+    expect(request()).toMatchObject({ kind: "close", item: "resume" });
+    expect(proceed).not.toHaveBeenCalled();
+    await guard.dropAndLeave();
+    expect(proceed).toHaveBeenCalledOnce();
   });
 });
 

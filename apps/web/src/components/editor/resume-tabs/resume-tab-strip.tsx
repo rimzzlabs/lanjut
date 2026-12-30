@@ -1,10 +1,11 @@
 import { cn } from "@lanjut/ui/lib/utils";
 import { useHydrateResumeLibrary } from "@/hooks/use-hydrate-resume-library";
 import { EditorModeSwitch } from "../editor-code/editor-mode-switch";
+import { EditorDocumentSwitch } from "../editor-document-switch";
 import { ResumeTabAdd } from "./resume-tab-add";
 import { ResumeTabList } from "./resume-tab-list";
 
-/** What lies under the strip: the paper desk, or the code toolbar. */
+/** What lies under the strip: the paper desk, or the toolbar of the code or the letter. */
 export type StripSurface = "desk" | "toolbar";
 
 const UNDER: Record<StripSurface, string> = {
@@ -21,7 +22,8 @@ interface ResumeTabStripProps {
 /**
  * The open résumés, on the darker strip above the document. The active tab has
  * the color of the surface under it (`--tab-surface`), so the two read as one.
- * The strip loads the library, which holds the titles of the tabs.
+ * The strip loads the library, which holds the titles of the tabs. At its end,
+ * the person goes between the résumé and its cover letters.
  */
 export function ResumeTabStrip(props: ResumeTabStripProps) {
   const { surface, frozen = false } = props;
@@ -44,6 +46,7 @@ export function ResumeTabStrip(props: ResumeTabStripProps) {
         <ResumeTabList />
         <ResumeTabAdd />
       </div>
+      <EditorDocumentSwitch />
     </div>
   );
 }

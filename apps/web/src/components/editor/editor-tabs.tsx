@@ -7,6 +7,7 @@ import {
   TabsTrigger,
 } from "@lanjut/ui/components/tabs";
 import { cn } from "@lanjut/ui/lib/utils";
+import { A } from "@mobily/ts-belt";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import { useOpenDocument } from "@/hooks/use-open-document";
@@ -41,7 +42,10 @@ interface EditorTabPanel {
 }
 
 interface EditorTabsProps {
-  panels: Record<EditorTab, EditorTabPanel>;
+  /** What each tab holds. A document leaves out a tab that it does not need. */
+  panels: Partial<Record<EditorTab, EditorTabPanel>> & {
+    content: EditorTabPanel;
+  };
   /** A message that belongs to every tab. */
   notice?: ReactNode;
   className?: string;
@@ -52,7 +56,9 @@ export function EditorTabs(props: EditorTabsProps) {
   const { panels } = props;
   const t = useTranslations("editor.chrome");
   const { store } = useOpenDocument();
-  const tab = useEditorChromeStore((state) => state.activeTab);
+  const activeTab = useEditorChromeStore((state) => state.activeTab);
+  const tab = panels[activeTab] ? activeTab : "content";
+  const tabs = A.filter(TABS, (item) => panels[item.value] !== undefined);
   const setActiveTab = useEditorChromeStore((state) => state.setActiveTab);
 
   const onTabChange = (next: string) => {
@@ -76,7 +82,7 @@ export function EditorTabs(props: EditorTabsProps) {
       )}
     >
       <TabsList id="tour-editor-tabs" variant="slide">
-        {TABS.map((item) => (
+        {tabs.map((item) => (
           <TabsTrigger
             key={item.value}
             value={item.value}
@@ -95,8 +101,9 @@ export function EditorTabs(props: EditorTabsProps) {
         {props.notice && <EditorPanelBody>{props.notice}</EditorPanelBody>}
       </div>
 
-      {TABS.map((item) => {
+      {tabs.map((item) => {
         const panel = panels[item.value];
+        if (!panel) return null;
         return (
           <TabsContent key={item.value} value={item.value}>
             <ScrollArea id={item.areaId} className="h-full">

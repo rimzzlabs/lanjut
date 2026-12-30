@@ -4,6 +4,7 @@ import type {
   ResumeIndexEntry,
   SectionOrderPreset,
 } from "@lanjut/resume";
+import type { CoverLetter } from "@lanjut/resume/letter/letter";
 import type { UndoHistory } from "../undo-history";
 import type { CreateResumeOptions } from "./new-resume";
 
@@ -19,6 +20,12 @@ export type OpenStatus = "idle" | "loading" | "ready" | "missing";
  * `superseded`: another résumé was asked for while this one loaded.
  */
 export type OpenResult = "ready" | "missing" | "blocked" | "superseded";
+
+/** What a delete took away, so that an undo can put it all back. */
+export interface RemovedResume {
+  resume: Resume;
+  letters: ReadonlyArray<CoverLetter>;
+}
 
 export interface ResumeStoreState {
   /** The lightweight Library list, newest first. Not the full document bodies. */
@@ -55,10 +62,10 @@ export interface ResumeStoreState {
   /** False when the new name was not saved. The old one then stays. */
   renameResume: (id: string, title: string) => Promise<boolean>;
   duplicateResume: (id: string, title: string) => Promise<Resume | undefined>;
-  /** Delete a résumé from disk and index; returns the removed document for undo. */
-  removeResume: (id: string) => Promise<Resume | undefined>;
-  /** Re-insert a removed document (undo), writing it back to disk. */
-  restoreResume: (resume: Resume) => Promise<void>;
+  /** Delete a résumé and its cover letters; returns them all for an undo. */
+  removeResume: (id: string) => Promise<RemovedResume | undefined>;
+  /** Write a removed résumé back, and then its letters (undo). */
+  restoreResume: (removed: RemovedResume) => Promise<void>;
   /**
    * Write imported documents as they are (ids and edit times included) and
    * add them to the index. A pending save of the open document lands first,

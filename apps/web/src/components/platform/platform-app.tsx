@@ -9,8 +9,7 @@ import {
 import { useTranslations } from "use-intl";
 import { Redirect, Route, Switch } from "wouter";
 import { EditorWorkspaceSkeleton } from "@/components/editor/editor-workspace-skeleton";
-import { LetterWorkspaceSkeleton } from "@/components/letter/editor/letter-workspace-skeleton";
-import { LetterLibraryPageSkeleton } from "@/components/letter/library/letter-library-skeleton";
+import { LetterSkeleton } from "@/components/letter/letter-skeleton";
 import { PlatformAppRouter } from "@/components/platform/platform-app-router";
 import { PlatformProfilesSkeleton } from "@/components/platform/platform-profiles-skeleton";
 import { PlatformShell } from "@/components/platform/platform-shell";
@@ -20,10 +19,11 @@ import { PlatformWorkspaceSkeleton } from "@/components/platform/platform-worksp
 import { AppProviders } from "@/components/shared/app-providers";
 import type { IslandProps } from "@/components/shared/providers";
 import { TrackerSkeleton } from "@/components/tracker/tracker-skeleton";
-import type { WorkspaceView } from "@/hooks/use-workspace-view";
 import {
-  LETTER_DOCUMENT_ROUTE,
-  LETTER_PATHNAME,
+  useWorkspaceView,
+  type WorkspaceView,
+} from "@/hooks/use-workspace-view";
+import {
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
   TRACKER_PATHNAME,
@@ -57,16 +57,6 @@ const EditorWorkspace = lazy(() =>
     default: module.EditorWorkspace,
   })),
 );
-const LetterLibraryPage = lazy(() =>
-  import("@/components/letter/library/letter-library-page").then((module) => ({
-    default: module.LetterLibraryPage,
-  })),
-);
-const LetterWorkspace = lazy(() =>
-  import("@/components/letter/editor/letter-workspace").then((module) => ({
-    default: module.LetterWorkspace,
-  })),
-);
 
 type AppPage = WorkspaceView | "templates" | "profiles" | "tracker";
 
@@ -75,8 +65,7 @@ type AppPage = WorkspaceView | "templates" | "profiles" | "tracker";
 const PAGE_TITLE_KEYS: Record<AppPage, string> = {
   library: "meta.editorTitle",
   editor: "editor.chrome.editorTitle",
-  letters: "letter.library.title",
-  letter: "letter.editor.title",
+  letter: "letter.list.title",
   templates: "meta.templateTitle",
   profiles: "profile.profiles",
   tracker: "tracker.title",
@@ -87,8 +76,7 @@ const PAGE_TITLE_KEYS: Record<AppPage, string> = {
 const PAGE_SKELETONS: Record<AppPage, ReactNode> = {
   library: <PlatformWorkspaceSkeleton />,
   editor: <EditorWorkspaceSkeleton />,
-  letters: <LetterLibraryPageSkeleton />,
-  letter: <LetterWorkspaceSkeleton />,
+  letter: <LetterSkeleton />,
   templates: <PlatformTemplatesSkeleton />,
   profiles: <PlatformProfilesSkeleton />,
   tracker: <TrackerSkeleton />,
@@ -119,14 +107,8 @@ function PlatformAppFrame(props: PlatformAppFrameProps) {
             <Route path={TRACKER_PATHNAME}>
               <Page page="tracker" />
             </Route>
-            <Route path={LETTER_DOCUMENT_ROUTE}>
-              <Page page="letter" />
-            </Route>
-            <Route path={LETTER_PATHNAME}>
-              <Page page="letters" />
-            </Route>
             <Route path={WORKSPACE_DOCUMENT_ROUTE}>
-              <Page page="editor" />
+              <EditorPage page={Page} />
             </Route>
             <Route path={WORKSPACE_PATHNAME}>
               <Page page="library" />
@@ -141,12 +123,19 @@ function PlatformAppFrame(props: PlatformAppFrameProps) {
   );
 }
 
+/** One route holds a résumé and its letters, so the editor stays between them. */
+function EditorPage(props: Pick<PlatformAppFrameProps, "page">) {
+  const Page = props.page;
+  const view = useWorkspaceView();
+
+  return <Page page={view} />;
+}
+
 /**
- * The app: the shell around the résumés, the cover letters, the two editors,
- * the templates, the profiles, and the tracker. One root serves `/workspace`,
- * `/letter`, `/template`, `/profile`, and `/tracker`, so moving between them
- * keeps the shell and loads only the content, with a skeleton of that page
- * inside the shell.
+ * The app: the shell around the résumés, the editor, the templates, the
+ * profiles, and the tracker. One root serves `/workspace`, `/template`,
+ * `/profile`, and `/tracker`, so moving between them keeps the shell and loads
+ * only the content, with a skeleton of that page inside the shell.
  */
 export function PlatformApp(props: IslandProps) {
   // The page shows a static shell until this root renders. The two are the
@@ -213,9 +202,7 @@ function PlatformAppPageView(props: { page: AppPage }) {
   if (props.page === "profiles") return <PlatformProfiles />;
   if (props.page === "tracker") return <TrackerPage />;
   if (props.page === "library") return <PlatformWorkspace />;
-  if (props.page === "letters") return <LetterLibraryPage />;
-  if (props.page === "letter") return <LetterWorkspace />;
-  // No key: the editor stays mounted when the résumé changes, and each part
-  // that holds state for one résumé keys itself.
+  // No key: the editor stays mounted when the address goes to another résumé or
+  // to a letter, and each part that holds state for one document keys itself.
   return <EditorWorkspace />;
 }
