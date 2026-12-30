@@ -38,7 +38,13 @@ impl RichText {
         let mut part = Self {
             text: self.text[range.clone()].into(),
             styles: self.styles[range].to_vec(),
-            rows: self.rows[first..=last].to_vec(),
+            rows: self
+                .rows
+                .iter()
+                .skip(first)
+                .take(last + 1 - first)
+                .cloned()
+                .collect(),
         };
         if first == last {
             part.rows = vec![Line::new(Kind::Paragraph, 0)];
@@ -53,8 +59,8 @@ impl RichText {
         let at = range.start;
         let row = self.line_at(at);
         let line = self.line_range(at);
-        let here = self.rows[row].clone();
-        let first = &other.rows[0];
+        let here = self.row(row).clone();
+        let first = other.row(0);
         let single = other.rows.len() == 1 && !first.is_item();
         let level = here.level;
         // An empty paragraph gives its place to the first line.
@@ -175,7 +181,9 @@ fn letter(entity: &str) -> Option<char> {
             Some(hex) => u32::from_str_radix(hex, 16).ok()?,
             None => number.parse().ok()?,
         };
-        return char::from_u32(code);
+        // As a browser reads it: a number that is no letter shows a mark.
+        let letter = char::from_u32(code).filter(|letter| *letter != '\0');
+        return Some(letter.unwrap_or(char::REPLACEMENT_CHARACTER));
     }
     Some(match entity {
         "amp" => '&',
@@ -393,6 +401,9 @@ impl Reader {
         if self.skips.is_some() || raw.is_empty() {
             return;
         }
+        // First the letters, so that a line break that is written as an entity
+        // is white space too.
+        let raw = decoded(raw);
         let is_space = |c: char| c.is_ascii_whitespace();
         if !self.open {
             if raw.chars().all(is_space) {
@@ -415,7 +426,6 @@ impl Reader {
                 words.push(' ');
             }
         }
-        let words = decoded(&words);
         styles.extend(std::iter::repeat_n(self.style.clone(), words.len()));
         text.push_str(&words);
     }
@@ -457,6 +467,28 @@ mod tests {
             "x \\<b> 1 < 2".replace("\\<", "<")
         );
         assert!(RichText::from_html("<img src=x><p> </p>").is_none());
+    }
+
+    #[test]
+    fn a_letter_written_as_a_number_never_breaks_a_line() {
+        let read = |text: &str| RichText::from_html(text).unwrap();
+        for sign in ["&#10;", "&#xA;", "&#13;", "&#10;&#13; &#9;"] {
+            let rich = read(&format!("<p>a{sign}b</p>"));
+            assert_eq!((rich.text(), rich.rows.len()), ("a b", 1), "{sign}");
+        }
+        assert_eq!(read("a&nbsp;&nbsp;b").text(), "a\u{a0}\u{a0}b");
+        assert_eq!(read("a&#x2028;b").text(), "a\u{2028}b");
+        assert_eq!(read("a&#0;b&#x110000;c").text(), "a\u{fffd}b\u{fffd}c");
+        assert_eq!(read("a&#99999999999;b").text(), "a&#99999999999;b");
+    }
+
+    #[test]
+    fn a_very_deep_list_can_be_saved_and_read_again() {
+        let deep = "<ul><li>a".repeat(3000);
+        let doc = RichText::from_html(&deep).unwrap().to_doc(None).to_string();
+        // It has seven levels around it in a file.
+        let file = format!("[[[[[[[[[{doc}]]]]]]]]]");
+        assert!(serde_json::from_str::<serde_json::Value>(&file).is_ok());
     }
 
     #[test]

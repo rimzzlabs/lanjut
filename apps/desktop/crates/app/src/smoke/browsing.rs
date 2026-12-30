@@ -84,4 +84,67 @@ impl Smoke {
         })?;
         Ok(())
     }
+
+    /// A damaged file, a template that this app cannot draw, and a file that
+    /// another program changed.
+    pub(super) async fn trouble(&self, cx: &mut AsyncApp) -> Check {
+        let store = Store::open(&self.folder).map_err(text)?;
+        let damaged = store.resume_path("damaged");
+        std::fs::write(&damaged, "{ not json").map_err(text)?;
+        let mut other = sample("en", "Another template");
+        other.template_id = "not-in-this-app".into();
+        store
+            .save_resume(&other, None)
+            .map_err(|_| "could not save")?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
+        })?;
+        cx.background_executor().timer(ANIMATION).await;
+        self.draw("library-damaged", cx).await?;
+        let listed = self.update(cx, |workspace, _, cx| {
+            workspace
+                .read(cx)
+                .library
+                .read(cx)
+                .library()
+                .bad_files
+                .len()
+        })?;
+        ensure(listed == 1, "the damaged file is not listed")?;
+
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.open(&other.id, window, cx));
+        })?;
+        self.draw("editor-other-template", cx).await?;
+        let editor = self.editor(cx)?;
+        let mut theirs = store
+            .read_resume(&other.id)
+            .map_err(text)?
+            .and_then(Result::ok)
+            .ok_or("the résumé is gone")?;
+        theirs.title = "Their version".into();
+        store
+            .save_resume(&theirs, theirs.revision)
+            .map_err(|_| "could not save")?;
+        self.show_personal(&editor, "editor-theirs", cx).await?;
+        self.type_text(&editor, "Mine", cx)?;
+        let conflict = self.update(cx, |_, _, cx| {
+            editor.update(cx, |editor, cx| {
+                !editor.save(cx) && editor.conflict().is_some()
+            })
+        })?;
+        ensure(conflict, "a save replaced the work of another program")?;
+        self.draw("editor-conflict", cx).await?;
+        self.press(0, cx).await?;
+        ensure(!self.asks(cx)?, "the question about the versions stayed")?;
+        let library = store.load().map_err(text)?;
+        let has = |test: &dyn Fn(&Resume) -> bool| library.resumes.iter().any(test);
+        ensure(
+            has(&|resume| resume.title == "Their version")
+                && has(&|resume| resume.header.fields.plain("firstName") == "Mine"),
+            "one of the two versions is gone",
+        )?;
+        ensure(damaged.is_file(), "the damaged file is gone")?;
+        Ok(())
+    }
 }

@@ -75,7 +75,10 @@ impl Line {
     /// The number of the first item of a list that starts here.
     pub fn start(&self) -> usize {
         let start = self.opens.as_ref().and_then(|list| list["start"].as_u64());
-        start.map_or(1, |start| usize::try_from(start).unwrap_or(1))
+        // A file can hold any number, and the items count on from it.
+        start.map_or(1, |start| {
+            usize::try_from(start.min(1_000_000)).unwrap_or(1)
+        })
     }
 }
 
@@ -285,6 +288,25 @@ impl RichText {
             })
     }
 
+    /// A line by its number. One that is not there reads as a paragraph, so
+    /// that a fault in the lines never ends the app.
+    pub(crate) fn row(&self, at: usize) -> &Line {
+        const NONE: &Line = &Line::new(Kind::Paragraph, 0);
+        self.rows.get(at).unwrap_or(NONE)
+    }
+
+    pub(crate) fn set_row(&mut self, at: usize, line: Line) {
+        if let Some(row) = self.rows.get_mut(at) {
+            *row = line;
+        }
+    }
+
+    /// The lines from one to another, both with it.
+    pub(crate) fn rows_in(&mut self, first: usize, last: usize) -> &mut [Line] {
+        let end = (last + 1).min(self.rows.len());
+        &mut self.rows[first.min(end)..end]
+    }
+
     pub(crate) fn line_at(&self, offset: usize) -> usize {
         self.text[..offset].matches('\n').count()
     }
@@ -297,7 +319,7 @@ impl RichText {
     }
 
     pub fn kind_at(&self, offset: usize) -> Kind {
-        self.rows[self.line_at(offset)].kind
+        self.row(self.line_at(offset)).kind
     }
 
     /// The text of a range as runs of one style each.
@@ -343,7 +365,7 @@ impl RichText {
         let (first, last) = (self.line_at(range.start), self.line_at(range.end));
         let line = Line {
             opens: None,
-            ..self.rows[first].clone()
+            ..self.row(first).clone()
         };
         let added = std::iter::repeat_n(line, text.matches('\n').count());
         self.rows.splice(first + 1..=last, added);

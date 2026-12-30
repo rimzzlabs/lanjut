@@ -5,6 +5,7 @@ use gpui::{AppContext as _, Context, Entity, Focusable as _, Window};
 use gpui_component::{WindowExt as _, notification::Notification};
 use lanjut_core::model::Resume;
 use lanjut_core::session::Session;
+use serde_json::Value;
 
 use crate::create::Start;
 use crate::editor::{Editor, EditorEvent, OpenTab, SavedResume};
@@ -41,6 +42,8 @@ fn rename_failed(window: &mut Window, cx: &mut Context<Workspace>) {
     window.push_notification(note, cx);
 }
 
+const TABS: &str = "openTabs";
+
 impl Workspace {
     /// The résumé that the editor holds.
     pub(crate) fn shown(&self, cx: &Context<Self>) -> Option<String> {
@@ -59,8 +62,35 @@ impl Workspace {
         self.tabs.iter().filter(shows).cloned().collect()
     }
 
+    /// The tabs come back at the next start. The window shows them already, so
+    /// a failure only costs that.
+    fn remember_tabs(&mut self) {
+        if self.saved_tabs != self.tabs {
+            self.saved_tabs.clone_from(&self.tabs);
+            self.store.save_setting(TABS, self.tabs.clone().into()).ok();
+        }
+    }
+
+    /// The tabs of the last time, without the résumés that are gone.
+    pub fn stored_tabs(
+        settings: &serde_json::Map<String, Value>,
+        resumes: &[Resume],
+    ) -> Vec<String> {
+        let stored = settings.get(TABS).and_then(Value::as_array);
+        let ids = stored.into_iter().flatten().filter_map(Value::as_str);
+        let mut tabs: Vec<String> = Vec::new();
+        for id in ids {
+            let exists = resumes.iter().any(|resume| resume.id == id);
+            if exists && !tabs.iter().any(|tab| tab == id) {
+                tabs.push(id.into());
+            }
+        }
+        tabs
+    }
+
     /// Gives the strip its tabs, and its list of the saved résumés.
     pub fn show_tabs(&mut self, cx: &mut Context<Self>) {
+        self.remember_tabs();
         let Some(editor) = self.editor.clone() else {
             return;
         };
@@ -383,5 +413,25 @@ mod tests {
         let visible = ["c", "b"].map(String::from);
         moved(&mut order, &visible, "b", "c");
         assert_eq!(order, ["b", "a", "c"]);
+    }
+
+    #[test]
+    fn the_tabs_of_the_last_time_come_back_without_what_is_gone() {
+        let resumes: Vec<_> = ["a", "b"]
+            .map(|id| {
+                let mut resume = lanjut_core::model::sample("en", id);
+                resume.id = id.into();
+                resume
+            })
+            .into();
+        let read = |tabs: Value| {
+            let settings = [(TABS.to_owned(), tabs)].into_iter().collect();
+            Workspace::stored_tabs(&settings, &resumes)
+        };
+        assert_eq!(
+            read(serde_json::json!(["b", "gone", "a", 1, "b"])),
+            ["b", "a"]
+        );
+        assert!(read(Value::Null).is_empty());
     }
 }

@@ -118,10 +118,17 @@ fn run() -> Result<(), String> {
 }
 
 fn main() {
-    let has = |name: &str| std::env::args().any(|argument| argument == name);
-    let measure = has("--measure");
-    if measure || has("--smoke-test") {
-        std::process::exit(smoke::run(measure));
+    for argument in std::env::args() {
+        let part = argument
+            .strip_prefix(smoke::SMOKE)
+            .and_then(|rest| rest.strip_prefix('='));
+        if argument == smoke::SMOKE {
+            std::process::exit(smoke::run_all());
+        } else if argument == smoke::MEASURE {
+            std::process::exit(smoke::run(argument));
+        } else if let Some(part) = part {
+            std::process::exit(smoke::run(part.into()));
+        }
     }
     if let Err(error) = run() {
         eprintln!("{error}");

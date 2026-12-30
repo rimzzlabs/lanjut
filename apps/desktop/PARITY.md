@@ -71,7 +71,7 @@ true: change the row in the commit that changes the behavior.
 | Tabs: open list, rename, duplicate, close, menu, drag         | same       |                                                                                                |
 | Tabs of another profile stay hidden and come back             | same       |                                                                                                |
 | F2 renames, Alt+Shift+Left and Right move a tab               | same       |                                                                                                |
-| Tabs come back after a reload                                 | missing    |                                                                                                |
+| Tabs come back after a reload                                 | different  | They also come back after a restart. The app starts on the library.                            |
 | Leave and close guards, with save, drop, and stay             | different  | The save comes first, and the question only when it fails.                                     |
 | Conflict dialog: keep the other version, copy, restore, close | same       |                                                                                                |
 | One window edits a résumé at a time                           | different  | There is no lock. A second window can edit until its save is refused. Then the dialog asks.    |

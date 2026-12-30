@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 
 use crate::addresses::{address_in, addresses};
 use crate::rich_edit::{Kind, Line, Mark, RichText, Style};
+use crate::rich_lists::DEEPEST;
 
 /// What a rule did.
 #[derive(Debug, PartialEq, Eq)]
@@ -29,7 +30,7 @@ impl RichText {
     fn typed_list(&mut self, caret: usize) -> Option<usize> {
         let line = self.line_range(caret);
         let at = self.line_at(caret);
-        if self.rows[at].is_item() {
+        if self.row(at).is_item() {
             return None;
         }
         let start = self.text[line.start..caret].trim_start();
@@ -42,7 +43,10 @@ impl RichText {
                 (Kind::Number, digits.parse().ok().filter(|_| is_number)?)
             }
         };
-        let level = self.rows[at].level + 1;
+        let level = self.row(at).level + 1;
+        if level > DEEPEST {
+            return None;
+        }
         let above = self.next_number(at, level, kind);
         let joins = above.is_some_and(|next| kind == Kind::Bullet || next == number);
         let opens = match (joins, above, number) {
@@ -51,7 +55,7 @@ impl RichText {
             _ => Some(Rc::new(Value::Null)),
         };
         self.replace(line.start..caret, "", &Style::default());
-        self.rows[at] = Line { kind, level, opens };
+        self.set_row(at, Line { kind, level, opens });
         // A list that follows stays a list of its own.
         if let Some(next) = self.rows.get_mut(at + 1)
             && next.kind == kind
@@ -66,7 +70,7 @@ impl RichText {
     /// The number that an item under the list above would have.
     fn next_number(&self, at: usize, level: usize, kind: Kind) -> Option<usize> {
         let mut count = 0;
-        for line in self.rows[..at].iter().rev() {
+        for line in self.rows.iter().take(at).rev() {
             if line.level < level {
                 break;
             }

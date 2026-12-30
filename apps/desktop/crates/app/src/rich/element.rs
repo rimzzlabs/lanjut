@@ -108,12 +108,12 @@ impl Layout {
             let (kind, level) = (line.kind, line.level);
             let mut number = 0;
             if line.is_item() {
-                let list = open.get(level - 1).copied();
+                let list = open.get(level.saturating_sub(1)).copied();
                 number = match list {
                     Some((before, number)) if before == kind && line.opens.is_none() => number + 1,
                     _ => line.start(),
                 };
-                open.truncate(level - 1);
+                open.truncate(level.saturating_sub(1));
                 open.push((kind, number));
             }
             open.truncate(level);

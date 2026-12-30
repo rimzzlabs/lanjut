@@ -31,6 +31,8 @@ pub mod readiness;
 pub mod registry;
 pub mod rich;
 pub mod rich_edit;
+#[cfg(test)]
+mod rich_fuzz;
 mod rich_lists;
 mod rich_paste;
 mod rich_typing;

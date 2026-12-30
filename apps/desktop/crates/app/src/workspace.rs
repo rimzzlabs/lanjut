@@ -79,6 +79,8 @@ pub struct Workspace {
     pub(crate) unsaved_open: bool,
     /// The résumés that have a tab, in the order of the strip.
     pub tabs: Vec<String>,
+    /// The tabs as the settings hold them.
+    pub(crate) saved_tabs: Vec<String>,
     /// The undo steps of the tabs that are not on screen.
     pub(crate) parked: HashMap<String, Session>,
     pub(crate) editor_events: Option<Subscription>,
@@ -114,6 +116,7 @@ impl Workspace {
                 theme::apply(this.theme, window, cx);
             }),
         ];
+        let tabs = Self::stored_tabs(&settings, &library.read(cx).library().resumes);
         let this = cx.weak_entity();
         window.on_window_should_close(cx, move |window, cx| {
             let Some(this) = this.upgrade() else {
@@ -150,7 +153,8 @@ impl Workspace {
             profile_open: false,
             picked: Vec::new(),
             store,
-            tabs: Vec::new(),
+            saved_tabs: tabs.clone(),
+            tabs,
             asks_which: false,
             unsaved_open: false,
             parked: HashMap::new(),

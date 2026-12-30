@@ -5,6 +5,10 @@ use std::ops::Range;
 
 use crate::rich_edit::{Kind, Line, RichText, Style};
 
+/// The deepest list. A file with more could not be read again, because the
+/// reader of JSON stops at 128 levels and each list takes four.
+pub(crate) const DEEPEST: usize = 24;
+
 /// Items of one list with all that is in them.
 struct Items {
     first: usize,
@@ -15,14 +19,26 @@ struct Items {
 impl RichText {
     /// Moves the lines up that lost the item they were in, with what is in
     /// them.
+    ///
+    /// It holds the one rule of the shape: a style for each byte, and a row for
+    /// each line. Every edit ends here.
     pub(crate) fn settle(&mut self) {
+        let lines = self.text.matches('\n').count() + 1;
+        #[cfg(test)]
+        assert_eq!(
+            (self.rows.len(), self.styles.len()),
+            (lines, self.text.len())
+        );
+        self.rows.resize(lines, Line::new(Kind::Paragraph, 0));
+        self.styles.resize(self.text.len(), Style::default());
         let (mut shift, mut from, mut above) = (0, 0, None);
         for line in &mut self.rows {
             if line.level < from {
                 shift = 0;
             }
             let highest = above.unwrap_or(0) + usize::from(line.is_item());
-            let mut level = line.level - shift;
+            let highest = highest.min(DEEPEST);
+            let mut level = line.level.saturating_sub(shift);
             if level > highest {
                 if shift == 0 {
                     from = line.level;
@@ -49,14 +65,15 @@ impl RichText {
         let at = (0..=line)
             .rev()
             .find(|at| !self.is_inside(*at, level) || *at == 0)?;
-        let row = &self.rows[at];
+        let row = self.row(at);
         (row.is_item() && row.level == level).then_some(at)
     }
 
     /// The items of one list that a selection touches.
     fn items(&self, range: &Range<usize>) -> Option<Items> {
         let (first, last) = (self.line_at(range.start), self.line_at(range.end));
-        let level = self.rows[first..=last].iter().map(|row| row.level).min()?;
+        let rows = self.rows.iter().take(last + 1).skip(first);
+        let level = rows.map(|row| row.level).min()?;
         let first = self.item_of(first, level).filter(|_| level > 0)?;
         let mut last = last;
         while self.is_inside(last + 1, level) {
@@ -67,12 +84,12 @@ impl RichText {
 
     /// The item before one in the same list.
     fn item_before(&self, line: usize) -> Option<usize> {
-        let row = &self.rows[line];
+        let row = self.row(line);
         if row.opens.is_some() {
             return None;
         }
         let before = self.item_of(line.checked_sub(1)?, row.level)?;
-        (self.rows[before].kind == row.kind).then_some(before)
+        (self.row(before).kind == row.kind).then_some(before)
     }
 
     /// Puts the items of a selection in the item above them. The first item of
@@ -84,7 +101,11 @@ impl RichText {
         if self.item_before(items.first).is_none() {
             return false;
         }
-        for line in &mut self.rows[items.first..=items.last] {
+        let rows = self.rows_in(items.first, items.last);
+        if rows.iter().any(|line| line.level >= DEEPEST) {
+            return false;
+        }
+        for line in self.rows_in(items.first, items.last) {
             line.level += 1;
         }
         true
@@ -100,8 +121,8 @@ impl RichText {
         let kind = self
             .item_of(items.first, around)
             .filter(|_| around > 0)
-            .map_or(Kind::Paragraph, |at| self.rows[at].kind);
-        for line in &mut self.rows[items.first..=items.last] {
+            .map_or(Kind::Paragraph, |at| self.row(at).kind);
+        for line in self.rows_in(items.first, items.last) {
             if line.is_item() && line.level == items.level {
                 line.kind = kind;
                 line.opens = None;
@@ -116,22 +137,25 @@ impl RichText {
     /// end of an item leaves the list instead.
     pub fn enter(&mut self, range: Range<usize>, style: &Style) -> usize {
         let at = self.line_at(range.start);
-        let level = self.rows[at].level;
+        let level = self.row(at).level;
         let empty = range.is_empty() && self.line_range(range.start).is_empty();
         if empty && level > 0 && !self.is_inside(at + 1, level) {
             let ends_list = self.rows.get(at + 1).is_none_or(|next| next.level < level);
             let around = self.item_of(at, level - 1).filter(|_| level > 1);
-            let kind = around.filter(|_| ends_list).map(|at| self.rows[at].kind);
-            self.rows[at] = Line::new(kind.unwrap_or(Kind::Paragraph), level - 1);
+            let kind = around.filter(|_| ends_list).map(|at| self.row(at).kind);
+            self.set_row(at, Line::new(kind.unwrap_or(Kind::Paragraph), level - 1));
             return range.start;
         }
         self.replace(range.clone(), "\n", style);
         // A second paragraph of an item splits the item.
         if level > 0
-            && !self.rows[at].is_item()
+            && !self.row(at).is_item()
             && let Some(item) = self.item_of(at, level)
         {
-            self.rows[at + 1].kind = self.rows[item].kind;
+            let kind = self.row(item).kind;
+            self.rows_in(at + 1, at + 1)
+                .iter_mut()
+                .for_each(|line| line.kind = kind);
         }
         range.start + 1
     }
@@ -143,30 +167,30 @@ impl RichText {
         if self.line_range(offset).start != offset {
             return false;
         }
-        let level = self.rows[at].level;
-        if self.rows[at].is_item() {
+        let level = self.row(at).level;
+        if self.row(at).is_item() {
             // One more paragraph of the item above, or out of the list.
             let level = level - usize::from(self.item_before(at).is_none());
-            self.rows[at] = Line::new(Kind::Paragraph, level);
+            self.set_row(at, Line::new(Kind::Paragraph, level));
             self.settle();
             return true;
         }
         // A paragraph under a list becomes its last item.
         let above = at
             .checked_sub(1)
-            .filter(|above| self.rows[*above].level > level);
+            .filter(|above| self.row(*above).level > level);
         let Some(item) = above.and_then(|above| self.item_of(above, level + 1)) else {
             return false;
         };
-        self.rows[at] = Line::new(self.rows[item].kind, level + 1);
+        self.set_row(at, Line::new(self.row(item).kind, level + 1));
         true
     }
 
     /// Whether every line of a selection is in a list of this kind.
     pub fn is_kind(&self, range: &Range<usize>, kind: Kind) -> bool {
         let lines = self.line_at(range.start)..=self.line_at(range.end);
-        let mut items = lines.map(|at| self.item_of(at, self.rows[at].level));
-        items.all(|item| item.is_some_and(|item| self.rows[item].kind == kind))
+        let mut items = lines.map(|at| self.item_of(at, self.row(at).level));
+        items.all(|item| item.is_some_and(|item| self.row(item).kind == kind))
     }
 
     /// Makes a list of the lines. Lines of that list leave it, and a list of
@@ -184,7 +208,9 @@ impl RichText {
                 from = before;
             }
             for at in from..self.rows.len() {
-                let line = &mut self.rows[at];
+                let Some(line) = self.rows.get_mut(at) else {
+                    break;
+                };
                 let is_item = line.is_item() && line.level == items.level;
                 let ends = line.level < items.level
                     || (is_item && at > from && (line.kind != old || line.opens.is_some()));
@@ -198,7 +224,7 @@ impl RichText {
             }
             return;
         }
-        for line in &mut self.rows[first..=last] {
+        for line in self.rows_in(first, last) {
             *line = Line::new(kind, 1);
         }
         // It joins the list under it.

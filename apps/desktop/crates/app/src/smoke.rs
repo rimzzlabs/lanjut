@@ -41,7 +41,13 @@ type Check<T = ()> = Result<T, String>;
 const WIDTH: i32 = 1456;
 const HEIGHT: i32 = 939;
 const ANIMATION: Duration = Duration::from_millis(400);
-const TIMEOUT: Duration = Duration::from_secs(280);
+const TIMEOUT: Duration = Duration::from_secs(200);
+
+pub const SMOKE: &str = "--smoke-test";
+pub const MEASURE: &str = "--measure";
+const PICTURES: &str = "--screenshots=";
+/// The parts do not need each other, and each has a data folder of its own.
+const PARTS: [&str; 5] = ["pages", "editor", "profiles", "unsaved", "writing"];
 
 fn text(error: impl std::fmt::Display) -> String {
     error.to_string()
@@ -179,41 +185,65 @@ impl Smoke {
         })
     }
 
-    async fn check(&self, cx: &mut AsyncApp) -> Check {
+    async fn check(&self, part: &str, cx: &mut AsyncApp) -> Check {
         self.prepare(cx).await?;
         self.draw("library-empty", cx).await?;
         self.library(cx).await?;
-        self.menus(cx).await?;
-        self.dialogs(cx).await?;
-        self.browse(cx).await?;
-        self.editing(cx).await?;
-        self.order(cx).await?;
-        self.tabs(cx).await?;
-        self.sections(cx).await?;
-        self.exports(cx)?;
+        match part {
+            "pages" => {
+                self.menus(cx).await?;
+                self.dialogs(cx).await?;
+                self.browse(cx).await?;
+                self.set_dark(cx)?;
+                self.draw("library-dark", cx).await?;
+                self.update(cx, |workspace, window, cx| {
+                    workspace.update(cx, |workspace, cx| workspace.show_templates(window, cx));
+                })?;
+                self.draw("template-dark", cx).await?;
+                self.trouble(cx).await?;
+                self.fonts(cx)
+            }
+            "editor" => {
+                self.editing(cx).await?;
+                self.order(cx).await?;
+                self.tabs(cx).await?;
+                self.sections(cx).await?;
+                self.exports(cx)?;
+                self.set_dark(cx)?;
+                self.dark(cx).await
+            }
+            "profiles" => self.people(cx).await,
+            "unsaved" => {
+                self.open_sample(cx).await?;
+                self.unsaved_work(cx).await
+            }
+            "writing" => {
+                self.open_sample(cx).await?;
+                self.writing(cx).await
+            }
+            _ => Err(format!("there is no part {part}")),
+        }
+    }
+
+    fn set_dark(&self, cx: &mut AsyncApp) -> Check {
         self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |workspace, cx| {
                 workspace.set_theme(Choice::Dark, window, cx);
             });
-        })?;
-        self.dark(cx).await?;
-        self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
-        })?;
-        self.draw("library-dark", cx).await?;
-        self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.show_templates(window, cx));
-        })?;
-        self.draw("template-dark", cx).await?;
+        })
+    }
+
+    /// Opens two résumés, and stays on the second one.
+    async fn open_sample(&self, cx: &mut AsyncApp) -> Check {
         self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |workspace, cx| {
-                workspace.show_templates(window, cx);
-                workspace.close(window, cx);
+                let all = workspace.library.read(cx).resumes();
+                for resume in all.iter().take(2) {
+                    workspace.open(&resume.id, window, cx);
+                }
             });
         })?;
-        self.trouble(cx).await?;
-        self.people(cx).await?;
-        self.fonts(cx)
+        self.draw("opened", cx).await
     }
 
     async fn library(&self, cx: &mut AsyncApp) -> Check {
@@ -357,70 +387,6 @@ impl Smoke {
         ensure(gone, "the résumé was not deleted")
     }
 
-    /// A damaged file, a template that this app cannot draw, and a file that
-    /// another program changed.
-    async fn trouble(&self, cx: &mut AsyncApp) -> Check {
-        let store = Store::open(&self.folder).map_err(text)?;
-        let damaged = store.resume_path("damaged");
-        std::fs::write(&damaged, "{ not json").map_err(text)?;
-        let mut other = sample("en", "Another template");
-        other.template_id = "not-in-this-app".into();
-        store
-            .save_resume(&other, None)
-            .map_err(|_| "could not save")?;
-        self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
-        })?;
-        cx.background_executor().timer(ANIMATION).await;
-        self.draw("library-damaged", cx).await?;
-        let listed = self.update(cx, |workspace, _, cx| {
-            workspace
-                .read(cx)
-                .library
-                .read(cx)
-                .library()
-                .bad_files
-                .len()
-        })?;
-        ensure(listed == 1, "the damaged file is not listed")?;
-
-        self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.open(&other.id, window, cx));
-        })?;
-        self.draw("editor-other-template", cx).await?;
-        let editor = self.editor(cx)?;
-        let mut theirs = store
-            .read_resume(&other.id)
-            .map_err(text)?
-            .and_then(Result::ok)
-            .ok_or("the résumé is gone")?;
-        theirs.title = "Their version".into();
-        store
-            .save_resume(&theirs, theirs.revision)
-            .map_err(|_| "could not save")?;
-        self.show_personal(&editor, "editor-theirs", cx).await?;
-        self.type_text(&editor, "Mine", cx)?;
-        let conflict = self.update(cx, |_, _, cx| {
-            editor.update(cx, |editor, cx| {
-                !editor.save(cx) && editor.conflict().is_some()
-            })
-        })?;
-        ensure(conflict, "a save replaced the work of another program")?;
-        self.draw("editor-conflict", cx).await?;
-        self.press(0, cx).await?;
-        ensure(!self.asks(cx)?, "the question about the versions stayed")?;
-        let library = store.load().map_err(text)?;
-        let has = |test: &dyn Fn(&Resume) -> bool| library.resumes.iter().any(test);
-        ensure(
-            has(&|resume| resume.title == "Their version")
-                && has(&|resume| resume.header.fields.plain("firstName") == "Mine"),
-            "one of the two versions is gone",
-        )?;
-        ensure(damaged.is_file(), "the damaged file is gone")?;
-        self.unsaved_work(cx).await?;
-        self.writing(cx).await
-    }
-
     fn exports(&self, cx: &mut AsyncApp) -> Check {
         let editor = self.editor(cx)?;
         let resume = self.update(cx, |_, _, cx| editor.read(cx).resume().clone())?;
@@ -484,7 +450,7 @@ async fn start(
     workspace: Rc<Cell<Option<Entity<Workspace>>>>,
     folder: PathBuf,
     pictures: Option<PathBuf>,
-    measure: bool,
+    part: &str,
     cx: &mut AsyncApp,
 ) -> Check {
     let window = window.await.map_err(text)?;
@@ -495,19 +461,16 @@ async fn start(
         folder,
         pictures,
     };
-    if measure {
+    if part == MEASURE {
         smoke.measure(cx).await
     } else {
-        smoke.check(cx).await
+        smoke.check(part, cx).await
     }
 }
 
 fn pictures_folder() -> Option<PathBuf> {
-    let argument = std::env::args().find_map(|argument| {
-        argument
-            .strip_prefix("--screenshots=")
-            .map(ToString::to_string)
-    })?;
+    let argument = std::env::args()
+        .find_map(|argument| argument.strip_prefix(PICTURES).map(ToString::to_string))?;
     Some(argument.into())
 }
 
@@ -517,8 +480,31 @@ fn remove(folder: &Path) {
     }
 }
 
-/// Gives the exit code of the program.
-pub fn run(measure: bool) -> i32 {
+/// Runs every part at the same time, each as a program of its own.
+pub fn run_all() -> i32 {
+    let started = PARTS.map(|part| {
+        let mut program = std::process::Command::new(std::env::current_exe()?);
+        program.arg(format!("{SMOKE}={part}"));
+        program.args(std::env::args().filter(|argument| argument.starts_with(PICTURES)));
+        program.spawn()
+    });
+    let mut failed = Vec::new();
+    for (part, program) in PARTS.iter().zip(started) {
+        let done = program.and_then(|mut program| program.wait());
+        if !done.is_ok_and(|done| done.success()) {
+            failed.push(*part);
+        }
+    }
+    if failed.is_empty() {
+        println!("smoke test passed");
+        return 0;
+    }
+    eprintln!("smoke test failed in: {}", failed.join(", "));
+    1
+}
+
+/// Runs one part, and gives the exit code of the program.
+pub fn run(part: String) -> i32 {
     let folder = std::env::temp_dir().join(format!("lanjut-smoke-{}", std::process::id()));
     let store = match Store::open(&folder) {
         Ok(store) => store,
@@ -527,6 +513,7 @@ pub fn run(measure: bool) -> i32 {
             return 1;
         }
     };
+    let done = part.clone();
     let result = Rc::new(Cell::new(Err("the app stopped early".to_string())));
     let outcome = result.clone();
     let data = folder.clone();
@@ -549,7 +536,7 @@ pub fn run(measure: bool) -> i32 {
             })
             .detach();
             cx.spawn(async move |cx| {
-                let done = start(window, workspace, data, pictures_folder(), measure, cx).await;
+                let done = start(window, workspace, data, pictures_folder(), &part, cx).await;
                 outcome.set(done);
                 cx.update(|cx| cx.quit());
             })
@@ -558,11 +545,11 @@ pub fn run(measure: bool) -> i32 {
     remove(&folder);
     match result.replace(Ok(())) {
         Ok(()) => {
-            println!("smoke test passed");
+            println!("{done} passed");
             0
         }
         Err(error) => {
-            eprintln!("smoke test failed: {error}");
+            eprintln!("{done} failed: {error}");
             1
         }
     }

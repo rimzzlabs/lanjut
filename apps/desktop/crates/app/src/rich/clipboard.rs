@@ -117,7 +117,14 @@ impl RichField {
             }
             self.changed(window, cx);
             self.rule = Some(before);
-        } else if letter.is_whitespace() && self.text.link_word(caret - letter.len_utf8()) {
+        } else if letter.is_whitespace()
+            && self
+                .text
+                .text()
+                .get(..caret)
+                .is_some_and(|text| text.ends_with(letter))
+            && self.text.link_word(caret - letter.len_utf8())
+        {
             self.changed(window, cx);
         }
     }

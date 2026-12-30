@@ -5,8 +5,14 @@ use serde_json::{Map, Value};
 
 pub const PARTS: [&str; 4] = ["name", "heading", "rule", "link"];
 
+fn byte(hex: &str, start: usize) -> u8 {
+    let pair = hex.get(start..start + 2);
+    pair.and_then(|pair| u8::from_str_radix(pair, 16).ok())
+        .unwrap_or(0)
+}
+
 fn channel(hex: &str, start: usize) -> f64 {
-    let value = u8::from_str_radix(&hex[start..start + 2], 16).unwrap_or(0);
+    let value = byte(hex, start);
     let value = f64::from(value) / 255.0;
     if value <= 0.04045 {
         value / 12.92
@@ -47,5 +53,5 @@ pub fn allowed(colors: Option<&Value>) -> Map<String, Value> {
 
 /// A `#rrggbb` color as its three bytes.
 pub fn rgb(hex: &str) -> [u8; 3] {
-    [1, 3, 5].map(|start| u8::from_str_radix(&hex[start..start + 2], 16).unwrap_or(0))
+    [1, 3, 5].map(|start| byte(hex, start))
 }

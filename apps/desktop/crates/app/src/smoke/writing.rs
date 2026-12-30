@@ -16,7 +16,59 @@ impl Smoke {
         self.tab_keys(cx).await?;
         self.long_text(cx).await?;
         self.phone(cx).await?;
-        self.imports(cx).await
+        self.imports(cx).await?;
+        self.restart(cx).await?;
+        self.odd_words(cx).await
+    }
+
+    /// A new window on the same folder has the same tabs.
+    async fn restart(&self, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |workspace, window, cx| {
+            let tabs = workspace.read(cx).tabs.clone();
+            let store = Store::open(&self.folder).map_err(text)?;
+            let again = cx.new(|cx| Workspace::new(store, window, cx));
+            let same = tabs.len() > 1 && again.read(cx).tabs == tabs;
+            // The new one took the question before a close.
+            ensure(same, "the tabs did not come back after a restart")
+        })?
+    }
+
+    /// Line breaks and odd signs in every field of a file.
+    async fn odd_words(&self, cx: &mut AsyncApp) -> Check {
+        fn spoil(value: &mut serde_json::Value) {
+            match value {
+                serde_json::Value::String(words) if words.contains(' ') => {
+                    *words = "a\nb\r\n\u{0}\u{2028}é\t👩‍💻\u{301}".into();
+                }
+                serde_json::Value::Array(items) => items.iter_mut().for_each(spoil),
+                serde_json::Value::Object(fields) => fields.values_mut().for_each(spoil),
+                _ => {}
+            }
+        }
+        let mut stored = serde_json::to_value(sample("en", "Odd")).map_err(text)?;
+        spoil(&mut stored["sections"]);
+        for key in ["title", "firstName", "jobTitle", "city", "email", "phone"] {
+            let place = if key == "title" {
+                &mut stored
+            } else {
+                &mut stored["header"]
+            };
+            place[key] = "a\nb \u{0}é".into();
+        }
+        let resume = lanjut_core::store::parse_resume(&stored.to_string())
+            .map_err(|_| "the odd résumé cannot be read")?;
+        self.update(cx, |workspace, window, cx| {
+            let library = workspace.read(cx).library.clone();
+            library.update(cx, |library, cx| library.create(&resume, window, cx));
+        })?;
+        let editor = self.editor(cx)?;
+        self.show_personal(&editor, "odd-personal", cx).await?;
+        self.sections(cx).await?;
+        self.exports(cx)?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
+        })?;
+        self.draw("odd-library", cx).await
     }
 
     /// The tab shows the check for 2 seconds after a rename, and then rests.
