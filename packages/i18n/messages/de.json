@@ -252,6 +252,10 @@
             "description": "Berufserfahrung, Ausbildung, Kenntnisse und die anderen Standardabschnitte zeigen jetzt immer ihre Standardüberschrift, in der Sprache deines Lebenslaufs. Wenn einer deiner Abschnitte anders hieß, ändert sich nur die Überschrift: Der gesamte Inhalt bleibt. Für eine eigene Überschrift fügst du einen eigenen Abschnitt hinzu."
           },
           {
+            "title": "Abschnitte an der ganzen Zeile ziehen",
+            "description": "Im Editor kannst du einen Abschnitt jetzt an jeder Stelle seiner Zeile verschieben, nicht nur an einem kleinen Griff. Mit der Maus drückst und ziehst du. Auf dem Handy hältst du die Zeile kurz gedrückt und ziehst dann. Ein Klick oder Tippen öffnet den Abschnitt weiterhin."
+          },
+          {
             "title": "Fehlerbehebungen",
             "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Wenn du deinen Lebenslauf im Entwicklermodus als Text bearbeitest, bleiben fette oder kursive Wörter direkt vor einem chinesischen Zeichen jetzt fett oder kursiv. Wenn du deine Bibliothek als Liste anzeigst, öffnet sie sich jetzt sofort als Liste, ohne vorher das Raster zu zeigen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz. Wenn sich deine letzten Änderungen nicht speichern lassen, fragt Lanjut jetzt nach, bevor du die Seite wechselst, und warnt dich, bevor du das Fenster schließt."
           }
