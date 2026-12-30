@@ -40,11 +40,10 @@ use gpui::{
 };
 use gpui_component::{
     h_flex,
-    input::{self, InputEvent, InputState},
+    input::{self, InputState},
     v_flex,
 };
 
-use lanjut_core::edit;
 use lanjut_core::import::Imported;
 use lanjut_core::model::Resume;
 use lanjut_core::readiness::{self, Readiness};
@@ -57,12 +56,10 @@ use crate::conflict::Kind;
 use crate::drawer::Layer;
 use crate::edit_lock::{self, Hold};
 use crate::field::Field;
-use crate::limit;
 use crate::moving;
 use crate::preview::Preview;
 use crate::rescue;
-use crate::rich::{RichEvent, RichField};
-use crate::word::Word;
+use crate::rich::RichField;
 
 pub use self::document::DocumentTab;
 pub use self::panel::Tab;
@@ -149,7 +146,7 @@ pub struct Editor {
     focus: FocusHandle,
     /// The width of the side panel after a drag.
     width: Option<f32>,
-    panel_scroll: ScrollHandle,
+    pub(crate) panel_scroll: ScrollHandle,
     readiness_open: bool,
     /// The sheet with the forms, in a window with no room for the panel.
     forms_open: bool,
@@ -162,6 +159,7 @@ pub struct Editor {
     pull: Option<drag::Pull>,
     /// The rows of the open section, for the smoke test.
     entry_places: Option<crate::settle::Places>,
+    section_places: Option<crate::settle::Places>,
     /// What the panel scrolls to when it draws next.
     aim: scroll::Aim,
     pub(crate) document: Option<DocumentTab>,
@@ -229,6 +227,7 @@ impl Editor {
             carried: false,
             pull: None,
             entry_places: None,
+            section_places: None,
             aim: scroll::Aim::default(),
             document: None,
             leftovers: leftovers::Leftovers::default(),
@@ -448,120 +447,6 @@ impl Editor {
             inputs::follow(inputs, resume, window, cx);
         }
         self.follow_letter_inputs(window, cx);
-    }
-
-    pub(crate) fn line(
-        &mut self,
-        field: Field,
-        placeholder: impl Into<gpui::SharedString>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Entity<InputState> {
-        if let Some((Input::Line(state), _)) = self.inputs.get(&field) {
-            return state.clone();
-        }
-        let text = field.read(self.resume()).unwrap_or_default();
-        let state = cx.new(|cx| {
-            InputState::new(window, cx)
-                .placeholder(placeholder)
-                .default_value(text)
-        });
-        match &field {
-            Field::ContactLabel(_) => limit::set(&state, lanjut_core::links::LABEL_MAX, window, cx),
-            Field::Color(_) => limit::set(&state, "#rrggbb".len(), window, cx),
-            _ => limit::follow(&state, cx),
-        }
-        let target = field.clone();
-        let subscription =
-            cx.subscribe_in(&state, window, move |this, state, event, window, cx| {
-                match event {
-                    InputEvent::Change if this.is_frozen() => {}
-                    InputEvent::Change => {
-                        let text = state.read(cx).value().to_string();
-                        let write = |resume: &mut Resume| target.write(resume, &text);
-                        let edited = this.session.edit(Instant::now(), write);
-                        // Only the digits of a number stay, and a pasted address
-                        // can move a link to its platform.
-                        if matches!(target, Field::Header("phone") | Field::LinkUrl(_))
-                            && !target.agrees(this.resume(), &text)
-                            && let Some(shown) = target.read(this.resume())
-                        {
-                            state.update(cx, |state, cx| {
-                                limit::correct(state, &shown, window, cx);
-                            });
-                        }
-                        if edited {
-                            this.changed(cx);
-                            // A pasted address can move a link to its platform, and
-                            // the field then shows only the rest of it.
-                            if matches!(target, Field::LinkUrl(_) | Field::ContactLabel(_))
-                                || this.has_page_form()
-                            {
-                                this.refresh_inputs(window, cx);
-                            }
-                        }
-                    }
-                    InputEvent::Blur => {
-                        this.session.end_step();
-                        if let Field::LinkUrl(id) = &target {
-                            this.left_links.insert(id.clone());
-                        }
-                    }
-                    InputEvent::PressEnter { .. } => cx.emit(EditorEvent::Enter),
-                    _ => {}
-                }
-                cx.notify();
-            });
-        self.inputs
-            .insert(field, (Input::Line(state.clone()), subscription));
-        state
-    }
-
-    pub(crate) fn rich(
-        &mut self,
-        field: Field,
-        copy: (Word, Word),
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Entity<RichField> {
-        if let Some((Input::Rich(state), _)) = self.inputs.get(&field) {
-            return state.clone();
-        }
-        let doc = field.doc(self.resume()).cloned();
-        let state = cx.new(|cx| RichField::new(doc.as_ref(), copy.0, copy.1, window, cx));
-        let target = field.clone();
-        let subscription =
-            cx.subscribe_in(
-                &state,
-                window,
-                move |this, state, event, _, cx| match event {
-                    RichEvent::Changed if this.is_frozen() => {}
-                    RichEvent::Changed => {
-                        let doc = state.read(cx).doc(target.doc(this.session.resume()));
-                        let Field::Entry {
-                            section,
-                            entry,
-                            key,
-                            ..
-                        } = &target
-                        else {
-                            return;
-                        };
-                        let changed = this.session.edit(Instant::now(), |resume| {
-                            edit::set_rich(resume, (section, entry), key, doc);
-                        });
-                        if changed {
-                            this.changed(cx);
-                        }
-                    }
-                    RichEvent::Left => this.session.end_step(),
-                    // Only a text on the page sends these.
-                    RichEvent::Done | RichEvent::Next(_) | RichEvent::Link => {}
-                },
-            );
-        self.inputs
-            .insert(field, (Input::Rich(state.clone()), subscription));
-        state
     }
 
     /// Shows another résumé, and gives the undo steps of the one before.

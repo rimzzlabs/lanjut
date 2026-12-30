@@ -539,7 +539,6 @@ impl Render for Workspace {
             .size_full()
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
-            .child(titlebar::ground(cx))
             .child(
                 h_flex()
                     .w_full()

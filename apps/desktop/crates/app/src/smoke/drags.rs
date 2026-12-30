@@ -1,9 +1,11 @@
 //! Tabs and rows that the pointer drags: the row itself moves, it never leaves
 //! its list, and it lands in the place that it shows.
 
-use gpui::PlatformInput;
+use gpui::{PlatformInput, point};
 
-use super::speed::{at, moved, press, release};
+use lanjut_core::registry::SectionKind;
+
+use super::speed::{at, down, moved, press, release};
 use super::*;
 use crate::editor::{EditorEvent, Tab};
 use crate::theme::Choice;
@@ -252,45 +254,174 @@ impl Smoke {
         ensure(self.section_ids(cx)? == ids, "the section is not back")
     }
 
-    async fn drag_entries(&self, cx: &mut AsyncApp) -> Check {
+    fn entry_ids(&self, kind: SectionKind, cx: &mut AsyncApp) -> Check<Vec<String>> {
+        self.act(cx, |editor, _, _| {
+            let sections = editor.resume().sections.iter();
+            let own = sections.filter(|section| section.kind() == Some(kind));
+            let entries = own.flat_map(|section| section.entries.iter());
+            entries.map(|entry| entry.id.clone()).collect()
+        })
+    }
+
+    fn open_section(&self, kind: SectionKind, cx: &mut AsyncApp) -> Check<String> {
         self.act(cx, |editor, _, cx| {
             let sections = &editor.resume().sections;
-            let skills = sections
-                .iter()
-                .find(|section| section.kind() == Some(lanjut_core::registry::SectionKind::Skills));
-            let id = skills.map(|section| section.id.clone());
-            editor.show_part(id.map(Part::Section), cx);
-        })?;
+            let own = sections.iter().find(|section| section.kind() == Some(kind));
+            let id = own.map(|section| section.id.clone()).unwrap_or_default();
+            editor.show_part(Some(Part::Section(id.clone())), cx);
+            id
+        })
+    }
+
+    /// A skill, a language, and a certificate take the place of the next one.
+    async fn drag_entries(&self, kind: SectionKind, cx: &mut AsyncApp) -> Check {
+        let name = format!("{kind:?}").to_lowercase();
+        self.open_section(kind, cx)?;
         self.rest(cx).await?;
-        // The fields and the buttons of the section are over its rows.
         let left = self.act(cx, |editor, window, _| {
             f32::from(window.viewport_size().width) - editor.panel_width(window)
         })?;
-        let names = |smoke: &Self, cx: &mut AsyncApp| {
+        let ids = self.entry_ids(kind, cx)?;
+        ensure(ids.len() > 1, &format!("{name} has one entry only"))?;
+        // The fields and the buttons of the section are over its rows.
+        let ends = |smoke: &Self, cx: &mut AsyncApp| {
             smoke.act(cx, |editor, _, _| {
-                let sections = editor.resume().sections.iter();
-                let skills = sections.filter(|section| {
-                    section.kind() == Some(lanjut_core::registry::SectionKind::Skills)
-                });
-                let entries = skills.flat_map(|section| section.entries.iter());
-                let ids = entries.map(|entry| entry.id.clone());
-                ids.collect::<Vec<_>>()
+                (editor.row_middle(&ids[0]), editor.row_middle(&ids[1]))
             })
         };
-        let ids = names(self, cx)?;
-        let top = self.act(cx, |editor, _, _| editor.row_middle(&ids[0]))?;
-        let top = top.ok_or("the first skill is not in the window")?;
-        let (x, y) = (left + 32.0, super::speed::down(gpui::px(top)));
-        self.carry((x, y), (x + 200.0, y + 45.0), cx)?;
-        self.film("drag-entry", 6, cx).await?;
-        self.let_down(x + 200.0, y + 45.0, cx)?;
+        let (Some(first), Some(next)) = ends(self, cx)? else {
+            return Err(format!("{name} shows no entry"));
+        };
+        let middle = down(point(px(left), px(first)));
+        let (x, y) = (left + 32.0, middle);
+        // The grip of a certificate is beside its first field.
+        let y = if kind == SectionKind::Certifications {
+            let top = self.act(cx, |editor, _, _| editor.row_top(&ids[0]))?;
+            down(point(px(left), px(top.unwrap_or_default()))) + 48.0
+        } else {
+            y
+        };
+        let way = next - first;
+        self.carry((x, y), (x + 200.0, y + way), cx)?;
+        self.film(&format!("drag-{name}"), 6, cx).await?;
+        ensure(self.pulled(cx)?.is_some(), &format!("{name} does not move"))?;
+        self.let_down(x + 200.0, y + way, cx)?;
+        self.film(&format!("land-{name}"), 6, cx).await?;
         self.rest(cx).await?;
-        self.picture("drag-entries", cx)?;
-        let now = names(self, cx)?;
+        let now = self.entry_ids(kind, cx)?;
         ensure(
             now[0] == ids[1] && now[1] == ids[0],
-            "a skill did not land in the place that it showed",
+            &format!("{name} did not land in the place that it showed"),
         )
+    }
+
+    /// The row is where the pointer took it, in this frame.
+    fn is_under(&self, id: &str, top: f32, cx: &mut AsyncApp) -> Check {
+        let seen = self.act(cx, |editor, _, _| editor.row_top(id))?;
+        let seen = seen.ok_or("the row is not drawn")?;
+        ensure(
+            (seen - top).abs() < 1.0,
+            &format!("the row is at {seen} and the pointer holds it at {top}"),
+        )
+    }
+
+    /// Skills goes to the first place and back, with its form open, at the end
+    /// of a list that scrolls.
+    async fn drag_open_section(&self, cx: &mut AsyncApp) -> Check {
+        self.resize_both(WIDTH, 648, cx).await?;
+        let id = self.open_section(SectionKind::Skills, cx)?;
+        self.rest(cx).await?;
+        self.act(cx, |editor, _, cx| {
+            let most = editor.panel_scroll.max_offset();
+            editor.panel_scroll.set_offset(point(px(0.0), -most.y));
+            cx.notify();
+        })?;
+        self.rest(cx).await?;
+        self.act(cx, |editor, _, cx| {
+            // Its head must show to be taken.
+            let top = editor.row_top(&id).unwrap_or_default();
+            let mut offset = editor.panel_scroll.offset();
+            offset.y = (offset.y + px((220.0 - top).max(0.0))).min(px(0.0));
+            editor.panel_scroll.set_offset(offset);
+            cx.notify();
+        })?;
+        self.rest(cx).await?;
+        self.picture("drag-open-before", cx)?;
+        let ids = self.section_ids(cx)?;
+        let place = |ids: &[String]| ids.iter().position(|other| *other == id);
+        let before = place(&ids);
+        let left = self.act(cx, |editor, window, _| {
+            f32::from(window.viewport_size().width) - editor.panel_width(window)
+        })?;
+        let top = self.act(cx, |editor, _, _| editor.row_top(&id))?;
+        let top = top.ok_or("Skills is not in the window")?;
+        let x = left + 24.0;
+        let window_at = |y: f32| point(px(x), px(y));
+        self.event(moved(window_at(top + 27.0), false), cx)?;
+        self.event(press(window_at(top + 27.0)), cx)?;
+        for step in 1..=12_u8 {
+            let by = -4.0 * f32::from(step);
+            self.event(moved(window_at(top + 27.0 + by), true), cx)?;
+            // The first 8 px can still be a click.
+            if step > 2 {
+                self.is_under(&id, top + by, cx)?;
+            }
+        }
+        self.film("drag-open", 8, cx).await?;
+        self.is_under(&id, top - 48.0, cx)?;
+        // At the upper end the list goes on by itself, to the first place.
+        self.event(moved(window_at(130.0), true), cx)?;
+        for _ in 0..300 {
+            self.still(cx).await?;
+            let at_top = self.act(cx, |editor, _, _| {
+                editor.panel_scroll.offset().y >= px(-0.5)
+            })?;
+            if at_top {
+                break;
+            }
+        }
+        self.event(moved(window_at(100.0), true), cx)?;
+        self.still(cx).await?;
+        self.picture("drag-open-top", cx)?;
+        self.event(release(window_at(100.0)), cx)?;
+        self.film("land-open", 8, cx).await?;
+        self.rest(cx).await?;
+        self.picture("drag-open-rest", cx)?;
+        let now = place(&self.section_ids(cx)?);
+        ensure(now == Some(1), &format!("Skills is at {now:?}"))?;
+        // And back to the end.
+        let top = self.act(cx, |editor, _, _| editor.row_top(&id))?;
+        let top = top.ok_or("Skills is not in the window")?;
+        self.event(moved(window_at(top + 27.0), false), cx)?;
+        self.event(press(window_at(top + 27.0)), cx)?;
+        self.event(moved(window_at(top + 47.0), true), cx)?;
+        self.is_under(&id, top + 20.0, cx)?;
+        for _ in 0..300 {
+            self.event(moved(window_at(600.0), true), cx)?;
+            self.still(cx).await?;
+            let over = self.act(cx, |editor, _, _| {
+                let ids = editor.resume().sections.iter();
+                let ids = editor.drawn_order(ids.map(|section| section.id.clone()).collect());
+                place(&ids)
+            })?;
+            if over >= before {
+                break;
+            }
+        }
+        let over = self.act(cx, |editor, _, _| {
+            let ids = editor.resume().sections.iter();
+            let ids = editor.drawn_order(ids.map(|section| section.id.clone()).collect());
+            place(&ids)
+        })?;
+        self.event(release(window_at(600.0)), cx)?;
+        self.rest(cx).await?;
+        self.picture("drag-open-back", cx)?;
+        let now = place(&self.section_ids(cx)?);
+        ensure(
+            now == over && now >= before,
+            &format!("Skills is at {now:?} and not at {before:?}"),
+        )?;
+        self.resize_both(WIDTH, HEIGHT, cx).await
     }
 
     pub(super) async fn drags(&self, cx: &mut AsyncApp) -> Check {
@@ -314,7 +445,14 @@ impl Smoke {
             self.drag_tabs(end, cx).await?;
             self.drag_sections(end, cx).await?;
         }
-        self.drag_entries(cx).await?;
+        self.drag_open_section(cx).await?;
+        for kind in [
+            SectionKind::Skills,
+            SectionKind::Languages,
+            SectionKind::Certifications,
+        ] {
+            self.drag_entries(kind, cx).await?;
+        }
         self.drag_more_tabs(cx).await?;
         self.drag_long_row(cx).await
     }

@@ -31,7 +31,7 @@ impl Smoke {
             let found = places.iter().find(|(key, _)| key.starts_with(id));
             found.map(|(_, (bounds, open))| {
                 let middle = bounds.center();
-                (middle.x.into(), super::speed::down(middle.y), *open)
+                (middle.x.into(), super::speed::down(middle), *open)
             })
         })?;
         found.ok_or_else(|| format!("{id} is not in the window"))

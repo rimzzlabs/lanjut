@@ -1,7 +1,9 @@
 //! The three buttons of the window: what shows, and what Windows finds under
 //! the pointer. No button is pressed, because that would close the window.
 
-use super::speed::{at, moved};
+use gpui::point;
+
+use super::speed::{at, down, moved};
 use super::window::window_number;
 use super::*;
 use crate::popup::Places;
@@ -33,15 +35,15 @@ fn found(number: isize, x: i32, y: i32) -> Check<isize> {
 
 /// Tells the window that its screen has another scale.
 #[allow(unsafe_code)] // As above.
-fn scale(number: isize, percent: i32) {
+pub(super) fn scale(number: isize, percent: i32, (wide, high): (i32, i32)) {
     use windows::Win32::Foundation::{HWND, LPARAM, RECT, WPARAM};
     use windows::Win32::UI::WindowsAndMessaging::{SendMessageW, WM_DPICHANGED};
     let dpi = (96 * percent / 100) as usize;
     let room = RECT {
         left: 0,
         top: 0,
-        right: WIDTH * percent / 100,
-        bottom: HEIGHT * percent / 100,
+        right: wide * percent / 100,
+        bottom: high * percent / 100,
     };
     let place = LPARAM((&raw const room) as isize);
     let handle = HWND(number as *mut _);
@@ -78,7 +80,7 @@ impl Smoke {
         {
             let image = self.update(cx, |_, window, _| window.render_to_image())?;
             let image = image.map_err(text)?;
-            let row = STRIP as u32 + 15;
+            let row = STRIP as u32 + 11;
             let free = image.get_pixel(600, row);
             ensure(
                 (280..362).all(|x| image.get_pixel(x, row) == free),
@@ -142,8 +144,8 @@ impl Smoke {
         let wide = f32::from(wide);
         // The strip moves the window over its whole width, and so does the free
         // part of the bar under it.
-        for (x, y) in [(12, 12), (500, 16), (800, STRIP as i32 + 26)] {
-            self.point_to(x as f32, y as f32 - STRIP, cx)?;
+        for (x, y) in [(12, 12), (500, 16), (800, STRIP as i32 + 22)] {
+            self.point_to(x as f32, down(point(px(x as f32), px(y as f32))), cx)?;
             let hit = found(number, x, y)?;
             ensure(
                 hit == CAPTION,
@@ -155,7 +157,7 @@ impl Smoke {
         for step in 0..BUTTONS as i32 {
             let x = wide - 1.0 - step as f32;
             for y in [12.0, 16.0, STRIP - 1.0] {
-                self.point_to(x, y - STRIP, cx)?;
+                self.point_to(x, down(point(px(x), px(y))), cx)?;
                 let hit = found(number, x as i32, y as i32)?;
                 ensure(
                     [CLOSE, MAX, MIN].contains(&hit),
@@ -176,7 +178,7 @@ impl Smoke {
             self.point_to(600.0, 400.0, cx)?;
             self.rest(cx).await?;
             for (name, from_edge) in [("close", 20.0), ("max", 50.0), ("min", 80.0)] {
-                self.point_to(wide - from_edge, 16.0 - STRIP, cx)?;
+                self.point_to(wide - from_edge, down(point(px(wide), px(16.0))), cx)?;
                 self.film(&format!("button-{theme}-{name}"), 9, cx).await?;
                 self.rest(cx).await?;
             }
@@ -187,7 +189,7 @@ impl Smoke {
         self.crumb(cx).await?;
         self.bar_ends(cx).await?;
         for percent in [125, 150, 200, 100] {
-            scale(number, percent);
+            scale(number, percent, (WIDTH, HEIGHT));
             self.settled(cx).await?;
             self.rest(cx).await?;
             self.picture(&format!("buttons-at-{percent}"), cx)?;
