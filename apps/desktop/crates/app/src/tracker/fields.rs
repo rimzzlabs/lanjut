@@ -174,8 +174,8 @@ impl ApplicationSheet {
             .h(px(40.0))
             .px(px(24.0))
             .gap(px(16.0))
-            .border_b_1()
-            .border_color(cx.theme().border)
+            .pb(px(1.0))
+            .child(ui::hairline(cx))
             .child(Mark::new("tab-line", &at, line))
             .children(tabs.into_iter().map(|(tab, name)| {
                 let on = tab == self.tab;
@@ -195,7 +195,8 @@ impl ApplicationSheet {
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(theme::mixed(quiet, ink, share))
                     .on_hover(crate::glow::note(hovered))
-                    .focus_visible(|this| this.bg(ink.opacity(0.08)))
+                    .rounded(px(ui::RADIUS_MD))
+                    .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
                     .child(name)
                     .when_some(score.filter(|_| tab == Tab::Match), |this, score| {
                         this.child(div().text_color(quiet).child(format!("{score}%")))

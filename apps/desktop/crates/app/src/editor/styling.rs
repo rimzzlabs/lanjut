@@ -125,7 +125,7 @@ impl Editor {
                 .gap(px(16.0))
                 .child(
                     ui::muted(shown_value(measure, value), 12.0, cx)
-                        .text_color(cx.theme().foreground)
+                        .text_color(cx.theme().foreground.opacity(0.8))
                         .font_features(FontFeatures(Arc::new(vec![("tnum".into(), 1)]))),
                 )
                 .child(control),

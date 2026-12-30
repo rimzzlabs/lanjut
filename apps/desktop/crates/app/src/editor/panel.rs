@@ -123,8 +123,8 @@ impl Editor {
             .w_full()
             .h(px(40.0))
             .flex_none()
-            .border_b_1()
-            .border_color(cx.theme().border)
+            .pb(px(1.0))
+            .child(ui::hairline(cx))
             .child(Mark::new("tab-line", &at, line))
             .children(Tab::ALL.into_iter().map(|tab| {
                 let on = tab == self.tab;
@@ -148,7 +148,7 @@ impl Editor {
                     .text_color(crate::theme::mixed(cx.theme().muted_foreground, ink, share))
                     .on_hover(crate::glow::note(hovered))
                     .child(crate::glow::glow("glow", ink.opacity(0.04)))
-                    .focus_visible(|this| this.bg(ink.opacity(0.08)))
+                    .focus_visible(|this| this.shadow(ui::inner_ring(cx)))
                     .child(tab.label())
                     .children(on.then(|| at.here(tab as usize)))
                     .on_click(cx.listener(move |this, _, _, cx| this.show_tab(tab, cx)))

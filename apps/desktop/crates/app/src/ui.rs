@@ -434,6 +434,29 @@ pub fn focus_ring(cx: &App) -> Vec<BoxShadow> {
     }]
 }
 
+/// The 2px ring inside a tab that has the focus.
+pub fn inner_ring(cx: &App) -> Vec<BoxShadow> {
+    vec![BoxShadow {
+        color: cx.theme().ring,
+        offset: point(px(0.0), px(0.0)),
+        blur_radius: px(0.0),
+        spread_radius: px(2.0),
+        inset: true,
+    }]
+}
+
+/// The line under a row of tabs. A border would lie over the mark of the
+/// active tab.
+pub fn hairline(cx: &App) -> Div {
+    div()
+        .absolute()
+        .left_0()
+        .right_0()
+        .bottom_0()
+        .h(px(1.0))
+        .bg(cx.theme().border)
+}
+
 /// The 32px size of a button.
 pub fn small(button: Control) -> Control {
     button.h(px(32.0)).rounded(px(10.0))
