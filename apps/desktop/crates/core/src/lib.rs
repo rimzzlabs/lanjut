@@ -11,6 +11,7 @@ pub mod dates;
 pub mod docx;
 pub mod edit;
 pub mod export_text;
+pub mod feedback;
 pub mod fonts;
 pub mod guide;
 pub mod icons;

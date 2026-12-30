@@ -1,5 +1,6 @@
-//! Puts the guides of the web app, and the copy that their pages add, into the
-//! library. The Markdown is read again when the app shows a guide.
+//! Puts the guides of the web app, the copy that their pages add, and the words
+//! of the feedback form into the library. The Markdown is read again when the
+//! app shows a guide.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -34,9 +35,23 @@ fn main() {
     let languages = list(&root.join("packages/i18n/src/routing.ts"), "locales: [");
 
     let mut found = Map::new();
+    let mut feedback = Map::new();
     for language in &languages {
         let path = root.join(format!("packages/i18n/messages/{language}.json"));
         let messages: Value = serde_json::from_str(&read(&path)).expect("the messages are JSON");
+        let validation = &messages["forms"]["validation"];
+        assert!(validation["feedbackRequired"].is_string());
+        feedback.insert(
+            language.clone(),
+            json!({
+                "feedback": messages["feedback"],
+                "language": messages["language"],
+                "validation": {
+                    "feedbackRequired": validation["feedbackRequired"],
+                    "titleMax": validation["titleMax"],
+                },
+            }),
+        );
         let samples = templates.iter().map(|id| {
             let description = &messages["platform"]["templates"]["descriptions"][id];
             assert!(
@@ -57,6 +72,11 @@ fn main() {
             json!({ "words": messages["guide"], "samples": samples, "guides": guides }),
         );
     }
-    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("guides.json");
-    fs::write(out, Value::Object(found).to_string()).unwrap();
+    let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
+    fs::write(out.join("guides.json"), Value::Object(found).to_string()).unwrap();
+    fs::write(
+        out.join("feedback.json"),
+        Value::Object(feedback).to_string(),
+    )
+    .unwrap();
 }
