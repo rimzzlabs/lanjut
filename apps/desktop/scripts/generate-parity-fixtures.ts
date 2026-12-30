@@ -6,6 +6,7 @@
  * `bun apps/desktop/scripts/generate-parity-fixtures.ts`.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 import {
   type Application,
@@ -17,15 +18,23 @@ import {
   profileBackupToJson,
 } from "../../../packages/resume/src/backup/profile-backup";
 import { planBackupImport } from "../../../packages/resume/src/backup/profile-import-plan";
+import { createEmptyResume } from "../../../packages/resume/src/factory";
 import { FIELD_SAMPLES } from "../../../packages/resume/src/field-samples";
 import { matchPosting } from "../../../packages/resume/src/match";
 import { MATCH_STOP_WORDS } from "../../../packages/resume/src/match-stop-words";
 import { createProfile } from "../../../packages/resume/src/profile";
 import { SAMPLE_RESUMES } from "../../../packages/resume/src/samples";
 import type { Resume } from "../../../packages/resume/src/types";
+import { buildAwalDocx } from "../../web/src/components/editor/docx/resume-to-docx";
 import { resumeToPreview } from "../../web/src/components/editor/resume-to-preview";
 import { resumeToText } from "../../web/src/components/editor/resume-to-text";
 import { HARD_RESUME } from "./hard-resume";
+
+const webRequire = createRequire(
+  join(import.meta.dirname, "../../web/package.json"),
+);
+const { Packer } = webRequire("docx");
+const JSZip = webRequire("jszip");
 
 const CORE = join(import.meta.dirname, "../crates/core");
 const PARITY = join(CORE, "tests/fixtures/parity");
@@ -124,7 +133,8 @@ writeLines(
 
 const AT = "2026-12-01T08:00:00.000Z";
 const LATER = "2026-12-05T08:00:00.000Z";
-const PHOTO = "data:image/png;base64,iVBORw0KGgo=";
+const PHOTO =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 const dated = <T extends object>(item: T) => ({
   ...item,
   createdAt: AT,
@@ -217,3 +227,81 @@ writeLines("backup-write", [
     })),
   },
 ]);
+
+// --- DOCX -------------------------------------------------------------------
+
+// The library gives each link and picture a random id. The order they appear in
+// gives them the ids that `docx.rs` writes.
+function withPlainIds(parts: Record<string, string>): Record<string, string> {
+  const found = parts["word/document.xml"].matchAll(
+    /r:(?:id|embed)="([^"]+)"/g,
+  );
+  const ids = [...new Set([...found].map((match) => match[1]))];
+  const plain = (text: string) =>
+    ids.reduce(
+      (all, id, index) => all.replaceAll(`"${id}"`, `"rIdLink${index + 1}"`),
+      text,
+    );
+  return Object.fromEntries(
+    Object.entries(parts).map(([name, text]) => [name, plain(text)]),
+  );
+}
+
+async function docxParts(resume: Resume): Promise<Record<string, string>> {
+  const document = buildAwalDocx(resumeToPreview(resume));
+  const zip = await JSZip.loadAsync(await Packer.toBuffer(document));
+  const names = Object.keys(zip.files).filter(
+    (name) => !zip.files[name].dir && !name.startsWith("word/media/"),
+  );
+  const texts = await Promise.all(
+    names.map(async (name) => [name, await zip.files[name].async("string")]),
+  );
+  return withPlainIds(Object.fromEntries(texts));
+}
+
+const MADE_AT = /\d{4}-\d\d-\d\dT[\d:.]+Z/g;
+const RELS = "word/_rels/document.xml.rels";
+const BODY = /(?<=<w:body>).*(?=<w:sectPr>)/s;
+
+/** What is the same in every file: only the body and its links differ. */
+function sharedParts(parts: Record<string, string>): ReadonlyArray<string[]> {
+  const { [RELS]: _, ...rest } = parts;
+  return Object.entries({
+    ...rest,
+    "word/document.xml": rest["word/document.xml"].replace(BODY, "{body}"),
+    "docProps/core.xml": rest["docProps/core.xml"].replaceAll(MADE_AT, "{now}"),
+  });
+}
+
+const DOCX_CASES = [
+  ...CASES,
+  ["photo", withPhoto(HARD_RESUME)] as const,
+  ["blank", createEmptyResume("")],
+] as ReadonlyArray<readonly [string, Resume]>;
+const DOCX = await Promise.all(
+  DOCX_CASES.map(async ([name, resume]) => {
+    const parts = await docxParts(resume);
+    return { name, resume, parts, shared: JSON.stringify(sharedParts(parts)) };
+  }),
+);
+if (new Set(DOCX.map((item) => item.shared)).size !== 1) {
+  throw new Error("a part that every .docx shared now differs");
+}
+writeFileSync(
+  join(CORE, "assets/docx-parts.txt"),
+  JSON.parse(DOCX[0].shared)
+    .map((part: string[]) => `${JSON.stringify(part)}\n`)
+    .join(""),
+);
+writeLines(
+  "docx",
+  DOCX.map((item) => {
+    const body = item.parts["word/document.xml"].match(BODY)?.[0] ?? "";
+    const rels = item.parts[RELS].replace(/media\/\w+\./, "media/photo.");
+    return {
+      name: item.name,
+      body: kept("docx", `${item.name}.xml`, body),
+      rels: kept("docx", `${item.name}.rels`, rels),
+    };
+  }),
+);

@@ -25,6 +25,7 @@ tiny-skia = { version = "0.12", default-features = false, features = ["std", "si
 unicode-linebreak.workspace = true
 unicode-normalization = "0.1"
 url = "2"
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 
 [dev-dependencies]
 lopdf = "0.48"

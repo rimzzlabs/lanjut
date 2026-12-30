@@ -7,6 +7,7 @@ pub mod backup_plan;
 pub mod backup_write;
 pub mod colors;
 pub mod dates;
+pub mod docx;
 pub mod edit;
 pub mod export_text;
 pub mod fonts;
