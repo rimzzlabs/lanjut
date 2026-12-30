@@ -253,7 +253,7 @@
           },
           {
             "title": "Perbaikan bug",
-            "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Di mode kode, teks tebal dan miring tepat sebelum huruf Mandarin sekarang terbaca lagi sebagai tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya. Kalau perubahan terakhirmu gagal tersimpan, Lanjut sekarang bertanya dulu sebelum kamu pindah halaman dan memberi peringatan sebelum kamu menutup jendela."
+            "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Kalau kamu mengedit CV sebagai teks di Mode developer, kata tebal atau miring tepat sebelum huruf Mandarin sekarang tetap tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya. Kalau perubahan terakhirmu gagal tersimpan, Lanjut sekarang bertanya dulu sebelum kamu pindah halaman dan memberi peringatan sebelum kamu menutup jendela."
           }
         ],
         "1_8_4": [
@@ -403,7 +403,7 @@
         "0_26_0": [
           {
             "title": "Mode developer: CV kamu sebagai teks",
-            "description": "Nyalakan Mode developer di Preferensi, dan editor dapat tombol Form dan Kode. Kode menampilkan CV kamu sebagai Markdown, YAML, atau JSON, sendirian atau di samping halaman, dan halamannya ikut berubah selagi kamu ngetik. Kalau teksnya ada kesalahan, Lanjut nggak menerapkannya, jadi CV kamu tetap seperti sebelumnya. Mode developer mati sampai kamu nyalakan sendiri."
+            "description": "Mode developer cocok buat kamu yang lebih suka mengedit CV sebagai teks daripada lewat formulir. Nyalakan di Preferensi, dan editor dapat tombol Form dan Kode. Kode menampilkan CV kamu dalam Markdown, YAML, atau JSON, sendirian atau di samping halaman, dan halamannya ikut berubah selagi kamu ngetik. Kalau ada kesalahan di teksnya, Lanjut nggak memakainya, jadi CV kamu tetap seperti sebelumnya. Mode developer mati sampai kamu nyalakan sendiri."
           }
         ],
         "0_25_0": [
@@ -555,15 +555,15 @@
           },
           {
             "title": "Tab Dokumen yang lebih jelas",
-            "description": "Tab Dokumen sekarang dikelompokkan jadi Unduh, Cadangan, dan Impor. Tiap format unduhan menjelaskan kapan dipakai, dan cadangan JSON atau YAML bisa disalin atau diunduh di satu tempat."
+            "description": "Tab Dokumen sekarang dikelompokkan jadi Unduh, Cadangan, dan Impor. Tiap format unduhan menjelaskan kapan dipakai, dan kamu bisa menyalin atau mengunduh cadangan CV di satu tempat."
           },
           {
             "title": "Formulir yang memakai panel lebar",
             "description": "Seret panel edit jadi lebih lebar, dan kolom isian di tiap bagian tersusun berdampingan dalam dua kolom."
           },
           {
-            "title": "Tempel JSON atau YAML",
-            "description": "Tempel CV yang kamu salin sebagai JSON atau YAML langsung di tab Dokumen. Teksnya berwarna, dan kesalahan langsung kelihatan sebelum kamu impor."
+            "title": "Tempel cadangan CV",
+            "description": "Sudah menyalin cadangan CV kamu? Tempel di tab Dokumen untuk memunculkan CV itu lagi. Teksnya berwarna, dan kesalahan langsung kelihatan sebelum kamu impor."
           },
           {
             "title": "Cadangkan profil",
@@ -633,11 +633,11 @@
         "0_14_0": [
           {
             "title": "Pasang foto di header",
-            "description": "Sekarang kamu bisa pasang foto di CV. Sifatnya opsional dan mati secara bawaan. Tambahkan lewat Informasi Pribadi, lalu atur ukuran, kelengkungan sudut, dan posisinya. Foto ikut di ekspor PDF dan Word, dan teks CV kamu tetap terbaca penuh oleh parser."
+            "description": "Sekarang kamu bisa pasang foto di CV. Sifatnya opsional dan mati secara bawaan. Tambahkan lewat Informasi Pribadi, lalu atur ukuran, kelengkungan sudut, dan posisinya. Foto ikut di ekspor PDF dan Word, dan teks CV kamu tetap terbaca penuh oleh software rekrutmen."
           },
           {
             "title": "Tampilan baru",
-            "description": "Lanjut punya logo baru dan halaman depan yang dibangun ulang. Pratinjau di sana dirender langsung dari template asli, jadi yang kamu lihat persis yang kamu dapat."
+            "description": "Lanjut punya logo baru dan halaman depan yang dibangun ulang. Pratinjau di sana memakai template asli, jadi yang kamu lihat persis yang kamu dapat."
           },
           {
             "title": "Dukung Lanjut",
@@ -685,11 +685,11 @@
         "0_10_0": [
           {
             "title": "Kirim masukan tanpa akun GitHub",
-            "description": "Laporin bug atau ajukan fitur langsung dari aplikasi; isu GitHub-nya kami buatin atas nama yang kamu isi, dijaga verifikasi singkat."
+            "description": "Laporin bug atau minta fitur langsung dari aplikasi. Kami yang mempostingnya di GitHub atas nama yang kamu isi, setelah pengecekan singkat bahwa kamu manusia."
           },
           {
-            "title": "Ekspor dan impor JSON dan YAML",
-            "description": "Salin atau unduh CV kamu sebagai JSON atau YAML, dan impor keduanya kembali tanpa kehilangan apa pun. Teks kaya dibawa sebagai markdown sederhana."
+            "title": "Cadangkan CV dan kembalikan lagi",
+            "description": "Salin CV kamu atau unduh sebagai file cadangan, lalu impor lagi tanpa kehilangan apa pun. Teks tebal, miring, tautan, dan daftar ikut kembali."
           },
           {
             "title": "Sembunyikan bagian",
@@ -705,11 +705,11 @@
           },
           {
             "title": "Pilih font kamu",
-            "description": "Pilih dari lima belas font yang aman untuk CV, dikelompokkan jadi sans, serif, dan mono, dan seluruh dokumen mengikutinya di pratinjau maupun PDF. Setiap template tetap pakai bawaannya sampai kamu memilih, dan pratinjau sekarang merender berkas font yang persis sama dengan yang disematkan di PDF."
+            "description": "Pilih dari lima belas font yang aman untuk CV, dikelompokkan jadi sans, serif, dan mono, dan seluruh dokumen mengikutinya di pratinjau maupun PDF. Setiap template tetap pakai bawaannya sampai kamu memilih, dan pratinjau sekarang memakai font yang persis sama dengan PDF."
           },
           {
             "title": "Tinggi baris dan jarak antarhuruf",
-            "description": "Dua slider baru di tab Dokumen yang berangkat dari nilai asli tiap template: rapatkan atau longgarkan tinggi baris dan jarak antarhuruf ke dua arah, keduanya dibatasi pada rentang di mana teks PDF masih terekstrak bersih, jadi gaya kamu nggak pernah mengorbankan parsing ATS."
+            "description": "Dua slider baru di tab Dokumen yang berangkat dari nilai asli tiap template. Rapatkan atau longgarkan tinggi baris dan jarak antarhuruf. Keduanya tetap di rentang yang teks PDF-nya masih bisa dibaca software rekrutmen."
           },
           {
             "title": "Kontrol ukuran font",
@@ -803,7 +803,7 @@
           },
           {
             "title": "Bahasa per CV",
-            "description": "Pilih Bahasa Inggris atau Indonesia per dokumen, dan judul bagian serta tanggal di ekspor PDF, DOCX, dan TXT kamu mengikuti pilihan itu."
+            "description": "Pilih Bahasa Inggris atau Indonesia per dokumen, dan judul bagian serta tanggal di ekspor PDF, Word, dan teks biasa kamu mengikuti pilihan itu."
           },
           {
             "title": "Atur ulang keahlian dan bahasa",
@@ -814,8 +814,8 @@
             "description": "Daripada cuma tombol, tiap bagian tanpa isi menampilkan petunjuk singkat tentang apa yang bisa kamu tambahkan."
           },
           {
-            "title": "Gradien hero baru",
-            "description": "Judul utama di halaman depan punya gradien warna baru yang lebih segar, cocok untuk mode terang maupun gelap."
+            "title": "Warna baru untuk judul halaman depan",
+            "description": "Judul utama di halaman depan punya paduan warna baru yang lebih segar, cocok untuk mode terang maupun gelap."
           }
         ],
         "0_5_0": [
@@ -845,7 +845,7 @@
           },
           {
             "title": "Pembaruan aplikasi lebih aman",
-            "description": "Salinan cadangan disimpan di perangkatmu sebelum setiap perubahan format data, dan CV yang belum bisa dibaca aplikasi diberi tanda pemberitahuan, bukannya hilang."
+            "description": "Salinan cadangan disimpan di perangkatmu sebelum pembaruan mengubah cara CV kamu disimpan, dan CV yang belum bisa dibaca aplikasi diberi tanda pemberitahuan, bukannya hilang."
           },
           {
             "title": "Tur berpemandu",
@@ -857,7 +857,7 @@
           },
           {
             "title": "Laporkan bug dan permintaan",
-            "description": "Laporkan bug atau permintaan fitur dari bilah sisi; kami sudah menyiapkan isu GitHub-nya untuk kamu."
+            "description": "Laporkan bug atau permintaan fitur dari bilah sisi. Laporannya di GitHub sudah kami isikan, kamu tinggal mengirimnya."
           },
           {
             "title": "Laci di ponsel",
@@ -891,7 +891,7 @@
         "0_2_0": [
           {
             "title": "Ekspor CV",
-            "description": "Simpan CV kamu ke PDF, DOCX, atau teks biasa."
+            "description": "Simpan CV kamu ke PDF, Word, atau teks biasa."
           },
           {
             "title": "Teks kaya di pratinjau",
@@ -2251,7 +2251,7 @@
       },
       "companyIcons": {
         "title": "Ikon perusahaan di pelacak lamaran.",
-        "body": "Kalau kamu mengisi situs perusahaan di sebuah lamaran, browser memuat ikon situs itu langsung dari alamat perusahaannya, jadi perusahaan itu bisa melihat permintaannya. Aplikasi desktop nggak memuatnya, dan menampilkan huruf pertamanya saja."
+        "body": "Kalau kamu mengisi situs perusahaan di sebuah lamaran, browser memuat ikon situs itu langsung dari alamat perusahaannya, jadi perusahaan itu bisa melihat permintaannya."
       },
       "donations": {
         "title": "Donasi.",
