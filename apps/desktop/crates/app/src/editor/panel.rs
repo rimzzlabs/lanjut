@@ -1,8 +1,8 @@
 //! The side panel: its four tabs, and the edge that resizes it.
 
 use gpui::{
-    AnyElement, App, Context, InteractiveElement as _, IntoElement, MouseButton,
-    ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div,
+    AnyElement, App, Context, CursorStyle, InteractiveElement as _, IntoElement, MouseButton,
+    MouseDownEvent, ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div,
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
@@ -13,6 +13,7 @@ use gpui_component::{
 
 use super::Editor;
 use crate::copy::editor as text;
+use crate::grab::{self, End};
 use crate::mark::{At, Mark, Shape};
 use crate::tours::{self, steps::Spot};
 use crate::word::Word;
@@ -61,7 +62,37 @@ impl Editor {
         self.panel_width(window) - 33.0 >= 448.0
     }
 
-    pub(super) fn resize(&mut self, x: f32, window: &Window, cx: &mut Context<Self>) {
+    /// As the edge of the sidebar does (`Workspace::take_sidebar_edge`).
+    fn take_edge(&mut self, event: &MouseDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if event.click_count == 2 {
+            self.width = None;
+            return cx.notify();
+        }
+        let before = self.width;
+        let room = f32::from(window.viewport_size().width);
+        let off = f32::from(event.position.x) - (room - self.panel_width(window));
+        let (moves, ends) = (cx.entity(), cx.entity());
+        grab::start(
+            CursorStyle::ResizeLeftRight,
+            move |at, window, cx| {
+                moves.update(cx, |this, cx| {
+                    this.resize(f32::from(at.x) - off, window, cx);
+                });
+            },
+            move |how, _, cx| {
+                ends.update(cx, |this, cx| {
+                    if how == End::Cancelled {
+                        this.width = before;
+                    }
+                    cx.notify();
+                });
+            },
+            window,
+            cx,
+        );
+    }
+
+    fn resize(&mut self, x: f32, window: &Window, cx: &mut Context<Self>) {
         let room = f32::from(window.viewport_size().width);
         self.width = Some((room - x).clamp(NARROWEST, WIDEST));
         cx.notify();
@@ -155,9 +186,8 @@ impl Editor {
                     .occlude()
                     .on_mouse_down(
                         MouseButton::Left,
-                        cx.listener(|this, _, _, cx| {
-                            this.resizing = true;
-                            cx.notify();
+                        cx.listener(|this, event: &MouseDownEvent, window, cx| {
+                            this.take_edge(event, window, cx);
                         }),
                     ),
             )

@@ -138,7 +138,7 @@ impl Workspace {
             || !is_ready
             || self.is_covered(window, cx)
             || cx.has_active_drag()
-            || self.dragging
+            || crate::grab::is_on(cx)
             || (self.page == Page::Editor && forms)
             || (self.page == Page::Templates && opened)
             || !self.is_in_front(window)

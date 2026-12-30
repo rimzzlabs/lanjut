@@ -7,8 +7,7 @@ use std::sync::Arc;
 
 use gpui::{
     AppContext as _, Context, Entity, FocusHandle, Image, InteractiveElement as _, IntoElement,
-    MouseButton, ParentElement as _, Render, Styled as _, Subscription, Window, div,
-    prelude::FluentBuilder as _,
+    ParentElement as _, Render, Styled as _, Subscription, Window, div,
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::feedback::{Area, Kind};
@@ -93,7 +92,6 @@ pub struct Workspace {
     pub folded: bool,
     /// 1 when the sidebar is open, and 0 when it is folded.
     pub(crate) unfolded: Moving,
-    pub dragging: bool,
     pub settings_open: bool,
     pub settings_focus: FocusHandle,
     /// The list of the languages is open over the settings.
@@ -196,7 +194,6 @@ impl Workspace {
                 .map(|width| width as f32),
             folded,
             unfolded: Moving::new(open_sidebar, motion::PAGE, 0.002),
-            dragging: false,
             settings_open: false,
             settings_focus: cx.focus_handle(),
             language_open: Rc::default(),
@@ -542,28 +539,13 @@ impl Render for Workspace {
             .size_full()
             .bg(cx.theme().background)
             .text_color(cx.theme().foreground)
-            .when(self.dragging, |this| {
-                this.cursor_ew_resize()
-                    .on_mouse_move(
-                        cx.listener(|this, event: &gpui::MouseMoveEvent, window, cx| {
-                            this.drag_sidebar(event.position.x.into(), window, cx);
-                        }),
-                    )
-                    .on_mouse_up(
-                        MouseButton::Left,
-                        cx.listener(|this, _, window, cx| {
-                            this.dragging = false;
-                            this.remember_sidebar(window, cx);
-                            cx.notify();
-                        }),
-                    )
-            })
             .child(titlebar::ground(cx))
             .child(
                 h_flex()
                     .w_full()
                     .flex_1()
                     .min_h_0()
+                    .relative()
                     .items_start()
                     .child(
                         div()
@@ -572,7 +554,7 @@ impl Render for Workspace {
                             .opacity(words)
                             .child(self.sidebar(window, cx)),
                     )
-                    .child(self.sidebar_edge(cx))
+                    .child(Self::sidebar_edge(cx))
                     .child(
                         v_flex()
                             .flex_1()
@@ -581,7 +563,8 @@ impl Render for Workspace {
                             .opacity(words)
                             .child(self.navbar(window, cx))
                             .child(pages),
-                    ),
+                    )
+                    .child(self.sidebar_handle(window, cx)),
             )
             .child(self.settings_layer(window, cx))
             .children(self.narrow_layer(window, cx))
@@ -596,6 +579,7 @@ impl Render for Workspace {
             .children(self.sheet_layer(window, cx))
             .children(self.tour_layer(window, cx))
             .child(titlebar::layer(window, cx))
+            .children(crate::grab::layer(window, cx))
             .child(crate::wheel::catcher())
     }
 }

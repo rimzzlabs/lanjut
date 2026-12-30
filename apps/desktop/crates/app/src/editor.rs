@@ -33,8 +33,8 @@ use std::time::{Duration, Instant};
 
 use gpui::{
     AnyElement, AppContext as _, Context, Entity, EventEmitter, FocusHandle, Focusable, Image,
-    InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Render, ScrollHandle,
-    Styled as _, Subscription, Task, Window, actions, prelude::FluentBuilder as _,
+    InteractiveElement as _, IntoElement, ParentElement as _, Render, ScrollHandle, Styled as _,
+    Subscription, Task, Window, actions,
 };
 use gpui_component::{
     h_flex,
@@ -147,7 +147,6 @@ pub struct Editor {
     focus: FocusHandle,
     /// The width of the side panel after a drag.
     width: Option<f32>,
-    resizing: bool,
     panel_scroll: ScrollHandle,
     readiness_open: bool,
     /// The sheet with the forms, in a window with no room for the panel.
@@ -216,7 +215,6 @@ impl Editor {
             timer: None,
             focus: cx.focus_handle(),
             width: None,
-            resizing: false,
             panel_scroll: ScrollHandle::new(),
             readiness_open: false,
             forms_open: false,
@@ -341,7 +339,6 @@ impl Editor {
         self.hold = hold;
         if hold.is_frozen() {
             self.close_page(cx);
-            self.resizing = false;
             self.date_open = None;
             self.let_go();
             self.readiness_open = false;
@@ -638,21 +635,6 @@ impl Render for Editor {
                 this.save(cx);
             }))
             .on_action(cx.listener(Self::paste_photo))
-            .when(self.resizing, |this| {
-                this.cursor_ew_resize()
-                    .on_mouse_move(
-                        cx.listener(|this, event: &gpui::MouseMoveEvent, window, cx| {
-                            this.resize(event.position.x.into(), window, cx);
-                        }),
-                    )
-                    .on_mouse_up(
-                        MouseButton::Left,
-                        cx.listener(|this, _, _, cx| {
-                            this.resizing = false;
-                            cx.notify();
-                        }),
-                    )
-            })
             .child(
                 v_flex()
                     .flex_1()

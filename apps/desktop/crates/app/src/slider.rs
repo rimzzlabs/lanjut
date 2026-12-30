@@ -253,7 +253,6 @@ fn hold(
         })
 }
 
-/// The value over the thumb while the slider has the focus.
 /// The ring around the thumb, which grows out of it. A shadow would keep the
 /// corners of the thumb and so become a square.
 fn halo(share: f32, cx: &App) -> Div {
@@ -267,6 +266,7 @@ fn halo(share: f32, cx: &App) -> Div {
         .bg(cx.theme().ring.opacity(0.5 * share))
 }
 
+/// The value over the thumb while the slider has the focus.
 fn bubble(value: f64, cx: &App) -> Div {
     div()
         .absolute()
