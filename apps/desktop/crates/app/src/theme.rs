@@ -9,6 +9,9 @@ use crate::copy;
 use crate::word::Word;
 
 pub const FONT: &str = "Inter";
+/// Inter has no Chinese signs. Left alone, Windows takes each sign from another
+/// font, so one word has two weights.
+const CHINESE: &str = "Microsoft YaHei UI";
 /// The face of the wordmark and the titles.
 pub const BRAND: &str = "Plus Jakarta Sans";
 /// The faces of the interface that no résumé uses. Inter Medium loads with the
@@ -19,6 +22,14 @@ pub const INTERFACE_FACES: [&[u8]; 2] = [
 ];
 /// The key in the settings file.
 pub const SETTING: &str = "theme";
+
+/// The font of the whole window, with its lists and dialogs.
+pub fn window_font() -> gpui::Font {
+    gpui::Font {
+        fallbacks: Some(gpui::FontFallbacks::from_fonts(vec![CHINESE.into()])),
+        ..gpui::font(FONT)
+    }
+}
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Choice {

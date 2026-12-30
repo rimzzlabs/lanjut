@@ -201,6 +201,26 @@ impl FeedbackView {
         self.changed(cx);
     }
 
+    /// The questions show in another language. The answers stay.
+    pub fn read_words_again(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let hint = |field| {
+            words()
+                .placeholder(self.form.kind, field)
+                .unwrap_or_default()
+        };
+        for (field, line) in &self.lines {
+            line.update(cx, |line, cx| {
+                line.set_placeholder(hint(*field), window, cx)
+            });
+        }
+        for (field, area) in &self.areas {
+            area.update(cx, |area, cx| {
+                area.set_placeholder(hint(*field), window, cx)
+            });
+        }
+        cx.notify();
+    }
+
     pub fn pick_account(&mut self, account: Account, cx: &mut Context<Self>) {
         self.account = account;
         self.changed(cx);

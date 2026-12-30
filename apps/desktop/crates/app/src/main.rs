@@ -19,6 +19,7 @@ mod files;
 mod guide;
 mod icons;
 mod import_box;
+mod language;
 mod leave;
 mod library;
 mod library_empty;
@@ -53,8 +54,8 @@ mod workspace;
 use std::path::PathBuf;
 
 use gpui::{
-    App, AppContext as _, Bounds, KeyBinding, TitlebarOptions, WindowBounds, WindowOptions, px,
-    size,
+    App, AppContext as _, Bounds, KeyBinding, Styled as _, TitlebarOptions, WindowBounds,
+    WindowOptions, px, size,
 };
 use gpui_component::{Root, input};
 use lanjut_core::store::Store;
@@ -110,6 +111,7 @@ fn window_options(visible: bool, cx: &App) -> WindowOptions {
 fn run() -> Result<(), String> {
     let folder = data_dir().ok_or("Windows gave no folder for the data")?;
     let store = Store::open(folder).map_err(|error| error.to_string())?;
+    language::load(&store.settings(), || sys_locale::get_locales().collect());
     gpui_platform::application()
         .with_assets(icons::Assets)
         .run(move |cx| {
@@ -125,7 +127,7 @@ fn run() -> Result<(), String> {
             cx.open_window(window_options(true, cx), |window, cx| {
                 let workspace = cx.new(|cx| Workspace::new(store, window, cx));
                 workspace.update(cx, |_, cx| Workspace::watch_windows(window, cx));
-                cx.new(|cx| Root::new(workspace, window, cx))
+                cx.new(|cx| Root::new(workspace, window, cx).font(theme::window_font()))
             })
             .detach();
         });

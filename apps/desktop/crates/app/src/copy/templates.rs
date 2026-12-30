@@ -1,7 +1,8 @@
 //! The words of the template page, from `platform.templates` of the web copy.
 
-use lanjut_core::presets::Field;
-use lanjut_core::words::{self, fill};
+use lanjut_core::fonts::CATALOG;
+use lanjut_core::presets::{Field, Preset};
+use lanjut_core::words::{self, fill, message};
 
 use crate::word::Word::{self, Key};
 
@@ -70,6 +71,20 @@ pub const fn field(field: Field) -> (Word, Word) {
 
 pub fn description(id: &str) -> &'static str {
     words::message(&format!("platform.templates.descriptions.{id}")).unwrap_or_default()
+}
+
+/// The name of a preset: its layout, its color, and its font.
+pub fn preset_name(preset: &Preset) -> String {
+    let color = preset.swatch.map(|id| {
+        let shown = message(&format!("editor.styling.swatches.{}", id.to_lowercase()));
+        shown.unwrap_or(id)
+    });
+    let font = preset.font.and_then(|id| {
+        let found = CATALOG.iter().find(|font| font.0 == id);
+        found.map(|font| font.2)
+    });
+    let parts = [Some(preset.layout.name()), color, font];
+    parts.into_iter().flatten().collect::<Vec<_>>().join(" · ")
 }
 
 #[cfg(test)]

@@ -67,7 +67,7 @@ impl TemplatesView {
                 let on = preset == open;
                 tile::tile(
                     SharedString::from(preset.id()),
-                    preset.name(),
+                    text::preset_name(&preset),
                     scene,
                     Some(on),
                     cx,
@@ -136,7 +136,7 @@ impl TemplatesView {
                 .child(div().max_w(px(192.0)).truncate().child(label))
                 .child(icons::icon("arrow-right").text_color(ink))
         };
-        let use_it = text::use_it(&open.name());
+        let use_it = text::use_it(&text::preset_name(&open));
         let start = cx.listener(move |_, _: &gpui::ClickEvent, _, cx| {
             cx.emit(TemplatesEvent::Use(open));
         });

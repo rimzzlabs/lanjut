@@ -28,9 +28,12 @@ never with the text of a résumé. It is not released yet: there is no signed bu
   offers "Edit here".
 - Profiles with their backup, and the job tracker with its keyword match.
 - A light and a dark theme.
+- The seven languages of the web app, for the interface and for each résumé on its own. The first
+  start takes the first language of Windows that the app has. The words come from
+  `packages/i18n/messages` at build time. Texts that only this app has are in English, such as the
+  answers after a feedback report was sent.
 
-Not here yet: the tours, and an interface in other languages than
-English. A résumé can be in any of the seven languages.
+Not here yet: the tours.
 
 ## Build and run
 
@@ -43,7 +46,9 @@ reads the pinned version from `rust-toolchain.toml`. Run these in `apps/desktop`
 | `cargo build --release`                                 | Build `target/release/lanjut.exe`                        |
 | `cargo test --workspace`                                | Run the tests                                            |
 | `cargo clippy --workspace --all-targets -- -D warnings` | Lint                                                     |
-| `lanjut.exe --smoke-test`                               | Check the main flows in a hidden window, then exit       |
+| `lanjut.exe --smoke-test`                               | Check the main flows in hidden windows, then exit        |
+| `lanjut.exe --smoke-test=words`                         | Check one part only. `src/smoke.rs` names the parts      |
+| `lanjut.exe --measure`                                  | Print the frame times of the main flows                  |
 | `scripts/install.ps1`                                   | Install the release build for the current user, unsigned |
 
 moon does not run these tasks, and CI does not build this app yet.
@@ -74,6 +79,9 @@ repo root and run the tests:
 
 ```bash
 bun apps/desktop/scripts/generate-fixtures.ts
+bun apps/desktop/scripts/generate-parity-fixtures.ts
+bun apps/desktop/scripts/generate-interface.ts
+bun apps/desktop/scripts/generate-moments.ts
 npx biome check --write apps/desktop
 ```
 

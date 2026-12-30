@@ -64,6 +64,12 @@ pub struct TemplatesView {
 impl EventEmitter<TemplatesEvent> for TemplatesView {}
 
 impl TemplatesView {
+    /// The samples follow the language of the app.
+    pub fn read_words_again(&mut self, cx: &mut Context<Self>) {
+        self.tiles.clear();
+        self.draw(cx);
+    }
+
     pub fn new(library: Entity<LibraryView>, cx: &mut Context<Self>) -> Self {
         let mut view = Self {
             open: None,
@@ -209,12 +215,12 @@ impl TemplatesView {
                 let scene = self.tiles.get(&(None, preset.id())).cloned();
                 tile::tile(
                     gpui::SharedString::from(preset.id()),
-                    preset.name(),
+                    text::preset_name(&preset),
                     scene,
                     None,
                     cx,
                 )
-                .aria_label(text::preview_of(&preset.name()))
+                .aria_label(text::preview_of(&text::preset_name(&preset)))
                 .tab_index(0)
                 .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
                 .on_click(cx.listener(move |this, _, _, cx| this.pick(Some(preset), cx)))

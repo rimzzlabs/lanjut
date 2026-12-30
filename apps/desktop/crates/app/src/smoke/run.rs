@@ -1,5 +1,6 @@
 //! Starts the parts of the smoke test, and one part in a window of its own.
 
+use gpui::Styled as _;
 use gpui_component::Root;
 
 use super::*;
@@ -115,7 +116,7 @@ pub fn run(part: String) -> i32 {
             let window = cx.open_window(window_options(false, cx), move |window, cx| {
                 let workspace = cx.new(|cx| Workspace::new(store, window, cx));
                 slot.set(Some(workspace.clone()));
-                cx.new(|cx| Root::new(workspace, window, cx))
+                cx.new(|cx| Root::new(workspace, window, cx).font(crate::theme::window_font()))
             });
             let late = outcome.clone();
             cx.spawn(async move |cx| {

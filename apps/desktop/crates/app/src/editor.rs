@@ -508,6 +508,19 @@ impl Editor {
         state
     }
 
+    /// The app shows another language. The fields take their words when they are
+    /// made, so they are made again. The résumé and its undo steps stay.
+    pub fn read_words_again(&mut self, cx: &mut Context<Self>) {
+        self.settle_code(cx);
+        self.inputs.clear();
+        self.document = None;
+        self.date_open = None;
+        self.let_go();
+        self.leave_page();
+        self.show_page(true, cx);
+        cx.notify();
+    }
+
     /// Shows another résumé, and gives the undo steps of the one before.
     pub fn open(&mut self, session: Session, cx: &mut Context<Self>) -> Session {
         let before = std::mem::replace(&mut self.session, session);

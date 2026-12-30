@@ -87,7 +87,10 @@ mod tests {
             text.split(call)
                 .skip(1)
                 .filter_map(|rest| rest.split_once('"'))
-                .map(|(key, _)| key.to_owned())
+                .flat_map(|(key, _)| {
+                    let pair = (*call == "pair!(\"").then(|| format!("{key}Placeholder"));
+                    std::iter::once(key.to_owned()).chain(pair)
+                })
                 .collect::<Vec<_>>()
         });
         found.collect()

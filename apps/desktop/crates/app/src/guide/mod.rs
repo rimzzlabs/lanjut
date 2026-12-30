@@ -87,6 +87,19 @@ impl GuideView {
         view
     }
 
+    /// The guide that is open stays open in another language.
+    pub fn read_words_again(&mut self, cx: &mut Context<Self>) {
+        let (open, sample) = (self.open, self.sample.take());
+        drop(sample);
+        *self = Self {
+            open,
+            focus: self.focus.clone(),
+            arrives: false,
+            ..Self::new(cx)
+        };
+        cx.notify();
+    }
+
     pub fn is_drawn(&self, cx: &gpui::App) -> bool {
         let sample = self.sample.as_ref();
         self.drawing.is_none() && sample.is_none_or(|sample| sample.read(cx).is_drawn())

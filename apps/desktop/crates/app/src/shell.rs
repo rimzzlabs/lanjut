@@ -302,7 +302,12 @@ impl Workspace {
             .back_to(&self.settings_focus)
             .open(self.settings_open)
             .on_open_change(move |open, window, cx| {
-                view.update(cx, |this, cx| this.show_settings(open, window, cx));
+                view.update(cx, |this, cx| {
+                    // The list of the languages opens over the settings.
+                    if open || !this.language_open.get() {
+                        this.show_settings(open, window, cx);
+                    }
+                });
             })
             .content(move |_, cx| content.update(cx, |this, cx| this.settings_menu(cx)))
     }
@@ -340,6 +345,14 @@ impl Workspace {
                                 })),
                         ),
                     )
+                    .child(row("translate", crate::copy::language::LABEL).child(
+                        self.language_select(
+                            "settings-language",
+                            Some(self.language_open.clone()),
+                            28.0,
+                            cx,
+                        ),
+                    ))
                     .child(
                         ui::menu_row(
                             "more-settings",

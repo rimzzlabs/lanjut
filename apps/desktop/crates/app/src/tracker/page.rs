@@ -50,6 +50,14 @@ fn columns(width: f32, count: usize) -> u16 {
 }
 
 impl TrackerView {
+    /// The app shows another language.
+    pub fn read_words_again(&self, window: &mut Window, cx: &mut Context<Self>) {
+        self.search.update(cx, |search, cx| {
+            search.set_placeholder(text::SEARCH, window, cx);
+        });
+        cx.notify();
+    }
+
     pub fn new(library: Entity<LibraryView>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let search = cx.new(|cx| InputState::new(window, cx).placeholder(text::SEARCH));
         Self {

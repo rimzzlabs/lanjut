@@ -96,6 +96,14 @@ pub fn shown_title(resume: &Resume) -> &str {
 }
 
 impl LibraryView {
+    /// The app shows another language.
+    pub fn read_words_again(&self, window: &mut Window, cx: &mut Context<Self>) {
+        self.search.update(cx, |search, cx| {
+            search.set_placeholder(text::SEARCH, window, cx);
+        });
+        cx.notify();
+    }
+
     pub fn new(store: Rc<Store>, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let settings = store.settings();
         let is = |key: &str, value: &str| {

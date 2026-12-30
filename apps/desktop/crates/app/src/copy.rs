@@ -85,6 +85,20 @@ pub mod shell {
     }
 }
 
+pub mod language {
+    use lanjut_core::words::message;
+
+    use super::{Key, Word};
+
+    pub const LABEL: Word = Key("language.label");
+    pub const HINT: Word = Key("profile.languageDescription");
+
+    /// A language by its own name, which is the same in every language.
+    pub fn name(id: &str) -> &'static str {
+        message(&format!("language.{id}")).unwrap_or_default()
+    }
+}
+
 pub mod preferences {
     use super::{Key, Word};
 

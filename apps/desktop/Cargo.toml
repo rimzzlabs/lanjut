@@ -25,6 +25,7 @@ raw-window-handle = "0.6"
 rustybuzz = "0.20"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sys-locale = "0.3"
 unicode-linebreak = "0.1"
 windows = { version = "0.62", features = [
     "Win32_Foundation",

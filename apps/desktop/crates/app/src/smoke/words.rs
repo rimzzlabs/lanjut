@@ -55,6 +55,7 @@ fn plain(resume: &Resume) -> Check<Value> {
 impl Smoke {
     pub(super) async fn words(&self, cx: &mut AsyncApp) -> Check {
         self.update(cx, |_, _, cx| cx.set_global(Places::default()))?;
+        self.switch(cx).await?;
         let file = self.folder.join("Imported.json");
         let json = Format::Json.bytes(&sample("en", "x")).map_err(text)?;
         std::fs::write(&file, json).map_err(text)?;
@@ -76,6 +77,89 @@ impl Smoke {
             }
         }
         Ok(())
+    }
+
+    /// Picks a language in the settings with the résumé open: the words change,
+    /// and the résumé and its undo steps stay.
+    async fn switch(&self, cx: &mut AsyncApp) -> Check {
+        self.open_sample(cx).await?;
+        let editor = self.editor(cx)?;
+        let before = self.update(cx, |workspace, window, cx| {
+            editor.update(cx, |editor, cx| {
+                editor.change(window, cx, |resume| {
+                    resume.header.fields.set_plain("firstName", "Ada");
+                });
+            });
+            workspace.update(cx, |workspace, cx| {
+                workspace.show_settings(true, window, cx);
+            });
+            editor.read(cx).resume().clone()
+        })?;
+        self.still(cx).await?;
+        let (x, y, _) = self.place("languages-settings-language", cx)?;
+        self.click(x, y, cx).await?;
+        self.picture("menu-languages", cx)?;
+        self.press_all(&["home", "down", "down", "down", "down", "enter"], cx)
+            .await?;
+        self.still(cx).await?;
+        self.draw("settings-de", cx).await?;
+        let chosen = lanjut_core::words::language();
+        ensure(chosen == "de", &format!("the menu picked {chosen}"))?;
+        let store = Store::open(&self.folder).map_err(text)?;
+        let saved = store.settings().get("language").cloned();
+        ensure(saved == Some("de".into()), "the language was not saved")?;
+        let (after, open) = self.update(cx, |workspace, window, cx| {
+            let open = workspace.read(cx).settings_open;
+            workspace.update(cx, |workspace, cx| {
+                workspace.show_settings(false, window, cx);
+            });
+            let after = editor.read(cx).resume().clone();
+            editor.update(cx, |editor, cx| editor.undo(window, cx));
+            (after, open)
+        })?;
+        ensure(open, "the choice closed the settings")?;
+        ensure(after == before, "another language changed the résumé")?;
+        let name = self.update(cx, |_, _, cx| {
+            let header = &editor.read(cx).resume().header;
+            header.fields.plain("firstName").to_owned()
+        })?;
+        ensure(name != "Ada", "another language dropped the undo steps")?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| {
+                workspace.show_sheet(Sheet::Preferences, window, cx);
+            });
+        })?;
+        self.still(cx).await?;
+        self.draw("sheet-preferences-de", cx).await?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| {
+                workspace.close_sheet(window, cx);
+                workspace.close(window, cx);
+            });
+        })?;
+        for (name, show) in [
+            (
+                "library",
+                Workspace::close as fn(&mut Workspace, &mut Window, &mut Context<Workspace>),
+            ),
+            ("templates", Workspace::show_templates),
+            ("tracker", Workspace::show_tracker),
+            ("guide", Workspace::show_guide),
+            ("feedback", Workspace::show_feedback),
+        ] {
+            for id in ["de", "zh"] {
+                self.update(cx, |workspace, window, cx| {
+                    workspace.update(cx, |workspace, cx| {
+                        workspace.pick_language(id, window, cx);
+                        show(workspace, window, cx);
+                    });
+                })?;
+                self.draw(&format!("page-{name}-{id}"), cx).await?;
+            }
+        }
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
+        })
     }
 
     async fn new_resume(&self, start: Start, cx: &mut AsyncApp) -> Check<Entity<Editor>> {

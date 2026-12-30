@@ -1,5 +1,6 @@
 //! The window: the frame, and the page that is open in it.
 
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -91,6 +92,8 @@ pub struct Workspace {
     pub dragging: bool,
     pub settings_open: bool,
     pub settings_focus: FocusHandle,
+    /// The list of the languages is open over the settings.
+    pub language_open: Rc<Cell<bool>>,
     pub profile_open: bool,
     /// The profiles that are selected in the profile menu.
     pub picked: Vec<String>,
@@ -180,6 +183,7 @@ impl Workspace {
             dragging: false,
             settings_open: false,
             settings_focus: cx.focus_handle(),
+            language_open: Rc::default(),
             profile_open: false,
             picked: Vec::new(),
             store,

@@ -3563,6 +3563,7 @@ dependencies = [
  "lanjut-core",
  "raw-window-handle",
  "serde_json",
+ "sys-locale",
  "unicode-segmentation",
  "windows 0.62.2",
  "winresource",
