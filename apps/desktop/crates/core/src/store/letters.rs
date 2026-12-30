@@ -13,6 +13,7 @@ use super::{
 use crate::letter::{Letter, parse_letter};
 use crate::model::Resume;
 use crate::session::LetterSession;
+use crate::words::fill;
 
 /// The letters that went with their résumé, for an undo. They are kept as they
 /// were stored, so one that a newer Lanjut wrote comes back whole too.
@@ -47,6 +48,24 @@ impl Library {
         letters
             .filter(|letter| letter.resume_id == resume_id)
             .collect()
+    }
+
+    /// What the app calls a letter, in the language of the app: its own name,
+    /// else its company, else "Cover letter", with a number when its résumé has
+    /// more of those. The oldest is number one, so a number stays. It is for the
+    /// screen only: never store it and never print it.
+    pub fn letter_name(&self, letter: &Letter) -> String {
+        if let Some(name) = letter.name() {
+            return name.into();
+        }
+        let mut nameless = self.letters_of(&letter.resume_id);
+        nameless.retain(|item| item.name().is_none());
+        nameless.sort_by_key(|item| (&item.created_at, &item.id));
+        let at = nameless.iter().position(|item| item.id == letter.id);
+        match at.filter(|_| nameless.len() > 1) {
+            Some(at) => fill("letter.numbered", &[("number", &(at + 1))]),
+            None => fill("letter.title", &[]),
+        }
     }
 
     /// The letter that takes over when this one goes: the one after it in the

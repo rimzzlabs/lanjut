@@ -113,6 +113,15 @@ fn runs_text(runs: &[Run]) -> String {
     js_trim(&text).to_owned()
 }
 
+/// The words of each paragraph and list item, with no marker.
+pub fn plain_lines(blocks: &[RichBlock]) -> Vec<String> {
+    let lines = blocks.iter().flat_map(|block| match block {
+        RichBlock::Paragraph(runs) => vec![runs_text(runs)],
+        RichBlock::List { items, .. } => items.iter().map(|runs| runs_text(runs)).collect(),
+    });
+    lines.collect()
+}
+
 /// One line per paragraph and per list item, for the plain text export.
 pub fn text_lines(blocks: &[RichBlock]) -> Vec<String> {
     blocks

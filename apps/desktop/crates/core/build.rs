@@ -24,12 +24,13 @@ fn list(path: &Path, start: &str) -> Vec<String> {
 }
 
 /// The parts of the web's messages that the app shows through its own code.
-const INTERFACE: [&str; 11] = [
+const INTERFACE: [&str; 12] = [
     "conflict",
     "contributors",
     "editor",
     "forms",
     "language",
+    "letter",
     "nav",
     "platform",
     "profile",

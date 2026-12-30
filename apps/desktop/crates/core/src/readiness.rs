@@ -10,7 +10,8 @@ use crate::model::{Entry, Fields, Resume, Section};
 use crate::registry::SectionKind::{
     self, Education, Experience, Internship, Organizations, Projects, Skills, Summary,
 };
-use crate::rich::{blocks_of, text_lines};
+use crate::rich::{blocks_of, plain_lines};
+use crate::text::{is_js_space, js_trim};
 
 pub const SUMMARY_MIN_WORDS: usize = 15;
 pub const BULLETS_MIN: usize = 3;
@@ -113,13 +114,14 @@ fn samples() -> &'static Samples {
 
 fn normalize(text: &str) -> String {
     text.to_lowercase()
-        .split_whitespace()
+        .split(is_js_space)
+        .filter(|word| !word.is_empty())
         .collect::<Vec<_>>()
         .join(" ")
 }
 
-fn plain<'a>(fields: &'a Fields, key: &str) -> &'a str {
-    fields.plain(key).trim()
+pub(crate) fn plain<'a>(fields: &'a Fields, key: &str) -> &'a str {
+    js_trim(fields.plain(key))
 }
 
 /// Each paragraph and list item of the rich fields of an entry.
@@ -128,8 +130,8 @@ fn entry_lines(entry: &Entry) -> Vec<String> {
         .fields
         .0
         .keys()
-        .flat_map(|key| text_lines(&blocks_of(entry.fields.rich(key))))
-        .map(|line| line.trim().to_owned())
+        .flat_map(|key| plain_lines(&blocks_of(entry.fields.rich(key))))
+        .map(|line| js_trim(&line).to_owned())
         .filter(|line| !line.is_empty())
         .collect()
 }
@@ -139,7 +141,8 @@ fn same(fields: &Fields, seed: &Fields, key: &str) -> bool {
     !value.is_empty() && value == normalize(plain(seed, key))
 }
 
-fn has_own_header_value(resume: &Resume, key: &str) -> bool {
+/// A header value that the person wrote, or an empty text for a sample's.
+pub(crate) fn own_header_value<'a>(resume: &'a Resume, key: &str) -> &'a str {
     let fields = &resume.header.fields;
     let sample = samples().resumes.iter().any(|sample| {
         let seed = &sample.header.fields;
@@ -147,7 +150,7 @@ fn has_own_header_value(resume: &Resume, key: &str) -> bool {
             || (same(fields, seed, "firstName") && same(fields, seed, "lastName"));
         same_person && same(fields, seed, key)
     });
-    !sample && !plain(fields, key).is_empty()
+    if sample { "" } else { plain(fields, key) }
 }
 
 fn seed_entries(sample: &Resume, kind: SectionKind) -> impl Iterator<Item = &Entry> {
@@ -158,7 +161,7 @@ fn seed_entries(sample: &Resume, kind: SectionKind) -> impl Iterator<Item = &Ent
         .flat_map(|section| &section.entries)
 }
 
-fn is_sample_entry(kind: SectionKind, entry: &Entry) -> bool {
+pub(crate) fn is_sample_entry(kind: SectionKind, entry: &Entry) -> bool {
     let (title, subject) = match kind {
         Experience | Internship | Projects => ("title", "company"),
         Organizations => ("role", "organization"),
@@ -172,6 +175,13 @@ fn is_sample_entry(kind: SectionKind, entry: &Entry) -> bool {
         .any(|seed| {
             same(&entry.fields, &seed.fields, title) && same(&entry.fields, &seed.fields, subject)
         })
+}
+
+/// Whether a paragraph or a list item of an entry is the text of a sample.
+pub(crate) fn has_sample_line(entry: &Entry) -> bool {
+    let lines = entry_lines(entry);
+    let sample = &samples().lines;
+    lines.iter().any(|line| sample.contains(&normalize(line)))
 }
 
 /// The names of a list that the person wrote. While it keeps at least half of
@@ -239,7 +249,10 @@ fn hides_an_address(resume: &Resume) -> bool {
 }
 
 pub fn measure(resume: &Resume) -> Readiness {
-    let header = |keys: &[&str]| keys.iter().any(|key| has_own_header_value(resume, key));
+    let header = |keys: &[&str]| {
+        keys.iter()
+            .any(|key| !own_header_value(resume, key).is_empty())
+    };
     let any =
         |fields: &Fields, keys: [&str; 2]| keys.iter().any(|key| !plain(fields, key).is_empty());
     let mut checks = vec![

@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::backup::Profile;
+use crate::letter::Letter;
 use crate::model::{Extra, new_id, now_iso};
 use crate::text::{is_js_space, js_len, js_trim};
 
@@ -208,6 +209,8 @@ pub struct ApplicationForm {
     pub role: String,
     pub stage: Stage,
     pub resume_id: Option<String>,
+    /// The cover letter that went with it. One that was deleted leaves its id.
+    pub letter_id: Option<String>,
     pub posting_url: String,
     pub portal_url: String,
     pub company_url: String,
@@ -268,6 +271,7 @@ impl ApplicationForm {
             role: application.role.clone(),
             stage: application.stage,
             resume_id: application.resume_id.clone(),
+            letter_id: application.letter_id.clone(),
             posting_url: link(&application.posting_url),
             portal_url: link(&application.portal_url),
             company_url: link(&application.company_url),
@@ -312,11 +316,25 @@ impl ApplicationForm {
         .collect()
     }
 
+    /// Links another résumé, or none. A letter belongs to one résumé, so the
+    /// letter of another one was not sent with this job, and its link goes.
+    pub fn link_resume(&mut self, resume_id: Option<String>, letters: &[Letter]) {
+        let stays = letters.iter().any(|letter| {
+            Some(&letter.id) == self.letter_id.as_ref()
+                && Some(&letter.resume_id) == resume_id.as_ref()
+        });
+        if !stays {
+            self.letter_id = None;
+        }
+        self.resume_id = resume_id;
+    }
+
     /// Writes the form into the application that it edits.
     pub fn apply(&self, application: &mut Application, now: &str) {
         application.company = js_trim(&self.company).into();
         application.role = js_trim(&self.role).into();
         application.resume_id.clone_from(&self.resume_id);
+        application.letter_id.clone_from(&self.letter_id);
         application.posting_url = stored_link(&self.posting_url);
         application.portal_url = stored_link(&self.portal_url);
         application.company_url = stored_link(&self.company_url);

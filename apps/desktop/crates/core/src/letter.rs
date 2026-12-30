@@ -90,6 +90,13 @@ impl Letter {
         }
     }
 
+    /// What the person calls it, else its company. Nothing when it has neither.
+    pub fn name(&self) -> Option<&str> {
+        let names = [&self.title, &self.recipient.company];
+        let mut names = names.into_iter().map(|name| js_trim(name));
+        names.find(|name| !name.is_empty())
+    }
+
     /// A copy with an id of its own and all of the text.
     pub fn duplicate(&self, title: &str) -> Self {
         let now = now_iso();

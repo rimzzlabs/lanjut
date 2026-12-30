@@ -1,0 +1,1 @@
+{"spans":[{"text":"","found":[]},{"text":"no [bracket] here","found":[]},{"text":"[Company][Company] and [[Company]]","found":["[Company]","[Company]","[Company]"]},{"text":"字[公司]👩‍💻[Entreprise]","found":["[公司]","[Entreprise]"]},{"text":"[company] [Company [Company]","found":["[Company]"]}],"numbers":[3,1,2,null]}
