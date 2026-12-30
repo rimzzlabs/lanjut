@@ -127,7 +127,7 @@ impl Editor {
             self.follow(&before.section, &before.entry, &before.order, cx);
         }
         self.date_open = open.map(|(entry, end)| self.date_state(section, entry, end, window));
-        cx.notify();
+        self.repaint(cx);
     }
 
     fn date_state(&self, section: &str, entry: String, end: bool, window: &Window) -> Open {
@@ -226,7 +226,7 @@ impl Editor {
             return;
         }
         cx.stop_propagation();
-        cx.notify();
+        self.repaint(cx);
     }
 
     /// The months, or the years after them.
@@ -266,7 +266,7 @@ impl Editor {
                         && open.at != Some(row)
                     {
                         open.at = Some(row);
-                        cx.notify();
+                        this.repaint(cx);
                     }
                 }))
                 .on_click(cx.listener(move |this, _, window, cx| {
