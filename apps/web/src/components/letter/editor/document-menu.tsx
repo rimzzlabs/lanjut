@@ -76,6 +76,13 @@ interface LetterMenuProps extends DocumentMenuProps {
   letters: ReadonlyArray<LetterIndexEntry>;
 }
 
+/** The letter that a dialog is about. A new round starts its form fresh. */
+const NO_TARGET = {
+  letter: { id: "", resumeId: "", title: "" },
+  name: "",
+  round: 0,
+};
+
 function LetterMenu(props: LetterMenuProps) {
   const { address, letters } = props;
   const nameOf = useLetterName();
@@ -86,35 +93,43 @@ function LetterMenu(props: LetterMenuProps) {
   );
   const [renaming, setRenaming] = useState(false);
   const [asking, setAsking] = useState(false);
-  // It stays set while the dialog fades out, so the dialog keeps its words.
-  const [target, setTarget] = useState({ id: "", resumeId: "", title: "" });
+  // It stays while a dialog fades out, so the dialog keeps its words.
+  const [target, setTarget] = useState(NO_TARGET);
+
+  function aim(letter: LetterIndexEntry) {
+    setTarget((last) => ({
+      letter,
+      name: nameOf(letter),
+      round: last.round + 1,
+    }));
+  }
 
   return (
     <>
       <DocumentMenuList
         {...props}
         current={current}
-        onRename={() => setRenaming(true)}
+        onRename={(letter) => {
+          aim(letter);
+          setRenaming(true);
+        }}
         onDelete={(letter) => {
-          const { id, resumeId } = letter;
-          setTarget({ id, resumeId, title: nameOf(letter) });
+          aim(letter);
           setAsking(true);
         }}
       />
-      {current && (
-        <PlatformResumeActionRename
-          key={`${current.id} ${current.title}`}
-          item="letter"
-          resume={current}
-          onRename={renameLetter}
-          open={renaming}
-          onOpenChange={setRenaming}
-        />
-      )}
+      <PlatformResumeActionRename
+        key={target.round}
+        item="letter"
+        resume={target.letter}
+        onRename={renameLetter}
+        open={renaming}
+        onOpenChange={setRenaming}
+      />
       <PlatformResumeActionDelete
-        resume={target}
+        resume={{ id: target.letter.id, title: target.name }}
         deleteWithUndo={deleteLetterWithUndo}
-        onConfirm={(remove) => void deleteLetter(target, remove)}
+        onConfirm={(remove) => void deleteLetter(target.letter, remove)}
         open={asking}
         onOpenChange={setAsking}
       />

@@ -2396,6 +2396,8 @@
       "letters": "Cartas de apresentação",
       "add": "Adicionar carta",
       "new": "Nova carta",
+      "rename": "Renomear {name}",
+      "delete": "Excluir {name}",
       "failed": "Não foi possível carregar suas cartas. Atualize a página para tentar de novo.",
       "unreadable": "{count, plural, one {# carta continua} other {# cartas continuam}} neste dispositivo, mas esta versão do Lanjut não consegue {count, plural, one {abri-la} other {abri-las}}. Atualize a página para atualizar o app."
     },

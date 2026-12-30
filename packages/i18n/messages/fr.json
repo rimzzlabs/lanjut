@@ -2396,6 +2396,8 @@
       "letters": "Lettres de motivation",
       "add": "Ajouter une lettre",
       "new": "Nouvelle lettre",
+      "rename": "Renommer {name}",
+      "delete": "Supprimer {name}",
       "failed": "Vos lettres n’ont pas pu être chargées. Actualisez la page pour réessayer.",
       "unreadable": "{count, plural, one {# lettre est toujours} other {# lettres sont toujours}} sur cet appareil, mais cette version de Lanjut ne peut pas {count, plural, one {l’ouvrir} other {les ouvrir}}. Actualisez la page pour mettre l’app à jour."
     },

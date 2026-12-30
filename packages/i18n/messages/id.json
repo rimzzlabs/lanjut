@@ -2396,6 +2396,8 @@
       "letters": "Surat lamaran",
       "add": "Tambah surat lamaran",
       "new": "Surat lamaran baru",
+      "rename": "Ganti nama {name}",
+      "delete": "Hapus {name}",
       "failed": "Surat lamaranmu gagal dimuat. Segarkan halaman untuk coba lagi.",
       "unreadable": "{count} surat lamaran masih ada di perangkat ini, tapi versi Lanjut ini nggak bisa membukanya. Segarkan halaman untuk memperbarui aplikasinya."
     },

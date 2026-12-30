@@ -44,6 +44,14 @@ vi.mock("@lanjut/resume/db", async (original) => ({
   setLastOpenedResumeId: async () => undefined,
 }));
 
+// The undo of a delete is the action of its toast.
+const toasts = vi.hoisted(() => ({ undo: () => {} }));
+vi.mock("sonner", () => ({
+  toast: (_: string, options: { action: { onClick: () => void } }) => {
+    toasts.undo = options.action.onClick;
+  },
+}));
+
 // The tour needs its own provider, and it plays no part here.
 vi.mock("@/components/tour/tour-autostart-editor", () => ({
   TourAutostartEditor: () => null,
@@ -215,7 +223,9 @@ it("goes to the résumé when there is no letter, and makes one in one click", a
 async function openMenu(name: RegExp): Promise<ReadonlyArray<HTMLElement>> {
   await act(async () => button(name)?.click());
   await settle();
-  return Array.from(document.querySelectorAll<HTMLElement>("[role^=menuitem]"));
+  return Array.from(
+    document.querySelectorAll<HTMLElement>("[role=menu] [data-slot$=-item]"),
+  );
 }
 
 const NEW = "New cover letter";
@@ -307,4 +317,102 @@ it("numbers the letters that have no name and no company", async () => {
   const names = items.slice(0, 3).map((item) => item.textContent?.trim());
   expect(names).toEqual(["Resume", "Cover letter 2", "Cover letter 1"]);
   expect(useLetterStore.getState().open?.title).toBe("");
+});
+
+const named = (name: string) =>
+  document.querySelector<HTMLElement>(`[aria-label="${name}"]`);
+const stored = (id: string) => disk.letters.get(id) as CoverLetter | undefined;
+const lastButton = (box: string) =>
+  Array.from(document.querySelectorAll<HTMLElement>(`${box} button`)).at(-1);
+
+async function press(element: HTMLElement | null | undefined) {
+  await act(async () => element?.click());
+  await settle();
+}
+
+/** Letter b is on screen, with an edit that can be undone. */
+async function openWithEdit() {
+  await open("/workspace/r/letter/b");
+  const { updateOpen, flush } = useLetterStore.getState();
+  await act(async () => {
+    updateOpen((it) => ({ ...it, subject: "My subject" }));
+    await flush();
+  });
+}
+
+function expectSameDocument() {
+  expect(path).toBe("/workspace/r/letter/b");
+  const store = useLetterStore.getState();
+  expect(store.open).toMatchObject({ id: "b", subject: "My subject" });
+  expect(store.canUndo).toBe(true);
+}
+
+it("shows Rename and Delete on the other letters only", async () => {
+  await open("/workspace/r/letter/b");
+  await openMenu(/^Document: Letter b/);
+  expect(named("Rename Letter a")).not.toBeNull();
+  expect(named("Delete Letter a")).not.toBeNull();
+  expect(named("Rename Letter b")).toBeNull();
+  expect(named("Rename Resume")).toBeNull();
+});
+
+it("renames another letter and leaves the open one alone", async () => {
+  await openWithEdit();
+  await openMenu(/^Document: Letter b/);
+  await press(named("Rename Letter a"));
+  expectSameDocument();
+
+  const input = document.getElementById(
+    "rename-resume-title",
+  ) as HTMLInputElement;
+  expect(input.value).toBe("Letter a");
+  const set = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value",
+  )?.set;
+  act(() => {
+    set?.call(input, "Northwind");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => input.form?.requestSubmit());
+  await settle();
+  expect(stored("a")?.title).toBe("Northwind");
+  expect(stored("b")?.title).toBe("Letter b");
+  expectSameDocument();
+});
+
+it("deletes another letter, and the undo restores it", async () => {
+  await openWithEdit();
+  await openMenu(/^Document: Letter b/);
+  await press(named("Delete Letter a"));
+  expect(stored("a")).toBeDefined();
+  await press(lastButton("[role=alertdialog]"));
+  expect(stored("a")).toBeUndefined();
+  expectSameDocument();
+
+  await act(async () => toasts.undo());
+  await settle();
+  expect(stored("a")?.title).toBe("Letter a");
+  expectSameDocument();
+});
+
+it("renames with F2 and deletes with Delete from the row", async () => {
+  await openWithEdit();
+  for (const [key, dialog] of [
+    ["F2", "[role=dialog]"],
+    ["Delete", "[role=alertdialog]"],
+  ] as const) {
+    const items = await openMenu(/^Document: Letter b/);
+    const row = items.find((item) => item.textContent?.trim() === "Letter a");
+    await act(async () => {
+      row?.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    });
+    await settle();
+    expect(document.querySelector("[role=menu]")).toBeNull();
+    const box = document.querySelector(dialog);
+    expect(box).not.toBeNull();
+    await press(box?.querySelector("button"));
+  }
+  expect(stored("a")).toBeDefined();
+  expectSameDocument();
 });

@@ -2396,6 +2396,8 @@
       "letters": "Anschreiben",
       "add": "Anschreiben hinzufügen",
       "new": "Neues Anschreiben",
+      "rename": "{name} umbenennen",
+      "delete": "{name} löschen",
       "failed": "Deine Anschreiben konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
       "unreadable": "{count, plural, one {# Anschreiben ist} other {# Anschreiben sind}} noch auf diesem Gerät, aber diese Version von Lanjut kann {count, plural, one {es} other {sie}} nicht öffnen. Lade die Seite neu, um die App zu aktualisieren."
     },

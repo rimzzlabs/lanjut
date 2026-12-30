@@ -209,6 +209,13 @@ editorial
     a rule: New cover letter, and on a letter also Duplicate for another company, Rename, and
     Delete. Every row has its icon in one column, and the group label starts at the text
     column. The check of the current document is at the end of its row.
+  - Each letter that is not on screen shows Rename and Delete at the end of its row
+    (`DocumentMenuLetter`), while the pointer is on the row or the arrow keys are at it. They
+    are 24px buttons with muted icons and a tooltip. Each has its own hover fill, and Delete
+    turns to the destructive color. Their room is always there, so the name does not move,
+    and the last one is in line with the check. A press closes the menu and opens the dialog,
+    and the document on screen stays. On a row, F2 renames and Delete deletes. A screen with
+    no hover does not show them.
   - A letter with no name and no company shows as "Cover letter". When a résumé has more of
     them, they are numbered from the oldest one (`letterNumber`). This name is on the screen
     only, in the menu, the tracker, and the dialogs.

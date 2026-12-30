@@ -18,9 +18,8 @@ import {
   PlusIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "use-intl";
-import { TruncatedLabel } from "@/components/shared/truncated-label";
 import { useLetterActions } from "@/hooks/use-letter-actions";
 import { useLetterName } from "@/hooks/use-letter-name";
 import { useRouter } from "@/i18n/navigation";
@@ -33,8 +32,9 @@ import {
   DocumentLabel,
   type DocumentName,
 } from "./document-control";
+import { DocumentMenuLetter } from "./document-menu-letter";
 
-const { resume: ResumeIcon, letter: LetterIcon } = DOCUMENT_ICONS;
+const { resume: ResumeIcon } = DOCUMENT_ICONS;
 
 /** The value of the résumé in the menu. No letter has it: their ids are UUIDs. */
 const RESUME = "resume";
@@ -45,7 +45,7 @@ interface DocumentMenuListProps {
   /** The letter on screen, if it is one of them. */
   current: LetterIndexEntry | undefined;
   frozen: boolean;
-  onRename: () => void;
+  onRename: (letter: LetterIndexEntry) => void;
   onDelete: (letter: LetterIndexEntry) => void;
 }
 
@@ -61,6 +61,7 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
   const nameOf = useLetterName();
   const router = useRouter();
   const { write, duplicate } = useLetterActions();
+  const [open, setOpen] = useState(false);
   const chosen = useRef<(() => void) | null>(null);
   const resume: DocumentName = { kind: "resume", name: t("menu.resume") };
   const names = A.map(letters, toName);
@@ -77,8 +78,14 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
     };
   }
 
-  function runChosen(open: boolean) {
-    if (open) return;
+  /** For a button that is no item of the menu, so its press closes nothing. */
+  function closeWith(action: () => void) {
+    chosen.current = action;
+    setOpen(false);
+  }
+
+  function runChosen(isOpen: boolean) {
+    if (isOpen) return;
     const action = chosen.current;
     chosen.current = null;
     action?.();
@@ -90,7 +97,11 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
   }
 
   return (
-    <DropdownMenu onOpenChangeComplete={runChosen}>
+    <DropdownMenu
+      open={open}
+      onOpenChange={setOpen}
+      onOpenChangeComplete={runChosen}
+    >
       <DocumentControl names={A.concat([resume, shown], names)}>
         <DropdownMenuTrigger
           render={
@@ -103,7 +114,7 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
       </DocumentControl>
       <DropdownMenuContent
         align="end"
-        className="w-64 max-w-[calc(100vw-1rem)] pointer-coarse:**:[[role^=menuitem]]:min-h-11"
+        className="w-64 max-w-[calc(100vw-1rem)] pointer-coarse:**:[[data-slot$=-item]]:min-h-11"
       >
         <DropdownMenuRadioGroup
           aria-label={t("menu.label")}
@@ -117,14 +128,14 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
             <DropdownMenuGroup>
               <DropdownMenuLabel inset>{t("menu.letters")}</DropdownMenuLabel>
               {letters.map((item) => (
-                <DropdownMenuRadioItem
+                <DocumentMenuLetter
                   key={item.id}
-                  closeOnClick
-                  value={item.id}
-                >
-                  <LetterIcon />
-                  <TruncatedLabel text={nameOf(item)} className="min-w-0" />
-                </DropdownMenuRadioItem>
+                  letter={item}
+                  current={item.id === current?.id}
+                  frozen={props.frozen}
+                  onRename={() => closeWith(() => props.onRename(item))}
+                  onDelete={() => closeWith(() => props.onDelete(item))}
+                />
               ))}
             </DropdownMenuGroup>
           )}
@@ -147,7 +158,7 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
               </DropdownMenuItem>
               <DropdownMenuItem
                 disabled={props.frozen}
-                onClick={choose(props.onRename)}
+                onClick={choose(() => props.onRename(current))}
               >
                 <PencilSimpleIcon /> {tg("rename")}
               </DropdownMenuItem>
