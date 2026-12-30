@@ -365,6 +365,11 @@ fn list(id: &ElementId, state: &Entity<State>, rows: Rows, least: f32, cx: &App)
             if !open && inside {
                 return;
             }
+            // A press beside a menu only closes it, as on the web: what lies
+            // under it does not hear that press.
+            if !open {
+                cx.stop_propagation();
+            }
             // A list of choices starts at the one that is on.
             let rows = on_change(cx);
             let on = chosen(&rows);

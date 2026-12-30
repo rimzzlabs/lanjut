@@ -118,7 +118,15 @@ impl LibraryView {
             ))
     }
 
+    /// The menu is not a part of the item that opens.
     fn menu(&self, resume: &Rc<Resume>, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        div()
+            .id("actions")
+            .on_click(|_, _, cx| cx.stop_propagation())
+            .child(self.actions(resume, cx))
+    }
+
+    fn actions(&self, resume: &Rc<Resume>, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         type Act = fn(&mut LibraryView, &Resume, &mut Window, &mut Context<LibraryView>);
         let (view, resume) = (cx.entity(), resume.clone());
         let button = ui::icon_button(
@@ -150,18 +158,15 @@ impl LibraryView {
         .anchor(Anchor::TopRight, 4.0)
     }
 
-    /// The page of a résumé. A click opens it, as the title beside it does for
-    /// the keyboard too.
-    fn sheet(
-        &self,
-        resume: &Rc<Resume>,
-        card: &Card,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement + use<> {
+    fn sheet(card: &Card, cx: &App) -> Div {
+        ui::paper(sheet(card.first.clone(), px(3.0).into(), cx)).relative()
+    }
+
+    /// The whole item opens its résumé, as the stretched link of the web does.
+    /// The title in it is the button of the keyboard.
+    fn opens(item: Div, resume: &Resume, cx: &mut Context<Self>) -> gpui::Stateful<Div> {
         let id = resume.id.clone();
-        ui::paper(sheet(card.first.clone(), px(3.0).into(), cx))
-            .id(SharedString::from(format!("open-{id}")))
-            .relative()
+        item.id(SharedString::from(format!("open-{id}")))
             .cursor_pointer()
             .on_click(cx.listener(move |_, _, _, cx| {
                 cx.emit(LibraryEvent::Open(id.clone()));
@@ -184,6 +189,8 @@ impl LibraryView {
                     .child(div().truncate().child(title)),
             )
             .on_click(cx.listener(move |_, _, _, cx| {
+                // The item around it hears the same press.
+                cx.stop_propagation();
                 cx.emit(LibraryEvent::Open(id.clone()));
             }));
         h_flex()
@@ -210,10 +217,11 @@ impl LibraryView {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let card = self.card(resume, cx);
-        v_flex()
+        let item = v_flex()
             .min_w_0()
+            .h_full()
             .gap(px(16.0))
-            .child(self.sheet(resume, &card, cx))
+            .child(Self::sheet(&card, cx))
             .child(
                 h_flex()
                     .h(px(FACTS))
@@ -229,7 +237,8 @@ impl LibraryView {
                             .child(ready_line(card.ready, cx)),
                     )
                     .child(div().mt(px(-6.0)).mr(px(-6.0)).child(self.menu(resume, cx))),
-            )
+            );
+        Self::opens(item, resume, cx)
     }
 
     fn list_item(
@@ -239,18 +248,13 @@ impl LibraryView {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let card = self.card(resume, cx);
-        h_flex()
+        let item = h_flex()
             .gap(px(16.0))
             .p(px(8.0))
             .pr(px(12.0))
             .rounded(px(ui::RADIUS_XL))
             .hover(|this| this.bg(cx.theme().muted.opacity(0.6)))
-            .child(
-                div()
-                    .w(px(44.0))
-                    .flex_none()
-                    .child(self.sheet(resume, &card, cx)),
-            )
+            .child(div().w(px(44.0)).flex_none().child(Self::sheet(&card, cx)))
             .child(
                 v_flex()
                     .flex_1()
@@ -265,7 +269,8 @@ impl LibraryView {
                     .flex_none()
                     .child(ready_line(card.ready, cx)),
             )
-            .child(self.menu(resume, cx))
+            .child(self.menu(resume, cx));
+        Self::opens(item, resume, cx)
     }
 
     fn collection(
