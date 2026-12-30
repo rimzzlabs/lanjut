@@ -23,6 +23,7 @@ pub fn kind(resume: &Resume, part: Part, address: &Address) -> String {
     let key = match address {
         Address::Name => return FULL_NAME.into(),
         Address::SectionTitle(_) => return SECTION_TITLE.into(),
+        Address::Letter(field) => return Key(field.label_key()).into(),
         Address::Header("city") => return Key("editor.personal.location").into(),
         Address::Header("email") => return personal::field("email").0.into(),
         Address::Header(key) => return personal::field(key).0.into(),

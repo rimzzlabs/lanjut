@@ -33,6 +33,18 @@ impl Unsaved {
     }
 }
 
+/// Why a document with changes is not on disk.
+pub(super) fn unsaved_reason(state: &SaveState) -> Unsaved {
+    match state {
+        SaveState::Failed(SaveError::Refused(problem)) => Unsaved::Refused {
+            newer: matches!(problem, Problem::Newer(_)),
+            why: problems::problem(problem),
+        },
+        SaveState::Failed(error) => Unsaved::Failed(problems::save_error(error)),
+        _ => Unsaved::Waiting,
+    }
+}
+
 impl Editor {
     pub(super) fn schedule_save(&mut self, cx: &mut Context<Self>) {
         rescue::remember(&self.store, &self.session);
@@ -46,20 +58,20 @@ impl Editor {
         self.timer = Some(cx.spawn(async move |this, cx| {
             cx.background_executor().timer(PAUSE).await;
             this.update(cx, |this, cx| {
-                this.save(cx);
+                this.save_resume(cx);
             })
             .ok();
         }));
     }
 
     /// Writes what waits. Gives whether nothing is left to save.
-    pub fn save(&mut self, cx: &mut Context<Self>) -> bool {
+    pub fn save_resume(&mut self, cx: &mut Context<Self>) -> bool {
         self.settle_code(cx);
         self.waiting_since = None;
         if self.is_frozen() {
             // The other window has the file now.
             self.timer = None;
-            return self.unsaved(cx).is_none();
+            return self.unsaved_resume(cx).is_none();
         }
         if !self.session.is_dirty() {
             // Something else wrote it, or an undo took the change back.
@@ -124,7 +136,7 @@ impl Editor {
 
     /// Only the code on the screen can hold an error that the person knows of.
     fn has_code_error(&self, cx: &App) -> bool {
-        self.is_coding(cx) && self.code.has_error()
+        self.is_code_mode(cx) && self.code.has_error()
     }
 
     /// Another window edits the résumé now, and work of this one did not land.
@@ -135,24 +147,20 @@ impl Editor {
             cx.emit(EditorEvent::Conflict);
             cx.notify();
         }
+        self.letter_lost_with_work(cx);
     }
 
     /// Why the résumé is not saved, or nothing when it is.
-    pub fn unsaved(&self, cx: &App) -> Option<Unsaved> {
+    pub fn unsaved_resume(&self, cx: &App) -> Option<Unsaved> {
         if let Some(kind) = self.conflict {
             return Some(Unsaved::Conflict(kind));
         }
         if !self.session.is_dirty() {
             return self.has_code_error(cx).then_some(Unsaved::Code);
         }
-        Some(match &self.state {
-            SaveState::Failed(SaveError::Refused(problem)) => Unsaved::Refused {
-                newer: matches!(problem, Problem::Newer(_)),
-                why: problems::problem(problem),
-            },
-            SaveState::Failed(error) => Unsaved::Failed(problems::save_error(error)),
-            _ if self.has_code_error(cx) => Unsaved::Code,
-            _ => Unsaved::Waiting,
+        Some(match unsaved_reason(&self.state) {
+            Unsaved::Waiting if self.has_code_error(cx) => Unsaved::Code,
+            reason => reason,
         })
     }
 
@@ -209,7 +217,10 @@ impl Editor {
     pub fn restore(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.conflict = None;
         self.state = match self.session.restore(&self.store) {
-            Ok(()) => SaveState::Rest,
+            Ok(()) => {
+                self.restore_letter_along(window, cx);
+                SaveState::Rest
+            }
             Err(error) => {
                 files::failed(copy::save::FAILED, problems::save_error(&error), window, cx);
                 SaveState::Failed(error)

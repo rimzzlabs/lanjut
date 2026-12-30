@@ -15,6 +15,7 @@ use gpui_component::{
 };
 
 use super::drag::TABS;
+use super::letter::LetterAct;
 use super::{Editor, EditorEvent, SaveState};
 use lanjut_core::search::searchable;
 
@@ -163,7 +164,7 @@ impl Editor {
     }
 
     fn tab_icon(&self, active: bool, cx: &Context<Self>) -> AnyElement {
-        let icon = match self.state {
+        let icon = match self.shown_state() {
             SaveState::Waiting if active => {
                 return Spinner::new()
                     .color(cx.theme().muted_foreground)
@@ -289,6 +290,8 @@ impl Editor {
                     this.start_rename(&shows, window, cx);
                 } else if shows != this.resume().id {
                     cx.emit(EditorEvent::Show(shows.clone()));
+                } else if this.shows_letter() {
+                    cx.emit(EditorEvent::Letter(LetterAct::Resume));
                 }
             }))
             .on_key_down(cx.listener(move |this, event: &KeyDownEvent, window, cx| {
@@ -529,6 +532,8 @@ impl Editor {
             .children(self.mode_switch(cx))
             .child(Self::takes_drops(list, cx))
             .child(ends.item("add", self.add_tab(cx), window, cx))
+            .child(div().flex_1())
+            .child(self.document_menu(window, cx))
     }
 }
 

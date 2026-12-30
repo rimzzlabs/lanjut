@@ -23,6 +23,7 @@ mod icons;
 mod import_box;
 mod language;
 mod leave;
+mod letters;
 mod library;
 mod library_empty;
 mod library_view;

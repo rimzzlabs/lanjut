@@ -13,6 +13,7 @@ mod grid;
 mod inputs;
 mod layout;
 mod leftovers;
+pub mod letter;
 mod links;
 mod narrow;
 pub mod page_text;
@@ -47,7 +48,7 @@ use lanjut_core::model::Resume;
 use lanjut_core::readiness::{self, Readiness};
 use lanjut_core::registry::SectionKind;
 use lanjut_core::scene::Scene;
-use lanjut_core::session::Session;
+use lanjut_core::session::{Session, StepKind};
 use lanjut_core::store::{SaveError, Store};
 
 use crate::conflict::Kind;
@@ -93,6 +94,8 @@ pub enum EditorEvent {
     EditHere,
     /// Another window wrote or deleted the file first.
     Conflict,
+    /// What the document menu asks for.
+    Letter(letter::LetterAct),
     /// The person changed the profile that this form is for.
     Edited,
     /// Enter in a field of one line.
@@ -158,6 +161,7 @@ pub struct Editor {
     pub(crate) document: Option<DocumentTab>,
     leftovers: leftovers::Leftovers,
     pub(crate) tabs: tabs::Tabs,
+    pub(crate) letters: letter::Letters,
     /// The address that a link had on each platform, by its id.
     link_memory: HashMap<(String, &'static str), String>,
     /// The links whose field the person left once. Only these show an error.
@@ -218,6 +222,7 @@ impl Editor {
             document: None,
             leftovers: leftovers::Leftovers::default(),
             tabs: tabs::Tabs::default(),
+            letters: letter::Letters::default(),
             link_memory: HashMap::new(),
             left_links: HashSet::new(),
             photo: None,
@@ -382,6 +387,9 @@ impl Editor {
     }
 
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.shows_letter() {
+            return self.step_letter(StepKind::Undo, window, cx);
+        }
         self.settle_code(cx);
         if self.is_frozen() || self.undo_emptied_name(window, cx) {
             return;
@@ -393,6 +401,9 @@ impl Editor {
     }
 
     pub fn redo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.shows_letter() {
+            return self.step_letter(StepKind::Redo, window, cx);
+        }
         if !self.is_frozen() && self.session.redo() {
             self.changed(cx);
             self.refresh_inputs(window, cx);
@@ -527,6 +538,10 @@ impl Editor {
     pub fn open(&mut self, session: Session, cx: &mut Context<Self>) -> Session {
         let before = std::mem::replace(&mut self.session, session);
         rescue::forget(&before.resume().id);
+        // A letter stays only over its own résumé.
+        if before.resume().id != self.resume().id {
+            self.put_letter_away();
+        }
         self.inputs.clear();
         self.looks.clear();
         self.looks_old = true;
@@ -554,6 +569,7 @@ impl Editor {
 impl Drop for Editor {
     fn drop(&mut self) {
         rescue::forget(&self.resume().id);
+        self.put_letter_away();
     }
 }
 
@@ -577,7 +593,7 @@ impl Render for Editor {
         };
         let body = self.frozen_part(0, body, window, cx);
         let flies = self.arrival < 1.0;
-        let id = self.resume().id.clone();
+        let id = self.document_key();
         let other = moving::entrance("other-resume", &id, flies, window, cx).opacity();
         let mode = moving::entrance("form-or-code", &coding, flies, window, cx);
         let body = body.opacity(mode.opacity());

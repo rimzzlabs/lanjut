@@ -16,6 +16,7 @@ use gpui_component::{
     v_flex,
 };
 use lanjut_core::layout::{PAGE_WIDTH, pages_on_screen, pages_to_edit};
+use lanjut_core::letter::Letter;
 use lanjut_core::model::Resume;
 use lanjut_core::page_text::{Address, address_of, is_held, on_page};
 use lanjut_core::rich_edit::RichText;
@@ -31,6 +32,8 @@ use crate::{copy, faces, moving, page, ui};
 /// What the pages show next.
 pub struct Request {
     pub resume: Arc<Resume>,
+    /// The letter that shows in the place of its résumé.
+    pub letter: Option<Arc<Letter>>,
     pub to_top: bool,
     /// Whether the pages tell the place of each text, for the edits there.
     pub places: bool,
@@ -61,8 +64,11 @@ pub struct Printed {
 pub struct Drawn {
     pub pages: Vec<Arc<Scene>>,
     pub resume: Arc<Resume>,
+    pub letter: Option<Arc<Letter>>,
     pub texts: Rc<Vec<Printed>>,
     pub open: Option<(Address, RichText)>,
+    /// How many pages a file of the document has.
+    pub printed: usize,
 }
 
 fn ghost(spot: &Spot, words: &str) -> Ghost {
@@ -105,11 +111,27 @@ fn ghost(spot: &Spot, words: &str) -> Ghost {
     }
 }
 
+/// What a layout gives.
+pub struct LaidOut {
+    pub scenes: Vec<Scene>,
+    pub texts: Vec<Printed>,
+    /// How many pages a file of the document has.
+    pub printed: usize,
+}
+
 /// The part of a layout that another thread does.
-fn lay_out(request: &Request) -> (Vec<Scene>, Vec<Printed>) {
+fn lay_out(request: &Request) -> LaidOut {
+    if let Some(letter) = &request.letter {
+        return crate::editor::letter::page::lay_out(request, letter);
+    }
     let resume = &*request.resume;
     if !request.places {
-        return (pages_on_screen(resume, Template::of(resume)), Vec::new());
+        let scenes = pages_on_screen(resume, Template::of(resume));
+        return LaidOut {
+            printed: scenes.len(),
+            scenes,
+            texts: Vec::new(),
+        };
     }
     let open = request.open.as_ref();
     let open = open.map(|(address, text)| (address, text));
@@ -131,7 +153,11 @@ fn lay_out(request: &Request) -> (Vec<Scene>, Vec<Printed>) {
             });
         }
     }
-    (scenes, texts)
+    LaidOut {
+        printed: scenes.len(),
+        scenes,
+        texts,
+    }
 }
 
 pub struct Preview {
@@ -160,8 +186,10 @@ impl Preview {
             drawn: Drawn {
                 pages: Vec::new(),
                 resume: resume.clone(),
+                letter: None,
                 texts: Rc::default(),
                 open: None,
+                printed: 0,
             },
             boxes: Rc::default(),
             other_template: None,
@@ -171,6 +199,7 @@ impl Preview {
         };
         let first = Request {
             resume,
+            letter: None,
             to_top: true,
             places: false,
             held: Vec::new(),
@@ -203,19 +232,26 @@ impl Preview {
                 };
                 let id = &request.resume.template_id;
                 let other = Template::parse(id).is_none().then(|| id.clone());
-                let (request, (scenes, texts)) = cx
+                let (request, laid_out) = cx
                     .background_spawn(async move {
                         let laid_out = lay_out(&request);
                         (request, laid_out)
                     })
                     .await;
+                let LaidOut {
+                    scenes,
+                    texts,
+                    printed,
+                } = laid_out;
                 let shown = this.update(cx, |this, cx| {
                     faces::load(&scenes, cx);
                     this.drawn = Drawn {
                         pages: scenes.into_iter().map(Arc::new).collect(),
                         resume: request.resume,
+                        letter: request.letter,
                         texts: texts.into(),
                         open: request.open,
+                        printed,
                     };
                     this.other_template = other;
                     if request.to_top {
@@ -333,7 +369,9 @@ impl Render for Preview {
         let editor = self.editor.as_ref().and_then(WeakEntity::upgrade);
         let editor = editor.filter(|editor| editor.read(cx).edits_page());
         // Another résumé comes in as soon as its pages are there.
-        let id = self.drawn.resume.id.clone();
+        let letter = self.drawn.letter.as_ref();
+        let letter = letter.map_or_else(String::new, |letter| letter.id.clone());
+        let id = (self.drawn.resume.id.clone(), letter);
         let busy = flight::is_busy(cx);
         let shown = moving::entrance("pages", &id, busy, window, cx).opacity();
         let count = self.drawn.pages.len();

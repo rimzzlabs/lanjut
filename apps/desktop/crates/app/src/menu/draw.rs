@@ -51,7 +51,7 @@ fn line(item: &Item, on: bool, more: bool, cx: &App) -> gpui::Div {
 pub(super) fn surface(
     state: &Entity<State>,
     rows: &Rc<Vec<Row>>,
-    least: f32,
+    (least, most): Width,
     window: &mut Window,
     cx: &mut App,
 ) -> impl IntoElement + use<> {
@@ -67,6 +67,7 @@ pub(super) fn surface(
             v_flex()
                 .id("rows")
                 .min_w(px(least))
+                .when_some(most, |this, most| this.max_w(px(most)))
                 .p(px(4.0))
                 .max_h(px(320.0))
                 .overflow_y_scroll()
@@ -83,10 +84,20 @@ fn row(
     cx: &mut App,
 ) -> AnyElement {
     let (item, inner) = match &rows[index] {
-        Row::Label(label) => {
+        Row::Note(text) => {
+            return ui::muted(text.clone(), 12.0, cx)
+                .flex_none()
+                .whitespace_normal()
+                .px(px(8.0))
+                .py(px(6.0))
+                .into_any_element();
+        }
+        Row::Label(label) | Row::Inset(label) => {
+            let inset = matches!(&rows[index], Row::Inset(_));
             return ui::muted(label.clone(), 12.0, cx)
                 .flex_none()
-                .px(px(8.0))
+                .pl(px(if inset { 32.0 } else { 8.0 }))
+                .pr(px(8.0))
                 .py(px(6.0))
                 .font_weight(FontWeight::MEDIUM)
                 .into_any_element();
@@ -139,7 +150,28 @@ fn row(
             })
         });
     let Some(inner) = inner else {
-        return body.into_any_element();
+        if !item.tools.iter().any(|tool| tool.shows) {
+            return body.into_any_element();
+        }
+        let shows = at == Some(index);
+        let buttons = item.tools.iter().enumerate();
+        let buttons = buttons.filter(|(_, tool)| tool.shows);
+        let buttons = buttons.map(|(which, _)| tool(state, rows, (index, which), cx));
+        let buttons: Vec<_> = buttons.collect();
+        return div()
+            .relative()
+            .child(body.pr(px(56.0)))
+            .when(shows, |this| {
+                this.child(
+                    h_flex()
+                        .absolute()
+                        .top_0()
+                        .bottom_0()
+                        .right(px(4.0))
+                        .children(buttons),
+                )
+            })
+            .into_any_element();
     };
     let shown = motion::fade(("inner", index), open, motion::POP, window, cx);
     div()
@@ -159,6 +191,58 @@ fn row(
                     .top(px(-4.0))
                     .child(deferred(menu).with_priority(gpui_base::POPUP_PRIORITY + 1)),
             )
+        })
+        .into_any_element()
+}
+
+/// A small button at the end of a row.
+fn tool(
+    state: &Entity<State>,
+    rows: &Rc<Vec<Row>>,
+    (index, which): (usize, usize),
+    cx: &App,
+) -> AnyElement {
+    let Row::Item(item) = &rows[index] else {
+        return div().into_any_element();
+    };
+    let (tool, off) = (&item.tools[which], item.tools_off);
+    let theme = cx.theme();
+    let (quiet, group) = (theme.muted_foreground, SharedString::from(tool.icon));
+    let (ink, ground) = if tool.danger {
+        (theme.danger, theme.danger.opacity(0.1))
+    } else {
+        (theme.foreground, theme.foreground.opacity(0.1))
+    };
+    let (state, all, tip) = (state.clone(), rows.clone(), tool.tip.clone());
+    div()
+        .id((tool.icon, index))
+        .group(group.clone())
+        .role(gpui::Role::MenuItem)
+        .aria_label(tool.name.clone())
+        .size(px(24.0))
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(8.0))
+        .when(!off, |this| this.hover(|this| this.bg(ground)))
+        .tooltip(move |window, cx| {
+            gpui_component::tooltip::Tooltip::new(tip.clone()).build(window, cx)
+        })
+        .child(
+            crate::icons::icon(tool.icon)
+                .text_color(if off { quiet.opacity(0.5) } else { quiet })
+                .when(!off, |this| {
+                    this.group_hover(group, |this| this.text_color(ink))
+                }),
+        )
+        // It takes the press also while it is off. The press else opens the row.
+        .on_click(move |_, window, cx| {
+            cx.stop_propagation();
+            if let Row::Item(item) = &all[index]
+                && !item.tools_off
+            {
+                run_tool(&state, &item.tools[which], window, cx);
+            }
         })
         .into_any_element()
 }

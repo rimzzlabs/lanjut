@@ -10,6 +10,8 @@ use serde_json::Value;
 
 use crate::edit;
 use crate::labels::labels;
+use crate::letter_view::field_at;
+use crate::letter_words::LetterField;
 use crate::model::{Entry, Resume, Section, empty_rich};
 use crate::person_name::{PersonName, join_name, spaced};
 use crate::registry::SectionKind;
@@ -31,6 +33,9 @@ pub enum Address {
         entry: String,
         key: &'static str,
     },
+    /// A text of a cover letter. A résumé has none, so the functions here give
+    /// nothing for it. `letter_view` reads it, and `ResolvedLetter` writes it.
+    Letter(LetterField),
 }
 
 fn shown_section<'a>(resume: &'a Resume, id: &str) -> Option<&'a Section> {
@@ -88,6 +93,9 @@ fn entry_key(section: &Section, part: Part) -> Option<&'static str> {
 /// such as the heading of a core section, and for one that is gone. The
 /// location of the header prints several fields and gives the first.
 pub fn address_of(resume: &Resume, place: &Place) -> Option<Address> {
+    if let Some(field) = field_at(place) {
+        return Some(Address::Letter(field));
+    }
     if place.section.is_empty() {
         return match (place.part, &*place.entry) {
             (Part::Name, _) => Some(Address::Name),
@@ -162,6 +170,7 @@ pub fn read_line(resume: &Resume, address: &Address) -> Option<String> {
             let plain = entry.fields.rich(key).is_none();
             plain.then(|| entry.fields.plain(key).into())
         }
+        Address::Letter(_) => None,
     }
 }
 
@@ -197,6 +206,7 @@ pub fn write_line(resume: &mut Resume, address: &Address, value: &str) {
         } => {
             edit::set_plain(resume, (section, entry), key, value);
         }
+        Address::Letter(_) => {}
     }
 }
 

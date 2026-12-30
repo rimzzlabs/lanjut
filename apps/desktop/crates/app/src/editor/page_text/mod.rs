@@ -127,6 +127,7 @@ impl Editor {
             && self.conflict.is_none()
             && !self.is_frozen()
             && !self.is_coding(cx)
+            && !self.shows_letter()
             && window.viewport_size().width >= WIDE
     }
 
@@ -159,6 +160,7 @@ impl Editor {
         let held = self.blank_entries().chain(contact);
         let request = Request {
             resume: Arc::new(self.session.resume().clone()),
+            letter: self.letter_to_draw(),
             to_top,
             places: self.page.on,
             held: held.cloned().collect(),

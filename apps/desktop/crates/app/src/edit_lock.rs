@@ -14,6 +14,7 @@ use lanjut_core::store::changes::{Change, StoredKind};
 use lanjut_core::store::edit_lock::{EditKind, LockEvent, Status};
 
 use crate::copy::conflict as text;
+use crate::editor::Editor;
 use crate::icons;
 use crate::theme;
 use crate::ui::{self, Look};
@@ -291,8 +292,11 @@ impl Workspace {
         let Some(editor) = self.editor.clone() else {
             return;
         };
-        if editor.read(cx).resume().id != id || editor.read(cx).unsaved(cx).is_some() {
+        if editor.read(cx).resume().id != id {
             return;
+        }
+        if editor.read(cx).unsaved_resume(cx).is_some() {
+            return editor.update(cx, Editor::follow_letter);
         }
         match self.store.read_resume(id) {
             Ok(Some(Ok(stored))) => editor.update(cx, |editor, cx| {
@@ -303,6 +307,7 @@ impl Workspace {
             Ok(None) => editor.update(cx, |editor, cx| editor.was_deleted(cx)),
             _ => {}
         }
+        editor.update(cx, Editor::follow_letter);
         self.library.update(cx, |library, cx| library.reload(cx));
         self.show_tabs(cx);
     }

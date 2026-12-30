@@ -250,8 +250,13 @@ fn paint(state: &mut TextareaState, format: CodeFormat, cx: &mut Context<Textare
 }
 
 impl Editor {
-    /// Whether the code shows, and not the forms.
+    /// Whether the code shows, and not the forms. A letter has no code.
     pub fn is_coding(&self, cx: &App) -> bool {
+        !self.shows_letter() && self.is_code_mode(cx)
+    }
+
+    /// Whether the résumé shows as code, also while a letter is over it.
+    pub(super) fn is_code_mode(&self, cx: &App) -> bool {
         let mode = Developer::of(cx);
         !self.of_profile && mode.enabled && mode.coding
     }

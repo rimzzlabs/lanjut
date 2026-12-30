@@ -88,6 +88,10 @@ impl Workspace {
         let Some(editor) = self.editor.clone() else {
             return false;
         };
+        // A card shows the résumé, so a letter never flies from it or to it.
+        if editor.read(cx).shows_letter() {
+            return false;
+        }
         let id = editor.read(cx).resume().id.clone();
         let home = Place::Card(id.clone());
         let preview = editor.read(cx).preview().clone();

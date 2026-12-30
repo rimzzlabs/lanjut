@@ -272,6 +272,7 @@ pub mod download {
 
 pub mod editor;
 pub mod leave;
+pub mod letter;
 pub mod profiles;
 pub mod tracker;
 pub mod window;

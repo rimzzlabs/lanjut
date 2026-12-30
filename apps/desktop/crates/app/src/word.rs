@@ -118,8 +118,14 @@ mod tests {
         if message.contains(", select,") {
             return Vec::new();
         }
-        let names = message.split('{').skip(1);
-        let names = names.filter_map(|rest| rest.split(['}', ',']).next());
+        // The choices of a plural have braces inside those of the value.
+        let mut depth = 0;
+        let starts = message.match_indices(['{', '}']).filter_map(|(at, sign)| {
+            let is_open = sign == "{";
+            depth += if is_open { 1 } else { -1 };
+            (is_open && depth == 1).then_some(at + 1)
+        });
+        let names = starts.filter_map(|at| message[at..].split(['}', ',']).next());
         let is_name =
             |name: &&str| !name.is_empty() && name.chars().all(|sign| sign.is_ascii_lowercase());
         names.filter(is_name).collect()

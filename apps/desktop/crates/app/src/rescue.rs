@@ -6,44 +6,75 @@ use std::path::PathBuf;
 use std::sync::{Mutex, mpsc};
 use std::time::Duration;
 
+use lanjut_core::letter::Letter;
 use lanjut_core::model::Resume;
-use lanjut_core::session::Session;
+use lanjut_core::session::{LetterSession, Session};
 use lanjut_core::store::Store;
 
 /// The thread of gpui that draws again after a reset, or ends the app.
 const FRAMES: &str = "VSyncProvider";
 
+enum Document {
+    Resume(Box<Resume>),
+    Letter(Box<Letter>),
+}
+
+impl Document {
+    fn id(&self) -> &str {
+        match self {
+            Self::Resume(resume) => &resume.id,
+            Self::Letter(letter) => &letter.id,
+        }
+    }
+}
+
 struct Unsaved {
     root: PathBuf,
-    resume: Resume,
+    document: Document,
     revision: Option<u64>,
 }
 
-static UNSAVED: Mutex<Option<Unsaved>> = Mutex::new(None);
+/// The open résumé, and its open letter.
+static UNSAVED: Mutex<Vec<Unsaved>> = Mutex::new(Vec::new());
 
-/// Keeps what waits for its save.
-pub fn remember(store: &Store, session: &Session) {
+fn keep(store: &Store, document: Document, revision: Option<u64>) {
     if let Ok(mut unsaved) = UNSAVED.lock() {
-        *unsaved = Some(Unsaved {
+        unsaved.retain(|one| one.document.id() != document.id());
+        unsaved.push(Unsaved {
             root: store.root().to_owned(),
-            resume: session.resume().clone(),
-            revision: session.revision(),
+            document,
+            revision,
         });
     }
 }
 
-/// The changes of the résumé are saved, or the person dropped them.
+/// Keeps what waits for its save.
+pub fn remember(store: &Store, session: &Session) {
+    let document = Document::Resume(Box::new(session.resume().clone()));
+    keep(store, document, session.revision());
+}
+
+pub fn remember_letter(store: &Store, session: &LetterSession) {
+    let document = Document::Letter(Box::new(session.letter().clone()));
+    keep(store, document, session.revision());
+}
+
+/// The changes of the document are saved, or the person dropped them.
 pub fn forget(id: &str) {
-    if let Ok(mut unsaved) = UNSAVED.lock()
-        && unsaved.as_ref().is_some_and(|one| one.resume.id == id)
-    {
-        *unsaved = None;
+    if let Ok(mut unsaved) = UNSAVED.lock() {
+        unsaved.retain(|one| one.document.id() != id);
     }
 }
 
-fn write(unsaved: &Unsaved) -> bool {
-    let store = Store::open(&unsaved.root);
-    store.is_ok_and(|store| store.save_resume(&unsaved.resume, unsaved.revision).is_ok())
+/// A write that fails has nobody left to tell.
+fn write(unsaved: &Unsaved) {
+    let Ok(store) = Store::open(&unsaved.root) else {
+        return;
+    };
+    match &unsaved.document {
+        Document::Resume(resume) => _ = store.save_resume(resume, unsaved.revision),
+        Document::Letter(letter) => _ = store.save_letter(letter, unsaved.revision),
+    }
 }
 
 /// Writes the changes before a fault ends the app. A fault in another thread
@@ -62,11 +93,19 @@ pub fn install() {
 
 /// The fault can hold the lock of the store, so nobody waits for long.
 fn save() {
-    let Some(unsaved) = UNSAVED.try_lock().ok().and_then(|mut one| one.take()) else {
+    let Ok(unsaved) = UNSAVED.try_lock().map(|mut all| std::mem::take(&mut *all)) else {
         return;
     };
+    if unsaved.is_empty() {
+        return;
+    }
     let (done, wait) = mpsc::channel();
-    std::thread::spawn(move || done.send(write(&unsaved)));
+    std::thread::spawn(move || {
+        for one in &unsaved {
+            write(one);
+        }
+        done.send(())
+    });
     wait.recv_timeout(Duration::from_secs(2)).ok();
 }
 
@@ -102,6 +141,23 @@ mod tests {
         forget("another");
         save();
         assert_eq!(stored().title, "Typed");
+
+        // The open letter comes along.
+        let letter = Letter::new(&resume.id, "2026-07-01", None);
+        store.save_letter(&letter, None).unwrap();
+        let read = || {
+            store
+                .read_letter(&letter.id)
+                .unwrap()
+                .unwrap()
+                .ok()
+                .unwrap()
+        };
+        let mut open = LetterSession::stored(read());
+        open.edit(Instant::now(), |letter| letter.title = "Typed".into());
+        remember_letter(&store, &open);
+        save();
+        assert_eq!(read().title, "Typed");
 
         // Another window wrote meanwhile, so its version stays.
         remember(&store, &session);

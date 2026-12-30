@@ -120,6 +120,7 @@ impl Workspace {
         });
         let saved = saved.collect();
         editor.update(cx, |editor, cx| editor.set_tabs(tabs, saved, cx));
+        self.show_letters(cx);
     }
 
     /// Saves what waits, before a page takes the place of the editor. Work
@@ -195,6 +196,7 @@ impl Workspace {
         match saved {
             Ok(session) => {
                 let copy = session.resume().id.clone();
+                self.keep_letter_with(&editor, &copy, window, cx);
                 editor.update(cx, |editor, cx| editor.open(session, cx));
                 let at = self.tabs.iter().position(|tab| *tab == id);
                 self.tabs
@@ -236,6 +238,8 @@ impl Workspace {
                 let session = &editor.read(cx).session;
                 session.resume().id == id && session.revision() == revision && !session.is_dirty()
             };
+            // The letter that showed is saved, and the tab is of the résumé.
+            editor.update(cx, |editor, cx| editor.close_letter(cx));
             if !same {
                 let parked = self.parked.remove(id);
                 let session = parked
@@ -279,7 +283,7 @@ impl Workspace {
         });
         if let Some(editor) = self.editor.clone() {
             let id = editor.read(cx).resume().id.clone();
-            let idle = editor.read(cx).unsaved(cx).is_none();
+            let idle = editor.read(cx).unsaved_resume(cx).is_none();
             match self.store.read_resume(&id) {
                 Ok(Some(Ok(stored))) if idle => editor.update(cx, |editor, cx| {
                     // What is frozen stays as it was, until "Edit here".
@@ -293,6 +297,7 @@ impl Workspace {
                 Ok(None) if idle => self.forget(&id, window, cx),
                 _ => {}
             }
+            editor.update(cx, |editor, cx| editor.follow_letter(cx));
         }
         self.show_tabs(cx);
         cx.notify();
@@ -412,6 +417,7 @@ impl Workspace {
             // Only the form of a profile says this.
             EditorEvent::Edited | EditorEvent::Enter => {}
             EditorEvent::Conflict => self.ask_which(window, cx),
+            EditorEvent::Letter(act) => self.on_letter(act, window, cx),
         }
     }
 }

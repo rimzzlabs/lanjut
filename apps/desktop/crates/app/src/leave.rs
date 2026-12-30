@@ -13,9 +13,11 @@ use gpui_component::{WindowExt as _, alert::Alert, dialog::DialogFooter, v_flex}
 
 use crate::conflict::{self, Choice, Kind};
 use crate::copy::{conflict as versions, leave as text};
+use crate::editor::letter::DocumentKind;
 use crate::editor::{Editor, Unsaved};
 use crate::popup::Popup;
 use crate::ui::{self, Look};
+use crate::word::Word;
 use crate::workspace::{Page, Workspace};
 
 /// What the person was about to do when unsaved work stopped them.
@@ -33,12 +35,38 @@ type Go = Rc<dyn Fn(&mut Window, &mut App)>;
 
 /// Asks before unsaved work goes away. The dialog follows the save: once the
 /// work is saved, it only offers to go on.
-fn ask(leaving: Leaving, editor: &Entity<Editor>, go: Go, window: &mut Window, cx: &mut App) {
+fn ask(
+    (leaving, kind): (Leaving, DocumentKind),
+    editor: &Entity<Editor>,
+    go: Go,
+    window: &mut Window,
+    cx: &mut App,
+) {
     let editor = editor.clone();
-    let title = editor.read(cx).resume().title.clone();
+    let title = match kind {
+        DocumentKind::Resume => editor.read(cx).resume().title.clone(),
+        DocumentKind::Letter => editor.read(cx).letter_name(),
+    };
+    // The other document can be unsaved too. It asks next.
+    let go: Go = {
+        let editor = editor.clone();
+        Rc::new(move |window, cx| {
+            if kind == DocumentKind::Resume && editor.read(cx).unsaved_letter().is_some() {
+                ask(
+                    (leaving, DocumentKind::Letter),
+                    &editor,
+                    go.clone(),
+                    window,
+                    cx,
+                );
+            } else {
+                go(window, cx);
+            }
+        })
+    };
     let failed = Rc::new(Cell::new(false));
     window.open_dialog(cx, move |dialog, _, cx| {
-        let unsaved = editor.read(cx).unsaved(cx);
+        let unsaved = editor.read(cx).unsaved_of(kind, cx);
         let words = text::words(leaving);
         let mut footer = DialogFooter::new().child(
             ui::plain("stay", Look::Outline, words.stay, cx)
@@ -62,7 +90,7 @@ fn ask(leaving: Leaving, editor: &Entity<Editor>, go: Go, window: &mut Window, c
             };
             footer = footer.child(ui::plain("save", Look::Primary, label, cx).on_click(
                 move |_, window, cx| {
-                    if editor.update(cx, |editor, cx| editor.save(cx)) {
+                    if editor.update(cx, |editor, cx| editor.save_one(kind, cx)) {
                         window.close_dialog(cx);
                         go(window, cx);
                     } else {
@@ -74,7 +102,7 @@ fn ask(leaving: Leaving, editor: &Entity<Editor>, go: Go, window: &mut Window, c
         }
         let reason = unsaved.as_ref().map_or_else(
             || text::SAVED.into(),
-            |unsaved| format!("{} {}", text::reason(unsaved), text::DROP),
+            |unsaved| format!("{} {}", text::reason(unsaved, kind.item()), text::DROP),
         );
         ui::dialog(dialog, cx)
             .w(px(512.0))
@@ -86,7 +114,7 @@ fn ask(leaving: Leaving, editor: &Entity<Editor>, go: Go, window: &mut Window, c
                     .gap(px(12.0))
                     .child(ui::muted(reason, 14.0, cx))
                     .when(failed.get() && unsaved.is_some(), |this| {
-                        this.child(Alert::error("save-failed", text::SAVE_FAILED))
+                        this.child(Alert::error("save-failed", text::save_failed(kind.item())))
                     }),
             )
             .footer(footer)
@@ -109,49 +137,56 @@ impl Workspace {
         if editor.update(cx, |editor, cx| editor.save(cx)) {
             return go(self, window, cx);
         }
-        // The conflict dialog already asks about the résumé on screen.
-        if self.page == Page::Editor && editor.read(cx).conflict().is_some() {
+        // The conflict dialog already asks about the work on screen.
+        let conflict = editor.read(cx).any_conflict();
+        if self.page == Page::Editor && conflict.is_some() {
             return self.ask_which(window, cx);
         }
+        let kind = editor.read(cx).unsaved_kind(cx);
+        let kind = kind.unwrap_or(DocumentKind::Resume);
+        self.ask_to_leave(leaving, kind, window, cx, go);
+    }
+
+    /// Asks before unsaved work of a document goes away.
+    pub(crate) fn ask_to_leave(
+        &self,
+        leaving: Leaving,
+        kind: DocumentKind,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        go: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) {
+        let Some(editor) = self.editor.clone() else {
+            return;
+        };
         let this = cx.entity();
         let go = move |window: &mut Window, cx: &mut App| {
             this.update(cx, |this, cx| go(this, window, cx));
         };
-        ask(leaving, &editor, Rc::new(go), window, cx);
+        ask((leaving, kind), &editor, Rc::new(go), window, cx);
     }
 
     /// Asks which version to keep. No save lands until the person picks.
     pub fn ask_which(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(kind) = self.editor.as_ref().and_then(|editor| {
-            let editor = editor.read(cx);
-            editor.conflict()
-        }) else {
+        // A letter cannot be saved without its résumé, so that one asks first.
+        let found = self.editor.as_ref();
+        let Some((document, kind)) = found.and_then(|editor| editor.read(cx).any_conflict()) else {
             return;
         };
         if self.asks_which || self.page != Page::Editor {
             return;
         }
         self.asks_which = true;
-        let choice = |label, act: fn(&mut Self, &mut Window, &mut Context<Self>)| {
-            let this = cx.entity();
-            Choice {
-                label,
-                act: Rc::new(move |window, cx| {
-                    this.update(cx, |this, cx| {
-                        this.asks_which = false;
-                        act(this, window, cx);
-                    });
-                }),
-            }
-        };
-        let choices = match kind {
-            Kind::Changed => [
+        let choice = |label, act| Self::choice(label, act, cx);
+        let choices = match (document, kind) {
+            (DocumentKind::Letter, _) => self.letter_choices(kind, cx),
+            (_, Kind::Changed) => [
                 choice(versions::SAVE_COPY, Self::keep_copy),
                 choice(versions::KEEP_OTHER, |this, window, cx| {
                     this.on_open_editor(cx, |editor, cx| editor.show_saved(window, cx));
                 }),
             ],
-            Kind::Deleted => [
+            (_, Kind::Deleted) => [
                 choice(versions::CLOSE, |this, window, cx| {
                     if let Some(id) = this.shown(cx) {
                         this.forget(&id, window, cx);
@@ -164,10 +199,30 @@ impl Workspace {
         };
         // A question about leaving gives way: the two never stack.
         window.close_all_dialogs(cx);
-        conflict::ask(kind, versions::RESUME, choices, window, cx);
+        conflict::ask(kind, document.item(), choices, window, cx);
     }
 
-    fn on_open_editor(
+    /// A button of that question. The other document can have one too, and it
+    /// asks next.
+    pub(crate) fn choice(
+        label: Word,
+        act: fn(&mut Self, &mut Window, &mut Context<Self>),
+        cx: &Context<Self>,
+    ) -> Choice {
+        let this = cx.entity();
+        Choice {
+            label,
+            act: Rc::new(move |window, cx| {
+                this.update(cx, |this, cx| {
+                    this.asks_which = false;
+                    act(this, window, cx);
+                    this.ask_which(window, cx);
+                });
+            }),
+        }
+    }
+
+    pub(crate) fn on_open_editor(
         &mut self,
         cx: &mut Context<Self>,
         act: impl FnOnce(&mut Editor, &mut Context<Editor>),
@@ -182,11 +237,12 @@ impl Workspace {
     /// The button of the bar while the work on screen is not saved.
     pub fn unsaved_button(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
         let editor = self.editor.as_ref().filter(|_| self.page == Page::Editor)?;
-        let unsaved = editor.read(cx).unsaved(cx)?;
+        let kind = editor.read(cx).unsaved_kind(cx)?;
+        let unsaved = editor.read(cx).unsaved_of(kind, cx)?;
         if matches!(unsaved, Unsaved::Waiting | Unsaved::Code) {
             return None;
         }
-        let (title, body) = text::status(&unsaved);
+        let (title, body) = text::status(&unsaved, kind.item());
         let this = cx.entity();
         Some(
             Popup::new("not-saved")

@@ -24,7 +24,9 @@ use crate::ui;
 use draw::surface;
 use keys::{Key, find, key, step};
 
-type Run = Rc<dyn Fn(&mut Window, &mut App)>;
+pub type Run = Rc<dyn Fn(&mut Window, &mut App)>;
+/// The least and the most width of a list.
+type Width = (f32, Option<f32>);
 type Rows = Rc<dyn Fn(&App) -> Vec<Row>>;
 
 /// A pause between two letters that makes the second one a new word.
@@ -39,6 +41,20 @@ enum Check {
     On,
 }
 
+/// A small button at the end of a row, which shows on the row that is on. Its
+/// key does the same.
+pub struct Tool {
+    pub icon: &'static str,
+    /// The short word of its tooltip, and its whole name.
+    pub tip: SharedString,
+    pub name: SharedString,
+    pub keys: &'static [&'static str],
+    pub danger: bool,
+    /// Whether the button shows. Its key works all the same.
+    pub shows: bool,
+    pub run: Run,
+}
+
 pub struct Item {
     label: SharedString,
     icon: Option<Rc<dyn Fn(Hsla) -> AnyElement>>,
@@ -48,10 +64,16 @@ pub struct Item {
     off: bool,
     stays: bool,
     run: Run,
+    tools: Vec<Tool>,
+    tools_off: bool,
 }
 
 pub enum Row {
     Label(SharedString),
+    /// A label in line with the words of the rows, not with their icons.
+    Inset(SharedString),
+    /// A quiet sentence, as long as it is.
+    Note(SharedString),
     Line,
     Item(Item),
     Menu(Item, Vec<Row>),
@@ -68,6 +90,8 @@ pub fn item(label: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) 
         off: false,
         stays: false,
         run: Rc::new(run),
+        tools: Vec::new(),
+        tools_off: false,
     }
 }
 
@@ -106,6 +130,13 @@ impl Item {
 
     pub const fn danger(mut self) -> Self {
         self.danger = true;
+        self
+    }
+
+    /// Puts small buttons at the end of the row.
+    pub fn tools(mut self, tools: Vec<Tool>, off: bool) -> Self {
+        self.tools = tools;
+        self.tools_off = off;
         self
     }
 
@@ -165,6 +196,7 @@ pub struct Menu {
     anchor: Anchor,
     gap: f32,
     least: f32,
+    most: Option<f32>,
     wide: bool,
     tells: Option<Rc<Cell<bool>>>,
 }
@@ -182,6 +214,7 @@ impl Menu {
             anchor: Anchor::TopLeft,
             gap: 4.0,
             least: 128.0,
+            most: None,
             wide: false,
             tells: None,
         }
@@ -196,6 +229,13 @@ impl Menu {
     /// The least width of the list.
     pub const fn least(mut self, width: f32) -> Self {
         self.least = width;
+        self
+    }
+
+    /// The one width of the list. A long label is cut.
+    pub const fn width(mut self, width: f32) -> Self {
+        self.least = width;
+        self.most = Some(width);
         self
     }
 
@@ -218,7 +258,7 @@ impl RenderOnce for Menu {
         if let Some(tells) = self.tells {
             tells.set(state.read(cx).open);
         }
-        let popup = list(&self.id, &state, self.rows, self.least, cx)
+        let popup = list(&self.id, &state, self.rows, (self.least, self.most), cx)
             .trigger(self.trigger)
             .anchor(self.anchor)
             .gap(self.gap);
@@ -282,7 +322,7 @@ impl RenderOnce for OpenMenu {
             let done = self.done;
             window.defer(cx, move |window, cx| done(window, cx));
         }
-        list(&self.id, &state, self.rows, self.least, cx)
+        list(&self.id, &state, self.rows, (self.least, None), cx)
             .at(self.at)
             .anchor(self.anchor)
     }
@@ -327,7 +367,7 @@ impl RenderOnce for ContextMenu {
             });
         };
         let rows = self.rows.clone();
-        let popup = list(&self.id, &state, self.rows, 128.0, cx).at(place);
+        let popup = list(&self.id, &state, self.rows, (128.0, None), cx).at(place);
         div()
             .on_prepaint(move |bounds, _, _| drawn.set(bounds))
             .on_mouse_down(gpui::MouseButton::Right, move |event, _, cx| {
@@ -353,7 +393,7 @@ fn chosen(rows: &[Row]) -> Option<usize> {
         .position(|row| matches!(row, Row::Item(item) if item.check == Check::On && !item.stays))
 }
 
-fn list(id: &ElementId, state: &Entity<State>, rows: Rows, least: f32, cx: &App) -> Popup {
+fn list(id: &ElementId, state: &Entity<State>, rows: Rows, width: Width, cx: &App) -> Popup {
     let (changes, content) = (state.clone(), state.clone());
     let (on_change, keys) = (rows.clone(), (state.clone(), rows.clone()));
     Popup::new((id.clone(), "list"))
@@ -395,8 +435,18 @@ fn list(id: &ElementId, state: &Entity<State>, rows: Rows, least: f32, cx: &App)
         })
         .content(move |window, cx| {
             let rows = Rc::new(rows(cx));
-            surface(&content, &rows, least, window, cx)
+            surface(&content, &rows, width, window, cx)
         })
+}
+
+/// A small button of a row. The menu closes first, as for a row.
+fn run_tool(state: &Entity<State>, tool: &Tool, window: &mut Window, cx: &mut App) {
+    state.update(cx, |state, cx| {
+        state.close();
+        cx.notify();
+    });
+    let run = tool.run.clone();
+    crate::after::draw(window, cx, move |window, cx| run(window, cx));
 }
 
 fn run(state: &Entity<State>, item: &Item, window: &mut Window, cx: &mut App) {
@@ -453,6 +503,17 @@ fn press(
         _ => None,
     });
     let (shown, on) = inside.map_or((&**rows, at), |rows| (rows, inner_at));
+    if let Some(Row::Item(item)) = on.map(|index| &shown[index]) {
+        let pressed = event.keystroke.key.as_str();
+        let mut tools = item.tools.iter();
+        if let Some(tool) = tools.find(|tool| tool.keys.contains(&pressed)) {
+            cx.stop_propagation();
+            if !item.tools_off {
+                run_tool(state, tool, window, cx);
+            }
+            return;
+        }
+    }
     let found = letters(state, event, cx).map(|typed| Key::Go(find(shown, &typed, on).or(on)));
     let found = found.or_else(|| key(event.keystroke.key.as_str(), shown, on));
     let Some(key) = found else {

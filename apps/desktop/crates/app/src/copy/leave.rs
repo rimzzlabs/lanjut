@@ -10,7 +10,6 @@ use lanjut_core::words::fill;
 pub const NOT_SAVED: Word = Key("editor.saveStatus.failed");
 pub const SAVED: Word = Key("editor.leave.reason.saved");
 pub const DROP: Word = Key("editor.leave.dropNote");
-pub const SAVE_FAILED: Word = Key("editor.leave.saveFailed");
 
 pub struct Words {
     pub stay: Word,
@@ -41,6 +40,10 @@ pub fn words(leaving: Leaving) -> Words {
     }
 }
 
+pub fn save_failed(item: &str) -> String {
+    fill("editor.leave.saveFailed", &[("item", &item)])
+}
+
 pub fn title(leaving: Leaving, title: &str) -> String {
     match leaving {
         Leaving::Close => fill("editor.leave.close.title", &[("title", &title)]),
@@ -49,7 +52,7 @@ pub fn title(leaving: Leaving, title: &str) -> String {
     }
 }
 
-pub fn reason(unsaved: &Unsaved) -> String {
+pub fn reason(unsaved: &Unsaved, item: &str) -> String {
     match unsaved {
         Unsaved::Waiting => Key("editor.leave.reason.saving"),
         Unsaved::Failed(_) => {
@@ -60,17 +63,21 @@ pub fn reason(unsaved: &Unsaved) -> String {
         }
         Unsaved::Refused { why, .. } => return why.clone(),
         Unsaved::Code => Key("editor.leave.reason.code"),
-        Unsaved::Conflict(Kind::Changed) => Key("editor.leave.reason.changed"),
-        Unsaved::Conflict(Kind::Deleted) => Key("editor.leave.reason.deleted"),
+        Unsaved::Conflict(Kind::Changed) => {
+            return fill("editor.leave.reason.changed", &[("item", &item)]);
+        }
+        Unsaved::Conflict(Kind::Deleted) => {
+            return fill("editor.leave.reason.deleted", &[("item", &item)]);
+        }
     }
     .into()
 }
 
 /// The title and the text of the popover behind the button.
-pub fn status(unsaved: &Unsaved) -> (String, String) {
+pub fn status(unsaved: &Unsaved, item: &str) -> (String, String) {
     const FAILED: &str = "Lanjut did not save your last change";
     match unsaved {
-        Unsaved::Waiting | Unsaved::Code => (FAILED.into(), reason(unsaved)),
+        Unsaved::Waiting | Unsaved::Code => (FAILED.into(), reason(unsaved, item)),
         Unsaved::Failed(why) => (
             FAILED.into(),
             format!(
@@ -78,15 +85,15 @@ pub fn status(unsaved: &Unsaved) -> (String, String) {
             ),
         ),
         Unsaved::Refused { newer: true, .. } => (
-            Key("editor.saveStatus.outdatedTitle").into(),
+            fill("editor.saveStatus.outdatedTitle", &[("item", &item)]),
             "This is an older version, so it did not save your last change. That keeps the newer changes safe. Update Lanjut to keep editing.".into(),
         ),
         Unsaved::Refused { why, .. } => (FAILED.into(), why.clone()),
         Unsaved::Conflict(Kind::Changed) => {
-            (conflict::changed(conflict::RESUME), conflict::CHANGED.into())
+            (conflict::changed(item), conflict::CHANGED.into())
         }
         Unsaved::Conflict(Kind::Deleted) => {
-            (conflict::deleted(conflict::RESUME), conflict::DELETED.into())
+            (conflict::deleted(item), conflict::DELETED.into())
         }
     }
 }

@@ -7,6 +7,7 @@ use gpui::{
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::sections::Order;
+use lanjut_core::session::StepKind;
 
 use super::Editor;
 use crate::copy::{self, editor as text};
@@ -114,7 +115,7 @@ impl Editor {
         Popup::new("readiness")
             .anchor(Anchor::BottomLeft)
             .gap(10.0)
-            .open(self.readiness_open)
+            .open(self.readiness_open && !self.shows_letter())
             .on_open_change(move |open, _, cx| {
                 editor.update(cx, |this, cx| this.show_readiness(open, cx));
             })
@@ -135,6 +136,7 @@ impl Editor {
     fn order_menu(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let editor = cx.entity();
         let button = ui::icon_button("order", "list-numbers", text::ORDER, 32.0, cx).rounded_full();
+        let button = ui::enabled(button, !self.shows_letter());
         Menu::new("order-menu", button, move |cx| {
             let current = Order::of(editor.read(cx).resume());
             let choices = Order::ALL.into_iter().map(|order| {
@@ -160,6 +162,34 @@ impl Editor {
         .least(176.0)
     }
 
+    /// The readiness of the résumé. Over a letter it keeps its room, out of
+    /// sight, and the length of the letter stands there.
+    fn bar_status(&self, share: f32, cx: &mut Context<Self>) -> gpui::Div {
+        let of_letter = self.shows_letter();
+        let readiness = h_flex().child(self.readiness_button(cx)).child(
+            div()
+                .w(px(80.0))
+                .h(px(6.0))
+                .mr(px(8.0))
+                .rounded_full()
+                .bg(cx.theme().muted)
+                .child(
+                    div()
+                        .h_full()
+                        .w(relative(share))
+                        .rounded_full()
+                        .bg(cx.theme().primary),
+                ),
+        );
+        if !of_letter {
+            return readiness;
+        }
+        let over = h_flex().absolute().inset_0().occlude();
+        let over = over.child(self.letter_length(cx));
+        let readiness = readiness.invisible();
+        div().relative().child(readiness).child(over)
+    }
+
     fn bar(&self, cx: &mut Context<Self>) -> gpui::Div {
         let share = self.readiness.percent as f32 / 100.0;
         h_flex()
@@ -173,29 +203,14 @@ impl Editor {
                 ui::shadow(4.0, 6.0, -4.0, 0.1),
             ])
             .occlude()
-            .child(self.readiness_button(cx))
-            .child(
-                div()
-                    .w(px(80.0))
-                    .h(px(6.0))
-                    .mr(px(8.0))
-                    .rounded_full()
-                    .bg(cx.theme().muted)
-                    .child(
-                        div()
-                            .h_full()
-                            .w(relative(share))
-                            .rounded_full()
-                            .bg(cx.theme().primary),
-                    ),
-            )
+            .child(self.bar_status(share, cx))
             .child(
                 h_flex()
                     .gap(px(4.0))
                     .child(
                         ui::enabled(
                             ui::icon_button("undo", "arrow-u-up-left", text::UNDO, 32.0, cx),
-                            self.session.can_undo(),
+                            self.can_step(StepKind::Undo),
                         )
                         .rounded_full()
                         .on_click(cx.listener(|this, _, window, cx| this.undo(window, cx))),
@@ -203,7 +218,7 @@ impl Editor {
                     .child(
                         ui::enabled(
                             ui::icon_button("redo", "arrow-u-up-right", text::REDO, 32.0, cx),
-                            self.session.can_redo(),
+                            self.can_step(StepKind::Redo),
                         )
                         .rounded_full()
                         .on_click(cx.listener(|this, _, window, cx| this.redo(window, cx))),
