@@ -236,7 +236,8 @@ impl Workspace {
 
     /// The button of the bar while the work on screen is not saved.
     pub fn unsaved_button(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
-        let editor = self.editor.as_ref().filter(|_| self.page == Page::Editor)?;
+        // On every page: a document stays open behind the others.
+        let editor = self.editor.as_ref()?;
         let kind = editor.read(cx).unsaved_kind(cx)?;
         let unsaved = editor.read(cx).unsaved_of(kind, cx)?;
         if matches!(unsaved, Unsaved::Waiting | Unsaved::Code) {

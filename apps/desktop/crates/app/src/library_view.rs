@@ -221,10 +221,11 @@ impl LibraryView {
             .when(latest, |this| this.child(latest_mark(cx)))
     }
 
-    fn facts(resume: &Arc<Resume>, cx: &App) -> Div {
+    fn facts(&self, resume: &Arc<Resume>, cx: &App) -> Div {
         let template = Template::name_of(&resume.template_id);
+        let letters = self.library().letters_of(&resume.id).len();
         ui::muted(
-            text::facts(&template, &when::since(&resume.updated_at)),
+            text::facts(&template, letters, &when::since(&resume.updated_at)),
             12.0,
             cx,
         )
@@ -254,7 +255,7 @@ impl LibraryView {
                             .min_w_0()
                             .gap(px(4.0))
                             .child(self.name_line(resume, latest, cx))
-                            .child(Self::facts(resume, cx))
+                            .child(self.facts(resume, cx))
                             .child(ready_line(card.ready, cx)),
                     )
                     .child(div().mt(px(-6.0)).mr(px(-6.0)).child(self.menu(resume, cx))),
@@ -288,7 +289,7 @@ impl LibraryView {
                     .min_w_0()
                     .gap(px(4.0))
                     .child(self.name_line(resume, latest, cx))
-                    .child(Self::facts(resume, cx)),
+                    .child(self.facts(resume, cx)),
             )
             .child(
                 div()

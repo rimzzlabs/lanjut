@@ -1,7 +1,7 @@
 //! What the window does with the cover letters of the open résumé: it opens,
 //! makes, names, copies, and deletes them, and it asks which version to keep.
 
-use gpui::{AppContext as _, Context, ParentElement as _, Styled as _, Window, px};
+use gpui::{App, AppContext as _, Context, ParentElement as _, Styled as _, Window, px};
 use gpui_component::{
     WindowExt as _,
     button::{Button, ButtonVariant},
@@ -24,6 +24,11 @@ use crate::workspace::Workspace;
 use crate::{files, limit, problems, theme};
 
 impl Workspace {
+    pub fn shows_letter(&self, cx: &App) -> bool {
+        let editor = self.editor.as_ref();
+        editor.is_some_and(|editor| editor.read(cx).shows_letter())
+    }
+
     /// Gives the document menu the letters of the open résumé.
     pub fn show_letters(&self, cx: &mut Context<Self>) {
         let Some(editor) = self.editor.clone() else {

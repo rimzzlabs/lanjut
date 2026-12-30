@@ -525,6 +525,7 @@ impl Workspace {
     fn report_context(&self, cx: &gpui::App) -> (feedback::Page, Details) {
         let page = match self.page {
             Page::Library => feedback::Page::Library,
+            Page::Editor if self.shows_letter(cx) => feedback::Page::CoverLetter,
             Page::Editor => feedback::Page::Editor,
             Page::Templates => feedback::Page::Templates,
             Page::Tracker => feedback::Page::Tracker,

@@ -144,6 +144,7 @@ impl Smoke {
             "a wrong link took the notes with it",
         )?;
 
+        self.letter_for_job(cx).await?;
         self.several(cx).await?;
         self.gone_and_back(&id, cx).await?;
         self.changed_there(&id, cx).await
@@ -186,6 +187,86 @@ impl Smoke {
             form.update(cx, |form, cx| form.show_tab(SheetTab::Details, cx));
         })?;
         self.draw("tracker-details", cx).await
+    }
+
+    /// A job that is still new writes its letter. The form stays while the first
+    /// save gives the job its id.
+    async fn letter_for_job(&self, cx: &mut AsyncApp) -> Check {
+        let resume = self.update(cx, |workspace, _, cx| {
+            workspace.read(cx).library.read(cx).resumes()[0].id.clone()
+        })?;
+        let form = self.sheet(None, "tracker-letter-none", cx).await?;
+        self.fill_in(&form, FormField::Role, "Bridge Engineer", cx)?;
+        self.fill_in(&form, FormField::Company, "Span & Co", cx)?;
+        self.update(cx, |_, window, cx| {
+            form.update(cx, |form, cx| form.link_resume(Some(resume), window, cx));
+        })?;
+        self.pause(cx).await;
+        self.still(cx).await?;
+        let same = self.update(cx, |workspace, _, cx| {
+            matches!(&workspace.read(cx).sheet, Some(Sheet::Application(open)) if *open == form)
+                && !form.read(cx).is_new()
+        })?;
+        ensure(same, "the first save replaced the form")?;
+        self.fill_in(&form, FormField::Role, "Senior Bridge Engineer", cx)?;
+        self.draw("tracker-letter-write", cx).await?;
+        self.update(cx, |_, window, cx| {
+            form.update(cx, |form, cx| form.write_letter(window, cx));
+        })?;
+        self.settled(cx).await?;
+        self.draw("tracker-letter-opened", cx).await?;
+        ensure(!self.sheet_is_open(cx)?, "the sheet stayed over the letter")?;
+        let letter = self.letter_now(cx)?;
+        ensure(
+            letter.recipient.company == "Span & Co"
+                && letter.subject_role.as_deref() == Some("Senior Bridge Engineer"),
+            "the letter does not know the job",
+        )?;
+        let jobs = self.stored_jobs()?;
+        let job = jobs.iter().find(|job| job.company == "Span & Co");
+        let job = job.ok_or("the job is not on disk")?.clone();
+        ensure(
+            job.letter_id.as_ref() == Some(&letter.id) && job.role == "Senior Bridge Engineer",
+            "the job does not link its letter",
+        )?;
+        let page = self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| {
+                workspace.tour_here(window, cx).is_none() && workspace.shows_letter(cx)
+            })
+        })?;
+        ensure(page, "a letter has a tour of the résumé")?;
+
+        // The library counts it.
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
+        })?;
+        self.draw("library-letters", cx).await?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.show_tracker(window, cx));
+        })?;
+        let form = self
+            .sheet(Some(&job.id), "tracker-letter-linked", cx)
+            .await?;
+        // Without its résumé the job loses the letter, which stays on disk.
+        self.update(cx, |_, window, cx| {
+            form.update(cx, |form, cx| form.link_resume(None, window, cx));
+        })?;
+        self.shut(cx)?;
+        let jobs = self.stored_jobs()?;
+        let kept = jobs.iter().find(|item| item.id == job.id);
+        ensure(
+            kept.is_some_and(|item| item.letter_id.is_none()),
+            "a job kept the letter of another résumé",
+        )?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| {
+                let library = workspace.library.clone();
+                library.update(cx, |library, cx| {
+                    library.delete_application(&job, window, cx)
+                });
+            });
+            window.clear_notifications(cx);
+        })
     }
 
     /// The list with a few more, one stage of it, and a stage from a newer

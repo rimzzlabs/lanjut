@@ -175,8 +175,15 @@ pub mod library {
         fill("editor.readiness.percent", &[("percent", &percent)])
     }
 
-    pub fn facts(template: &str, when: &str) -> String {
-        format!("{template} · {} {when}", Key("platform.grid.edited"))
+    /// The template, how many letters it has, and the last edit. No letter is
+    /// not worth a word.
+    pub fn facts(template: &str, letters: usize, when: &str) -> String {
+        let letters = match letters {
+            0 => String::new(),
+            count => fill("platform.grid.letters", &[("count", &count)]) + " · ",
+        };
+        let edited = Key("platform.grid.edited");
+        format!("{template} · {letters}{edited} {when}")
     }
 
     pub fn delete_title(title: &str) -> String {

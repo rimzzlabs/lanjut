@@ -36,6 +36,12 @@ pub enum Tab {
 /// The form is done, and its sheet can close.
 pub struct Closing;
 
+/// Goes to a letter of a résumé.
+pub struct OpenLetter {
+    pub resume: String,
+    pub letter: String,
+}
+
 pub struct ApplicationSheet {
     pub(super) library: Entity<LibraryView>,
     /// What a new application starts from.
@@ -54,11 +60,14 @@ pub struct ApplicationSheet {
     pub(crate) found: ApplicationMatch,
     pub(super) scroll: ScrollHandle,
     pub(crate) stage_focus: gpui::FocusHandle,
+    /// The list of the résumés.
+    pub(crate) sent_focus: gpui::FocusHandle,
     timer: Option<Task<()>>,
     events: Vec<Subscription>,
 }
 
 impl EventEmitter<Closing> for ApplicationSheet {}
+impl EventEmitter<OpenLetter> for ApplicationSheet {}
 
 fn place(values: &mut ApplicationForm, field: FormField) -> &mut String {
     match field {
@@ -115,6 +124,7 @@ impl ApplicationSheet {
             found: ApplicationMatch::NoResume,
             scroll: ScrollHandle::new(),
             stage_focus: cx.focus_handle(),
+            sent_focus: cx.focus_handle(),
             timer: None,
             events: vec![cx.observe_in(library, window, Self::follow)],
         };
@@ -231,12 +241,13 @@ impl ApplicationSheet {
 
     pub fn link_resume(&mut self, id: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         if self.values.resume_id != id {
-            self.values.resume_id = id;
+            let letters = &self.library.read(cx).library().letters;
+            self.values.link_resume(id, letters);
             self.edited(window, cx);
         }
     }
 
-    fn edited(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(super) fn edited(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.changed = true;
         self.compare(cx);
         cx.notify();
@@ -286,15 +297,24 @@ impl ApplicationSheet {
         }
     }
 
-    fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.timer = None;
+    /// Whether it can be saved. From now on every problem shows.
+    pub(super) fn is_right(&mut self, cx: &mut Context<Self>) -> bool {
         self.tried = true;
         cx.notify();
-        if !self.values.problems().is_empty() {
+        self.values.problems().is_empty()
+    }
+
+    pub(super) fn stored_or_draft(&self) -> &Application {
+        self.written.as_ref().unwrap_or(&self.draft)
+    }
+
+    pub(super) fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.timer = None;
+        if !self.is_right(cx) {
             return;
         }
         self.changed = false;
-        let mut next = self.written.clone().unwrap_or_else(|| self.draft.clone());
+        let mut next = self.stored_or_draft().clone();
         self.values.apply(&mut next, &now_iso());
         let expected = self
             .written
@@ -313,7 +333,7 @@ impl ApplicationSheet {
 
     /// The values as they were read or written last.
     fn start(&self) -> ApplicationForm {
-        ApplicationForm::of(self.written.as_ref().unwrap_or(&self.draft))
+        ApplicationForm::of(self.stored_or_draft())
     }
 
     fn is_dirty(&self) -> bool {

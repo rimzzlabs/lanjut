@@ -4,12 +4,13 @@
 mod card;
 mod fields;
 mod form;
+mod letter;
 mod library;
 mod page;
 
 use lanjut_core::application::Stage;
 
-pub use form::{ApplicationSheet, Closing, Tab as SheetTab};
+pub use form::{ApplicationSheet, Closing, OpenLetter, Tab as SheetTab};
 pub use page::{TrackerEvent, TrackerView};
 
 const fn stage_icon(stage: Stage) -> &'static str {

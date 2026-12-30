@@ -10,10 +10,10 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gpui::{
-    Anchor, AnyElement, App, Bounds, ElementId, Entity, FontWeight, Hsla, InteractiveElement as _,
-    IntoElement, KeyDownEvent, ParentElement as _, Pixels, Point, RenderOnce, ScrollHandle,
-    SharedString, StatefulInteractiveElement as _, Styled as _, Window, anchored, deferred, div,
-    prelude::FluentBuilder as _, px,
+    Anchor, AnyElement, App, Bounds, ElementId, Entity, FocusHandle, FontWeight, Hsla,
+    InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement as _, Pixels, Point,
+    RenderOnce, ScrollHandle, SharedString, StatefulInteractiveElement as _, Styled as _, Window,
+    anchored, deferred, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, ElementExt as _, h_flex, v_flex};
 
@@ -199,6 +199,7 @@ pub struct Menu {
     most: Option<f32>,
     wide: bool,
     tells: Option<Rc<Cell<bool>>>,
+    button: Option<FocusHandle>,
 }
 
 impl Menu {
@@ -217,7 +218,14 @@ impl Menu {
             most: None,
             wide: false,
             tells: None,
+            button: None,
         }
+    }
+
+    /// The focus of its button, for what sends the person there.
+    pub fn button(mut self, focus: &FocusHandle) -> Self {
+        self.button = Some(focus.clone());
+        self
     }
 
     pub const fn anchor(mut self, anchor: Anchor, gap: f32) -> Self {
@@ -262,6 +270,10 @@ impl RenderOnce for Menu {
             .trigger(self.trigger)
             .anchor(self.anchor)
             .gap(self.gap);
+        let popup = match &self.button {
+            Some(button) => popup.back_to(button),
+            None => popup,
+        };
         if self.wide { popup.wide() } else { popup }
     }
 }

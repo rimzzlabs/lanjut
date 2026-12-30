@@ -272,11 +272,12 @@ impl ApplicationSheet {
                 .collect()
         })
         .wide()
+        .button(&self.sent_focus)
         .least(300.0);
         ui::form_field(text::RESUME, menu)
     }
 
-    fn details(&self, cx: &mut Context<Self>) -> gpui::Div {
+    fn details(&self, window: &mut Window, cx: &mut Context<Self>) -> gpui::Div {
         let names = [FormField::Role, FormField::Company];
         let names: Vec<_> = names
             .into_iter()
@@ -297,7 +298,8 @@ impl ApplicationSheet {
                 v_flex()
                     .gap(px(16.0))
                     .child(div().grid().grid_cols(2).gap(px(16.0)).children(names))
-                    .child(self.sent(cx)),
+                    .child(self.sent(cx))
+                    .child(self.letter_field(window, cx)),
             )
             .child(
                 v_flex()
@@ -444,9 +446,9 @@ fn terms(
 }
 
 impl Render for ApplicationSheet {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let body = match self.tab {
-            Tab::Details => self.details(cx),
+            Tab::Details => self.details(window, cx),
             Tab::Match => self.comparison(cx),
             Tab::Notes => div().child(self.long_field(FormField::Notes, text::NOTES, cx)),
         };

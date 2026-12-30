@@ -32,7 +32,7 @@ use crate::shell::sidebar_width;
 use crate::slide::Slide;
 use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
-use crate::tracker::{self, ApplicationSheet, TrackerEvent, TrackerView};
+use crate::tracker::{self, ApplicationSheet, OpenLetter, TrackerEvent, TrackerView};
 use crate::word::Word;
 use crate::{copy, files, motion, moving, placement, titlebar};
 
@@ -441,11 +441,15 @@ impl Workspace {
         }
         let stored = stored.cloned();
         let form = cx.new(|cx| ApplicationSheet::new(stored, &self.library, window, cx));
-        self.sheet_events = Some(cx.subscribe_in(
+        let closing = cx.subscribe_in(
             &form,
             window,
             |this, _, _: &tracker::Closing, window, cx| this.close_sheet(window, cx),
-        ));
+        );
+        let letter = cx.subscribe_in(&form, window, |this, _, open: &OpenLetter, window, cx| {
+            this.show_letter_of(&open.resume, &open.letter, window, cx);
+        });
+        self.sheet_events = Some(Subscription::join(closing, letter));
         self.show_sheet(Sheet::Application(form.clone()), window, cx);
         if id.is_none() {
             form.update(cx, |form, cx| form.focus_role(window, cx));

@@ -165,6 +165,24 @@ impl Workspace {
         });
     }
 
+    /// Goes to a letter of any résumé, with the résumé under it.
+    pub fn show_letter_of(
+        &mut self,
+        resume: &str,
+        letter: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.close_sheet(window, cx);
+        let (resume, letter) = (resume.to_owned(), letter.to_owned());
+        self.leave_editor(Leaving::Switch, window, cx, move |this, window, cx| {
+            this.show_resume(&resume, window, cx);
+            if this.shown(cx).as_ref() == Some(&resume) {
+                this.show_letter(&letter, false, window, cx);
+            }
+        });
+    }
+
     /// Gives a résumé another name, as one undo step of its tab. A name that
     /// was not saved goes away again.
     pub fn rename(&mut self, id: &str, title: &str, window: &mut Window, cx: &mut Context<Self>) {

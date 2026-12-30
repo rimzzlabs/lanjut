@@ -103,7 +103,8 @@ impl Workspace {
                 } else {
                     Tour::Editor
                 };
-                (!editor.is_frozen()).then_some(tour)
+                // The tours are about résumés.
+                (!editor.is_frozen() && !editor.shows_letter()).then_some(tour)
             }
             _ => None,
         }
