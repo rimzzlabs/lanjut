@@ -54,6 +54,7 @@ pub fn run_all() -> i32 {
         .into_iter()
         .chain(page_locks::PARTS)
         .chain(narrow::PARTS)
+        .chain([first::PART])
         .collect();
     for parts in parts.chunks(3) {
         let started = parts.iter().map(|part| {

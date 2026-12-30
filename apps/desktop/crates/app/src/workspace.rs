@@ -513,6 +513,7 @@ impl Workspace {
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::after::run(window, cx);
+        crate::file_drag::wake(window, cx);
         if self.page != Page::Feedback && self.waiting_sheet.is_some() {
             cx.defer_in(window, Self::bring_sheet_back);
         }

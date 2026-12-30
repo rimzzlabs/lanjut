@@ -5,6 +5,7 @@
 mod browsing;
 mod code;
 mod editing;
+mod first;
 mod forms;
 mod imports;
 mod keys;
@@ -171,6 +172,7 @@ impl Smoke {
         self.prepare(cx).await?;
         match part {
             locks::SECOND => return self.second(cx).await,
+            first::PART => return self.first_start(cx).await,
             page_locks::SECOND => return self.page_second(cx).await,
             _ => {}
         }

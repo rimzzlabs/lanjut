@@ -34,7 +34,7 @@ true: change the row in the commit that changes the behavior.
 | Rename, 3 to 100 characters                               | same    |                                                                  |
 | Duplicate, download, delete with a question and an undo   | same    |                                                                  |
 | Unreadable résumés: a notice, never overwritten           | same    |                                                                  |
-| Empty state: sample, templates, restore by button or drop | same    |                                                                  |
+| Empty state: sample, templates, restore by button or drop | same    | A file over the window marks the whole offer, as on the web.     |
 | Contributors in the empty state                           | missing | The list comes from the network.                                 |
 | Create sheet: template, then sample, blank, or a file     | same    | The title and the language follow the web rules.                 |
 

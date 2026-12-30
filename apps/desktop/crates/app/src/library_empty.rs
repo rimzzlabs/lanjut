@@ -4,12 +4,13 @@ use gpui::{
     App, Context, FontWeight, IntoElement, ParentElement as _, Styled as _, div,
     prelude::FluentBuilder as _, px,
 };
-use gpui_component::{Disableable as _, h_flex, v_flex};
+use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, v_flex};
 
 use crate::copy::library as text;
 use crate::library::{LibraryEvent, LibraryView};
 use crate::ui::{self, Look};
-use crate::{copy, links, theme};
+use crate::word::Word::Key;
+use crate::{links, theme};
 
 /// Two blank pages, fanned: the picture of an empty library. They are paths,
 /// because GPUI does not turn an element.
@@ -96,8 +97,25 @@ fn fanned_pages() -> impl IntoElement {
 }
 
 impl LibraryView {
+    /// The profile that the empty library names. It has no résumé, but another
+    /// one has.
+    pub(crate) fn empty_profile(&self) -> Option<String> {
+        (!self.library().resumes.is_empty()).then(|| self.profile_name())
+    }
+
+    /// Whether the files on this device are all unreadable, so "No résumés
+    /// yet" would be a lie.
+    pub(crate) const fn holds_only_bad_files(&self) -> bool {
+        let library = self.library();
+        library.resumes.is_empty() && !library.bad_files.is_empty()
+    }
+
     pub(crate) fn empty(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let named = (self.library().profiles.len() > 1).then(|| self.profile_name());
+        if self.holds_only_bad_files() {
+            let actions = Self::ways_to_start(cx);
+            return v_flex().py(px(48.0)).items_center().child(actions);
+        }
+        let named = self.empty_profile();
         let body = if named.is_some() {
             text::EMPTY_PROFILE
         } else {
@@ -116,63 +134,74 @@ impl LibraryView {
                     .max_w(px(448.0))
                     .text_center(),
             )
-            .child(
-                h_flex()
-                    .mt(px(24.0))
-                    .gap(px(8.0))
-                    .child(
-                        ui::labeled(
-                            "start-sample",
-                            Look::Primary,
-                            "file-text",
-                            text::START_SAMPLE,
-                            cx,
-                        )
-                        .h(px(40.0))
-                        .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Create(None)))),
-                    )
-                    .child(
-                        ui::labeled(
-                            "browse-templates",
-                            Look::Outline,
-                            "squares-four",
-                            text::BROWSE,
-                            cx,
-                        )
-                        .h(px(40.0))
-                        .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Templates))),
-                    ),
-            )
+            .child(Self::ways_to_start(cx).mt(px(24.0)))
             // Only a device with nothing on it has nothing to mix a backup with.
             .when(self.is_new(), |this| {
-                this.child(
-                    v_flex()
-                        .mt(px(40.0))
-                        .items_center()
-                        .gap(px(4.0))
-                        .child(
-                            div()
-                                .text_size(px(14.0))
-                                .font_weight(FontWeight::MEDIUM)
-                                .child(text::RESTORE_TITLE),
-                        )
-                        .child(ui::muted(text::RESTORE_HINT, 14.0, cx))
-                        .child(
-                            ui::labeled(
-                                "restore-empty",
-                                Look::Outline,
-                                "tray-arrow-up",
-                                copy::shell::RESTORE,
-                                cx,
-                            )
-                            .mt(px(12.0))
-                            .disabled(self.busy())
-                            .on_click(
-                                cx.listener(|this, _, window, cx| this.ask_import(window, cx)),
-                            ),
-                        ),
-                )
+                this.rounded(px(ui::RADIUS_XL))
+                    .border_2()
+                    .border_dashed()
+                    .border_color(gpui::transparent_black())
+                    .when(cx.has_active_drag(), |this| {
+                        let ink = cx.theme().primary;
+                        this.border_color(ink.opacity(0.6)).bg(ink.opacity(0.05))
+                    })
+                    .child(self.restore_offer(cx).mt(px(24.0)))
             })
+    }
+
+    /// The quiet offer to a person who used Lanjut on another device.
+    fn restore_offer(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let row = h_flex()
+            .h(px(36.0))
+            .gap(px(6.0))
+            .justify_center()
+            .text_size(px(14.0));
+        if cx.has_active_drag() {
+            return row
+                .font_weight(FontWeight::MEDIUM)
+                .text_color(cx.theme().link)
+                .child(text::RESTORE_HINT);
+        }
+        row.child(ui::muted(text::RESTORE_TITLE, 14.0, cx)).child(
+            ui::labeled(
+                "restore-empty",
+                Look::Link,
+                "tray-arrow-up",
+                Key("platform.emptyState.restoreButton"),
+                cx,
+            )
+            .px(px(0.0))
+            .disabled(self.busy())
+            .on_click(cx.listener(|this, _, window, cx| this.ask_import(window, cx))),
+        )
+    }
+
+    /// The two ways into a first résumé.
+    fn ways_to_start(cx: &mut Context<Self>) -> gpui::Div {
+        h_flex()
+            .gap(px(8.0))
+            .child(
+                ui::labeled(
+                    "start-sample",
+                    Look::Primary,
+                    "file-text",
+                    text::START_SAMPLE,
+                    cx,
+                )
+                .h(px(40.0))
+                .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Create(None)))),
+            )
+            .child(
+                ui::labeled(
+                    "browse-templates",
+                    Look::Outline,
+                    "squares-four",
+                    text::BROWSE,
+                    cx,
+                )
+                .h(px(40.0))
+                .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Templates))),
+            )
     }
 
     pub(crate) fn thanks(cx: &App) -> impl IntoElement + use<> {

@@ -14,6 +14,7 @@ mod editor;
 mod faces;
 mod feedback;
 mod field;
+mod file_drag;
 mod files;
 mod guide;
 mod icons;

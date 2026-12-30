@@ -17,6 +17,7 @@ use lanjut_core::templates::Template;
 use lanjut_core::words::fill;
 
 use super::CreateSheet;
+use super::Start;
 use crate::copy::{self, create as text};
 use crate::drawer;
 use crate::preview;
@@ -57,6 +58,11 @@ impl CreateSheet {
             self.template = *template;
             self.draw(cx);
         }
+    }
+
+    /// What fills the résumé, and whether the first step shows.
+    pub const fn begins(&self) -> (Start, bool) {
+        (self.start, !self.on_content)
     }
 
     /// The chosen template, and whether every page of it shows.
