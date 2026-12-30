@@ -142,10 +142,12 @@ impl Smoke {
         })?;
         self.arrives(cx).await?;
         let before = raw::place(number);
+        let place = self.update(cx, |_, window, _| Place::of(window))?;
         for percent in [80, 100, 110, 125, 128, 150] {
             self.pick(Size::Percent(percent), cx).await?;
             self.fits(number, percent, cx).await?;
             ensure(raw::place(number) == before, "the window moved")?;
+            self.saves(place, percent, cx)?;
             ensure(self.saved()? == Size::Percent(percent), "no size is saved")?;
             self.click_settings(cx).await?;
             self.picture(&format!("size-{percent}"), cx)?;
@@ -168,15 +170,48 @@ impl Smoke {
         ensure(open, "a click did not open the settings")
     }
 
+    /// The window opens at the saved place, so a size must not change it, or
+    /// the window would grow or shrink a little with each start.
+    fn saves(&self, wanted: Place, percent: u32, cx: &mut AsyncApp) -> Check {
+        let now = self.update(cx, |_, window, _| Place::of(window))?;
+        let (one, other) = (now.bounds, wanted.bounds);
+        let off = |a: gpui::Pixels, b: gpui::Pixels| f32::from(a - b).abs();
+        let most = off(one.origin.x, other.origin.x)
+            .max(off(one.origin.y, other.origin.y))
+            .max(off(one.size.width, other.size.width))
+            .max(off(one.size.height, other.size.height));
+        ensure(
+            most < 0.5 && now.maximized == wanted.maximized,
+            &format!("at {percent} the saved place is {now:?} and not {wanted:?}"),
+        )
+    }
+
+    /// The last pixel at the top right of a maximized window closes it.
+    fn closes_at_the_corner(&self, number: isize, percent: u32, cx: &mut AsyncApp) -> Check {
+        let at = raw::place(number);
+        let last = at.right - at.left - FRAME.0 - 1;
+        raw::move_to(number, last, 0);
+        self.update(cx, |_, window, cx| window.draw(cx).clear(cx))?;
+        let hit = found(number, last, 0)?;
+        ensure(
+            hit == CLOSE,
+            &format!("{hit} is in the corner at {percent}"),
+        )?;
+        Ok(())
+    }
+
     /// The largest size, a window that fills the screen, and one too small.
     async fn sizes_in_a_large_window(&self, number: isize, cx: &mut AsyncApp) -> Check {
         self.pick(Size::Percent(100), cx).await?;
         raw::fill(number, true);
         let before = raw::place(number);
+        let place = self.update(cx, |_, window, _| Place::of(window))?;
         for percent in [128, 200, 100] {
             self.pick(Size::Percent(percent), cx).await?;
             self.draws_at(percent, cx)?;
             ensure(raw::place(number) == before, "a maximized window moved")?;
+            self.closes_at_the_corner(number, percent, cx)?;
+            self.saves(place, percent, cx)?;
         }
         raw::fill(number, false);
         let normal = raw::least(number);
