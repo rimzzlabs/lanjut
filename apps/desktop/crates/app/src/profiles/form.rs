@@ -8,9 +8,7 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div,
     prelude::FluentBuilder as _, px,
 };
-use gpui_component::{
-    ActiveTheme as _, WindowExt as _, alert::Alert, dialog::DialogFooter, h_flex, v_flex,
-};
+use gpui_component::{ActiveTheme as _, WindowExt as _, alert::Alert, h_flex, v_flex};
 use lanjut_core::backup::Profile;
 use lanjut_core::model::{Entry, Resume};
 use lanjut_core::profiles::{NAME_MAX, same_named};
@@ -18,6 +16,7 @@ use lanjut_core::registry::SectionKind;
 use lanjut_core::text::join_present;
 
 use super::ask_delete;
+use crate::asks;
 use crate::avatar;
 use crate::copy::{conflict, profiles as text};
 use crate::edit_lock::{self, Hold};
@@ -308,28 +307,24 @@ impl ProfileForm {
         let view = cx.entity();
         window.open_dialog(cx, move |dialog, _, cx| {
             let view = view.clone();
-            ui::dialog(dialog, cx)
-                .w(px(512.0))
-                .title(text::same_title(&name))
-                .child(ui::muted(text::SAME_CONFIRM, 14.0, cx))
-                .footer(
-                    DialogFooter::new()
-                        .child(
-                            ui::plain("change-name", Look::Outline, text::SAME_CHANGE, cx)
-                                .on_click(|_, window, cx| window.close_dialog(cx)),
-                        )
-                        .child(
-                            ui::plain("save-anyway", Look::Primary, text::SAME_SAVE, cx).on_click(
-                                move |_, window, cx| {
-                                    window.close_dialog(cx);
-                                    view.update(cx, |this, cx| {
-                                        this.keep_name(cx);
-                                        this.submit(window, cx);
-                                    });
-                                },
-                            ),
-                        ),
+            asks::question(dialog, text::same_title(&name))
+                .hint(text::SAME_CONFIRM)
+                .button(
+                    ui::plain("change-name", Look::Outline, text::SAME_CHANGE, cx)
+                        .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
+                .button(
+                    ui::plain("save-anyway", Look::Primary, text::SAME_SAVE, cx).on_click(
+                        move |_, window, cx| {
+                            window.close_dialog(cx);
+                            view.update(cx, |this, cx| {
+                                this.keep_name(cx);
+                                this.submit(window, cx);
+                            });
+                        },
+                    ),
+                )
+                .show(cx)
         });
     }
 

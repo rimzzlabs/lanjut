@@ -3,7 +3,9 @@
 #![windows_subsystem = "windows"]
 
 mod after;
+mod asks;
 mod avatar;
+mod balance;
 mod conflict;
 mod control;
 mod copy;
@@ -23,6 +25,7 @@ mod glide;
 mod glow;
 mod icons;
 mod import_box;
+mod joined;
 mod language;
 mod leave;
 mod letters;
@@ -60,6 +63,7 @@ mod templates;
 mod theme;
 mod tile;
 mod titlebar;
+mod toast;
 mod tours;
 mod tracker;
 mod ui;

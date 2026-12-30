@@ -115,7 +115,7 @@ pub mod preferences {
 }
 
 pub mod library {
-    use super::{Key, Own, Word, fill};
+    use super::{Key, Own, Piece, Word, fill, pieces};
 
     pub const SEARCH: Word = Key("platform.toolbar.searchResume");
     pub const NEW: Word = Key("platform.toolbar.newResume");
@@ -186,12 +186,12 @@ pub mod library {
         format!("{template} · {letters}{edited} {when}")
     }
 
-    pub fn delete_title(title: &str) -> String {
-        fill("forms.delete.title", &[("title", &title)])
+    pub fn delete_title(title: &str) -> Vec<Piece> {
+        pieces("forms.delete.title", &[("title", &title)])
     }
 
-    pub fn delete_body(title: &str, letters: usize) -> String {
-        fill(
+    pub fn delete_body(title: &str, letters: usize) -> Vec<Piece> {
+        pieces(
             "forms.delete.description",
             &[("title", &title), ("letters", &letters)],
         )
@@ -245,9 +245,23 @@ pub mod rename {
     use super::{Key, Word, fill};
 
     pub const TITLE: Word = Key("forms.rename.title");
-    pub const HINT: Word = Key("forms.rename.description");
-    pub const LABEL: Word = Key("forms.rename.label");
-    pub const PLACEHOLDER: Word = Key("forms.rename.placeholder");
+
+    fn of_resume(key: &'static str) -> String {
+        fill(key, &[("item", &"resume")])
+    }
+
+    pub fn hint() -> String {
+        of_resume("forms.rename.description")
+    }
+
+    pub fn label() -> String {
+        of_resume("forms.rename.label")
+    }
+
+    pub fn placeholder() -> String {
+        of_resume("forms.rename.placeholder")
+    }
+
     pub fn too_short(least: usize) -> String {
         fill("forms.validation.titleMin", &[("min", &least)])
     }
@@ -360,7 +374,7 @@ mod tests {
 
     #[test]
     fn the_question_before_a_delete_names_the_letters_that_go_too() {
-        let body = |letters| delete_body("Mine", letters);
+        let body = |letters| crate::asks::text_of(&delete_body("Mine", letters));
         assert!(!body(0).contains("letter"), "{}", body(0));
         assert!(body(1).contains("and its cover letter"), "{}", body(1));
         assert!(body(2).contains("its 2 cover letters"), "{}", body(2));

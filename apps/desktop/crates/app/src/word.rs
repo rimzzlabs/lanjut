@@ -17,7 +17,12 @@ pub enum Word {
 impl Word {
     pub fn text(self) -> &'static str {
         match self {
-            Self::Key(key) => words::word(key),
+            Self::Key(key) => {
+                let text = words::word(key);
+                // It needs values, so it goes through `fill`.
+                debug_assert!(!text.contains(['{', '<']), "{key} shows its template");
+                text
+            }
             Self::Own(text) => text,
         }
     }

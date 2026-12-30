@@ -8,6 +8,7 @@ use gpui_component::{WindowExt as _, h_flex, v_flex};
 use lanjut_core::backup_plan::{ImportPlan, ProfileAction};
 
 use super::pick::{self, Pick};
+use crate::asks;
 use crate::copy::profiles as text;
 use crate::library::LibraryView;
 use crate::ui::{self, Look};
@@ -26,6 +27,11 @@ pub fn ask(
     cx: &mut App,
 ) -> Entity<RestoreForm> {
     let title = text::restore_title(plans.len());
+    let hint = if plans.iter().any(ImportPlan::changes_device) {
+        text::RESTORE_HINT
+    } else {
+        text::NOTHING_NEW
+    };
     let form = cx.new(|_| RestoreForm {
         library,
         plans,
@@ -33,10 +39,10 @@ pub fn ask(
     });
     let shown = form.clone();
     window.open_dialog(cx, move |dialog, _, cx| {
-        ui::dialog(dialog, cx)
-            .w(px(512.0))
-            .title(title.clone())
+        asks::question(dialog, title.clone())
+            .hint(hint)
             .child(shown.clone())
+            .show(cx)
     });
     form
 }
@@ -71,7 +77,6 @@ impl RestoreForm {
 impl Render for RestoreForm {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let count = self.picked().len();
-        let nothing = !self.plans.iter().any(ImportPlan::changes_device);
         let view = cx.entity();
         let mut rows = Vec::new();
         for plan in &self.plans {
@@ -96,14 +101,8 @@ impl Render for RestoreForm {
                 cx,
             ));
         }
-        let hint = if nothing {
-            text::NOTHING_NEW
-        } else {
-            text::RESTORE_HINT
-        };
         v_flex()
-            .gap(px(16.0))
-            .child(ui::muted(hint, 14.0, cx))
+            .gap(px(24.0))
             .child(pick::boxed("restore-list", rows, cx))
             .child(
                 h_flex()

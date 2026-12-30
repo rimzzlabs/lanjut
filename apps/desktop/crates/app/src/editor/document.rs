@@ -3,14 +3,13 @@
 use std::path::Path;
 
 use gpui::{
-    AnyElement, AppContext as _, ClipboardItem, Context, Entity, ExternalPaths,
+    AnyElement, App, AppContext as _, ClipboardItem, Context, Entity, ExternalPaths,
     InteractiveElement as _, IntoElement, ParentElement as _, PathPromptOptions, Styled as _,
     Subscription, Task, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _, Disableable as _, WindowExt as _, h_flex,
+    ActiveTheme as _, Disableable as _, h_flex,
     input::{InputEvent, InputState},
-    notification::Notification,
     v_flex,
 };
 use lanjut_core::edit::replace_content;
@@ -23,6 +22,8 @@ use crate::copy::editor::document as text;
 use crate::copy::{self, download};
 use crate::files::{self, Format};
 use crate::import_box;
+use crate::joined;
+use crate::toast;
 use crate::ui::{self, Look};
 use crate::word::Word;
 
@@ -181,7 +182,7 @@ impl Editor {
         .detach();
     }
 
-    /// A row of joined buttons of which one is on, as wide as its place.
+    /// The joined buttons of which one is on, for a choice of the editor.
     pub(super) fn choices(
         id: &'static str,
         labels: &[Word],
@@ -189,34 +190,14 @@ impl Editor {
         pick: fn(&mut Self, usize, &mut Context<Self>),
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let count = labels.len();
-        let line = cx.theme().input;
-        h_flex()
-            .w_full()
-            .h(px(36.0))
-            .rounded(px(ui::RADIUS_MD))
-            .border_1()
-            .border_color(line)
-            .overflow_hidden()
-            .children(labels.iter().enumerate().map(|(index, label)| {
-                let on = index == chosen;
-                ui::plain((id, index), Look::Ghost, *label, cx)
-                    .flex_1()
-                    .h_full()
-                    .rounded_none()
-                    // The row does not clip to its corners, so its ends round too.
-                    .when(index == 0, |this| this.rounded_l(px(ui::RADIUS_MD - 1.0)))
-                    .when(index + 1 == count, |this| {
-                        this.rounded_r(px(ui::RADIUS_MD - 1.0))
-                    })
-                    .toggled(on)
-                    .when(index > 0, |this| this.border_l_1().border_color(line))
-                    .when(on, |this| this.bg(cx.theme().muted))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        pick(this, index, cx);
-                        cx.notify();
-                    }))
-            }))
+        let view = cx.entity();
+        let act = move |index, _: &mut Window, cx: &mut App| {
+            view.update(cx, |this, cx| {
+                pick(this, index, cx);
+                cx.notify();
+            });
+        };
+        joined::joined(id, labels, chosen, act, cx)
     }
 
     fn download(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -256,7 +237,7 @@ impl Editor {
                         },
                         cx,
                     ))
-                    .child(ui::hint(format.hint(), cx)),
+                    .child(ui::balanced_hint(format.hint(), cx)),
             ))
             .child(ui::form_field(
                 download::NAME,
@@ -298,7 +279,7 @@ impl Editor {
                             return;
                         };
                         cx.write_to_clipboard(ClipboardItem::new_string(words));
-                        window.push_notification(Notification::success(text::COPIED), cx);
+                        toast::show(toast::success(text::COPIED), window, cx);
                     })),
             )
             .child(

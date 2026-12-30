@@ -326,6 +326,11 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
         theme.radius = px(12.8);
         theme.radius_lg = px(16.0);
         theme.shadow = false;
+        theme.notification.width = px(356.0);
+        theme.notification.margins = gpui_component::Edges::all(px(24.0));
+        // Its stack ends 2 px below that.
+        theme.notification.margins.bottom = px(26.0);
+        theme.notification.placement = gpui::Anchor::BottomRight;
         theme.motion.distance_short = gpui::rems(0.5);
         theme.scrollbar_mode = gpui_component::scroll::ScrollbarMode::Scrolling;
     });
@@ -386,8 +391,10 @@ fn show(shades: &Shades, cx: &mut App) {
         c.button_foreground = p.foreground;
         c.border = p.border;
         c.input = p.input;
-        c.popover = p.card;
-        c.popover_foreground = p.foreground;
+        // Only the tooltips of the library take these two. They are dark in the
+        // light theme, as on the web. Our own surfaces take `card`.
+        c.popover = p.foreground;
+        c.popover_foreground = p.background;
         c.group_box = p.card;
         c.group_box_foreground = p.foreground;
         c.primary = primary;
@@ -404,6 +411,8 @@ fn show(shades: &Shades, cx: &mut App) {
         c.ring = p.primary_ink;
         c.caret = p.foreground;
         c.selection = primary.opacity(0.3);
+        // The web blurs what is behind it too, which this window cannot.
+        c.overlay = gpui::black().opacity(0.1);
         c.switch = p.input;
         c.switch_thumb = gpui::white();
         c.danger = p.danger;
@@ -426,7 +435,7 @@ pub fn accent() -> Hsla {
 
 /// The surface of cards, menus and dialogs.
 pub fn card(cx: &App) -> Hsla {
-    cx.theme().popover
+    cx.theme().group_box
 }
 
 #[cfg(test)]

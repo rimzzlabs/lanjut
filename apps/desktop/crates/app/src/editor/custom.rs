@@ -4,12 +4,11 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{AppContext as _, Context, ParentElement as _, Styled as _, Window, px};
-use gpui_component::{
-    Disableable as _, WindowExt as _, dialog::DialogFooter, input::InputState, v_flex,
-};
+use gpui_component::{Disableable as _, WindowExt as _, input::InputState, v_flex};
 use lanjut_core::edit;
 
 use super::{Editor, Part};
+use crate::asks;
 use crate::copy::editor::custom as text;
 use crate::ui::{self, Look};
 use crate::{copy, limit};
@@ -95,38 +94,32 @@ impl Editor {
                 true
             });
             let confirm = submit.clone();
-            ui::dialog(dialog, cx)
-                .w(px(448.0))
-                .title(title)
-                .child(
+            asks::plain(dialog, title)
+                .hint(hint)
+                .child(ui::form_field(
+                    text::NAME,
                     v_flex()
-                        .gap(px(20.0))
-                        .child(ui::muted(hint, 14.0, cx))
-                        .child(ui::form_field(
-                            text::NAME,
-                            v_flex()
-                                .gap(px(8.0))
-                                .child(ui::field(&input, text::NAME, cx))
-                                .children(wrong.map(|wrong| ui::error(wrong, cx))),
-                        )),
-                )
-                .on_ok(move |_, window, cx| confirm(window, cx))
-                .footer(
-                    DialogFooter::new()
+                        .gap(px(12.0))
                         .child(
-                            ui::plain("cancel", Look::Outline, text::CANCEL, cx)
-                                .on_click(|_, window, cx| window.close_dialog(cx)),
+                            ui::field(&input, text::NAME, cx).prefix(ui::quiet_icon("text-t", cx)),
                         )
-                        .child(
-                            ui::labeled("confirm", Look::Primary, "floppy-disk", text::SAVE, cx)
-                                .disabled(is_wrong)
-                                .on_click(move |_, window, cx| {
-                                    if submit(window, cx) {
-                                        window.close_dialog(cx);
-                                    }
-                                }),
-                        ),
+                        .children(wrong.map(|wrong| ui::error(wrong, cx))),
+                ))
+                .on_ok(move |_, window, cx| confirm(window, cx))
+                .button(
+                    ui::labeled("cancel", Look::Outline, "x", text::CANCEL, cx)
+                        .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
+                .button(
+                    ui::labeled("confirm", Look::Primary, "floppy-disk", text::SAVE, cx)
+                        .disabled(is_wrong)
+                        .on_click(move |_, window, cx| {
+                            if submit(window, cx) {
+                                window.close_dialog(cx);
+                            }
+                        }),
+                )
+                .show(cx)
         });
     }
 }

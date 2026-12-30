@@ -234,7 +234,7 @@ impl Smoke {
             "the delete did not take the letter and show the next one",
         )?;
         // The button of the note at the top.
-        self.click(1372.0, 73.0, cx).await?;
+        self.click(1376.0, 847.0, cx).await?;
         self.draw("cover-back", cx).await?;
         ensure(
             self.letters_now()?

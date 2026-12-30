@@ -2,7 +2,7 @@
 //! link one, open it, or write it.
 
 use gpui::{Context, IntoElement, ParentElement as _, Styled as _, Window, div, px};
-use gpui_component::{WindowExt as _, h_flex, notification::Notification};
+use gpui_component::h_flex;
 use lanjut_core::letter::{Letter, today};
 use lanjut_core::model::now_iso;
 
@@ -10,6 +10,7 @@ use super::form::{ApplicationSheet, OpenLetter};
 use crate::copy::{letter::SAVE_FAILED, tracker as text};
 use crate::menu::{self, Menu};
 use crate::moving;
+use crate::toast;
 use crate::ui::{self, Look};
 
 impl ApplicationSheet {
@@ -49,7 +50,7 @@ impl ApplicationSheet {
             landed
         });
         if !landed {
-            window.push_notification(Notification::error(SAVE_FAILED), cx);
+            toast::show(toast::error(SAVE_FAILED), window, cx);
             return;
         }
         self.link_letter(Some(letter.id.clone()), window, cx);

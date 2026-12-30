@@ -5,13 +5,13 @@ use gpui::{
     ClipboardItem, Context, InteractiveElement as _, IntoElement, ParentElement as _,
     StatefulInteractiveElement as _, Styled as _, Window, div, px,
 };
-use gpui_component::{
-    ActiveTheme as _, WindowExt as _, h_flex, notification::Notification, v_flex,
-};
+use gpui_component::{ActiveTheme as _, WindowExt as _, h_flex, v_flex};
 
 use super::Editor;
+use crate::asks;
 use crate::copy::editor::leftovers as text;
 use crate::files;
+use crate::toast;
 use crate::ui::{self, Look};
 
 /// The text for one résumé, by its id.
@@ -114,47 +114,39 @@ impl Editor {
                             )
                             .on_click(move |_, window, cx| {
                                 cx.write_to_clipboard(ClipboardItem::new_string(copied.clone()));
-                                window.push_notification(Notification::success(text::COPIED), cx);
+                                toast::show(toast::success(text::COPIED), window, cx);
                             }),
                         )
                 })
                 .collect();
             let editor = editor.clone();
-            ui::dialog(dialog, cx)
-                .w(px(512.0))
-                .title(text::TITLE)
+            asks::form(dialog, text::TITLE)
+                .w(512.0)
+                .hint(text::DESCRIPTION)
                 .child(
-                    v_flex()
-                        .gap(px(16.0))
-                        .child(ui::muted(text::DESCRIPTION, 14.0, cx))
-                        .child(
-                            div()
-                                .id("leftover-list")
-                                .max_h(px(320.0))
-                                .overflow_y_scroll()
-                                .child(v_flex().gap(px(8.0)).children(rows)),
-                        ),
+                    div()
+                        .id("leftover-list")
+                        .max_h(px(320.0))
+                        .overflow_y_scroll()
+                        .child(v_flex().gap(px(8.0)).children(rows)),
                 )
-                .footer(
-                    h_flex()
-                        .justify_end()
-                        .gap(px(8.0))
-                        .child(
-                            ui::plain("close-leftovers", Look::Outline, text::CLOSE, cx)
-                                .on_click(|_, window, cx| window.close_dialog(cx)),
-                        )
-                        .child(
-                            ui::plain("dismiss-leftovers", Look::Danger, text::DISMISS, cx)
-                                .on_click(move |_, window, cx| {
-                                    editor
-                                        .update(cx, |editor, cx| {
-                                            editor.dismiss_leftovers(window, cx);
-                                        })
-                                        .ok();
-                                    window.close_dialog(cx);
-                                }),
-                        ),
+                .button(
+                    ui::plain("close-leftovers", Look::Outline, text::CLOSE, cx)
+                        .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
+                .button(
+                    ui::plain("dismiss-leftovers", Look::Danger, text::DISMISS, cx).on_click(
+                        move |_, window, cx| {
+                            editor
+                                .update(cx, |editor, cx| {
+                                    editor.dismiss_leftovers(window, cx);
+                                })
+                                .ok();
+                            window.close_dialog(cx);
+                        },
+                    ),
+                )
+                .show(cx)
         });
     }
 }

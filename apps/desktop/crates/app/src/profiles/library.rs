@@ -3,7 +3,7 @@
 use std::path::Path;
 
 use gpui::{Context, PathPromptOptions, Window};
-use gpui_component::{WindowExt as _, button::Button, notification::Notification};
+use gpui_component::WindowExt as _;
 use lanjut_core::backup::{BackupError, Profile, parse_backup};
 use lanjut_core::backup_plan::{ImportPlan, plan_import};
 use lanjut_core::backup_write::{self, to_backup};
@@ -15,6 +15,7 @@ use super::restore;
 use crate::conflict::{self, Choice, Kind};
 use crate::copy::{self, profiles as text};
 use crate::library::{LibraryEvent, LibraryView};
+use crate::toast;
 use crate::word::Word;
 use crate::{avatar, files, problems};
 
@@ -50,18 +51,17 @@ impl LibraryView {
             return false;
         }
         let (view, id) = (cx.entity(), profile.id.clone());
-        let note = Notification::success(text::created(&avatar::label(profile))).action(
-            move |_, _, cx| {
+        let note =
+            toast::success(text::created(&avatar::label(profile))).action(move |_, _, cx| {
                 let (view, id) = (view.clone(), id.clone());
-                Button::new("switch-profile")
-                    .label(text::SWITCH)
-                    .on_click(cx.listener(move |note, _, window, cx| {
+                toast::action("switch-profile", text::SWITCH, cx).on_click(cx.listener(
+                    move |note, _, window, cx| {
                         view.update(cx, |view, cx| view.switch_to(&id, window, cx));
                         note.dismiss(window, cx);
-                    }))
-            },
-        );
-        window.push_notification(note, cx);
+                    },
+                ))
+            });
+        toast::show(note, window, cx);
         true
     }
 
@@ -76,8 +76,8 @@ impl LibraryView {
         match self.store.save_details(profile) {
             Ok(saved) => {
                 self.reload(cx);
-                let note = Notification::success(text::SAVED).id::<Saved>();
-                window.push_notification(note, cx);
+                let note = toast::success(text::SAVED).id::<Saved>();
+                toast::show(note, window, cx);
                 Some(saved)
             }
             Err(SaveError::Conflict) => {
@@ -181,7 +181,7 @@ impl LibraryView {
             move || Ok(to_backup(&backups, &now_iso()).into_bytes()),
             |saved, window, cx| match saved {
                 Ok(_) => {
-                    window.push_notification(Notification::success(text::BACKUP_SAVED), cx);
+                    toast::show(toast::success(text::BACKUP_SAVED), window, cx);
                     window.close_all_dialogs(cx);
                 }
                 Err(message) => files::failed(text::BACKUP_FAILED, message, window, cx),
@@ -222,7 +222,7 @@ impl LibraryView {
             Ok(file) => {
                 self.import_text(&file, window, cx);
             }
-            Err(message) => window.push_notification(Notification::error(message), cx),
+            Err(message) => toast::show(toast::error(message), window, cx),
         }
     }
 
@@ -244,7 +244,7 @@ impl LibraryView {
                 text::NOT_BACKUP
             }
         };
-        window.push_notification(Notification::error(message), cx);
+        toast::show(toast::error(message), window, cx);
         None
     }
 
@@ -259,10 +259,10 @@ impl LibraryView {
                     .iter()
                     .map(|plan| avatar::label(&plan.profile))
                     .collect();
-                window.push_notification(Notification::success(text::restored(&names)), cx);
+                toast::show(toast::success(text::restored(&names)), window, cx);
                 if !refused.is_empty() {
-                    let note = Notification::warning(text::refused(refused.len()));
-                    window.push_notification(note.autohide(false), cx);
+                    let note = toast::warning(text::refused(refused.len()));
+                    toast::show(note.autohide(false), window, cx);
                 }
                 self.reload(cx);
                 self.switch_to(&first, window, cx);

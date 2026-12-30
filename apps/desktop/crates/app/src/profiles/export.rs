@@ -7,6 +7,7 @@ use gpui::{
 use gpui_component::{WindowExt as _, h_flex, v_flex};
 
 use super::pick::{self, Pick};
+use crate::asks;
 use crate::copy::{self, profiles as text};
 use crate::library::LibraryView;
 use crate::ui::{self, Look};
@@ -26,10 +27,10 @@ pub fn ask_export(
     let library = library.clone();
     let form = cx.new(|_| ExportForm { library, picked });
     window.open_dialog(cx, move |dialog, _, cx| {
-        ui::dialog(dialog, cx)
-            .w(px(512.0))
-            .title(text::EXPORT_TITLE)
+        asks::question(dialog, text::EXPORT_TITLE)
+            .hint(text::EXPORT_HINT)
             .child(form.clone())
+            .show(cx)
     });
 }
 
@@ -70,8 +71,7 @@ impl Render for ExportForm {
             ));
         }
         v_flex()
-            .gap(px(16.0))
-            .child(ui::muted(text::EXPORT_HINT, 14.0, cx))
+            .gap(px(24.0))
             .child(
                 v_flex()
                     .gap(px(8.0))

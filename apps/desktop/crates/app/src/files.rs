@@ -3,7 +3,6 @@
 use std::path::{Path, PathBuf};
 
 use gpui::{App, SharedString, Window};
-use gpui_component::{WindowExt as _, button::Button, notification::Notification};
 use lanjut_core::docx::to_docx;
 use lanjut_core::export_text::to_text;
 use lanjut_core::import::{Failure, Imported, Options, import_pdf};
@@ -14,6 +13,7 @@ use lanjut_core::store::write_atomic;
 use lanjut_core::yaml::{from_yaml, to_yaml};
 
 use crate::copy;
+use crate::toast;
 use crate::word::Word;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -227,20 +227,19 @@ pub fn export_pair(pair: [Made; 2], trouble: Word, window: &mut Window, cx: &mut
 
 fn exported(path: PathBuf, window: &mut Window, cx: &mut App) {
     let name = path.file_name().unwrap_or_default().to_string_lossy();
-    let note = Notification::success(copy::export::done(&name))
-        .action(move |_, _, _| {
+    let note = toast::success(copy::export::done(&name))
+        .action(move |_, _, cx| {
             let path = path.clone();
-            Button::new("show-export")
-                .label(copy::export::SHOW)
+            toast::action("show-export", copy::export::SHOW, cx)
                 .on_click(move |_, _, cx| cx.reveal_path(&path))
         })
         .autohide(true);
-    window.push_notification(note, cx);
+    toast::show(note, window, cx);
 }
 
 pub fn failed(title: impl Into<SharedString>, message: String, window: &mut Window, cx: &mut App) {
-    let note = Notification::error(message).title(title).autohide(false);
-    window.push_notification(note, cx);
+    let note = toast::error(message).title(title).autohide(false);
+    toast::show(note, window, cx);
 }
 
 /// The largest file that an import takes, as in the web app.

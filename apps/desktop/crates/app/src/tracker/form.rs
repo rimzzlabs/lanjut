@@ -6,11 +6,7 @@ use std::time::Duration;
 use gpui::{
     AppContext as _, Context, Entity, EventEmitter, ScrollHandle, Subscription, Task, Window,
 };
-use gpui_component::{
-    WindowExt as _,
-    input::{InputEvent, InputState, TextareaState},
-    notification::Notification,
-};
+use gpui_component::input::{InputEvent, InputState, TextareaState};
 use lanjut_core::application::{
     Application, ApplicationForm, FormField, FormProblem, NOTES_MAX, POSTING_MAX, Stage, TEXT_MAX,
     without_scheme,
@@ -21,6 +17,7 @@ use lanjut_core::model::now_iso;
 use crate::copy::tracker as text;
 use crate::library::LibraryView;
 use crate::limit;
+use crate::toast;
 use crate::word::Word;
 
 /// The pause after the last change before it saves itself.
@@ -347,7 +344,7 @@ impl ApplicationSheet {
             return;
         }
         if !self.values.has_name() {
-            window.push_notification(Notification::error(text::NOT_SAVED), cx);
+            toast::show(toast::error(text::NOT_SAVED), window, cx);
             return;
         }
         let mut dropped = false;
@@ -361,7 +358,7 @@ impl ApplicationSheet {
         }
         self.save(window, cx);
         if dropped {
-            window.push_notification(Notification::error(text::LINK_DROPPED), cx);
+            toast::show(toast::error(text::LINK_DROPPED), window, cx);
         }
     }
 

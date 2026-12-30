@@ -12,8 +12,10 @@ use gpui_component::{
 };
 use lanjut_core::model::Resume;
 
+use crate::asks;
 use crate::copy::download as text;
 use crate::files::{self, Format};
+use crate::joined;
 use crate::ui::{self, Look};
 
 pub struct DownloadForm {
@@ -59,16 +61,19 @@ impl DownloadForm {
 pub fn open(resume: &Resume, window: &mut Window, cx: &mut gpui::App) {
     let title = text::title(&resume.title);
     let form = cx.new(|cx| DownloadForm::new(resume.clone(), window, cx));
-    form.read(cx)
-        .name
-        .clone()
-        .update(cx, |name, cx| name.focus(window, cx));
+    let name = form.read(cx).name.clone();
     window.open_dialog(cx, move |dialog, _, cx| {
-        ui::dialog(dialog, cx)
-            .w(px(384.0))
-            .title(title.clone())
+        asks::form(dialog, title.clone())
+            .w(384.0)
+            .hint(text::HINT)
             .on_ok(|_, _, _| false)
             .child(form.clone())
+            .show(cx)
+    });
+    // The dialog has the focus by now, and would give it to its first button.
+    name.update(cx, |name, cx| {
+        name.focus(window, cx);
+        name.select_all(window, cx);
     });
 }
 
@@ -77,13 +82,12 @@ impl Render for DownloadForm {
         let format = Format::ALL[self.format];
         let view = cx.entity();
         v_flex()
-            .gap(px(20.0))
-            .child(ui::muted(text::HINT, 14.0, cx))
-            .child(ui::labeled_field(
+            .gap(px(12.0))
+            .child(ui::form_field(
                 text::FORMAT,
                 v_flex()
-                    .gap(px(8.0))
-                    .child(ui::segmented(
+                    .gap(px(12.0))
+                    .child(joined::joined(
                         "download-format",
                         &Format::ALL.map(Format::label),
                         self.format,
@@ -95,9 +99,9 @@ impl Render for DownloadForm {
                         },
                         cx,
                     ))
-                    .child(ui::muted(format.hint(), 12.0, cx)),
+                    .child(ui::balanced_hint(format.hint(), cx)),
             ))
-            .child(ui::labeled_field(
+            .child(ui::form_field(
                 text::NAME,
                 ui::field(&self.name, text::NAME, cx).suffix(ui::muted(
                     format!(".{}", format.extension()),

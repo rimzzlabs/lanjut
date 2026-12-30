@@ -1,12 +1,12 @@
 //! How the library saves and deletes applications.
 
 use gpui::{Context, Window};
-use gpui_component::{WindowExt as _, button::Button, notification::Notification};
 use lanjut_core::application::Application;
 use lanjut_core::store::SaveError;
 
 use crate::copy::{self, tracker as text};
 use crate::library::{LibraryView, UNDO_SHOWS};
+use crate::toast;
 use crate::{files, problems};
 
 /// Marks the note of a saved application, so a new one takes its place.
@@ -32,12 +32,12 @@ impl LibraryView {
         self.reload(cx);
         match &result {
             Ok(_) => {
-                let note = Notification::success(text::SAVED).id::<Saved>();
-                window.push_notification(note, cx);
+                let note = toast::success(text::SAVED).id::<Saved>();
+                toast::show(note, window, cx);
             }
             Err(SaveError::Conflict) => {
-                let note = Notification::error(text::CONFLICT).id::<Saved>();
-                window.push_notification(note, cx);
+                let note = toast::error(text::CONFLICT).id::<Saved>();
+                toast::show(note, window, cx);
             }
             Err(error) => {
                 files::failed(copy::save::FAILED, problems::save_error(error), window, cx);
@@ -66,20 +66,20 @@ impl LibraryView {
             return;
         }
         let view = cx.entity();
-        let note = Notification::info(text::deleted(&stored.company))
+        let note = toast::info(text::deleted(&stored.company))
             .action(move |_, _, cx| {
                 let (view, stored) = (view.clone(), stored.clone());
-                Button::new("undo-delete-application")
-                    .label(text::UNDO)
-                    .on_click(cx.listener(move |note, _, window, cx| {
+                toast::action("undo-delete-application", text::UNDO, cx).on_click(cx.listener(
+                    move |note, _, window, cx| {
                         view.update(cx, |view, cx| {
                             // The call tells the person how it went.
                             let _ = view.save_application(&stored, None, window, cx);
                         });
                         note.dismiss(window, cx);
-                    }))
+                    },
+                ))
             })
             .timeout(Some(UNDO_SHOWS));
-        window.push_notification(note, cx);
+        toast::show(note, window, cx);
     }
 }

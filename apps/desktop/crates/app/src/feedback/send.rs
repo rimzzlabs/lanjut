@@ -2,7 +2,6 @@
 //! person presses the button.
 
 use gpui::{ClipboardItem, Context, Window};
-use gpui_component::{WindowExt as _, notification::Notification};
 use lanjut_core::feedback::{
     Account, Answers, Client, Delivery, Details, Field, Issue, Outcome, Outgoing, Prefilled,
     WINDOWS_URL_LIMIT, issue,
@@ -10,6 +9,7 @@ use lanjut_core::feedback::{
 
 use super::words::Trouble;
 use super::{FeedbackView, Sent, Step, outside, words};
+use crate::toast;
 
 impl FeedbackView {
     pub(super) fn sent_details(&self) -> Option<&Details> {
@@ -31,7 +31,7 @@ impl FeedbackView {
     pub(super) fn copy_report(&self, window: &mut Window, cx: &mut Context<Self>) {
         if let Some(issue) = self.own_issue() {
             cx.write_to_clipboard(ClipboardItem::new_string(issue.to_text()));
-            window.push_notification(Notification::success(words::COPIED), cx);
+            toast::show(toast::success(words::COPIED), window, cx);
         }
     }
 

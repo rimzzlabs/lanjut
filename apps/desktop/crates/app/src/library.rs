@@ -13,10 +13,7 @@ use gpui::{
 };
 use gpui_component::{
     WindowExt as _,
-    button::{Button, ButtonVariant},
-    dialog::{DialogEntrance, DialogFooter},
     input::{InputEvent, InputState},
-    notification::Notification,
     v_flex,
 };
 use lanjut_core::application::{Application, applications_of};
@@ -28,9 +25,11 @@ use lanjut_core::scene::Scene;
 use lanjut_core::store::{Library, RemovedLetters, SaveError, Store};
 use lanjut_core::templates::Template;
 
+use crate::asks;
 use crate::copy::{self, library as text};
+use crate::toast;
 use crate::ui::{self, Look};
-use crate::{avatar, download, files, limit, problems, theme};
+use crate::{avatar, download, files, limit, problems};
 
 const ACTIVE: &str = "activeProfile";
 const LAYOUT: &str = "libraryView";
@@ -350,7 +349,7 @@ impl LibraryView {
         let title = resume.title.clone();
         let input = cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder(copy::rename::PLACEHOLDER)
+                .placeholder(copy::rename::placeholder())
                 .default_value(title)
         });
         limit::set(&input, files::TITLE_MAX, window, cx);
@@ -372,48 +371,40 @@ impl LibraryView {
             });
             let problem = files::title_problem(&input.read(cx).value());
             let confirm = rename.clone();
-            ui::dialog(dialog, cx)
-                .w(px(448.0))
-                .title(copy::rename::TITLE)
-                .child(
+            let problem = problem.filter(|_| tried.get());
+            asks::plain(dialog, copy::rename::TITLE)
+                .hint(copy::rename::hint())
+                .child(ui::form_field(
+                    copy::rename::label(),
                     v_flex()
-                        .gap(px(20.0))
-                        .child(ui::muted(copy::rename::HINT, 14.0, cx))
-                        .child(ui::labeled_field(
-                            copy::rename::LABEL,
-                            v_flex()
-                                .gap(px(8.0))
-                                .child(ui::field(&input, copy::rename::LABEL, cx))
-                                .child(ui::muted(copy::rename::LIMITS, 14.0, cx))
-                                .children(
-                                    problem
-                                        .filter(|_| tried.get())
-                                        .map(|problem| ui::error(problem, cx)),
-                                ),
-                        )),
-                )
-                .on_ok(move |_, _, cx| confirm(cx))
-                .footer(
-                    DialogFooter::new()
+                        .gap(px(12.0))
                         .child(
-                            ui::labeled("cancel", Look::Outline, "x", copy::create::CANCEL, cx)
-                                .on_click(|_, window, cx| window.close_dialog(cx)),
+                            ui::field(&input, copy::rename::label(), cx)
+                                .prefix(ui::quiet_icon("text-t", cx)),
                         )
-                        .child(
-                            ui::labeled(
-                                "confirm",
-                                Look::Primary,
-                                "floppy-disk",
-                                copy::rename::SAVE,
-                                cx,
-                            )
-                            .on_click(move |_, window, cx| {
-                                if rename(cx) {
-                                    window.close_dialog(cx);
-                                }
-                            }),
-                        ),
+                        .child(ui::hint(copy::rename::LIMITS, cx))
+                        .children(problem.map(|problem| ui::error(problem, cx))),
+                ))
+                .on_ok(move |_, _, cx| confirm(cx))
+                .button(
+                    ui::labeled("cancel", Look::Outline, "x", copy::create::CANCEL, cx)
+                        .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
+                .button(
+                    ui::labeled(
+                        "confirm",
+                        Look::Primary,
+                        "floppy-disk",
+                        copy::rename::SAVE,
+                        cx,
+                    )
+                    .on_click(move |_, window, cx| {
+                        if rename(cx) {
+                            window.close_dialog(cx);
+                        }
+                    }),
+                )
+                .show(cx)
         });
     }
 
@@ -459,23 +450,27 @@ impl LibraryView {
     pub fn ask_delete(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
         let (view, resume) = (cx.entity(), resume.clone());
         let letters = self.library().letters_of(&resume.id).len();
-        window.open_alert_dialog(cx, move |alert, _, cx| {
+        window.open_dialog(cx, move |dialog, _, cx| {
             let (view, resume) = (view.clone(), resume.clone());
             let title = shown_title(&resume);
-            alert
-                .centered()
-                .entrance(DialogEntrance::FadeSlide)
-                .bg(theme::card(cx))
-                .title(text::delete_title(title))
-                .description(text::delete_body(title, letters))
-                .show_cancel(true)
-                .cancel_text(copy::create::CANCEL)
-                .ok_text(text::DELETE)
-                .ok_variant(ButtonVariant::Danger)
-                .on_ok(move |_, window, cx| {
-                    view.update(cx, |view, cx| view.delete(&resume, window, cx));
-                    true
-                })
+            asks::delete(
+                dialog,
+                text::delete_title(title),
+                text::delete_body(title, letters),
+            )
+            .button(
+                ui::plain("cancel", Look::Outline, copy::create::CANCEL, cx)
+                    .on_click(|_, window, cx| window.close_dialog(cx)),
+            )
+            .button(
+                ui::plain("delete", Look::Danger, text::DELETE, cx).on_click(
+                    move |_, window, cx| {
+                        window.close_dialog(cx);
+                        view.update(cx, |view, cx| view.delete(&resume, window, cx));
+                    },
+                ),
+            )
+            .show(cx)
         });
     }
 
@@ -495,20 +490,20 @@ impl LibraryView {
         }
         cx.emit(LibraryEvent::Deleted(resume.id.clone()));
         let view = cx.entity();
-        let note = Notification::info(text::deleted(shown_title(resume)))
+        let note = toast::info(text::deleted(shown_title(resume)))
             .action(move |_, _, cx| {
                 let (view, stored, letters) = (view.clone(), stored.clone(), letters.clone());
-                Button::new("undo-delete")
-                    .label(text::UNDO)
-                    .on_click(cx.listener(move |note, _, window, cx| {
+                toast::action("undo-delete", text::UNDO, cx).on_click(cx.listener(
+                    move |note, _, window, cx| {
                         view.update(cx, |view, cx| {
                             let result = view.store.restore_resume(&stored, &letters);
                             view.after(result, window, cx);
                         });
                         note.dismiss(window, cx);
-                    }))
+                    },
+                ))
             })
             .timeout(Some(UNDO_SHOWS));
-        window.push_notification(note, cx);
+        toast::show(note, window, cx);
     }
 }
