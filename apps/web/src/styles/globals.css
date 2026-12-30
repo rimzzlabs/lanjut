@@ -586,10 +586,9 @@ html:not([data-developer-mode]) [data-static-shell] [data-editor-mode-switch] {
 /* /workspace, /workspace/<id>, and the cover letters under it are one file with
    a static shell for each route. The head script names the route on <html>, and
    the other shells stay out. With no script, the library shows. */
-html:is([data-workspace="editor"], [data-workspace^="letter"])
+html:is([data-workspace="editor"], [data-workspace="letter"])
 [data-workspace-view="library"],
 html:not([data-workspace="editor"]) [data-workspace-view="editor"],
-html:not([data-workspace="letters"]) [data-workspace-view="letters"],
 html:not([data-workspace="letter"]) [data-workspace-view="letter"] {
   display: none;
 }

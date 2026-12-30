@@ -3,7 +3,6 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@lanjut/ui/components/resizable";
-import type { ReactNode } from "react";
 import { useCodeView } from "@/hooks/use-editor-mode";
 import { EditorPreviewScroll } from "../editor-preview-scroll";
 import { EditorCodeDiscard } from "./editor-code-discard";
@@ -11,7 +10,7 @@ import { EditorCodePane } from "./editor-code-pane";
 import { EditorCodeToolbar } from "./editor-code-toolbar";
 
 /** No section form is mounted here, so the text is the only writer. */
-export function EditorCodeWorkspace(props: { children: ReactNode }) {
+export function EditorCodeWorkspace() {
   const view = useCodeView();
 
   return (
@@ -24,9 +23,7 @@ export function EditorCodeWorkspace(props: { children: ReactNode }) {
             <EditorCodePane />
           </div>
         )}
-        {view === "preview" && (
-          <EditorPreviewScroll>{props.children}</EditorPreviewScroll>
-        )}
+        {view === "preview" && <EditorPreviewScroll />}
         {view === "split" && (
           <ResizablePanelGroup style={{ overflow: "clip" }}>
             <ResizablePanel defaultSize="50%" minSize="30%">
@@ -36,7 +33,7 @@ export function EditorCodeWorkspace(props: { children: ReactNode }) {
             <ResizableHandle withHandle />
 
             <ResizablePanel minSize="30%">
-              <EditorPreviewScroll>{props.children}</EditorPreviewScroll>
+              <EditorPreviewScroll />
             </ResizablePanel>
           </ResizablePanelGroup>
         )}

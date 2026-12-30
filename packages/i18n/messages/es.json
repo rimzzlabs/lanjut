@@ -245,7 +245,7 @@
           },
           {
             "title": "Escribe una carta de presentación",
-            "description": "Cada CV tiene ahora sus propias cartas de presentación, a su lado en el editor. Una carta muestra siempre los datos de contacto, la plantilla, la fuente y los colores de su CV, también cuando los cambias. Empieza con un saludo y una despedida, y tú escribes el resto en la página o en el panel lateral. ¿Te postulas a otro sitio? Duplica la carta para otra empresa. Descarga la carta, el CV o ambos en PDF, Word o texto sin formato. También puedes empezar desde una de tus candidaturas, y tu copia de seguridad incluye tus cartas."
+            "description": "Cada CV tiene ahora sus propias cartas de presentación, en el mismo editor. Un menú al final de las pestañas te lleva de uno a otra. Una carta muestra siempre los datos de contacto, la plantilla, la fuente y los colores de su CV, también cuando los cambias. Empieza con un saludo y una despedida, y tú escribes el resto en la página o en el panel lateral. ¿Te postulas a otro sitio? Duplica la carta para otra empresa. Descarga la carta, el CV o ambos en PDF, Word o texto sin formato. También puedes empezar desde una de tus candidaturas, y tu copia de seguridad incluye tus cartas."
           },
           {
             "title": "Títulos de sección estándar",
@@ -2389,18 +2389,17 @@
   "letter": {
     "untitled": "Carta sin título",
     "saveFailed": "No se pudo guardar la carta. El almacenamiento puede estar lleno o bloqueado.",
-    "switch": {
-      "label": "CV o carta de presentación",
+    "title": "Carta de presentación",
+    "menu": {
+      "label": "Documento",
       "resume": "CV",
-      "letter": "Carta"
-    },
-    "new": {
-      "action": "Nueva carta",
-      "hint": "Empieza vacía, con un saludo y una despedida."
+      "add": "Añadir carta",
+      "new": "Nueva carta",
+      "failed": "No se pudieron cargar tus cartas. Actualiza la página para volver a intentarlo.",
+      "unreadable": "{count, plural, one {# carta sigue} other {# cartas siguen}} en este dispositivo, pero esta versión de Lanjut no puede {count, plural, one {abrirla} other {abrirlas}}. Actualiza la página para actualizar la app."
     },
     "duplicate": {
       "action": "Duplicar para otra empresa",
-      "hint": "Copia tu texto. El destinatario y el asunto empiezan de cero.",
       "done": "Copia lista para otra empresa",
       "check": "Lee tu texto: aún puede nombrar a {company}.",
       "checkAny": "Lee tu texto: aún puede nombrar a la empresa anterior."
@@ -2417,25 +2416,12 @@
       "closing": "Despedida",
       "signature": "Nombre al pie de la carta"
     },
-    "list": {
-      "title": "Cartas de presentación",
-      "emptyTitle": "Aún no hay cartas",
-      "emptyDescription": "Una carta de presentación le cuenta a una empresa por qué quieres este puesto y qué demuestra que puedes hacerlo. Es opcional, y toma los datos de contacto y el aspecto de este CV.",
-      "emptyAction": "Escribir una carta",
-      "errorTitle": "No se pudieron cargar tus cartas",
-      "errorDescription": "Este navegador no dio acceso a su almacenamiento. Actualiza la página para volver a intentarlo.",
-      "unreadableTitle": "Algunas cartas no se pudieron leer",
-      "unreadableDescription": "{count, plural, one {# carta sigue} other {# cartas siguen}} en este dispositivo, pero esta versión de Lanjut no puede {count, plural, one {abrirla} other {abrirlas}}. Actualiza la página para actualizar la app."
-    },
     "editor": {
       "title": "Editor de cartas",
       "description": "Edita el texto de tu carta y descárgala.",
-      "back": "Todas las cartas",
-      "all": "Todas las cartas ({count})",
-      "add": "Nueva",
-      "rename": "Cambiar nombre de la carta",
-      "pages": "{count} páginas. Una sola se lee mejor.",
-      "pagesShort": "{count} páginas",
+      "back": "Abrir el CV",
+      "pages": "{count, plural, one {# página} other {# páginas}}",
+      "pagesHint": "Una sola página se lee mejor.",
       "notFound": "Esta carta no está en este dispositivo",
       "notFoundHint": "Se eliminó o está guardada en otro navegador.",
       "today": "Hoy",
@@ -2449,7 +2435,7 @@
       "letter": "Carta",
       "letterHint": "Bastan tres o cuatro párrafos cortos.",
       "from": "Tus datos y el aspecto",
-      "fromHint": "Los datos de contacto, la plantilla, la fuente y los colores vienen de tu CV. Un cambio allí se ve en todas sus cartas.",
+      "fromHint": "Los datos de contacto, la plantilla, la fuente y los colores vienen de tu CV. Un cambio en Diseño o Estilo se ve en el CV y en todas sus cartas.",
       "editResume": "Editar el CV",
       "optional": "Opcional",
       "ideas": "Qué puede decir cada párrafo",

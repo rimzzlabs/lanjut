@@ -245,7 +245,7 @@
           },
           {
             "title": "Schreib ein Anschreiben",
-            "description": "Jeder Lebenslauf hat jetzt seine eigenen Anschreiben, direkt daneben im Editor. Ein Anschreiben zeigt immer Kontaktdaten, Vorlage, Schrift und Farben seines Lebenslaufs, auch wenn du sie später änderst. Es beginnt mit Anrede und Grußformel, den Rest schreibst du direkt auf der Seite oder im Seitenbereich. Du bewirbst dich noch woanders? Kopiere das Anschreiben für ein anderes Unternehmen. Lade das Anschreiben, den Lebenslauf oder beides als PDF, Word oder reinen Text herunter. Du kannst auch mit einer deiner Bewerbungen beginnen, und dein Backup enthält auch deine Anschreiben."
+            "description": "Jeder Lebenslauf hat jetzt seine eigenen Anschreiben, im selben Editor. Über ein Menü am Ende der Tabs wechselst du zwischen ihnen. Ein Anschreiben zeigt immer Kontaktdaten, Vorlage, Schrift und Farben seines Lebenslaufs, auch wenn du sie später änderst. Es beginnt mit Anrede und Grußformel, den Rest schreibst du direkt auf der Seite oder im Seitenbereich. Du bewirbst dich noch woanders? Kopiere das Anschreiben für ein anderes Unternehmen. Lade das Anschreiben, den Lebenslauf oder beides als PDF, Word oder reinen Text herunter. Du kannst auch mit einer deiner Bewerbungen beginnen, und dein Backup enthält auch deine Anschreiben."
           },
           {
             "title": "Einheitliche Abschnittsüberschriften",
@@ -2389,18 +2389,17 @@
   "letter": {
     "untitled": "Unbenanntes Anschreiben",
     "saveFailed": "Das Anschreiben konnte nicht gespeichert werden. Der Speicher ist vielleicht voll oder gesperrt.",
-    "switch": {
-      "label": "Lebenslauf oder Anschreiben",
+    "title": "Anschreiben",
+    "menu": {
+      "label": "Dokument",
       "resume": "Lebenslauf",
-      "letter": "Anschreiben"
-    },
-    "new": {
-      "action": "Neues Anschreiben",
-      "hint": "Beginnt leer, mit Anrede und Grußformel."
+      "add": "Anschreiben hinzufügen",
+      "new": "Neues Anschreiben",
+      "failed": "Deine Anschreiben konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
+      "unreadable": "{count, plural, one {# Anschreiben ist} other {# Anschreiben sind}} noch auf diesem Gerät, aber diese Version von Lanjut kann {count, plural, one {es} other {sie}} nicht öffnen. Lade die Seite neu, um die App zu aktualisieren."
     },
     "duplicate": {
       "action": "Für ein anderes Unternehmen kopieren",
-      "hint": "Übernimmt deinen Text. Empfänger und Betreff beginnen neu.",
       "done": "Kopie für ein anderes Unternehmen ist bereit",
       "check": "Lies deinen Text: Er kann noch {company} nennen.",
       "checkAny": "Lies deinen Text: Er kann noch das alte Unternehmen nennen."
@@ -2417,25 +2416,12 @@
       "closing": "Grußformel",
       "signature": "Name unter dem Brief"
     },
-    "list": {
-      "title": "Anschreiben",
-      "emptyTitle": "Noch keine Anschreiben",
-      "emptyDescription": "Ein Anschreiben erklärt einem Arbeitgeber, warum du diese Stelle willst und was zeigt, dass du sie kannst. Es ist optional und übernimmt Kontaktdaten und Aussehen von diesem Lebenslauf.",
-      "emptyAction": "Anschreiben verfassen",
-      "errorTitle": "Deine Anschreiben konnten nicht geladen werden",
-      "errorDescription": "Dieser Browser hat keinen Zugriff auf seinen Speicher gegeben. Lade die Seite neu, um es noch einmal zu versuchen.",
-      "unreadableTitle": "Einige Anschreiben konnten nicht gelesen werden",
-      "unreadableDescription": "{count, plural, one {# Anschreiben ist} other {# Anschreiben sind}} noch auf diesem Gerät, aber diese Version von Lanjut kann {count, plural, one {es} other {sie}} nicht öffnen. Lade die Seite neu, um die App zu aktualisieren."
-    },
     "editor": {
       "title": "Anschreiben bearbeiten",
       "description": "Bearbeite den Text deines Anschreibens und lade es herunter.",
-      "back": "Alle Anschreiben",
-      "all": "Alle Anschreiben ({count})",
-      "add": "Neu",
-      "rename": "Anschreiben umbenennen",
-      "pages": "{count} Seiten. Eine Seite liest sich leichter.",
-      "pagesShort": "{count} Seiten",
+      "back": "Lebenslauf öffnen",
+      "pages": "{count, plural, one {# Seite} other {# Seiten}}",
+      "pagesHint": "Eine Seite liest sich leichter.",
       "notFound": "Dieses Anschreiben ist nicht auf diesem Gerät",
       "notFoundHint": "Es wurde gelöscht oder ist in einem anderen Browser gespeichert.",
       "today": "Heute",
@@ -2449,7 +2435,7 @@
       "letter": "Anschreiben",
       "letterHint": "Drei oder vier kurze Absätze genügen.",
       "from": "Deine Angaben und das Aussehen",
-      "fromHint": "Kontaktdaten, Vorlage, Schrift und Farben kommen aus deinem Lebenslauf. Eine Änderung dort zeigt sich in allen seinen Anschreiben.",
+      "fromHint": "Kontaktdaten, Vorlage, Schrift und Farben kommen aus deinem Lebenslauf. Eine Änderung unter „Layout“ oder „Stil“ zeigt sich im Lebenslauf und in allen seinen Anschreiben.",
       "editResume": "Lebenslauf bearbeiten",
       "optional": "Optional",
       "ideas": "Was jeder Absatz sagen kann",

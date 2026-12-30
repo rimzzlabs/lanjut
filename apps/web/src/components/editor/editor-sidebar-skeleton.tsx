@@ -1,28 +1,22 @@
 import { Skeleton } from "@lanjut/ui/components/skeleton";
 import { cn } from "@lanjut/ui/lib/utils";
 import type { ReactNode } from "react";
-import type { EditorTab } from "@/lib/store";
 
-const TAB_WIDTHS: Record<EditorTab, string> = {
-  content: "w-14",
-  layout: "w-12",
-  styling: "w-12",
-  document: "w-17",
-};
+const TAB_LABELS = [
+  { id: "content", width: "w-14" },
+  { id: "layout", width: "w-12" },
+  { id: "styling", width: "w-12" },
+  { id: "document", width: "w-17" },
+];
 
-interface EditorSidebarSkeletonProps {
-  tabs: ReadonlyArray<EditorTab>;
-  children?: ReactNode;
-}
-
-/** The tabs of a side panel, over what its first one holds. */
-export function EditorSidebarSkeleton(props: EditorSidebarSkeletonProps) {
+/** The side panel's tabs, over what the first one holds. */
+export function EditorSidebarSkeleton(props: { children: ReactNode }) {
   return (
     <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
       <div className="flex h-10 items-center border-b">
-        {props.tabs.map((tab) => (
-          <div key={tab} className="flex flex-1 justify-center">
-            <Skeleton className={cn("h-4", TAB_WIDTHS[tab])} />
+        {TAB_LABELS.map((tab) => (
+          <div key={tab.id} className="flex flex-1 justify-center">
+            <Skeleton className={cn("h-4", tab.width)} />
           </div>
         ))}
       </div>

@@ -16,6 +16,7 @@ import { RichTextField } from "@/components/editor/rich-text/rich-text-field";
 import { useOpenDocument } from "@/hooks/use-open-document";
 import { useOpenLetter } from "@/hooks/use-open-letter";
 import { Link } from "@/i18n/navigation";
+import { LETTER_START_ID } from "@/lib/letter-start";
 import { editorHref } from "@/lib/routes";
 import { LetterDateField } from "./letter-date-field";
 import { LetterTextField } from "./letter-text-field";
@@ -37,6 +38,7 @@ export function LetterFields() {
           {RECIPIENT_FIELDS.map((field) => (
             <LetterTextField
               key={field}
+              id={field === "name" ? LETTER_START_ID : undefined}
               address={{ kind: "recipient", field }}
               label={tf(RECIPIENT_LABELS[field])}
             />

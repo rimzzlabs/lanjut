@@ -23,12 +23,24 @@ function useOpened(document: OpenDocument): OpenedDocument {
   return { id, status };
 }
 
+interface AddressedStage {
+  stage: DocumentStage;
+  /** What is on screen. A held document stays until the next one is there. */
+  kind: OpenDocument["kind"];
+}
+
 /** Works the stage out, for the one component that provides it. */
-export function useAddressedStage(address: DocumentRef): DocumentStage {
+export function useAddressedStage(address: DocumentRef): AddressedStage {
   const resume = useOpened(RESUME_DOCUMENT);
   const letter = useOpened(LETTER_DOCUMENT);
-  const [shown, setShown] = useState(false);
-  const stage = editorStage({ address, resume, letter, shown });
-  if (stage === "ready" && !shown) setShown(true);
-  return stage;
+  const [shown, setShown] = useState<OpenDocument["kind"] | null>(null);
+  const named = address.letters ? "letter" : "resume";
+  const stage = editorStage({
+    address,
+    resume,
+    letter,
+    shown: shown !== null,
+  });
+  if (stage === "ready" && shown !== named) setShown(named);
+  return { stage, kind: stage === "held" && shown ? shown : named };
 }

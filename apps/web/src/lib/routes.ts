@@ -1,7 +1,8 @@
 /**
  * The workspace. `/workspace` is the résumé library and `/workspace/<id>` opens
- * that résumé in the editor. Its cover letters live under it: the list is
- * `/workspace/<id>/letter`, and one letter is `/workspace/<id>/letter/<id>`. The
+ * that résumé in the editor. One of its cover letters is
+ * `/workspace/<id>/letter/<id>`, and with no letter id the address goes on to
+ * the most recent one (`lettersLanding`). The
  * one workspace page serves them all; the client reads the ids from the path.
  */
 export const WORKSPACE_PATHNAME = "/workspace";
@@ -73,8 +74,8 @@ export function editorHref(id: string): EditorHref {
   return `${WORKSPACE_PATHNAME}/${encodeURIComponent(id)}`;
 }
 
-/** Builds the address of the cover letters of a résumé. */
-export function lettersHref(resumeId: string): LettersHref {
+/** Builds the address that leads to the most recent letter of a résumé. */
+function lettersHref(resumeId: string): LettersHref {
   return `${editorHref(resumeId)}/letter`;
 }
 

@@ -59,7 +59,7 @@ editorial
   skeleton of the page, so the page reads the same before and after the script runs.
   `/workspace`,
   `/workspace/<id>`, and the cover letters under it are one file with a static shell for
-  each, and the head script shows
+  each of the three, and the head script shows
   the one for the address. A saved collapsed sidebar is the icon rail from the first
   paint.
   The library loads on the block it had on the last visit, the résumé collection or
@@ -188,21 +188,25 @@ editorial
   tokens of each theme, System split diagonally), Language, Animation, and Developer
   mode. The Settings popover of the
   sidebar repeats Dark theme and Language as shortcuts.
-- The cover letters of a résumé live in its editor. At the end of the tab strip, two links in
-  the shape of the segmented control go between Resume and Cover letter
-  (`EditorDocumentSwitch`). Below `sm` they show their icons only. With one letter, the
-  switch opens it. With more, it opens the list (`/workspace/<id>/letter`): the grid of the
-  résumé library on the desk color, the newest first, each letter named by its own name or
-  its company, and New cover letter. With none, an empty state says what a letter is for,
-  that it is optional, and has one action.
-- The letter editor (`/workspace/<id>/letter/<letterId>`) is the résumé editor with other
-  content: the same tabs, desk, floating bar (undo and redo only), and Edit button below
-  `xl`. The side panel has two tabs, Content and Document, because the look is the résumé's.
-  A 48px bar on `card` joins the active tab, as the code toolbar does. It holds All letters
-  (with two or more), the name, whose icon shows the save state and which opens the rename
-  dialog, a quiet note when the letter goes past one page, a menu (rename, download, delete),
-  and New. New opens two choices, each with a line that says what it does: New cover letter,
-  and Duplicate for another company.
+- The cover letters of a résumé live in its editor, and the frame is the same for all of them:
+  the tab strip, the desk, the floating bar, and the side panel keep their places and their
+  sizes. Only the paper and the content of the panel change. No page lists the letters.
+- At the end of the tab strip, right after the tabs' own column, a quiet menu names the
+  document on screen: "Resume" or the letter (`DocumentMenu`). The trigger is muted text with
+  a small caret, in the shade of the "+" button: no border, no fill at rest, no document icon.
+  It keeps the room of the longest name, up to 12rem (7rem below `sm`), and cuts a longer
+  one. For a finger its target is 44px tall. The menu lists Resume, then the letters with the
+  newest first, with a check on the current one. After a rule: New cover letter, and on a
+  letter also Duplicate for another company, Rename, and Delete. With no letter, the text
+  button "Add cover letter" stands in its place, and one click opens a new letter with the
+  focus in the first field of the recipient.
+- A letter (`/workspace/<id>/letter/<letterId>`) has the four tabs of the résumé in the same
+  order. Content holds its text, and Document its downloads. Layout and Styling are the ones
+  of the résumé, and a change there shows in both. Two sliders that a letter does not print
+  (between sections, section titles) are disabled, and so is the section order.
+  - The floating bar has the width that it has on the résumé. In the place of the readiness
+    it says how many pages the letter has. Past one page, that is a button with a short note.
+  - The tab of the résumé shows the save state of the letter too.
   - The header of the page cannot be edited here. The Content tab says that it comes from the
     résumé, with a button that opens the résumé.
   - The Document tab downloads the letter, the résumé, or both. Both makes two files of one

@@ -7,7 +7,6 @@ import {
   TabsTrigger,
 } from "@lanjut/ui/components/tabs";
 import { cn } from "@lanjut/ui/lib/utils";
-import { A } from "@mobily/ts-belt";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import { useOpenDocument } from "@/hooks/use-open-document";
@@ -33,32 +32,30 @@ const TABS = [
  */
 const PANEL_TAB = "min-w-fit flex-1 px-1";
 
-interface EditorTabPanel {
+export interface EditorTabPanel {
   body: ReactNode;
   /** Stands in on a slow load. */
   skeleton?: ReactNode;
   /** Names the panel for a screen reader. */
   heading?: string;
+  /** The tab is about the résumé, also while a letter of it is open. */
+  ofResume?: boolean;
 }
 
 interface EditorTabsProps {
-  /** What each tab holds. A document leaves out a tab that it does not need. */
-  panels: Partial<Record<EditorTab, EditorTabPanel>> & {
-    content: EditorTabPanel;
-  };
+  /** What each tab holds. Every document has all of them, so none moves. */
+  panels: Record<EditorTab, EditorTabPanel>;
   /** A message that belongs to every tab. */
   notice?: ReactNode;
   className?: string;
 }
 
-/** The side panel of one document: its tabs, and what each one holds. */
+/** The tabs of the side panel, and what each one holds for the open document. */
 export function EditorTabs(props: EditorTabsProps) {
   const { panels } = props;
   const t = useTranslations("editor.chrome");
-  const { store } = useOpenDocument();
+  const { kind, store } = useOpenDocument();
   const activeTab = useEditorChromeStore((state) => state.activeTab);
-  const tab = panels[activeTab] ? activeTab : "content";
-  const tabs = A.filter(TABS, (item) => panels[item.value] !== undefined);
   const setActiveTab = useEditorChromeStore((state) => state.setActiveTab);
 
   const onTabChange = (next: string) => {
@@ -74,7 +71,7 @@ export function EditorTabs(props: EditorTabsProps) {
     // the tour, which drags the tabs out of sight. The tabs are the first row,
     // so they line up with the résumé tabs with and without the notice.
     <Tabs
-      value={tab}
+      value={activeTab}
       onValueChange={onTabChange}
       className={cn(
         "grid h-full grid-rows-[auto_auto_minmax(0,1fr)] gap-0",
@@ -82,7 +79,7 @@ export function EditorTabs(props: EditorTabsProps) {
       )}
     >
       <TabsList id="tour-editor-tabs" variant="slide">
-        {tabs.map((item) => (
+        {TABS.map((item) => (
           <TabsTrigger
             key={item.value}
             value={item.value}
@@ -101,14 +98,21 @@ export function EditorTabs(props: EditorTabsProps) {
         {props.notice && <EditorPanelBody>{props.notice}</EditorPanelBody>}
       </div>
 
-      {tabs.map((item) => {
+      {TABS.map((item) => {
         const panel = panels[item.value];
-        if (!panel) return null;
         return (
           <TabsContent key={item.value} value={item.value}>
-            <ScrollArea id={item.areaId} className="h-full">
+            {/* The key starts a letter at its top after a scrolled résumé. */}
+            <ScrollArea
+              key={panel.ofResume ? "resume" : kind}
+              id={item.areaId}
+              className="h-full"
+            >
               {panel.heading && <h3 className="sr-only">{panel.heading}</h3>}
-              <EditorPanelBody skeleton={panel.skeleton}>
+              <EditorPanelBody
+                skeleton={panel.skeleton}
+                ofResume={panel.ofResume}
+              >
                 {panel.body}
               </EditorPanelBody>
             </ScrollArea>

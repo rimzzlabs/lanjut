@@ -3,7 +3,8 @@ import { conflictOf } from "@/components/editor/editor-conflict-notice";
 import { ConflictDialog } from "@/components/shared/conflict-dialog";
 import { useLetterName } from "@/hooks/use-letter-name";
 import { useRouter } from "@/i18n/navigation";
-import { letterHref, lettersHref } from "@/lib/routes";
+import { letterAfter, letterOrResumeHref } from "@/lib/letter-address";
+import { letterHref } from "@/lib/routes";
 import { useLetterStore, useSaveStatusStore } from "@/lib/store";
 import {
   closeOpenLetter,
@@ -43,10 +44,11 @@ export function LetterConflictNotice() {
   }
 
   async function close() {
-    const { open } = useLetterStore.getState();
+    const { open, index } = useLetterStore.getState();
     if (!open) return;
+    const next = letterAfter(index, open);
     closeOpenLetter();
-    await router.replace(lettersHref(open.resumeId));
+    await router.replace(letterOrResumeHref(next, open.resumeId));
   }
 
   return (

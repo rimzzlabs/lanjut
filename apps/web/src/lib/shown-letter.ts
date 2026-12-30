@@ -1,4 +1,10 @@
-let shown: string | null = null;
+interface ShownLetter {
+  id: string;
+  /** When it came on screen, in milliseconds. */
+  since: number;
+}
+
+let shown: ShownLetter | null = null;
 
 /**
  * The cover letter on screen in this window. It has no edit lock of its own,
@@ -6,12 +12,18 @@ let shown: string | null = null;
  * view closes.
  */
 export function showLetter(id: string): () => void {
-  shown = id;
+  const current = { id, since: Date.now() };
+  shown = current;
   return () => {
-    if (shown === id) shown = null;
+    if (shown === current) shown = null;
   };
 }
 
 export function isLetterShown(id: string): boolean {
-  return shown === id;
+  return shown?.id === id;
+}
+
+/** Since when this letter is on screen. Never, when it is not. */
+export function letterShownSince(id: string): number {
+  return shown?.id === id ? shown.since : Number.POSITIVE_INFINITY;
 }

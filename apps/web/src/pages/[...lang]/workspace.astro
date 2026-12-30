@@ -7,7 +7,7 @@ import {
 import { getTranslator } from "@lanjut/i18n/translator";
 import PlatformAppPage from "@/components/platform/platform-app-page.astro";
 import RootLayout from "@/components/shared/root-layout.astro";
-import { editorHref, letterHref, lettersHref } from "@/lib/routes";
+import { editorHref, letterHref } from "@/lib/routes";
 
 export function getStaticPaths() {
   return localeStaticPaths();
@@ -24,7 +24,6 @@ const t = getTranslator(locale, "meta");
 // This file answers the library, every `/workspace/<id>`, and the cover letters
 // under it, so it holds a static shell for each. Any id gives the same shell.
 const documentPathname = localizePath(editorHref("_"), locale);
-const lettersPathname = localizePath(lettersHref("_"), locale);
 const letterPathname = localizePath(
   letterHref({ id: "_", resumeId: "_" }),
   locale,
@@ -42,7 +41,6 @@ const letterPathname = localizePath(
     shells={[
       { pathname, view: "library" },
       { pathname: documentPathname, view: "editor" },
-      { pathname: lettersPathname, view: "letters" },
       { pathname: letterPathname, view: "letter" },
     ]}
   />

@@ -59,10 +59,20 @@ describe("editorStage", () => {
     expect(editorStage({ ...params, letter })).toBe("ready");
   });
 
-  it("follows the résumé in the list of letters", () => {
-    const params = { address: at(), letter: gone, shown: true };
-    expect(editorStage({ ...params, resume })).toBe("ready");
-    expect(editorStage({ ...params, resume: gone })).toBe("missing");
+  it("keeps the document on screen while a slow letter loads", () => {
+    const letter = { id: "k", status: "loading" } as const;
+    const params = { address: at("l"), resume, letter };
+    expect(editorStage({ ...params, shown: true })).toBe("held");
+    expect(editorStage({ ...params, shown: false })).toBe("loading");
+  });
+
+  it("waits on the address that names no letter", () => {
+    const params = { address: at(), resume, letter: gone };
+    expect(editorStage({ ...params, shown: true })).toBe("held");
+    expect(editorStage({ ...params, shown: false })).toBe("loading");
+    expect(editorStage({ ...params, resume: gone, shown: true })).toBe(
+      "missing",
+    );
   });
 
   it("says that a letter of a missing résumé is missing", () => {

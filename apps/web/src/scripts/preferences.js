@@ -72,13 +72,13 @@
   }
 
   // One file answers /workspace, /workspace/<id>, and the cover letters under
-  // it: /workspace/<id>/letter and /workspace/<id>/letter/<id>. It holds a static
-  // shell for each, and globals.css shows the one for this address.
+  // it. It holds a static shell for each, and globals.css shows the one for this
+  // address. /workspace/<id>/letter leads to a letter, so it shows that shell.
   const address =
     /\/workspace(\/[^/]+)?(\/letter)?(\/[^/]+)?\/?$/.exec(
       window.location.pathname,
     ) ?? [];
-  const views = ["library", "editor", "letters", "letter"];
+  const views = ["library", "editor", "letter", "letter"];
   root.dataset.workspace = views[address.slice(1).filter(Boolean).length];
 
   // The template page opens on the gallery, and on a preview once a preset is

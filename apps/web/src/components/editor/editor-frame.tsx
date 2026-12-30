@@ -20,8 +20,6 @@ interface EditorFrameProps {
   missing: ReactNode;
   /** The side panel, from xl. Left out when the document has no panel now. */
   panel?: ReactNode;
-  /** A document is on screen that the undo keys can change. */
-  editing: boolean;
   children: ReactNode;
 }
 
@@ -62,7 +60,7 @@ export function EditorFrame(props: EditorFrameProps) {
   // a tour's scrollIntoView would shift the whole editor out of place.
   return (
     <div className="h-full min-h-0 overflow-clip">
-      {stage === "ready" && props.editing && <EditorUndoShortcuts />}
+      {stage === "ready" && <EditorUndoShortcuts />}
       {!isDesktop && column}
       {isDesktop && (
         <ResizablePanelGroup style={{ overflow: "clip" }}>

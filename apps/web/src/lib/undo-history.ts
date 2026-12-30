@@ -18,6 +18,9 @@ const UNDO_GROUP_MS = 600;
 export interface UndoHistory<T = Resume> {
   past: ReadonlyArray<T>;
   future: ReadonlyArray<T>;
+  /** When each step was made, in the order of `past` and of `future`. */
+  pastAt: ReadonlyArray<number>;
+  futureAt: ReadonlyArray<number>;
   groupUntil: number;
 }
 
@@ -25,6 +28,8 @@ export interface UndoHistory<T = Resume> {
 export const NO_STEPS: UndoHistory<never> = {
   past: [],
   future: [],
+  pastAt: [],
+  futureAt: [],
   groupUntil: 0,
 };
 
@@ -36,11 +41,18 @@ export function recordEdit<T>(
   current: T,
   now: number,
 ): UndoHistory<T> {
-  const past =
-    now > history.groupUntil
-      ? A.sliceToEnd(A.append(history.past, current), -UNDO_LIMIT)
-      : history.past;
-  return { past, future: [], groupUntil: now + UNDO_GROUP_MS };
+  const joined = {
+    ...history,
+    future: [],
+    futureAt: [],
+    groupUntil: now + UNDO_GROUP_MS,
+  };
+  if (now <= history.groupUntil) return joined;
+  return {
+    ...joined,
+    past: A.sliceToEnd(A.append(history.past, current), -UNDO_LIMIT),
+    pastAt: A.sliceToEnd(A.append(history.pastAt, now), -UNDO_LIMIT),
+  };
 }
 
 /**
@@ -59,7 +71,8 @@ export function dropStepsSince<T extends object>(
       (index) => A.slice(history.past, 0, index + 1),
     ),
   );
-  return { past, future: [], groupUntil: 0 };
+  const pastAt = A.slice(history.pastAt, 0, A.length(past));
+  return { past, pastAt, future: [], futureAt: [], groupUntil: 0 };
 }
 
 interface HistoryStep<T> {
@@ -76,6 +89,8 @@ export function undoStep<T extends object>(
     history: {
       past: A.initOrEmpty(history.past),
       future: A.append(history.future, current),
+      pastAt: A.initOrEmpty(history.pastAt),
+      futureAt: A.concat(history.futureAt, A.sliceToEnd(history.pastAt, -1)),
       groupUntil: 0,
     },
   }));
@@ -90,9 +105,36 @@ export function redoStep<T extends object>(
     history: {
       past: A.append(history.past, current),
       future: A.initOrEmpty(history.future),
+      pastAt: A.concat(history.pastAt, A.sliceToEnd(history.futureAt, -1)),
+      futureAt: A.initOrEmpty(history.futureAt),
       groupUntil: 0,
     },
   }));
+}
+
+/** One step back, or one step forward again. */
+export type StepKind = "undo" | "redo";
+
+type StepTimes = Pick<UndoHistory, "pastAt" | "futureAt">;
+
+/**
+ * Which of two histories the next step belongs to, when one screen edits two
+ * documents. Undo takes the last edit back first, and redo starts with the
+ * first one that was undone. Steps of `other` from before `since` do not count.
+ */
+export function stepOwner(
+  kind: StepKind,
+  histories: { own: StepTimes; other: StepTimes; since: number },
+): "own" | "other" | null {
+  const { own, other, since } = histories;
+  const timeOf = (times: StepTimes) =>
+    A.last(kind === "undo" ? times.pastAt : times.futureAt);
+  const ownAt = timeOf(own);
+  const otherAt = O.filter(timeOf(other), (at) => at >= since);
+  if (O.isNone(otherAt)) return O.isNone(ownAt) ? null : "own";
+  if (O.isNone(ownAt)) return "other";
+  const ownFirst = kind === "undo" ? ownAt >= otherAt : ownAt <= otherAt;
+  return ownFirst ? "own" : "other";
 }
 
 export function mapHistory<T>(

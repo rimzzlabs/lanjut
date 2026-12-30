@@ -1,6 +1,6 @@
 import type { LetterIndexEntry } from "@lanjut/resume/letter/letter";
-import { A } from "@mobily/ts-belt";
 import { useEffect, useMemo } from "react";
+import { lettersOf } from "@/lib/letter-address";
 import { useLetterStore } from "@/lib/store";
 
 /**
@@ -23,7 +23,7 @@ export function useResumeLetters(
   const index = useLetterStore((state) => state.index);
 
   return useMemo(
-    () => A.filter(index, (entry) => entry.resumeId === resumeId),
+    () => (resumeId === undefined ? [] : lettersOf(index, resumeId)),
     [index, resumeId],
   );
 }

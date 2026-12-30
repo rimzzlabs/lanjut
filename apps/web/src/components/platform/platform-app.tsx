@@ -9,7 +9,7 @@ import {
 import { useTranslations } from "use-intl";
 import { Redirect, Route, Switch } from "wouter";
 import { EditorWorkspaceSkeleton } from "@/components/editor/editor-workspace-skeleton";
-import { LetterSkeleton } from "@/components/letter/letter-skeleton";
+import { LetterFieldsSkeleton } from "@/components/letter/editor/letter-fields-skeleton";
 import { PlatformAppRouter } from "@/components/platform/platform-app-router";
 import { PlatformProfilesSkeleton } from "@/components/platform/platform-profiles-skeleton";
 import { PlatformShell } from "@/components/platform/platform-shell";
@@ -65,7 +65,7 @@ type AppPage = WorkspaceView | "templates" | "profiles" | "tracker";
 const PAGE_TITLE_KEYS: Record<AppPage, string> = {
   library: "meta.editorTitle",
   editor: "editor.chrome.editorTitle",
-  letter: "letter.list.title",
+  letter: "letter.title",
   templates: "meta.templateTitle",
   profiles: "profile.profiles",
   tracker: "tracker.title",
@@ -76,7 +76,7 @@ const PAGE_TITLE_KEYS: Record<AppPage, string> = {
 const PAGE_SKELETONS: Record<AppPage, ReactNode> = {
   library: <PlatformWorkspaceSkeleton />,
   editor: <EditorWorkspaceSkeleton />,
-  letter: <LetterSkeleton />,
+  letter: <EditorWorkspaceSkeleton content={<LetterFieldsSkeleton />} />,
   templates: <PlatformTemplatesSkeleton />,
   profiles: <PlatformProfilesSkeleton />,
   tracker: <TrackerSkeleton />,

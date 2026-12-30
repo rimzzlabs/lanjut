@@ -23,7 +23,6 @@ export function PlatformNavbarBreadcrumb() {
   const t = useTranslations("platform.breadcrumb");
   const tp = useTranslations("profile");
   const tt = useTranslations("tracker");
-  const tl = useTranslations("letter.list");
   const atTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
   const atProfiles = S.startsWith(pathname, PROFILE_PATHNAME);
   const atTracker = S.startsWith(pathname, TRACKER_PATHNAME);
@@ -46,9 +45,7 @@ export function PlatformNavbarBreadcrumb() {
             <BreadcrumbSeparator />
 
             <BreadcrumbItem>
-              <BreadcrumbPage>
-                {address.letters ? tl("title") : t("editor")}
-              </BreadcrumbPage>
+              <BreadcrumbPage>{t("editor")}</BreadcrumbPage>
             </BreadcrumbItem>
           </>
         )}

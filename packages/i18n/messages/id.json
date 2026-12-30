@@ -245,7 +245,7 @@
           },
           {
             "title": "Tulis surat lamaran",
-            "description": "Tiap CV sekarang punya surat lamarannya sendiri, tepat di sebelahnya di editor. Surat selalu memakai kontak, templat, font, dan warna CV-nya, juga setelah kamu mengubahnya. Suratnya mulai dengan salam pembuka dan penutup, sisanya kamu yang tulis, di halaman atau di panel samping. Mau melamar ke tempat lain? Duplikat suratnya untuk perusahaan lain. Unduh suratnya, CV-nya, atau keduanya sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
+            "description": "Tiap CV sekarang punya surat lamarannya sendiri, di editor yang sama. Menu di ujung tab bikin kamu gampang pindah dari satu ke yang lain. Surat selalu memakai kontak, templat, font, dan warna CV-nya, juga setelah kamu mengubahnya. Suratnya mulai dengan salam pembuka dan penutup, sisanya kamu yang tulis, di halaman atau di panel samping. Mau melamar ke tempat lain? Duplikat suratnya untuk perusahaan lain. Unduh suratnya, CV-nya, atau keduanya sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
           },
           {
             "title": "Judul bagian standar",
@@ -2389,18 +2389,17 @@
   "letter": {
     "untitled": "Surat lamaran tanpa judul",
     "saveFailed": "Surat lamaran gagal disimpan. Penyimpanan bisa penuh atau diblokir.",
-    "switch": {
-      "label": "CV atau surat lamaran",
+    "title": "Surat lamaran",
+    "menu": {
+      "label": "Dokumen",
       "resume": "CV",
-      "letter": "Surat lamaran"
-    },
-    "new": {
-      "action": "Surat lamaran baru",
-      "hint": "Mulai kosong, dengan salam pembuka dan penutup."
+      "add": "Tambah surat lamaran",
+      "new": "Surat lamaran baru",
+      "failed": "Surat lamaranmu gagal dimuat. Segarkan halaman untuk coba lagi.",
+      "unreadable": "{count} surat lamaran masih ada di perangkat ini, tapi versi Lanjut ini nggak bisa membukanya. Segarkan halaman untuk memperbarui aplikasinya."
     },
     "duplicate": {
       "action": "Duplikat untuk perusahaan lain",
-      "hint": "Menyalin teksmu. Penerima dan perihalnya mulai dari awal.",
       "done": "Salinan untuk perusahaan lain sudah siap",
       "check": "Baca lagi teksmu: bisa jadi masih menyebut {company}.",
       "checkAny": "Baca lagi teksmu: bisa jadi masih menyebut perusahaan lama."
@@ -2417,25 +2416,12 @@
       "closing": "Salam penutup",
       "signature": "Nama di bawah surat"
     },
-    "list": {
-      "title": "Surat lamaran",
-      "emptyTitle": "Belum ada surat lamaran",
-      "emptyDescription": "Surat lamaran menjelaskan ke satu perusahaan kenapa kamu mau pekerjaan ini dan apa buktinya kamu mampu. Sifatnya opsional, dan kontak serta tampilannya ikut CV ini.",
-      "emptyAction": "Tulis surat lamaran",
-      "errorTitle": "Surat lamaranmu gagal dimuat",
-      "errorDescription": "Browser ini nggak memberi akses ke penyimpanannya. Segarkan halaman untuk coba lagi.",
-      "unreadableTitle": "Beberapa surat lamaran nggak bisa dibaca",
-      "unreadableDescription": "{count} surat lamaran masih ada di perangkat ini, tapi versi Lanjut ini nggak bisa membukanya. Segarkan halaman untuk memperbarui aplikasinya."
-    },
     "editor": {
       "title": "Editor surat lamaran",
       "description": "Edit isi surat lamaranmu, lalu unduh.",
-      "back": "Semua surat lamaran",
-      "all": "Semua surat ({count})",
-      "add": "Baru",
-      "rename": "Ganti nama surat lamaran",
-      "pages": "{count} halaman. Satu halaman lebih enak dibaca.",
-      "pagesShort": "{count} halaman",
+      "back": "Buka CV",
+      "pages": "{count} halaman",
+      "pagesHint": "Satu halaman lebih enak dibaca.",
       "notFound": "Surat lamaran ini nggak ada di perangkat ini",
       "notFoundHint": "Mungkin sudah dihapus, atau tersimpan di browser lain.",
       "today": "Hari ini",
@@ -2449,7 +2435,7 @@
       "letter": "Surat",
       "letterHint": "Tiga atau empat paragraf pendek sudah cukup.",
       "from": "Datamu dan tampilannya",
-      "fromHint": "Kontak, templat, font, dan warnanya ikut CV-mu. Kalau kamu ubah di sana, semua suratnya ikut berubah.",
+      "fromHint": "Kontak, templat, font, dan warnanya ikut CV-mu. Kalau kamu ubah di Tata Letak atau Gaya, CV dan semua suratnya ikut berubah.",
       "editResume": "Edit CV",
       "optional": "Opsional",
       "ideas": "Isi tiap paragraf",

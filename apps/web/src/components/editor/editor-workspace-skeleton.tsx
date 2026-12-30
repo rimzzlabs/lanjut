@@ -14,50 +14,32 @@ import { ResumeTabStrip } from "./resume-tabs/resume-tab-strip";
 /**
  * The editor while its code loads. `EditorPanels` shows the same strip, blank
  * sheet, floating bar, and section rows while it reads the résumé, so the two
- * hand over without a jump.
+ * hand over without a jump. A cover letter has the same frame, over its own
+ * fields. The side panel shows from the `xl` breakpoint, as
+ * `MEDIA_XL` sets it, at the width `EditorSidebar` opens with; below it, the
+ * Edit button that opens the sheet.
  */
-export function EditorWorkspaceSkeleton() {
-  return (
-    <EditorFrameSkeleton
-      strip={<ResumeTabStrip surface="desk" />}
-      bar={
-        <>
-          <EditorReadinessSkeleton />
-          <EditorIconButtonSkeleton />
-          <EditorIconButtonSkeleton />
-          <Separator orientation="vertical" className="mx-1 h-4 self-center" />
-          <EditorIconButtonSkeleton />
-        </>
-      }
-      panel={
-        <EditorSidebarSkeleton
-          tabs={["content", "layout", "styling", "document"]}
-        >
-          <EditorSectionListSkeleton />
-        </EditorSidebarSkeleton>
-      }
-    />
-  );
-}
-
-/**
- * The editor of either document while it loads. The side panel shows from the
- * `xl` breakpoint, as `MEDIA_XL` sets it, at the width `EditorSidebar` opens
- * with; below it, the Edit button that opens the sheet.
- */
-export function EditorFrameSkeleton(props: {
-  strip: ReactNode;
-  bar: ReactNode;
-  panel: ReactNode;
+export function EditorWorkspaceSkeleton(props: {
+  /** What the Content tab shows. The default is the section rows of a résumé. */
+  content?: ReactNode;
 }) {
   return (
     <div className="flex h-full min-h-0 overflow-clip">
       <div className="flex min-w-0 flex-1 flex-col">
-        {props.strip}
+        <ResumeTabStrip surface="desk" />
         <div className="relative min-h-0 flex-1 overflow-clip bg-muted px-6 pt-10">
           <EditorPreviewSkeleton />
           <EditorDock>
-            <EditorFloatingBar>{props.bar}</EditorFloatingBar>
+            <EditorFloatingBar>
+              <EditorReadinessSkeleton />
+              <EditorIconButtonSkeleton />
+              <EditorIconButtonSkeleton />
+              <Separator
+                orientation="vertical"
+                className="mx-1 h-4 self-center"
+              />
+              <EditorIconButtonSkeleton />
+            </EditorFloatingBar>
             <Skeleton className="col-start-3 h-10 w-17 justify-self-end bg-foreground/10 xl:hidden" />
           </EditorDock>
         </div>
@@ -68,7 +50,9 @@ export function EditorFrameSkeleton(props: {
       </div>
 
       <div className="hidden w-[clamp(22rem,29vw,28rem)] shrink-0 xl:block">
-        {props.panel}
+        <EditorSidebarSkeleton>
+          {props.content ?? <EditorSectionListSkeleton />}
+        </EditorSidebarSkeleton>
       </div>
     </div>
   );

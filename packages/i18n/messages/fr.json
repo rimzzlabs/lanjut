@@ -245,7 +245,7 @@
           },
           {
             "title": "Écrivez une lettre de motivation",
-            "description": "Chaque CV a maintenant ses propres lettres de motivation, juste à côté dans l’éditeur. Une lettre affiche toujours les coordonnées, le modèle, la police et les couleurs de son CV, même quand vous les modifiez. Elle commence avec une formule d’appel et une formule de politesse, et vous écrivez le reste sur la page ou dans le panneau latéral. Vous postulez ailleurs ? Dupliquez la lettre pour une autre entreprise. Téléchargez la lettre, le CV ou les deux en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
+            "description": "Chaque CV a maintenant ses propres lettres de motivation, dans le même éditeur. Un menu à la fin des onglets vous mène de l’un à l’autre. Une lettre affiche toujours les coordonnées, le modèle, la police et les couleurs de son CV, même quand vous les modifiez. Elle commence avec une formule d’appel et une formule de politesse, et vous écrivez le reste sur la page ou dans le panneau latéral. Vous postulez ailleurs ? Dupliquez la lettre pour une autre entreprise. Téléchargez la lettre, le CV ou les deux en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
           },
           {
             "title": "Des titres de section standard",
@@ -2389,18 +2389,17 @@
   "letter": {
     "untitled": "Lettre sans titre",
     "saveFailed": "La lettre n’a pas pu être enregistrée. Le stockage est peut-être plein ou bloqué.",
-    "switch": {
-      "label": "CV ou lettre de motivation",
+    "title": "Lettre de motivation",
+    "menu": {
+      "label": "Document",
       "resume": "CV",
-      "letter": "Lettre"
-    },
-    "new": {
-      "action": "Nouvelle lettre",
-      "hint": "Vide au départ, avec une formule d’appel et une formule de politesse."
+      "add": "Ajouter une lettre",
+      "new": "Nouvelle lettre",
+      "failed": "Vos lettres n’ont pas pu être chargées. Actualisez la page pour réessayer.",
+      "unreadable": "{count, plural, one {# lettre est toujours} other {# lettres sont toujours}} sur cet appareil, mais cette version de Lanjut ne peut pas {count, plural, one {l’ouvrir} other {les ouvrir}}. Actualisez la page pour mettre l’app à jour."
     },
     "duplicate": {
       "action": "Dupliquer pour une autre entreprise",
-      "hint": "Reprend votre texte. Le destinataire et l’objet repartent de zéro.",
       "done": "Copie prête pour une autre entreprise",
       "check": "Relisez votre texte : il peut encore citer {company}.",
       "checkAny": "Relisez votre texte : il peut encore citer l’ancienne entreprise."
@@ -2417,25 +2416,12 @@
       "closing": "Formule de politesse",
       "signature": "Nom sous la lettre"
     },
-    "list": {
-      "title": "Lettres de motivation",
-      "emptyTitle": "Aucune lettre pour l’instant",
-      "emptyDescription": "Une lettre de motivation explique à un employeur pourquoi vous voulez ce poste et ce qui montre que vous en êtes capable. Elle est facultative, et elle reprend les coordonnées et l’apparence de ce CV.",
-      "emptyAction": "Écrire une lettre",
-      "errorTitle": "Vos lettres n’ont pas pu être chargées",
-      "errorDescription": "Ce navigateur n’a pas donné accès à son stockage. Actualisez la page pour réessayer.",
-      "unreadableTitle": "Certaines lettres n’ont pas pu être lues",
-      "unreadableDescription": "{count, plural, one {# lettre est toujours} other {# lettres sont toujours}} sur cet appareil, mais cette version de Lanjut ne peut pas {count, plural, one {l’ouvrir} other {les ouvrir}}. Actualisez la page pour mettre l’app à jour."
-    },
     "editor": {
       "title": "Éditeur de lettre",
       "description": "Modifiez le texte de votre lettre, puis téléchargez-la.",
-      "back": "Toutes les lettres",
-      "all": "Toutes les lettres ({count})",
-      "add": "Nouvelle",
-      "rename": "Renommer la lettre",
-      "pages": "{count} pages. Une seule page se lit mieux.",
-      "pagesShort": "{count} pages",
+      "back": "Ouvrir le CV",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "pagesHint": "Une seule page se lit mieux.",
       "notFound": "Cette lettre n’est pas sur cet appareil",
       "notFoundHint": "Elle a été supprimée, ou elle est enregistrée dans un autre navigateur.",
       "today": "Aujourd’hui",
@@ -2449,7 +2435,7 @@
       "letter": "Lettre",
       "letterHint": "Trois ou quatre courts paragraphes suffisent.",
       "from": "Vos coordonnées et l’apparence",
-      "fromHint": "Les coordonnées, le modèle, la police et les couleurs viennent de votre CV. Une modification du CV apparaît dans toutes ses lettres.",
+      "fromHint": "Les coordonnées, le modèle, la police et les couleurs viennent de votre CV. Une modification dans Mise en page ou Style apparaît dans le CV et dans toutes ses lettres.",
       "editResume": "Modifier le CV",
       "optional": "Facultatif",
       "ideas": "Ce que chaque paragraphe peut dire",

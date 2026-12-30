@@ -7,10 +7,12 @@ import {
 import type { Resume } from "@lanjut/resume/types";
 import { isEditFrozen } from "../edit-lock";
 import { withPageText } from "../page-text";
+import { letterShownSince } from "../shown-letter";
+import { type StepKind, stepOwner } from "../undo-history";
 import { markLetterHistory, useLetterStore } from "./letter-store";
 import type { OpenDocument, OpenDocumentState } from "./open-document";
 import type { PageTextEdit } from "./page-text-store";
-import { useResumeStore } from "./resume-store";
+import { markUndoHistory, useResumeStore } from "./resume-store";
 import type { OpenStatus } from "./resume-store-state";
 
 interface LetterDocumentState extends OpenDocumentState {
@@ -45,16 +47,37 @@ function openStatus(): OpenStatus {
   return letter;
 }
 
+/**
+ * The person can change the look of the résumé beside its letter. Undo and redo
+ * then cover both, but no edit of the résumé from before the letter showed.
+ */
+function ownerOf(kind: StepKind) {
+  const { open } = useLetterStore.getState();
+  return stepOwner(kind, {
+    own: markLetterHistory(),
+    other: markUndoHistory(),
+    since: open ? letterShownSince(open.id) : Number.POSITIVE_INFINITY,
+  });
+}
+
+function step(kind: StepKind): void {
+  const owner = ownerOf(kind);
+  if (owner === "own") useLetterStore.getState()[kind]();
+  if (owner === "other") useResumeStore.getState()[kind]();
+}
+
+const undo = () => step("undo");
+const redo = () => step("redo");
+
 let state: LetterDocumentState = readState();
 
 function readState(): LetterDocumentState {
-  const { undoEpoch, canUndo, canRedo, undo, redo } = useLetterStore.getState();
   return {
     open: resolved(),
     openStatus: openStatus(),
-    undoEpoch,
-    canUndo,
-    canRedo,
+    undoEpoch: useLetterStore.getState().undoEpoch,
+    canUndo: ownerOf("undo") !== null,
+    canRedo: ownerOf("redo") !== null,
     undo,
     redo,
   };

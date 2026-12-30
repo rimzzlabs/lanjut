@@ -5,6 +5,8 @@ import {
 import { useEditLock } from "@/hooks/use-edit-lock";
 import { useEditorAddress } from "@/hooks/use-editor-id";
 import { useEditorResume } from "@/hooks/use-editor-resume";
+import { useLetterStart } from "@/hooks/use-letter-start";
+import { useLettersLanding } from "@/hooks/use-letters-landing";
 import { OpenDocumentContext } from "@/hooks/use-open-document";
 import type { EditLockHooks } from "@/lib/edit-lock";
 import type { DocumentRef } from "@/lib/routes";
@@ -48,17 +50,19 @@ function EditorLockedWorkspace(props: { address: DocumentRef }) {
   const { address } = props;
   useEditorResume();
   const lock = useEditLock("resume", address.id, RESUME_LOCK);
-  const stage = useAddressedStage(address);
+  const { stage, kind } = useAddressedStage(address);
+  useLettersLanding(address);
+  useLetterStart(address.letterId, stage === "ready");
 
   return (
     <OpenDocumentContext
-      value={address.letterId ? LETTER_DOCUMENT : RESUME_DOCUMENT}
+      value={kind === "letter" ? LETTER_DOCUMENT : RESUME_DOCUMENT}
     >
       <DocumentStageContext value={stage}>
         {address.letterId && (
           <EditorOpenLetter id={address.letterId} resumeId={address.id} />
         )}
-        <EditorPanels address={address} lock={lock} />
+        <EditorPanels resumeId={address.id} lock={lock} />
         <EditorConflictNotice />
       </DocumentStageContext>
     </OpenDocumentContext>

@@ -1,11 +1,11 @@
 import { cn } from "@lanjut/ui/lib/utils";
+import { DocumentMenu } from "@/components/letter/editor/document-menu";
 import { useHydrateResumeLibrary } from "@/hooks/use-hydrate-resume-library";
 import { EditorModeSwitch } from "../editor-code/editor-mode-switch";
-import { EditorDocumentSwitch } from "../editor-document-switch";
 import { ResumeTabAdd } from "./resume-tab-add";
 import { ResumeTabList } from "./resume-tab-list";
 
-/** What lies under the strip: the paper desk, or the toolbar of the code or the letter. */
+/** What lies under the strip: the paper desk, or the toolbar of the code. */
 export type StripSurface = "desk" | "toolbar";
 
 const UNDER: Record<StripSurface, string> = {
@@ -46,7 +46,7 @@ export function ResumeTabStrip(props: ResumeTabStripProps) {
         <ResumeTabList />
         <ResumeTabAdd />
       </div>
-      <EditorDocumentSwitch />
+      <DocumentMenu frozen={frozen} />
     </div>
   );
 }

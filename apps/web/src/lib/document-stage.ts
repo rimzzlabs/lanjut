@@ -39,10 +39,22 @@ interface EditorStageParams {
   shown: boolean;
 }
 
-/** The stage of the letter when the address names one, else of the résumé. */
+/**
+ * The stage of the letter when the address names one, else of the résumé. A
+ * move inside one résumé never shows skeletons: what is on screen stays until
+ * the letter is there, also when that takes long.
+ */
 export function editorStage(params: EditorStageParams): DocumentStage {
   const { address, resume, shown } = params;
   const ofResume = documentStage({ id: address.id, open: resume, shown });
-  if (address.letterId === undefined || ofResume === "missing") return ofResume;
-  return documentStage({ id: address.letterId, open: params.letter, shown });
+  if (!address.letters || ofResume === "missing") return ofResume;
+  // The address of the letters goes on to one of them, or to the résumé.
+  if (address.letterId === undefined) return shown ? "held" : "loading";
+  const ofLetter = documentStage({
+    id: address.letterId,
+    open: params.letter,
+    shown,
+  });
+  const waits = ofLetter === "loading" && shown && ofResume === "ready";
+  return waits ? "held" : ofLetter;
 }

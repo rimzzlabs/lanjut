@@ -245,7 +245,7 @@
           },
           {
             "title": "Escreva uma carta de apresentação",
-            "description": "Cada currículo agora tem suas próprias cartas de apresentação, bem ao lado dele no editor. Uma carta sempre mostra os contatos, o modelo, a fonte e as cores do currículo dela, mesmo depois que você muda algo. Ela começa com uma saudação e uma despedida, e você escreve o resto na página ou no painel lateral. Vai se candidatar a outro lugar? Duplique a carta para outra empresa. Baixe a carta, o currículo ou ambos em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
+            "description": "Cada currículo agora tem suas próprias cartas de apresentação, no mesmo editor. Um menu no fim das abas leva você de um para a outra. Uma carta sempre mostra os contatos, o modelo, a fonte e as cores do currículo dela, mesmo depois que você muda algo. Ela começa com uma saudação e uma despedida, e você escreve o resto na página ou no painel lateral. Vai se candidatar a outro lugar? Duplique a carta para outra empresa. Baixe a carta, o currículo ou ambos em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
           },
           {
             "title": "Títulos de seção padrão",
@@ -2389,18 +2389,17 @@
   "letter": {
     "untitled": "Carta sem título",
     "saveFailed": "Não foi possível salvar a carta. O armazenamento pode estar cheio ou bloqueado.",
-    "switch": {
-      "label": "Currículo ou carta de apresentação",
+    "title": "Carta de apresentação",
+    "menu": {
+      "label": "Documento",
       "resume": "Currículo",
-      "letter": "Carta"
-    },
-    "new": {
-      "action": "Nova carta",
-      "hint": "Começa vazia, com uma saudação e uma despedida."
+      "add": "Adicionar carta",
+      "new": "Nova carta",
+      "failed": "Não foi possível carregar suas cartas. Atualize a página para tentar de novo.",
+      "unreadable": "{count, plural, one {# carta continua} other {# cartas continuam}} neste dispositivo, mas esta versão do Lanjut não consegue {count, plural, one {abri-la} other {abri-las}}. Atualize a página para atualizar o app."
     },
     "duplicate": {
       "action": "Duplicar para outra empresa",
-      "hint": "Copia seu texto. O destinatário e o assunto começam do zero.",
       "done": "Cópia pronta para outra empresa",
       "check": "Leia seu texto: ele ainda pode citar {company}.",
       "checkAny": "Leia seu texto: ele ainda pode citar a empresa anterior."
@@ -2417,25 +2416,12 @@
       "closing": "Despedida",
       "signature": "Nome no fim da carta"
     },
-    "list": {
-      "title": "Cartas de apresentação",
-      "emptyTitle": "Nenhuma carta ainda",
-      "emptyDescription": "Uma carta de apresentação conta a uma empresa por que você quer esta vaga e o que mostra que você dá conta dela. É opcional, e usa os contatos e o visual deste currículo.",
-      "emptyAction": "Escrever uma carta",
-      "errorTitle": "Não foi possível carregar suas cartas",
-      "errorDescription": "Este navegador não deu acesso ao armazenamento. Atualize a página para tentar de novo.",
-      "unreadableTitle": "Algumas cartas não puderam ser lidas",
-      "unreadableDescription": "{count, plural, one {# carta continua} other {# cartas continuam}} neste dispositivo, mas esta versão do Lanjut não consegue {count, plural, one {abri-la} other {abri-las}}. Atualize a página para atualizar o app."
-    },
     "editor": {
       "title": "Editor de cartas",
       "description": "Edite o texto da sua carta e baixe o arquivo.",
-      "back": "Todas as cartas",
-      "all": "Todas as cartas ({count})",
-      "add": "Nova",
-      "rename": "Renomear carta",
-      "pages": "{count} páginas. Uma só é mais fácil de ler.",
-      "pagesShort": "{count} páginas",
+      "back": "Abrir o currículo",
+      "pages": "{count, plural, one {# página} other {# páginas}}",
+      "pagesHint": "Uma só página é mais fácil de ler.",
       "notFound": "Esta carta não está neste dispositivo",
       "notFoundHint": "Ela foi excluída ou está salva em outro navegador.",
       "today": "Hoje",
@@ -2449,7 +2435,7 @@
       "letter": "Carta",
       "letterHint": "Três ou quatro parágrafos curtos bastam.",
       "from": "Seus dados e o visual",
-      "fromHint": "Os contatos, o modelo, a fonte e as cores vêm do seu currículo. Uma mudança lá aparece em todas as cartas dele.",
+      "fromHint": "Os contatos, o modelo, a fonte e as cores vêm do seu currículo. Uma mudança em Layout ou Estilo aparece no currículo e em todas as cartas dele.",
       "editResume": "Editar o currículo",
       "optional": "Opcional",
       "ideas": "O que cada parágrafo pode dizer",

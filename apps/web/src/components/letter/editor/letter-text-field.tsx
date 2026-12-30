@@ -26,12 +26,15 @@ export function useLetterText(
 interface LetterTextFieldProps {
   address: PageTextAddress;
   label: string;
+  /** A fixed id, for a field that something else points at. */
+  id?: string;
   description?: string;
 }
 
 /** One text of the letter as a labelled input. */
 export function LetterTextField(props: LetterTextFieldProps) {
-  const id = useId();
+  const ownId = useId();
+  const id = props.id ?? ownId;
   const [value, setValue] = useLetterText(props.address);
 
   return (

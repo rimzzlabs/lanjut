@@ -245,7 +245,7 @@
           },
           {
             "title": "Write a cover letter",
-            "description": "Each résumé now has its own cover letters, right beside it in the editor. A letter always shows the contact details, template, font, and colors of its résumé, also after you change them. It starts with a greeting and a closing, and you write the rest on the page or in the side panel. Applying somewhere else? Duplicate the letter for another company. Download the letter, the résumé, or both as PDF, Word, or plain text. You can start one from a job in the Job tracker, and your backup file holds your letters too."
+            "description": "Each résumé now has its own cover letters, in the same editor. A menu at the end of the tabs takes you from one to the other. A letter always shows the contact details, template, font, and colors of its résumé, also after you change them. It starts with a greeting and a closing, and you write the rest on the page or in the side panel. Applying somewhere else? Duplicate the letter for another company. Download the letter, the résumé, or both as PDF, Word, or plain text. You can start one from a job in the Job tracker, and your backup file holds your letters too."
           },
           {
             "title": "Standard section headings",
@@ -2389,18 +2389,17 @@
   "letter": {
     "untitled": "Untitled cover letter",
     "saveFailed": "The cover letter could not be saved. Storage can be full or blocked.",
-    "switch": {
-      "label": "Resume or cover letter",
+    "title": "Cover letter",
+    "menu": {
+      "label": "Document",
       "resume": "Resume",
-      "letter": "Cover letter"
-    },
-    "new": {
-      "action": "New cover letter",
-      "hint": "Starts empty, with a greeting and a closing."
+      "add": "Add cover letter",
+      "new": "New cover letter",
+      "failed": "Your cover letters could not be loaded. Refresh the page to try again.",
+      "unreadable": "{count, plural, one {# cover letter is} other {# cover letters are}} still on this device, but this version of Lanjut cannot open {count, plural, one {it} other {them}}. Refresh the page to update the app."
     },
     "duplicate": {
       "action": "Duplicate for another company",
-      "hint": "Copies your text. The recipient and the subject start fresh.",
       "done": "Copy ready for another company",
       "check": "Read your text: it can still name {company}.",
       "checkAny": "Read your text: it can still name the old company."
@@ -2417,25 +2416,12 @@
       "closing": "Closing",
       "signature": "Name under the letter"
     },
-    "list": {
-      "title": "Cover letters",
-      "emptyTitle": "No cover letters yet",
-      "emptyDescription": "A cover letter tells one employer why you want this job and what shows you can do it. It is optional, and it takes its contact details and look from this resume.",
-      "emptyAction": "Write a cover letter",
-      "errorTitle": "Your cover letters could not be loaded",
-      "errorDescription": "This browser did not give access to its storage. Refresh the page to try again.",
-      "unreadableTitle": "Some cover letters could not be read",
-      "unreadableDescription": "{count, plural, one {# cover letter is} other {# cover letters are}} still on this device, but this version of Lanjut cannot open {count, plural, one {it} other {them}}. Refresh the page to update the app."
-    },
     "editor": {
       "title": "Cover letter editor",
       "description": "Edit the text of your cover letter, and download it.",
-      "back": "All cover letters",
-      "all": "All letters ({count})",
-      "add": "New",
-      "rename": "Rename cover letter",
-      "pages": "{count} pages. One page is easier to read.",
-      "pagesShort": "{count} pages",
+      "back": "Open the resume",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "pagesHint": "One page is easier to read.",
       "notFound": "This cover letter is not on this device",
       "notFoundHint": "It was deleted, or it is saved in another browser.",
       "today": "Today",
@@ -2449,7 +2435,7 @@
       "letter": "Letter",
       "letterHint": "Three or four short paragraphs are enough.",
       "from": "Your details and look",
-      "fromHint": "The contact details, template, font, and colors come from your resume. A change there shows in all its letters.",
+      "fromHint": "The contact details, template, font, and colors come from your resume. A change under Layout or Styling shows in the resume and in all its letters.",
       "editResume": "Edit the resume",
       "optional": "Optional",
       "ideas": "What each paragraph can say",
