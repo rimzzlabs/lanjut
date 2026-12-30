@@ -7,11 +7,15 @@ use gpui::{
 use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, v_flex};
 
 use crate::copy::library as text;
+use crate::dashes::dashes;
 use crate::library::{LibraryEvent, LibraryView};
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word::Key;
 use crate::{links, theme};
+
+/// The corner of the place that takes a dropped backup.
+const RADIUS: f32 = 28.8;
 
 /// Two blank pages, fanned: the picture of an empty library. They are paths,
 /// because GPUI does not turn an element.
@@ -129,22 +133,18 @@ impl LibraryView {
             .justify_center()
             .child(fanned_pages())
             .child(ui::title(text::empty_title(named.as_deref()), 24.0).mt(px(24.0)))
-            .child(
-                ui::muted(body, 14.0, cx)
-                    .mt(px(8.0))
-                    .max_w(px(448.0))
-                    .text_center(),
-            )
+            .child(ui::empty_body(body, cx).mt(px(8.0)).max_w(px(448.0)))
             .child(Self::ways_to_start(cx).mt(px(24.0)))
             // Only a device with nothing on it has nothing to mix a backup with.
             .when(self.is_new(), |this| {
-                this.rounded(px(ui::RADIUS_XL))
-                    .border_2()
-                    .border_dashed()
-                    .border_color(gpui::transparent_black())
+                this.relative()
+                    .rounded(px(RADIUS))
+                    .px(px(2.0))
+                    .py(px(66.0))
                     .when(cx.has_active_drag(), |this| {
                         let ink = cx.theme().primary;
-                        this.border_color(ink.opacity(0.6)).bg(ink.opacity(0.05))
+                        this.bg(ink.opacity(0.05))
+                            .child(dashes(RADIUS, 2.0, ink.opacity(0.6)))
                     })
                     .child(self.restore_offer(cx).mt(px(24.0)))
             })

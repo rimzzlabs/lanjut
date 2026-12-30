@@ -95,6 +95,8 @@ impl Smoke {
         )
         .await?;
 
+        self.glide_a_page(cx).await?;
+
         // A slider: the pages follow at once.
         self.act(cx, |editor, window, cx| {
             editor.change(window, cx, |resume| {
@@ -106,6 +108,50 @@ impl Smoke {
         self.settled(cx).await?;
         self.glide_and_click(cx).await?;
         self.glide_and_type(cx).await
+    }
+
+    /// Jobs that need one more page, and the undo that takes it away, seen from
+    /// the end of the document.
+    async fn glide_a_page(&self, cx: &mut AsyncApp) -> Check {
+        let count = |smoke: &Self, cx: &mut AsyncApp| {
+            smoke.act(cx, |editor, _, cx| editor.preview().read(cx).page_count())
+        };
+        let before = count(self, cx)?;
+        let work = self.now(cx)?;
+        let work = work.section_of(SectionKind::Experience);
+        let work = work.ok_or("there is no job")?.id.clone();
+        self.to_the_end(cx).await?;
+        self.glide(
+            "page-more",
+            move |resume| {
+                for number in 0..14 {
+                    if let Some(entry) = edit::add_entry(resume, &work) {
+                        let title = format!("Job {number}");
+                        edit::set_plain(resume, (&work, &entry), "title", &title);
+                    }
+                }
+            },
+            cx,
+        )
+        .await?;
+        ensure(count(self, cx)? > before, "no page came")?;
+        self.to_the_end(cx).await?;
+        self.act(cx, |editor, window, cx| editor.undo(window, cx))?;
+        self.laid_out(cx).await?;
+        self.film("page-less", 20, cx).await?;
+        self.rest(cx).await?;
+        ensure(count(self, cx)? == before, "the page did not go")
+    }
+
+    async fn to_the_end(&self, cx: &mut AsyncApp) -> Check {
+        self.act(cx, |editor, _, cx| {
+            editor.preview().update(cx, |preview, cx| {
+                let most = preview.scroll().max_offset();
+                preview.scroll().set_offset(gpui::point(px(0.0), -most.y));
+                cx.notify();
+            });
+        })?;
+        self.rest(cx).await
     }
 
     /// A click in the middle of a way goes to the text whose place it is.

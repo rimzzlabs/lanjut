@@ -27,6 +27,7 @@ use lanjut_core::scene::Scene;
 use lanjut_core::templates::Template;
 
 use crate::copy::{self, create as text};
+use crate::dashes::dashes;
 use crate::drawer::{LG, Layer, is_below};
 use crate::flight::{self, Place, Skin};
 use crate::ui::{self, Look};
@@ -331,20 +332,17 @@ impl CreateSheet {
             .quiet()
             .px(px(0.0))
             .h(px(24.0))
-            .disabled(!done)
-            .font_weight(if on {
-                FontWeight::MEDIUM
-            } else {
-                FontWeight::NORMAL
-            })
+            .font_weight(FontWeight::NORMAL)
             .on_click(cx.listener(|this, _, _, cx| this.go(false, cx)));
-        // A disabled button fades, and the current step must not.
+        // Only a finished step is a button. A disabled one would fade.
         let name = if on {
             div()
                 .text_size(px(14.0))
                 .font_weight(FontWeight::MEDIUM)
                 .child(label)
                 .into_any_element()
+        } else if !done {
+            ui::muted(label, 14.0, cx).into_any_element()
         } else {
             name.into_any_element()
         };
@@ -452,9 +450,8 @@ impl CreateSheet {
             .justify_center()
             .gap(px(12.0))
             .rounded(px(4.0))
-            .border_1()
-            .border_dashed()
-            .border_color(cx.theme().border)
+            .relative()
+            .child(dashes(4.0, 1.0, cx.theme().border))
             .child(
                 icons::icon("file-arrow-up")
                     .size(px(24.0))

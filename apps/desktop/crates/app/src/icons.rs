@@ -8,8 +8,21 @@ use gpui_kit_assets::AllAssets;
 
 static ICONS: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/icons.rs"));
 
-/// The marks of the two donation sites, as in the web app.
-static BRANDS: [(&str, &[u8]); 2] = [
+/// The marks of the two donation sites, and the window in each theme, drawn with
+/// the sizes and colors of `profile-theme-mockup.tsx` of the web.
+static PICTURES: [(&str, &[u8]); 5] = [
+    (
+        "lanjut/theme-light.svg",
+        include_bytes!("../assets/themes/light.svg"),
+    ),
+    (
+        "lanjut/theme-dark.svg",
+        include_bytes!("../assets/themes/dark.svg"),
+    ),
+    (
+        "lanjut/theme-system.svg",
+        include_bytes!("../assets/themes/system.svg"),
+    ),
     (
         "lanjut/saweria.png",
         include_bytes!("../assets/brands/saweria.png"),
@@ -31,7 +44,11 @@ impl AssetSource for Assets {
         if let Some(platform) = platform {
             return Ok(Some(Cow::Borrowed(platform.as_bytes())));
         }
-        match ICONS.iter().chain(&BRANDS).find(|(name, _)| *name == path) {
+        match ICONS
+            .iter()
+            .chain(&PICTURES)
+            .find(|(name, _)| *name == path)
+        {
             Some((_, bytes)) => Ok(Some(Cow::Borrowed(bytes))),
             None => AllAssets.load(path),
         }

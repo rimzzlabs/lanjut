@@ -516,9 +516,17 @@ pub fn select(
         )
 }
 
-/// A button that does something only when `on`, and is half clear when not.
+/// The value of a select, in the small letters of the settings.
+pub fn small_text(text: impl Into<SharedString>) -> Div {
+    div()
+        .text_size(px(12.0))
+        .line_height(px(16.0))
+        .child(text.into())
+}
+
+/// A button that does something only when `on`.
 pub fn enabled(button: Control, on: bool) -> Control {
-    button.disabled(!on).when(!on, |this| this.opacity(0.5))
+    button.disabled(!on)
 }
 
 /// A longer hint under a control, with room between its lines.
@@ -526,20 +534,45 @@ pub fn hint(text: impl Into<SharedString>, cx: &App) -> Div {
     muted(text, 14.0, cx).line_height(px(21.0))
 }
 
-/// A hint whose lines are about the same length.
-pub fn balanced_hint(text: impl Into<SharedString>, cx: &App) -> Div {
+/// Muted text whose lines are about the same length.
+pub fn balanced(text: impl Into<SharedString>, size: f32, cx: &App) -> Div {
     div()
-        .text_size(px(14.0))
-        .line_height(px(21.0))
+        .text_size(px(size))
+        .line_height(px(if size < 13.0 { 16.0 } else { 20.0 }))
         .text_color(cx.theme().muted_foreground)
         .child(Balanced(text.into()))
+}
+
+pub fn balanced_hint(text: impl Into<SharedString>, cx: &App) -> Div {
+    balanced(text, 14.0, cx).line_height(px(21.0))
+}
+
+/// The icon of a page that is empty, on its gray ground.
+pub fn empty_mark(icon: &str, cx: &App) -> Div {
+    div()
+        .size(px(40.0))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(RADIUS_LG))
+        .bg(cx.theme().muted)
+        .child(plain_icon(icon, cx).size(px(24.0)))
+}
+
+/// What to do on a page that is empty, under its title.
+pub fn empty_body(text: impl Into<SharedString>, cx: &App) -> Div {
+    balanced(text, 14.0, cx)
+        .w_full()
+        .line_height(px(22.75))
+        .text_center()
 }
 
 /// The start of an address that a person does not type, flush with the rest.
 pub fn prefixed(input: Input, prefix: impl Into<SharedString>, cx: &App) -> Input {
     Styled::gap(input, px(0.0))
         .pl(px(8.0))
-        .prefix(muted(prefix, 14.0, cx))
+        .prefix(muted(prefix, 14.0, cx).font_weight(FontWeight::MEDIUM))
 }
 
 pub fn label(text: impl Into<SharedString>) -> Div {

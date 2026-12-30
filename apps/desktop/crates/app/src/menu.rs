@@ -11,9 +11,9 @@ use std::time::{Duration, Instant};
 
 use gpui::{
     Anchor, AnyElement, App, Bounds, ElementId, Entity, FocusHandle, FontWeight, Hsla,
-    InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement as _, Pixels, Point,
-    RenderOnce, ScrollHandle, SharedString, StatefulInteractiveElement as _, Styled as _, Window,
-    anchored, deferred, div, prelude::FluentBuilder as _, px,
+    InteractiveElement as _, IntoElement, KeyDownEvent, MouseButton, ParentElement as _, Pixels,
+    Point, RenderOnce, ScrollHandle, SharedString, StatefulInteractiveElement as _, Styled as _,
+    Window, anchored, deferred, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, ElementExt as _, h_flex, v_flex};
 
@@ -158,6 +158,9 @@ impl Row {
     }
 }
 
+/// The web takes a shorter press for a click.
+const HELD: Duration = Duration::from_millis(200);
+
 #[derive(Default)]
 struct State {
     open: bool,
@@ -174,14 +177,25 @@ struct State {
     beside: Rc<Cell<Bounds<Pixels>>>,
     /// The letters that the person types, and when the last one came.
     typed: Option<(String, Instant)>,
+    /// When the button of the mouse opened it. A person can go to a row with
+    /// the button still down, and lets go there.
+    held: Option<Instant>,
     /// A choice is made before the menu closes. Its owner takes the focus.
     at_once: bool,
 }
 
 impl State {
+    /// Whether the button of the mouse comes up from the press that opened the
+    /// menu. A short one is a click on the button of the menu.
+    fn lets_go(&mut self) -> bool {
+        let held = self.held.take();
+        held.is_some_and(|since| since.elapsed() >= HELD)
+    }
+
     fn close(&mut self) {
         self.open = false;
         self.typed = None;
+        self.held = None;
         self.inner = None;
         self.inner_at = None;
     }
@@ -410,6 +424,7 @@ fn list(id: &ElementId, state: &Entity<State>, rows: Rows, width: Width, cx: &Ap
     let (on_change, keys) = (rows.clone(), (state.clone(), rows.clone()));
     Popup::new((id.clone(), "list"))
         .open(state.read(cx).open)
+        .on_press()
         .on_open_change(move |open, window, cx| {
             let state = changes.read(cx);
             let inside = state.inner.is_some()
@@ -434,6 +449,7 @@ fn list(id: &ElementId, state: &Entity<State>, rows: Rows, width: Width, cx: &Ap
                 if open {
                     state.open = true;
                     state.at = on.or(first.flatten());
+                    state.held = first.is_none().then(Instant::now);
                     if let Some(at) = state.at {
                         state.scroll.scroll_to_item(at);
                     }

@@ -12,6 +12,7 @@ use lanjut_core::registry::{FieldKind, SectionKind};
 
 use super::Editor;
 use crate::copy::editor as text;
+use crate::dashes::dashes;
 use crate::field::{Field, is_url};
 use crate::ui::{self, Look};
 
@@ -200,13 +201,12 @@ impl Editor {
         v_flex()
             .w_full()
             .items_center()
-            .px(px(16.0))
-            .py(px(20.0))
+            .px(px(17.0))
+            .py(px(21.0))
             .gap(px(12.0))
             .rounded(px(ui::RADIUS_LG))
-            .border_1()
-            .border_dashed()
-            .border_color(cx.theme().border)
+            .relative()
+            .child(dashes(ui::RADIUS_LG, 1.0, cx.theme().border))
             .child(
                 div()
                     .size(px(32.0))
@@ -258,10 +258,12 @@ impl Editor {
             .collect();
         v_flex()
             .w_full()
-            .gap(px(16.0))
+            .gap(px(12.0))
             .child(Self::add_button(&section.id, kind, cx))
             .when(count == 0, |this| this.child(Self::empty(icon, kind, cx)))
-            .children(entries)
+            .when(count > 0, |this| {
+                this.child(v_flex().w_full().gap(px(16.0)).children(entries))
+            })
     }
 
     /// The form of the open section.

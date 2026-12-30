@@ -48,9 +48,13 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let view = cx.entity();
-        let button = ui::select(place, text::LABEL, text::name(words::language()), cx)
-            .h(px(height))
-            .text_size(px(12.0));
+        let button = ui::select(
+            place,
+            text::LABEL,
+            ui::small_text(text::name(words::language())),
+            cx,
+        )
+        .h(px(height));
         Menu::new(format!("languages-{place}"), button, move |_: &App| {
             let rows = LANGUAGES.iter().map(|id| {
                 let view = view.clone();

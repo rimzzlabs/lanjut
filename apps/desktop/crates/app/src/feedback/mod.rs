@@ -352,17 +352,33 @@ impl FeedbackView {
                     }
                 });
             let label = ui::content().gap(px(8.0)).child(mark).child(step.name());
-            let button = ui::button(("step", at), Look::Bare, cx)
-                .px(px(4.0))
-                .when(!current, crate::control::Control::quiet)
-                .accessibility_label(step.name())
-                .disabled(step > self.step || self.is_sending())
-                .child(label)
-                .on_click(cx.listener(move |this, _, window, cx| {
-                    if step < this.step {
+            // Only a finished step is a button. One that is off would fade.
+            let button = if done && !self.is_sending() {
+                ui::button(("step", at), Look::Bare, cx)
+                    .px(px(4.0))
+                    .quiet()
+                    .font_weight(FontWeight::NORMAL)
+                    .accessibility_label(step.name())
+                    .child(label)
+                    .on_click(cx.listener(move |this, _, window, cx| {
                         this.go_to(step, window, cx);
-                    }
-                }));
+                    }))
+                    .into_any_element()
+            } else {
+                h_flex()
+                    .h(px(36.0))
+                    .px(px(4.0))
+                    .text_size(px(14.0))
+                    .map(|this| {
+                        if current {
+                            this.font_weight(FontWeight::MEDIUM)
+                        } else {
+                            this.text_color(theme.muted_foreground)
+                        }
+                    })
+                    .child(label)
+                    .into_any_element()
+            };
             h_flex()
                 .gap(px(8.0))
                 .when(at > 0, |this| {

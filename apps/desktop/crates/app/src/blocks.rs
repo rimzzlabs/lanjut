@@ -8,7 +8,7 @@ use std::ops::Range;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use gpui::{App, Div, ParentElement as _, Styled as _, Window, div, px};
+use gpui::{App, Div, ParentElement as _, SpringConfig, Styled as _, Window, div, px};
 use gpui_component::ActiveTheme as _;
 use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
 use lanjut_core::scene::{Piece, Scene};
@@ -19,6 +19,9 @@ use crate::{motion, page};
 
 /// How far a block rises as it comes, and sinks as it goes.
 const RISE: f32 = 8.0;
+/// How fast a new block turns solid. It is much sooner than it lands: the
+/// curve of the web is at half after 42 ms, and at nine tenths after 120 ms.
+const SOLID: SpringConfig = SpringConfig::new(1296.0, 72.0, 1.0);
 /// Two changes of the look in a shorter time are a drag, which the pages
 /// follow at once.
 const APART: Duration = Duration::from_millis(300);
@@ -82,7 +85,7 @@ impl Way {
     const fn new(down: f32, shown: f32) -> Self {
         Self {
             down: Moving::new(down, motion::PAPER, 0.2),
-            shown: Moving::new(shown, motion::PAPER, 0.01),
+            shown: Moving::new(shown, SOLID, 0.01),
         }
     }
 
@@ -168,7 +171,7 @@ impl Sheet {
                 let mut way = gone.way;
                 way.down.shift(gone.piece.top - piece.top);
                 way.down.to(0.0);
-                way.shown = Moving::new(way.shown.value(), motion::PAPER, 0.01);
+                way.shown = Moving::new(way.shown.value(), SOLID, 0.01);
                 way.shown.to(1.0);
                 way
             } else {

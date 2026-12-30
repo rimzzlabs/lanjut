@@ -1,5 +1,7 @@
 //! The rows of a menu as they show.
 
+use gpui::{Div, Stateful};
+
 use super::*;
 
 fn line(item: &Item, on: bool, more: bool, cx: &App) -> gpui::Div {
@@ -140,6 +142,14 @@ fn row(
                     });
                 }
             })
+            .map(|this| {
+                let all = rows.clone();
+                let_go(this, state, move |state, window, cx| {
+                    if let Row::Item(item) = &all[index] {
+                        run(state, item, window, cx);
+                    }
+                })
+            })
             .on_click({
                 let all = rows.clone();
                 move |_, window, cx| {
@@ -193,6 +203,24 @@ fn row(
             )
         })
         .into_any_element()
+}
+
+/// Chooses the row that a person comes to with the button of the mouse still
+/// down from the press that opened the menu.
+fn let_go(
+    row: Stateful<Div>,
+    state: &Entity<State>,
+    act: impl Fn(&Entity<State>, &mut Window, &mut App) + 'static,
+) -> Stateful<Div> {
+    let (presses, ups) = (state.clone(), state.clone());
+    row.on_mouse_down(MouseButton::Left, move |_, _, cx| {
+        presses.update(cx, |state, _| state.held = None);
+    })
+    .on_mouse_up(MouseButton::Left, move |_, window, cx| {
+        if ups.update(cx, |state, _| state.lets_go()) {
+            act(&ups, window, cx);
+        }
+    })
 }
 
 /// A small button at the end of a row.
@@ -274,6 +302,16 @@ fn beside(
                         cx.notify();
                     });
                 }
+            })
+            .map(|this| {
+                let all = rows.clone();
+                let_go(this, state, move |state, window, cx| {
+                    if let Row::Menu(_, inner) = &all[outer]
+                        && let Row::Item(item) = &inner[index]
+                    {
+                        run(state, item, window, cx);
+                    }
+                })
             })
             .on_click(move |_, window, cx| {
                 cx.stop_propagation();
