@@ -6,6 +6,7 @@ mod after;
 mod asks;
 mod avatar;
 mod balance;
+mod blocks;
 mod conflict;
 mod control;
 mod copy;

@@ -24,6 +24,7 @@ use lanjut_core::scene::{Mark, Scene};
 use lanjut_core::spot::Spot;
 use lanjut_core::templates::Template;
 
+use crate::blocks::{Blocks, Step};
 use crate::editor::Editor;
 use crate::editor::page_text::words;
 use crate::flight::{self, Place, Skin};
@@ -171,6 +172,8 @@ pub struct Preview {
     drawn: Drawn,
     /// Where the pages were in the window at the last frame.
     boxes: Rc<RefCell<Vec<Bounds<Pixels>>>>,
+    /// What moves on the pages.
+    blocks: Blocks,
     /// The template of the résumé when this app cannot draw it.
     other_template: Option<String>,
     scroll: ScrollHandle,
@@ -199,6 +202,7 @@ impl Preview {
                 printed: 0,
             },
             boxes: Rc::default(),
+            blocks: Blocks::default(),
             other_template: None,
             scroll: ScrollHandle::new(),
             next: None,
@@ -253,7 +257,7 @@ impl Preview {
                 } = laid_out;
                 let shown = this.update(cx, |this, cx| {
                     faces::load(&scenes, cx);
-                    this.drawn = Drawn {
+                    let drawn = Drawn {
                         pages: scenes.into_iter().map(Arc::new).collect(),
                         resume: request.resume,
                         letter: request.letter,
@@ -261,6 +265,10 @@ impl Preview {
                         open: request.open,
                         printed,
                     };
+                    let step = Step::between(&this.drawn, &drawn);
+                    let now = cx.background_executor().now();
+                    this.blocks.go_to(step, &this.drawn, &drawn, now);
+                    this.drawn = drawn;
                     this.other_template = other;
                     if request.to_top {
                         this.scroll_to_top();
@@ -283,6 +291,7 @@ impl Preview {
     pub fn lend_page(&mut self, page: Arc<Scene>, cx: &mut Context<Self>) {
         if !self.is_drawn() {
             self.drawn.pages = vec![page];
+            self.blocks = Blocks::default();
             self.drawn.texts = Rc::default();
             self.scroll_to_top();
             cx.notify();
@@ -305,19 +314,32 @@ impl Preview {
         &self.boxes
     }
 
+    /// Whether something on the pages is on its way. For the smoke test.
+    pub fn glides(&self) -> bool {
+        !self.blocks.rests()
+    }
+
+    pub fn typed_block_stands(&self) -> bool {
+        self.blocks.typed_block_stands(&self.drawn)
+    }
+
     pub const fn scroll(&self) -> &ScrollHandle {
         &self.scroll
     }
 }
 
+/// The space between two pages.
+pub const SHEET_GAP: f32 = 23.0;
+
 /// The pages under each other, as wide as there is room for, at most A4.
 pub fn sheets(pages: &[Arc<Scene>], cx: &App) -> Div {
-    sheets_under(pages, 1.0, Place::Sheet, Vec::new(), cx)
+    sheets_under(pages, None, 1.0, Place::Sheet, Vec::new(), cx)
 }
 
 /// The same with something over each page, and with a share of the ink.
 fn sheets_under(
     pages: &[Arc<Scene>],
+    blocks: Option<&Blocks>,
     printed: f32,
     place: fn(usize) -> Place,
     layers: Vec<Option<AnyElement>>,
@@ -347,7 +369,12 @@ fn sheets_under(
             .border_color(cx.theme().border)
             .shadow(shadows)
             .when(away, |this| this.opacity(0.0))
-            .child(page::page(scene.clone(), cx).rounded(px(3.0)))
+            .child(
+                blocks
+                    .and_then(|blocks| blocks.page(index, scene, cx))
+                    .unwrap_or_else(|| page::page(scene.clone(), cx))
+                    .rounded(px(3.0)),
+            )
             .children(layers.next().flatten())
             .when(printed < 1.0, |this| {
                 let veil = page::paper(cx).opacity(1.0 - printed);
@@ -362,9 +389,11 @@ fn sheets_under(
                     .text_color(ink)
                     .child(format!("{}/{count}", index + 1)),
             );
+        let shown = blocks.map_or(1.0, |blocks| blocks.shown(index));
         div()
             .relative()
             .w_full()
+            .when(shown < 1.0, |this| this.opacity(shown))
             .child(paper)
             .child(flight::spot(place(index), skin))
     });
@@ -372,7 +401,7 @@ fn sheets_under(
         .w_full()
         .max_w(px(PAGE_WIDTH))
         .mx_auto()
-        .gap(px(23.0))
+        .gap(px(SHEET_GAP))
         .children(sheets)
 }
 
@@ -392,12 +421,23 @@ impl Render for Preview {
         // comes in.
         let printed = moving::entrance("print", &letter, busy || other, window, cx).opacity();
         let count = self.drawn.pages.len();
+        let layer_shown = self.blocks.frame(window, cx);
+        let wide = self.boxes.borrow().first().map(|page| page.size.width);
+        let width = wide.map_or(PAGE_WIDTH, f32::from);
         let drawn = (&self.drawn.pages, self.drawn.texts.clone());
         let layers = editor.as_ref().map(|editor| {
             let layer = |index| {
-                editor.update(cx, |editor, cx| {
-                    editor.page_layer(index, &drawn.1, &self.boxes, window, cx)
-                })
+                editor
+                    .update(cx, |editor, cx| {
+                        editor.page_layer(index, &drawn.1, &self.boxes, window, cx)
+                    })
+                    .map(|layer| {
+                        if layer_shown >= 1.0 {
+                            return layer;
+                        }
+                        let layer = div().absolute().inset_0().opacity(layer_shown).child(layer);
+                        layer.into_any_element()
+                    })
             };
             (0..count).map(layer).collect::<Vec<_>>()
         });
@@ -416,11 +456,13 @@ impl Render for Preview {
             .children(notice)
             .child(sheets_under(
                 drawn.0,
+                Some(&self.blocks),
                 printed,
                 Place::Desk,
                 layers.unwrap_or_default(),
                 cx,
-            ));
+            ))
+            .children(self.blocks.leaving(width, cx));
         div()
             .relative()
             .size_full()

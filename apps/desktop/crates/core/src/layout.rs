@@ -546,6 +546,22 @@ fn painter_of(page: &Page, template: Template, on_screen: bool) -> Painter<'_> {
     }
 }
 
+/// The name of a block, which stays when its words or its place change.
+fn id_of(block: &Block) -> Arc<str> {
+    let Origin {
+        section, entries, ..
+    } = &block.origin;
+    match &block.kind {
+        BlockKind::Header(_) => "header".into(),
+        BlockKind::Heading(_) => format!("{section}/heading").into(),
+        BlockKind::Rich(_) | BlockKind::Grid { .. } => format!("{section}/body").into(),
+        BlockKind::Experience(_) | BlockKind::Education(_) | BlockKind::Certificate(_) => {
+            let entry = entries.first().map_or("", String::as_str);
+            format!("{section}/entry/{entry}").into()
+        }
+    }
+}
+
 fn draw(
     resume: &Resume,
     template: Template,
@@ -561,7 +577,14 @@ fn draw(
     };
     let mut group = Vec::new();
     for block in &page.blocks {
-        group.extend(with_gap(painter.block(block), block.gap));
+        let mut rows = with_gap(painter.block(block), block.gap);
+        if on_screen && !pages.endless {
+            let id = id_of(block);
+            for row in &mut rows {
+                row.block = Some(id.clone());
+            }
+        }
+        group.extend(rows);
         if !block.keep_with_next {
             pages.add(std::mem::take(&mut group));
         }

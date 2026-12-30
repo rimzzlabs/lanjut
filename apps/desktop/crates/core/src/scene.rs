@@ -2,6 +2,7 @@
 //! the same marks, so they cannot differ. One unit is one CSS pixel.
 
 use std::ops::Range;
+use std::sync::Arc;
 
 use crate::fonts::FaceId;
 use crate::spot::Spot;
@@ -74,12 +75,24 @@ pub struct Link {
     pub href: String,
 }
 
+/// The part of a page that one block of the document draws.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Piece {
+    /// The same in each layout, as long as the document has the block.
+    pub id: Arc<str>,
+    pub marks: Range<usize>,
+    pub top: f32,
+    pub bottom: f32,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Scene {
     pub marks: Vec<Mark>,
     pub links: Vec<Link>,
     /// Where the texts come from, only on a page that the person edits.
     pub spots: Vec<Spot>,
+    /// The blocks from top to bottom, only on a page of the screen.
+    pub pieces: Vec<Piece>,
 }
 
 impl Mark {

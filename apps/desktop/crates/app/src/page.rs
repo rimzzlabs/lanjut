@@ -3,6 +3,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::ops::Range;
 use std::sync::{Arc, Weak};
 use std::time::Instant;
 
@@ -161,15 +162,19 @@ impl Paper {
     /// each letter among the others. A layer draws its rules under its text. A
     /// photo has a shade over it, so it stays out.
     fn paint_all(&self, scene: &Scene, window: &mut Window, cx: &mut App) {
+        self.paint_some(&scene.marks, window, cx);
+    }
+
+    fn paint_some(&self, marks: &[Mark], window: &mut Window, cx: &mut App) {
         let view = window.content_mask().bounds;
         let photo = |mark: &&Mark| matches!(mark, Mark::Photo { .. });
         window.paint_layer(|window| {
-            let marks = scene.marks.iter().filter(|mark| !photo(mark));
+            let marks = marks.iter().filter(|mark| !photo(mark));
             for mark in marks.filter(|mark| self.is_seen(mark, view)) {
                 self.paint(mark, window, cx);
             }
         });
-        for mark in scene.marks.iter().filter(photo) {
+        for mark in marks.iter().filter(photo) {
             self.paint(mark, window, cx);
         }
     }
@@ -319,6 +324,40 @@ pub fn over(scene: Arc<Scene>, cx: &App) -> impl IntoElement + use<> {
         },
     )
     .size_full()
+}
+
+/// Some marks of a page, each group of them lower than its place by this much,
+/// in the units of the page. They move by whole pixels, so letters and rules
+/// stay as sharp as at rest.
+pub fn moved(scene: Arc<Scene>, groups: Vec<(Range<usize>, f32)>, cx: &App) -> Div {
+    let light = light(cx);
+    let drawing = canvas(
+        |_, _, _| (),
+        move |bounds, (), window, cx| {
+            let scale = f32::from(bounds.size.width) / PAGE_WIDTH;
+            for (marks, down) in &groups {
+                let down = window.pixel_snap(px(down * scale));
+                let paper = Paper {
+                    origin: bounds.origin + point(px(0.0), down),
+                    scale,
+                    light,
+                    rough: false,
+                };
+                paper.paint_some(&scene.marks[marks.clone()], window, cx);
+            }
+        },
+    );
+    div().absolute().inset_0().child(drawing.size_full())
+}
+
+/// The paper of a page with something else on it than its scene.
+pub fn blank(cx: &App) -> Div {
+    div()
+        .relative()
+        .w_full()
+        .aspect_ratio(PAGE_WIDTH / PAGE_HEIGHT)
+        .bg(paper(cx))
+        .overflow_hidden()
 }
 
 /// An A4 page as wide as its container.

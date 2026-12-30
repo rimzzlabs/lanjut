@@ -14,6 +14,7 @@ mod editing;
 mod first;
 mod folds;
 mod forms;
+mod glides;
 mod imports;
 mod keys;
 mod limits;
@@ -90,7 +91,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 32] = [
+const PARTS: [&str; 33] = [
     "pages",
     "editor",
     "profiles",
@@ -123,6 +124,7 @@ const PARTS: [&str; 32] = [
     "names",
     "sizes",
     "drags",
+    "glides",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -309,6 +311,7 @@ impl Smoke {
             "sizes" => self.sizes(cx).await,
             sizes::PICTURES => self.size_pictures(cx).await,
             "drags" => self.drags(cx).await,
+            "glides" => self.glides_all(cx).await,
             "words" => self.words(cx).await,
             "code" => {
                 self.open_sample(cx).await?;

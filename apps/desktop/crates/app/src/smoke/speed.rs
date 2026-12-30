@@ -7,6 +7,8 @@ use gpui::{
     Point, ScrollDelta, ScrollEvent, point,
 };
 
+use lanjut_core::sections::Order;
+
 use super::*;
 use crate::theme::Choice;
 use crate::tours::steps::Tour;
@@ -170,6 +172,56 @@ impl Smoke {
         .await
     }
 
+    /// The blocks of a short and of a long résumé change their order, and the
+    /// pages their look.
+    async fn glide_pages(&self, editor: &Entity<Editor>, cx: &mut AsyncApp) -> Check {
+        for (name, look, more) in [
+            ("order, as it is", "look, as it is", 0),
+            ("order, long", "look, long", 16),
+        ] {
+            self.update(cx, |_, window, cx| {
+                editor.update(cx, |editor, cx| {
+                    editor.change(window, cx, |resume| {
+                        let work = resume
+                            .sections
+                            .iter_mut()
+                            .find(|section| section.type_id == "experience");
+                        let Some(work) = work else { return };
+                        for index in 0..more {
+                            let mut entry = work.entries[index % 3].clone();
+                            entry.id = format!("{}-{index}", entry.id);
+                            work.entries.push(entry);
+                        }
+                    });
+                });
+            })?;
+            self.settled(cx).await?;
+            let pages = self.update(cx, |_, _, cx| {
+                editor.read(cx).preview().read(cx).page_count()
+            })?;
+            println!("{name}: {pages} pages");
+            self.gesture(name, 80, cx, |frame, _, window, cx| {
+                if frame % 20 == 0 {
+                    let order = [Order::SkillsFirst, Order::ExperienceFirst][frame / 20 % 2];
+                    editor.update(cx, |editor, cx| {
+                        editor.change(window, cx, |resume| order.apply(resume));
+                    });
+                }
+            })
+            .await?;
+            self.gesture(look, 80, cx, |frame, _, window, cx| {
+                if frame % 40 == 0 {
+                    let id = ["klasik", "ketat"][frame / 40 % 2];
+                    editor.update(cx, |editor, cx| {
+                        editor.change(window, cx, |resume| resume.template_id = id.into());
+                    });
+                }
+            })
+            .await?;
+        }
+        Ok(())
+    }
+
     pub(super) async fn measure(&self, cx: &mut AsyncApp) -> Check {
         self.prepare(cx).await?;
         let store = Store::open(&self.folder).map_err(text)?;
@@ -257,6 +309,7 @@ impl Smoke {
             }
         })
         .await?;
+        self.glide_pages(&editor, cx).await?;
         let edge = self.update(cx, |_, window, cx| {
             f32::from(window.viewport_size().width) - editor.read(cx).panel_width(window)
         })?;

@@ -2,7 +2,7 @@
 
 use super::rows::{Row, height_of};
 use super::{HEIGHT, MARGIN};
-use crate::scene::Scene;
+use crate::scene::{Piece, Scene};
 
 /// Fills the pages. A group moves to the next page when it does not fit, and
 /// only a group taller than a whole page splits, between two of its rows.
@@ -36,8 +36,27 @@ impl Pages {
     fn put(&mut self, row: Row) {
         let gap = if self.used == 0.0 { 0.0 } else { row.gap };
         self.used += gap;
-        self.current.place(row.scene, MARGIN, MARGIN + self.used);
+        let (first, top) = (self.current.marks.len(), MARGIN + self.used);
+        self.current.place(row.scene, MARGIN, top);
         self.used += row.height;
+        let Some(id) = row.block else {
+            return;
+        };
+        let (last, bottom) = (self.current.marks.len(), MARGIN + self.used);
+        match self
+            .current
+            .pieces
+            .last_mut()
+            .filter(|piece| piece.id == id)
+        {
+            Some(piece) => (piece.marks.end, piece.bottom) = (last, bottom),
+            None => self.current.pieces.push(Piece {
+                id,
+                marks: first..last,
+                top,
+                bottom,
+            }),
+        }
     }
 
     /// Adds a part of a letter. One that no page can hold starts where it is,

@@ -1,5 +1,7 @@
 //! Rows: the parts that a page is stacked from.
 
+use std::sync::Arc;
+
 use crate::paragraph::{Line, Span, TextAlign, align_x, lines};
 use crate::scene::Scene;
 
@@ -9,13 +11,15 @@ pub(super) struct Row {
     pub gap: f32,
     pub height: f32,
     pub scene: Scene,
+    /// The block that it belongs to, on a page of the screen.
+    pub block: Option<Arc<str>>,
 }
 
 pub(super) fn plain_line(line: Line) -> Row {
     Row {
-        gap: 0.0,
         height: line.height,
         scene: line.scene,
+        ..Row::default()
     }
 }
 

@@ -18,7 +18,7 @@ const LETTERS: &str = "abcdefghijklmnopqrstuvwxyz";
 
 impl Smoke {
     /// Waits for the pages, and not for the sheets that fade in.
-    async fn laid_out(&self, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn laid_out(&self, cx: &mut AsyncApp) -> Check {
         for _ in 0..2000 {
             let done = self.act(cx, |editor, _, cx| editor.preview().read(cx).is_drawn())?;
             self.update(cx, |_, window, cx| {
