@@ -8,13 +8,12 @@ use gpui::{
     SharedString, Styled, Window, div, point, prelude::FluentBuilder as _, px, relative,
 };
 use gpui_component::{
-    ActiveTheme as _, Disableable as _,
-    dialog::{Dialog, DialogEntrance},
-    h_flex,
+    ActiveTheme as _, Disableable as _, h_flex,
     input::{Input, InputState},
     v_flex,
 };
 
+use crate::balance::Balanced;
 use crate::control::Control;
 use crate::mark::{At, Mark, Shape};
 use crate::word::Word;
@@ -50,11 +49,15 @@ pub fn shadow_xs() -> Vec<BoxShadow> {
     vec![shadow(1.0, 2.0, 0.0, 0.05)]
 }
 
+fn shadow_sm() -> Vec<BoxShadow> {
+    vec![shadow(1.0, 3.0, 0.0, 0.1), shadow(1.0, 2.0, -1.0, 0.1)]
+}
+
 /// The surface of menus and popovers: a hairline ring and a soft shadow.
 pub fn popover(cx: &App) -> Div {
     v_flex()
         .bg(theme::card(cx))
-        .rounded(px(RADIUS_LG))
+        .rounded(px(RADIUS_MD))
         .shadow(vec![
             ring(cx.theme().foreground.opacity(0.1)),
             shadow(4.0, 6.0, -1.0, 0.1),
@@ -100,7 +103,8 @@ pub fn button(id: impl Into<ElementId>, look: Look, cx: &App) -> Control {
         .text_size(px(14.0))
         .font_weight(FontWeight::MEDIUM)
         .when(look == Look::Primary, |this| {
-            let mut shadows = shadow_xs();
+            let drop = if theme::extra(cx).dark { 0.3 } else { 0.05 };
+            let mut shadows = vec![shadow(1.0, 2.0, 0.0, drop)];
             shadows.push(BoxShadow {
                 color: theme::mixed(theme::extra(cx).primary_top, gpui::white(), 0.02),
                 offset: point(px(0.0), px(1.0)),
@@ -296,14 +300,6 @@ pub fn progress_ring(percent: u32, size: f32, cx: &App) -> impl IntoElement {
     .flex_none()
 }
 
-/// A dialog in the middle of the window. It fades in and out where it is.
-pub fn dialog(dialog: Dialog, cx: &App) -> Dialog {
-    dialog
-        .centered()
-        .entrance(DialogEntrance::FadeSlide)
-        .bg(theme::card(cx))
-}
-
 /// A row of choices of which one is on.
 pub fn segmented(
     id: &'static str,
@@ -322,9 +318,10 @@ pub fn segmented(
     let at = At::default();
     let pill = Shape {
         color: raised,
-        radius: 10.0,
+        radius: 9.6,
         border: dark.then(|| cx.theme().input),
-        shadows: if dark { Vec::new() } else { shadow_xs() },
+        // It would show through the clear pill of the dark theme.
+        shadows: if dark { Vec::new() } else { shadow_sm() },
         ..Shape::default()
     };
     h_flex()
@@ -351,7 +348,7 @@ pub fn segmented(
                 .w_full()
                 .min_w(px(36.0))
                 .h(px(30.0))
-                .rounded(px(10.0))
+                .rounded(px(9.6))
                 .toggled(on)
                 .bg(gpui::transparent_black())
                 .on_click(move |_, window, cx| pick(index, window, cx));
@@ -375,25 +372,20 @@ pub fn field(state: &Entity<InputState>, label: impl Into<SharedString>, cx: &Ap
     Styled::h(input, px(36.0))
 }
 
-/// A control under its label.
-pub fn labeled_field(label: impl IntoElement, control: impl IntoElement) -> Div {
-    v_flex()
-        .gap(px(8.0))
-        .child(
-            div()
-                .text_size(px(14.0))
-                .line_height(px(14.0))
-                .font_weight(FontWeight::MEDIUM)
-                .child(label),
-        )
-        .child(control)
-}
-
 /// A message whose marked parts stand out.
 pub fn with_bold(pieces: &[Piece], cx: &App) -> gpui::StyledText {
+    marked(pieces, Some(cx.theme().foreground), FontWeight::MEDIUM)
+}
+
+/// A message whose marked parts are bold in the color of the rest.
+pub fn with_strong(pieces: &[Piece]) -> gpui::StyledText {
+    marked(pieces, None, FontWeight::BOLD)
+}
+
+fn marked(pieces: &[Piece], color: Option<Hsla>, weight: FontWeight) -> gpui::StyledText {
     let bold = gpui::HighlightStyle {
-        color: Some(cx.theme().foreground),
-        font_weight: Some(FontWeight::MEDIUM),
+        color,
+        font_weight: Some(weight),
         ..gpui::HighlightStyle::default()
     };
     let mut text = String::new();
@@ -486,6 +478,15 @@ pub fn enabled(button: Control, on: bool) -> Control {
 /// A longer hint under a control, with room between its lines.
 pub fn hint(text: impl Into<SharedString>, cx: &App) -> Div {
     muted(text, 14.0, cx).line_height(px(21.0))
+}
+
+/// A hint whose lines are about the same length.
+pub fn balanced_hint(text: impl Into<SharedString>, cx: &App) -> Div {
+    div()
+        .text_size(px(14.0))
+        .line_height(px(21.0))
+        .text_color(cx.theme().muted_foreground)
+        .child(Balanced(text.into()))
 }
 
 /// The start of an address that a person does not type, flush with the rest.

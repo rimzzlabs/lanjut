@@ -9,15 +9,14 @@ use gpui::{
     ParentElement as _, PathPromptOptions, Styled as _, StyledImage as _, Window, img,
     prelude::FluentBuilder as _, px,
 };
-use gpui_component::{
-    ActiveTheme as _, WindowExt as _, h_flex, notification::Notification, v_flex,
-};
+use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::photo;
 use serde_json::Number;
 
 use super::{Editor, Part, PastePhoto, Tab};
 use crate::copy::editor::personal as text;
 use crate::slider::{Scale, slider};
+use crate::toast;
 use crate::ui::{self, Look};
 
 const PREVIEW: f32 = 56.0;
@@ -57,7 +56,7 @@ impl Editor {
     /// Puts an image file in the header. Gives whether it could be read.
     pub fn set_photo(&mut self, bytes: &[u8], window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(photo) = photo::from_file(bytes) else {
-            window.push_notification(Notification::error(text::PHOTO_ERROR), cx);
+            toast::show(toast::error(text::PHOTO_ERROR), window, cx);
             return false;
         };
         self.change(window, cx, |resume| resume.header.photo = Some(photo));
@@ -112,7 +111,7 @@ impl Editor {
             return cx.propagate();
         };
         if self.set_photo(image.bytes(), window, cx) {
-            window.push_notification(Notification::success(text::PHOTO_PASTED), cx);
+            toast::show(toast::success(text::PHOTO_PASTED), window, cx);
         }
     }
 

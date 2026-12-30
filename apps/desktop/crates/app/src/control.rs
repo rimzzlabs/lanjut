@@ -113,7 +113,8 @@ fn colors(look: Look, cx: &App) -> (Hsla, Hsla, Hsla) {
         Look::Link => (theme.link, clear, clear),
         Look::Danger => {
             let red = theme.danger;
-            (red, red.opacity(0.1), red.opacity(0.2))
+            let ground = if colors.dark { 0.2 } else { 0.1 };
+            (red, red.opacity(ground), red.opacity(ground + 0.1))
         }
     }
 }

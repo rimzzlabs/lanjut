@@ -2,26 +2,21 @@
 //! makes, names, copies, and deletes them, and it asks which version to keep.
 
 use gpui::{App, AppContext as _, Context, ParentElement as _, Styled as _, Window, px};
-use gpui_component::{
-    WindowExt as _,
-    button::{Button, ButtonVariant},
-    dialog::{DialogEntrance, DialogFooter},
-    input::InputState,
-    notification::Notification,
-    v_flex,
-};
+use gpui_component::{WindowExt as _, input::InputState, v_flex};
 use lanjut_core::letter::{Letter, today};
 use lanjut_core::store::SaveError;
 
+use crate::asks;
 use crate::conflict::{Choice, Kind};
 use crate::copy::{self, conflict as versions, letter as text};
 use crate::editor::Tab;
 use crate::editor::letter::{DocumentKind, LetterAct, LetterRow};
 use crate::leave::Leaving;
 use crate::library::{LibraryView, UNDO_SHOWS};
+use crate::toast;
 use crate::ui::{self, Look};
 use crate::workspace::Workspace;
-use crate::{files, limit, problems, theme};
+use crate::{files, limit, problems};
 
 impl Workspace {
     pub fn shows_letter(&self, cx: &App) -> bool {
@@ -138,7 +133,7 @@ impl Workspace {
             self.show_letter(&letter.id, true, window, cx);
             self.show_tabs(cx);
         } else {
-            window.push_notification(Notification::error(text::SAVE_FAILED), cx);
+            toast::show(toast::error(text::SAVE_FAILED), window, cx);
         }
         landed
     }
@@ -169,10 +164,10 @@ impl Workspace {
         };
         if self.add_letter(&copy, window, cx) && has_text {
             let company = source.recipient.company.trim();
-            let note = Notification::info(text::check(company))
+            let note = toast::info(text::check(company))
                 .title(text::COPIED)
                 .timeout(Some(UNDO_SHOWS));
-            window.push_notification(note, cx);
+            toast::show(note, window, cx);
         }
     }
 
@@ -221,48 +216,40 @@ impl Workspace {
             });
             let problem = files::title_problem(&input.read(cx).value());
             let confirm = rename.clone();
-            ui::dialog(dialog, cx)
-                .w(px(448.0))
-                .title(copy::rename::TITLE)
-                .child(
+            let problem = problem.filter(|_| tried.get());
+            asks::plain(dialog, copy::rename::TITLE)
+                .hint(text::naming::hint())
+                .child(ui::form_field(
+                    text::naming::label(),
                     v_flex()
-                        .gap(px(20.0))
-                        .child(ui::muted(text::naming::hint(), 14.0, cx))
-                        .child(ui::labeled_field(
-                            text::naming::label(),
-                            v_flex()
-                                .gap(px(8.0))
-                                .child(ui::field(&input, text::naming::label(), cx))
-                                .child(ui::muted(copy::rename::LIMITS, 14.0, cx))
-                                .children(
-                                    problem
-                                        .filter(|_| tried.get())
-                                        .map(|why| ui::error(why, cx)),
-                                ),
-                        )),
-                )
-                .footer(
-                    DialogFooter::new()
+                        .gap(px(12.0))
                         .child(
-                            ui::labeled("cancel", Look::Outline, "x", copy::create::CANCEL, cx)
-                                .on_click(|_, window, cx| window.close_dialog(cx)),
+                            ui::field(&input, text::naming::label(), cx)
+                                .prefix(ui::quiet_icon("text-t", cx)),
                         )
-                        .child(
-                            ui::labeled(
-                                "save-name",
-                                Look::Primary,
-                                "floppy-disk",
-                                copy::rename::SAVE,
-                                cx,
-                            )
-                            .on_click(move |_, window, cx| {
-                                if rename(window, cx) {
-                                    window.close_dialog(cx);
-                                }
-                            }),
-                        ),
-                )
+                        .child(ui::hint(copy::rename::LIMITS, cx))
+                        .children(problem.map(|problem| ui::error(problem, cx))),
+                ))
                 .on_ok(move |_, window, cx| confirm(window, cx))
+                .button(
+                    ui::labeled("cancel", Look::Outline, "x", copy::create::CANCEL, cx)
+                        .on_click(|_, window, cx| window.close_dialog(cx)),
+                )
+                .button(
+                    ui::labeled(
+                        "save-name",
+                        Look::Primary,
+                        "floppy-disk",
+                        copy::rename::SAVE,
+                        cx,
+                    )
+                    .on_click(move |_, window, cx| {
+                        if rename(window, cx) {
+                            window.close_dialog(cx);
+                        }
+                    }),
+                )
+                .show(cx)
         });
     }
 
@@ -283,8 +270,8 @@ impl Workspace {
             None => self.store.rename_letter(id, title).is_ok(),
         };
         if !named {
-            let note = Notification::error(copy::editor::tabs::RENAME_FAILED);
-            window.push_notification(note, cx);
+            let note = toast::error(copy::editor::tabs::RENAME_FAILED);
+            toast::show(note, window, cx);
         }
         self.library.update(cx, LibraryView::reload);
         self.show_tabs(cx);
@@ -295,22 +282,28 @@ impl Workspace {
             return;
         };
         let (this, name) = (cx.entity(), self.name_of_letter(&letter, cx));
-        window.open_alert_dialog(cx, move |alert, _, cx| {
+        window.open_dialog(cx, move |dialog, _, cx| {
             let (this, id, named) = (this.clone(), letter.id.clone(), name.clone());
-            alert
-                .centered()
-                .entrance(DialogEntrance::FadeSlide)
-                .bg(theme::card(cx))
-                .title(copy::library::delete_title(&name))
-                .description(copy::library::delete_body(&name, 0))
-                .show_cancel(true)
-                .cancel_text(copy::create::CANCEL)
-                .ok_text(copy::library::DELETE)
-                .ok_variant(ButtonVariant::Danger)
-                .on_ok(move |_, window, cx| {
-                    this.update(cx, |this, cx| this.delete_letter(&id, &named, window, cx));
-                    true
-                })
+            let (title, body) = (
+                copy::library::delete_title(&name),
+                copy::library::delete_body(&name, 0),
+            );
+            asks::delete(dialog, title, body)
+                .button(
+                    ui::plain("cancel", Look::Outline, copy::create::CANCEL, cx)
+                        .on_click(|_, window, cx| window.close_dialog(cx)),
+                )
+                .button(
+                    ui::plain("delete", Look::Danger, copy::library::DELETE, cx).on_click(
+                        move |_, window, cx| {
+                            window.close_dialog(cx);
+                            this.update(cx, |this, cx| {
+                                this.delete_letter(&id, &named, window, cx);
+                            });
+                        },
+                    ),
+                )
+                .show(cx)
         });
     }
 
@@ -336,12 +329,11 @@ impl Workspace {
         }
         self.go_on_without_letter(id, next.as_deref(), window, cx);
         let this = cx.entity();
-        let note = Notification::info(copy::library::deleted(name))
+        let note = toast::info(copy::library::deleted(name))
             .action(move |_, _, cx| {
                 let (this, letter) = (this.clone(), letter.clone());
-                Button::new("undo-delete")
-                    .label(copy::library::UNDO)
-                    .on_click(cx.listener(move |note, _, window, cx| {
+                toast::action("undo-delete", copy::library::UNDO, cx).on_click(cx.listener(
+                    move |note, _, window, cx| {
                         this.update(cx, |this, cx| {
                             let result = this.store.save_letter(&letter, None).map(|_| ());
                             let library = this.library.clone();
@@ -349,10 +341,11 @@ impl Workspace {
                             this.show_tabs(cx);
                         });
                         note.dismiss(window, cx);
-                    }))
+                    },
+                ))
             })
             .timeout(Some(UNDO_SHOWS));
-        window.push_notification(note, cx);
+        toast::show(note, window, cx);
     }
 
     /// A letter is gone. If it was on screen, another document comes.
@@ -448,7 +441,7 @@ impl Workspace {
         };
         letter.resume_id = copy.into();
         if self.store.save_letter(&letter, None).is_err() {
-            window.push_notification(Notification::error(text::SAVE_FAILED), cx);
+            toast::show(toast::error(text::SAVE_FAILED), window, cx);
         }
     }
 

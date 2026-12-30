@@ -1,0 +1,83 @@
+//! The parts that all screens share, in both themes, for a picture beside the
+//! same part of the web app.
+
+use super::*;
+use crate::theme::Choice;
+
+impl Smoke {
+    pub(super) async fn looks(&self, cx: &mut AsyncApp) -> Check {
+        for (choice, end) in [(Choice::Light, "light"), (Choice::Dark, "dark")] {
+            self.update(cx, |workspace, window, cx| {
+                workspace.update(cx, |workspace, cx| workspace.set_theme(choice, window, cx));
+            })?;
+            cx.background_executor().timer(ANIMATION).await;
+            self.draw(&format!("look-library-{end}"), cx).await?;
+            self.asks_over_library(end, cx).await?;
+            self.tip_and_toast(end, cx).await?;
+            self.overlay(
+                &format!("look-create-{end}"),
+                cx,
+                |workspace, window, cx| {
+                    workspace.create(Start::Sample, None, None, window, cx);
+                },
+            )
+            .await?;
+            self.update(cx, |workspace, window, cx| {
+                workspace.update(cx, |workspace, cx| workspace.close_sheet(window, cx));
+            })?;
+            cx.background_executor().timer(ANIMATION).await;
+        }
+        Ok(())
+    }
+
+    async fn asks_over_library(&self, end: &str, cx: &mut AsyncApp) -> Check {
+        type Ask = fn(&mut LibraryView, &Resume, &mut Window, &mut Context<LibraryView>);
+        let asks: [(&str, Ask); 3] = [
+            ("rename", LibraryView::ask_rename),
+            ("download", LibraryView::download),
+            ("delete", LibraryView::ask_delete),
+        ];
+        for (name, ask) in asks {
+            self.overlay(
+                &format!("look-{name}-{end}"),
+                cx,
+                |workspace, window, cx| {
+                    workspace.library.update(cx, |library, cx| {
+                        let resume = library.resumes()[2].clone();
+                        ask(library, &resume, window, cx);
+                    });
+                },
+            )
+            .await?;
+            self.update(cx, |_, window, cx| window.close_all_dialogs(cx))?;
+            cx.background_executor().timer(ANIMATION).await;
+        }
+        Ok(())
+    }
+
+    async fn tip_and_toast(&self, end: &str, cx: &mut AsyncApp) -> Check {
+        self.point(260.0, 26.0, cx).await?;
+        cx.background_executor()
+            .timer(Duration::from_millis(900))
+            .await;
+        self.still(cx).await?;
+        self.picture(&format!("look-tip-{end}"), cx)?;
+        self.point(700.0, 700.0, cx).await?;
+        self.update(cx, |workspace, window, cx| {
+            let library = workspace.read(cx).library.clone();
+            library.update(cx, |library, cx| {
+                let resume = library.resumes()[2].clone();
+                library.delete(&resume, window, cx);
+            });
+        })?;
+        cx.background_executor().timer(ANIMATION).await;
+        self.still(cx).await?;
+        self.picture(&format!("look-toast-{end}"), cx)?;
+        // Undo brings it back for the next pictures.
+        self.click(1376.0, 847.0, cx).await?;
+        let count = self.update(cx, |workspace, _, cx| {
+            workspace.read(cx).library.read(cx).library().resumes.len()
+        })?;
+        ensure(count == 3, "the undo of the toast did nothing")
+    }
+}

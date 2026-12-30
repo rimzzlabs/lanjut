@@ -5,7 +5,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use gpui::{AppContext as _, Context, Entity, Focusable as _, Window};
-use gpui_component::{WindowExt as _, notification::Notification};
 use lanjut_core::feedback::{Area, Kind};
 use lanjut_core::model::Resume;
 use lanjut_core::session::Session;
@@ -16,6 +15,7 @@ use crate::create::Start;
 use crate::editor::{Editor, EditorEvent, OpenTab, SavedResume};
 use crate::leave::Leaving;
 use crate::library::LibraryView;
+use crate::toast;
 use crate::workspace::{Page, Workspace};
 use crate::{copy, files, problems};
 
@@ -43,8 +43,8 @@ fn moved(tabs: &mut [String], visible: &[String], id: &str, target: &str) {
 }
 
 fn rename_failed(window: &mut Window, cx: &mut Context<Workspace>) {
-    let note = Notification::error(copy::editor::tabs::RENAME_FAILED);
-    window.push_notification(note, cx);
+    let note = toast::error(copy::editor::tabs::RENAME_FAILED);
+    toast::show(note, window, cx);
 }
 
 const TABS: &str = "openTabs";

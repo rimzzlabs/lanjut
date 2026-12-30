@@ -8,7 +8,7 @@ use super::*;
 use crate::theme;
 
 impl Smoke {
-    async fn point(&self, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn point(&self, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
         self.update(cx, |_, window, cx| {
             window.dispatch_event(moved(at(x, y), false), cx);
         })?;

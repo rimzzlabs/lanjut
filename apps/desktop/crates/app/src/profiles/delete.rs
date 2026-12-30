@@ -9,6 +9,7 @@ use lanjut_core::backup::Profile;
 use lanjut_core::profiles::next_active;
 
 use super::pick;
+use crate::asks;
 use crate::avatar;
 use crate::copy::{self, profiles as text};
 use crate::library::LibraryView;
@@ -51,11 +52,12 @@ pub fn ask_delete(
         target,
     });
     let shown = form.clone();
+    let count = form.read(cx).gone.len();
     window.open_dialog(cx, move |dialog, _, cx| {
-        ui::dialog(dialog, cx)
-            .w(px(512.0))
-            .title(title.clone())
+        asks::question(dialog, title.clone())
+            .hint(text::delete_lost(count))
             .child(shown.clone())
+            .show(cx)
     });
     Some(form)
 }
@@ -132,8 +134,7 @@ impl Render for DeleteForm {
         }
         let target = (resumes > 0).then(|| self.target_field(resumes, cx));
         v_flex()
-            .gap(px(16.0))
-            .child(ui::muted(text::delete_lost(count), 14.0, cx))
+            .gap(px(24.0))
             .child(pick::boxed("delete-list", rows, cx))
             .children(target)
             .child(

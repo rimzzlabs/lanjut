@@ -1,10 +1,10 @@
 //! The keyboard of the tabs: a new name, the order, and the list of the "+".
 
 use gpui::{Context, Focusable as _, KeyDownEvent, Window};
-use gpui_component::{WindowExt as _, notification::Notification};
 
 use super::{Editor, EditorEvent};
 use crate::files;
+use crate::toast;
 
 impl Editor {
     /// Saves the new name. One that is too short says so. The field then stays
@@ -26,7 +26,7 @@ impl Editor {
             return self.end_rename(cx);
         }
         if let Some(problem) = files::title_problem(&title) {
-            window.push_notification(Notification::error(problem), cx);
+            toast::show(toast::error(problem), window, cx);
             if !by_enter {
                 self.end_rename(cx);
             }

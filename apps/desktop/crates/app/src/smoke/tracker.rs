@@ -331,7 +331,7 @@ impl Smoke {
         ensure(!has(self.stored_jobs()?), "the application is still there")?;
         self.still(cx).await?;
         self.draw("tracker-deleted", cx).await?;
-        self.click(1372.0, 73.0, cx).await?;
+        self.click(1376.0, 847.0, cx).await?;
         ensure(has(self.stored_jobs()?), "Undo did not bring it back")?;
         self.update(cx, |_, window, cx| window.clear_notifications(cx))
     }

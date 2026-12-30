@@ -2,11 +2,11 @@
 //! both as two files.
 
 use gpui::{
-    AnyElement, App, AppContext as _, Context, Div, Entity, FontWeight, IntoElement as _,
-    ParentElement as _, Styled as _, Subscription, Window, div, px,
+    AnyElement, App, AppContext as _, Context, Div, Entity, IntoElement as _, ParentElement as _,
+    Styled as _, Subscription, Window, div, px,
 };
 use gpui_component::input::{InputEvent, InputState};
-use gpui_component::{Disableable as _, WindowExt as _, dialog::DialogFooter};
+use gpui_component::{Disableable as _, WindowExt as _};
 use gpui_component::{h_flex, v_flex};
 use lanjut_core::docx::letter_to_docx;
 use lanjut_core::letter_view::letter_to_text;
@@ -17,6 +17,7 @@ use lanjut_core::pdf::letter_to_pdf;
 use super::super::Editor;
 use super::super::document::FORMATS;
 use super::super::panel::block_head;
+use crate::asks;
 use crate::copy::download;
 use crate::copy::editor::document as text;
 use crate::copy::letter::{self as copy, panel};
@@ -59,34 +60,21 @@ fn ask(
     let go = std::rc::Rc::new(go);
     window.open_dialog(cx, move |dialog, _, cx| {
         let go = go.clone();
-        ui::dialog(dialog, cx)
-            .w(px(512.0))
-            .p(px(24.0))
-            .title(
-                div()
-                    .text_size(px(18.0))
-                    .line_height(px(28.0))
-                    .font_weight(FontWeight::MEDIUM)
-                    .child(copy::placeholders::title(count)),
+        asks::question(dialog, copy::placeholders::title(count))
+            .hint(copy::placeholders::BODY)
+            .button(
+                ui::plain("back", Look::Outline, copy::placeholders::BACK, cx)
+                    .on_click(|_, window, cx| window.close_dialog(cx)),
             )
-            .close_button(false)
-            .overlay_closable(false)
-            .child(ui::muted(copy::placeholders::BODY, 14.0, cx))
-            .footer(
-                DialogFooter::new()
-                    .child(
-                        ui::plain("back", Look::Outline, copy::placeholders::BACK, cx)
-                            .on_click(|_, window, cx| window.close_dialog(cx)),
-                    )
-                    .child(
-                        ui::plain("anyway", Look::Primary, copy::placeholders::GO, cx).on_click(
-                            move |_, window, cx| {
-                                window.close_dialog(cx);
-                                go(window, cx);
-                            },
-                        ),
-                    ),
+            .button(
+                ui::plain("anyway", Look::Primary, copy::placeholders::GO, cx).on_click(
+                    move |_, window, cx| {
+                        window.close_dialog(cx);
+                        go(window, cx);
+                    },
+                ),
             )
+            .show(cx)
     });
 }
 
@@ -210,7 +198,7 @@ impl Editor {
                     |this, index, _| this.letters.download.format = index,
                     cx,
                 ))
-                .child(ui::hint(chosen.hint(), cx)),
+                .child(ui::balanced_hint(chosen.hint(), cx)),
         ));
         let mut empty = false;
         if what == LETTER {

@@ -8,7 +8,6 @@ use gpui::{
 use gpui_component::{
     ActiveTheme as _, Disableable as _, WindowExt as _, h_flex,
     input::{InputEvent, Textarea, TextareaState},
-    notification::Notification,
     v_flex,
 };
 use lanjut_core::import::Imported;
@@ -18,9 +17,11 @@ use lanjut_core::yaml::{from_text, is_json};
 
 use super::Editor;
 use super::document::is_blank;
+use crate::asks;
 use crate::copy::editor::document as text;
 use crate::copy::export;
 use crate::icons;
+use crate::toast;
 use crate::ui::{self, Look};
 
 const SHOWN: usize = 3;
@@ -89,7 +90,7 @@ impl PasteForm {
             .update(cx, |editor, cx| {
                 if replaces {
                     editor.replace_with(imported, window, cx);
-                    window.push_notification(Notification::success(text::IMPORTED), cx);
+                    toast::show(toast::success(text::IMPORTED), window, cx);
                 } else {
                     editor.create_from(imported, cx);
                 }
@@ -198,7 +199,6 @@ impl Render for PasteForm {
         });
         v_flex()
             .gap(px(12.0))
-            .child(ui::muted(text::PASTE_HINT, 14.0, cx))
             .child(
                 Textarea::new(&self.input)
                     .aria_label(text::PASTE_LABEL)
@@ -220,12 +220,13 @@ impl Editor {
         let form = cx.new(|cx| PasteForm::new(editor, blank, window, cx));
         let input = form.read(cx).input.clone();
         window.open_dialog(cx, move |dialog, _, cx| {
-            ui::dialog(dialog, cx)
-                .w(px(672.0))
-                .title(text::PASTE)
+            asks::form(dialog, text::PASTE)
+                .w(672.0)
+                .hint(text::PASTE_HINT)
                 // Enter would close it, and the pasted text would go.
                 .on_ok(|_, _, _| false)
                 .child(form.clone())
+                .show(cx)
         });
         input
     }

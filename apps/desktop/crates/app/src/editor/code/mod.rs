@@ -11,12 +11,11 @@ pub mod words;
 use std::time::Instant;
 
 use gpui::{
-    App, AppContext as _, Context, Entity, Focusable as _, Global, HighlightStyle,
-    ParentElement as _, Subscription, Task, Window, px,
+    App, AppContext as _, Context, Entity, Focusable as _, Global, HighlightStyle, Subscription,
+    Task, Window,
 };
 use gpui_component::{
     WindowExt as _,
-    dialog::DialogFooter,
     input::{InputEvent, TextDecoration, TextareaState},
 };
 use lanjut_core::code_edit::{CodeEdit, CodeFormat, apply_code, code_text};
@@ -27,6 +26,7 @@ use serde_json::{Map, Value, json};
 use self::colors::Kind;
 use self::indent::{indent, outdent};
 use super::Editor;
+use crate::asks;
 use crate::ui::{self, Look};
 use crate::workspace::Workspace;
 use crate::{copy, files, theme};
@@ -414,13 +414,11 @@ impl Editor {
                     });
                 },
             );
-            ui::dialog(dialog, cx)
-                .w(px(512.0))
-                .title(words::DISCARD_TITLE)
-                .close_button(false)
-                .overlay_closable(false)
-                .child(ui::muted(words::DISCARD_HINT, 14.0, cx))
-                .footer(DialogFooter::new().child(keep).child(discard))
+            asks::question(dialog, words::DISCARD_TITLE)
+                .hint(words::DISCARD_HINT)
+                .button(keep)
+                .button(discard)
+                .show(cx)
         });
     }
 

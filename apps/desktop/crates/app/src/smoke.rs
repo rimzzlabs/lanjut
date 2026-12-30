@@ -20,6 +20,7 @@ mod limits;
 mod locks;
 
 mod letters;
+mod looks;
 mod marks;
 mod menus;
 mod morph;
@@ -85,7 +86,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 28] = [
+const PARTS: [&str; 29] = [
     "pages",
     "editor",
     "profiles",
@@ -114,6 +115,7 @@ const PARTS: [&str; 28] = [
     "splash",
     "changes",
     "morph-more",
+    "looks",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -282,6 +284,7 @@ impl Smoke {
             "splash" => self.splash(cx).await,
             "changes" => self.changes(cx).await,
             "morph-more" => self.morph_more(cx).await,
+            "looks" => self.looks(cx).await,
             "words" => self.words(cx).await,
             "code" => {
                 self.open_sample(cx).await?;

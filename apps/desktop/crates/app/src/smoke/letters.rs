@@ -47,7 +47,7 @@ impl Smoke {
         self.draw("letters-undo", cx).await?;
         self.has_letters(None, "the delete")?;
         // The button of the note at the top.
-        self.click(1372.0, 73.0, cx).await?;
+        self.click(1376.0, 847.0, cx).await?;
         self.draw("letters-back", cx).await?;
         self.has_letters(Some(1), "the undo")?;
         let file = self.update(cx, |workspace, _, cx| {

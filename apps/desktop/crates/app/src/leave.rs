@@ -6,11 +6,11 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{
-    Anchor, App, Context, Entity, IntoElement, ParentElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    Anchor, App, Context, Entity, IntoElement, ParentElement as _, Styled as _, Window, div, px,
 };
-use gpui_component::{WindowExt as _, alert::Alert, dialog::DialogFooter, v_flex};
+use gpui_component::{WindowExt as _, alert::Alert};
 
+use crate::asks;
 use crate::conflict::{self, Choice, Kind};
 use crate::copy::{conflict as versions, leave as text};
 use crate::editor::letter::DocumentKind;
@@ -68,13 +68,21 @@ fn ask(
     window.open_dialog(cx, move |dialog, _, cx| {
         let unsaved = editor.read(cx).unsaved_of(kind, cx);
         let words = text::words(leaving);
-        let mut footer = DialogFooter::new().child(
+        let reason = unsaved.as_ref().map_or_else(
+            || text::SAVED.into(),
+            |unsaved| format!("{} {}", text::reason(unsaved, kind.item()), text::DROP),
+        );
+        let mut ask = asks::question(dialog, text::title(leaving, &title)).hint(reason);
+        if failed.get() && unsaved.is_some() {
+            ask = ask.child(Alert::error("save-failed", text::save_failed(kind.item())));
+        }
+        ask = ask.button(
             ui::plain("stay", Look::Outline, words.stay, cx)
                 .on_click(|_, window, cx| window.close_dialog(cx)),
         );
         if unsaved.is_some() {
             let go = go.clone();
-            footer = footer.child(ui::plain("drop", Look::Danger, words.drop, cx).on_click(
+            ask = ask.button(ui::plain("drop", Look::Danger, words.drop, cx).on_click(
                 move |_, window, cx| {
                     window.close_dialog(cx);
                     go(window, cx);
@@ -88,7 +96,7 @@ fn ask(
             } else {
                 words.leave
             };
-            footer = footer.child(ui::plain("save", Look::Primary, label, cx).on_click(
+            ask = ask.button(ui::plain("save", Look::Primary, label, cx).on_click(
                 move |_, window, cx| {
                     if editor.update(cx, |editor, cx| editor.save_one(kind, cx)) {
                         window.close_dialog(cx);
@@ -100,24 +108,7 @@ fn ask(
                 },
             ));
         }
-        let reason = unsaved.as_ref().map_or_else(
-            || text::SAVED.into(),
-            |unsaved| format!("{} {}", text::reason(unsaved, kind.item()), text::DROP),
-        );
-        ui::dialog(dialog, cx)
-            .w(px(512.0))
-            .title(text::title(leaving, &title))
-            .close_button(false)
-            .overlay_closable(false)
-            .child(
-                v_flex()
-                    .gap(px(12.0))
-                    .child(ui::muted(reason, 14.0, cx))
-                    .when(failed.get() && unsaved.is_some(), |this| {
-                        this.child(Alert::error("save-failed", text::save_failed(kind.item())))
-                    }),
-            )
-            .footer(footer)
+        ask.show(cx)
     });
 }
 

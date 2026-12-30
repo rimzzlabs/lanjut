@@ -3,9 +3,10 @@
 
 use std::rc::Rc;
 
-use gpui::{App, ParentElement as _, Window, px};
-use gpui_component::{WindowExt as _, dialog::DialogFooter, v_flex};
+use gpui::{App, Window};
+use gpui_component::WindowExt as _;
 
+use crate::asks;
 use crate::copy::conflict as text;
 use crate::ui::{self, Look};
 
@@ -38,7 +39,7 @@ pub fn ask(
             Kind::Changed => (text::changed(item), text::CHANGED),
             Kind::Deleted => (text::deleted(item), text::DELETED),
         };
-        let mut footer = DialogFooter::new();
+        let mut ask = asks::question(dialog, title).hint(body).stays();
         for (index, choice) in choices.iter().enumerate() {
             let look = if index == 0 {
                 Look::Outline
@@ -46,20 +47,13 @@ pub fn ask(
                 Look::Primary
             };
             let act = choice.act.clone();
-            footer = footer.child(ui::plain(choice.label, look, choice.label, cx).on_click(
+            ask = ask.button(ui::plain(choice.label, look, choice.label, cx).on_click(
                 move |_, window, cx| {
                     window.close_dialog(cx);
                     act(window, cx);
                 },
             ));
         }
-        ui::dialog(dialog, cx)
-            .w(px(512.0))
-            .title(title)
-            .close_button(false)
-            .overlay_closable(false)
-            .keyboard(false)
-            .child(v_flex().child(ui::muted(body, 14.0, cx)))
-            .footer(footer)
+        ask.show(cx)
     });
 }
