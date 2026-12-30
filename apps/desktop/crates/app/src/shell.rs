@@ -5,8 +5,8 @@ mod profile;
 
 use gpui::{
     Anchor, App, ClickEvent, Context, CursorStyle, FontWeight, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement as _, SharedString, Styled as _, Window, div, img,
-    point, prelude::FluentBuilder as _, px,
+    IntoElement, MouseButton, ParentElement as _, SharedString, Styled as _, Window,
+    WindowControlArea, div, img, point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable as _,
@@ -22,6 +22,7 @@ use crate::motion::Side;
 use crate::popup::Popup;
 use crate::profiles::Mode;
 use crate::theme::{self, Choice};
+use crate::titlebar::{self, BUTTONS};
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -138,6 +139,8 @@ impl Workspace {
         let colors = theme::extra(cx);
         let library = matches!(self.page, Page::Library | Page::Editor);
         let brand = h_flex()
+            .id("brand")
+            .window_control_area(WindowControlArea::Drag)
             .h(px(BAR))
             .flex_none()
             .px(px(if self.folded { 10.0 } else { 8.0 }))
@@ -424,14 +427,14 @@ impl Workspace {
         let trail = h_flex()
             .gap(px(10.0))
             .when(inner, |this| {
-                this.child(
+                this.child(titlebar::solid(
                     ui::plain("crumb-workspace", Look::Ghost, text::WORKSPACE, cx)
                         .h(px(28.0))
                         .px(px(0.0))
                         .font_weight(FontWeight::NORMAL)
                         .text_color(cx.theme().muted_foreground)
                         .on_click(cx.listener(|this, _, window, cx| this.close(window, cx))),
-                )
+                ))
                 .child(
                     icons::icon("caret-right")
                         .size(px(14.0))
@@ -440,14 +443,16 @@ impl Workspace {
             })
             .child(crumb(self.page.name().into()));
         h_flex()
+            .id("navbar")
+            .window_control_area(WindowControlArea::Drag)
             .h(px(BAR + 1.0))
             .flex_none()
             .pl(px(20.0))
-            .pr(px(18.0))
+            .pr(px(BUTTONS + 10.0))
             .gap(px(10.0))
             .border_b_1()
             .border_color(cx.theme().border)
-            .child(
+            .child(titlebar::solid(
                 ui::icon_button("fold", "sidebar-simple", text::FOLD, 28.0, cx).on_click(
                     cx.listener(|this, _, window, cx| {
                         this.folded = !this.folded;
@@ -455,11 +460,11 @@ impl Workspace {
                         cx.notify();
                     }),
                 ),
-            )
+            ))
             .child(trail)
             .child(div().flex_1())
-            .children(self.unsaved_button(cx))
-            .child(
+            .children(self.unsaved_button(cx).map(titlebar::solid))
+            .child(titlebar::solid(
                 ui::button("star", Look::Ghost, cx)
                     .text_color(cx.theme().muted_foreground)
                     .accessibility_label(text::STAR)
@@ -469,8 +474,8 @@ impl Workspace {
                             .child(text::STAR),
                     )
                     .on_click(|_, _, cx| cx.open_url(links::REPOSITORY)),
-            )
-            .child(self.profile(cx))
+            ))
+            .child(titlebar::solid(self.profile(cx)))
     }
 }
 

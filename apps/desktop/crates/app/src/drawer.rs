@@ -19,7 +19,7 @@ pub const LG: f32 = 1024.0;
 /// `xl` of the web app.
 pub const XL: f32 = 1280.0;
 /// What stays free over a drawer.
-const ABOVE: f32 = 48.0;
+const ABOVE: f32 = crate::shell::BAR + 4.0;
 
 pub fn is_below(edge: f32, window: &Window) -> bool {
     f32::from(window.viewport_size().width) < edge

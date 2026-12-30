@@ -271,6 +271,7 @@ pub mod editor;
 pub mod leave;
 pub mod profiles;
 pub mod tracker;
+pub mod window;
 
 pub mod export {
     use super::{Key, Own, Word};

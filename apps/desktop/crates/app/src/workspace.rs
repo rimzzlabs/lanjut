@@ -6,12 +6,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, AppContext as _, Context, Entity, FocusHandle, Image, ImageFormat,
-    InteractiveElement as _, IntoElement, MouseButton, ParentElement as _, Render,
-    StatefulInteractiveElement as _, Styled as _, Subscription, Window, div,
-    prelude::FluentBuilder as _, px,
+    AppContext as _, Context, Entity, FocusHandle, Image, ImageFormat, InteractiveElement as _,
+    IntoElement, MouseButton, ParentElement as _, Render, Styled as _, Subscription, Window, div,
+    prelude::FluentBuilder as _,
 };
-use gpui_component::{ActiveTheme as _, FocusTrapElement as _, h_flex, v_flex};
+use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::feedback::{Area, Kind};
 use lanjut_core::presets::Preset;
 use lanjut_core::session::Session;
@@ -20,7 +19,6 @@ use lanjut_core::store::changes::Changes;
 use lanjut_core::store::edit_lock::{EditKind, EditLocks};
 
 use crate::create::{CreateEvent, CreateSheet, Start};
-use crate::drawer::LG;
 use crate::editor::Editor;
 use crate::feedback::FeedbackView;
 use crate::guide::GuideView;
@@ -32,10 +30,11 @@ use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
 use crate::tracker::{self, ApplicationSheet, TrackerEvent, TrackerView};
 use crate::word::Word;
-use crate::{copy, files, motion, preferences, ui};
+use crate::{copy, files, motion, placement, titlebar};
 
 static LOGO: &[u8] = include_bytes!("../../../../web/public/favicon.svg");
 const SIDEBAR: &str = "sidebarWidth";
+const PLACE_REST: std::time::Duration = std::time::Duration::from_millis(400);
 const FOLDED: &str = "sidebarFolded";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -115,6 +114,7 @@ pub struct Workspace {
     pub(crate) held: Vec<(EditKind, String)>,
     pub(crate) changes: Changes,
     pub(crate) tours: crate::tours::Tours,
+    place_timer: Option<gpui::Task<()>>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -150,6 +150,9 @@ impl Workspace {
                 return true;
             };
             this.update(cx, |this, cx| {
+                if this.place_timer.take().is_some() {
+                    this.save_place(window);
+                }
                 // What waits in a sheet is saved as the sheet closes.
                 this.close_sheet(window, cx);
                 this.leave_editor(Leaving::Window, window, cx, |_, window, _| {
@@ -200,8 +203,29 @@ impl Workspace {
             held: Vec::new(),
             changes,
             tours: crate::tours::Tours::new(&settings, cx),
+            place_timer: None,
             _subscriptions: subscriptions,
         }
+    }
+
+    /// Keeps where the window is, a moment after it came to rest there.
+    pub fn remember_place(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let moved = cx.observe_window_bounds(window, |this, window, cx| {
+            this.place_timer = Some(cx.spawn_in(window, async move |this, cx| {
+                cx.background_executor().timer(PLACE_REST).await;
+                this.update_in(cx, |this, window, _| this.save_place(window))
+                    .ok();
+            }));
+        });
+        self._subscriptions.push(moved);
+    }
+
+    /// A place that cannot be saved is no reason to disturb the person.
+    fn save_place(&self, window: &Window) {
+        let place = placement::Place::of(window);
+        self.store
+            .save_setting(placement::SETTING, place.write())
+            .ok();
     }
 
     /// Goes to the template page. It stays as the person left it.
@@ -449,51 +473,6 @@ impl Workspace {
             self.show_sheet(sheet, window, cx);
         }
     }
-
-    fn sheet_layer(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let sheet = self.sheet.clone()?;
-        if let Some(low) = self.low_sheet(&sheet, window, cx) {
-            return Some(low);
-        }
-        let room = f32::from(window.viewport_size().width);
-        let share = if room < LG { 1.0 } else { 0.96 };
-        let (width, content) = match sheet {
-            Sheet::Create(sheet) => ((room * share).min(1344.0), sheet.into_any_element()),
-            Sheet::Profile(form) => ((room * 0.94).min(704.0), form.into_any_element()),
-            Sheet::Application(form) => (room.min(576.0), form.into_any_element()),
-            Sheet::Preferences => (
-                (room * 0.96).min(704.0),
-                preferences::view(self, cx).into_any_element(),
-            ),
-        };
-        let panel = v_flex()
-            .size_full()
-            .bg(theme::card(cx))
-            .shadow(vec![ui::shadow(10.0, 24.0, -4.0, 0.2)])
-            .on_key_down(cx.listener(|this, event: &gpui::KeyDownEvent, window, cx| {
-                if event.keystroke.key == "escape" {
-                    this.close_sheet(window, cx);
-                }
-            }))
-            .child(content)
-            .focus_trap("sheet", &self.layer_focus);
-        Some(
-            h_flex()
-                .absolute()
-                .inset_0()
-                .occlude()
-                .bg(gpui::black().opacity(if theme::extra(cx).dark { 0.4 } else { 0.12 }))
-                .child(
-                    div()
-                        .id("sheet-backdrop")
-                        .flex_1()
-                        .h_full()
-                        .on_click(cx.listener(|this, _, window, cx| this.close_sheet(window, cx))),
-                )
-                .child(div().w(px(width)).h_full().flex_none().child(panel))
-                .into_any_element(),
-        )
-    }
 }
 
 impl Workspace {
@@ -519,6 +498,7 @@ impl Workspace {
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::after::run(window, cx);
+        crate::wheel::wake(window, cx);
         crate::file_drag::wake(window, cx);
         self.follow_tours(window, cx);
         if self.page != Page::Feedback && self.waiting_sheet.is_some() {
@@ -557,6 +537,7 @@ impl Render for Workspace {
                 self.library.clone().cached(whole).into_any_element()
             }
         };
+        let covered = self.sheet.is_some() || self.tours.shown().is_some();
         h_flex()
             .id("workspace")
             .relative()
@@ -594,5 +575,7 @@ impl Render for Workspace {
             .children(self.narrow_layer(window, cx))
             .children(self.sheet_layer(window, cx))
             .children(self.tour_layer(window, cx))
+            .child(titlebar::layer(covered, window, cx))
+            .child(crate::wheel::catcher())
     }
 }

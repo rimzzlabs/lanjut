@@ -31,6 +31,8 @@ mod motion;
 mod narrow;
 mod open_tabs;
 mod page;
+mod panels;
+mod placement;
 mod popup;
 mod preferences;
 mod preview;
@@ -45,19 +47,18 @@ mod smoke;
 mod templates;
 mod theme;
 mod tile;
+mod titlebar;
 mod tours;
 mod tracker;
 mod ui;
+mod wheel;
 mod when;
 mod word;
 mod workspace;
 
 use std::path::PathBuf;
 
-use gpui::{
-    App, AppContext as _, Bounds, KeyBinding, Styled as _, TitlebarOptions, WindowBounds,
-    WindowOptions, px, size,
-};
+use gpui::{App, AppContext as _, KeyBinding, Styled as _};
 use gpui_component::{Root, input};
 use lanjut_core::store::Store;
 
@@ -93,25 +94,10 @@ fn init(cx: &mut App) {
     ]);
 }
 
-fn window_options(visible: bool, cx: &App) -> WindowOptions {
-    let bounds = Bounds::centered(None, size(px(1440.0), px(900.0)), cx);
-    WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(bounds)),
-        window_min_size: Some(size(px(900.0), px(600.0))),
-        titlebar: Some(TitlebarOptions {
-            title: Some(copy::APP.into()),
-            ..TitlebarOptions::default()
-        }),
-        focus: visible,
-        show: visible,
-        app_id: Some("Lanjut".into()),
-        ..WindowOptions::default()
-    }
-}
-
 fn run() -> Result<(), String> {
     let folder = data_dir().ok_or("Windows gave no folder for the data")?;
     let store = Store::open(folder).map_err(|error| error.to_string())?;
+    let place = placement::Place::read(&store.settings());
     language::load(&store.settings(), || sys_locale::get_locales().collect());
     gpui_platform::application()
         .with_assets(icons::Assets)
@@ -125,9 +111,13 @@ fn run() -> Result<(), String> {
                 }
             })
             .detach();
-            cx.open_window(window_options(true, cx), |window, cx| {
+            cx.open_window(placement::options(place, cx), move |window, cx| {
                 let workspace = cx.new(|cx| Workspace::new(store, window, cx));
-                workspace.update(cx, |_, cx| Workspace::watch_windows(window, cx));
+                workspace.update(cx, |workspace, cx| {
+                    Workspace::watch_windows(window, cx);
+                    workspace.remember_place(window, cx);
+                });
+                placement::reveal(place.is_some_and(|place| place.maximized), window, cx);
                 cx.new(|cx| Root::new(workspace, window, cx).font(theme::window_font()))
             })
             .detach();

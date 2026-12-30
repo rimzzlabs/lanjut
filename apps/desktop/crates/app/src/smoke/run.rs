@@ -113,7 +113,7 @@ pub fn run(part: String) -> i32 {
             }
             let workspace = Rc::new(Cell::new(None));
             let slot = workspace.clone();
-            let window = cx.open_window(window_options(false, cx), move |window, cx| {
+            let window = cx.open_window(crate::placement::options(None, cx), move |window, cx| {
                 let workspace = cx.new(|cx| Workspace::new(store, window, cx));
                 slot.set(Some(workspace.clone()));
                 cx.new(|cx| Root::new(workspace, window, cx).font(crate::theme::window_font()))

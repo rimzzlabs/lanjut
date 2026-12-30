@@ -57,13 +57,13 @@ use crate::files::Format;
 use crate::library::LibraryView;
 use crate::theme::Choice;
 use crate::workspace::{Sheet, Workspace};
-use crate::{faces, init, window_options};
+use crate::{faces, init};
 
 type Check<T = ()> = Result<T, String>;
 
-/// The frame of the window takes 16 by 39 of it.
+/// The frame of the window takes 16 by 8 of it.
 const WIDTH: i32 = 1456;
-const HEIGHT: i32 = 939;
+const HEIGHT: i32 = 908;
 const ANIMATION: Duration = Duration::from_millis(400);
 const TIMEOUT: Duration = Duration::from_secs(400);
 

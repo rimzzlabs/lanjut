@@ -224,6 +224,7 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
     };
     Theme::change(mode, Some(window), cx);
     let p = palette(dark);
+    crate::placement::tint(window, p.background);
     cx.set_global(extra_of(dark, &p));
     let primary = oklch(0.52, if dark { 0.195 } else { 0.2 }, 262.0);
     Theme::update(cx, |theme| {
@@ -232,7 +233,7 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
         theme.radius = px(12.8);
         theme.radius_lg = px(16.0);
         theme.shadow = false;
-        theme.scrollbar_mode = gpui_component::scroll::ScrollbarMode::Always;
+        theme.scrollbar_mode = gpui_component::scroll::ScrollbarMode::Scrolling;
         let c = &mut theme.colors;
         c.background = p.background;
         c.foreground = p.foreground;
