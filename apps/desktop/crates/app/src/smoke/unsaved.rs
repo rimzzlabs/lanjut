@@ -64,7 +64,7 @@ impl Smoke {
     }
 
     /// Another program holds the file, so that no save can land.
-    fn hold(&self, id: &str) -> Check<std::fs::File> {
+    pub(super) fn hold(&self, id: &str) -> Check<std::fs::File> {
         const SHARE_READ: u32 = 1;
         let store = Store::open(&self.folder).map_err(text)?;
         let mut open = std::fs::OpenOptions::new();
@@ -72,7 +72,7 @@ impl Smoke {
         open.open(store.resume_path(id)).map_err(text)
     }
 
-    async fn write_name(&self, name: &str, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn write_name(&self, name: &str, cx: &mut AsyncApp) -> Check {
         let editor = self.editor(cx)?;
         self.show_personal(&editor, "editor-unsaved", cx).await?;
         self.update(cx, |_, _, cx| {

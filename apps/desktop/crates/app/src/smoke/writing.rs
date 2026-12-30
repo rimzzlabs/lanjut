@@ -105,7 +105,7 @@ impl Smoke {
         self.update(cx, |_, _, cx| editor.read(cx).tabs.renaming.is_some())
     }
 
-    async fn write(&self, words: &str, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn write(&self, words: &str, cx: &mut AsyncApp) -> Check {
         for letter in words.chars() {
             let stroke = Keystroke {
                 key: letter.to_lowercase().to_string(),
@@ -151,15 +151,12 @@ impl Smoke {
         };
         let at = place(cx)?.ok_or("the open résumé has no tab")?;
         ensure(at > 0, "the tab has no room to move")?;
-        // From the field of the name, Shift+Tab goes back to the tab itself.
+        // Escape goes from the field of the name back to the tab itself.
         self.update(cx, |_, window, cx| {
             editor.update(cx, |editor, cx| editor.start_rename(id, window, cx));
         })?;
         self.still(cx).await?;
-        self.key("shift-tab", cx).await?;
-        // A hidden window is never active, so the field does not end itself.
-        self.update(cx, |_, _, cx| editor.update(cx, Editor::end_rename))?;
-        self.still(cx).await?;
+        self.key("escape", cx).await?;
         self.key("alt-shift-left", cx).await?;
         ensure(
             place(cx)? == Some(at - 1),

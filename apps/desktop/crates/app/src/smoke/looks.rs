@@ -1,6 +1,8 @@
 //! The parts that all screens share, in both themes, for a picture beside the
 //! same part of the web app.
 
+use gpui_component::input::AnyInputState;
+
 use super::*;
 use crate::theme::Choice;
 
@@ -49,6 +51,22 @@ impl Smoke {
                 },
             )
             .await?;
+            if name == "download" {
+                let selected = self.update(cx, |_, window, cx| match window.focused_input(cx) {
+                    Some(AnyInputState::Input(input)) => {
+                        let input = input.read(cx);
+                        input.selected_range() == (0..input.value().len())
+                    }
+                    _ => false,
+                })?;
+                ensure(selected, "the name of the file is not selected")?;
+            }
+            if name == "delete" {
+                // The first button has the focus. After a key it shows it.
+                self.key("tab", cx).await?;
+                self.key("shift-tab", cx).await?;
+                self.picture(&format!("look-delete-key-{end}"), cx)?;
+            }
             self.update(cx, |_, window, cx| window.close_all_dialogs(cx))?;
             cx.background_executor().timer(ANIMATION).await;
         }
