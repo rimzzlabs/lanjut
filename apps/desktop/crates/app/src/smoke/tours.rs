@@ -7,6 +7,7 @@ use super::*;
 use crate::editor::Tab;
 use crate::field::Field;
 use crate::library::LibraryEvent;
+use crate::theme::Choice;
 use crate::tours::Tours;
 use crate::tours::place;
 use crate::tours::steps::{Spot, Tour};
@@ -103,6 +104,7 @@ impl Smoke {
         })?;
         self.library_tour(cx).await?;
         self.editor_tour(cx).await?;
+        self.editor_films(cx).await?;
         self.narrow_tour(cx).await?;
         self.template_tour(cx).await?;
         let seen = self.tours(cx, |workspace, _, cx| {
@@ -210,6 +212,52 @@ impl Smoke {
             self.now(cx)? == before && tab == Tab::Document,
             "a tour changed the résumé",
         )
+    }
+
+    /// Presses a key, and does not wait until all is at rest.
+    fn press_now(&self, key: &'static str, cx: &mut AsyncApp) -> Check {
+        let key = gpui::Keystroke::parse(key).map_err(text)?;
+        self.update(cx, |_, window, cx| {
+            window.dispatch_keystroke(key.clone(), cx);
+            let up = gpui::KeyUpEvent { keystroke: key };
+            window.dispatch_event(gpui::PlatformInput::KeyUp(up), cx);
+        })
+    }
+
+    /// The light on its way to a panel, to another tab in it, and to a target
+    /// that goes elsewhere because the window gets smaller.
+    async fn editor_films(&self, cx: &mut AsyncApp) -> Check {
+        for (choice, name) in [(Choice::Dark, "dark"), (Choice::Light, "light")] {
+            self.tours(cx, |workspace, window, cx| {
+                workspace.set_theme(choice, window, cx);
+                workspace.replay_tour(window, cx);
+            })?;
+            self.film(&format!("tour-{name}-start"), 16, cx).await?;
+            self.settled(cx).await?;
+            for step in 1..5 {
+                self.press_now("enter", cx)?;
+                self.film(&format!("tour-{name}-{step}"), 12, cx).await?;
+                self.settled(cx).await?;
+            }
+            // Back over two steps, with the window smaller on the way.
+            self.press_now("left", cx)?;
+            self.press_now("left", cx)?;
+            self.film(&format!("tour-{name}-back"), 3, cx).await?;
+            self.resize_both(WIDTH, 748, cx).await?;
+            self.film(&format!("tour-{name}-small"), 12, cx).await?;
+            self.settled(cx).await?;
+            self.picture(&format!("tour-{name}-small-rest"), cx)?;
+            ensure(
+                self.tour_step(cx)? == Some((Tour::Editor, 2)),
+                "the way back does not end at its step",
+            )?;
+            self.resize_both(WIDTH, HEIGHT, cx).await?;
+            self.press_now("escape", cx)?;
+            self.film(&format!("tour-{name}-end"), 12, cx).await?;
+            self.settled(cx).await?;
+            ensure(self.tour_step(cx)?.is_none(), "Escape does not end a tour")?;
+        }
+        Ok(())
     }
 
     async fn narrow_tour(&self, cx: &mut AsyncApp) -> Check {

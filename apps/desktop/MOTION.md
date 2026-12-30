@@ -105,7 +105,7 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | Deleted application                                      | Its card fades in its place, then the others glide                                                                                                       | done  |
 | A file to import: its place, reading, ready              | Each fades in, and the height goes on from the one before                                                                                                | done  |
 | Pages of the create sheet in a narrow window             | They follow the pointer, slower past the ends, and `PAPER` brings the nearest one, or the next one after a throw, to the middle                          | done  |
-| Progress of an export                                    | The note at the end only                                                                                                                                 | to do |
+| Progress of an export                                    | None: the file is there in 8 to 25 ms, and a sign would only flicker. The note at the end comes in as each toast                                         | done  |
 
 ## What GPUI cannot do here
 
