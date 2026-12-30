@@ -7,6 +7,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogPanel,
   AlertDialogTitle,
 } from "@lanjut/ui/components/alert-dialog";
 import { A } from "@mobily/ts-belt";
@@ -76,16 +77,18 @@ function ProfileRestoreDialogContent(props: {
         </AlertDialogDescription>
       </AlertDialogHeader>
 
-      <ProfilePickList count={A.length(plans)}>
-        {plans.map((plan) => (
-          <ProfileRestoreRow
-            key={plan.profile.id}
-            plan={plan}
-            checked={!A.includes(unpicked, plan.profile.id)}
-            onCheckedChange={(checked) => toggle(plan.profile.id, checked)}
-          />
-        ))}
-      </ProfilePickList>
+      <AlertDialogPanel>
+        <ProfilePickList count={A.length(plans)}>
+          {plans.map((plan) => (
+            <ProfileRestoreRow
+              key={plan.profile.id}
+              plan={plan}
+              checked={!A.includes(unpicked, plan.profile.id)}
+              onCheckedChange={(checked) => toggle(plan.profile.id, checked)}
+            />
+          ))}
+        </ProfilePickList>
+      </AlertDialogPanel>
 
       <AlertDialogFooter>
         <AlertDialogCancel>{t("importCancel")}</AlertDialogCancel>

@@ -7,6 +7,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogPanel,
   AlertDialogTitle,
 } from "@lanjut/ui/components/alert-dialog";
 import { Spinner } from "@lanjut/ui/components/spinner";
@@ -100,12 +101,14 @@ function LeaveQuestion(props: LeaveQuestionProps) {
       </AlertDialogHeader>
 
       {saveFailed && !saved && (
-        <Alert variant="destructive">
-          <WarningIcon />
-          <AlertDescription>
-            {t("saveFailed", { item: request.item })}
-          </AlertDescription>
-        </Alert>
+        <AlertDialogPanel>
+          <Alert variant="destructive">
+            <WarningIcon />
+            <AlertDescription>
+              {t("saveFailed", { item: request.item })}
+            </AlertDescription>
+          </Alert>
+        </AlertDialogPanel>
       )}
 
       <AlertDialogFooter className="sm:flex-wrap">

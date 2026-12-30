@@ -23,6 +23,7 @@ import {
   ResponsiveDialogDescription,
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
+  ResponsiveDialogPanel,
   ResponsiveDialogTitle,
 } from "@/components/shared/responsive-dialog";
 import { useValidationTranslator } from "@/hooks/use-validation-translator";
@@ -76,41 +77,45 @@ export function PlatformResumeActionRename(
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
 
-        <form onSubmit={onSubmit}>
-          <FieldGroup>
-            <Controller
-              control={form.control}
-              name="title"
-              render={(controller) => {
-                const { field, fieldState } = controller;
-                return (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="rename-resume-title">
-                      {t("label", { item })}
-                    </FieldLabel>
-                    <InputGroup>
-                      <InputGroupAddon>
-                        <TextTIcon />
-                      </InputGroupAddon>
-                      <InputGroupInput
-                        id="rename-resume-title"
-                        maxLength={RESUME_TITLE_MAX_LENGTH}
-                        placeholder={t("placeholder", { item })}
-                        aria-invalid={fieldState.invalid}
-                        {...field}
-                      />
-                    </InputGroup>
+        <form onSubmit={onSubmit} className="contents">
+          <ResponsiveDialogPanel>
+            <FieldGroup>
+              <Controller
+                control={form.control}
+                name="title"
+                render={(controller) => {
+                  const { field, fieldState } = controller;
+                  return (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="rename-resume-title">
+                        {t("label", { item })}
+                      </FieldLabel>
+                      <InputGroup>
+                        <InputGroupAddon>
+                          <TextTIcon />
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          id="rename-resume-title"
+                          maxLength={RESUME_TITLE_MAX_LENGTH}
+                          placeholder={t("placeholder", { item })}
+                          aria-invalid={fieldState.invalid}
+                          {...field}
+                        />
+                      </InputGroup>
 
-                    <FieldDescription>{t("fieldDescription")}</FieldDescription>
+                      <FieldDescription>
+                        {t("fieldDescription")}
+                      </FieldDescription>
 
-                    <FieldError errors={[fieldState.error]} />
-                  </Field>
-                );
-              }}
-            />
-          </FieldGroup>
+                      <FieldError errors={[fieldState.error]} />
+                    </Field>
+                  );
+                }}
+              />
+            </FieldGroup>
+          </ResponsiveDialogPanel>
 
-          <ResponsiveDialogFooter className="mt-6">
+          <ResponsiveDialogFooter className="max-md:mt-6">
             <ResponsiveDialogClose type="button" variant="outline">
               <XIcon /> {tc("cancel")}
             </ResponsiveDialogClose>
