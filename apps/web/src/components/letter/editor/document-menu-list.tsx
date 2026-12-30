@@ -11,27 +11,30 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@lanjut/ui/components/dropdown-menu";
-import { cn } from "@lanjut/ui/lib/utils";
 import { A } from "@mobily/ts-belt";
 import {
-  CaretDownIcon,
   CopyIcon,
   PencilSimpleIcon,
   PlusIcon,
   TrashIcon,
 } from "@phosphor-icons/react";
-import { type ReactNode, useRef } from "react";
+import { useRef } from "react";
 import { useTranslations } from "use-intl";
-import {
-  DOCUMENT_BUTTON,
-  STRIP_SHADE,
-} from "@/components/editor/resume-tabs/strip-button";
 import { TruncatedLabel } from "@/components/shared/truncated-label";
 import { useLetterActions } from "@/hooks/use-letter-actions";
 import { useLetterName } from "@/hooks/use-letter-name";
 import { useRouter } from "@/i18n/navigation";
 import { type DocumentRef, editorHref, letterHref } from "@/lib/routes";
 import { useLetterStore } from "@/lib/store";
+import {
+  DOCUMENT_BUTTON,
+  DOCUMENT_ICONS,
+  DocumentControl,
+  DocumentLabel,
+  type DocumentName,
+} from "./document-control";
+
+const { resume: ResumeIcon, letter: LetterIcon } = DOCUMENT_ICONS;
 
 /** The value of the résumé in the menu. No letter has it: their ids are UUIDs. */
 const RESUME = "resume";
@@ -59,9 +62,14 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
   const router = useRouter();
   const { write, duplicate } = useLetterActions();
   const chosen = useRef<(() => void) | null>(null);
-  const names = A.map(letters, nameOf);
-  const letterName = current ? nameOf(current) : t("title");
-  const shown = address.letterId === undefined ? t("menu.resume") : letterName;
+  const resume: DocumentName = { kind: "resume", name: t("menu.resume") };
+  const names = A.map(letters, toName);
+  const letter = current ? toName(current) : toName(undefined);
+  const shown = address.letterId === undefined ? resume : letter;
+
+  function toName(item: LetterIndexEntry | undefined): DocumentName {
+    return { kind: "letter", name: item ? nameOf(item) : t("title") };
+  }
 
   function choose(action: () => void) {
     return () => {
@@ -83,25 +91,16 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
 
   return (
     <DropdownMenu onOpenChangeComplete={runChosen}>
-      <TriggerRoom names={A.concat([t("menu.resume"), shown], names)}>
+      <DocumentControl names={A.concat([resume, shown], names)}>
         <DropdownMenuTrigger
           render={
-            <Button
-              variant="ghost"
-              size="sm"
-              className={cn(
-                DOCUMENT_BUTTON,
-                STRIP_SHADE,
-                "col-start-1 row-start-1 max-w-full justify-self-end",
-              )}
-            />
+            <Button variant="ghost" size="sm" className={DOCUMENT_BUTTON} />
           }
         >
           <span className="sr-only">{t("menu.label")}: </span>
-          <span className="truncate">{shown}</span>
-          <CaretDownIcon aria-hidden className="size-3" />
+          <DocumentLabel {...shown} caret />
         </DropdownMenuTrigger>
-      </TriggerRoom>
+      </DocumentControl>
       <DropdownMenuContent
         align="end"
         className="w-64 max-w-[calc(100vw-1rem)] pointer-coarse:**:[[role^=menuitem]]:min-h-11"
@@ -112,17 +111,23 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
           onValueChange={(value) => onOpenDocument(value as string)}
         >
           <DropdownMenuRadioItem closeOnClick value={RESUME}>
-            {t("menu.resume")}
+            <ResumeIcon /> {resume.name}
           </DropdownMenuRadioItem>
-          {letters.map((letter) => (
-            <DropdownMenuRadioItem
-              key={letter.id}
-              closeOnClick
-              value={letter.id}
-            >
-              <TruncatedLabel text={nameOf(letter)} className="min-w-0" />
-            </DropdownMenuRadioItem>
-          ))}
+          {A.isNotEmpty(letters) && (
+            <DropdownMenuGroup>
+              <DropdownMenuLabel inset>{t("menu.letters")}</DropdownMenuLabel>
+              {letters.map((item) => (
+                <DropdownMenuRadioItem
+                  key={item.id}
+                  closeOnClick
+                  value={item.id}
+                >
+                  <LetterIcon />
+                  <TruncatedLabel text={nameOf(item)} className="min-w-0" />
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuGroup>
+          )}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
@@ -159,31 +164,6 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
         <DocumentMenuNote />
       </DropdownMenuContent>
     </DropdownMenu>
-  );
-}
-
-/**
- * Keeps the room of the longest name, so the tabs beside the menu have the same
- * width on each document. The button itself is as wide as its own name.
- */
-function TriggerRoom(props: {
-  names: ReadonlyArray<string>;
-  children: ReactNode;
-}) {
-  return (
-    <div className="ml-2 grid max-w-28 shrink-0 grid-cols-[minmax(0,auto)] items-end sm:max-w-48">
-      {props.names.map((name, index) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: two letters can share a name, and a row holds nothing but its width
-          key={index}
-          aria-hidden
-          className="invisible col-start-1 row-start-1 h-0 truncate pr-6 pl-2 text-sm font-medium"
-        >
-          {name}
-        </span>
-      ))}
-      {props.children}
-    </div>
   );
 }
 

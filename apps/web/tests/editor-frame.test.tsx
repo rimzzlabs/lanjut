@@ -261,3 +261,50 @@ it("shows the next letter after a delete, then the résumé", async () => {
   expect(disk.letters.size).toBe(0);
   expect(button(/Add cover letter/)).toBeDefined();
 });
+
+const icons = (element: Element | undefined) =>
+  Array.from(element?.querySelectorAll("svg") ?? []).map(
+    (icon) => icon.innerHTML,
+  );
+
+it("gives each document one icon, on the button and in the menu", async () => {
+  await open("/workspace/r");
+  const onResume = icons(button(/^Document: Resume/));
+  const items = await openMenu(/^Document: Resume/);
+  // The check of the current document comes first in the markup.
+  expect(icons(items[0]).at(-1)).toBe(onResume[0]);
+  const [letterIcon] = icons(items[1]);
+  expect(letterIcon).not.toBe(onResume[0]);
+  expect(document.querySelector("[role=menu]")?.textContent).toContain(
+    "Cover letters",
+  );
+
+  await act(async () => items[1]?.click());
+  await settle();
+  expect(icons(button(/^Document: Letter b/))[0]).toBe(letterIcon);
+});
+
+it("has the letter icon and no plus on the button of the first letter", async () => {
+  await open("/workspace/r");
+  const [, letter] = await openMenu(/^Document: Resume/);
+  const [letterIcon] = icons(letter);
+  act(() => root.unmount());
+  disk.letters.clear();
+  useLetterStore.setState(useLetterStore.getInitialState(), true);
+  await open("/workspace/r");
+  expect(icons(button(/Add cover letter/))).toEqual([letterIcon]);
+});
+
+it("numbers the letters that have no name and no company", async () => {
+  for (const id of ["a", "b"]) {
+    const stored = disk.letters.get(id) as CoverLetter;
+    const day = id === "a" ? "01" : "02";
+    const createdAt = `2026-12-${day}T08:00:00.000Z`;
+    disk.letters.set(id, { ...stored, title: "", createdAt });
+  }
+  await open("/workspace/r/letter/b");
+  const items = await openMenu(/^Document: Cover letter 2/);
+  const names = items.slice(0, 3).map((item) => item.textContent?.trim());
+  expect(names).toEqual(["Resume", "Cover letter 2", "Cover letter 1"]);
+  expect(useLetterStore.getState().open?.title).toBe("");
+});

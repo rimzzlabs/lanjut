@@ -13,6 +13,7 @@ import { Spinner } from "@lanjut/ui/components/spinner";
 import { WarningIcon } from "@phosphor-icons/react";
 import { type RefObject, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
+import { useLetterName } from "@/hooks/use-letter-name";
 import {
   useEditorCodeStore,
   useLetterStore,
@@ -78,6 +79,8 @@ interface LeaveQuestionProps {
 function LeaveQuestion(props: LeaveQuestionProps) {
   const { request, cancel } = props;
   const t = useTranslations("editor.leave");
+  const nameOf = useLetterName();
+  const title = request.letter ? nameOf(request.letter) : request.title;
   const saving = useLeaveGuardStore((state) => state.saving);
   const saveFailed = useLeaveGuardStore((state) => state.saveFailed);
   const work = useOpenWork(request.item);
@@ -88,7 +91,7 @@ function LeaveQuestion(props: LeaveQuestionProps) {
     <>
       <AlertDialogHeader>
         <AlertDialogTitle>
-          {t(`${request.kind}.title`, { title: request.title })}
+          {t(`${request.kind}.title`, { title })}
         </AlertDialogTitle>
         <AlertDialogDescription>
           {t(`reason.${reason ?? "saved"}`, { item: request.item })}{" "}

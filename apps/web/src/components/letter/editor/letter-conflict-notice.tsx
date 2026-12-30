@@ -1,7 +1,8 @@
+import { letterIndexEntry, letterName } from "@lanjut/resume/letter/letter";
+import { O } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
 import { conflictOf } from "@/components/editor/editor-conflict-notice";
 import { ConflictDialog } from "@/components/shared/conflict-dialog";
-import { useLetterName } from "@/hooks/use-letter-name";
 import { useRouter } from "@/i18n/navigation";
 import { letterAfter, letterOrResumeHref } from "@/lib/letter-address";
 import { letterHref } from "@/lib/routes";
@@ -21,7 +22,6 @@ import { useLetterSaveStatusStore } from "@/lib/store/save-status-store";
  */
 export function LetterConflictNotice() {
   const t = useTranslations("platform.grid");
-  const nameOf = useLetterName();
   const router = useRouter();
   const kind = useLetterSaveStatusStore((state) => conflictOf(state.status));
   const waits = useSaveStatusStore(
@@ -32,9 +32,13 @@ export function LetterConflictNotice() {
   async function saveCopy() {
     const { open } = useLetterStore.getState();
     if (!open) return;
-    const { title, recipient } = open;
-    const name = nameOf({ title, company: recipient.company });
-    const copy = await copyLetter(open.id, t("copyOf", { title: name }));
+    // A letter with no name gives a copy with no name: the app numbers the two.
+    const title = O.mapWithDefault(
+      letterName(letterIndexEntry(open)),
+      "",
+      (name) => t("copyOf", { title: name }),
+    );
+    const copy = await copyLetter(open.id, title);
     if (!copy) return;
     // The copy holds this window's edits, and the letter keeps the version of
     // the other window.

@@ -2387,12 +2387,13 @@
     "cta": "Abrir o editor"
   },
   "letter": {
-    "untitled": "Carta sem título",
     "saveFailed": "Não foi possível salvar a carta. O armazenamento pode estar cheio ou bloqueado.",
     "title": "Carta de apresentação",
+    "numbered": "Carta de apresentação {number}",
     "menu": {
       "label": "Documento",
       "resume": "Currículo",
+      "letters": "Cartas de apresentação",
       "add": "Adicionar carta",
       "new": "Nova carta",
       "failed": "Não foi possível carregar suas cartas. Atualize a página para tentar de novo.",

@@ -191,15 +191,27 @@ editorial
 - The cover letters of a résumé live in its editor, and the frame is the same for all of them:
   the tab strip, the desk, the floating bar, and the side panel keep their places and their
   sizes. Only the paper and the content of the panel change. No page lists the letters.
-- At the end of the tab strip, right after the tabs' own column, a quiet menu names the
-  document on screen: "Resume" or the letter (`DocumentMenu`). The trigger is muted text with
-  a small caret, in the shade of the "+" button: no border, no fill at rest, no document icon.
-  It keeps the room of the longest name, up to 12rem (7rem below `sm`), and cuts a longer
-  one. For a finger its target is 44px tall. The menu lists Resume, then the letters with the
-  newest first, with a check on the current one. After a rule: New cover letter, and on a
-  letter also Duplicate for another company, Rename, and Delete. With no letter, the text
-  button "Add cover letter" stands in its place, and one click opens a new letter with the
-  focus in the first field of the recipient.
+- At the end of the tab strip, one control chooses the document of the open résumé
+  (`DocumentMenu`). A 16px high rule at 12% of the foreground sets it apart from the tabs and
+  the "+". The rule is not the border token, because the light strip has that color.
+  - The button is an icon, the name, and a small caret. The name has the foreground color and
+    the size and weight of a tab title. The icon and the caret are muted. It has no border and
+    no fill at rest, and the hover of the "+". It sits on the center line of the tabs.
+  - A résumé has the document icon of its tab, and a letter has the envelope
+    (`DOCUMENT_ICONS`). Nothing else in this control has these two icons.
+  - With no letter, the same button has the envelope and "Add cover letter", with no caret.
+    The "+" beside the tabs is the only plus of the strip. One click opens a new letter with
+    the focus in the first field of the recipient.
+  - The control keeps the room of its longest name, up to 13.5rem (8rem below `sm`), at the
+    end of the strip. A longer name is cut, and the icon stays. For a finger its target is
+    44px tall.
+  - The menu lists Resume, then "Cover letters" over the letters with the newest first. After
+    a rule: New cover letter, and on a letter also Duplicate for another company, Rename, and
+    Delete. Every row has its icon in one column, and the group label starts at the text
+    column. The check of the current document is at the end of its row.
+  - A letter with no name and no company shows as "Cover letter". When a résumé has more of
+    them, they are numbered from the oldest one (`letterNumber`). This name is on the screen
+    only, in the menu, the tracker, and the dialogs.
 - A letter (`/workspace/<id>/letter/<letterId>`) has the four tabs of the résumé in the same
   order. Content holds its text, and Document its downloads. Layout and Styling are the ones
   of the résumé, and a change there shows in both. Two sliders that a letter does not print

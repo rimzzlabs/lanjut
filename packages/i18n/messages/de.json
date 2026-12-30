@@ -2387,12 +2387,13 @@
     "cta": "Editor öffnen"
   },
   "letter": {
-    "untitled": "Unbenanntes Anschreiben",
     "saveFailed": "Das Anschreiben konnte nicht gespeichert werden. Der Speicher ist vielleicht voll oder gesperrt.",
     "title": "Anschreiben",
+    "numbered": "Anschreiben {number}",
     "menu": {
       "label": "Dokument",
       "resume": "Lebenslauf",
+      "letters": "Anschreiben",
       "add": "Anschreiben hinzufügen",
       "new": "Neues Anschreiben",
       "failed": "Deine Anschreiben konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",

@@ -1,4 +1,7 @@
-import { letterIndexEntry, letterName } from "@lanjut/resume/letter/letter";
+import {
+  type LetterIndexEntry,
+  letterIndexEntry,
+} from "@lanjut/resume/letter/letter";
 import { A, O } from "@mobily/ts-belt";
 import { create } from "zustand";
 import { isItemShown } from "../edit-lock";
@@ -31,7 +34,11 @@ type DocumentKind = "resume" | "letter";
 
 /** What the guard needs to know of the open document of one kind. */
 interface GuardedDocument {
-  open: () => { id: string; title: string } | null;
+  open: () => {
+    id: string;
+    title: string;
+    letter?: LetterIndexEntry;
+  } | null;
   /** Whether a view of it is on screen, so its conflict dialog can speak. */
   isShown: (id: string) => boolean;
   /** Its id in an address of the editor. */
@@ -44,12 +51,10 @@ interface GuardedDocument {
   discard: () => Promise<void>;
 }
 
-/** The open letter, by the name that the lists show. */
 function openLetter() {
   const { open } = useLetterStore.getState();
   if (!open) return null;
-  const name = letterName(letterIndexEntry(open));
-  return { id: open.id, title: O.getWithDefault(name, "") };
+  return { id: open.id, title: open.title, letter: letterIndexEntry(open) };
 }
 
 const DOCUMENTS: Record<DocumentKind, GuardedDocument> = {
@@ -85,6 +90,8 @@ export interface LeaveRequest {
   kind: "close" | "switch";
   item: DocumentKind;
   title: string;
+  /** The open letter. The dialog names it as the lists do. */
+  letter?: LetterIndexEntry;
   /** Goes on with the close or the switch. */
   proceed: () => unknown;
 }
@@ -128,11 +135,11 @@ async function settleOpenWork(kind: DocumentKind) {
   return leaveStep(readOpenWork(kind));
 }
 
-function ask(request: Omit<LeaveRequest, "title">) {
-  const title = DOCUMENTS[request.item].open()?.title ?? "";
+function ask(request: Omit<LeaveRequest, "title" | "letter">) {
+  const open = DOCUMENTS[request.item].open();
   useLeaveGuardStore.setState({
     ...NOTHING_ASKED,
-    request: { ...request, title },
+    request: { ...request, title: open?.title ?? "", letter: open?.letter },
   });
 }
 

@@ -2387,12 +2387,13 @@
     "cta": "Open the editor"
   },
   "letter": {
-    "untitled": "Untitled cover letter",
     "saveFailed": "The cover letter could not be saved. Storage can be full or blocked.",
     "title": "Cover letter",
+    "numbered": "Cover letter {number}",
     "menu": {
       "label": "Document",
       "resume": "Resume",
+      "letters": "Cover letters",
       "add": "Add cover letter",
       "new": "New cover letter",
       "failed": "Your cover letters could not be loaded. Refresh the page to try again.",

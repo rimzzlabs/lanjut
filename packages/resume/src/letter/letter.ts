@@ -86,6 +86,7 @@ export interface LetterIndexEntry {
   resumeId: string;
   title: string;
   company: string;
+  createdAt: string;
   updatedAt: string;
 }
 
@@ -95,6 +96,7 @@ export function letterIndexEntry(letter: CoverLetter): LetterIndexEntry {
     resumeId: letter.resumeId,
     title: letter.title,
     company: letter.recipient.company,
+    createdAt: letter.createdAt,
     updatedAt: letter.updatedAt,
   };
 }

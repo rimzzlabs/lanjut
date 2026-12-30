@@ -1,14 +1,8 @@
 import type { LetterIndexEntry } from "@lanjut/resume/letter/letter";
 import { Button } from "@lanjut/ui/components/button";
-import { cn } from "@lanjut/ui/lib/utils";
 import { A, O } from "@mobily/ts-belt";
-import { PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
-import {
-  DOCUMENT_BUTTON,
-  STRIP_SHADE,
-} from "@/components/editor/resume-tabs/strip-button";
 import { PlatformResumeActionDelete } from "@/components/platform/platform-resume-action-delete";
 import { PlatformResumeActionRename } from "@/components/platform/platform-resume-action-rename";
 import { useDeleteLetter } from "@/hooks/use-delete-letter";
@@ -19,6 +13,11 @@ import { useResumeLetters } from "@/hooks/use-resume-letters";
 import type { DocumentRef } from "@/lib/routes";
 import { useLetterStore, useResumeStore } from "@/lib/store";
 import { deleteLetterWithUndo } from "../delete-letter";
+import {
+  DOCUMENT_BUTTON,
+  DocumentControl,
+  DocumentLabel,
+} from "./document-control";
 import { DocumentMenuList } from "./document-menu-list";
 
 interface DocumentMenuProps {
@@ -55,19 +54,20 @@ function AddLetterButton(props: { resumeId: string; frozen: boolean }) {
   const [busy, setBusy] = useState(false);
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      disabled={props.frozen || busy}
-      className={cn("ml-2", DOCUMENT_BUTTON, STRIP_SHADE)}
-      onClick={() => {
-        setBusy(true);
-        void write(props.resumeId).finally(() => setBusy(false));
-      }}
-    >
-      <PlusIcon aria-hidden />
-      {t("add")}
-    </Button>
+    <DocumentControl>
+      <Button
+        variant="ghost"
+        size="sm"
+        disabled={props.frozen || busy}
+        className={DOCUMENT_BUTTON}
+        onClick={() => {
+          setBusy(true);
+          void write(props.resumeId).finally(() => setBusy(false));
+        }}
+      >
+        <DocumentLabel kind="letter" name={t("add")} />
+      </Button>
+    </DocumentControl>
   );
 }
 

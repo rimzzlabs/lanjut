@@ -2387,12 +2387,13 @@
     "cta": "Buka editor"
   },
   "letter": {
-    "untitled": "Surat lamaran tanpa judul",
     "saveFailed": "Surat lamaran gagal disimpan. Penyimpanan bisa penuh atau diblokir.",
     "title": "Surat lamaran",
+    "numbered": "Surat lamaran {number}",
     "menu": {
       "label": "Dokumen",
       "resume": "CV",
+      "letters": "Surat lamaran",
       "add": "Tambah surat lamaran",
       "new": "Surat lamaran baru",
       "failed": "Surat lamaranmu gagal dimuat. Segarkan halaman untuk coba lagi.",

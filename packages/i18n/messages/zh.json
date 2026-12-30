@@ -2387,12 +2387,13 @@
     "cta": "打开编辑器"
   },
   "letter": {
-    "untitled": "未命名求职信",
     "saveFailed": "无法保存求职信。存储空间可能已满或被禁用。",
     "title": "求职信",
+    "numbered": "求职信 {number}",
     "menu": {
       "label": "文档",
       "resume": "简历",
+      "letters": "求职信",
       "add": "添加求职信",
       "new": "新建求职信",
       "failed": "无法加载你的求职信。刷新页面再试一次。",

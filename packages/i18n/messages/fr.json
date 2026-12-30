@@ -2387,12 +2387,13 @@
     "cta": "Ouvrir l'éditeur"
   },
   "letter": {
-    "untitled": "Lettre sans titre",
     "saveFailed": "La lettre n’a pas pu être enregistrée. Le stockage est peut-être plein ou bloqué.",
     "title": "Lettre de motivation",
+    "numbered": "Lettre de motivation {number}",
     "menu": {
       "label": "Document",
       "resume": "CV",
+      "letters": "Lettres de motivation",
       "add": "Ajouter une lettre",
       "new": "Nouvelle lettre",
       "failed": "Vos lettres n’ont pas pu être chargées. Actualisez la page pour réessayer.",
