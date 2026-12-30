@@ -441,6 +441,7 @@ impl Smoke {
                     workspace.set_theme(choice, window, cx);
                 });
             })?;
+            self.film(&format!("theme-{end}"), 16, cx).await?;
             self.rest(cx).await?;
             self.drag_tabs(end, cx).await?;
             self.drag_sections(end, cx).await?;

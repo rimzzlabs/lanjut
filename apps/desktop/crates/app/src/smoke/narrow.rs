@@ -8,9 +8,10 @@ use lanjut_core::presets::of_field;
 use lanjut_core::readiness::Target;
 use lanjut_core::templates::Template;
 
+use super::speed::{at, moved, press, release};
 use super::window::{size_hidden, window_number};
 use super::*;
-use crate::create::Start;
+use crate::create::{CreateSheet, Start};
 use crate::field::Field;
 use crate::profiles::Mode;
 
@@ -193,6 +194,7 @@ impl Smoke {
             "the right arrow did not go to the next template",
         )?;
         self.draw("narrow-create-next", cx).await?;
+        self.drag_carousel(&sheet, cx).await?;
         self.update(cx, |_, _, cx| {
             sheet.update(cx, |sheet, cx| sheet.zoom(true, cx));
         })?;
@@ -208,6 +210,54 @@ impl Smoke {
             self.work(cx, |workspace, _, _| workspace.sheet.is_none())?,
             "Escape did not close the create sheet",
         )
+    }
+
+    /// The pages of the carousel follow the pointer, also past their end, and
+    /// one of them lands in the middle. The release is no click on a page.
+    async fn drag_carousel(&self, sheet: &Entity<CreateSheet>, cx: &mut AsyncApp) -> Check {
+        let give = |event, cx: &mut AsyncApp| {
+            self.update(cx, |_, window, cx| {
+                window.dispatch_event(event, cx);
+                window.draw(cx).clear(cx);
+            })
+        };
+        let state = |cx: &mut AsyncApp| {
+            self.update(cx, |_, _, cx| {
+                let sheet = sheet.read(cx);
+                (sheet.shown(), sheet.slid())
+            })
+        };
+        let index = |template| Template::ALL.iter().position(|one| *one == template);
+        let ((first, _), start) = state(cx)?;
+        // More than half a page to the left, and back with Escape.
+        for ends in [false, true] {
+            give(moved(at(500.0, 400.0), false), cx)?;
+            give(press(at(500.0, 400.0)), cx)?;
+            for step in 1_u8..=6 {
+                give(moved(at(500.0 - 70.0 * f32::from(step), 700.0), true), cx)?;
+            }
+            let (_, now) = state(cx)?;
+            ensure(
+                (now - start - 420.0).abs() < 1.0,
+                &format!("the pages went {} with the pointer", now - start),
+            )?;
+            if ends {
+                give(release(at(80.0, 700.0)), cx)?;
+                self.film("carousel", 14, cx).await?;
+            } else {
+                self.key("escape", cx).await?;
+                give(release(at(80.0, 400.0)), cx)?;
+            }
+            self.still(cx).await?;
+            let ((template, zoomed), now) = state(cx)?;
+            ensure(!zoomed, "a drag of the carousel opened a page")?;
+            let by = index(template).unwrap_or(0) - index(first).unwrap_or(0);
+            ensure(
+                by == usize::from(ends) && (ends || (now - start).abs() < 0.5),
+                &format!("the carousel is {by} pages on"),
+            )?;
+        }
+        Ok(())
     }
 
     async fn narrow_people(&self, cx: &mut AsyncApp) -> Check {
