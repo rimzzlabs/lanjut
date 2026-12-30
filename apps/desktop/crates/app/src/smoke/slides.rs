@@ -95,7 +95,13 @@ impl Smoke {
         })?;
         self.still(cx).await?;
         self.film_pop("view-menu", cx).await?;
+        self.message(cx).await?;
         self.open_sample(cx).await?;
+        let id = self.open_id(cx)?;
+        self.go(cx, |workspace, window, cx| {
+            workspace.rename(&id, "Another name", window, cx);
+        })?;
+        self.film("save", 60, cx).await?;
         self.act(cx, |editor, _, cx| {
             editor.show_tab(crate::editor::Tab::Styling, cx);
         })?;
@@ -111,6 +117,38 @@ impl Smoke {
             .await;
         self.fade_film("tip-in", 12, cx).await?;
         self.point(700.0, 700.0, cx).await
+    }
+
+    /// The line under a field opens with what is wrong, and closes when it is
+    /// right again.
+    async fn message(&self, cx: &mut AsyncApp) -> Check {
+        self.go(cx, |workspace, window, cx| {
+            workspace.library.update(cx, |library, cx| {
+                let resume = library.resumes()[0].clone();
+                library.ask_rename(&resume, window, cx);
+            });
+        })?;
+        self.still(cx).await?;
+        self.press_all(&["ctrl-a", "backspace", "enter"], cx)
+            .await?;
+        self.picture("wrong-open", cx)?;
+        let open = self.update(cx, |_, window, cx| window.has_active_dialog(cx))?;
+        ensure(open, "an empty name closed the question")?;
+        let press = |key: &'static str, cx: &mut AsyncApp| {
+            let key = Keystroke::parse(key).map_err(text)?;
+            self.update(cx, |_, window, cx| window.dispatch_keystroke(key, cx))
+        };
+        for key in ["a", "b", "c"] {
+            press(key, cx)?;
+        }
+        self.film("wrong-out", 20, cx).await?;
+        self.rest(cx).await?;
+        self.picture("wrong-closed", cx)?;
+        press("backspace", cx)?;
+        self.film("wrong-in", 20, cx).await?;
+        self.rest(cx).await?;
+        self.update(cx, |_, window, cx| window.close_all_dialogs(cx))?;
+        self.still(cx).await
     }
 
     async fn film_pop(&self, id: &str, cx: &mut AsyncApp) -> Check {

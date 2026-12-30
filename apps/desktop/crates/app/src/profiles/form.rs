@@ -23,6 +23,7 @@ use crate::edit_lock::{self, Hold};
 use crate::editor::{Editor, EditorEvent};
 use crate::library::LibraryView;
 use crate::ui::{self, Look};
+use crate::wrong::wrong;
 
 /// The pause after the last change before it saves itself.
 const PAUSE: Duration = Duration::from_millis(1500);
@@ -392,9 +393,9 @@ impl Render for ProfileForm {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let draft = self.draft(cx);
         let first = draft.header.fields.plain("firstName");
-        let missing = (self.missing && first.trim().is_empty())
-            .then(|| ui::error(text::NAME_REQUIRED, cx).into_any_element());
-        let under = missing.or_else(|| self.same_alert(&draft, cx));
+        let missing = (self.missing && first.trim().is_empty()).then_some(text::NAME_REQUIRED);
+        let alert = self.same_alert(&draft, cx).filter(|_| missing.is_none());
+        let under = alert.or_else(|| Some(wrong("no-name", missing, 28.0).into_any_element()));
         let dirty = self.is_dirty(cx);
         let several = self.library.read(cx).library().profiles.len() > 1;
         let fields = self

@@ -12,12 +12,12 @@ use gpui::{
 use gpui_component::{
     ActiveTheme as _, h_flex,
     input::{InputEvent, InputState},
-    spinner::Spinner,
     v_flex,
 };
 
 use super::drag::TABS;
 use super::letter::LetterAct;
+use super::save_icon::{SaveIcon, Sign};
 use super::tab_name::Renaming;
 use super::{Editor, EditorEvent, SaveState};
 use lanjut_core::search::searchable;
@@ -160,25 +160,15 @@ impl Editor {
         }
     }
 
-    fn tab_icon(&self, active: bool, cx: &Context<Self>) -> AnyElement {
-        let icon = match self.shown_state() {
-            SaveState::Waiting if active => {
-                return Spinner::new()
-                    .color(cx.theme().muted_foreground)
-                    .into_any_element();
-            }
-            SaveState::Landed if active => icons::icon("check").text_color(cx.theme().link),
-            _ => {
-                let theme = cx.theme();
-                let ink = if active {
-                    theme.foreground
-                } else {
-                    theme.muted_foreground
-                };
-                icons::icon("file-text").text_color(ink)
-            }
+    fn tab_icon(&self, active: bool) -> SaveIcon {
+        let sign = match self.shown_state() {
+            _ if !active => Sign::Quiet,
+            SaveState::Rest => Sign::Rest,
+            SaveState::Waiting => Sign::Saves,
+            SaveState::Landed => Sign::Landed,
+            SaveState::Failed(_) => Sign::Failed,
         };
-        icon.into_any_element()
+        SaveIcon { sign }
     }
 
     fn tab_name(&self, tab: &OpenTab, active: bool, cx: &Context<Self>) -> AnyElement {
@@ -271,7 +261,7 @@ impl Editor {
                         .bg(theme::extra(cx).strip.blend(ink.opacity(0.06))),
                 )
             })
-            .child(self.tab_icon(active, cx));
+            .child(self.tab_icon(active));
         // While the name is edited, the tab does nothing else.
         if let Some(field) = field {
             return body.child(field).into_any_element();

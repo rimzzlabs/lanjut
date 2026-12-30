@@ -103,7 +103,7 @@ impl Editor {
                         .child(
                             ui::field(&input, text::NAME, cx).prefix(ui::quiet_icon("text-t", cx)),
                         )
-                        .children(wrong.map(|wrong| ui::error(wrong, cx))),
+                        .child(crate::wrong::wrong("wrong", wrong, 12.0)),
                 ))
                 .on_ok(move |_, window, cx| confirm(window, cx))
                 .button(

@@ -99,7 +99,10 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | Cards and rows that come, go, or move                    | They glide to their places, and new ones fade in. A deleted résumé fades after its question is away, and then the others glide. Another one goes at once | done  |
 | Drag of a tab                                            | The tab itself moves, sideways only and never out of its row. The others make room, a long row goes on by itself, and it glides home                     | done  |
 | Drag of a section, a skill, a language, or a certificate | The row itself moves, up and down only and never out of its list. It glides home                                                                         | done  |
-| Save state, validation, empty states                     | Changes at once                                                                                                                                          | to do |
+| Save state in a tab                                      | The spinner, the check, and the warning fade in and grow a little into their place                                                                       | done  |
+| What is wrong with a field                               | The line opens under the field with a fade, and closes when it is right again. What is below moves along                                                 | done  |
+| Empty pages, and a search with no match                  | The words fade in, after the last card is away                                                                                                           | done  |
+| Deleted application                                      | Its card fades in its place, then the others glide                                                                                                       | done  |
 | Progress of import and export                            | A spinner                                                                                                                                                | to do |
 
 ## What GPUI cannot do here

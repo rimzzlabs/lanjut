@@ -374,7 +374,11 @@ impl Editor {
                         this.border_color(cx.theme().danger)
                     }),
             )
-            .children(problem.map(|problem| ui::error(problem, cx)))
+            .child(crate::wrong::wrong(
+                SharedString::from(format!("wrong-{part:?}")),
+                problem,
+                8.0,
+            ))
             .into_any_element()
     }
 

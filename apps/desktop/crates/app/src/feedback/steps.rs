@@ -243,7 +243,11 @@ impl FeedbackView {
             )
             .children(control)
             .children(words.hint(field).map(|hint| ui::hint(hint, cx)))
-            .children(problem.map(|problem| ui::error(words.problem(problem), cx)))
+            .child(crate::wrong::wrong(
+                SharedString::from(format!("wrong-{field:?}")),
+                problem.map(|problem| words.problem(problem)),
+                8.0,
+            ))
     }
 
     pub(super) fn details_step(&self, cx: &mut Context<Self>) -> AnyElement {

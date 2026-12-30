@@ -384,7 +384,7 @@ impl Editor {
                 None => {
                     let browse = cx.listener(|this, _, window, cx| this.browse(window, cx));
                     this.child(import_box::drop_zone(true, Box::new(browse), cx))
-                        .children(problem.map(|problem| ui::error(problem, cx)))
+                        .child(crate::wrong::wrong("wrong-file", problem, 12.0))
                 }
             })
             .child(or)

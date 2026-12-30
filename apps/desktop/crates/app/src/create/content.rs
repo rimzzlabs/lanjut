@@ -93,12 +93,12 @@ impl CreateSheet {
             return part.child(import_box::file(name, is_reading, Box::new(remove), cx));
         }
         let browse = cx.listener(|this, _, window, cx| this.browse(window, cx));
-        let error = self.error.clone().map(|error| ui::error(error, cx));
+        let error = crate::wrong::wrong("wrong-file", self.error.clone(), 8.0);
         part.child(
             v_flex()
                 .gap(px(8.0))
                 .child(import_box::drop_zone(false, Box::new(browse), cx))
-                .children(error),
+                .child(error),
         )
     }
 

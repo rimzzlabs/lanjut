@@ -224,10 +224,11 @@ impl ApplicationSheet {
         let input = input.when(problem.is_some(), |this| {
             this.border_color(cx.theme().danger)
         });
-        Some(
-            ui::form_field(label, input)
-                .when_some(problem, |this, problem| this.child(ui::error(problem, cx))),
-        )
+        Some(ui::form_field(label, input).child(crate::wrong::wrong(
+            gpui::SharedString::from(format!("wrong-{field:?}")),
+            problem,
+            12.0,
+        )))
     }
 
     fn sent(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {

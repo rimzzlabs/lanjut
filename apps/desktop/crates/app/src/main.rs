@@ -75,6 +75,7 @@ mod wheel;
 mod when;
 mod word;
 mod workspace;
+mod wrong;
 
 use std::path::PathBuf;
 

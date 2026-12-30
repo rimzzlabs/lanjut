@@ -391,7 +391,7 @@ impl LibraryView {
                                 .prefix(ui::quiet_icon("text-t", cx)),
                         )
                         .child(ui::hint(copy::rename::LIMITS, cx))
-                        .children(problem.map(|problem| ui::error(problem, cx))),
+                        .child(crate::wrong::wrong("wrong", problem, 12.0)),
                 ))
                 .on_ok(move |_, _, cx| confirm(cx))
                 .button(

@@ -21,6 +21,7 @@ mod panel;
 mod paste;
 mod photo;
 mod reorder;
+mod save_icon;
 mod saving;
 mod scroll;
 mod styling;

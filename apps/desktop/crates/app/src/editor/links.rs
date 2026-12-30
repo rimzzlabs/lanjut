@@ -164,9 +164,11 @@ impl Editor {
                         ))
                     })),
             )
-            .when(wrong, |this| {
-                this.child(ui::error(text::NOT_AN_ADDRESS, cx))
-            })
+            .child(crate::wrong::wrong(
+                SharedString::from(format!("wrong-{}", link.id)),
+                wrong.then_some(text::NOT_AN_ADDRESS),
+                6.0,
+            ))
     }
 
     fn links_field(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
