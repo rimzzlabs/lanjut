@@ -15,6 +15,11 @@ const ELSEWHERE: (f32, f32) = (700.0, 860.0);
 /// The toasts of one thing that goes on, and then is done.
 struct Going;
 
+/// The same but for the room that a pixel of the screen leaves.
+fn same(is: gpui::Pixels, wanted: f32, room: f32) -> bool {
+    (f32::from(is) - wanted).abs() < 0.01 + room
+}
+
 impl Smoke {
     fn toasts(&self, cx: &mut AsyncApp) -> Check<Vec<Seen>> {
         self.update(cx, |_, window, cx| seen(window, cx))
@@ -64,6 +69,11 @@ impl Smoke {
         self.without_motion(cx).await
     }
 
+    /// The window in points, which are no whole number at a broken scale.
+    fn room(&self, cx: &mut AsyncApp) -> Check<gpui::Size<gpui::Pixels>> {
+        self.update(cx, |_, window, _| window.viewport_size())
+    }
+
     async fn deleted_and_back(&self, cx: &mut AsyncApp) -> Check {
         self.point(ELSEWHERE.0, ELSEWHERE.1, cx).await?;
         let before = self.saved_count(cx)?;
@@ -73,9 +83,15 @@ impl Smoke {
         self.picture("toast-one", cx)?;
         let all = self.toasts(cx)?;
         let one = all.first().ok_or("no toast says that it was deleted")?;
-        let place = one.bounds;
+        let (place, room, pixel) = (one.bounds, self.room(cx)?, self.snap(cx)? * 2.0);
+        let beside = [
+            (place.size.width, 356.0),
+            (place.size.height, 58.0),
+            (room.width - place.right(), 24.0),
+            (room.height - place.bottom(), 24.0),
+        ];
         ensure(
-            place == gpui::Bounds::new(at(1060.0, 818.0), gpui::size(px(356.0), px(58.0))),
+            beside.iter().all(|(is, wanted)| same(*is, *wanted, pixel)),
             &format!("the toast is at {place:?}"),
         )?;
         ensure(self.saved_count(cx)? == before - 1, "it was not deleted")?;
@@ -93,6 +109,15 @@ impl Smoke {
         self.film("toast-pile", 26, cx).await?;
         self.still(cx).await?;
         self.picture("toast-three", cx)?;
+        let pixel = self.snap(cx)? * 2.0;
+        // Each edge is on a whole pixel of the screen.
+        let stand = |tops: &[f32], wanted: [f32; 3]| {
+            let pairs = tops.iter().zip(wanted);
+            tops.len() == 3
+                && pairs
+                    .into_iter()
+                    .all(|(is, wanted)| (is - wanted).abs() <= pixel.ceil())
+        };
         let tops = |all: &[Seen]| -> Vec<f32> {
             let tops = all.iter().map(|one| down(one.bounds.origin).round());
             tops.collect()
@@ -100,7 +125,7 @@ impl Smoke {
         let all = self.toasts(cx)?;
         // The place of a smaller one is its middle, so its upper edge is lower.
         ensure(
-            tops(&all) == [818.0, 805.0, 793.0],
+            stand(&tops(&all), [818.0, 805.0, 793.0]),
             &format!("the pile is at {:?}", tops(&all)),
         )?;
         ensure(
@@ -113,12 +138,13 @@ impl Smoke {
         self.picture("toast-spread", cx)?;
         let all = self.toasts(cx)?;
         ensure(
-            tops(&all) == [818.0, 746.0, 674.0] && all.iter().all(|one| one.is_open),
+            stand(&tops(&all), [818.0, 746.0, 674.0]) && all.iter().all(|one| one.is_open),
             &format!("they spread to {:?}", tops(&all)),
         )?;
         // The room between two of them belongs to them too.
         self.point(1200.0, 811.0, cx).await?;
-        ensure(tops(&self.toasts(cx)?)[1] == 746.0, "the gap closed them")?;
+        let gap = tops(&self.toasts(cx)?);
+        ensure(stand(&gap, [818.0, 746.0, 674.0]), "the gap closed them")?;
         // It turns around in the middle.
         self.mouse(ELSEWHERE.0, ELSEWHERE.1, false, cx)?;
         self.film("toast-turn-a", 6, cx).await?;
@@ -253,9 +279,11 @@ impl Smoke {
         self.toast(toast::success("Saved."), cx)?;
         self.still(cx).await?;
         let foot = |all: Vec<Seen>| all.first().map(|one| down(one.bounds.bottom_right()));
+        let (all, room, pixel) = (self.toasts(cx)?, self.room(cx)?, self.snap(cx)? * 2.0);
+        let under = all.first().map(|one| room.height - one.bounds.bottom());
         ensure(
-            foot(self.toasts(cx)?) == Some(876.0),
-            "beside the page it stands in another place",
+            under.is_some_and(|under| same(under, 24.0, pixel)),
+            &format!("beside the page it stands {under:?} over the edge"),
         )?;
         self.resize(1016, cx).await?;
         self.still(cx).await?;
@@ -279,8 +307,10 @@ impl Smoke {
         self.film("toast-still", 6, cx).await?;
         let all = self.toasts(cx)?;
         let one = all.first().ok_or("no toast without motion")?;
+        let pixel = self.snap(cx)? * 2.0;
+        let under = self.room(cx)?.height - one.bounds.bottom();
         ensure(
-            down(one.bounds.bottom_right()) == 876.0 && one.opacity < 1.0,
+            same(under, 24.0, pixel) && one.opacity < 1.0,
             "without motion it moves",
         )?;
         self.still(cx).await?;
