@@ -121,8 +121,10 @@ pub fn options(saved: Option<Place>, cx: &App) -> WindowOptions {
         titlebar: Some(TitlebarOptions {
             title: Some(copy::APP.into()),
             appears_transparent: true,
-            traffic_light_position: None,
+            traffic_light_position: crate::titlebar::lights(),
         }),
+        // Only macOS reads it. Else it takes the clicks on the bar of the page.
+        app_owns_titlebar_drag: true,
         focus: false,
         show: false,
         display_id: display.map(|display| display.id()),
@@ -234,7 +236,10 @@ mod tests {
             at(1920.0, 0.0, 1920.0, 1040.0),
         ];
         let place = place(None, &screens, 1.0);
-        assert_eq!(place.bounds, at(240.0, 56.0, 1440.0, 928.0));
+        assert_eq!(
+            place.bounds,
+            at(240.0, (1040.0 - HEIGHT) / 2.0, 1440.0, HEIGHT)
+        );
         assert!(!place.maximized);
     }
 
@@ -247,7 +252,10 @@ mod tests {
     #[test]
     fn a_first_window_has_the_same_room_at_another_size() {
         let place = place(None, &[at(0.0, 0.0, 2560.0, 1400.0)], 1.25);
-        assert_eq!(place.bounds, at(380.0, 120.0, 1800.0, 1160.0));
+        assert_eq!(
+            place.bounds,
+            at(380.0, (1400.0 - 1.25 * HEIGHT) / 2.0, 1800.0, 1.25 * HEIGHT)
+        );
     }
 
     #[test]

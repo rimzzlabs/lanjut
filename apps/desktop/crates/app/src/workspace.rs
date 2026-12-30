@@ -563,6 +563,7 @@ impl Render for Workspace {
                             .child(self.sidebar(window, cx)),
                     )
                     .child(Self::sidebar_edge(cx))
+                    .children(self.bar_over_sidebar(window, cx))
                     .child(
                         v_flex()
                             .flex_1()
@@ -587,7 +588,11 @@ impl Render for Workspace {
             .children(self.sheet_layer(window, cx))
             .children(self.tour_layer(window, cx))
             .children(crate::asks::backdrop(window, cx))
-            .child(titlebar::layer(window, cx))
+            .child(titlebar::layer(
+                Some(self.sidebar_space(window)),
+                window,
+                cx,
+            ))
             .children(crate::grab::layer(window, cx))
             .child(toast::layer(covered, window, cx))
             .child(crate::wheel::catcher())

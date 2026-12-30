@@ -15,9 +15,13 @@ LANJUT_DATA_DIR="$(mktemp -d)" ./target/debug/lanjut
 
 Without `LANJUT_DATA_DIR`, the data is in `~/Library/Application Support/Lanjut`.
 
+## The window
+
+The window has the buttons of macOS, and the app draws none. The bar of the page is at the top edge, and
+its empty parts move the window. A double-click there does what the person chose in the system settings.
+
 ## What does not work yet
 
-- The minimize, maximize, and close buttons that the app draws do nothing. Use the buttons of macOS.
 - The UI size is saved, but the window does not change.
 - The animation setting "System" does not read "Reduce motion" of macOS.
 - Text from another program comes in without its bold, italic, lists, and links.

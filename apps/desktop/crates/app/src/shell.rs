@@ -6,7 +6,7 @@ mod profile;
 use gpui::{
     Anchor, App, ClickEvent, Context, CursorStyle, FontWeight, InteractiveElement as _,
     IntoElement, MouseButton, MouseDownEvent, ParentElement as _, SharedString, Styled as _,
-    Window, WindowControlArea, div, img, point, prelude::FluentBuilder as _, px,
+    Window, div, img, point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, switch::Switch, v_flex};
 use lanjut_core::backup::Profile;
@@ -225,9 +225,7 @@ impl Workspace {
             // cuts them off.
             ..Shape::default()
         };
-        let brand = h_flex()
-            .id("brand")
-            .window_control_area(WindowControlArea::Drag)
+        let brand = titlebar::moves(h_flex().id("brand"))
             .h(px(HEAD))
             .flex_none()
             .overflow_hidden()
@@ -293,6 +291,7 @@ impl Workspace {
             .w(px(self.sidebar_space(window)))
             .flex_none()
             .bg(colors.sidebar)
+            .pt(px(titlebar::corner(window).1))
             .child(brand)
             .child(
                 v_flex()
@@ -318,6 +317,26 @@ impl Workspace {
     /// The line between the sidebar and the page. A drag changes the width.
     pub fn sidebar_edge(cx: &App) -> gpui::Div {
         div().h_full().w(px(1.0)).flex_none().bg(cx.theme().border)
+    }
+
+    /// The buttons of macOS are wider than a folded sidebar. The bar of the page
+    /// then goes on over it, so that they stand on one ground.
+    pub fn bar_over_sidebar(&self, window: &Window, cx: &App) -> Option<gpui::Div> {
+        let (width, height) = titlebar::corner(window);
+        let space = self.sidebar_space(window);
+        let shown = titlebar::over_sidebar(width, space);
+        (shown > 0.0).then(|| {
+            div()
+                .absolute()
+                .top_0()
+                .left_0()
+                .w(px(space + 1.0))
+                .h(px(height + 1.0))
+                .border_b_1()
+                .border_color(cx.theme().border)
+                .bg(cx.theme().background)
+                .opacity(shown)
+        })
     }
 
     /// What the pointer takes of the edge. It comes after the page, which would
@@ -541,13 +560,13 @@ impl Workspace {
                 )
             })
             .child(crumb(self.page.name().into()));
-        h_flex()
-            .id("navbar")
-            .window_control_area(WindowControlArea::Drag)
+        // The bar begins beside the buttons of the system.
+        let free = titlebar::corner(window).0 - self.sidebar_space(window) - 1.0;
+        titlebar::moves(h_flex().id("navbar"))
             .h(px(titlebar::STRIP + BAR + 1.0))
             .pt(px(titlebar::STRIP))
             .flex_none()
-            .pl(px(20.0))
+            .pl(px(free.max(20.0)))
             .pr(px(bar_padding(window.viewport_size().width.into())))
             .gap(px(10.0))
             .border_b_1()
