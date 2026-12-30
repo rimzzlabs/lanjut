@@ -83,7 +83,8 @@ pub fn row<F: Fn(&str, bool, &mut Window, &mut App) + 'static>(
         .when(fixed, |this| this.opacity(0.6).cursor_not_allowed())
         .when(!fixed, |this| {
             this.cursor_pointer()
-                .hover(|style| style.bg(cx.theme().muted.opacity(0.6)))
+                .relative()
+                .child(crate::glow::glow("glow", cx.theme().muted.opacity(0.6)))
                 .on_click(move |_, window, cx| toggle(window, cx))
         })
         .child(

@@ -1,6 +1,6 @@
 //! The parts of the Content tab open and close under their heads.
 
-use super::speed::{at, press, release};
+use super::speed::{at, moved, press, release};
 use super::*;
 
 impl Smoke {
@@ -47,6 +47,17 @@ impl Smoke {
         self.places(cx).await
     }
 
+    /// The pointer comes over something and leaves it again.
+    async fn glow(&self, name: &str, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
+        for (way, place) in [("in", at(x, y)), ("out", at(700.0, 895.0))] {
+            self.update(cx, |_, window, cx| {
+                window.dispatch_event(moved(place, false), cx);
+            })?;
+            self.fade_film(&format!("glow-{name}-{way}"), 6, cx).await?;
+        }
+        self.rest(cx).await
+    }
+
     /// Tabs and cards glide to their new places.
     async fn places(&self, cx: &mut AsyncApp) -> Check {
         for index in [1, 2] {
@@ -57,6 +68,8 @@ impl Smoke {
             self.film(&format!("tab-{index}"), 14, cx).await?;
             self.rest(cx).await?;
         }
+        self.glow("tab", 500.0, 74.0, cx).await?;
+        self.glow("panel-tab", 1390.0, 74.0, cx).await?;
         self.act(cx, |editor, _, cx| {
             let ids: Vec<_> = editor.tabs.open.iter().map(|tab| tab.id.clone()).collect();
             cx.emit(crate::editor::EditorEvent::Move(
@@ -91,6 +104,9 @@ impl Smoke {
             })?;
             self.fade_film(&format!("{name}-sort"), 24, cx).await?;
             self.rest(cx).await?;
+            if list {
+                self.glow("row", 900.0, 180.0, cx).await?;
+            }
         }
         self.go(cx, |workspace, window, cx| {
             workspace.library.update(cx, |library, cx| {

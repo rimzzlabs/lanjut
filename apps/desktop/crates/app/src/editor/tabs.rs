@@ -20,6 +20,7 @@ use super::{Editor, EditorEvent, SaveState};
 use lanjut_core::search::searchable;
 
 use crate::copy::editor::tabs as text;
+use crate::glow::glow;
 use crate::menu::{self, ContextMenu, Row};
 use crate::popup::Popup;
 use crate::settle::places;
@@ -268,18 +269,7 @@ impl Editor {
                     .child(curve(false, fill))
             })
             .when(!active, |this| {
-                this.child(
-                    div()
-                        .absolute()
-                        .left_0()
-                        .right_0()
-                        .top(px(2.0))
-                        .bottom(px(2.0))
-                        .rounded(px(CORNER))
-                        .group_hover(format!("tab-{}", tab.id), move |this| {
-                            this.bg(ink.opacity(0.06))
-                        }),
-                )
+                this.child(glow("glow", ink.opacity(0.06)).radius(CORNER).room(2.0))
             })
             .when(self.is_dragged(&tab.id, cx), |this| this.opacity(0.5))
             .child(self.tab_icon(active, cx))

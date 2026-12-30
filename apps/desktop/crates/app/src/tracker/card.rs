@@ -163,7 +163,12 @@ pub fn card<F: Fn(&mut Window, &mut App) + 'static>(
         .border_1()
         .border_color(edge)
         .cursor_pointer()
-        .hover(move |this| this.border_color(over).bg(ground))
+        .relative()
+        .child(
+            crate::glow::glow("glow", ground)
+                .edge(over)
+                .radius(ui::RADIUS_XL),
+        )
         .focus_visible(move |this| this.border_color(focus))
         .on_click(move |_, window, cx| open(window, cx))
         .child(

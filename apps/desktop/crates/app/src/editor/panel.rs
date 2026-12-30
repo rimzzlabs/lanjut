@@ -112,7 +112,7 @@ impl Editor {
                     .text_size(px(14.0))
                     .font_weight(gpui::FontWeight::MEDIUM)
                     .text_color(if on { ink } else { cx.theme().muted_foreground })
-                    .hover(|this| this.bg(ink.opacity(0.04)))
+                    .child(crate::glow::glow("glow", ink.opacity(0.04)))
                     .focus_visible(|this| this.bg(ink.opacity(0.08)))
                     .child(tab.label())
                     .children(on.then(|| at.here(tab as usize)))

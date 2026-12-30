@@ -67,7 +67,7 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | Sheets from the right                        | `PAPER`, a short way and a fade, with the backdrop; turns around in the middle                                            | done  |
 | Drawers from below                           | `PAPER`, the full height, with the backdrop; a drag pulls one down and a throw closes it                                  | done  |
 | Dialogs                                      | In the middle of the window. A short fade and slide in; none out                                                          | to do |
-| Hover, press, and release                    | Buttons: the color fades and a press moves them 1 px down. Other controls change at once                                  | to do |
+| Hover, press, and release                    | Buttons, rows, tabs, and cards: the color fades. A press moves a button 1 px down                                         | done  |
 | Switches, checkboxes, and sliders            | A switch slides, as the component library moves it. The others change at once                                             | to do |
 | Toasts                                       | As the component library moves them                                                                                       | to do |
 | Tooltips                                     | Shows at once                                                                                                             | to do |

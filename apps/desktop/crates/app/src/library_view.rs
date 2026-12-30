@@ -23,6 +23,7 @@ use lanjut_core::templates::Template;
 
 use crate::copy::library as text;
 use crate::flight::{self, Place, Skin};
+use crate::glow::glow;
 use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
 use crate::menu::{self, Menu, Row};
 use crate::settle::places;
@@ -273,7 +274,8 @@ impl LibraryView {
             .p(px(8.0))
             .pr(px(12.0))
             .rounded(px(ui::RADIUS_XL))
-            .hover(|this| this.bg(cx.theme().muted.opacity(0.6)))
+            .relative()
+            .child(glow("row-glow", cx.theme().muted.opacity(0.6)).radius(ui::RADIUS_XL))
             .child(
                 div()
                     .w(px(44.0))
