@@ -13,6 +13,10 @@ import {
   useRef,
   useState,
 } from "react";
+import {
+  PlaceholderMarks,
+  placeholderSelection,
+} from "@/components/letter/editor/placeholder-marks";
 import { useOpenDocument } from "@/hooks/use-open-document";
 import { SECTION_TITLE_MAX_LENGTH } from "@/lib/forms/section";
 import {
@@ -73,12 +77,18 @@ function storedText(
   return O.map(readPageText(open, session.address), printedText);
 }
 
+function isLetterBody(session: PageTextSession): boolean {
+  return session.address.kind === "letter" && !session.isLine;
+}
+
 function initialEditor(document: OpenDocument, session: PageTextSession) {
   const { isLine } = session;
   return {
     extensions: isLine
       ? buildPageLineExtensions(lineLimit(session.address))
-      : buildPageTextExtensions(),
+      : buildPageTextExtensions(
+          isLetterBody(session) ? [PlaceholderMarks] : [],
+        ),
     content: O.getWithDefault(
       storedText(document, session),
       null as JSONContent | null,
@@ -269,7 +279,11 @@ export function PageTextEditor(props: PageTextEditorProps) {
   useLayoutEffect(() => {
     const { view } = editor;
     const { doc } = view.state;
-    const selection = openingSelection(doc, session.range);
+    const opening = openingSelection(doc, session.range);
+    const selection =
+      isLetterBody(session) && isPlace(session.range)
+        ? placeholderSelection(opening)
+        : opening;
     view.dispatch(view.state.tr.setSelection(selection));
     let moves = 0;
     announce({
@@ -349,6 +363,11 @@ function openingSelection(
   if (range === "end") return TextSelection.atEnd(doc);
   if (range) return rangeSelection(doc, range);
   return TextSelection.atStart(doc);
+}
+
+/** A place that the pointer gave, and not one that a key gave. */
+function isPlace(range: PageTextSession["range"]): boolean {
+  return range !== null && range !== "end";
 }
 
 function bodyElement(): HTMLElement {

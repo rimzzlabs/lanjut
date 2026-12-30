@@ -1,4 +1,4 @@
-import { SAMPLE_RESUMES } from "@lanjut/resume";
+import { emptyRichTextValue, SAMPLE_RESUMES } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
 import {
   type ResolvedLetter,
@@ -62,6 +62,7 @@ describe("the parts of a letter", () => {
       letter({
         date: "",
         subject: " ",
+        body: emptyRichTextValue(),
         recipient: { ...letter().recipient, company: "" },
       }),
     );

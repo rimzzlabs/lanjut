@@ -93,9 +93,11 @@ const PAGE_EXTENSIONS: Readonly<Record<string, AnyExtension>> = {
 /**
  * The formatting of the side panel, drawn as the page prints it. It has no
  * history of its own: undo steps through the résumé, like the floating buttons.
+ * `extra` is what one kind of document adds.
  */
-export function buildPageTextExtensions(): Extensions {
+export function buildPageTextExtensions(extra: Extensions = []): Extensions {
   return [
+    ...extra,
     UnprintedSpaces,
     CaretInEmptyText,
     ...pipe(

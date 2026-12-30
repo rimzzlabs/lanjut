@@ -51,9 +51,9 @@ export const RECIPIENT_FIELDS: ReadonlyArray<RecipientField> = [
  * with the header and the look of that résumé (`resolveLetter`), so an edit of
  * the résumé shows in every letter of it.
  *
- * `subject`, `greeting`, `closing`, and `signature` are the person's own words.
- * While one is unset, Lanjut writes it in the language of the résumé. An empty
- * string is the person's own choice too, and it stays empty.
+ * `subject`, `greeting`, `body`, `closing`, and `signature` are the person's own
+ * words. While one is unset, Lanjut writes it in the language of the résumé. An
+ * empty text is the person's own choice too, and it stays empty.
  */
 export interface CoverLetter {
   id: string;
@@ -68,8 +68,11 @@ export interface CoverLetter {
   /** The role in the subject line that Lanjut writes. */
   subjectRole?: string;
   greeting?: string;
-  /** Restricted rich text, like every text of a résumé. */
-  body: JSONContent;
+  /**
+   * Restricted rich text, like every text of a résumé. While it is unset, the
+   * letter has the template of Lanjut (`templateBody`). The first edit sets it.
+   */
+  body?: JSONContent;
   closing?: string;
   signature?: string;
   /** How many times the stored copy was written; see `Resume.revision`. */

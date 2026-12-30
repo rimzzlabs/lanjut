@@ -23,6 +23,7 @@ no index. A letter has its own `schemaVersion` and its own ladder
 (`packages/resume/src/letter/letter-migrations.ts`), so a change to the résumé
 shape never changes a letter by itself. A letter stores no header and no look: it takes
 them from its résumé when it shows, so a change to them needs no rung in the letter ladder.
+A letter with no `body` shows the template text of Lanjut, so a new wording needs no rung either.
 A delete of a résumé deletes its letters in the same transaction. The `upgrade` callback only creates stores
 guarded by `objectStoreNames.contains`, so opening the database can never drop
 existing data.

@@ -245,7 +245,7 @@
           },
           {
             "title": "Écrivez une lettre de motivation",
-            "description": "Chaque CV a maintenant ses propres lettres de motivation, dans le même éditeur. Un menu à la fin des onglets vous mène de l’un à l’autre. Une lettre affiche toujours les coordonnées, le modèle, la police et les couleurs de son CV, même quand vous les modifiez. Elle commence avec une formule d’appel et une formule de politesse, et vous écrivez le reste sur la page ou dans le panneau latéral. Vous postulez ailleurs ? Dupliquez la lettre pour une autre entreprise. Téléchargez la lettre, le CV ou les deux en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
+            "description": "Chaque CV a maintenant ses propres lettres de motivation, dans le même éditeur. Un menu à la fin des onglets vous mène de l’un à l’autre. Une lettre affiche toujours les coordonnées, le modèle, la police et les couleurs de son CV, même quand vous les modifiez. Elle commence avec un texte complet dans la langue de votre CV, où les passages à compléter sont surlignés. Modifiez-la sur la page ou dans le panneau latéral, et Lanjut vous prévient avant un téléchargement s’il en reste. Vous postulez ailleurs ? Dupliquez la lettre pour une autre entreprise. Téléchargez la lettre, le CV ou les deux en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
           },
           {
             "title": "Des titres de section standard",
@@ -2450,6 +2450,12 @@
         "resume": "CV",
         "both": "Les deux"
       }
+    },
+    "placeholders": {
+      "title": "{count, plural, one {Il reste # champ à compléter dans votre lettre} other {Il reste # champs à compléter dans votre lettre}}",
+      "description": "Le texte entre crochets, comme [Entreprise], s’imprime tel quel. Complétez-le ou supprimez-le avant d’envoyer la lettre.",
+      "back": "Revenir",
+      "download": "Télécharger quand même"
     }
   }
 }

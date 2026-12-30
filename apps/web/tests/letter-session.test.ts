@@ -1,6 +1,7 @@
 import { type Resume, SEED_RESUME } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
 import type { CoverLetter } from "@lanjut/resume/letter/letter";
+import type { JSONContent } from "@tiptap/core";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The stored letters and résumés, in place of IndexedDB. A write follows the
@@ -104,6 +105,48 @@ beforeEach(async () => {
   disk.gate = Promise.resolve();
   await store().hydrateIndex();
   await store().openLetter("a", "r");
+});
+
+describe("the template of a letter", () => {
+  const text = () => {
+    const open = letterDocumentStore.getState().open;
+    return JSON.stringify(open?.body);
+  };
+  const write = (field: "company" | "body", value: JSONContent | string) =>
+    LETTER_DOCUMENT.writeText({
+      address:
+        field === "body"
+          ? { kind: "letter", field }
+          : { kind: "recipient", field },
+      value,
+    });
+  const setLanguage = (language: Resume["language"]) =>
+    useResumeStore.getState().updateOpen((it) => ({ ...it, language }));
+
+  beforeEach(() => useResumeStore.getState().openResume("r"));
+
+  it("follows the company and the language, and saves no text", async () => {
+    write("company", "Northwind");
+    expect(text()).toContain("at Northwind.");
+    setLanguage("fr");
+    expect(text()).toContain("chez Northwind.");
+    await store().flush();
+    expect(onDisk("a").body).toBeUndefined();
+  });
+
+  it("is the person's after an edit, and an undo gives it back", () => {
+    write("body", {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text: "Hi" }] }],
+    });
+    write("company", "Northwind");
+    setLanguage("fr");
+    expect(text()).toContain("Hi");
+    store().undo();
+    store().undo();
+    expect(store().open?.body).toBeUndefined();
+    expect(text()).toContain("[Entreprise]");
+  });
 });
 
 describe("editing a letter", () => {

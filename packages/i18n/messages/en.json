@@ -245,7 +245,7 @@
           },
           {
             "title": "Write a cover letter",
-            "description": "Each résumé now has its own cover letters, in the same editor. A menu at the end of the tabs takes you from one to the other. A letter always shows the contact details, template, font, and colors of its résumé, also after you change them. It starts with a greeting and a closing, and you write the rest on the page or in the side panel. Applying somewhere else? Duplicate the letter for another company. Download the letter, the résumé, or both as PDF, Word, or plain text. You can start one from a job in the Job tracker, and your backup file holds your letters too."
+            "description": "Each résumé now has its own cover letters, in the same editor. A menu at the end of the tabs takes you from one to the other. A letter always shows the contact details, template, font, and colors of its résumé, also after you change them. It starts as a complete letter in the language of your résumé, with marks on the parts that only you can fill in. Edit it on the page or in the side panel, and Lanjut reminds you before a download if a part is still open. Applying somewhere else? Duplicate the letter for another company. Download the letter, the résumé, or both as PDF, Word, or plain text. You can start one from a job in the Job tracker, and your backup file holds your letters too."
           },
           {
             "title": "Standard section headings",
@@ -2450,6 +2450,12 @@
         "resume": "Resume",
         "both": "Both"
       }
+    },
+    "placeholders": {
+      "title": "{count, plural, one {# placeholder is still in your letter} other {# placeholders are still in your letter}}",
+      "description": "Text in square brackets, such as [Company], prints as it is. Fill it in or delete it before you send the letter.",
+      "back": "Go back",
+      "download": "Download anyway"
     }
   }
 }

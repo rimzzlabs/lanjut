@@ -245,7 +245,7 @@
           },
           {
             "title": "Tulis surat lamaran",
-            "description": "Tiap CV sekarang punya surat lamarannya sendiri, di editor yang sama. Menu di ujung tab bikin kamu gampang pindah dari satu ke yang lain. Surat selalu memakai kontak, templat, font, dan warna CV-nya, juga setelah kamu mengubahnya. Suratnya mulai dengan salam pembuka dan penutup, sisanya kamu yang tulis, di halaman atau di panel samping. Mau melamar ke tempat lain? Duplikat suratnya untuk perusahaan lain. Unduh suratnya, CV-nya, atau keduanya sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
+            "description": "Tiap CV sekarang punya surat lamarannya sendiri, di editor yang sama. Menu di ujung tab bikin kamu gampang pindah dari satu ke yang lain. Surat selalu memakai kontak, templat, font, dan warna CV-nya, juga setelah kamu mengubahnya. Suratnya langsung berisi teks lengkap dalam bahasa CV kamu, dan bagian yang cuma kamu yang tahu sudah ditandai. Edit di halaman atau di panel samping, dan Lanjut mengingatkan sebelum kamu mengunduh kalau masih ada yang belum diisi. Mau melamar ke tempat lain? Duplikat suratnya untuk perusahaan lain. Unduh suratnya, CV-nya, atau keduanya sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
           },
           {
             "title": "Judul bagian standar",
@@ -2450,6 +2450,12 @@
         "resume": "CV",
         "both": "Keduanya"
       }
+    },
+    "placeholders": {
+      "title": "{count, plural, other {Masih ada # bagian yang belum kamu isi di suratmu}}",
+      "description": "Teks dalam kurung siku, misalnya [Perusahaan], bakal tercetak apa adanya. Isi atau hapus dulu sebelum suratnya dikirim.",
+      "back": "Kembali",
+      "download": "Tetap unduh"
     }
   }
 }

@@ -237,7 +237,13 @@ editorial
   - The empty lines of the recipient share one row of placeholders. That row, and the
     placeholder of an empty subject, show while the pointer or the focus is at that part, and
     always on a touch screen. With no recipient at all, the row always shows.
-  - An empty body shows what each paragraph is for, in neutral-500, in the room that it takes.
+  - A new letter starts with a template of three short paragraphs. Each fact that the person
+    must fill in stands in square brackets, on a background of 16% of `--primary`
+    (`letter-placeholder`), on the page and in the side panel. The mark never prints. A click
+    in a placeholder selects all of it, and an arrow key puts a caret in it.
+  - A download with placeholders left asks first. The dialog says how many there are, and
+    offers "Go back" and "Download anyway".
+  - An emptied body shows what each paragraph is for, in neutral-500, in the room that it takes.
 - The job tracker (`/tracker`) has no visible page header, as the library has none:
   its `h1` is for screen readers. One toolbar row heads it: search (role or
   company, the `q` param) on the left, then a Stage dropdown (one group, each

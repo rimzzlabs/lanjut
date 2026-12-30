@@ -245,7 +245,7 @@
           },
           {
             "title": "Escribe una carta de presentación",
-            "description": "Cada CV tiene ahora sus propias cartas de presentación, en el mismo editor. Un menú al final de las pestañas te lleva de uno a otra. Una carta muestra siempre los datos de contacto, la plantilla, la fuente y los colores de su CV, también cuando los cambias. Empieza con un saludo y una despedida, y tú escribes el resto en la página o en el panel lateral. ¿Te postulas a otro sitio? Duplica la carta para otra empresa. Descarga la carta, el CV o ambos en PDF, Word o texto sin formato. También puedes empezar desde una de tus candidaturas, y tu copia de seguridad incluye tus cartas."
+            "description": "Cada CV tiene ahora sus propias cartas de presentación, en el mismo editor. Un menú al final de las pestañas te lleva de uno a otra. Una carta muestra siempre los datos de contacto, la plantilla, la fuente y los colores de su CV, también cuando los cambias. Empieza como una carta completa en el idioma de tu CV, con marcas en lo que solo tú puedes completar. Edítala en la página o en el panel lateral, y Lanjut te avisa antes de una descarga si queda algo pendiente. ¿Te postulas a otro sitio? Duplica la carta para otra empresa. Descarga la carta, el CV o ambos en PDF, Word o texto sin formato. También puedes empezar desde una de tus candidaturas, y tu copia de seguridad incluye tus cartas."
           },
           {
             "title": "Títulos de sección estándar",
@@ -2450,6 +2450,12 @@
         "resume": "CV",
         "both": "Ambos"
       }
+    },
+    "placeholders": {
+      "title": "{count, plural, one {Queda # marcador en tu carta} other {Quedan # marcadores en tu carta}}",
+      "description": "El texto entre corchetes, como [Empresa], se imprime tal cual. Complétalo o bórralo antes de enviar la carta.",
+      "back": "Volver",
+      "download": "Descargar igualmente"
     }
   }
 }

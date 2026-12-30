@@ -46,7 +46,7 @@ const optionalText = z.string().optional();
 /**
  * A cover letter, with its body in the Markdown dialect of the interchange. It
  * names no résumé: it sits inside its own, so the two stay together under any
- * id. An absent word is one that Lanjut writes.
+ * id. An absent text is one that Lanjut writes.
  */
 const backupLetterSchema = z.strictObject({
   id: z.string().min(1),
@@ -63,7 +63,7 @@ const backupLetterSchema = z.strictObject({
   subject: optionalText,
   subjectRole: optionalText,
   greeting: optionalText,
-  body: z.string(),
+  body: optionalText,
   closing: optionalText,
   signature: optionalText,
 });

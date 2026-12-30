@@ -1,7 +1,6 @@
 import { S } from "@mobily/ts-belt";
 import { nanoid } from "nanoid";
 import type { Application } from "../application";
-import { emptyRichTextValue } from "../factory";
 import { joinPresent } from "../text";
 import {
   type CoverLetter,
@@ -28,8 +27,7 @@ export interface NewLetter {
 
 /**
  * A new letter. It holds only what is true: the company and the role that the
- * tracker knows. The body is empty, and its hints are never part of the
- * document.
+ * tracker knows. It has no body of its own, so it shows the template.
  */
 export function createLetter(params: NewLetter): CoverLetter {
   const { application } = params;
@@ -44,7 +42,6 @@ export function createLetter(params: NewLetter): CoverLetter {
     date: params.date,
     recipient: { ...NO_RECIPIENT, company },
     subjectRole: S.isEmpty(role) ? undefined : role,
-    body: emptyRichTextValue(),
     createdAt: now,
     updatedAt: now,
   };

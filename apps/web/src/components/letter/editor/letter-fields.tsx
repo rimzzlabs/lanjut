@@ -119,6 +119,7 @@ function LetterBodyField() {
         id={id}
         value={body}
         features={PROSE_FEATURES}
+        marksPlaceholders
         onChange={(value) =>
           writeText({ address: { kind: "letter", field: "body" }, value })
         }

@@ -245,7 +245,7 @@
           },
           {
             "title": "Escreva uma carta de apresentação",
-            "description": "Cada currículo agora tem suas próprias cartas de apresentação, no mesmo editor. Um menu no fim das abas leva você de um para a outra. Uma carta sempre mostra os contatos, o modelo, a fonte e as cores do currículo dela, mesmo depois que você muda algo. Ela começa com uma saudação e uma despedida, e você escreve o resto na página ou no painel lateral. Vai se candidatar a outro lugar? Duplique a carta para outra empresa. Baixe a carta, o currículo ou ambos em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
+            "description": "Cada currículo agora tem suas próprias cartas de apresentação, no mesmo editor. Um menu no fim das abas leva você de um para a outra. Uma carta sempre mostra os contatos, o modelo, a fonte e as cores do currículo dela, mesmo depois que você muda algo. Ela começa como uma carta completa no idioma do seu currículo, com destaque no que só você pode preencher. Edite na página ou no painel lateral, e o Lanjut avisa antes de baixar se ainda faltar algo. Vai se candidatar a outro lugar? Duplique a carta para outra empresa. Baixe a carta, o currículo ou ambos em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
           },
           {
             "title": "Títulos de seção padrão",
@@ -2450,6 +2450,12 @@
         "resume": "Currículo",
         "both": "Ambos"
       }
+    },
+    "placeholders": {
+      "title": "{count, plural, one {Ainda há # campo para preencher na sua carta} other {Ainda há # campos para preencher na sua carta}}",
+      "description": "O texto entre colchetes, como [Empresa], é impresso como está. Preencha ou apague antes de enviar a carta.",
+      "back": "Voltar",
+      "download": "Baixar mesmo assim"
     }
   }
 }

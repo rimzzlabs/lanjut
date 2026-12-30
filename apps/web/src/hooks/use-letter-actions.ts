@@ -42,7 +42,8 @@ export function useLetterActions() {
       return;
     }
     await show(copy);
-    if (isTextEmpty(copy.body)) return;
+    // The template follows the new company by itself.
+    if (!copy.body || isTextEmpty(copy.body)) return;
     toast(t("duplicate.done"), {
       duration: CHECK_MS,
       description: company

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import en from "@lanjut/i18n/messages/en.json";
-import { createEmptyResume } from "@lanjut/resume";
+import { createEmptyResume, emptyRichTextValue } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
 import {
   type ResolvedLetter,
@@ -30,7 +30,10 @@ const paragraph = (text: string) => ({
 
 const RESUME = createEmptyResume("Resume");
 const EMPTY = resolveLetter(
-  createLetter({ resumeId: RESUME.id, date: "2026-12-30" }),
+  {
+    ...createLetter({ resumeId: RESUME.id, date: "2026-12-30" }),
+    body: emptyRichTextValue(),
+  },
   RESUME,
 );
 const withBody = (...texts: ReadonlyArray<string>): ResolvedLetter => ({

@@ -1,5 +1,5 @@
 import en from "@lanjut/i18n/messages/en.json";
-import { createEmptyResume } from "@lanjut/resume";
+import { createEmptyResume, emptyRichTextValue } from "@lanjut/resume";
 import { createLetter } from "@lanjut/resume/letter/create-letter";
 import { RECIPIENT_FIELDS } from "@lanjut/resume/letter/letter";
 import { LETTER_LABELS } from "@lanjut/resume/letter/letter-labels";
@@ -75,6 +75,7 @@ const EMPTY_LETTER: ResolvedLetter = {
   greeting: "",
   closing: "",
   signature: "",
+  body: emptyRichTextValue(),
 };
 
 /** The texts that a person can leave as one space print nothing. */

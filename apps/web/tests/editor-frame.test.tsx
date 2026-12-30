@@ -52,6 +52,11 @@ vi.mock("sonner", () => ({
   },
 }));
 
+const downloads = vi.hoisted(() => ({ letter: vi.fn(async () => true) }));
+vi.mock("@/components/letter/download-letter", () => ({
+  downloadLetter: downloads.letter,
+}));
+
 // The tour needs its own provider, and it plays no part here.
 vi.mock("@/components/tour/tour-autostart-editor", () => ({
   TourAutostartEditor: () => null,
@@ -415,4 +420,36 @@ it("renames with F2 and deletes with Delete from the row", async () => {
   }
   expect(stored("a")).toBeDefined();
   expectSameDocument();
+});
+
+it("starts a letter with the template, with a mark on each placeholder", async () => {
+  await open("/workspace/r/letter/b");
+  const marks = Array.from(
+    part("#tour-editor-preview").querySelectorAll(
+      "[data-letter-block=body] .letter-placeholder",
+    ),
+  ).map((mark) => mark.textContent);
+  expect(marks).toContain("[Company]");
+  expect(marks).toContain("[a result with a number]");
+});
+
+it("asks before a download while a placeholder is left", async () => {
+  await open("/workspace/r/letter/b");
+  act(() => useEditorChromeStore.getState().setActiveTab("document"));
+  await settle();
+  const download = () =>
+    part("#editor-tools button[type=submit]") as HTMLButtonElement;
+  for (const choice of [null, /^Both$/]) {
+    if (choice) await press(button(choice));
+    await press(download());
+    const dialog = document.querySelector("[role=alertdialog]");
+    expect(dialog?.textContent).toContain("6 placeholders are still");
+    expect(downloads.letter).not.toHaveBeenCalled();
+    await press(dialog?.querySelector("button"));
+    expect(document.querySelector("[role=alertdialog]")).toBeNull();
+  }
+  await press(button(/^Letter$/));
+  await press(download());
+  await press(lastButton("[role=alertdialog]"));
+  expect(downloads.letter).toHaveBeenCalledTimes(1);
 });

@@ -17,7 +17,7 @@ export function encodeLetter(letter: CoverLetter): BackupLetter {
     subject: letter.subject,
     subjectRole: letter.subjectRole,
     greeting: letter.greeting,
-    body: tiptapToMarkdown(letter.body),
+    body: letter.body && tiptapToMarkdown(letter.body),
     closing: letter.closing,
     signature: letter.signature,
   };
@@ -32,6 +32,6 @@ export function decodeLetter(
     ...item,
     schemaVersion: CURRENT_LETTER_VERSION,
     resumeId,
-    body: markdownToTiptap(item.body),
+    body: item.body === undefined ? undefined : markdownToTiptap(item.body),
   };
 }

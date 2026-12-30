@@ -201,6 +201,18 @@ describe("profile backup letters", () => {
     );
   });
 
+  it("leaves out the template text, and keeps the placeholders of an edited one", () => {
+    const text = "I want to work at [Company](not a link).";
+    const body = {
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+    };
+    const untouched = { ...letter("l-1"), body: undefined };
+    const edited = { ...letter("l-2"), body };
+    const read = readBack({ ...backup, letters: [untouched, edited] }).letters;
+    expect(A.map(read, (item) => item.body)).toEqual([undefined, body]);
+  });
+
   it("keeps each letter with its résumé when the résumés get new ids", () => {
     const two = {
       ...backup,
@@ -275,7 +287,7 @@ describe("profile backup letters", () => {
     expect(R.isOk(withLetters([sent]))).toBe(true);
     expect(withLetters([sent, sent])).toEqual(invalid);
     expect(withLetters([{ ...sent, date: "2026-02-31" }])).toEqual(invalid);
-    expect(withLetters([{ ...sent, body: undefined }])).toEqual(invalid);
+    expect(withLetters([{ ...sent, body: 1 }])).toEqual(invalid);
     expect(withLetters([{ ...sent, header: {} }])).toEqual(invalid);
   });
 

@@ -413,6 +413,13 @@ div.page-text-empty {
     opacity: 1;
   }
 }
+/* A part of the letter template that the person still has to fill in. It is a
+   background only, so the lines break as they print. */
+.letter-placeholder {
+  border-radius: 3px;
+  background-color: color-mix(in oklch, var(--primary) 16%, transparent);
+  box-decoration-break: clone;
+}
 .page-text a {
   text-decoration-line: underline;
 }

@@ -1,9 +1,11 @@
 import { D, S } from "@mobily/ts-belt";
+import type { JSONContent } from "@tiptap/core";
 import { RESUME_LABELS } from "../labels";
 import { joinName } from "../person-name";
 import type { Field, Header, Resume, ResumeLanguage } from "../types";
 import { type CoverLetter, LETTER_LOOK_KEYS, type LetterLook } from "./letter";
 import { LETTER_LABELS } from "./letter-labels";
+import { templateBody } from "./template-body";
 
 const WORD_KEYS = ["subject", "greeting", "closing", "signature"] as const;
 
@@ -11,10 +13,13 @@ type LetterWords = Record<(typeof WORD_KEYS)[number], string>;
 
 /** A letter as it prints: its content on the header and the look of its résumé. */
 export interface ResolvedLetter
-  extends Omit<CoverLetter, keyof LetterWords>,
+  extends Omit<CoverLetter, keyof LetterWords | "body">,
     LetterWords,
     LetterLook {
   header: Header;
+  body: JSONContent;
+  /** The same object as `body` while the person has not edited the template. */
+  template?: JSONContent;
 }
 
 function plain(field: Field | undefined): string {
@@ -54,10 +59,13 @@ export function resolveLetter(
     language,
     subjectRole: letter.subjectRole,
   });
+  const body = letter.body ?? templateBody(letter, resume);
   return {
     ...D.selectKeys(resume, LETTER_LOOK_KEYS),
     ...letter,
     header,
+    body,
+    template: letter.body ? undefined : body,
     subject: letter.subject ?? fixed.subject,
     greeting: letter.greeting ?? fixed.greeting,
     closing: letter.closing ?? fixed.closing,
@@ -67,7 +75,8 @@ export function resolveLetter(
 
 /**
  * The part of a resolved letter that is stored. A word that equals what Lanjut
- * writes there is Lanjut's again, so it follows the résumé.
+ * writes there is Lanjut's again, so it follows the résumé. The body is the
+ * person's from the first edit on, whatever it says.
  */
 export function letterContent(resolved: ResolvedLetter): CoverLetter {
   const fixed = fixedWords(resolved);
@@ -83,7 +92,7 @@ export function letterContent(resolved: ResolvedLetter): CoverLetter {
     subject: own("subject"),
     subjectRole: resolved.subjectRole,
     greeting: own("greeting"),
-    body: resolved.body,
+    body: resolved.body === resolved.template ? undefined : resolved.body,
     closing: own("closing"),
     signature: own("signature"),
     revision: resolved.revision,

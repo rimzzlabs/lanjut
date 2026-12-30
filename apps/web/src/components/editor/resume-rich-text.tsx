@@ -20,12 +20,21 @@ export interface ResumeTextSlotProps {
 export const ResumeTextSlotContext =
   createContext<ComponentType<ResumeTextSlotProps> | null>(null);
 
+/**
+ * Draws the text of a run in place of the plain one, to mark a part of it on the
+ * screen. Off by default, so no export and no thumbnail shows a mark.
+ */
+export const ResumeTextMarkContext = createContext<
+  ((text: string) => ReactNode) | null
+>(null);
+
 // In a text box, a link is part of the text: Tab skips it, and a drag selects.
 const LINK_IN_SLOT = { tabIndex: -1, draggable: false };
 
 function RichRun(props: InlineRun) {
   const inSlot = use(ResumeTextSlotContext) !== null;
-  let node: React.ReactNode = props.text;
+  const mark = use(ResumeTextMarkContext);
+  let node: ReactNode = mark ? mark(props.text) : props.text;
   if (props.bold) node = <strong className="font-semibold">{node}</strong>;
   if (props.italic) node = <em>{node}</em>;
   if (props.href) {

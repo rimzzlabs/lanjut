@@ -7,10 +7,12 @@ import { PagePaper } from "@/components/editor/page-text/page-paper";
 import { PageTextFrame } from "@/components/editor/page-text/page-text-frame";
 import { usePageEditable } from "@/components/editor/page-text/use-page-editable";
 import { usePageText } from "@/components/editor/page-text/use-page-text";
+import { ResumeTextMarkContext } from "@/components/editor/resume-rich-text";
 import { isMenuPart } from "@/lib/page-text";
 import { withHeldLetter } from "@/lib/page-text-print";
 import { LetterDocument } from "../letter-document";
 import { letterToPreview } from "../letter-to-preview";
+import { placeholderText } from "./placeholder-text";
 
 /** The pages of the open letter, with texts that the person can edit in place. */
 export function LetterPaper(props: {
@@ -34,15 +36,17 @@ export function LetterPaper(props: {
   const hints = A.join(LETTER_LABELS[letter.language].hints, "\n\n");
 
   return (
-    <PagePaper text={text} editable={editable} template={template}>
-      <LetterDocument
-        letter={preview}
-        printed={printed}
-        template={template}
-        hints={editable ? hints : undefined}
-        Frame={PageTextFrame}
-        onPages={props.onPages}
-      />
-    </PagePaper>
+    <ResumeTextMarkContext value={placeholderText}>
+      <PagePaper text={text} editable={editable} template={template}>
+        <LetterDocument
+          letter={preview}
+          printed={printed}
+          template={template}
+          hints={editable ? hints : undefined}
+          Frame={PageTextFrame}
+          onPages={props.onPages}
+        />
+      </PagePaper>
+    </ResumeTextMarkContext>
   );
 }

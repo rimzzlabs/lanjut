@@ -1,5 +1,6 @@
 import {
   createEmptyResume,
+  emptyRichTextValue,
   type Resume,
   type ResumeLanguage,
   SAMPLE_RESUMES,
@@ -10,6 +11,7 @@ import {
   type ResolvedLetter,
   resolveLetter,
 } from "@lanjut/resume/letter/resolve-letter";
+import { richBlocksToText } from "@lanjut/resume/rich-content";
 import { TEMPLATES, type TemplateId } from "@lanjut/resume/templates";
 import { A, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
@@ -328,13 +330,59 @@ async function checkLanguage(
   ]);
 }
 
-/** A new letter with no body: no hint and no held line goes into a file. */
+/** A new letter as it starts, with the template text and nothing typed. */
+async function checkTemplateText(
+  takumi: TakumiRenderer,
+  language: ResumeLanguage,
+): Promise<ReadonlyArray<string>> {
+  const { body, ...started } = createLetter({
+    resumeId: "template",
+    date: "2026-12-30",
+    application: { company: "Northwind", role: "Platform engineer" },
+  });
+  const recipient = {
+    name: "Alex Morgan",
+    role: "Head of Engineering",
+    company: "Northwind",
+    address: "Harbour Street 12",
+  };
+  const letter = resolveLetter(
+    { ...started, recipient },
+    SAMPLE_RESUMES[language],
+  );
+  const preview = letterToPreview(letter);
+  const marks = letterMarks(letter, richBlocksToText(preview.body));
+  const label = `LETTER TEMPLATE TEXT (${language})`;
+  const [docx, ...pdfs] = await Promise.all([
+    Packer.toBuffer(buildLetterDocx(preview)).then(extractDocxText),
+    ...A.map(TEMPLATES, (summary) =>
+      render({ takumi, letter, template: summary.id }).then(extractPdfPages),
+    ),
+  ]);
+  return A.flat([
+    failWhen(body !== undefined, `${label}: a new letter stores its text`),
+    orderErrors(docx, marks, `${label} DOCX`),
+    orderErrors(letterToText(preview), marks, `${label} TXT`),
+    ...A.map(A.zip(TEMPLATES, pdfs), ([summary, pages]) => {
+      const name = `${label} PDF ${summary.id}`;
+      return A.concat(
+        orderErrors(A.join(pages, "\n"), marks, name),
+        failWhen(A.length(pages) !== 1, `${name}: needs one page`),
+      );
+    }),
+  ]);
+}
+
+/** A letter with an emptied body: no hint and no held line goes into a file. */
 async function checkEmpty(
   takumi: TakumiRenderer,
 ): Promise<ReadonlyArray<string>> {
   const resume = createEmptyResume("Resume");
   const letter = resolveLetter(
-    createLetter({ resumeId: resume.id, date: "2026-12-30" }),
+    {
+      ...createLetter({ resumeId: resume.id, date: "2026-12-30" }),
+      body: emptyRichTextValue(),
+    },
     resume,
   );
   const preview = letterToPreview(letter);
@@ -360,7 +408,8 @@ async function checkEmpty(
 /**
  * The export checks of a cover letter: each template at three letter
  * spacings, a letter of two pages, a paragraph longer than a page, every
- * language in all three formats, and a letter with nothing written yet.
+ * language in all three formats, the template text in every language and
+ * template, and a letter with an emptied body.
  */
 export async function runLetterChecks(): Promise<ReadonlyArray<string>> {
   const takumi = await loadTakumiRenderer();
@@ -371,6 +420,7 @@ export async function runLetterChecks(): Promise<ReadonlyArray<string>> {
     const errors = await Promise.all([
       ...A.map(TEMPLATES, (summary) => checkTemplate(takumi, summary.id)),
       ...A.map(languages, (language) => checkLanguage(takumi, language)),
+      ...A.map(languages, (language) => checkTemplateText(takumi, language)),
       checkEmpty(takumi),
     ]);
     console.log("LETTER: templates, languages, and an empty letter checked");

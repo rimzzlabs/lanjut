@@ -22,7 +22,6 @@ import {
   runLetterMigrations,
 } from "../src/letter/letter-migrations";
 import { letterContent, resolveLetter } from "../src/letter/resolve-letter";
-import { isRichEmpty, tiptapToRichBlocks } from "../src/rich-content";
 import { SEED_RESUME } from "../src/seed";
 import { SEED_RESUME_FR } from "../src/seed-fr";
 import { SEED_RESUME_ZH } from "../src/seed-zh";
@@ -59,7 +58,7 @@ describe("a new letter", () => {
       title: "",
       recipient: NOBODY,
     });
-    expect(isRichEmpty(tiptapToRichBlocks(letter.body))).toBe(true);
+    expect(letter.body).toBeUndefined();
     expect(resolveLetter(letter, RESUME).subject).toBe("");
   });
 

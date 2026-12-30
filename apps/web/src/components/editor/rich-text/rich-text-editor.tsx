@@ -4,6 +4,7 @@ import { O } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useEffect, useRef } from "react";
+import { PlaceholderMarks } from "@/components/letter/editor/placeholder-marks";
 import { showStored } from "@/lib/page-text-document";
 import { RichTextBubbleMenu } from "./rich-text-bubble-menu";
 import { buildRichTextExtensions } from "./rich-text-extensions";
@@ -15,6 +16,8 @@ interface RichTextEditorProps {
   onChange: (value: JSONContent) => void;
   onBlur?: () => void;
   placeholder?: string;
+  /** Marks the placeholders of the template of a cover letter. */
+  marksPlaceholders?: boolean;
   id?: string;
 }
 
@@ -40,7 +43,10 @@ export function RichTextEditor(props: RichTextEditorProps) {
 
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: buildRichTextExtensions(props.features, props.placeholder),
+    extensions: [
+      ...buildRichTextExtensions(props.features, props.placeholder),
+      ...(props.marksPlaceholders ? [PlaceholderMarks] : []),
+    ],
     content: props.value ?? emptyRichTextValue(),
     editorProps: {
       attributes: {
