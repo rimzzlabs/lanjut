@@ -15,6 +15,7 @@ import {
 } from "../../../packages/resume/src/application";
 import {
   type ProfileBackup,
+  parseProfileBackup,
   profileBackupToJson,
 } from "../../../packages/resume/src/backup/profile-backup";
 import { planBackupImport } from "../../../packages/resume/src/backup/profile-import-plan";
@@ -26,6 +27,8 @@ import {
   resumeToCodeText,
 } from "../../../packages/resume/src/interchange/code-edit";
 import { resumeToYaml } from "../../../packages/resume/src/interchange/yaml";
+import { createLetter } from "../../../packages/resume/src/letter/create-letter";
+import type { CoverLetter } from "../../../packages/resume/src/letter/letter";
 import { matchPosting } from "../../../packages/resume/src/match";
 import { MATCH_STOP_WORDS } from "../../../packages/resume/src/match-stop-words";
 import { createProfile } from "../../../packages/resume/src/profile";
@@ -50,6 +53,7 @@ const webRequire = createRequire(
 );
 const { Packer } = webRequire("docx");
 const JSZip = webRequire("jszip");
+const { R } = webRequire("@mobily/ts-belt");
 const YAML = createRequire(
   join(import.meta.dirname, "../../../packages/resume/package.json"),
 )("yaml");
@@ -126,11 +130,34 @@ const job = (id: string, profileId: string): Application => ({
   company: 'Northwind "<&>" 数据',
   role: "Platform engineer",
   resumeId: "r-en",
+  letterId: "l-new",
   postingUrl: "https://jobs.example.com/platform",
   postingText: "Go, Kubernetes\nOn-call.\u2028\u0001\u007f",
   notes: "Referral\tnote",
   revision: 4,
 });
+const letter = (id: string, resumeId: string): CoverLetter => ({
+  ...dated(createLetter({ resumeId, date: "2026-12-30", application: JOB })),
+  id,
+});
+const JOB = { company: " Northwind ", role: "Platform engineer" };
+const LETTERS: ReadonlyArray<CoverLetter> = [
+  letter("l-new", "r-en"),
+  {
+    ...letter("l-own", "r-zh"),
+    title: 'First "try" 数据',
+    date: "",
+    recipient: { name: "Ana", role: "CTO", company: "", address: "Lisbon" },
+    subject: "",
+    greeting: "Dear Ana,\u2028",
+    body: SAMPLE_RESUMES.en.sections[1].entries[0].fields.description.value,
+    closing: "Bye",
+    signature: "",
+    revision: 3,
+  },
+  { ...letter("l-second", "r-en"), body: { type: "doc", content: [] } },
+  letter("l-orphan", "r-gone"),
+];
 const person = dated({
   ...createProfile("Work", "p-work"),
   header: withPhoto(SAMPLE_RESUMES.en).header,
@@ -144,7 +171,7 @@ const BACKUPS = [
       dated({ ...SAMPLE_RESUMES.zh, id: "r-zh" }),
       dated({ ...HARD_RESUME, id: "r-hard" }),
     ],
-    letters: [],
+    letters: LETTERS,
     applications: [
       withStage(job("a-1", "p-work"), "interview", LATER),
       job("a-2", "p-work"),
@@ -167,7 +194,10 @@ const LOCALS = [
       { id: "r-en", updatedAt: AT },
       { id: "r-zh", updatedAt: "2025-01-01T00:00:00.000Z" },
     ],
-    letters: [],
+    letters: [
+      { id: "l-own", updatedAt: "2025-01-01T00:00:00.000Z" },
+      { id: "l-second", updatedAt: AT },
+    ],
     applications: [
       { id: "a-1", updatedAt: AT },
       { id: "a-2", updatedAt: LATER },
@@ -189,6 +219,9 @@ const LOCALS = [
     applications: [],
   },
 ];
+const FILE = profileBackupToJson(BACKUPS, LATER);
+// The plans are for the backup as the web app reads it back.
+const READ = R.getExn(parseProfileBackup(FILE));
 writeLines("backup-write", [
   {
     backups: BACKUPS.map((backup) => ({
@@ -196,18 +229,15 @@ writeLines("backup-write", [
       resumes: backup.resumes.map(stored),
     })),
     at: LATER,
-    // The app writes version 3, which has no cover letters.
-    file: profileBackupToJson(BACKUPS, LATER)
-      .replace('"version":4', '"version":3')
-      .replaceAll('"letters":[],', "")
-      .replaceAll(',"letters":[]', ""),
+    file: FILE,
     plans: LOCALS.map((local) => ({
       local,
-      plans: planBackupImport(BACKUPS, local).map((plan) => ({
+      plans: planBackupImport(READ, local).map((plan) => ({
         action: plan.profileAction,
         add: plan.add.map((item) => item.id),
         update: plan.update.map((item) => item.id),
         keep: plan.keep,
+        letters: plan.letters.map((item) => item.id),
         applications: plan.applications.map((item) => item.id),
       })),
     })),

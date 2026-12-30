@@ -161,8 +161,8 @@ impl Store {
         Ok(fs::remove_file(self.profile_path(id))?)
     }
 
-    /// Writes what the picked plans of a backup change. A résumé whose file on
-    /// this device must not be replaced is left out and comes back, with the
+    /// Writes what the picked plans of a backup change. A résumé or a letter
+    /// whose file on this device must not be replaced is left out and comes back, with the
     /// reason. Pin the résumés with no profile first, because an imported
     /// profile can be older than this device's first one.
     pub fn apply_import(&self, plans: &[ImportPlan]) -> Result<Vec<(String, Problem)>, SaveError> {
@@ -187,6 +187,12 @@ impl Store {
                         self.save_resume(&next, Some(stored.revision.unwrap_or(0)))?;
                     }
                 }
+            }
+        }
+        // A letter needs its résumé on the device first.
+        for letter in plans.iter().flat_map(|plan| &plan.letters) {
+            if let Some(problem) = self.import_letter(letter)? {
+                refused.push((letter.id.clone(), problem));
             }
         }
         Ok(refused)

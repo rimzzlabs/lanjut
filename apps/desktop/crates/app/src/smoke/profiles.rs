@@ -128,6 +128,7 @@ impl Smoke {
         let backup = lanjut_core::backup::ProfileBackup {
             profile: grace.clone(),
             resumes: vec![sample("en", "From another device")],
+            letters: Vec::new(),
         };
         let file = to_backup(&[backup], &now_iso());
         let ask = self.update(cx, |workspace, window, cx| {

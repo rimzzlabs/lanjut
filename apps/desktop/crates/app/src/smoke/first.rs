@@ -242,6 +242,7 @@ impl Smoke {
         let backup = ProfileBackup {
             profile: grace,
             resumes: vec![sample("en", "From another device")],
+            letters: Vec::new(),
         };
         std::fs::write(&file, to_backup(&[backup], &now_iso())).map_err(text)?;
         self.drag_in(&file, cx).await?;

@@ -6,6 +6,7 @@ use serde_json::Value;
 
 use crate::backup::{Profile, ProfileBackup};
 use crate::backup_plan::ImportPlan;
+use crate::letter::Letter;
 use crate::model::{Extra, Header, Resume, empty_rich, new_id, now_iso};
 use crate::store::{Library, Problem, SaveError, Store};
 
@@ -89,11 +90,14 @@ impl Library {
             .collect()
     }
 
-    /// A profile with its résumés, for a backup file.
+    /// A profile with its résumés and their letters, for a backup file.
     pub fn backup_of(&self, profile: &Profile) -> ProfileBackup {
+        let resumes: Vec<_> = self.owned(&profile.id).into_iter().cloned().collect();
+        let is_owned = |letter: &&Letter| resumes.iter().any(|item| item.id == letter.resume_id);
         ProfileBackup {
             profile: profile.clone(),
-            resumes: self.owned(&profile.id).into_iter().cloned().collect(),
+            letters: self.letters.iter().filter(is_owned).cloned().collect(),
+            resumes,
         }
     }
 }

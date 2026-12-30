@@ -7,6 +7,7 @@ pub mod changes;
 pub mod edit_lock;
 mod known;
 mod leftovers;
+mod letters;
 
 use std::fs::{self, File};
 use std::io::{self, Write};
@@ -16,6 +17,7 @@ use std::sync::Arc;
 use serde_json::{Map, Value};
 
 use crate::backup::{Profile, ProfileBackup};
+use crate::letter::{Letter, parse_letter};
 use crate::model::{Resume, SCHEMA_VERSION};
 
 /// Why a stored file cannot be opened. The file stays as it is.
@@ -56,6 +58,10 @@ pub struct Library {
     pub resumes: Vec<Arc<Resume>>,
     pub profiles: Vec<Profile>,
     pub bad_files: Vec<BadFile>,
+    /// The cover letters of every résumé, the newest edit first.
+    pub letters: Vec<Letter>,
+    /// Letters that cannot be opened. They stay on disk.
+    pub bad_letters: Vec<BadFile>,
 }
 
 /// What an import of a backup changed.
@@ -67,6 +73,7 @@ pub struct ImportSummary {
     /// Résumés whose file on this device must not be replaced.
     pub refused: usize,
     pub applications: usize,
+    pub letters: usize,
 }
 
 pub struct Store {
@@ -168,6 +175,7 @@ impl Store {
         let root = root.into();
         fs::create_dir_all(root.join("resumes"))?;
         fs::create_dir_all(root.join("profiles"))?;
+        fs::create_dir_all(root.join("letters"))?;
         Ok(Self {
             root,
             known: known::Known::default(),
@@ -248,12 +256,22 @@ impl Store {
             |profile| &profile.id,
             &mut bad_files,
         )?;
+        let mut bad_letters = Vec::new();
+        let mut letters = self.read_folder(
+            "letters",
+            |_, path| read_existing(path, parse_letter),
+            |letter| &letter.id,
+            &mut bad_letters,
+        )?;
         resumes.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
+        letters.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
         profiles.sort_by(|a, b| a.created_at.cmp(&b.created_at));
         Ok(Library {
             resumes,
             profiles,
             bad_files,
+            letters,
+            bad_letters,
         })
     }
 
@@ -343,6 +361,11 @@ impl Store {
             summary.applications += backup.profile.applications.len();
             for resume in &backup.resumes {
                 self.import_resume(resume, &mut summary)?;
+            }
+            for letter in &backup.letters {
+                if self.import_letter(letter)?.is_none() {
+                    summary.letters += 1;
+                }
             }
         }
         Ok(summary)

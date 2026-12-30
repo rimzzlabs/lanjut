@@ -21,6 +21,7 @@ pub mod interchange_check;
 pub mod job_match;
 pub mod labels;
 pub mod layout;
+pub mod letter;
 pub mod links;
 pub mod markdown;
 mod md_nodes;

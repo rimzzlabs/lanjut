@@ -26,6 +26,7 @@ import {
   tiptapToMarkdown,
 } from "../../../packages/resume/src/interchange/markdown";
 import { validateInterchange } from "../../../packages/resume/src/interchange/validate";
+import { createLetter } from "../../../packages/resume/src/letter/create-letter";
 import { createProfile } from "../../../packages/resume/src/profile";
 import { measureReadiness } from "../../../packages/resume/src/readiness";
 import { SAMPLE_RESUMES } from "../../../packages/resume/src/samples";
@@ -316,17 +317,30 @@ const application = {
   id: "application-one",
   company: "Acme",
   role: "Engineer",
+  resumeId: HARD_RESUME.id,
+  letterId: "letter-one",
   postingText: "We need Rust.",
   createdAt: WHEN,
   updatedAt: WHEN,
 };
-const written = JSON.parse(
+const letter = {
+  ...createLetter({
+    resumeId: HARD_RESUME.id,
+    date: "2026-05-01",
+    application,
+  }),
+  id: "letter-one",
+  body: markdownToTiptap("Dear **Acme**,\n\n- one\n- two"),
+  createdAt: WHEN,
+  updatedAt: WHEN,
+};
+const backup = JSON.parse(
   profileBackupToJson(
     [
       {
         profile,
         resumes: [HARD_RESUME, SAMPLE_RESUMES.id],
-        letters: [],
+        letters: [letter],
         applications: [application],
       },
       { profile: second, resumes: [], letters: [], applications: [] },
@@ -334,22 +348,23 @@ const written = JSON.parse(
     WHEN,
   ),
 );
-// The app reads and writes version 3, which has no cover letters.
-const backup = {
-  ...written,
+writeJson(join(FIXTURES, "backup-v4.json"), backup);
+const v3Profiles = backup.profiles.map(
+  (item: { resumes: ReadonlyArray<object>; applications: object[] }) => ({
+    ...item,
+    resumes: item.resumes.map((resume) => ({ ...resume, letters: undefined })),
+    applications: item.applications.map((job) => ({
+      ...job,
+      letterId: undefined,
+    })),
+  }),
+);
+writeJson(join(FIXTURES, "backup-v3.json"), {
+  ...backup,
   version: 3,
-  profiles: written.profiles.map(
-    (item: { resumes: { letters: unknown }[] }) => ({
-      ...item,
-      resumes: item.resumes.map((resume) => ({
-        ...resume,
-        letters: undefined,
-      })),
-    }),
-  ),
-};
-writeJson(join(FIXTURES, "backup-v3.json"), backup);
-const v2Profiles = backup.profiles.map((item: { applications?: unknown }) => ({
+  profiles: v3Profiles,
+});
+const v2Profiles = v3Profiles.map((item: { applications?: unknown }) => ({
   ...item,
   applications: undefined,
 }));

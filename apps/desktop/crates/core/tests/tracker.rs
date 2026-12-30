@@ -230,6 +230,7 @@ fn web_backups(case: &Value) -> Vec<ProfileBackup> {
             ProfileBackup {
                 profile: serde_json::from_value(profile).unwrap(),
                 resumes: serde_json::from_value(item["resumes"].clone()).unwrap(),
+                letters: serde_json::from_value(item["letters"].clone()).unwrap(),
             }
         })
         .collect()
@@ -271,6 +272,12 @@ fn a_plan_says_what_the_web_app_says() {
             job.updated_at = text(stamp, "updatedAt").into();
             library.profiles[0].applications.push(job.to_value());
         }
+        for stamp in local["letters"].as_array().unwrap() {
+            let mut letter = backups[0].letters[0].clone();
+            letter.id = text(stamp, "id").into();
+            letter.updated_at = text(stamp, "updatedAt").into();
+            library.letters.push(letter);
+        }
         let plans: Vec<_> = plan_import(&backups, &library)
             .iter()
             .map(|plan| {
@@ -284,6 +291,7 @@ fn a_plan_says_what_the_web_app_says() {
                     "add": plan.add.iter().map(|item| &item.id).collect::<Vec<_>>(),
                     "update": plan.update.iter().map(|item| &item.id).collect::<Vec<_>>(),
                     "keep": plan.keep,
+                    "letters": plan.letters.iter().map(|item| &item.id).collect::<Vec<_>>(),
                     "applications": plan.applications.iter().map(|item| &item.id).collect::<Vec<_>>(),
                 })
             })
@@ -296,7 +304,7 @@ fn a_plan_says_what_the_web_app_says() {
 fn a_restore_writes_what_its_plan_says_and_nothing_twice() {
     let folder = Folder::new();
     let store = Store::open(&folder.0).unwrap();
-    let backups = parse_backup(&read("tests/fixtures/backup-v3.json")).unwrap();
+    let backups = parse_backup(&read("tests/fixtures/backup-v4.json")).unwrap();
     // The application moved to another profile on this device since.
     let mut moved = applications_of(&backups[0].profile).remove(0);
     moved.updated_at = "2020-01-01T00:00:00.000Z".into();

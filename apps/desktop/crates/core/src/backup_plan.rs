@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use crate::application::{Application, applications_of};
 use crate::backup::{Profile, ProfileBackup};
 use crate::backup_write::profile_header;
+use crate::letter::Letter;
 use crate::markdown::to_markdown;
 use crate::model::Resume;
 use crate::store::Library;
@@ -35,6 +36,8 @@ pub struct ImportPlan {
     pub update: Vec<Resume>,
     /// How many résumés this device has, as new as the file's or newer.
     pub keep: usize,
+    /// Letters this device does not have, or whose file copy is newer.
+    pub letters: Vec<Letter>,
     /// Applications this device does not have, or whose file copy is newer.
     pub applications: Vec<Application>,
 }
@@ -45,6 +48,7 @@ impl ImportPlan {
         matches!(self.action, ProfileAction::Add | ProfileAction::Update)
             || !self.add.is_empty()
             || !self.update.is_empty()
+            || !self.letters.is_empty()
             || !self.applications.is_empty()
     }
 }
@@ -112,6 +116,11 @@ pub fn plan_import(backups: &[ProfileBackup], library: &Library) -> Vec<ImportPl
         .iter()
         .map(|item| (item.id.as_str(), item.updated_at.as_str()))
         .collect();
+    let letters: HashMap<_, _> = library
+        .letters
+        .iter()
+        .map(|item| (item.id.as_str(), item.updated_at.as_str()))
+        .collect();
     backups
         .iter()
         .map(|backup| {
@@ -128,12 +137,17 @@ pub fn plan_import(backups: &[ProfileBackup], library: &Library) -> Vec<ImportPl
                 (&item.id, &item.updated_at)
             });
             added.extend(newer);
+            let (mut new_letters, newer) = merge(&backup.letters, &letters, |item: &Letter| {
+                (&item.id, &item.updated_at)
+            });
+            new_letters.extend(newer);
             ImportPlan {
                 action: action_of(&backup.profile, &library.profiles),
                 keep: backup.resumes.len() - add.len() - update.len(),
                 profile: backup.profile.clone(),
                 add,
                 update,
+                letters: new_letters,
                 applications: added,
             }
         })

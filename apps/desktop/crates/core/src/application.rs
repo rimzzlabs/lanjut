@@ -64,6 +64,9 @@ pub struct Application {
     /// The linked résumé. It can name a résumé that was deleted later.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resume_id: Option<String>,
+    /// The cover letter for this job. Like the résumé, it can be gone.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub letter_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub posting_url: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -95,6 +98,7 @@ impl Application {
             role: String::new(),
             stage: Stage::Saved,
             resume_id: None,
+            letter_id: None,
             posting_url: None,
             portal_url: None,
             company_url: None,

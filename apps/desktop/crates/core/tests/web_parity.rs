@@ -108,13 +108,13 @@ fn a_document_that_the_web_app_refuses_is_refused_at_the_same_place() {
 #[test]
 fn a_backup_of_each_version_gives_the_same_resumes() {
     let hard = parse(&read("tests/fixtures/hard.json"));
-    for version in 1..=3 {
+    for version in 1..=4 {
         let backups = parse_backup(&read(&format!("tests/fixtures/backup-v{version}.json")))
             .unwrap_or_else(|error| panic!("version {version}: {error:?}"));
         assert_eq!(backups.len(), if version == 1 { 1 } else { 2 });
         let first = &backups[0];
         assert_eq!(first.profile.id, "profile-one");
-        assert_eq!(first.profile.applications.len(), usize::from(version == 3));
+        assert_eq!(first.profile.applications.len(), usize::from(version >= 3));
         assert_eq!(first.resumes.len(), 2);
         assert_eq!(first.resumes[0].id, "hard");
         assert_eq!(first.resumes[0].updated_at, hard.updated_at);
@@ -125,7 +125,7 @@ fn a_backup_of_each_version_gives_the_same_resumes() {
 
 #[test]
 fn a_backup_that_is_not_whole_is_refused() {
-    let text = read("tests/fixtures/backup-v3.json");
+    let text = read("tests/fixtures/backup-v4.json");
     let change = |edit: fn(&mut Value)| {
         let mut value: Value = serde_json::from_str(&text).unwrap();
         edit(&mut value);
@@ -135,7 +135,7 @@ fn a_backup_that_is_not_whole_is_refused() {
     assert_eq!(parse_backup("{}").unwrap_err(), BackupError::NotBackup);
     let resume = read("tests/fixtures/en.interchange.txt");
     assert_eq!(parse_backup(&resume).unwrap_err(), BackupError::ResumeFile);
-    let newer = change(|value| value["version"] = 4.into());
+    let newer = change(|value| value["version"] = 5.into());
     assert_eq!(newer.unwrap_err(), BackupError::NewerVersion);
     let edits: [fn(&mut Value); 5] = [
         |value| value["profiles"] = json!([]),
