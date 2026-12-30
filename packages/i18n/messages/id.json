@@ -252,6 +252,10 @@
             "description": "Pengalaman, Pendidikan, Keahlian, dan bagian standar lainnya sekarang selalu memakai judul standar, sesuai bahasa CV kamu. Kalau ada yang tadinya pakai nama lain, cuma judulnya yang berubah: semua isinya tetap ada. Mau pakai judul sendiri? Tambahkan bagian kustom."
           },
           {
+            "title": "Geser bagian dari mana saja di barisnya",
+            "description": "Di editor, sekarang kamu bisa memindahkan bagian dari sisi mana pun di barisnya, nggak cuma dari pegangan kecil. Pakai mouse, tekan lalu geser. Di HP, tahan barisnya sebentar, lalu geser. Klik atau ketuk tetap membuka bagian itu."
+          },
+          {
             "title": "Perbaikan bug",
             "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Kalau kamu mengedit CV sebagai teks di Mode developer, kata tebal atau miring tepat sebelum huruf Mandarin sekarang tetap tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya. Kalau perubahan terakhirmu gagal tersimpan, Lanjut sekarang bertanya dulu sebelum kamu pindah halaman dan memberi peringatan sebelum kamu menutup jendela."
           }

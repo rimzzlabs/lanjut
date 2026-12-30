@@ -163,6 +163,8 @@ pub struct Editor {
     section_places: Option<crate::settle::Places>,
     /// How much of the grip under the pointer shows, for the smoke test.
     pub(crate) grip_share: f32,
+    /// The section that shows its grip.
+    pub(crate) grip_of: Option<String>,
     /// What the panel scrolls to when it draws next.
     aim: scroll::Aim,
     pub(crate) document: Option<DocumentTab>,
@@ -232,6 +234,7 @@ impl Editor {
             entry_places: None,
             section_places: None,
             grip_share: 0.0,
+            grip_of: None,
             aim: scroll::Aim::default(),
             document: None,
             leftovers: leftovers::Leftovers::default(),

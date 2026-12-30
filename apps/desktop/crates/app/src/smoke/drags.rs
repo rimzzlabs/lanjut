@@ -445,6 +445,7 @@ impl Smoke {
             self.drag_tabs(end, cx).await?;
             self.drag_sections(end, cx).await?;
         }
+        self.row_presses(cx).await?;
         self.drag_open_section(cx).await?;
         for kind in [
             SectionKind::Skills,

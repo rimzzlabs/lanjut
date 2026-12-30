@@ -165,11 +165,6 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 - What is lost then: the last 1.5 seconds in a profile or in an application, and a text with an error in
   the code mode.
 
-## Known faults
-
-- A row that is dropped outside its list can hold the tour of the editor back.
-  The tour then starts later, and nothing is lost.
-
 ## Cover letters
 
 | Web behavior                                                                         | State     | Note                                                                                                                                                                                                  |

@@ -292,6 +292,16 @@ impl Smoke {
         })?;
         println!("library, first frame   {:?}", start.elapsed());
         self.draw("library", cx).await?;
+        // A file that was just written is read again each time. The files of a
+        // person are older than that.
+        cx.background_executor()
+            .timer(Duration::from_millis(2200))
+            .await;
+        self.update(cx, |workspace, _, cx| {
+            workspace.update(cx, |workspace, cx| {
+                workspace.library.update(cx, LibraryView::reload);
+            });
+        })?;
         self.wheel_over("library scroll", at(800.0, 500.0), cx)
             .await?;
         self.gesture("hover over cards", 60, cx, |frame, _, window, cx| {

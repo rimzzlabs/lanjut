@@ -252,6 +252,10 @@
             "description": "Expérience, Formation, Compétences et les autres sections standard affichent maintenant toujours leur titre standard, dans la langue de votre CV. Si l’une des vôtres portait un autre nom, seul le titre change : tout son contenu reste. Pour utiliser votre propre titre, ajoutez une section personnalisée."
           },
           {
+            "title": "Déplacez une section par toute sa ligne",
+            "description": "Dans l’éditeur, vous pouvez maintenant déplacer une section depuis n’importe quel endroit de sa ligne, et plus seulement par une petite poignée. À la souris, appuyez et faites glisser. Sur un téléphone, maintenez le doigt un instant sur la ligne, puis faites glisser. Un clic ou un appui ouvre toujours la section."
+          },
+          {
             "title": "Corrections de bugs",
             "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Si vous modifiez votre CV sous forme de texte en mode développeur, les mots en gras ou en italique juste avant un caractère chinois restent maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre."
           }

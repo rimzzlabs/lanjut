@@ -9,7 +9,7 @@ This page lists what Lanjut can do, by task, for people who use it. Lanjut is fr
 - The standard sections are Summary, Experience, Internship, Projects, Organizations, Education, Certifications, Skills, and Languages.
 - A custom section holds one block of text or a list of entries, under a title that you choose.
 - You can hide a section. It keeps its content, but no preview and no export shows it.
-- You can drag the sections into another order. The Summary stays first.
+- You can drag the sections into another order, by any part of the row of a section. On a touch screen, hold the row first. The Summary stays first.
 - One menu applies a full order: Experience first, or Skills first.
 - Entries with dates show the newest first. You put certifications, skills, and languages in order by hand.
 - An experience or internship entry can hold one line about the company, for a reader who does not know it.
