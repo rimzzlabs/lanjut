@@ -3,6 +3,8 @@
 //! cannot read, that a newer Lanjut wrote, or that changed since it was read.
 
 mod applications;
+pub mod changes;
+pub mod edit_lock;
 
 use std::fs::{self, File};
 use std::io::{self, Write};
