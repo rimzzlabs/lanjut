@@ -20,6 +20,8 @@ never with the text of a résumé. It is not released yet: there is no signed bu
 - Import of a PDF, of the web app's JSON or YAML file, and of a profile backup. Text of a PDF that finds
   no place stays beside the résumé until the person dismisses it. Export to PDF, `.docx`, plain text,
   JSON, and YAML.
+- Editing on the page: from a window of 1280 px, a click on a printed text puts the caret there. Dates
+  and levels open a list, and contacts open their fields.
 - The code mode: the open résumé as Markdown, YAML, or JSON, beside its page. Developer mode in the
   preferences adds the switch to the editor.
 - Two running copies of the app: one of them edits a résumé or a profile at a time, and the other one
@@ -27,7 +29,7 @@ never with the text of a résumé. It is not released yet: there is no signed bu
 - Profiles with their backup, and the job tracker with its keyword match.
 - A light and a dark theme.
 
-Not here yet: editing on the page, the tours, and an interface in other languages than
+Not here yet: the tours, and an interface in other languages than
 English. A résumé can be in any of the seven languages.
 
 ## Build and run
@@ -62,7 +64,8 @@ Each résumé is a JSON file in `%APPDATA%\Lanjut\resumes`. It is the web app's 
   `src/copy/`.
 
 The layout gives a list of marks for each page (`scene.rs`). The preview and the PDF draw the same
-marks, so they cannot differ.
+marks, so they cannot differ. For the edits on the page, the layout also tells the place in the
+document of each printed line (`spot.rs`). That adds no mark.
 
 ## Keep it in step with the web app
 
