@@ -22,6 +22,7 @@ import {
   ResponsiveDialogDescription,
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
+  ResponsiveDialogPanel,
   ResponsiveDialogTitle,
 } from "@/components/shared/responsive-dialog";
 import { useValidationTranslator } from "@/hooks/use-validation-translator";
@@ -90,38 +91,40 @@ function CustomNameForm(props: CustomNameFormProps) {
   const onSubmit = form.handleSubmit((values) => props.onSubmit(values.title));
 
   return (
-    <form onSubmit={onSubmit}>
-      <FieldGroup>
-        <Controller
-          control={form.control}
-          name="title"
-          render={(controller) => {
-            const { field, fieldState } = controller;
-            return (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="custom-section-name">
-                  {t("nameLabel")}
-                </FieldLabel>
-                <InputGroup>
-                  <InputGroupAddon>
-                    <TextTIcon />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    id="custom-section-name"
-                    maxLength={SECTION_TITLE_MAX_LENGTH}
-                    placeholder={t("namePlaceholder")}
-                    aria-invalid={fieldState.invalid}
-                    {...field}
-                  />
-                </InputGroup>
-                <FieldError errors={[fieldState.error]} />
-              </Field>
-            );
-          }}
-        />
-      </FieldGroup>
+    <form onSubmit={onSubmit} className="contents">
+      <ResponsiveDialogPanel>
+        <FieldGroup>
+          <Controller
+            control={form.control}
+            name="title"
+            render={(controller) => {
+              const { field, fieldState } = controller;
+              return (
+                <Field data-invalid={fieldState.invalid}>
+                  <FieldLabel htmlFor="custom-section-name">
+                    {t("nameLabel")}
+                  </FieldLabel>
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <TextTIcon />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      id="custom-section-name"
+                      maxLength={SECTION_TITLE_MAX_LENGTH}
+                      placeholder={t("namePlaceholder")}
+                      aria-invalid={fieldState.invalid}
+                      {...field}
+                    />
+                  </InputGroup>
+                  <FieldError errors={[fieldState.error]} />
+                </Field>
+              );
+            }}
+          />
+        </FieldGroup>
+      </ResponsiveDialogPanel>
 
-      <ResponsiveDialogFooter className="mt-6">
+      <ResponsiveDialogFooter className="max-md:mt-6">
         <ResponsiveDialogClose type="button" variant="outline">
           <XIcon /> {tc("cancel")}
         </ResponsiveDialogClose>
