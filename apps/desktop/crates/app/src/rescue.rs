@@ -3,7 +3,7 @@
 //! fails five times. An autosave can still wait then.
 
 use std::path::PathBuf;
-use std::sync::{Mutex, mpsc};
+use std::sync::{Arc, Mutex, mpsc};
 use std::time::Duration;
 
 use lanjut_core::letter::Letter;
@@ -15,8 +15,8 @@ use lanjut_core::store::Store;
 const FRAMES: &str = "VSyncProvider";
 
 enum Document {
-    Resume(Box<Resume>),
-    Letter(Box<Letter>),
+    Resume(Arc<Resume>),
+    Letter(Arc<Letter>),
 }
 
 impl Document {
@@ -50,12 +50,12 @@ fn keep(store: &Store, document: Document, revision: Option<u64>) {
 
 /// Keeps what waits for its save.
 pub fn remember(store: &Store, session: &Session) {
-    let document = Document::Resume(Box::new(session.resume().clone()));
+    let document = Document::Resume(session.shared());
     keep(store, document, session.revision());
 }
 
 pub fn remember_letter(store: &Store, session: &LetterSession) {
-    let document = Document::Letter(Box::new(session.letter().clone()));
+    let document = Document::Letter(session.shared());
     keep(store, document, session.revision());
 }
 

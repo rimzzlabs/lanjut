@@ -247,6 +247,7 @@ impl Editor {
 
     /// The letter for the pages, which another thread lays out.
     pub(super) fn letter_to_draw(&self) -> Option<Arc<Letter>> {
-        self.letter().cloned().map(Arc::new)
+        let open = self.letters.open.as_ref()?;
+        Some(open.session.shared())
     }
 }

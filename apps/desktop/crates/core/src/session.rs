@@ -1,6 +1,7 @@
 //! One open document, a résumé or a cover letter: its undo steps, and what still
 //! has to be saved.
 
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::letter::Letter;
@@ -61,13 +62,15 @@ impl Document for Letter {
 /// list has no time: it comes before every other one.
 #[derive(Clone)]
 struct Step<T> {
-    document: T,
+    document: Arc<T>,
     made: Option<Instant>,
 }
 
 #[derive(Clone)]
 pub struct Session<T = Resume> {
-    open: T,
+    /// Shared with the undo steps, and with what reads it on another thread. A
+    /// copy of a long résumé takes longer than all the rest of an edit.
+    open: Arc<T>,
     past: Vec<Step<T>>,
     future: Vec<Step<T>>,
     /// How many of the oldest steps are gone, so a mark stays right.
@@ -86,7 +89,7 @@ impl<T: Document> Session<T> {
     pub fn stored(open: T) -> Self {
         let revision = Some(open.stored_revision().unwrap_or(0));
         Self {
-            open,
+            open: Arc::new(open),
             past: Vec::new(),
             future: Vec::new(),
             dropped: 0,
@@ -101,6 +104,11 @@ impl<T: Document> Session<T> {
         self.revision
     }
 
+    /// The open document for what reads it later or on another thread.
+    pub fn shared(&self) -> Arc<T> {
+        self.open.clone()
+    }
+
     pub fn is_dirty(&self) -> bool {
         self.dirty
     }
@@ -113,7 +121,7 @@ impl<T: Document> Session<T> {
         !self.future.is_empty()
     }
 
-    fn remember(&mut self, document: T, made: Option<Instant>) {
+    fn remember(&mut self, document: Arc<T>, made: Option<Instant>) {
         self.past.push(Step { document, made });
         if self.past.len() > LIMIT {
             self.past.remove(0);
@@ -123,9 +131,9 @@ impl<T: Document> Session<T> {
 
     /// Changes the document. An edit that changes nothing leaves no undo step.
     pub fn edit(&mut self, now: Instant, change: impl FnOnce(&mut T)) -> bool {
-        let mut next = self.open.clone();
+        let mut next = T::clone(&self.open);
         change(&mut next);
-        if next == self.open {
+        if next == *self.open {
             return false;
         }
         let joins = self
@@ -136,7 +144,7 @@ impl<T: Document> Session<T> {
         }
         self.future.clear();
         self.last_edit = Some(now);
-        self.replace(next);
+        self.replace(Arc::new(next));
         true
     }
 
@@ -156,17 +164,17 @@ impl<T: Document> Session<T> {
         self.past.truncate(mark.saturating_sub(self.dropped));
         self.future.clear();
         self.last_edit = None;
-        let mut next = self.open.clone();
+        let mut next = T::clone(&self.open);
         change(&mut next);
-        let changed = next != self.open;
+        let changed = next != *self.open;
         if changed {
-            self.replace(next);
+            self.replace(Arc::new(next));
         }
         changed
     }
 
-    fn replace(&mut self, mut next: T) {
-        next.set_updated(now_iso());
+    fn replace(&mut self, mut next: Arc<T>) {
+        Arc::make_mut(&mut next).set_updated(now_iso());
         self.open = next;
         self.dirty = true;
     }
@@ -251,7 +259,7 @@ impl Session<Resume> {
             return false;
         }
         self.revision = Some(written.revision.unwrap_or(0));
-        let old = std::mem::replace(&mut self.open, written);
+        let old = std::mem::replace(&mut self.open, Arc::new(written));
         self.remember(old, None);
         self.future.clear();
         self.last_edit = None;
@@ -262,7 +270,7 @@ impl Session<Resume> {
     /// move along, so an undo never brings the old profile back. A file that
     /// changed in another way gives false.
     pub fn moved(&mut self, stored: &Resume) -> bool {
-        let mut mine = self.open.clone();
+        let mut mine = Resume::clone(&self.open);
         mine.profile_id.clone_from(&stored.profile_id);
         mine.revision = stored.revision;
         if mine != *stored {
@@ -271,7 +279,9 @@ impl Session<Resume> {
         let steps = self.past.iter_mut().chain(&mut self.future);
         let steps = steps.map(|step| &mut step.document);
         for resume in steps.chain([&mut self.open]) {
-            resume.profile_id.clone_from(&stored.profile_id);
+            Arc::make_mut(resume)
+                .profile_id
+                .clone_from(&stored.profile_id);
         }
         self.revision = Some(stored.revision.unwrap_or(0));
         true
