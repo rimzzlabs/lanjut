@@ -43,10 +43,11 @@ function appRoutesInDev(): Plugin {
 }
 
 /**
- * Vite trusts a dependency cache whose hashes match, even when files are
- * missing from it, and the islands then wait on "504 Outdated Optimize Dep".
- * Each dev start builds the cache again. `astro dev --force` does not: it
- * clears the content cache only.
+ * Vite trusts a dependency cache whose hashes match, even when it is not
+ * complete. The first load then gets 504 answers while Vite bundles the rest,
+ * so each dev start builds the cache again. `astro dev --force` does not do
+ * this: it clears the content cache only. `ownCacheForSync` protects the cache
+ * after the start.
  */
 function freshDepsInDev(): AstroIntegration {
   return {
@@ -56,6 +57,22 @@ function freshDepsInDev(): AstroIntegration {
         if (setup.command !== "dev") return;
         setup.updateConfig({ vite: { optimizeDeps: { force: true } } });
       },
+    },
+  };
+}
+
+/**
+ * `astro check`, `astro sync`, and `astro build` start a short Vite server that
+ * bundles a few libraries only. In a shared cache folder it deletes the files
+ * that an open dev server needs, and that server then answers 504 for them.
+ * Only the short server turns the discovery of libraries off.
+ */
+function ownCacheForSync(): Plugin {
+  return {
+    name: "lanjut:own-cache-for-sync",
+    config(config) {
+      if (!config.optimizeDeps?.noDiscovery) return;
+      return { cacheDir: "node_modules/.vite-sync" };
     },
   };
 }
@@ -169,7 +186,12 @@ export default defineConfig({
     },
   ],
   vite: {
-    plugins: [tailwindcss(), appRoutesInDev(), islandMessages()],
+    plugins: [
+      tailwindcss(),
+      appRoutesInDev(),
+      islandMessages(),
+      ownCacheForSync(),
+    ],
     // The PDF worker loads its modules on demand, which needs ES output. A
     // build gives workers only the plugins listed here, and the PDF styles
     // import the compiled app stylesheet.
