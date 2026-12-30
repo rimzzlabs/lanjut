@@ -12,6 +12,7 @@ pub mod docx;
 pub mod edit;
 pub mod export_text;
 pub mod fonts;
+pub mod guide;
 pub mod icons;
 pub mod import;
 pub mod interchange;
