@@ -25,11 +25,13 @@ pub const RADIUS_MD: f32 = 12.8;
 pub const RADIUS_LG: f32 = 16.0;
 pub const RADIUS_XL: f32 = 22.4;
 
+/// A shadow with the numbers of CSS. The blur of CSS is two of the steps that
+/// GPUI blurs by.
 pub fn shadow(y: f32, blur: f32, spread: f32, opacity: f32) -> BoxShadow {
     BoxShadow {
         color: gpui::black().opacity(opacity),
         offset: point(px(0.0), px(y)),
-        blur_radius: px(blur),
+        blur_radius: px(blur / 2.0),
         spread_radius: px(spread),
         inset: false,
     }

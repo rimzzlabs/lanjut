@@ -273,8 +273,7 @@ impl Toaster {
         let high = card.height.unwrap_or_default();
         let ink = cx.theme().foreground;
         // Through a ground that is not there yet, its own shadow would show.
-        // GPUI blurs twice as far as CSS, where this is 12 px.
-        let shadow = ui::shadow(4.0, 6.0, 0.0, 0.1 * shown * shown);
+        let shadow = ui::shadow(4.0, 12.0, 0.0, 0.1 * shown * shown);
         let (key, leaves) = (card.key, card.leaves);
         let role = match card.note.toast.kind {
             Kind::Error | Kind::Warning => Role::Alert,
