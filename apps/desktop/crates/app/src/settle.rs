@@ -98,9 +98,9 @@ impl Places {
             |_, (), _, _| {},
         )
         .absolute()
-        .top_0()
-        .left_0()
-        .size_full()
+        // A list that scrolls would count more than a point at its first thing
+        // as something to scroll to.
+        .when(!grows, |this| this.top_0().left_0().size_full())
     }
 
     /// A thing of the list. The key is its own and stays the same.

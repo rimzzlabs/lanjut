@@ -52,7 +52,7 @@ pub struct Tabs {
     pub list_open: bool,
     pub(super) search: Option<(Entity<InputState>, Subscription)>,
     pub(crate) renaming: Option<(String, Entity<InputState>, Subscription)>,
-    scroll: ScrollHandle,
+    pub(crate) scroll: ScrollHandle,
 }
 
 impl Tabs {

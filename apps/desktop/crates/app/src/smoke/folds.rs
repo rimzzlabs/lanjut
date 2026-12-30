@@ -72,6 +72,8 @@ impl Smoke {
         })?;
         self.film("tab-close", 18, cx).await?;
         self.rest(cx).await?;
+        let more = self.act(cx, |editor, _, _| editor.tabs.scroll.max_offset().x)?;
+        ensure(more < px(1.0), "two short tabs can be scrolled")?;
         self.go(cx, |workspace, window, cx| workspace.close(window, cx))?;
         self.rest(cx).await?;
         for list in [false, true] {
