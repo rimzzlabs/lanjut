@@ -5,8 +5,10 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::model::Extra;
+use crate::application::Application;
+use crate::model::{Extra, new_id, now_iso};
 use crate::store::Problem;
+use crate::text::js_trim;
 
 /// The shape version of a letter. It is not the one of the résumé.
 pub const LETTER_VERSION: u64 = 1;
@@ -57,6 +59,68 @@ pub struct Letter {
     pub updated_at: String,
     #[serde(flatten)]
     pub extra: Extra,
+}
+
+impl Letter {
+    /// A new letter. It holds only what is true: the company and the role that
+    /// the tracker knows. It has no body of its own, so it shows the template.
+    pub fn new(resume_id: &str, date: &str, job: Option<&Application>) -> Self {
+        let now = now_iso();
+        let role = job.map_or("", |job| js_trim(&job.role));
+        Self {
+            id: new_id(),
+            schema_version: LETTER_VERSION,
+            resume_id: resume_id.into(),
+            title: String::new(),
+            date: date.into(),
+            recipient: Recipient {
+                company: job.map_or("", |job| js_trim(&job.company)).into(),
+                ..Recipient::default()
+            },
+            subject: None,
+            subject_role: (!role.is_empty()).then(|| role.into()),
+            greeting: None,
+            body: None,
+            closing: None,
+            signature: None,
+            revision: None,
+            created_at: now.clone(),
+            updated_at: now,
+            extra: Extra::default(),
+        }
+    }
+
+    /// A copy with an id of its own and all of the text.
+    pub fn duplicate(&self, title: &str) -> Self {
+        let now = now_iso();
+        Self {
+            id: new_id(),
+            title: title.into(),
+            revision: None,
+            created_at: now.clone(),
+            updated_at: now,
+            ..self.clone()
+        }
+    }
+
+    /// A copy for another company. The body, the closing, and the signature
+    /// stay. Everything that can name the old job goes: the name of the letter,
+    /// the recipient, the subject, and the greeting.
+    pub fn duplicate_for_company(&self, date: &str) -> Self {
+        Self {
+            date: date.into(),
+            recipient: Recipient::default(),
+            subject: None,
+            subject_role: None,
+            greeting: None,
+            ..self.duplicate("")
+        }
+    }
+}
+
+/// The day on this computer, as a letter stores it. It is not the one of UTC.
+pub fn today() -> String {
+    jiff::ZonedDateTime::now().strftime("%Y-%m-%d").to_string()
 }
 
 /// Reads a stored letter, and refuses one of another schema version.

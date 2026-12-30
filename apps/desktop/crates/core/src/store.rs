@@ -9,6 +9,8 @@ mod known;
 mod leftovers;
 mod letters;
 
+pub use letters::RemovedLetters;
+
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
@@ -299,8 +301,9 @@ impl Store {
         Ok(revision)
     }
 
-    /// Deletes a résumé. A file that cannot be read is never deleted.
-    pub fn delete_resume(&self, id: &str) -> Result<(), SaveError> {
+    /// Deletes a résumé with its cover letters, and gives the letters for an undo
+    /// with `restore_resume`. A résumé that cannot be read is never deleted.
+    pub fn delete_resume(&self, id: &str) -> Result<RemovedLetters, SaveError> {
         let _lock = self.lock()?;
         let path = self.resume_path(id);
         match read_existing(&path, parse_resume)? {
@@ -309,9 +312,9 @@ impl Store {
                 fs::remove_file(path)?;
                 // They mean nothing without it, and nobody can act on an error.
                 let _ = self.save_leftovers(id, &[]);
-                Ok(())
+                Ok(self.delete_letters_of(id))
             }
-            None => Ok(()),
+            None => Ok(RemovedLetters::default()),
         }
     }
 

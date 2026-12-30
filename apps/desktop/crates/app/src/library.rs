@@ -25,7 +25,7 @@ use lanjut_core::layout::thumbnail;
 use lanjut_core::model::{Resume, now_iso};
 use lanjut_core::readiness;
 use lanjut_core::scene::Scene;
-use lanjut_core::store::{Library, SaveError, Store};
+use lanjut_core::store::{Library, RemovedLetters, SaveError, Store};
 use lanjut_core::templates::Template;
 
 use crate::copy::{self, library as text};
@@ -485,7 +485,10 @@ impl LibraryView {
             Ok(Some(Ok(stored))) => stored,
             _ => resume.clone(),
         };
-        let result = self.store.delete_resume(&resume.id);
+        let (letters, result) = match self.store.delete_resume(&resume.id) {
+            Ok(letters) => (letters, Ok(())),
+            Err(error) => (RemovedLetters::default(), Err(error)),
+        };
         if !self.after(result, window, cx) {
             return;
         }
@@ -493,12 +496,12 @@ impl LibraryView {
         let view = cx.entity();
         let note = Notification::info(text::deleted(shown_title(resume)))
             .action(move |_, _, cx| {
-                let (view, stored) = (view.clone(), stored.clone());
+                let (view, stored, letters) = (view.clone(), stored.clone(), letters.clone());
                 Button::new("undo-delete")
                     .label(text::UNDO)
                     .on_click(cx.listener(move |note, _, window, cx| {
                         view.update(cx, |view, cx| {
-                            let result = view.store.save_resume(&stored, None).map(|_| ());
+                            let result = view.store.restore_resume(&stored, &letters);
                             view.after(result, window, cx);
                         });
                         note.dismiss(window, cx);

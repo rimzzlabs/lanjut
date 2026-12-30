@@ -21,6 +21,7 @@ pub enum StoredKind {
     Profile,
     /// A job application. It is stored in the file of its profile.
     Application,
+    Letter,
 }
 
 /// An item that another window or program wrote or deleted.
@@ -89,15 +90,21 @@ impl Changes {
     /// damaged, nothing counts as changed: a disk that is gone for a moment
     /// must not empty the lists.
     pub fn poll(&mut self) -> Vec<Change> {
-        let folders = ["resumes", "profiles"].map(|folder| files_in(&self.root.join(folder)));
-        let [Some(resumes), Some(profiles)] = folders else {
+        let folders =
+            ["resumes", "profiles", "letters"].map(|folder| files_in(&self.root.join(folder)));
+        let [Some(resumes), Some(profiles), Some(letters)] = folders else {
             return Vec::new();
         };
         let mut files = HashMap::new();
-        for (paths, is_profile) in [(resumes, false), (profiles, true)] {
+        let folders = [
+            (resumes, StoredKind::Resume),
+            (profiles, StoredKind::Profile),
+            (letters, StoredKind::Letter),
+        ];
+        for (paths, kind) in folders {
             for path in paths {
                 let known = self.files.remove(&path);
-                if let Some(file) = read_file(&path, is_profile, known) {
+                if let Some(file) = read_file(&path, kind, known) {
                     files.insert(path, file);
                 }
             }
@@ -147,7 +154,7 @@ fn files_in(folder: &Path) -> Option<Vec<PathBuf>> {
 }
 
 /// Reads the items of a file, or gives back what is known of it.
-fn read_file(path: &Path, is_profile: bool, known: Option<KnownFile>) -> Option<KnownFile> {
+fn read_file(path: &Path, kind: StoredKind, known: Option<KnownFile>) -> Option<KnownFile> {
     let details = match fs::metadata(path) {
         Ok(details) => details,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return None,
@@ -169,18 +176,18 @@ fn read_file(path: &Path, is_profile: bool, known: Option<KnownFile>) -> Option<
     Some(KnownFile {
         changed,
         size,
-        items: items_of(path, value, is_profile),
+        items: items_of(path, value, kind),
     })
 }
 
-fn items_of(path: &Path, mut value: Value, is_profile: bool) -> Vec<(Key, Seen)> {
+fn items_of(path: &Path, mut value: Value, kind: StoredKind) -> Vec<(Key, Seen)> {
     // The store refuses a file under another name than the one of its id.
     let is_named = |id: &str| path.file_name().is_some_and(|name| name == &*file_name(id));
     if !value["id"].as_str().is_some_and(is_named) {
         return Vec::new();
     }
-    if !is_profile {
-        return item(StoredKind::Resume, &value).into_iter().collect();
+    if kind != StoredKind::Profile {
+        return item(kind, &value).into_iter().collect();
     }
     let applications = value
         .as_object_mut()

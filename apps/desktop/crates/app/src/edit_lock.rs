@@ -323,6 +323,10 @@ impl Workspace {
                 let found = library.resumes.iter().find(|resume| resume.id == *id);
                 revision(found.map(|resume| resume.revision))
             }
+            StoredKind::Letter => {
+                let found = library.letters.iter().find(|letter| letter.id == *id);
+                revision(found.map(|letter| letter.revision))
+            }
             StoredKind::Profile => {
                 let found = library.profiles.iter().find(|profile| profile.id == *id);
                 found.map(|profile| profile.revision())

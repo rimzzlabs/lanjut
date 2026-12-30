@@ -1,7 +1,9 @@
-//! One open résumé: its undo steps, and what still has to be saved.
+//! One open document, a résumé or a cover letter: its undo steps, and what still
+//! has to be saved.
 
 use std::time::{Duration, Instant};
 
+use crate::letter::Letter;
 use crate::model::{Resume, now_iso};
 use crate::store::{SaveError, Store};
 
@@ -10,11 +12,64 @@ const LIMIT: usize = 100;
 /// step and not one per letter.
 const COALESCE: Duration = Duration::from_millis(600);
 
+/// What a session can hold.
+pub trait Document: Clone + PartialEq {
+    fn stored_revision(&self) -> Option<u64>;
+    fn set_updated(&mut self, now: String);
+    fn set_title(&mut self, title: &str);
+    /// Writes the document and gives its new revision, as `save_resume` does.
+    fn write(&self, store: &Store, expected: Option<u64>) -> Result<u64, SaveError>;
+}
+
+impl Document for Resume {
+    fn stored_revision(&self) -> Option<u64> {
+        self.revision
+    }
+
+    fn set_updated(&mut self, now: String) {
+        self.updated_at = now;
+    }
+
+    fn set_title(&mut self, title: &str) {
+        title.clone_into(&mut self.title);
+    }
+
+    fn write(&self, store: &Store, expected: Option<u64>) -> Result<u64, SaveError> {
+        store.save_resume(self, expected)
+    }
+}
+
+impl Document for Letter {
+    fn stored_revision(&self) -> Option<u64> {
+        self.revision
+    }
+
+    fn set_updated(&mut self, now: String) {
+        self.updated_at = now;
+    }
+
+    fn set_title(&mut self, title: &str) {
+        title.trim().clone_into(&mut self.title);
+    }
+
+    fn write(&self, store: &Store, expected: Option<u64>) -> Result<u64, SaveError> {
+        store.save_letter(self, expected)
+    }
+}
+
+/// An earlier or a later document, and when its edit was made. A step from a
+/// list has no time: it comes before every other one.
 #[derive(Clone)]
-pub struct Session {
-    resume: Resume,
-    past: Vec<Resume>,
-    future: Vec<Resume>,
+struct Step<T> {
+    document: T,
+    made: Option<Instant>,
+}
+
+#[derive(Clone)]
+pub struct Session<T = Resume> {
+    open: T,
+    past: Vec<Step<T>>,
+    future: Vec<Step<T>>,
     /// How many of the oldest steps are gone, so a mark stays right.
     dropped: usize,
     last_edit: Option<Instant>,
@@ -23,12 +78,15 @@ pub struct Session {
     dirty: bool,
 }
 
-impl Session {
-    /// A résumé that was just read from the store.
-    pub fn stored(resume: Resume) -> Self {
-        let revision = Some(resume.revision.unwrap_or(0));
+/// The open cover letter. The edit lock of its résumé covers it.
+pub type LetterSession = Session<Letter>;
+
+impl<T: Document> Session<T> {
+    /// A document that was just read from the store.
+    pub fn stored(open: T) -> Self {
+        let revision = Some(open.stored_revision().unwrap_or(0));
         Self {
-            resume,
+            open,
             past: Vec::new(),
             future: Vec::new(),
             dropped: 0,
@@ -36,10 +94,6 @@ impl Session {
             revision,
             dirty: false,
         }
-    }
-
-    pub fn resume(&self) -> &Resume {
-        &self.resume
     }
 
     /// The count of the writes of the file that this session goes on from.
@@ -59,22 +113,26 @@ impl Session {
         !self.future.is_empty()
     }
 
-    /// Changes the résumé. An edit that changes nothing leaves no undo step.
-    pub fn edit(&mut self, now: Instant, change: impl FnOnce(&mut Resume)) -> bool {
-        let mut next = self.resume.clone();
+    fn remember(&mut self, document: T, made: Option<Instant>) {
+        self.past.push(Step { document, made });
+        if self.past.len() > LIMIT {
+            self.past.remove(0);
+            self.dropped += 1;
+        }
+    }
+
+    /// Changes the document. An edit that changes nothing leaves no undo step.
+    pub fn edit(&mut self, now: Instant, change: impl FnOnce(&mut T)) -> bool {
+        let mut next = self.open.clone();
         change(&mut next);
-        if next == self.resume {
+        if next == self.open {
             return false;
         }
         let joins = self
             .last_edit
             .is_some_and(|last| now.duration_since(last) < COALESCE);
         if !joins || self.past.is_empty() {
-            self.past.push(self.resume.clone());
-            if self.past.len() > LIMIT {
-                self.past.remove(0);
-                self.dropped += 1;
-            }
+            self.remember(self.open.clone(), Some(now));
         }
         self.future.clear();
         self.last_edit = Some(now);
@@ -93,58 +151,96 @@ impl Session {
     }
 
     /// Puts a value back that must not get lost, such as an emptied name, and
-    /// forgets the undo steps since a mark. Gives whether the résumé changed.
-    pub fn take_back(&mut self, mark: usize, change: impl FnOnce(&mut Resume)) -> bool {
+    /// forgets the undo steps since a mark. Gives whether the document changed.
+    pub fn take_back(&mut self, mark: usize, change: impl FnOnce(&mut T)) -> bool {
         self.past.truncate(mark.saturating_sub(self.dropped));
         self.future.clear();
         self.last_edit = None;
-        let mut next = self.resume.clone();
+        let mut next = self.open.clone();
         change(&mut next);
-        let changed = next != self.resume;
+        let changed = next != self.open;
         if changed {
             self.replace(next);
         }
         changed
     }
 
-    fn replace(&mut self, mut next: Resume) {
-        next.updated_at = now_iso();
-        self.resume = next;
+    fn replace(&mut self, mut next: T) {
+        next.set_updated(now_iso());
+        self.open = next;
         self.dirty = true;
     }
 
     pub fn undo(&mut self) -> bool {
-        let Some(previous) = self.past.pop() else {
+        let Some(Step { document, made }) = self.past.pop() else {
             return false;
         };
-        self.future.push(self.resume.clone());
+        let current = self.open.clone();
+        self.future.push(Step {
+            document: current,
+            made,
+        });
         self.last_edit = None;
-        self.replace(previous);
+        self.replace(document);
         true
     }
 
     pub fn redo(&mut self) -> bool {
-        let Some(next) = self.future.pop() else {
+        let Some(Step { document, made }) = self.future.pop() else {
             return false;
         };
-        self.past.push(self.resume.clone());
+        let current = self.open.clone();
+        self.past.push(Step {
+            document: current,
+            made,
+        });
         self.last_edit = None;
-        self.replace(next);
+        self.replace(document);
         true
     }
 
-    /// Gives the résumé another name and saves it. A name that does not land
+    /// Gives the document another name and saves it. A name that does not land
     /// leaves the session as it was, with its steps and its state.
     pub fn rename(&mut self, title: &str, store: &Store) -> Result<(), SaveError> {
         let before = self.clone();
         self.end_step();
-        self.edit(Instant::now(), |resume| title.clone_into(&mut resume.title));
+        self.edit(Instant::now(), |open| open.set_title(title));
         self.end_step();
         let saved = self.save(store);
         if saved.is_err() {
             *self = before;
         }
         saved
+    }
+
+    /// Writes the document back, with its id, after another program deleted it.
+    /// A letter needs its résumé, so that one goes first.
+    pub fn restore(&mut self, store: &Store) -> Result<(), SaveError> {
+        self.revision = None;
+        self.dirty = true;
+        self.save(store)
+    }
+
+    /// Writes the document if it changed since the last save.
+    pub fn save(&mut self, store: &Store) -> Result<(), SaveError> {
+        if !self.dirty {
+            return Ok(());
+        }
+        self.revision = Some(self.open.write(store, self.revision)?);
+        self.dirty = false;
+        Ok(())
+    }
+}
+
+impl Session<Letter> {
+    pub fn letter(&self) -> &Letter {
+        &self.open
+    }
+}
+
+impl Session<Resume> {
+    pub fn resume(&self) -> &Resume {
+        &self.open
     }
 
     /// Follows a rename that the library wrote to the file. It is one more
@@ -155,11 +251,8 @@ impl Session {
             return false;
         }
         self.revision = Some(written.revision.unwrap_or(0));
-        self.past.push(std::mem::replace(&mut self.resume, written));
-        if self.past.len() > LIMIT {
-            self.past.remove(0);
-            self.dropped += 1;
-        }
+        let old = std::mem::replace(&mut self.open, written);
+        self.remember(old, None);
         self.future.clear();
         self.last_edit = None;
         true
@@ -169,43 +262,77 @@ impl Session {
     /// move along, so an undo never brings the old profile back. A file that
     /// changed in another way gives false.
     pub fn moved(&mut self, stored: &Resume) -> bool {
-        let mut mine = self.resume.clone();
+        let mut mine = self.open.clone();
         mine.profile_id.clone_from(&stored.profile_id);
         mine.revision = stored.revision;
         if mine != *stored {
             return false;
         }
         let steps = self.past.iter_mut().chain(&mut self.future);
-        for resume in steps.chain([&mut self.resume]) {
+        let steps = steps.map(|step| &mut step.document);
+        for resume in steps.chain([&mut self.open]) {
             resume.profile_id.clone_from(&stored.profile_id);
         }
         self.revision = Some(stored.revision.unwrap_or(0));
         true
     }
 
-    /// Writes the résumé back, with its id, after another program deleted it.
-    pub fn restore(&mut self, store: &Store) -> Result<(), SaveError> {
-        self.revision = None;
-        self.dirty = true;
-        self.save(store)
-    }
-
-    /// Writes the résumé if it changed since the last save.
-    pub fn save(&mut self, store: &Store) -> Result<(), SaveError> {
-        if !self.dirty {
-            return Ok(());
-        }
-        self.revision = Some(store.save_resume(&self.resume, self.revision)?);
-        self.dirty = false;
-        Ok(())
-    }
-
     /// Saves the open version as a new résumé, after another program changed
     /// or removed the file. Gives the copy as its own session.
     pub fn save_as_copy(&self, store: &Store, title: &str) -> Result<Self, SaveError> {
-        let mut copy = self.resume.duplicate(title);
+        let mut copy = self.open.duplicate(title);
         copy.revision = Some(store.save_resume(&copy, None)?);
         Ok(Self::stored(copy))
+    }
+}
+
+/// One step back, or one step forward again.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StepKind {
+    Undo,
+    Redo,
+}
+
+/// The document that the next step belongs to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StepOwner {
+    Letter,
+    Resume,
+}
+
+/// Which document the next step belongs to while a letter shows, because the
+/// look on its screen is the one of the résumé. Undo takes the last edit back
+/// first, and redo starts with the first one that was undone. A step of the
+/// résumé from before the letter came on the screen does not count.
+pub fn step_owner(
+    kind: StepKind,
+    letter: &LetterSession,
+    resume: &Session,
+    shown_since: Instant,
+) -> Option<StepOwner> {
+    fn last<T>(kind: StepKind, session: &Session<T>) -> Option<Option<Instant>> {
+        let steps = match kind {
+            StepKind::Undo => &session.past,
+            StepKind::Redo => &session.future,
+        };
+        steps.last().map(|step| step.made)
+    }
+    let look = last(kind, resume).filter(|made| *made >= Some(shown_since));
+    match (last(kind, letter), look) {
+        (None, None) => None,
+        (Some(_), None) => Some(StepOwner::Letter),
+        (None, Some(_)) => Some(StepOwner::Resume),
+        (Some(own), Some(look)) => {
+            let own_first = match kind {
+                StepKind::Undo => own >= look,
+                StepKind::Redo => own <= look,
+            };
+            Some(if own_first {
+                StepOwner::Letter
+            } else {
+                StepOwner::Resume
+            })
+        }
     }
 }
 
