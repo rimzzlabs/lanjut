@@ -127,7 +127,7 @@ impl Smoke {
         )
     }
 
-    fn grip(
+    pub(super) fn grip(
         &self,
         editor: &Entity<Editor>,
         row: (&str, &str),

@@ -140,15 +140,15 @@ The smallest window is 900 px wide, so only the web's `lg` (1024) and `xl` (1280
 
 ## Help
 
-| Web behavior                                                           | State      | Note                                                                                                     |
-| ---------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------- |
-| Tours of the library, the templates, and the editor                    | same       | Each starts once by itself, and waits while a person types, has a menu open, or looks at another window. |
-| Tour of the profiles page                                              | not needed | The app has no such page.                                                                                |
-| The button that starts a tour again                                    | different  | It is "Guided tour" in the sidebar, because "Guide" opens the guides here.                               |
-| The words of the tours                                                 | different  | They say device where the web says browser.                                                              |
-| The arrow from the card to its target, and the moves between two steps | missing    | The card and the light place show at once.                                                               |
-| Guides                                                                 | different  | See Frame.                                                                                               |
-| Feedback flow                                                          | different  | See Frame.                                                                                               |
+| Web behavior                                                           | State      | Note                                                                                                                                               |
+| ---------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tours of the library, the templates, and the editor                    | different  | Each starts once by itself, as on the web, but waits for a quiet page: nobody types, holds a row, has a menu open, or looks at another window.     |
+| Tour of the profiles page                                              | not needed | The app has no such page.                                                                                                                          |
+| The button that starts a tour again                                    | different  | It is "Guided tour" in the sidebar, because "Guide" opens the guides here. On the tracker it is off, where the web starts the tour of the library. |
+| The words of the tours                                                 | different  | They say device where the web says browser.                                                                                                        |
+| The arrow from the card to its target, and the moves between two steps | missing    | The card and the light place show at once.                                                                                                         |
+| Guides                                                                 | different  | See Frame.                                                                                                                                         |
+| Feedback flow                                                          | different  | See Frame.                                                                                                                                         |
 
 ## A graphics reset
 

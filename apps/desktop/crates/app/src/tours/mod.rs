@@ -29,8 +29,17 @@ const SEEN: &str = "seenTours";
 /// The focus contexts of what a person types in, and of an open menu.
 const BUSY: [&str; 3] = ["Input", crate::rich::FIELD, crate::popup::CONTEXT];
 
+/// The page, and the résumé that is open on it.
+type Place = (Page, Option<String>);
+
 pub struct Tours {
     seen: Vec<String>,
+    /// Where the person is, and whether the window was in front there.
+    place: Option<Place>,
+    in_front: bool,
+    /// The tour that fitted the window as the person came here. A later change
+    /// of the width starts no other one.
+    chosen: Option<Tour>,
     shown: Option<(Tour, usize)>,
     /// The tour that starts as soon as the page is quiet.
     waiting: Option<(Tour, Task<()>)>,
@@ -41,14 +50,20 @@ pub struct Tours {
     pub(crate) unseen_window: bool,
 }
 
+fn stored(settings: &serde_json::Map<String, serde_json::Value>) -> Vec<String> {
+    let seen = settings.get(SEEN).and_then(|seen| seen.as_array());
+    let seen = seen.into_iter().flatten();
+    seen.filter_map(|id| id.as_str().map(String::from))
+        .collect()
+}
+
 impl Tours {
     pub fn new(settings: &serde_json::Map<String, serde_json::Value>, cx: &App) -> Self {
-        let seen = settings.get(SEEN).and_then(|seen| seen.as_array());
-        let seen = seen.into_iter().flatten();
         Self {
-            seen: seen
-                .filter_map(|id| id.as_str().map(String::from))
-                .collect(),
+            seen: stored(settings),
+            place: None,
+            in_front: false,
+            chosen: None,
             shown: None,
             waiting: None,
             focus: cx.focus_handle(),
@@ -109,7 +124,7 @@ impl Workspace {
             .any(|context| BUSY.iter().any(|name| context.contains(name)));
         let forms = self.editor.as_ref().is_some_and(|editor| {
             let editor = editor.read(cx);
-            editor.is_coding(cx) || editor.shows_forms(window, cx)
+            editor.is_coding(cx) || editor.shows_forms(window, cx) || editor.holds_a_row()
         });
         // The page of a résumé comes from another thread.
         let is_ready = self.is_drawn(cx);
@@ -122,13 +137,36 @@ impl Workspace {
             || self.dragging
             || (self.page == Page::Editor && forms)
             || (self.page == Page::Templates && opened)
-            || !(window.is_window_active() || self.tours.unseen_window)
+            || !self.is_in_front(window)
+    }
+
+    fn is_in_front(&self, window: &Window) -> bool {
+        window.is_window_active() || self.tours.unseen_window
+    }
+
+    /// Chooses the tour as the person comes to a page, opens a résumé, or comes
+    /// back to the window, and keeps that choice until the next time.
+    fn choose_tour(&mut self, here: Option<Tour>, window: &Window, cx: &App) {
+        let editor = self.editor.as_ref().filter(|_| self.page == Page::Editor);
+        let id = editor.map(|editor| editor.read(cx).resume().id.clone());
+        let place = Some((self.page, id));
+        let in_front = self.is_in_front(window);
+        let came_back = in_front && !self.tours.in_front;
+        if came_back || self.tours.place != place {
+            self.tours.chosen = None;
+        }
+        self.tours.place = place;
+        self.tours.in_front = in_front;
+        if in_front && self.tours.chosen.is_none() {
+            self.tours.chosen = here;
+        }
     }
 
     /// Starts the tour of a page that is new to the person, and ends one whose
     /// page went away. Call it before each frame.
     pub(crate) fn follow_tours(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let here = self.tour_here(window, cx);
+        self.choose_tour(here, window, cx);
         if let Some((tour, _)) = self.tours.shown {
             if here != Some(tour) || self.is_covered(window, cx) {
                 self.end_tour(window, cx);
@@ -137,7 +175,7 @@ impl Workspace {
             }
             return;
         }
-        let new = here.filter(|tour| !self.tours.has_seen(*tour));
+        let new = self.tours.chosen.filter(|tour| !self.tours.has_seen(*tour));
         if self.tours.waiting.as_ref().map(|(tour, _)| *tour) == new {
             return;
         }
@@ -190,6 +228,12 @@ impl Workspace {
     pub(crate) fn start_tour(&mut self, tour: Tour, window: &mut Window, cx: &mut Context<Self>) {
         if !self.tours.has_seen(tour) {
             self.tours.seen.push(tour.id().into());
+            // Another window may have shown other tours since this one opened.
+            for id in stored(&self.store.settings()) {
+                if !self.tours.seen.contains(&id) {
+                    self.tours.seen.push(id);
+                }
+            }
             // A failure only shows the tour once more.
             self.store
                 .save_setting(SEEN, self.tours.seen.clone().into())

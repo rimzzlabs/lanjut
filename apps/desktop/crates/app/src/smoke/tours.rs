@@ -1,6 +1,8 @@
 //! The guided tours: they start by themselves once, never while a person types,
 //! and the page under them takes nothing.
 
+use lanjut_core::registry::SectionKind;
+
 use super::*;
 use crate::editor::Tab;
 use crate::field::Field;
@@ -112,7 +114,12 @@ impl Smoke {
             ]
             .map(|tour| stored.has_seen(tour))
         })?;
-        ensure(seen == [true; 4], "the next start shows a tour again")
+        ensure(seen == [true; 4], "the next start shows a tour again")?;
+        let stored = self.tours(cx, |workspace, _, _| workspace.store.settings())?;
+        ensure(
+            stored["seenTours"].to_string().contains("elsewhere"),
+            "a tour that another window showed is forgotten",
+        )
     }
 
     async fn library_tour(&self, cx: &mut AsyncApp) -> Check {
@@ -179,10 +186,17 @@ impl Smoke {
             before.header.fields.plain("jobTitle") == "Baker",
             "a tour took a letter",
         )?;
-        // Away from the text, it comes.
+        // Away from the text, but with a row that the keyboard holds.
+        let skills = before.section_of(SectionKind::Skills);
+        let skills = skills.ok_or("the sample has no skills")?;
+        let row = (skills.id.as_str(), skills.entries[0].id.as_str());
         self.act(cx, |editor, window, cx| {
             editor.focus_handle(cx).focus(window, cx)
         })?;
+        self.grip(&editor, row, "space", cx)?;
+        self.stays_away("while the keyboard holds a row", cx)
+            .await?;
+        self.grip(&editor, row, "escape", cx)?;
         self.starts(Tour::Editor, cx).await?;
         self.walk(Tour::Editor, cx).await?;
         let tab = self.act(cx, |editor, _, _| editor.tab)?;
@@ -195,6 +209,12 @@ impl Smoke {
     async fn narrow_tour(&self, cx: &mut AsyncApp) -> Check {
         let before = self.now(cx)?;
         self.resize(1000, cx).await?;
+        self.stays_away("because the window got narrow", cx).await?;
+        // The person comes back to the window.
+        for seen in [false, true] {
+            self.tours(cx, |workspace, _, _| workspace.tours.unseen_window = seen)?;
+            self.pass(1, cx).await?;
+        }
         self.starts(Tour::EditorSheet, cx).await?;
         self.walk(Tour::EditorSheet, cx).await?;
         let open = self.act(cx, |editor, window, cx| editor.shows_forms(window, cx))?;
@@ -215,6 +235,9 @@ impl Smoke {
         self.tours(cx, |workspace, window, cx| {
             workspace.show_templates(window, cx);
             workspace.show_settings(true, window, cx);
+            // A second window showed a tour after this one opened.
+            let seen = ["library", "elsewhere"].map(String::from).to_vec();
+            workspace.store.save_setting("seenTours", seen.into()).ok();
         })?;
         self.stays_away("over an open menu", cx).await?;
         self.tours(cx, |workspace, window, cx| {
