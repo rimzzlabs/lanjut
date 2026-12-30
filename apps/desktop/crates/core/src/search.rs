@@ -1,25 +1,33 @@
 //! The search of the library. It forgives typing errors, and the closest
 //! title comes first.
 
+use std::sync::LazyLock;
+
+use regex::Regex;
 use unicode_normalization::UnicodeNormalization as _;
-use unicode_normalization::char::is_combining_mark;
+
+use crate::text::{js_len, js_trim};
 
 /// The share of the search that can be wrong before a title is left out.
 const TOLERANCE: f64 = 0.4;
 
+static ACCENTS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"\p{Diacritic}").expect("a fixed pattern"));
+
 /// A text as a search compares it: no case and no accents, so "resume" finds
 /// "Résumé". Use it on the query and on the text.
 pub fn searchable(text: &str) -> String {
-    let letters = text.nfd().filter(|sign| !is_combining_mark(*sign));
-    letters.collect::<String>().to_lowercase()
+    let apart: String = text.nfd().collect();
+    ACCENTS.replace_all(&apart, "").to_lowercase()
 }
 
-/// The fewest changed letters that make `query` a part of `text`.
+/// The fewest changed letters that make `query` a part of `text`, counted in
+/// UTF-16 units, as the web app does.
 pub fn distance(query: &str, text: &str) -> usize {
-    let text: Vec<char> = text.chars().collect();
+    let text: Vec<u16> = text.encode_utf16().collect();
     // A match can start anywhere, so the first row holds zeros.
     let mut before = vec![0; text.len() + 1];
-    for (row, letter) in query.chars().enumerate() {
+    for (row, letter) in query.encode_utf16().enumerate() {
         let mut now = vec![row + 1];
         for (at, other) in text.iter().enumerate() {
             let changed = before[at] + usize::from(letter != *other);
@@ -39,11 +47,11 @@ pub fn distance(query: &str, text: &str) -> usize {
     reason = "a search has few letters"
 )]
 pub fn ranked<T>(items: Vec<T>, query: &str, title: impl Fn(&T) -> &str) -> Vec<T> {
-    let query = searchable(query.trim());
+    let query = searchable(js_trim(query));
     if query.is_empty() {
         return items;
     }
-    let most = (query.chars().count() as f64 * TOLERANCE).floor() as usize;
+    let most = (js_len(&query) as f64 * TOLERANCE).floor() as usize;
     let mut found: Vec<_> = items
         .into_iter()
         .map(|item| (distance(&query, &searchable(title(&item))), item))

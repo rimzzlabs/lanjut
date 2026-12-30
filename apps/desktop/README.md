@@ -81,6 +81,7 @@ repo root and run the tests:
 ```bash
 bun apps/desktop/scripts/generate-fixtures.ts
 bun apps/desktop/scripts/generate-parity-fixtures.ts
+bun apps/desktop/scripts/generate-search-fixtures.ts
 bun apps/desktop/scripts/generate-letter-fixtures.ts
 bun apps/desktop/scripts/generate-letter-page-fixtures.ts
 bun apps/desktop/scripts/generate-interface.ts

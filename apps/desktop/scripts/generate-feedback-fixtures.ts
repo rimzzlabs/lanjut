@@ -185,6 +185,7 @@ const PATHS = [
   ["/", false],
   ["/workspace", false],
   ["/workspace/x", true],
+  ["/workspace/x/letter/y", false],
   ["/template", false],
   ["/profile", false],
   ["/tracker", false],

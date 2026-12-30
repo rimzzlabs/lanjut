@@ -123,7 +123,7 @@ fn never_puts_text_of_a_resume_in_the_details() {
         for page in Page::ALL {
             let details = Details::of_app("2.0.0", *page, Some(&resume));
             let has_look = details.rows().iter().any(|row| row.0 == Detail::Template);
-            assert_eq!(has_look, *page == Page::Editor);
+            assert_eq!(has_look, matches!(page, Page::Editor | Page::CoverLetter));
             for (_, value) in details.rows() {
                 assert!(!value.contains(&resume.title), "{name}");
             }

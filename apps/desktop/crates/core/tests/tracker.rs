@@ -125,6 +125,7 @@ fn the_filter_reads_the_role_and_the_company() {
     assert_eq!(found(None, " "), 2);
     assert_eq!(found(None, " engineer ACME "), 1);
     assert_eq!(found(None, "ÅNG"), 1);
+    assert_eq!(found(None, "angstrom"), 1);
     assert_eq!(found(Some(Stage::Offer), "acme"), 0);
 }
 

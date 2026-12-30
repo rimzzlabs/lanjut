@@ -145,6 +145,7 @@ choices!(
         Home = "Home",
         Library = "Library",
         Editor = "Editor",
+        CoverLetter = "Cover letter",
         Templates = "Templates",
         Profiles = "Profiles",
         Tracker = "Tracker",
@@ -186,7 +187,7 @@ impl Page {
     pub fn area(self) -> Area {
         match self {
             Self::Home => Area::Home,
-            Self::Library | Self::Profiles | Self::Tracker => Area::Library,
+            Self::Library | Self::CoverLetter | Self::Profiles | Self::Tracker => Area::Library,
             Self::Editor => Area::Editor,
             Self::Templates => Area::Templates,
             Self::Changelog | Self::Other => Area::Other,
@@ -205,7 +206,7 @@ impl Detail {
             "Page",
             "Template",
             "Font",
-            "Resume language",
+            "Résumé language",
         ];
         NAMES[self as usize]
     }
@@ -445,7 +446,9 @@ impl Details {
         details.set(Detail::Os, system_name());
         details.set(Detail::Language, WordingLanguage::English.english_name());
         details.set(Detail::Page, page.id());
-        if let Some(resume) = resume.filter(|_| page == Page::Editor) {
+        // A letter has the look of its résumé.
+        let has_look = matches!(page, Page::Editor | Page::CoverLetter);
+        if let Some(resume) = resume.filter(|_| has_look) {
             let font = catalog_family(resume.font.as_deref());
             let language = WordingLanguage::parse(&resume.language);
             details.set(Detail::Template, &Template::name_of(&resume.template_id));

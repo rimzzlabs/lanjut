@@ -11,6 +11,7 @@ use serde_json::Value;
 use crate::backup::Profile;
 use crate::letter::Letter;
 use crate::model::{Extra, new_id, now_iso};
+use crate::search::searchable;
 use crate::text::{is_js_space, js_len, js_trim};
 
 pub const TEXT_MAX: usize = 120;
@@ -172,17 +173,15 @@ pub fn applications_of(profile: &Profile) -> Vec<Application> {
 }
 
 /// The applications of one stage, or of every stage, whose role or company
-/// holds the query.
+/// holds the query, whatever its case and its accents.
 pub fn filtered<'a>(
     applications: &'a [Application],
     stage: Option<Stage>,
     query: &str,
 ) -> Vec<&'a Application> {
-    let query = js_trim(query).to_lowercase();
+    let query = searchable(js_trim(query));
     let holds = |item: &Application| {
-        format!("{} {}", item.role, item.company)
-            .to_lowercase()
-            .contains(&query)
+        searchable(&format!("{} {}", item.role, item.company)).contains(&query)
     };
     applications
         .iter()
