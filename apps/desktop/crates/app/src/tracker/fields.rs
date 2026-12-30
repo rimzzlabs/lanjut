@@ -51,9 +51,18 @@ impl ApplicationSheet {
             )
     }
 
-    fn step(&self, stage: Stage, at: &At, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn step(
+        &self,
+        stage: Stage,
+        at: &At,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
         let on = self.values.stage == stage;
+        let (share, hovered) = crate::glow::over(text::stage(stage), window, cx);
+        let share = if on { 1.0 } else { share };
         let quiet = cx.theme().muted_foreground;
+        let quiet = theme::mixed(quiet, cx.theme().foreground, share);
         let ink = match (on, stage) {
             (false, _) => quiet,
             (true, Stage::Rejected) => cx.theme().danger,
@@ -78,7 +87,8 @@ impl ApplicationSheet {
             .text_size(px(12.0))
             .line_height(px(16.0))
             .font_weight(FontWeight::MEDIUM)
-            .text_color(if on { cx.theme().foreground } else { quiet })
+            .text_color(quiet)
+            .on_hover(crate::glow::note(hovered))
             .relative()
             .children(on.then(|| at.here(stage as usize)))
             .child(icons::icon(icon).size(px(20.0)).text_color(ink))
@@ -87,7 +97,7 @@ impl ApplicationSheet {
     }
 
     /// One Tab stop, with the arrow keys between its choices.
-    fn stepper(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn stepper(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let ring = cx.theme().ring;
         let at = At::default();
         let mark = Shape {
@@ -98,7 +108,7 @@ impl ApplicationSheet {
         };
         let steps: Vec<_> = Stage::ALL
             .into_iter()
-            .map(|stage| self.step(stage, &at, cx).into_any_element())
+            .map(|stage| self.step(stage, &at, window, cx).into_any_element())
             .collect();
         v_flex()
             .flex_none()
@@ -140,7 +150,7 @@ impl ApplicationSheet {
             .child(ui::muted(text::meaning(self.values.stage), 14.0, cx).text_center())
     }
 
-    fn tabs(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn tabs(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let ink = cx.theme().foreground;
         let quiet = cx.theme().muted_foreground;
         let tabs = [
@@ -169,6 +179,8 @@ impl ApplicationSheet {
             .child(Mark::new("tab-line", &at, line))
             .children(tabs.into_iter().map(|(tab, name)| {
                 let on = tab == self.tab;
+                let (share, hovered) = crate::glow::over(name, window, cx);
+                let share = if on { 1.0 } else { share };
                 h_flex()
                     .id(name)
                     .role(gpui::Role::Tab)
@@ -181,8 +193,8 @@ impl ApplicationSheet {
                     .cursor_pointer()
                     .text_size(px(14.0))
                     .font_weight(FontWeight::MEDIUM)
-                    .text_color(if on { ink } else { quiet })
-                    .hover(|this| this.text_color(ink))
+                    .text_color(theme::mixed(quiet, ink, share))
+                    .on_hover(crate::glow::note(hovered))
                     .focus_visible(|this| this.bg(ink.opacity(0.08)))
                     .child(name)
                     .when_some(score.filter(|_| tab == Tab::Match), |this, score| {
@@ -475,8 +487,8 @@ impl Render for ApplicationSheet {
             .relative()
             .size_full()
             .child(self.title(cx))
-            .child(self.stepper(cx))
-            .child(self.tabs(cx))
+            .child(self.stepper(window, cx))
+            .child(self.tabs(window, cx))
             .child(
                 div()
                     .relative()

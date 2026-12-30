@@ -38,6 +38,7 @@ pub fn joined(
                     this.rounded_r(px(ui::RADIUS_MD - 1.0))
                 })
                 .toggled(on)
+                .over(cx.theme().muted)
                 .when(index > 0, |this| this.border_l_1().border_color(line))
                 .when(on, |this| this.bg(cx.theme().muted))
                 .on_click(move |_, window, cx| pick(index, window, cx))

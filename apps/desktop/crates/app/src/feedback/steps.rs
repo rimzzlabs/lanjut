@@ -51,10 +51,14 @@ impl FeedbackView {
             .border_1()
             .border_color(if on { theme.primary } else { theme.border })
             .when(on, |this| this.shadow(vec![ui::ring(cx.theme().primary)]))
-            .bg(theme::card(cx))
+            // The ground under it: the ring is a shadow, and would show through.
+            .bg(cx.theme().background)
+            .over(cx.theme().background)
             .text_color(cx.theme().foreground)
             .accessibility_label(format!("{}. {}", card.title, card.hint))
             .toggled(on)
+            .steady()
+            .when(!on, |this| this.edge(cx.theme().ring.opacity(0.5)))
             .child(
                 ui::content()
                     .w_full()

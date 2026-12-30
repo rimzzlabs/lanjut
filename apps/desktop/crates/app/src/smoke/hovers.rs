@@ -1,0 +1,115 @@
+//! What shows under the pointer and under the keyboard, in both themes, for a
+//! picture beside the same control of the web app.
+
+use super::speed::{moved, press, release};
+use super::*;
+use crate::editor::code::Developer;
+use crate::theme::Choice;
+
+/// A place in the window, as in its picture.
+type Spot = (&'static str, f32, f32);
+
+const LIBRARY: [Spot; 7] = [
+    ("nav", 110.0, 152.0),
+    ("nav-on", 110.0, 116.0),
+    ("settings", 110.0, 888.0),
+    ("star", 1305.0, 50.0),
+    ("view", 1237.0, 123.0),
+    ("new", 1345.0, 123.0),
+    ("contribute", 1295.0, 848.0),
+];
+
+const EDITOR: [Spot; 7] = [
+    ("panel-tab", 1178.0, 93.0),
+    ("section", 1140.0, 305.0),
+    ("eye", 1383.0, 305.0),
+    ("letter", 942.0, 95.0),
+    ("code", 296.0, 92.0),
+    ("tab", 580.0, 95.0),
+    ("order", 763.0, 884.0),
+];
+
+impl Smoke {
+    fn hover_at(&self, (_, x, y): Spot, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(moved(gpui::point(px(x), px(y)), false), cx);
+        })
+    }
+
+    fn click_at(&self, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
+        let at = gpui::point(px(x), px(y));
+        self.update(cx, |_, window, cx| {
+            window.dispatch_event(moved(at, false), cx);
+            window.dispatch_event(press(at), cx);
+            window.dispatch_event(release(at), cx);
+        })
+    }
+
+    async fn under(&self, page: &str, spots: &[Spot], end: &str, cx: &mut AsyncApp) -> Check {
+        // A hidden window draws the page that just came only when it is told to.
+        self.settled(cx).await?;
+        for spot in spots {
+            self.hover_at(*spot, cx)?;
+            self.rest(cx).await?;
+            self.draw(&format!("hover-{page}-{}-{end}", spot.0), cx)
+                .await?;
+        }
+        Ok(())
+    }
+
+    pub(super) async fn hovers(&self, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |_, _, cx| {
+            let mut developer = Developer::of(cx);
+            developer.enabled = true;
+            cx.set_global(developer);
+        })?;
+        for (choice, end) in [(Choice::Light, "light"), (Choice::Dark, "dark")] {
+            self.update(cx, |workspace, window, cx| {
+                workspace.update(cx, |workspace, cx| workspace.set_theme(choice, window, cx));
+            })?;
+            cx.background_executor().timer(ANIMATION).await;
+            self.under("library", &LIBRARY, end, cx).await?;
+            self.click_at(1404.0, 50.0, cx)?;
+            cx.background_executor().timer(ANIMATION).await;
+            self.draw(&format!("hover-menu-profile-{end}"), cx).await?;
+            self.key("escape", cx).await?;
+            self.click_at(110.0, 312.0, cx)?;
+            cx.background_executor().timer(ANIMATION).await;
+            self.under("feedback", &[("card", 800.0, 400.0)], end, cx)
+                .await?;
+            self.click_at(110.0, 116.0, cx)?;
+            cx.background_executor().timer(ANIMATION).await;
+            self.update(cx, |workspace, window, cx| {
+                workspace.update(cx, |workspace, cx| {
+                    let id = workspace.library.read(cx).resumes()[2].id.clone();
+                    workspace.open(&id, window, cx);
+                });
+            })?;
+            cx.background_executor().timer(ANIMATION).await;
+            self.settled(cx).await?;
+            self.under("editor", &EDITOR, end, cx).await?;
+            self.under("editor", &[("add-tab", 797.0, 95.0)], end, cx)
+                .await?;
+            if end == "light" {
+                // Only a résumé with no tab is in the list of the "+".
+                self.click_at(752.0, 95.0, cx)?;
+                cx.background_executor().timer(ANIMATION).await;
+                self.settled(cx).await?;
+            }
+            self.click_at(660.0, 95.0, cx)?;
+            cx.background_executor().timer(ANIMATION).await;
+            let rows = [("new", 700.0, 137.0), ("row", 700.0, 185.0)];
+            self.under("list", &rows, end, cx).await?;
+            self.key("escape", cx).await?;
+            for step in 0..4 {
+                self.key("tab", cx).await?;
+                self.rest(cx).await?;
+                self.draw(&format!("focus-editor-{step}-{end}"), cx).await?;
+            }
+            self.click_at(110.0, 116.0, cx)?;
+            cx.background_executor().timer(ANIMATION).await;
+            self.settled(cx).await?;
+        }
+        Ok(())
+    }
+}

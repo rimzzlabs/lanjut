@@ -221,7 +221,7 @@ impl Workspace {
     /// The list, with a button on each side that goes on by one percent.
     pub fn size_field(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let now = native::percent();
-        let step = |id: &'static str, icon: &str, label, on: bool| {
+        let step = |id: &'static str, icon: &'static str, label, on: bool| {
             ui::enabled(ui::icon_button(id, icon, label, 36.0, cx), on)
         };
         let less = step("size-less", "minus", text::SMALLER, now > LEAST);

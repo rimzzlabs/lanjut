@@ -2,7 +2,7 @@
 //! it. It fades in and out, as the color of a button does.
 
 use gpui::{
-    App, Bounds, DispatchPhase, Edges, ElementId, HitboxBehavior, Hsla, IntoElement,
+    App, Bounds, DispatchPhase, Edges, ElementId, Entity, HitboxBehavior, Hsla, IntoElement,
     MouseExitEvent, MouseMoveEvent, Pixels, RenderOnce, Styled as _, Window, canvas, point, px,
     quad,
 };
@@ -28,6 +28,28 @@ pub fn glow(id: impl Into<ElementId>, ground: Hsla) -> Glow {
         radius: 0.0,
         inset: [0.0; 2],
         shown: Edges::default(),
+    }
+}
+
+/// How far the pointer is on something, for a text that changes its color, and
+/// what `on_hover` tells it to.
+pub fn over(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> (f32, Entity<bool>) {
+    let id = id.into();
+    let hovered = window.use_keyed_state((id.clone(), "over"), cx, |_, _| false);
+    let on = *hovered.read(cx);
+    (
+        motion::fade((id, "ink"), on, motion::TOUCH, window, cx),
+        hovered,
+    )
+}
+
+/// Remembers whether the pointer is on it.
+pub fn note(hovered: Entity<bool>) -> impl Fn(&bool, &mut Window, &mut App) + 'static {
+    move |on, _, cx| {
+        hovered.update(cx, |hovered, cx| {
+            *hovered = *on;
+            cx.notify();
+        });
     }
 }
 

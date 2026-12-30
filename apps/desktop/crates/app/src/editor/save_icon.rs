@@ -34,7 +34,8 @@ impl RenderOnce for SaveIcon {
         let shown = moving::entrance("save-icon", &news, false, window, cx);
         let theme = cx.theme();
         let (name, ink) = match self.sign {
-            Sign::Quiet => ("file-text", theme.muted_foreground),
+            // As the name beside it, which the pointer darkens.
+            Sign::Quiet => ("file-text", window.text_style().color),
             Sign::Landed => ("check-bold", theme.foreground),
             Sign::Failed => ("warning-fill", theme.danger),
             Sign::Rest | Sign::Saves => ("file-text", theme.foreground),

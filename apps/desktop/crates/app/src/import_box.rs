@@ -16,6 +16,8 @@ pub type Click = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// Where to drop a file. In a narrow place the text takes two lines.
 pub fn drop_zone(narrow: bool, browse: Click, cx: &App) -> impl IntoElement + use<> {
     ui::button("browse", Look::Ghost, cx)
+        .steady()
+        .over(cx.theme().muted.opacity(0.4))
         .w_full()
         .h(px(if narrow { 146.0 } else { 140.0 }))
         .rounded(px(ui::RADIUS_XL))

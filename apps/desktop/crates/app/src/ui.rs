@@ -21,6 +21,7 @@ use crate::{icons, limit, motion, theme};
 use lanjut_core::words::Piece;
 
 /// `rounded-md`, `rounded-lg`, and `rounded-xl` of the web app.
+pub const RADIUS_SM: f32 = 9.6;
 pub const RADIUS_MD: f32 = 12.8;
 pub const RADIUS_LG: f32 = 16.0;
 pub const RADIUS_XL: f32 = 22.4;
@@ -181,7 +182,7 @@ pub fn plain(
 /// A square ghost button that holds one icon. Its name is its tooltip too.
 pub fn icon_button(
     id: impl Into<ElementId>,
-    icon: &str,
+    icon: &'static str,
     label: impl Into<SharedString>,
     size: f32,
     cx: &App,
@@ -200,7 +201,7 @@ pub fn icon_button(
         .rounded(px(radius))
         .accessibility_label(label.clone())
         .tooltip(label)
-        .child(icons::icon(icon).text_color(cx.theme().foreground))
+        .child(InkIcon(icon))
 }
 
 /// A row of a menu that this app draws itself.

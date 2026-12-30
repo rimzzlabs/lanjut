@@ -324,7 +324,8 @@ impl CreateSheet {
                         .child(number.to_string())
                 }
             });
-        let name = ui::plain(("step", number), Look::Link, label, cx)
+        let name = ui::plain(("step", number), Look::Bare, label, cx)
+            .quiet()
             .px(px(0.0))
             .h(px(24.0))
             .disabled(!done)
@@ -342,8 +343,7 @@ impl CreateSheet {
                 .child(label)
                 .into_any_element()
         } else {
-            name.text_color(cx.theme().muted_foreground)
-                .into_any_element()
+            name.into_any_element()
         };
         h_flex()
             .gap(px(8.0))

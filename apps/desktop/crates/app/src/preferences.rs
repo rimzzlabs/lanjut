@@ -123,6 +123,9 @@ fn theme_tile(
                 })
                 .accessibility_label(choice.label())
                 .toggled(active)
+                .steady()
+                .over(theme::card(cx))
+                .when(!active, |this| this.edge(cx.theme().ring.opacity(0.5)))
                 .child(
                     div()
                         .size_full()

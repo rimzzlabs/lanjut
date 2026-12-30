@@ -332,12 +332,7 @@ impl FeedbackView {
 
     fn stepper(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let theme = cx.theme();
-        let (blue, line, ink, quiet) = (
-            theme.primary,
-            theme.border,
-            theme.foreground,
-            theme.muted_foreground,
-        );
+        let (blue, line) = (theme.primary, theme.border);
         let steps = Step::ALL.into_iter().enumerate().map(|(at, step)| {
             let (done, current) = (step < self.step, step == self.step);
             let mark = h_flex()
@@ -356,13 +351,10 @@ impl FeedbackView {
                             .child((at + 1).to_string())
                     }
                 });
-            let label = ui::content()
-                .gap(px(8.0))
-                .text_color(if current { ink } else { quiet })
-                .child(mark)
-                .child(step.name());
-            let button = ui::button(("step", at), Look::Ghost, cx)
+            let label = ui::content().gap(px(8.0)).child(mark).child(step.name());
+            let button = ui::button(("step", at), Look::Bare, cx)
                 .px(px(4.0))
+                .when(!current, crate::control::Control::quiet)
                 .accessibility_label(step.name())
                 .disabled(step > self.step || self.is_sending())
                 .child(label)

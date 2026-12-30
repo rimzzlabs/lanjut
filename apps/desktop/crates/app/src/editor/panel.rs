@@ -110,7 +110,7 @@ impl Editor {
         cx.notify();
     }
 
-    fn tab_list(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn tab_list(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let ink = cx.theme().foreground;
         let at = At::default();
         let line = Shape {
@@ -128,6 +128,8 @@ impl Editor {
             .child(Mark::new("tab-line", &at, line))
             .children(Tab::ALL.into_iter().map(|tab| {
                 let on = tab == self.tab;
+                let (share, hovered) = crate::glow::over(tab.label(), window, cx);
+                let share = if on { 1.0 } else { share };
                 div()
                     .id(tab.label())
                     .role(gpui::Role::Tab)
@@ -143,7 +145,8 @@ impl Editor {
                     .cursor_pointer()
                     .text_size(px(14.0))
                     .font_weight(gpui::FontWeight::MEDIUM)
-                    .text_color(if on { ink } else { cx.theme().muted_foreground })
+                    .text_color(crate::theme::mixed(cx.theme().muted_foreground, ink, share))
+                    .on_hover(crate::glow::note(hovered))
                     .child(crate::glow::glow("glow", ink.opacity(0.04)))
                     .focus_visible(|this| this.bg(ink.opacity(0.08)))
                     .child(tab.label())
@@ -230,7 +233,7 @@ impl Editor {
             .w(px(self.panel_width(window) - 1.0))
             .h_full()
             .bg(cx.theme().background)
-            .child(tours::marked(Spot::PanelTabs, self.tab_list(cx)))
+            .child(tours::marked(Spot::PanelTabs, self.tab_list(window, cx)))
             .when(!self.shows_letter(), |this| {
                 this.children(self.leftovers_bar(cx))
             })

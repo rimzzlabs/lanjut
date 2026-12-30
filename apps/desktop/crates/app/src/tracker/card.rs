@@ -100,7 +100,7 @@ fn track(application: &Application, cx: &App) -> impl IntoElement + use<> {
 
 fn page_link(
     id: &'static str,
-    icon: &str,
+    icon: &'static str,
     label: Word,
     address: Option<&str>,
     cx: &App,
@@ -108,10 +108,12 @@ fn page_link(
     let address = address
         .filter(|address| is_web_address(address))?
         .to_owned();
-    let button = ui::icon_button(id, icon, label, 32.0, cx).on_click(move |_, _, cx| {
-        cx.stop_propagation();
-        cx.open_url(&address);
-    });
+    let button = ui::icon_button(id, icon, label, 32.0, cx)
+        .quiet()
+        .on_click(move |_, _, cx| {
+            cx.stop_propagation();
+            cx.open_url(&address);
+        });
     Some(button.into_any_element())
 }
 

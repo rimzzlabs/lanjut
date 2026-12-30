@@ -169,6 +169,12 @@ impl Workspace {
             .toggled(active)
             .when(self.folded, |this| this.tooltip(label))
             .bg(gpui::transparent_black())
+            .steady()
+            .over(if active {
+                theme::extra(cx).sidebar_hover.opacity(0.6)
+            } else {
+                theme::extra(cx).sidebar_hover
+            })
             .child(
                 ui::content()
                     .w_full()
@@ -389,6 +395,7 @@ impl Workspace {
             .px(px(8.0 * self.unfolded.value()))
             .accessibility_label(text::SETTINGS)
             .opens(self.settings_open)
+            .over(theme::extra(cx).sidebar_hover)
             .when(folded, |this| this.tooltip(text::SETTINGS))
             .when(self.settings_open, |this| {
                 this.bg(theme::extra(cx).sidebar_hover)

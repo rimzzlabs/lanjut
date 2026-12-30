@@ -171,17 +171,11 @@ impl Editor {
         SaveIcon { sign }
     }
 
-    fn tab_name(&self, tab: &OpenTab, active: bool, cx: &Context<Self>) -> AnyElement {
-        let theme = cx.theme();
+    fn tab_name(&self, tab: &OpenTab) -> AnyElement {
         ui::label(self.title_of_tab(tab))
             .line_height(px(20.0))
             .min_w_0()
             .truncate()
-            .text_color(if active {
-                theme.foreground
-            } else {
-                theme.muted_foreground
-            })
             .into_any_element()
     }
 
@@ -190,7 +184,7 @@ impl Editor {
         index: usize,
         tab: &OpenTab,
         places: &Places,
-        window: &Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let field = self.name_field(tab, window, cx);
@@ -266,11 +260,15 @@ impl Editor {
         if let Some(field) = field {
             return body.child(field).into_any_element();
         }
+        let (over, hovered) = crate::glow::over(tab.id.clone(), window, cx);
+        let share = if active || lifted { 1.0 } else { over };
         let focus = self.tabs.focus.get(&tab.id);
         let body = body
             .when_some(focus, |this, focus| this.track_focus(focus))
             .cursor_pointer()
-            .child(self.tab_name(tab, active || lifted, cx))
+            .on_hover(crate::glow::note(hovered))
+            .text_color(theme::mixed(cx.theme().muted_foreground, ink, share))
+            .child(self.tab_name(tab))
             .child(close)
             .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
                 if shows == this.resume().id {
@@ -380,6 +378,8 @@ impl Editor {
                     .h(px(44.0))
                     .px(px(8.0))
                     .rounded(px(CORNER))
+                    .row()
+                    .over(cx.theme().accent)
                     .accessibility_label(shown(&resume.title))
                     .child(
                         ui::content()
@@ -422,9 +422,12 @@ impl Editor {
             }))
             .child(
                 ui::menu_row("new-resume", ui::quiet_icon("plus", cx), text::NEW, cx)
+                    .font_weight(gpui::FontWeight::NORMAL)
                     .h(px(32.0))
                     .px(px(8.0))
                     .rounded(px(CORNER))
+                    .row()
+                    .over(cx.theme().accent)
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.show_list(false, window, cx);
                         cx.emit(EditorEvent::New);
@@ -471,7 +474,9 @@ impl Editor {
                     .rounded(px(CORNER))
                     .accessibility_label(text::ADD)
                     .tooltip(text::ADD)
-                    .child(ui::quiet_icon("plus", cx)),
+                    .quiet()
+                    .over(cx.theme().foreground.opacity(0.06))
+                    .child(ui::InkIcon("plus")),
             )
             .content(move |_, cx| content.update(cx, |this, cx| this.saved_list(cx))),
         )
