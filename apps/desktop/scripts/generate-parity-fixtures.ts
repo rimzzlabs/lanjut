@@ -20,6 +20,11 @@ import {
 import { planBackupImport } from "../../../packages/resume/src/backup/profile-import-plan";
 import { createEmptyResume } from "../../../packages/resume/src/factory";
 import { FIELD_SAMPLES } from "../../../packages/resume/src/field-samples";
+import {
+  applyCodeText,
+  type CodeFormat,
+  resumeToCodeText,
+} from "../../../packages/resume/src/interchange/code-edit";
 import { resumeToYaml } from "../../../packages/resume/src/interchange/yaml";
 import { matchPosting } from "../../../packages/resume/src/match";
 import { MATCH_STOP_WORDS } from "../../../packages/resume/src/match-stop-words";
@@ -402,4 +407,155 @@ const jsonOf = (text: string): string | null => {
 writeLines(
   "yaml-reads",
   YAML_TEXTS.map((text) => ({ text, json: jsonOf(text) })),
+);
+
+// --- The code mode ----------------------------------------------------------
+
+const withoutPhoto = (resume: Resume): Resume => ({
+  ...resume,
+  header: { ...resume.header, photo: undefined },
+});
+/** What an edit gives: the ids it kept, and the whole résumé as text. */
+async function editOf(resume: Resume, text: string, format: CodeFormat) {
+  const edit = await applyCodeText({ resume, text, format });
+  if (!edit.parsed.ok) return { error: edit.parsed.kind };
+  const next = edit.resume;
+  if (next === resume) return { same: true, ignored: edit.ignored };
+  const known = new Set([
+    ...(resume.header.links ?? []).map((link) => link.id),
+    ...resume.sections.flatMap((section) => [
+      section.id,
+      ...section.entries.map((entry) => entry.id),
+    ]),
+  ]);
+  const idOf = (item: { id: string }) => (known.has(item.id) ? item.id : "new");
+  return {
+    ignored: edit.ignored,
+    photo: next.header.photo === resume.header.photo,
+    ids: [
+      (next.header.links ?? []).map(idOf).join(" "),
+      ...next.sections.map((section) =>
+        [idOf(section), ...section.entries.map(idOf)].join(" "),
+      ),
+    ],
+    yaml: resumeToYaml(withoutPhoto(next)),
+  };
+}
+
+writeLines(
+  "code-text",
+  await Promise.all(
+    CASES.map(async ([name, resume]) => {
+      const text = resumeToCodeText(resume, "markdown");
+      return {
+        name,
+        markdown: kept("markdown", `${name}.md`, text),
+        yaml: hashOf(resumeToCodeText(resume, "yaml")),
+        json: hashOf(resumeToCodeText(resume, "json")),
+        same: (await editOf(resume, text, "markdown")).same ?? false,
+      };
+    }),
+  ),
+);
+
+const MD_PIECES = [
+  ..." \n*_[]()<>\\#-+1.):&\t`~!|{}aé的%。",
+  "\n\n",
+  "\n  ",
+  "\n    ",
+  "**",
+  "***",
+  "- ",
+  "\n- ",
+  "\n1. ",
+  "\n2) ",
+  "\n* ",
+  "\n# ",
+  "\n## ",
+  "\n### ",
+  "\n#### ",
+  "\n### -\n",
+  "[a](b.co)",
+  "](",
+  "](<",
+  "](https://a.co/x_(y) 'title')",
+  "](javascript:x)",
+  "](a&amp;b&#65;)",
+  "Company: Acme\n",
+  "\nDates: 2020 – 2021\n",
+  "Role: x\n",
+  "Email: a@b.co\n",
+  "\nGitHub: github.com/a\n",
+  "\nWebsite: a.co\n",
+  "\nLevel: Expert\n",
+  "\n## Experience\n",
+  "\n## Skills\n",
+  "\n## Compétences\n",
+  "\n## Notes {variant=list}\n",
+  "\n## Work {type=experience}\n",
+  "\n## Awards\n",
+  "\n## Certifications\n",
+  "\n## Summary\n",
+  "\n## Education\n",
+  "  \n",
+  "\\\n",
+  "word",
+  "two words",
+  "🎉",
+  "\r\n",
+  "\u00a0",
+  "\u3000",
+  "日本",
+  "“",
+];
+const HARD_MD = resumeToCodeText(HARD_RESUME, "markdown");
+const pickMd = () => MD_PIECES[random(MD_PIECES.length)];
+const MD_TEXTS = [
+  "",
+  "\n",
+  "text",
+  "# Ann",
+  "# A B C\nLast name: Z",
+  "a **85%**的 b*。*c 的**“x”**y __的__",
+  "## Skills\n\nGo\nRust: Expert\n\n- - deep: x\n  - y\n\n### A: B\nProficiency: Low\nrest\n\nmore\n\n#### x\n",
+  "## Experience\n\n### x\n\nCompany: a\nnot a label\nLocation: b\n\n1. a\n\n   b\n2. c\n",
+  `## ${"x".repeat(50)}: y\n\n${"y".repeat(41)}: z`,
+  "## Skills\n\n- a\n\n## Skills\n\n- b\n",
+  `${"*a ".repeat(120)}${"b* ".repeat(120)}`,
+  `${"- ".repeat(80)}deep`,
+  ...Array.from({ length: 900 }, () =>
+    Array.from({ length: 2 + random(24) }, pickMd).join(""),
+  ),
+  ...Array.from({ length: 300 }, () => {
+    const at = random(HARD_MD.length);
+    return HARD_MD.slice(0, at) + pickMd() + HARD_MD.slice(at + random(12));
+  }),
+].map((text) => text.toWellFormed());
+writeLines(
+  "code-edits",
+  await Promise.all([
+    ...MD_TEXTS.map(async (text) => {
+      const { yaml, ...edit } = await editOf(HARD_RESUME, text, "markdown");
+      const hash = yaml && hashOf(yaml);
+      return { format: "markdown", text, ...edit, hash, yaml: OUT && yaml };
+    }),
+    ...(["yaml", "json"] as const).flatMap((format) => {
+      const text = resumeToCodeText(HARD_RESUME, format);
+      return [
+        text,
+        text.replace("Hard", "Soft"),
+        text.replace(/"?lineHeight.*\n/, ""),
+        text
+          .replace(/"?template"?:.*\n/, "")
+          .replace(/ *"?language"?:.*\n/, ""),
+        text.replace("- platform: website", "- platform: gitlab"),
+        text.replace(/"?type"?: "?skills"?/, "type: nope"),
+        format === "json" ? "{" : "a: [",
+      ].map(async (text) => {
+        const { yaml, ...edit } = await editOf(HARD_RESUME, text, format);
+        const hash = yaml && hashOf(yaml);
+        return { format, text, ...edit, hash, yaml: OUT && yaml };
+      });
+    }),
+  ]),
 );
