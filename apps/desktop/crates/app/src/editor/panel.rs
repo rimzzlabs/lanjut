@@ -176,6 +176,7 @@ impl Editor {
                 .h_full()
                 .bg(cx.theme().background)
                 .child(self.tab_list(cx))
+                .children(self.leftovers_bar(cx))
                 .child(
                     div()
                         .relative()

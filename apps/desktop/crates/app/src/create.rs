@@ -7,17 +7,17 @@ use std::path::Path;
 use std::sync::Arc;
 
 use gpui::{
-    AnyElement, App, AppContext as _, Context, Div, EventEmitter, ExternalPaths, FontWeight,
+    App, AppContext as _, Context, Div, EventEmitter, ExternalPaths, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement as _, PathPromptOptions, Render,
     StatefulInteractiveElement as _, Styled as _, Task, Window, div, prelude::FluentBuilder as _,
     px,
 };
 use gpui_component::{
-    ActiveTheme as _, Disableable as _, alert::Alert, h_flex, scroll::ScrollableElement as _,
-    v_flex,
+    ActiveTheme as _, Disableable as _, h_flex, scroll::ScrollableElement as _, v_flex,
 };
 use lanjut_core::backup::Profile;
 use lanjut_core::edit::apply_profile;
+use lanjut_core::import::Imported;
 use lanjut_core::layout::{PAGE_WIDTH, pages_on_screen, thumbnail};
 use lanjut_core::model::{Resume, sample};
 use lanjut_core::presets::{Preset, field_sample};
@@ -26,7 +26,7 @@ use lanjut_core::templates::Template;
 
 use crate::copy::{self, create as text};
 use crate::ui::{self, Look};
-use crate::{faces, files, icons, page, theme, tile};
+use crate::{faces, files, icons, import_box, page, theme, tile};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Start {
@@ -37,12 +37,15 @@ pub enum Start {
 
 pub enum CreateEvent {
     Cancelled,
-    Created(Box<Resume>),
+    /// The new résumé, and the text of its import that found no place.
+    Created(Box<Resume>, Vec<String>),
+    /// The person wants to report an import that went wrong.
+    ReportImport,
 }
 
-struct Imported {
+struct ReadFile {
     name: String,
-    resume: Resume,
+    content: Imported,
 }
 
 pub struct CreateSheet {
@@ -54,7 +57,9 @@ pub struct CreateSheet {
     look: Option<Preset>,
     start: Start,
     on_content: bool,
-    imported: Option<Imported>,
+    imported: Option<ReadFile>,
+    /// The file that is read now.
+    reading: Option<(String, Task<()>)>,
     error: Option<String>,
     /// The pages of the chosen template. Empty while a file is missing.
     pages: Vec<Arc<Scene>>,
@@ -83,6 +88,7 @@ impl CreateSheet {
             // A template picked before leaves only the content to pick.
             on_content: look.is_some(),
             imported: None,
+            reading: None,
             error: None,
             pages: Vec::new(),
             tiles: Vec::new(),
@@ -117,7 +123,7 @@ impl CreateSheet {
             Start::Blank => Resume::blank(title),
             Start::Import => {
                 let file = self.imported.as_ref()?;
-                let mut resume = file.resume.clone();
+                let mut resume = file.content.resume.clone();
                 let named = files::usable_title(&files::title_of(Path::new(&file.name)));
                 resume.title = named.unwrap_or_else(|| title.into());
                 resume.language = copy::LANGUAGE.into();
@@ -191,7 +197,7 @@ impl CreateSheet {
     }
 
     pub const fn is_drawn(&self) -> bool {
-        self.paging.is_none() && self.tiling.is_none()
+        self.paging.is_none() && self.tiling.is_none() && self.reading.is_none()
     }
 
     pub fn go(&mut self, on_content: bool, cx: &mut Context<Self>) {
@@ -205,21 +211,31 @@ impl CreateSheet {
         self.draw(cx);
     }
 
-    fn read(&mut self, path: &Path, cx: &mut Context<Self>) {
-        let name = path
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .to_string();
-        match files::read_resume(path) {
-            Ok(resume) => {
-                self.imported = Some(Imported { name, resume });
-                self.error = None;
-            }
-            Err(message) => {
-                self.imported = None;
-                self.error = Some(message);
-            }
+    /// Reads a file away from the window's thread. The sheet drops the task as
+    /// it closes, and the result with it.
+    pub fn read(&mut self, path: &Path, cx: &mut Context<Self>) {
+        if self.reading.is_some() {
+            return;
+        }
+        let (name, path) = (files::name_of(path), path.to_owned());
+        let task = cx.spawn(async move |this, cx| {
+            let read = cx
+                .background_spawn(async move { files::read_resume(&path) })
+                .await;
+            this.update(cx, |this, cx| this.read_done(read, cx)).ok();
+        });
+        (self.imported, self.error) = (None, None);
+        self.reading = Some((name, task));
+        self.draw(cx);
+    }
+
+    fn read_done(&mut self, read: Result<Imported, String>, cx: &mut Context<Self>) {
+        let Some((name, _)) = self.reading.take() else {
+            return;
+        };
+        match read {
+            Ok(content) => self.imported = Some(ReadFile { name, content }),
+            Err(message) => self.error = Some(message),
         }
         self.draw_tiles(cx);
         self.draw(cx);
@@ -244,7 +260,13 @@ impl CreateSheet {
 
     pub fn submit(&mut self, cx: &mut Context<Self>) {
         if let Some(resume) = self.resume() {
-            cx.emit(CreateEvent::Created(Box::new(resume)));
+            let file = self.imported.as_ref();
+            let leftovers = file.filter(|_| self.start == Start::Import);
+            let leftovers = leftovers.map(|file| file.content.leftovers.clone());
+            cx.emit(CreateEvent::Created(
+                Box::new(resume),
+                leftovers.unwrap_or_default(),
+            ));
         }
     }
 

@@ -10,6 +10,7 @@ mod drag;
 mod entries;
 mod grid;
 mod layout;
+mod leftovers;
 mod links;
 mod panel;
 mod paste;
@@ -36,6 +37,7 @@ use gpui_component::{
 };
 
 use lanjut_core::edit;
+use lanjut_core::import::Imported;
 use lanjut_core::model::Resume;
 use lanjut_core::readiness::{self, Readiness};
 use lanjut_core::registry::SectionKind;
@@ -74,7 +76,9 @@ pub enum EditorEvent {
     Move(String, String),
     New,
     /// Saves a résumé that a file held as a new one.
-    Import(Box<Resume>),
+    Import(Box<Imported>),
+    /// The person wants to report an import that went wrong.
+    ReportImport,
     /// Another window wrote or deleted the file first.
     Conflict,
     /// The person changed the profile that this form is for.
@@ -134,6 +138,7 @@ pub struct Editor {
     /// What a row that is dragged goes over.
     drop: Option<(String, String)>,
     pub(crate) document: Option<DocumentTab>,
+    leftovers: leftovers::Leftovers,
     pub(crate) tabs: tabs::Tabs,
     /// The address that a link had on each platform, by its id.
     link_memory: HashMap<(String, &'static str), String>,
@@ -177,6 +182,7 @@ impl Editor {
             date_above: false,
             drop: None,
             document: None,
+            leftovers: leftovers::Leftovers::default(),
             tabs: tabs::Tabs::default(),
             link_memory: HashMap::new(),
             photo: None,

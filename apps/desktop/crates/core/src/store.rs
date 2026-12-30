@@ -5,6 +5,7 @@
 mod applications;
 pub mod changes;
 pub mod edit_lock;
+mod leftovers;
 
 use std::fs::{self, File};
 use std::io::{self, Write};
@@ -276,7 +277,12 @@ impl Store {
         let path = self.resume_path(id);
         match read_existing(&path, parse_resume)? {
             Some(Err(problem)) => Err(SaveError::Refused(problem)),
-            Some(Ok(_)) => Ok(fs::remove_file(path)?),
+            Some(Ok(_)) => {
+                fs::remove_file(path)?;
+                // They mean nothing without it, and nobody can act on an error.
+                let _ = self.save_leftovers(id, &[]);
+                Ok(())
+            }
             None => Ok(()),
         }
     }

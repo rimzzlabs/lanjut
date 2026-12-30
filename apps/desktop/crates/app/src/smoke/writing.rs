@@ -4,7 +4,6 @@
 use lanjut_core::model::empty_rich;
 use lanjut_core::registry::SectionKind;
 use lanjut_core::rich_edit::RichText;
-use lanjut_core::yaml::to_yaml;
 
 use super::*;
 use crate::editor::{Input, SaveState};
@@ -16,7 +15,6 @@ impl Smoke {
         self.tab_keys(cx).await?;
         self.long_text(cx).await?;
         self.phone(cx).await?;
-        self.imports(cx).await?;
         self.restart(cx).await?;
         self.odd_words(cx).await
     }
@@ -59,7 +57,7 @@ impl Smoke {
             .map_err(|_| "the odd résumé cannot be read")?;
         self.update(cx, |workspace, window, cx| {
             let library = workspace.read(cx).library.clone();
-            library.update(cx, |library, cx| library.create(&resume, window, cx));
+            library.update(cx, |library, cx| library.create(&resume, &[], window, cx));
         })?;
         let editor = self.editor(cx)?;
         self.show_personal(&editor, "odd-personal", cx).await?;
@@ -305,61 +303,6 @@ impl Smoke {
         ensure(
             shown == "+62812" && stored == "+62812",
             &format!("the phone field shows {shown:?} and holds {stored:?}"),
-        )
-    }
-
-    async fn imports(&self, cx: &mut AsyncApp) -> Check {
-        let editor = self.editor(cx)?;
-        let mut other = sample("en", "In the file");
-        other.header.fields.set_plain("firstName", "Imported");
-        let path = self.folder.join("Ada 2026.yaml");
-        std::fs::write(&path, to_yaml(&other)).map_err(text)?;
-        let wrong = self.folder.join("notes.txt");
-        std::fs::write(&wrong, "words").map_err(text)?;
-        self.update(cx, |_, window, cx| {
-            editor.update(cx, |editor, cx| {
-                editor.show_tab(Tab::Document, cx);
-                editor.import_path(&wrong, window, cx);
-            });
-        })?;
-        self.draw("editor-import-wrong", cx).await?;
-        self.update(cx, |_, window, cx| {
-            editor.update(cx, |editor, cx| editor.import_path(&path, window, cx));
-        })?;
-        self.draw("editor-import-read", cx).await?;
-
-        let title = self.update(cx, |_, _, cx| editor.read(cx).resume().title.clone())?;
-        let input = self.update(cx, |_, window, cx| {
-            editor.update(cx, |editor, cx| editor.ask_paste(window, cx))
-        })?;
-        for (name, words) in [
-            ("paste-syntax", "{ \"a\": "),
-            ("paste-schema", "a: 1\n"),
-            ("paste-ready", &to_yaml(&other)),
-        ] {
-            self.update(cx, |_, window, cx| {
-                input.update(cx, |input, cx| {
-                    input.replace_all(words.to_string(), window, cx);
-                });
-            })?;
-            self.draw(name, cx).await?;
-        }
-        ensure(self.asks(cx)?, "the paste dialog closed")?;
-        // The first button after the text: replace.
-        self.update(cx, |_, window, cx| {
-            input.focus_handle(cx).focus(window, cx);
-            window.focus_next(cx);
-        })?;
-        self.key("enter", cx).await?;
-        self.still(cx).await?;
-        let (name, after) = self.update(cx, |_, _, cx| {
-            let resume = editor.read(cx).resume();
-            let name = resume.header.fields.plain("firstName").to_owned();
-            (name, resume.title.clone())
-        })?;
-        ensure(
-            !self.asks(cx)? && name == "Imported" && after == title,
-            "the pasted résumé did not replace the words only",
         )
     }
 }

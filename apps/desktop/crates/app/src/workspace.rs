@@ -11,6 +11,7 @@ use gpui::{
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, FocusTrapElement as _, h_flex, v_flex};
+use lanjut_core::feedback::{Area, Kind};
 use lanjut_core::presets::Preset;
 use lanjut_core::session::Session;
 use lanjut_core::store::Store;
@@ -390,10 +391,15 @@ impl Workspace {
         self.sheet_events = Some(
             cx.subscribe_in(&sheet, window, |this, _, event, window, cx| match event {
                 CreateEvent::Cancelled => this.close_sheet(window, cx),
-                CreateEvent::Created(resume) => {
+                CreateEvent::Created(resume, leftovers) => {
                     this.close_sheet(window, cx);
-                    this.library
-                        .update(cx, |library, cx| library.create(resume, window, cx));
+                    this.library.update(cx, |library, cx| {
+                        library.create(resume, leftovers, window, cx);
+                    });
+                }
+                CreateEvent::ReportImport => {
+                    this.close_sheet(window, cx);
+                    this.show_feedback_about(Some((Kind::Bug, Area::Import)), window, cx);
                 }
             }),
         );

@@ -23,12 +23,12 @@ use gpui_component::{
     v_flex,
 };
 use lanjut_core::feedback::{
-    self, Account, Details, Field, Form, Input, Kind, Outgoing, WordingLanguage, Words,
+    self, Account, Area, Details, Field, Form, Input, Kind, Outgoing, WordingLanguage, Words,
 };
 
 use crate::ui::{self, Look};
 use crate::workspace::{Page, Workspace};
-use crate::{copy, icons, theme};
+use crate::{copy, icons, limit, theme};
 pub use words::Trouble;
 
 const WIDTH: f32 = 672.0;
@@ -131,6 +131,7 @@ impl FeedbackView {
         match field.input() {
             Input::Line if !self.lines.contains_key(&field) => {
                 let input = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
+                limit::set(&input, field.limit(), window, cx);
                 self._typing.push(cx.subscribe_in(
                     &input,
                     window,
@@ -149,6 +150,10 @@ impl FeedbackView {
             }
             Input::Short | Input::Long if !self.areas.contains_key(&field) => {
                 let input = cx.new(|cx| TextareaState::new(window, cx).placeholder(hint));
+                // A long answer that is too long says so, as on the web.
+                if field.input() == Input::Short {
+                    limit::set(&input, field.limit(), window, cx);
+                }
                 self._typing.push(cx.subscribe(
                     &input,
                     move |this, input, event: &InputEvent, cx| {
@@ -510,8 +515,18 @@ impl Workspace {
         (page, Details::of_app(version, page, editor))
     }
 
-    /// Goes to the feedback page. What the person wrote there before stays.
     pub fn show_feedback(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_feedback_about(None, window, cx);
+    }
+
+    /// Goes to the feedback page. A known kind and area start a new report at
+    /// its questions. What the person wrote there before stays.
+    pub fn show_feedback_about(
+        &mut self,
+        about: Option<(Kind, Area)>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.page == Page::Feedback {
             return;
         }
@@ -523,6 +538,13 @@ impl Workspace {
         });
         if started.is_none() {
             let view = cx.new(|cx| FeedbackView::new(page, details, window, cx));
+            if let Some((kind, area)) = about {
+                view.update(cx, |view, cx| {
+                    view.pick_kind(kind, window, cx);
+                    view.form.area = area;
+                    view.step = Step::Details;
+                });
+            }
             self.feedback = Some(view);
         }
         if let Some(view) = &self.feedback {

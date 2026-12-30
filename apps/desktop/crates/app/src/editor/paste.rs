@@ -11,6 +11,7 @@ use gpui_component::{
     notification::Notification,
     v_flex,
 };
+use lanjut_core::import::Imported;
 use lanjut_core::interchange::ReadError;
 use lanjut_core::model::Resume;
 use lanjut_core::yaml::{from_text, is_json};
@@ -70,14 +71,18 @@ impl PasteForm {
         let Some(Ok(resume)) = self.read.take() else {
             return;
         };
+        let imported = Imported {
+            resume,
+            leftovers: Vec::new(),
+        };
         window.close_dialog(cx);
         self.editor
             .update(cx, |editor, cx| {
                 if replaces {
-                    editor.replace_with(&resume, window, cx);
+                    editor.replace_with(imported, window, cx);
                     window.push_notification(Notification::success(text::IMPORTED), cx);
                 } else {
-                    editor.create_from(resume, cx);
+                    editor.create_from(imported, cx);
                 }
             })
             .ok();

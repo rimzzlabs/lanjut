@@ -3,9 +3,9 @@
 use std::path::Path;
 
 use gpui::{
-    AnyElement, AppContext as _, ClipboardItem, Context, Entity, ExternalPaths, FontWeight,
+    AnyElement, AppContext as _, ClipboardItem, Context, Entity, ExternalPaths,
     InteractiveElement as _, IntoElement, ParentElement as _, PathPromptOptions, Styled as _,
-    Subscription, Window, div, prelude::FluentBuilder as _, px,
+    Subscription, Task, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable as _, WindowExt as _, h_flex,
@@ -14,6 +14,7 @@ use gpui_component::{
     v_flex,
 };
 use lanjut_core::edit::replace_content;
+use lanjut_core::import::Imported;
 use lanjut_core::model::Resume;
 
 use super::panel::block_head;
@@ -21,7 +22,7 @@ use super::{Editor, EditorEvent};
 use crate::copy::editor::document as text;
 use crate::copy::{self, download};
 use crate::files::{self, Format};
-use crate::icons;
+use crate::import_box;
 use crate::ui::{self, Look};
 
 const FORMATS: [Format; 3] = [Format::Pdf, Format::Docx, Format::Text];
@@ -34,7 +35,9 @@ pub struct DocumentTab {
     backup: usize,
     /// The file that an import read and its name, while the person chooses
     /// where it goes.
-    pending: Option<(String, Resume)>,
+    pending: Option<(String, Imported)>,
+    /// The file that is read now.
+    reading: Option<(String, Task<()>)>,
     problem: Option<String>,
     _typing: Subscription,
 }
@@ -58,39 +61,83 @@ impl Editor {
                 name,
                 backup: 0,
                 pending: None,
+                reading: None,
                 problem: None,
             }
         })
     }
 
     /// Puts the words of an import in the open résumé.
-    pub fn replace_with(&mut self, imported: &Resume, window: &mut Window, cx: &mut Context<Self>) {
-        self.change(window, cx, |resume| replace_content(resume, imported));
+    pub fn replace_with(
+        &mut self,
+        imported: Imported,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Imported { resume, leftovers } = imported;
+        self.change(window, cx, |open| replace_content(open, &resume));
+        self.keep_leftovers(leftovers, window, cx);
+    }
+
+    /// Replaces the words with the file that waits for the choice.
+    pub fn replace_pending(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((_, imported)) = self.form(window, cx).pending.take() {
+            self.replace_with(imported, window, cx);
+        }
     }
 
     /// Makes a new résumé of an import. It looks like the one that is open.
-    pub fn create_from(&mut self, mut imported: Resume, cx: &mut Context<Self>) {
+    pub fn create_from(&mut self, mut imported: Imported, cx: &mut Context<Self>) {
         let look = self.resume().template_id.clone();
-        imported.template_id = look;
-        imported.language = copy::LANGUAGE.into();
+        imported.resume.template_id = look;
+        imported.resume.language = copy::LANGUAGE.into();
         cx.emit(EditorEvent::Import(Box::new(imported)));
     }
 
+    /// Reads a file away from the window's thread. Another résumé, or another
+    /// form, drops the task, and the result with it.
     pub fn import_path(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
-        let read = files::read_resume(path);
-        let blank = is_blank(self.resume());
+        if self.form(window, cx).reading.is_some() {
+            return;
+        }
+        let (name, path) = (files::name_of(path), path.to_owned());
+        let task = cx.spawn_in(window, async move |this, cx| {
+            let read = cx
+                .background_spawn(async move { files::read_resume(&path) })
+                .await;
+            this.update_in(cx, |this, window, cx| this.imported(read, window, cx))
+                .ok();
+        });
         let form = self.form(window, cx);
         (form.pending, form.problem) = (None, None);
+        form.reading = Some((name, task));
+        cx.notify();
+    }
+
+    fn imported(
+        &mut self,
+        read: Result<Imported, String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let blank = is_blank(self.resume());
+        let form = self.form(window, cx);
+        let Some((name, _)) = form.reading.take() else {
+            return;
+        };
         cx.notify();
         match read {
             Err(problem) => form.problem = Some(problem),
             // A blank résumé has nothing to lose.
-            Ok(imported) if blank => self.replace_with(&imported, window, cx),
-            Ok(imported) => {
-                let name = path.file_name().unwrap_or_default().to_string_lossy();
-                form.pending = Some((name.into(), imported));
-            }
+            Ok(imported) if blank => self.replace_with(imported, window, cx),
+            Ok(imported) => form.pending = Some((name, imported)),
         }
+    }
+
+    pub fn is_reading(&self) -> bool {
+        self.document
+            .as_ref()
+            .is_some_and(|form| form.reading.is_some())
     }
 
     fn browse(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -244,63 +291,6 @@ impl Editor {
             .into_any_element()
     }
 
-    /// The file that waits for the choice, in place of the drop zone.
-    fn read_file(name: String, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        h_flex()
-            .w_full()
-            .gap(px(12.0))
-            .p(px(12.0))
-            .rounded(px(ui::RADIUS_XL))
-            .border_1()
-            .border_color(cx.theme().border)
-            .bg(cx.theme().muted.opacity(0.4))
-            .child(ui::quiet_icon("file-text", cx).size(px(20.0)))
-            .child(
-                v_flex()
-                    .flex_1()
-                    .min_w_0()
-                    .child(ui::label(name).truncate())
-                    .child(ui::muted(copy::import::READY, 12.0, cx)),
-            )
-            .child(
-                ui::icon_button("remove-file", "x", copy::import::REMOVE, 32.0, cx).on_click(
-                    cx.listener(|this, _, window, cx| {
-                        this.form(window, cx).pending = None;
-                        cx.notify();
-                    }),
-                ),
-            )
-    }
-
-    fn drop_zone(cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        ui::button("browse", Look::Ghost, cx)
-            .w_full()
-            .h(px(146.0))
-            .rounded(px(ui::RADIUS_XL))
-            .border_1()
-            .border_dashed()
-            .border_color(cx.theme().border)
-            .accessibility_label(text::DROP)
-            .child(
-                v_flex()
-                    .items_center()
-                    .gap(px(8.0))
-                    .child(
-                        icons::icon("upload-simple")
-                            .size(px(24.0))
-                            .text_color(cx.theme().muted_foreground),
-                    )
-                    .child(
-                        ui::label(text::DROP)
-                            .w(px(200.0))
-                            .text_center()
-                            .whitespace_normal(),
-                    )
-                    .child(ui::muted(text::DROP_HINT, 12.0, cx).font_weight(FontWeight::NORMAL)),
-            )
-            .on_click(cx.listener(|this, _, window, cx| this.browse(window, cx)))
-    }
-
     fn replace_prompt(cx: &mut Context<Self>) -> impl IntoElement + use<> {
         v_flex()
             .w_full()
@@ -322,10 +312,7 @@ impl Editor {
                         ui::plain("replace", Look::Outline, text::REPLACE, cx)
                             .flex_1()
                             .on_click(cx.listener(|this, _, window, cx| {
-                                let pending = this.form(window, cx).pending.take();
-                                if let Some((_, imported)) = pending {
-                                    this.replace_with(&imported, window, cx);
-                                }
+                                this.replace_pending(window, cx);
                             })),
                     )
                     .child(
@@ -334,7 +321,7 @@ impl Editor {
                             .on_click(cx.listener(|this, _, window, cx| {
                                 let pending = this.form(window, cx).pending.take();
                                 if let Some((name, mut imported)) = pending {
-                                    imported.title = files::title_of(Path::new(&name));
+                                    imported.resume.title = files::title_of(Path::new(&name));
                                     this.create_from(imported, cx);
                                 }
                             })),
@@ -344,6 +331,8 @@ impl Editor {
 
     fn import_block(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let form = self.form(window, cx);
+        let reading = form.reading.as_ref().map(|(name, _)| name.clone());
+        let is_reading = reading.is_some();
         let pending = form.pending.as_ref().map(|(name, _)| name.clone());
         let problem = form.problem.clone();
         let line = || div().flex_1().h(px(1.0)).bg(cx.theme().border);
@@ -362,13 +351,20 @@ impl Editor {
                     this.import_path(path, window, cx);
                 }
             }))
-            .map(|this| match pending {
-                Some(name) => this
-                    .child(Self::read_file(name, cx))
-                    .child(Self::replace_prompt(cx)),
-                None => this
-                    .child(Self::drop_zone(cx))
-                    .children(problem.map(|problem| ui::error(problem, cx))),
+            .map(|this| match reading.or(pending) {
+                Some(name) => {
+                    let remove = cx.listener(|this, _, window, cx| {
+                        this.form(window, cx).pending = None;
+                        cx.notify();
+                    });
+                    this.child(import_box::file(name, is_reading, Box::new(remove), cx))
+                        .when(!is_reading, |this| this.child(Self::replace_prompt(cx)))
+                }
+                None => {
+                    let browse = cx.listener(|this, _, window, cx| this.browse(window, cx));
+                    this.child(import_box::drop_zone(true, Box::new(browse), cx))
+                        .children(problem.map(|problem| ui::error(problem, cx)))
+                }
             })
             .child(or)
             .child(
@@ -378,6 +374,10 @@ impl Editor {
                         this.ask_paste(window, cx);
                     })),
             )
+            .child(import_box::disclaimer(
+                Box::new(cx.listener(|_, _, _, cx| cx.emit(EditorEvent::ReportImport))),
+                cx,
+            ))
             .into_any_element()
     }
 

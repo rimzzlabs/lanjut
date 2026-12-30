@@ -294,11 +294,25 @@ impl LibraryView {
     }
 
     /// Saves a new résumé in the active profile and opens it.
-    pub fn create(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn create(
+        &mut self,
+        resume: &Resume,
+        leftovers: &[String],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let mut resume = resume.clone();
         resume.profile_id = self.active().map(|profile| profile.id.clone());
         let result = self.store.save_resume(&resume, None).map(|_| ());
         if self.after(result, window, cx) {
+            if let Err(error) = self.store.save_leftovers(&resume.id, leftovers) {
+                files::failed(
+                    copy::editor::leftovers::NOT_KEPT,
+                    error.to_string(),
+                    window,
+                    cx,
+                );
+            }
             cx.emit(LibraryEvent::Open(resume.id));
         }
     }

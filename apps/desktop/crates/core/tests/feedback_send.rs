@@ -137,6 +137,14 @@ fn reads_every_answer_of_the_contract() {
     ] {
         assert_eq!(error(status, code), Outcome::Refused { status });
     }
+    // The site before the endpoint, and a server that failed on the way.
+    let empty = |status| outcome(answer(status, "", ""));
+    assert_eq!(empty(405), Outcome::Unexpected { status: 405 });
+    assert_eq!(empty(404), Outcome::Unexpected { status: 404 });
+    for status in [500, 502, 503, 504, 520] {
+        assert_eq!(empty(status), Outcome::NoAnswer);
+    }
+    assert_eq!(error(500, "oops"), Outcome::NoAnswer);
     assert_eq!(error(409, "in-progress"), Outcome::InProgress { wait });
     assert_eq!(error(409, "id-reused"), Outcome::IdReused);
     assert_eq!(error(429, "rate-limited"), Outcome::RateLimited { wait });
@@ -163,8 +171,8 @@ fn reads_an_answer_outside_the_contract_by_its_status() {
         outcome(answer(429, "Retry-After: soon\r\n", page)),
         Outcome::RateLimited { wait: None }
     );
-    assert_eq!(outcome(answer(503, "", "")), Outcome::Disabled);
-    assert_eq!(outcome(answer(502, "", page)), Outcome::Unconfirmed);
+    assert_eq!(outcome(answer(503, "", "")), Outcome::NoAnswer);
+    assert_eq!(outcome(answer(502, "", page)), Outcome::NoAnswer);
     // A sign-in page of a public network is not a filed report.
     assert_eq!(outcome(answer(200, "", page)), Outcome::Unconfirmed);
     for url in [

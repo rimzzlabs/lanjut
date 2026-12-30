@@ -17,13 +17,14 @@ never with the text of a résumé. It is not released yet: there is no signed bu
   not know keeps its template id, shows in Awal, and says so.
 - The template page: the looks of the web gallery by field of work, one of them at full size on the
   sample person or on a saved résumé, and a button that gives a new or a saved résumé that look.
-- Import of the web app's JSON file and of a profile backup. Export to PDF, plain text, and the same
-  JSON file.
+- Import of a PDF, of the web app's JSON or YAML file, and of a profile backup. Text of a PDF that finds
+  no place stays beside the résumé until the person dismisses it. Export to PDF, `.docx`, plain text,
+  JSON, and YAML.
+- Profiles with their backup, and the job tracker with its keyword match.
 - A light and a dark theme.
 
-Not here yet: the profiles page, the job tracker, the code
-mode, PDF import, `.docx`, YAML, and an interface in other languages than English. A résumé can be in
-any of the seven languages.
+Not here yet: the code mode, editing on the page, the tours, and an interface in other languages than
+English. A résumé can be in any of the seven languages.
 
 ## Build and run
 

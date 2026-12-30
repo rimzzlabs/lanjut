@@ -6,7 +6,8 @@ use gpui::{App, Window};
 use gpui_component::{WindowExt as _, button::Button, notification::Notification};
 use lanjut_core::docx::to_docx;
 use lanjut_core::export_text::to_text;
-use lanjut_core::interchange::{from_json, to_json};
+use lanjut_core::import::{Failure, Imported, Options, import_pdf};
+use lanjut_core::interchange::{ReadError, from_json, to_json};
 use lanjut_core::model::Resume;
 use lanjut_core::pdf::to_pdf;
 use lanjut_core::store::write_atomic;
@@ -175,14 +176,25 @@ pub fn failed(title: &'static str, message: String, window: &mut Window, cx: &mu
 /// The largest file that an import takes, as in the web app.
 const LARGEST: u64 = 10 * 1024 * 1024;
 
-/// Reads one résumé from a file, and saves nothing.
-pub fn read_resume(path: &Path) -> Result<Resume, String> {
+/// The name of a file, for the person to read.
+pub fn name_of(path: &Path) -> String {
+    path.file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned()
+}
+
+/// Reads one résumé from a file, and saves nothing. A PDF can take many
+/// seconds, so call it away from the window's thread.
+pub fn read_resume(path: &Path) -> Result<Imported, String> {
     use copy::import as text;
+    type Reader = fn(&str, &str) -> Result<Resume, ReadError>;
 
     let ending = path.extension().unwrap_or_default().to_string_lossy();
     let read = match ending.to_lowercase().as_str() {
-        "json" => from_json,
-        "yaml" | "yml" => from_yaml,
+        "pdf" => None,
+        "json" => Some(from_json as Reader),
+        "yaml" | "yml" => Some(from_yaml as Reader),
         _ => return Err(text::UNSUPPORTED.into()),
     };
     let size = std::fs::metadata(path).map_err(|error| error.to_string())?;
@@ -190,8 +202,28 @@ pub fn read_resume(path: &Path) -> Result<Resume, String> {
         return Err(text::TOO_LARGE.into());
     }
     let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
-    let name = path.file_name().unwrap_or_default().to_string_lossy();
-    read(&String::from_utf8_lossy(&bytes), &name).map_err(|_| text::INVALID.into())
+    let title = name_of(path);
+    let Some(read) = read else {
+        let options = Options {
+            title,
+            language: copy::LANGUAGE.into(),
+            template_id: "awal".into(),
+        };
+        return import_pdf(bytes, &options).map_err(|failure| {
+            let problem = match failure {
+                Failure::Empty => text::PDF_EMPTY,
+                Failure::Encrypted => text::PDF_LOCKED,
+                Failure::Error => text::PDF_BROKEN,
+            };
+            problem.into()
+        });
+    };
+    let resume =
+        read(&String::from_utf8_lossy(&bytes), &title).map_err(|_| text::INVALID.to_string())?;
+    Ok(Imported {
+        resume,
+        leftovers: Vec::new(),
+    })
 }
 
 /// The name of a file without the ending of a format that Lanjut reads.
@@ -256,12 +288,17 @@ mod tests {
         for format in [Format::Json, Format::Yaml] {
             let bytes = format.bytes(&sample("en", "My résumé")).unwrap();
             let name = format!("file.{}", format.extension());
-            assert_eq!(write(&name, &bytes).unwrap().title, "My résumé");
+            assert_eq!(write(&name, &bytes).unwrap().resume.title, "My résumé");
         }
         let error = |name, bytes: &[u8]| write(name, bytes).unwrap_err();
         assert_eq!(error("a.json", b"{}"), copy::import::INVALID);
         assert_eq!(error("a.yml", b"a: ["), copy::import::INVALID);
         assert_eq!(error("a.txt", b"{}"), copy::import::UNSUPPORTED);
+        assert_eq!(error("a.pdf", b"no pdf"), copy::import::PDF_BROKEN);
+        let pdf = Format::Pdf.bytes(&sample("en", "x")).unwrap();
+        let read = write("Ada.PDF", &pdf).unwrap().resume;
+        let name = |resume: &Resume| resume.header.fields.plain("lastName").to_owned();
+        assert_eq!(name(&read), name(&sample("en", "x")));
         let large = vec![b' '; 10 * 1024 * 1024 + 1];
         assert_eq!(error("b.json", &large), copy::import::TOO_LARGE);
         std::fs::remove_dir_all(folder).unwrap();

@@ -181,12 +181,8 @@ pub mod create {
     pub const BLANK: &str = "Blank";
     pub const BLANK_HINT: &str = "Every section, empty and ready for your words.";
     pub const IMPORT: &str = "Import a file";
-    pub const IMPORT_HINT: &str = "Bring a JSON or YAML resume from Lanjut.";
-    pub const DROP: &str = "Drop a JSON or YAML file here, or click to browse";
-    pub const DROP_HINT: &str = "Your file is read on your device and never uploaded.";
+    pub const IMPORT_HINT: &str = "Bring a PDF, JSON, or YAML resume.";
     pub const WAITING: &str = "Drop a file to see your resume here.";
-    pub const READY: &str = "Ready to import";
-    pub const REMOVE: &str = "Remove file";
     pub const CREATE: &str = "Create resume";
     pub const CANCEL: &str = "Cancel";
     pub const BACK: &str = "Back";
@@ -256,8 +252,17 @@ pub mod export {
 }
 
 pub mod import {
-    pub const FAILED: &str = "Nothing was imported";
-    pub const UNSUPPORTED: &str = "Only JSON and YAML files are supported.";
+    pub const PDF_EMPTY: &str =
+        "This PDF has no readable text. It looks scanned; try exporting a text-based PDF.";
+    pub const PDF_LOCKED: &str =
+        "This PDF is password-protected. Remove the password and try again.";
+    pub const PDF_BROKEN: &str = "We couldn't read this PDF. Try a different file.";
+    pub const DISCLAIMER: &str = "Importing is best-effort and can miss or misplace details. If something comes out wrong, it would really help if you";
+    pub const REPORT: &str = "report an issue";
+    pub const DROP: &str = "Drop a PDF, JSON, or YAML file here, or click to browse";
+    pub const DROP_HINT: &str = "Your file is read on your device and never uploaded.";
+    pub const READING: &str = "Reading your resume…";
+    pub const UNSUPPORTED: &str = "Only PDF, JSON, and YAML files are supported.";
     pub const TOO_LARGE: &str = "That file is too large. The limit is 10 MB.";
     pub const INVALID: &str = "This file isn't a valid resume export.";
     pub const READY: &str = "Ready to import";

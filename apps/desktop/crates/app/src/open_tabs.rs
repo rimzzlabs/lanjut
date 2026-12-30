@@ -3,6 +3,7 @@
 
 use gpui::{AppContext as _, Context, Entity, Focusable as _, Window};
 use gpui_component::{WindowExt as _, notification::Notification};
+use lanjut_core::feedback::{Area, Kind};
 use lanjut_core::model::Resume;
 use lanjut_core::session::Session;
 use serde_json::Value;
@@ -378,8 +379,13 @@ impl Workspace {
                 self.show_tabs(cx);
             }
             EditorEvent::New => self.create(Start::Sample, None, None, window, cx),
-            EditorEvent::Import(resume) => {
-                library.update(cx, |library, cx| library.create(resume, window, cx));
+            EditorEvent::Import(imported) => {
+                library.update(cx, |library, cx| {
+                    library.create(&imported.resume, &imported.leftovers, window, cx);
+                });
+            }
+            EditorEvent::ReportImport => {
+                self.show_feedback_about(Some((Kind::Bug, Area::Import)), window, cx);
             }
             // Only the form of a profile says this.
             EditorEvent::Edited => {}

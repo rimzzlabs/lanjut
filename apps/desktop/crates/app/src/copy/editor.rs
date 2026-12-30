@@ -369,9 +369,7 @@ pub mod document {
     pub const COPY: &str = "Copy";
     pub const COPIED: &str = "Copied to clipboard";
     pub const IMPORT: &str = "Import resume";
-    pub const IMPORT_HINT: &str = "Restore a JSON or YAML backup.";
-    pub const DROP: &str = "Drop a JSON or YAML file here, or click to browse";
-    pub const DROP_HINT: &str = "Your file is read on your device and never uploaded.";
+    pub const IMPORT_HINT: &str = "Bring in a PDF resume, or restore a JSON or YAML backup.";
     pub const OR: &str = "or";
     pub const PASTE: &str = "Paste JSON or YAML";
     pub const PASTE_HINT: &str = "Paste a resume that Lanjut copied as JSON or YAML. You can fix it here before you import it.";
@@ -450,4 +448,19 @@ pub mod readiness {
             Check::ContactLabels => "Show your full addresses: a contact label hides them from ATS",
         }
     }
+}
+
+pub mod leftovers {
+    pub fn button(count: usize) -> String {
+        format!("Unplaced text ({count})")
+    }
+
+    pub const TITLE: &str = "Text we couldn't place";
+    pub const DESCRIPTION: &str =
+        "The import couldn't fit these into a section. Copy anything worth keeping, then dismiss.";
+    pub const COPY: &str = "Copy";
+    pub const COPIED: &str = "Copied";
+    pub const CLOSE: &str = "Close";
+    pub const DISMISS: &str = "Dismiss all";
+    pub const NOT_KEPT: &str = "The unplaced text was not saved";
 }

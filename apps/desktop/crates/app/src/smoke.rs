@@ -4,6 +4,7 @@
 
 mod browsing;
 mod editing;
+mod imports;
 mod limits;
 mod menus;
 mod profiles;
@@ -50,8 +51,8 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 8] = [
-    "pages", "editor", "profiles", "tracker", "limits", "unsaved", "writing", "reach",
+const PARTS: [&str; 9] = [
+    "pages", "editor", "profiles", "tracker", "limits", "unsaved", "writing", "reach", "imports",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -220,6 +221,10 @@ impl Smoke {
             "profiles" => self.people(cx).await,
             "tracker" => self.applications(cx).await,
             "reach" => self.reach(cx).await,
+            "imports" => {
+                self.open_sample(cx).await?;
+                self.imports(cx).await
+            }
             "limits" => {
                 self.open_sample(cx).await?;
                 self.digits_only(cx)?;
@@ -269,7 +274,7 @@ impl Smoke {
             resume.template_id = template.id().into();
             self.update(cx, |workspace, window, cx| {
                 let library = workspace.read(cx).library.clone();
-                library.update(cx, |library, cx| library.create(&resume, window, cx));
+                library.update(cx, |library, cx| library.create(&resume, &[], window, cx));
             })?;
             self.draw(&format!("editor-{}", template.id()), cx).await?;
             self.editor(cx)?;

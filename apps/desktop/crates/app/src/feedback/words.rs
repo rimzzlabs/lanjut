@@ -65,9 +65,11 @@ impl Trouble {
             Outcome::Disabled | Outcome::LimiterUnavailable => {
                 "Lanjut cannot take reports right now"
             }
-            Outcome::Unexpected { status: 404 } => "Lanjut cannot take reports from this app yet",
+            Outcome::Unexpected { status: 404 | 405 } => {
+                "Lanjut cannot take reports from this app yet"
+            }
             Outcome::NotReached => "The app could not reach lanjut.org",
-            Outcome::NoAnswer => "No answer came back",
+            Outcome::NoAnswer => "No clear answer came back",
             _ => "It did not send",
         }
     }
@@ -93,7 +95,7 @@ impl Trouble {
             Outcome::Refused { status } => format!(
                 "This is a mistake in the app, not in what you wrote (answer {status}). You can post it on GitHub yourself."
             ),
-            Outcome::Unexpected { status } if *status != 404 => format!(
+            Outcome::Unexpected { status } if !matches!(status, 404 | 405) => format!(
                 "The site gave an answer that the app does not know ({status}). Try again later, or post it on GitHub yourself."
             ),
             Outcome::NotReached => {
@@ -142,7 +144,8 @@ mod tests {
             Outcome::LimiterUnavailable,
             Outcome::Refused { status: 400 },
             Outcome::Unexpected { status: 404 },
-            Outcome::Unexpected { status: 500 },
+            Outcome::Unexpected { status: 405 },
+            Outcome::Unexpected { status: 302 },
             Outcome::NotReached,
             Outcome::NoAnswer,
         ]

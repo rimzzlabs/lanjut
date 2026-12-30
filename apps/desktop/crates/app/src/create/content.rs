@@ -75,60 +75,30 @@ impl CreateSheet {
             .on_click(cx.listener(move |this, _, _, cx| this.pick(start, cx)))
     }
 
-    pub(super) fn drop_zone(&self, cx: &mut Context<Self>) -> AnyElement {
-        if let Some(imported) = &self.imported {
-            return h_flex()
-                .p(px(12.0))
-                .gap(px(12.0))
-                .rounded(px(ui::RADIUS_XL))
-                .border_1()
-                .border_color(cx.theme().border)
-                .child(icons::icon("file-text").text_color(cx.theme().link))
-                .child(
-                    v_flex()
-                        .flex_1()
-                        .min_w_0()
-                        .child(
-                            div()
-                                .truncate()
-                                .text_size(px(14.0))
-                                .child(imported.name.clone()),
-                        )
-                        .child(ui::muted(text::READY, 12.0, cx)),
-                )
-                .child(
-                    ui::icon_button("remove-file", "x", text::REMOVE, 32.0, cx).on_click(
-                        cx.listener(|this, _, _, cx| {
-                            this.imported = None;
-                            this.draw_tiles(cx);
-                            this.draw(cx);
-                        }),
-                    ),
-                )
-                .into_any_element();
+    fn import_part(&self, cx: &mut Context<Self>) -> Div {
+        let reading = self.reading.as_ref().map(|(name, _)| name.clone());
+        let read = self.imported.as_ref().map(|file| file.name.clone());
+        let is_reading = reading.is_some();
+        let report = cx.listener(|_, _, _, cx| cx.emit(CreateEvent::ReportImport));
+        let part = v_flex()
+            .gap(px(12.0))
+            .child(import_box::disclaimer(Box::new(report), cx));
+        if let Some(name) = reading.or(read) {
+            let remove = cx.listener(|this, _, _, cx| {
+                this.imported = None;
+                this.draw_tiles(cx);
+                this.draw(cx);
+            });
+            return part.child(import_box::file(name, is_reading, Box::new(remove), cx));
         }
-        ui::button("browse", Look::Ghost, cx)
-            .w_full()
-            .h(px(140.0))
-            .rounded(px(ui::RADIUS_XL))
-            .border_1()
-            .border_dashed()
-            .border_color(cx.theme().input)
-            .accessibility_label(text::DROP)
-            .child(
-                v_flex()
-                    .items_center()
-                    .gap(px(8.0))
-                    .child(
-                        icons::icon("upload-simple")
-                            .size(px(24.0))
-                            .text_color(cx.theme().muted_foreground),
-                    )
-                    .child(ui::content().child(text::DROP))
-                    .child(ui::muted(text::DROP_HINT, 12.0, cx).font_weight(FontWeight::NORMAL)),
-            )
-            .on_click(cx.listener(|this, _, window, cx| this.browse(window, cx)))
-            .into_any_element()
+        let browse = cx.listener(|this, _, window, cx| this.browse(window, cx));
+        let error = self.error.clone().map(|error| ui::error(error, cx));
+        part.child(
+            v_flex()
+                .gap(px(8.0))
+                .child(import_box::drop_zone(false, Box::new(browse), cx))
+                .children(error),
+        )
     }
 
     pub(super) fn profile_note(&self, cx: &App) -> Div {
@@ -197,10 +167,7 @@ impl CreateSheet {
             .child(Self::heading(text::CONTENT_TITLE, text::CONTENT_HINT, cx))
             .child(v_flex().gap(px(8.0)).children(cards))
             .when(self.start == Start::Import, |this| {
-                this.child(self.drop_zone(cx))
-                    .when_some(self.error.clone(), |this, error| {
-                        this.child(Alert::error("import-error", error).title(copy::import::FAILED))
-                    })
+                this.child(self.import_part(cx))
             })
             .child(self.profile_note(cx))
     }

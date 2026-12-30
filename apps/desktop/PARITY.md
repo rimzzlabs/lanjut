@@ -85,10 +85,10 @@ true: change the row in the commit that changes the behavior.
 | Backup: YAML                                                  | same       |                                                                                                |
 | Import: JSON, with replace or create new                      | same       | Replace takes the header and the sections only.                                                |
 | Import: YAML                                                  | same       |                                                                                                |
-| Import: PDF, with the leftovers                               | missing    |                                                                                                |
+| Import: PDF, with the leftovers                               | same       | A few PDFs can read differently. A toast confirms a copied leftover, not a check mark.         |
 | Paste a résumé                                                | different  | No syntax colors.                                                                              |
 | Paste dialog: a check while typing                            | different  | The same checks. The details of an error have other words.                                     |
-| Import limits and messages                                    | different  | The same limit and messages. The disclaimer and the report link of the web are not there.      |
+| Import limits and messages                                    | same       | The report link opens the feedback page as a bug about Import.                                 |
 | Title and language of an imported résumé                      | same       |                                                                                                |
 | Lists follow another window                                   | different  | They follow when the window comes to the front.                                                |
 | Styling: font, spacing, colors, labels, photo                 | to check   |                                                                                                |

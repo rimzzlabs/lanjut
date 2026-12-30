@@ -120,11 +120,12 @@ pub enum Outcome {
     LimiterUnavailable,
     /// The server found the request wrong. This is a bug in the app.
     Refused { status: u16 },
-    /// An answer that is not in the contract, such as 404.
+    /// An answer that is not in the contract, such as 404, or 405 from a site
+    /// that has no such endpoint yet.
     Unexpected { status: u16 },
     /// The report did not leave this computer.
     NotReached,
-    /// No answer came in time, or the connection broke. The report may have
+    /// No answer came in time, the connection broke, or the server failed. The report may have
     /// arrived, so a press on Send must send the same one.
     NoAnswer,
 }
@@ -262,10 +263,12 @@ fn outcome_of(status: u16, answer: &Value, wait: Option<Duration>) -> Outcome {
         (429, "daily-limit") => Outcome::DailyLimit { wait },
         (429, _) => Outcome::RateLimited { wait },
         (502, "github-error") => Outcome::GithubRefused,
-        (502, _) => Outcome::Unconfirmed,
+        (502, "github-unconfirmed") => Outcome::Unconfirmed,
         (503, "limiter-unavailable") => Outcome::LimiterUnavailable,
-        (503, _) => Outcome::Disabled,
-        (400 | 405 | 413 | 415, _) => Outcome::Refused { status },
+        (503, "feedback-disabled") => Outcome::Disabled,
+        // Something between the app and GitHub broke, so it may be filed.
+        (500.., _) => Outcome::NoAnswer,
+        (405, "method-not-allowed") | (400 | 413 | 415, _) => Outcome::Refused { status },
         _ => Outcome::Unexpected { status },
     }
 }
