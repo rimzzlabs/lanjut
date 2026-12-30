@@ -3,6 +3,7 @@ import sitemap from "@astrojs/sitemap";
 import { stripLocale } from "@lanjut/i18n/routing";
 import { A, F, O, pipe } from "@mobily/ts-belt";
 import tailwindcss from "@tailwindcss/vite";
+import type { AstroIntegration } from "astro";
 import { defineConfig, envField, fontProviders } from "astro/config";
 import type { Plugin } from "vite";
 import { serviceWorker } from "./service-worker/build";
@@ -41,6 +42,24 @@ function appRoutesInDev(): Plugin {
   };
 }
 
+/**
+ * Vite trusts a dependency cache whose hashes match, even when files are
+ * missing from it, and the islands then wait on "504 Outdated Optimize Dep".
+ * Each dev start builds the cache again. `astro dev --force` does not: it
+ * clears the content cache only.
+ */
+function freshDepsInDev(): AstroIntegration {
+  return {
+    name: "lanjut:fresh-deps",
+    hooks: {
+      "astro:config:setup": (setup) => {
+        if (setup.command !== "dev") return;
+        setup.updateConfig({ vite: { optimizeDeps: { force: true } } });
+      },
+    },
+  };
+}
+
 export default defineConfig({
   site: "https://lanjut.org",
   // Pages land where their source sits: template.astro becomes template.html, and id/404.astro the localized id/404.html.
@@ -63,6 +82,7 @@ export default defineConfig({
       babel: { plugins: [["babel-plugin-react-compiler", { target: "19" }]] },
     }),
     serviceWorker(),
+    freshDepsInDev(),
     sitemap({
       filter: (page) => A.includes(INDEXED_PATHS, stripLocale(pathOf(page))),
       i18n: {
