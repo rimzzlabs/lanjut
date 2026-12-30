@@ -4,15 +4,16 @@
 pub mod outside;
 mod review;
 mod send;
+mod sheet;
 mod steps;
 mod words;
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use gpui::{
-    AnyElement, AppContext as _, Bounds, Context, Div, Entity, FocusHandle, FontWeight,
-    InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Render, ScrollHandle,
-    StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div,
+    AnyElement, AppContext as _, Bounds, Context, Div, Entity, EventEmitter, FocusHandle,
+    FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Render,
+    ScrollHandle, StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div,
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
@@ -27,11 +28,9 @@ use lanjut_core::feedback::{
 };
 
 use crate::ui::{self, Look};
-use crate::workspace::{Page, Workspace};
-use crate::{copy, icons, limit, theme};
+use crate::{copy, icons, limit};
+pub use sheet::FeedbackSheet;
 pub use words::Trouble;
-
-const WIDTH: f32 = 672.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Step {
@@ -65,8 +64,15 @@ fn words() -> &'static Words {
     feedback::words(copy::language())
 }
 
+/// The person closes the form with one of its buttons.
+pub struct Closing;
+
+impl EventEmitter<Closing> for FeedbackView {}
+
 pub struct FeedbackView {
     pub form: Form,
+    /// The area that a new report starts with.
+    about: Area,
     pub account: Account,
     pub step: Step,
     pub trouble: Option<Trouble>,
@@ -81,6 +87,8 @@ pub struct FeedbackView {
     /// Where each question was drawn last.
     places: BTreeMap<Field, Bounds<Pixels>>,
     to_reveal: Option<Field>,
+    /// The whole form, which has the focus as it opens.
+    pub focus: FocusHandle,
     heading: FocusHandle,
     scroll: ScrollHandle,
     /// The last report that went out, so a retry is the same one.
@@ -88,6 +96,8 @@ pub struct FeedbackView {
     /// A report that may be filed already. The app never sends it again.
     stopped: Option<Outgoing>,
     sending: Option<Task<()>>,
+    /// The person closed the form while its report was on the way.
+    left: bool,
     _typing: Vec<Subscription>,
 }
 
@@ -101,6 +111,7 @@ impl FeedbackView {
         let language = WordingLanguage::parse(copy::language()).unwrap_or_default();
         let mut view = Self {
             form: Form::new(Kind::Bug, page.area(), language),
+            about: page.area(),
             account: Account::None,
             step: Step::Kind,
             trouble: None,
@@ -112,11 +123,13 @@ impl FeedbackView {
             includes_details: true,
             places: BTreeMap::new(),
             to_reveal: None,
+            focus: cx.focus_handle(),
             heading: cx.focus_handle(),
             scroll: ScrollHandle::new(),
             last: None,
             stopped: None,
             sending: None,
+            left: false,
             _typing: Vec::new(),
         };
         let fields = Kind::ALL.iter().flat_map(|kind| kind.fields());
@@ -231,13 +244,12 @@ impl FeedbackView {
         self.changed(cx);
     }
 
-    pub fn is_sending(&self) -> bool {
-        self.sending.is_some()
+    pub const fn details(&self) -> &Details {
+        &self.details
     }
 
-    fn has_text(&self) -> bool {
-        let mut fields = self.lines.keys().chain(self.areas.keys());
-        fields.any(|field| !self.form.text(*field).trim().is_empty())
+    pub fn is_sending(&self) -> bool {
+        self.sending.is_some()
     }
 
     /// Brings a question into view in the next frame, which knows its place.
@@ -315,7 +327,8 @@ impl FeedbackView {
 
     /// An empty form that keeps the kind and the account.
     pub fn start_again(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.form = Form::new(self.form.kind, self.form.area, WordingLanguage::default());
+        let language = WordingLanguage::parse(copy::language()).unwrap_or_default();
+        self.form = Form::new(self.form.kind, self.about, language);
         for input in self.lines.values() {
             input.update(cx, |input, cx| input.set_value("", window, cx));
         }
@@ -348,6 +361,7 @@ impl FeedbackView {
                     } else {
                         this.border_1()
                             .border_color(if current { blue } else { line })
+                            .when(current, |this| this.text_color(theme.link))
                             .child((at + 1).to_string())
                     }
                 });
@@ -379,8 +393,9 @@ impl FeedbackView {
                     .child(label)
                     .into_any_element()
             };
+            // The button has 4 px of its own on each side.
             h_flex()
-                .gap(px(8.0))
+                .gap(px(4.0))
                 .when(at > 0, |this| {
                     let reached = step <= self.step;
                     this.child(
@@ -396,7 +411,7 @@ impl FeedbackView {
             .id("steps")
             .role(gpui::Role::List)
             .aria_label(words().text("stepsLabel"))
-            .gap(px(8.0))
+            .gap(px(4.0))
             .children(steps.collect::<Vec<_>>())
     }
 
@@ -427,13 +442,14 @@ impl FeedbackView {
         h_flex()
             .w_full()
             .justify_between()
-            .child(div().when(self.step != Step::Kind, |this| {
-                this.child(
-                    ui::labeled("back", Look::Outline, "caret-left", words.text("back"), cx)
-                        .disabled(sending)
-                        .on_click(cx.listener(|this, _, window, cx| this.go_back(window, cx))),
-                )
-            }))
+            .child(if self.step == Step::Kind {
+                ui::plain("cancel", Look::Outline, words.text("cancel"), cx)
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(Closing)))
+            } else {
+                ui::labeled("back", Look::Outline, "caret-left", words.text("back"), cx)
+                    .disabled(sending)
+                    .on_click(cx.listener(|this, _, window, cx| this.go_back(window, cx)))
+            })
             .child(ui::enabled(next, !sending && !stopped))
     }
 
@@ -467,13 +483,9 @@ impl FeedbackView {
     }
 }
 
-/// A column in the middle of the page.
+/// The whole width, with the space of the sheet at the sides.
 fn column() -> Div {
-    div()
-        .w_full()
-        .max_w(px(WIDTH + 64.0))
-        .mx_auto()
-        .px(px(32.0))
+    div().w_full().px(px(24.0))
 }
 
 impl Render for FeedbackView {
@@ -482,7 +494,7 @@ impl Render for FeedbackView {
             return self.sent_page(&sent, cx);
         }
         let words = words();
-        let head = column().flex_none().pt(px(32.0)).pb(px(24.0)).child(
+        let head = column().flex_none().py(px(24.0)).pr(px(56.0)).child(
             v_flex()
                 .gap(px(16.0))
                 .child(ui::heading(
@@ -490,7 +502,7 @@ impl Render for FeedbackView {
                     words.text("description"),
                     cx,
                 ))
-                .child(h_flex().ml(px(-4.0)).child(self.stepper(cx))),
+                .child(h_flex().ml(px(-4.0)).my(px(-6.0)).child(self.stepper(cx))),
         );
         let body = self.body(cx);
         let line = cx.theme().border;
@@ -521,65 +533,8 @@ impl Render for FeedbackView {
                     .w_full()
                     .border_t_1()
                     .border_color(line)
-                    .bg(theme::card(cx))
                     .child(column().py(px(16.0)).child(self.footer(cx))),
             )
             .into_any_element()
-    }
-}
-
-impl Workspace {
-    /// The page that a report is about, and the facts that go with it.
-    fn report_context(&self, cx: &gpui::App) -> (feedback::Page, Details) {
-        let page = match self.page {
-            Page::Library => feedback::Page::Library,
-            Page::Editor if self.shows_letter(cx) => feedback::Page::CoverLetter,
-            Page::Editor => feedback::Page::Editor,
-            Page::Templates => feedback::Page::Templates,
-            Page::Tracker => feedback::Page::Tracker,
-            Page::Feedback => feedback::Page::Other,
-        };
-        let editor = self.editor.as_ref().map(|editor| editor.read(cx).resume());
-        let version = env!("CARGO_PKG_VERSION");
-        (page, Details::of_app(version, page, editor))
-    }
-
-    pub fn show_feedback(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.show_feedback_about(None, window, cx);
-    }
-
-    /// Goes to the feedback page. A known kind and area start a new report at
-    /// its questions. What the person wrote there before stays.
-    pub fn show_feedback_about(
-        &mut self,
-        about: Option<(Kind, Area)>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if self.page == Page::Feedback {
-            return;
-        }
-        self.settle(cx);
-        let (page, details) = self.report_context(cx);
-        let started = self.feedback.clone().filter(|view| {
-            let view = view.read(cx);
-            view.is_sending() || (view.sent.is_none() && view.has_text())
-        });
-        if started.is_none() {
-            let view = cx.new(|cx| FeedbackView::new(page, details, window, cx));
-            if let Some((kind, area)) = about {
-                view.update(cx, |view, cx| {
-                    view.pick_kind(kind, window, cx);
-                    view.form.area = area;
-                    view.step = Step::Details;
-                });
-            }
-            self.feedback = Some(view);
-        }
-        if let Some(view) = &self.feedback {
-            view.read(cx).heading.clone().focus(window, cx);
-        }
-        self.page = Page::Feedback;
-        cx.notify();
     }
 }

@@ -287,14 +287,17 @@ impl Workspace {
         let other = self
             .nav_group(text::OTHER, cx)
             .child(tours::marked(Spot::Replay, self.guide_item(window, cx)))
-            .child(self.nav_item(
-                "nav-feedback",
-                "chat-circle-text",
-                text::FEEDBACK,
-                on(self.page == Page::Feedback),
-                |this, _, window, cx| this.show_feedback(window, cx),
-                cx,
-            ));
+            .child(
+                self.nav_row(
+                    "nav-feedback",
+                    "chat-circle-text",
+                    text::FEEDBACK,
+                    false,
+                    |this, _, window, cx| this.show_feedback(window, cx),
+                    cx,
+                )
+                .track_focus(&self.feedback_sheet.button),
+            );
         v_flex()
             .h_full()
             .w(px(self.sidebar_space(window)))

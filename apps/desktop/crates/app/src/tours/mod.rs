@@ -113,6 +113,7 @@ impl Workspace {
     /// Whether something is over the page.
     fn is_covered(&self, window: &mut Window, cx: &mut App) -> bool {
         self.sheet.is_some()
+            || self.feedback_sheet.open
             || self.settings_open
             || self.profile_open
             || self.asks_which
@@ -218,7 +219,7 @@ impl Workspace {
     /// The button of the sidebar: the tour of this page from its start. A page
     /// without one goes to the library, and that tour starts there.
     pub(crate) fn replay_tour(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if matches!(self.page, Page::Tracker | Page::Feedback) {
+        if self.page == Page::Tracker {
             self.close(window, cx);
         }
         let Some(tour) = self.tour_here(window, cx) else {

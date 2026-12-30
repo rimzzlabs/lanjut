@@ -84,17 +84,18 @@ impl FeedbackView {
             return self.fail(Trouble::Answer(Outcome::Unconfirmed), cx);
         }
         self.trouble = None;
-        self.sending = Some(cx.spawn(async move |this, cx| {
+        self.sending = Some(cx.spawn_in(window, async move |this, cx| {
             let outcome = cx
                 .background_executor()
                 .spawn(async move { client.send(&outgoing) })
                 .await;
-            this.update(cx, |this, cx| this.answered(outcome, cx)).ok();
+            this.update_in(cx, |this, window, cx| this.answered(outcome, window, cx))
+                .ok();
         }));
         cx.notify();
     }
 
-    fn answered(&mut self, outcome: Outcome, cx: &mut Context<Self>) {
+    fn answered(&mut self, outcome: Outcome, window: &mut Window, cx: &mut Context<Self>) {
         self.sending = None;
         match outcome {
             Outcome::Filed { url } => {
@@ -107,7 +108,12 @@ impl FeedbackView {
                     Outcome::Unconfirmed => self.stopped = self.last.clone(),
                     _ => {}
                 }
-                self.fail(Trouble::Answer(outcome), cx);
+                let trouble = Trouble::Answer(outcome);
+                if self.left {
+                    // Nobody sees the form. It says more when it opens again.
+                    toast::show(toast::error(trouble.title()), window, cx);
+                }
+                self.fail(trouble, cx);
             }
         }
     }

@@ -15,7 +15,7 @@ use crate::feedback::{FeedbackView, Sent, Step, Trouble, outside};
 
 const ISSUE: &str = "https://github.com/rimzzlabs/lanjut/issues/7";
 /// What the server answers, one after the other.
-const ANSWERS: [(u16, &str); 6] = [
+const ANSWERS: [(u16, &str); 7] = [
     (404, "<!doctype html>"),
     (429, r#"{"error":"rate-limited"}"#),
     (503, r#"{"error":"feedback-disabled"}"#),
@@ -25,6 +25,7 @@ const ANSWERS: [(u16, &str); 6] = [
         201,
         r#"{"url":"https://github.com/rimzzlabs/lanjut/issues/7"}"#,
     ),
+    (503, r#"{"error":"feedback-disabled"}"#),
 ];
 
 type Bodies = Arc<Mutex<Vec<Value>>>;
@@ -99,8 +100,12 @@ impl Smoke {
         })?;
         self.report(&bodies, &opened, cx).await?;
         self.report_in_browser(&bodies, &opened, cx).await?;
+        self.closed_while_sending(&bodies, cx).await?;
         self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
+            workspace.update(cx, |workspace, cx| {
+                workspace.close_feedback(window, cx);
+                workspace.close(window, cx);
+            });
         })
     }
 
@@ -302,8 +307,50 @@ impl Smoke {
             "the report did not open on GitHub, filled in",
         )?;
         ensure(
-            sent(bodies).len() == ANSWERS.len(),
+            sent(bodies).len() == ANSWERS.len() - 1,
             "a report for GitHub went to the server too",
+        )
+    }
+    /// A report that is on the way when the form closes is not lost: the same
+    /// form opens again, with what became of it.
+    async fn closed_while_sending(&self, bodies: &Bodies, cx: &mut AsyncApp) -> Check {
+        let view = self
+            .update(cx, |workspace, _, cx| workspace.read(cx).feedback.clone())?
+            .ok_or("the feedback form is gone")?;
+        self.update(cx, |workspace, window, cx| {
+            view.update(cx, |view, cx| {
+                view.sent = None;
+                view.pick_account(Account::None, cx);
+                view.go_on(window, cx);
+            });
+            ensure(view.read(cx).is_sending(), "the report did not go out")?;
+            workspace.update(cx, |workspace, cx| workspace.close_feedback(window, cx));
+            Check::Ok(())
+        })??;
+        for _ in 0..200 {
+            if !self.update(cx, |_, _, cx| view.read(cx).is_sending())? {
+                break;
+            }
+            cx.background_executor()
+                .timer(Duration::from_millis(30))
+                .await;
+        }
+        self.draw("feedback-left", cx).await?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.show_feedback(window, cx));
+        })?;
+        self.still(cx).await?;
+        let (same, trouble) = self.update(cx, |workspace, _, cx| {
+            let now = workspace.read(cx).feedback.clone();
+            (now.as_ref() == Some(&view), view.read(cx).trouble.clone())
+        })?;
+        ensure(
+            same && trouble == Some(Trouble::Answer(Outcome::Disabled)),
+            "a form that closed while it sent does not say what happened",
+        )?;
+        ensure(
+            sent(bodies).len() == ANSWERS.len(),
+            "closing the form changed what was sent",
         )
     }
 }

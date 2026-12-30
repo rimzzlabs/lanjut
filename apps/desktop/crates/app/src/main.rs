@@ -8,6 +8,7 @@ mod avatar;
 mod balance;
 mod blocks;
 mod check_box;
+mod chosen;
 mod conflict;
 mod control;
 mod copy;

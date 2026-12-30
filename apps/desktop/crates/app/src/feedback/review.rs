@@ -9,7 +9,7 @@ use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, switch::Switch,
 use lanjut_core::feedback::{Account, Answers, Field, ISSUES_URL, answers, lines_to_text, title};
 
 use super::words::{self as own, Trouble, Way};
-use super::{FeedbackView, Sent, column, outside, words};
+use super::{Closing, FeedbackView, Sent, column, outside, words};
 use crate::notice::Notice;
 use crate::ui::{self, Look};
 use crate::{icons, theme};
@@ -216,6 +216,10 @@ impl FeedbackView {
         buttons.push(
             ui::plain("send-another", Look::Outline, words.text("sendAnother"), cx)
                 .on_click(cx.listener(|this, _, window, cx| this.start_again(window, cx))),
+        );
+        buttons.push(
+            ui::plain("close-feedback", Look::Ghost, words.text("close"), cx)
+                .on_click(cx.listener(|_, _, _, cx| cx.emit(Closing))),
         );
         let cut = *sent == Sent::Browser && self.prefilled().is_some_and(|url| url.is_cut);
         let icon = h_flex()

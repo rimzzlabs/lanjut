@@ -108,7 +108,12 @@ fn knows_the_page_and_the_look_as_the_web_does() {
         resume.template_id = text(look, "templateId").into();
         resume.font = look["font"].as_str().map(String::from);
         resume.language = text(look, "language").into();
-        let details = Details::of_app("2.0.0", Page::Editor, Some(&resume));
+        let details = Details::of_app(
+            "2.0.0",
+            WordingLanguage::English,
+            Page::Editor,
+            Some(&resume),
+        );
         let rows = details.rows();
         for key in ["template", "font", "documentLanguage"] {
             let row = rows.iter().find(|row| row.0.id() == key).unwrap();
@@ -121,7 +126,7 @@ fn knows_the_page_and_the_look_as_the_web_does() {
 fn never_puts_text_of_a_resume_in_the_details() {
     for (name, resume) in resumes() {
         for page in Page::ALL {
-            let details = Details::of_app("2.0.0", *page, Some(&resume));
+            let details = Details::of_app("2.0.0", WordingLanguage::English, *page, Some(&resume));
             let has_look = details.rows().iter().any(|row| row.0 == Detail::Template);
             assert_eq!(has_look, matches!(page, Page::Editor | Page::CoverLetter));
             for (_, value) in details.rows() {

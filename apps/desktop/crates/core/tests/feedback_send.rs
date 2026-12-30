@@ -72,7 +72,7 @@ fn form() -> Form {
 }
 
 fn outgoing() -> Outgoing {
-    let details = Details::of_app("2.0.0", Page::Editor, None);
+    let details = Details::of_app("2.0.0", WordingLanguage::English, Page::Editor, None);
     Outgoing::prepare(None, &form().report().unwrap(), Some(&details)).unwrap()
 }
 
@@ -245,7 +245,7 @@ fn keeps_one_id_for_a_report_and_its_retries() {
         answer(200, "", &json!({ "url": URL }).to_string()),
     ]);
     let client = Client::new(&address).unwrap();
-    let details = Details::of_app("2.0.0", Page::Library, None);
+    let details = Details::of_app("2.0.0", WordingLanguage::English, Page::Library, None);
     let report = form().report().unwrap();
     let first = Outgoing::prepare(None, &report, Some(&details)).unwrap();
     assert_eq!(client.send(&first), Outcome::NoAnswer);

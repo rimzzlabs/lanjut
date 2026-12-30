@@ -166,7 +166,10 @@ impl Smoke {
             }
         }
         self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
+            workspace.update(cx, |workspace, cx| {
+                workspace.close_feedback(window, cx);
+                workspace.close(window, cx);
+            });
         })
     }
 

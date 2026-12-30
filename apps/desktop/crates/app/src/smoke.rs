@@ -40,6 +40,7 @@ mod page_rest;
 mod page_values;
 mod profiles;
 mod reach;
+mod report;
 mod row_press;
 mod rows;
 mod run;
@@ -95,7 +96,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 36] = [
+const PARTS: [&str; 37] = [
     "pages",
     "editor",
     "profiles",
@@ -104,6 +105,7 @@ const PARTS: [&str; 36] = [
     "unsaved",
     "writing",
     "reach",
+    "report",
     "imports",
     "code",
     "locks",
@@ -277,6 +279,7 @@ impl Smoke {
             "profiles" => self.people(cx).await,
             "tracker" => self.applications(cx).await,
             "reach" => self.reach(cx).await,
+            "report" => self.report_sheet(cx).await,
             "imports" => {
                 self.open_sample(cx).await?;
                 self.imports(cx).await

@@ -8,6 +8,7 @@ use gpui_component::{ActiveTheme as _, h_flex, input::Textarea, v_flex};
 use lanjut_core::feedback::{Account, Field, Input, Kind};
 
 use super::{FeedbackView, words};
+use crate::chosen::chosen;
 use crate::menu::{self, Menu};
 use crate::ui::{self, Look};
 use crate::wrong::Framed as _;
@@ -43,7 +44,7 @@ impl FeedbackView {
                 theme.muted_foreground,
             )
         };
-        ui::button(card.id, Look::Link, cx)
+        let button = ui::button(card.id, Look::Link, cx)
             .h_auto()
             .w_full()
             .p(px(12.0))
@@ -51,10 +52,8 @@ impl FeedbackView {
             .rounded(px(ui::RADIUS_XL))
             .border_1()
             .border_color(if on { theme.primary } else { theme.border })
-            .when(on, |this| this.shadow(vec![ui::ring(cx.theme().primary)]))
-            // The ground under it: the ring is a shadow, and would show through.
-            .bg(cx.theme().background)
-            .over(cx.theme().background)
+            .bg(theme::card(cx))
+            .over(theme::card(cx))
             .text_color(cx.theme().foreground)
             .accessibility_label(format!("{}. {}", card.title, card.hint))
             .toggled(on)
@@ -63,13 +62,14 @@ impl FeedbackView {
             .child(
                 ui::content()
                     .w_full()
+                    .items_start()
                     .gap(px(12.0))
                     .child(
                         h_flex()
                             .size(px(40.0))
                             .flex_none()
                             .justify_center()
-                            .rounded(px(ui::RADIUS_MD))
+                            .rounded(px(ui::RADIUS_SM))
                             .border_1()
                             .border_color(line)
                             .bg(fill)
@@ -80,6 +80,7 @@ impl FeedbackView {
                             .flex_1()
                             .min_w_0()
                             .items_start()
+                            .pt(px(2.0))
                             .gap(px(2.0))
                             .child(card.title)
                             .child(
@@ -89,11 +90,15 @@ impl FeedbackView {
                             ),
                     )
                     .when(on, |this| {
-                        this.child(icons::icon("check-bold").text_color(cx.theme().link))
+                        this.child(
+                            icons::icon("check-bold")
+                                .mt(px(4.0))
+                                .text_color(cx.theme().link),
+                        )
                     }),
             )
-            .on_click(cx.listener(move |this, _, window, cx| pick(this, window, cx)))
-            .into_any_element()
+            .on_click(cx.listener(move |this, _, window, cx| pick(this, window, cx)));
+        chosen(button, on, ui::RADIUS_XL, cx).into_any_element()
     }
 
     pub(super) fn kind_step(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -235,7 +240,7 @@ impl FeedbackView {
             .child(place.absolute().inset_0())
             .child(
                 h_flex()
-                    .gap(px(4.0))
+                    .gap(px(2.0))
                     .child(ui::label(label))
                     .when(mark, |this| {
                         this.child(div().text_color(cx.theme().danger).child("*"))

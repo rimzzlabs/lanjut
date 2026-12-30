@@ -20,7 +20,7 @@ use lanjut_core::store::edit_lock::{EditKind, EditLocks};
 
 use crate::create::{CreateEvent, CreateSheet, Start};
 use crate::editor::Editor;
-use crate::feedback::FeedbackView;
+use crate::feedback::{FeedbackSheet, FeedbackView};
 use crate::flight;
 use crate::leave::Leaving;
 use crate::library::{LibraryEvent, LibraryView};
@@ -45,7 +45,6 @@ pub enum Page {
     Editor,
     Templates,
     Tracker,
-    Feedback,
 }
 
 impl Page {
@@ -55,7 +54,6 @@ impl Page {
             Self::Editor => copy::shell::EDITOR,
             Self::Templates => copy::shell::TEMPLATES,
             Self::Tracker => copy::shell::TRACKER,
-            Self::Feedback => copy::shell::FEEDBACK,
         }
     }
 }
@@ -79,6 +77,7 @@ pub struct Workspace {
     pub editor: Option<Entity<Editor>>,
     pub templates: Option<Entity<TemplatesView>>,
     pub feedback: Option<Entity<FeedbackView>>,
+    pub feedback_sheet: FeedbackSheet,
     pub tracker: Option<Entity<TrackerView>>,
     tracker_events: Option<Subscription>,
     pub sheet: Option<Sheet>,
@@ -115,8 +114,6 @@ pub struct Workspace {
     pub(crate) parked: HashMap<String, Session>,
     pub(crate) editor_events: Option<Subscription>,
     sheet_events: Option<Subscription>,
-    /// The create sheet, while the person reports an import from it.
-    waiting_sheet: Option<(Sheet, Option<Subscription>)>,
     pub(crate) locks: EditLocks,
     /// The items whose lock this window has asked for.
     pub(crate) held: Vec<(EditKind, String)>,
@@ -185,6 +182,7 @@ impl Workspace {
             editor: None,
             templates: None,
             feedback: None,
+            feedback_sheet: FeedbackSheet::new(cx),
             tracker: None,
             tracker_events: None,
             sheet: None,
@@ -214,7 +212,6 @@ impl Workspace {
             parked: HashMap::new(),
             editor_events: None,
             sheet_events: None,
-            waiting_sheet: None,
             locks,
             held: Vec::new(),
             changes,
@@ -486,24 +483,12 @@ impl Workspace {
                     });
                 }
                 CreateEvent::ReportImport => {
-                    // The file and the choices wait for the way back.
-                    let events = this.sheet_events.take();
-                    this.waiting_sheet = this.sheet.take().map(|sheet| (sheet, events));
+                    // It opens over this sheet, which stays as it is.
                     this.show_feedback_about(Some((Kind::Bug, Area::Import)), window, cx);
                 }
             }),
         );
         self.show_sheet(Sheet::Create(sheet), window, cx);
-    }
-
-    /// The create sheet shows again after a report about an import.
-    fn bring_sheet_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.sheet.is_none()
-            && let Some((sheet, events)) = self.waiting_sheet.take()
-        {
-            self.sheet_events = events;
-            self.show_sheet(sheet, window, cx);
-        }
     }
 }
 
@@ -530,9 +515,6 @@ impl Render for Workspace {
         crate::glide::wake(window, cx);
         crate::file_drag::wake(window, cx);
         self.follow_tours(window, cx);
-        if self.page != Page::Feedback && self.waiting_sheet.is_some() {
-            cx.defer_in(window, Self::bring_sheet_back);
-        }
         self.step_sidebar(window, cx);
         let room = f32::from(window.viewport_size().width) - self.sidebar_space(window) - 1.0;
         theme::step(window, cx);
@@ -541,7 +523,8 @@ impl Render for Workspace {
         // The page comes in again after another language or another size.
         let drawn = (language, window.scale_factor());
         let words = moving::entrance("language", &drawn, false, window, cx).opacity();
-        let covered = self.sheet.is_some() || self.tours.shown().is_some();
+        let covered =
+            self.sheet.is_some() || self.feedback_sheet.open || self.tours.shown().is_some();
         v_flex()
             .id("workspace")
             .relative()
@@ -585,6 +568,7 @@ impl Render for Workspace {
                     .child(flight::layer()),
             )
             .children(self.sheet_layer(window, cx))
+            .children(self.feedback_layer(window, cx))
             .children(self.tour_layer(window, cx))
             .children(crate::asks::backdrop(window, cx))
             .child(titlebar::layer(window, cx))
