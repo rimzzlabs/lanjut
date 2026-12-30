@@ -272,7 +272,7 @@ impl Smoke {
         let editor = self.editor(cx)?;
         let name = self.shown_name(cx)?;
         let input = self.update(cx, |_, window, cx| {
-            window.clear_notifications(cx);
+            crate::toast::check::clear(window, cx);
             editor.update(cx, |editor, cx| editor.ask_paste(window, cx))
         })?;
         let pasted = lanjut_core::yaml::to_yaml(&lanjut_core::model::sample("en", "Pasted"));
@@ -290,7 +290,7 @@ impl Smoke {
         self.draw("lock-paste", cx).await?;
         self.key("enter", cx).await?;
         self.still(cx).await?;
-        let noted = self.update(cx, |_, window, cx| window.notifications(cx).len())?;
+        let noted = self.update(cx, |_, _, cx| crate::toast::check::count(cx))?;
         let (asks, shown) = (self.asks(cx)?, self.shown_name(cx)?);
         ensure(
             asks && noted == 0 && shown == name,

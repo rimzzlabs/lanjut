@@ -15,7 +15,7 @@ impl Smoke {
         self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |workspace, cx| workspace.open(&id, window, cx));
         })?;
-        self.update(cx, |_, window, cx| window.clear_notifications(cx))?;
+        self.update(cx, |_, window, cx| crate::toast::check::clear(window, cx))?;
         self.draw("editor", cx).await?;
         let editor = self.editor(cx)?;
         self.show_personal(&editor, "form-personal", cx).await?;

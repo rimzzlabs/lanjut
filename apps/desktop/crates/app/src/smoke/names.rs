@@ -256,7 +256,7 @@ impl Smoke {
         self.write("Yours", cx).await?;
         self.name_blurs(cx).await?;
         self.title_is(0, "Yours", cx)?;
-        self.update(cx, |_, window, cx| window.clear_notifications(cx))
+        self.update(cx, |_, window, cx| crate::toast::check::clear(window, cx))
     }
 
     /// A hidden window is never active, so its fields say no goodbye.

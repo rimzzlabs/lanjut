@@ -277,7 +277,7 @@ impl Smoke {
                     library.delete_application(&job, window, cx)
                 });
             });
-            window.clear_notifications(cx);
+            crate::toast::check::clear(window, cx);
         })
     }
 
@@ -333,7 +333,7 @@ impl Smoke {
         self.draw("tracker-deleted", cx).await?;
         self.click(1376.0, 847.0, cx).await?;
         ensure(has(self.stored_jobs()?), "Undo did not bring it back")?;
-        self.update(cx, |_, window, cx| window.clear_notifications(cx))
+        self.update(cx, |_, window, cx| crate::toast::check::clear(window, cx))
     }
 
     /// Another window writes first. The other version stays, and the sheet
@@ -361,7 +361,7 @@ impl Smoke {
             "a save replaced what another window wrote",
         )?;
         self.draw("tracker-conflict", cx).await?;
-        self.update(cx, |_, window, cx| window.clear_notifications(cx))?;
+        self.update(cx, |_, window, cx| crate::toast::check::clear(window, cx))?;
         self.stage_keys(cx).await
     }
 }

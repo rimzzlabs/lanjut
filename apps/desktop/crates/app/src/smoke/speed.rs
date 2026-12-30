@@ -313,6 +313,22 @@ impl Smoke {
             workspace.close(window, cx);
         })
         .await?;
+        self.motion("three toasts", cx, |workspace, window, cx| {
+            for _ in 0..3 {
+                workspace.library.update(cx, |library, cx| {
+                    let resume = library.resumes()[0].clone();
+                    library.delete(&resume, window, cx);
+                });
+            }
+        })
+        .await?;
+        self.gesture("toasts spread", 80, cx, |frame, _, window, cx| {
+            if frame % 20 == 0 {
+                let y = if frame % 40 == 0 { 847.0 } else { 400.0 };
+                window.dispatch_event(moved(at(1200.0, y), false), cx);
+            }
+        })
+        .await?;
         let folder = self.folder.clone();
         self.gesture("start", 300, cx, |frame, _, window, cx| {
             if frame == 0 {
