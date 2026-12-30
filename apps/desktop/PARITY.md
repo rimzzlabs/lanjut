@@ -145,7 +145,7 @@ The smallest window is 900 px wide, so only the web's `lg` (1024) and `xl` (1280
 | Tour of the profiles page                                              | not needed | The app has no such page.                                                                                                                                              |
 | "Guide" in the sidebar starts the tour of the page                     | different  | On the tracker and on the feedback page it goes to the library first, and the tour starts there. The web starts that tour over the tracker, where nothing of it shows. |
 | The words of the tours                                                 | different  | They say device where the web says browser.                                                                                                                            |
-| The arrow from the card to its target, and the moves between two steps | missing    | The card and the light place show at once.                                                                                                                             |
+| The arrow from the card to its target, and the moves between two steps | same       | The light and the card travel as one (`MOTION.md`).                                                                                                                    |
 | Guides, the articles at /guide                                         | not needed | They are pages of the site, as on the web. The web app itself links to none of them.                                                                                   |
 | Feedback flow                                                          | different  | See Frame.                                                                                                                                                             |
 
@@ -165,17 +165,12 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 - A row that is dropped outside its list can hold the tour of the editor back.
   The tour then starts later, and nothing is lost.
 
-## Look and motion, left for later
+## Look, still open
 
-The person judges the look later, so this work stopped here:
+`MOTION.md` lists each page change and interaction with its motion.
 
 - In German, the label "Dokumentsprache" of the Styling tab breaks in the middle
   of the word.
-- Springs: the sidebar mark, the pills, the tab indicator, page enter, moving
-  cards, sheets, and accordions.
-- Smooth steps for a mouse wheel, and scrollbars that fade.
-- An own title bar with snap layouts, no white flash at the start, and a window
-  that remembers its size and place.
 - Checks at 125, 150, and 200 percent scaling. The dotted rules of Kode and the
   dashed ones of Ketik look solid at some sizes.
 - The focus ring can stay on Workspace after a move to Browse Template.

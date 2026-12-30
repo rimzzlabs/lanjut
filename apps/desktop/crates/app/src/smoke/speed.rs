@@ -8,6 +8,8 @@ use gpui::{
 };
 
 use super::*;
+use crate::theme::Choice;
+use crate::tours::steps::Tour;
 
 /// How many résumés the library holds for the test.
 const RESUMES: usize = 24;
@@ -234,6 +236,24 @@ impl Smoke {
                 }
             },
         )
+        .await?;
+        for (name, choice) in [("to dark", Choice::Dark), ("to light", Choice::Light)] {
+            self.motion(name, cx, |workspace, window, cx| {
+                workspace.set_theme(choice, window, cx);
+            })
+            .await?;
+        }
+        self.motion("tour starts", cx, |workspace, window, cx| {
+            workspace.start_tour(Tour::Editor, window, cx);
+        })
+        .await?;
+        self.motion("tour goes on", cx, |workspace, window, cx| {
+            workspace.move_tour(true, window, cx);
+        })
+        .await?;
+        self.motion("tour ends", cx, |workspace, window, cx| {
+            workspace.end_tour(window, cx);
+        })
         .await?;
         self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |workspace, cx| workspace.show_templates(window, cx));

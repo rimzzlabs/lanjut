@@ -28,6 +28,8 @@ never with the text of a résumé. It is not released yet: there is no signed bu
   offers "Edit here".
 - Profiles with their backup, and the job tracker with its keyword match.
 - A light and a dark theme.
+- Its own title bar, a window that remembers its size and place, and motion for each page change
+  (`MOTION.md` lists what moves and what does not yet).
 - Guided tours of the library, the templates, and the editor.
 - The seven languages of the web app, for the interface and for each résumé on its own. The first
   start takes the first language of Windows that the app has. The words come from

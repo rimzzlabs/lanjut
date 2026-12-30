@@ -5,7 +5,10 @@
 use std::cell::Cell;
 use std::time::{Duration, Instant};
 
-use gpui::{App, SpringConfig, SpringState, Window};
+use gpui::{App, ElementId, Pixels, SpringConfig, SpringState, Window, px};
+
+use crate::motion;
+use crate::passage::opacity_of;
 
 /// A frame that came late moves things on by no more than this. The motion
 /// then goes on a little later, and does not jump.
@@ -105,6 +108,71 @@ impl Moving {
         }
         value
     }
+}
+
+/// How a new content comes into a place that keeps its size: another tab, or
+/// another résumé.
+#[derive(Clone, Copy, Debug)]
+pub struct Entrance {
+    share: f32,
+    /// The new content lies after the old one.
+    ahead: bool,
+}
+
+impl Entrance {
+    /// So much is there in the first frame, so that nothing flashes.
+    const START: f32 = 0.55;
+
+    pub const fn share(self) -> f32 {
+        self.share
+    }
+
+    pub fn opacity(self) -> f32 {
+        opacity_of(self.share)
+    }
+
+    /// How far it still has to go, from the side that it comes from.
+    pub fn off(self, full: f32, cx: &App) -> Pixels {
+        let full = if self.ahead { full } else { -full };
+        px(motion::distance(full, self.share, cx).round())
+    }
+}
+
+struct Entering<K> {
+    key: K,
+    share: Moving,
+    ahead: bool,
+}
+
+/// Brings in what `key` names, when it is not what the last frame had there.
+/// While something else carries the eye it is there at once.
+pub fn entrance<K: PartialOrd + Clone + 'static>(
+    id: impl Into<ElementId>,
+    key: &K,
+    at_once: bool,
+    window: &mut Window,
+    cx: &mut App,
+) -> Entrance {
+    let state = window.use_keyed_state(id.into(), cx, |_, _| Entering {
+        key: key.clone(),
+        share: Moving::new(1.0, motion::PAGE, 0.002),
+        ahead: true,
+    });
+    state.update(cx, |state, cx| {
+        if state.key != *key {
+            state.ahead = state.key < *key;
+            state.key = key.clone();
+            state.share = Moving::new(Entrance::START, motion::PAGE, 0.002);
+            state.share.to(1.0);
+        }
+        if at_once {
+            state.share.finish();
+        }
+        Entrance {
+            share: state.share.frame(window, cx),
+            ahead: state.ahead,
+        }
+    })
 }
 
 #[cfg(test)]

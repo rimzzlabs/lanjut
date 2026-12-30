@@ -432,12 +432,15 @@ impl CreateSheet {
                 border: None,
                 shadows: ui::paper_shadows(),
             };
-            let spot = (index == 0).then(|| flight::spot(Place::Draft, skin));
+            let first = index == 0;
+            let spot = first.then(|| flight::spot(Place::Draft, skin));
+            let picture = first.then(|| flight::picture(scene.clone()));
             div()
                 .relative()
                 .w_full()
                 .child(ui::paper(page::page(scene.clone(), cx)))
                 .children(spot)
+                .children(picture)
         });
         let waiting = v_flex()
             .w_full()

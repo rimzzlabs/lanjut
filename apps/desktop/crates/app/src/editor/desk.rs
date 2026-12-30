@@ -226,6 +226,7 @@ impl Editor {
     ) -> impl IntoElement + use<> {
         let edit = self.edit_button(window, cx);
         let busy = crate::flight::is_busy(cx);
+        let redraws = busy || crate::theme::is_turning(cx);
         div()
             .relative()
             .flex_1()
@@ -234,7 +235,7 @@ impl Editor {
             .pt(px(8.0))
             .bg(cx.theme().muted)
             .child(tours::mark(Spot::Preview))
-            .child(if busy {
+            .child(if redraws {
                 self.preview.clone().into_any_element()
             } else {
                 self.preview

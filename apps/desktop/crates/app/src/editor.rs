@@ -55,6 +55,7 @@ use crate::drawer::Layer;
 use crate::edit_lock::{self, Hold};
 use crate::field::Field;
 use crate::limit;
+use crate::moving;
 use crate::preview::Preview;
 use crate::rescue;
 use crate::rich::{RichEvent, RichField};
@@ -575,6 +576,12 @@ impl Render for Editor {
             self.desk(window, cx).into_any_element()
         };
         let body = self.frozen_part(0, body, window, cx);
+        let flies = self.arrival < 1.0;
+        let id = self.resume().id.clone();
+        let other = moving::entrance("other-resume", &id, flies, window, cx).opacity();
+        let mode = moving::entrance("form-or-code", &coding, flies, window, cx);
+        let body = body.opacity(mode.opacity());
+        let panel = panel.map(|panel| panel.opacity(other * mode.opacity()));
         h_flex()
             .size_full()
             .items_start()

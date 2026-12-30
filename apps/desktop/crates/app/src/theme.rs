@@ -6,6 +6,8 @@ use gpui::{App, Global, Hsla, Rgba, Window, WindowAppearance, px};
 use gpui_component::{ActiveTheme as _, Theme, ThemeMode};
 
 use crate::copy;
+use crate::motion;
+use crate::moving::Moving;
 use crate::word::Word;
 
 pub const FONT: &str = "Inter";
@@ -105,6 +107,7 @@ fn gray(lightness: f32) -> Hsla {
     oklch(lightness, 0.0, 0.0)
 }
 
+#[derive(Clone, Copy)]
 struct Palette {
     background: Hsla,
     card: Hsla,
@@ -215,18 +218,108 @@ pub fn load_fonts(cx: &App) {
     cx.text_system().add_fonts(faces).ok();
 }
 
+/// All the colors of the app at one moment.
+#[derive(Clone, Copy)]
+struct Shades {
+    palette: Palette,
+    extra: Extra,
+    primary: Hsla,
+}
+
+/// The colors on their way from one theme to the other.
+struct Turn {
+    from: Shades,
+    now: Shades,
+    to: Shades,
+    share: Moving,
+}
+
+impl Global for Turn {}
+
+fn mixed(from: Hsla, to: Hsla, share: f32) -> Hsla {
+    let (from, to) = (Rgba::from(from), Rgba::from(to));
+    let mix = |from: f32, to: f32| (to - from).mul_add(share, from);
+    // A color that shows nothing takes the hue of the other one.
+    let hue = |at: &Rgba, other: &Rgba| if at.a == 0.0 { *other } else { *at };
+    let (a, b) = (hue(&from, &to), hue(&to, &from));
+    Rgba {
+        r: mix(a.r, b.r),
+        g: mix(a.g, b.g),
+        b: mix(a.b, b.b),
+        a: mix(from.a, to.a),
+    }
+    .into()
+}
+
+impl Shades {
+    fn of(dark: bool) -> Self {
+        let palette = palette(dark);
+        Self {
+            palette,
+            extra: extra_of(dark, &palette),
+            primary: oklch(0.52, if dark { 0.195 } else { 0.2 }, 262.0),
+        }
+    }
+
+    fn between(from: &Self, to: &Self, share: f32) -> Self {
+        let (p, q) = (&from.palette, &to.palette);
+        let (e, f) = (&from.extra, &to.extra);
+        let mix = |from: Hsla, to: Hsla| mixed(from, to, share);
+        Self {
+            palette: Palette {
+                background: mix(p.background, q.background),
+                card: mix(p.card, q.card),
+                foreground: mix(p.foreground, q.foreground),
+                muted: mix(p.muted, q.muted),
+                muted_foreground: mix(p.muted_foreground, q.muted_foreground),
+                accent: mix(p.accent, q.accent),
+                accent_active: mix(p.accent_active, q.accent_active),
+                border: mix(p.border, q.border),
+                input: mix(p.input, q.input),
+                primary_hover: mix(p.primary_hover, q.primary_hover),
+                primary_ink: mix(p.primary_ink, q.primary_ink),
+                danger: mix(p.danger, q.danger),
+            },
+            extra: Extra {
+                dark: if share < 0.5 { e.dark } else { f.dark },
+                sidebar: mix(e.sidebar, f.sidebar),
+                sidebar_hover: mix(e.sidebar_hover, f.sidebar_hover),
+                sidebar_mark: mix(e.sidebar_mark, f.sidebar_mark),
+                primary_top: mix(e.primary_top, f.primary_top),
+                outline: mix(e.outline, f.outline),
+                outline_hover: mix(e.outline_hover, f.outline_hover),
+                outline_border: mix(e.outline_border, f.outline_border),
+                ghost_hover: mix(e.ghost_hover, f.ghost_hover),
+                field: mix(e.field, f.field),
+                strip: mix(e.strip, f.strip),
+            },
+            primary: mix(from.primary, to.primary),
+        }
+    }
+}
+
+/// Goes to a theme. The first one is there at once, and a later one comes in
+/// over the colors that show now.
 pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
     let dark = choice.is_dark(window);
+    let to = Shades::of(dark);
+    let turn = cx.try_global::<Turn>();
+    if turn.is_some_and(|turn| turn.to.extra.dark == dark) {
+        return;
+    }
+    let from = turn.map_or(to, |turn| turn.now);
+    let mut share = Moving::new(0.0, motion::PAGE, 0.004);
+    share.to(1.0);
+    if cx.try_global::<Turn>().is_none() {
+        share.finish();
+    }
     let mode = if dark {
         ThemeMode::Dark
     } else {
         ThemeMode::Light
     };
     Theme::change(mode, Some(window), cx);
-    let p = palette(dark);
-    crate::placement::tint(window, p.background);
-    cx.set_global(extra_of(dark, &p));
-    let primary = oklch(0.52, if dark { 0.195 } else { 0.2 }, 262.0);
+    crate::placement::tint(window, to.palette.background);
     Theme::update(cx, |theme| {
         theme.font_family = FONT.into();
         theme.font_size = px(14.0);
@@ -234,6 +327,47 @@ pub fn apply(choice: Choice, window: &mut Window, cx: &mut App) {
         theme.radius_lg = px(16.0);
         theme.shadow = false;
         theme.scrollbar_mode = gpui_component::scroll::ScrollbarMode::Scrolling;
+    });
+    let now = Shades::between(&from, &to, share.value());
+    show(&now, cx);
+    cx.set_global(Turn {
+        from,
+        now,
+        to,
+        share,
+    });
+    window.refresh();
+}
+
+/// Moves the colors on by one frame. Call it before the frame is drawn.
+pub fn step(window: &Window, cx: &mut App) {
+    let at = cx.background_executor().now();
+    let Some(turn) = cx.try_global::<Turn>() else {
+        return;
+    };
+    if turn.share.rests() {
+        return;
+    }
+    let turn = cx.global_mut::<Turn>();
+    turn.share.step(at);
+    turn.now = Shades::between(&turn.from, &turn.to, turn.share.value());
+    let (now, rests) = (turn.now, turn.share.rests());
+    show(&now, cx);
+    if !rests {
+        crate::moving::ask_frame(window);
+    }
+}
+
+/// Whether every view must be drawn anew, because its colors change.
+pub fn is_turning(cx: &App) -> bool {
+    cx.try_global::<Turn>()
+        .is_some_and(|turn| !turn.share.rests())
+}
+
+fn show(shades: &Shades, cx: &mut App) {
+    let (p, primary) = (&shades.palette, shades.primary);
+    cx.set_global(shades.extra);
+    Theme::update(cx, |theme| {
         let c = &mut theme.colors;
         c.background = p.background;
         c.foreground = p.foreground;

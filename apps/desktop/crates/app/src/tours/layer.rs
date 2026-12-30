@@ -2,15 +2,16 @@
 //! step is about, and the card beside it.
 
 use gpui::{
-    Anchor, AnyElement, Bounds, Context, InteractiveElement as _, IntoElement, KeyDownEvent,
+    AnyElement, Bounds, Context, InteractiveElement as _, IntoElement, KeyDownEvent,
     ParentElement as _, PathBuilder, Pixels, Point, StatefulInteractiveElement as _, Styled as _,
-    Window, anchored, canvas, div, point, prelude::FluentBuilder as _, px,
+    Window, canvas, div, point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{FocusTrapElement as _, h_flex, v_flex};
 
+use super::light::{Goal, Look as LightLook, WIDTH};
 use super::marks::Marks;
-use super::steps::Side;
 use super::words;
+use crate::moving::{self, ask_frame};
 use crate::theme;
 use crate::ui::{self, Look};
 use crate::word::Word::Key;
@@ -18,30 +19,10 @@ use crate::workspace::Workspace;
 
 /// The room between the part and the edge of the hole.
 const PADDING: f32 = 12.0;
-const RADIUS: f32 = 16.0;
-/// The room between the hole and the card.
-const GAP: f32 = 12.0;
-/// What the card keeps from the edge of the window.
-const MARGIN: f32 = 16.0;
-const WIDTH: f32 = 320.0;
-
-/// The corner of the card that `position` names, for a hole.
-fn place(hole: Bounds<Pixels>, side: Side) -> (Anchor, Point<Pixels>) {
-    let gap = px(GAP);
-    let middle = hole.center();
-    match side {
-        Side::Left => (Anchor::RightCenter, point(hole.left() - gap, middle.y)),
-        Side::Right => (Anchor::LeftCenter, point(hole.right() + gap, middle.y)),
-        Side::Top => (Anchor::BottomCenter, point(middle.x, hole.top() - gap)),
-        Side::TopRight => (Anchor::BottomRight, point(hole.right(), hole.top() - gap)),
-        Side::Bottom => (Anchor::TopCenter, point(middle.x, hole.bottom() + gap)),
-        Side::BottomLeft => (Anchor::TopLeft, point(hole.left(), hole.bottom() + gap)),
-        Side::BottomRight => (Anchor::TopRight, point(hole.right(), hole.bottom() + gap)),
-    }
-}
-
+/// The arrow: how far it comes out of the card, and half of its foot.
+const ARROW: (f32, f32) = (11.0, 12.0);
 /// The window without the hole.
-fn shade(hole: Option<Bounds<Pixels>>, color: gpui::Hsla) -> impl IntoElement {
+fn shade(hole: Bounds<Pixels>, radius: f32, color: gpui::Hsla) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |whole, (), window, _| {
@@ -52,8 +33,8 @@ fn shade(hole: Option<Bounds<Pixels>>, color: gpui::Hsla) -> impl IntoElement {
             path.line_to(whole.bottom_right());
             path.line_to(whole.bottom_left());
             path.close();
-            if let Some(hole) = hole {
-                let r = px(RADIUS)
+            if hole.size.width > px(1.0) && hole.size.height > px(1.0) {
+                let r = px(radius)
                     .min(hole.size.width / 2.0)
                     .min(hole.size.height / 2.0);
                 let (left, right) = (hole.left(), hole.right());
@@ -80,35 +61,94 @@ fn shade(hole: Option<Bounds<Pixels>>, color: gpui::Hsla) -> impl IntoElement {
     .size_full()
 }
 
+/// The arrow of the card, under it.
+fn arrow(look: &LightLook, color: gpui::Hsla) -> impl IntoElement + use<> {
+    let (from, (x, y)) = (look.card + look.arrow, look.arrow_to);
+    canvas(
+        |_, _, _| (),
+        move |_, (), window, _| {
+            let at = |ahead: f32, aside: f32| {
+                let off = point(
+                    px(x.mul_add(ahead, -y * aside)),
+                    px(y.mul_add(ahead, x * aside)),
+                );
+                from + off
+            };
+            let mut path = PathBuilder::fill();
+            path.move_to(at(-1.0, -ARROW.1));
+            path.line_to(at(ARROW.0, 0.0));
+            path.line_to(at(-1.0, ARROW.1));
+            path.close();
+            if let Ok(path) = path.build() {
+                window.paint_path(path, color);
+            }
+        },
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_full()
+}
+
 impl Workspace {
-    pub(crate) fn tour_layer(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let (tour, index, step) = self.tours.step()?;
+    pub(crate) fn tour_layer(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
         let size = window.viewport_size();
-        let whole = Bounds::new(Point::default(), size);
-        let hole = step.spot.and_then(|spot| Marks::place(spot, cx));
-        let hole = hole.map(|place| place.dilate(px(PADDING)).intersect(&whole));
-        let (anchor, position) = hole.map_or_else(
-            || {
-                let up = point(size.width / 2.0 - px(WIDTH / 2.0), size.height / 2.0);
-                (Anchor::LeftCenter, up)
-            },
-            |hole| place(hole, step.side),
-        );
+        let goal = self.tours.step().map(|(tour, index, step)| {
+            let whole = Bounds::new(Point::default(), size);
+            let hole = step.spot.and_then(|spot| Marks::place(spot, cx));
+            let hole = hole.map(|place| place.dilate(px(PADDING)).intersect(&whole));
+            Goal {
+                tour,
+                index,
+                step,
+                hole,
+            }
+        });
+        let shows = goal.is_some();
+        if !shows && self.tours.light.is_out() {
+            return None;
+        }
+        let (now, still) = (cx.background_executor().now(), cx.reduce_motion());
+        let look = self.tours.light.step(goal, size, still, now);
+        if look.moves {
+            ask_frame(window);
+        }
+        let (tour, index, step) = self.tours.light.last?;
+        let words = moving::entrance("tour-step", &index, false, window, cx).opacity();
         let color = if theme::extra(cx).dark {
             gpui::white().opacity(0.15)
         } else {
             gpui::black().opacity(0.2)
         };
+        let color = color.opacity(look.shade);
         let last = index + 1 == tour.steps().len();
-        let card = ui::popover(cx)
-            .id("tour-card")
-            .role(gpui::Role::Dialog)
-            .aria_label(words::title(tour, step.id))
+        let measured = self.tours.light.measured.clone();
+        let content = div()
+            .relative()
             .w(px(WIDTH))
             .p(px(16.0))
-            .occlude()
+            .child(
+                canvas(
+                    move |bounds, window, cx| {
+                        let height = f32::from(bounds.size.height);
+                        if measured.replace(Some(height)) != Some(height) {
+                            window.defer(cx, |window, _| window.refresh());
+                        }
+                    },
+                    |_, (), _, _| {},
+                )
+                .absolute()
+                .top_0()
+                .left_0()
+                .size_full(),
+            )
             .child(
                 v_flex()
+                    .opacity(words)
                     .gap(px(6.0))
                     .child(ui::label(words::title(tour, step.id)))
                     .child(ui::muted(words::content(tour, step.id), 14.0, cx).whitespace_normal()),
@@ -117,11 +157,11 @@ impl Workspace {
                 h_flex()
                     .pt(px(16.0))
                     .gap(px(6.0))
-                    .child(ui::muted(
+                    .child(div().opacity(words).child(ui::muted(
                         format!("{} / {}", index + 1, tour.steps().len()),
                         12.0,
                         cx,
-                    ))
+                    )))
                     .child(div().flex_1())
                     .when(!last, |this| {
                         this.child(
@@ -166,6 +206,35 @@ impl Workspace {
                         ),
                     ),
             );
+        // Its height follows the words, which lie in it as they are.
+        let card = ui::popover(cx)
+            .id("tour-card")
+            .role(gpui::Role::Dialog)
+            .aria_label(words::title(tour, step.id))
+            .absolute()
+            .left(look.card.x)
+            .top(look.card.y)
+            .w(px(WIDTH))
+            .when_some(look.height, |this, height| this.h(px(height)))
+            .when(shows, |this| this.occlude())
+            .child(content.flex_none());
+        let card = div()
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+            .opacity(look.card_shown * if still { words } else { 1.0 })
+            .when(look.arrow_shown > 0.0, |this| {
+                let color = theme::card(cx).opacity(look.arrow_shown);
+                this.child(arrow(&look, color))
+            })
+            .child(card);
+        let whole = div().absolute().top_0().left_0().size_full();
+        let shade = shade(look.hole, look.radius, color);
+        if !shows {
+            // The page answers at once, while the tour goes.
+            return Some(whole.child(shade).child(card).into_any_element());
+        }
         let layer = div()
             .size_full()
             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
@@ -177,24 +246,9 @@ impl Workspace {
                     _ => {}
                 }
             }))
-            .child(shade(hole, color))
-            .child(
-                anchored()
-                    .anchor(anchor)
-                    .position(position)
-                    .snap_to_window_with_margin(px(MARGIN))
-                    .child(card),
-            )
+            .child(shade)
+            .child(card)
             .focus_trap("tour", &self.tours.focus);
-        Some(
-            div()
-                .absolute()
-                .top_0()
-                .left_0()
-                .size_full()
-                .occlude()
-                .child(layer)
-                .into_any_element(),
-        )
+        Some(whole.occlude().child(layer).into_any_element())
     }
 }

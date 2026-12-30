@@ -32,7 +32,7 @@ use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
 use crate::tracker::{self, ApplicationSheet, TrackerEvent, TrackerView};
 use crate::word::Word;
-use crate::{copy, files, motion, placement, titlebar};
+use crate::{copy, files, motion, moving, placement, titlebar};
 
 const SIDEBAR: &str = "sidebarWidth";
 const PLACE_REST: std::time::Duration = std::time::Duration::from_millis(400);
@@ -510,7 +510,10 @@ impl Render for Workspace {
             cx.defer_in(window, Self::bring_sheet_back);
         }
         let room = f32::from(window.viewport_size().width) - self.sidebar_space(window) - 1.0;
+        theme::step(window, cx);
         let pages = self.pages(room, window, cx);
+        let language = lanjut_core::words::language();
+        let words = moving::entrance("language", &language, false, window, cx).opacity();
         let covered = self.sheet.is_some() || self.tours.shown().is_some();
         h_flex()
             .id("workspace")
@@ -535,13 +538,20 @@ impl Render for Workspace {
                         }),
                     )
             })
-            .child(self.sidebar(window, cx))
+            .child(
+                div()
+                    .h_full()
+                    .flex_none()
+                    .opacity(words)
+                    .child(self.sidebar(window, cx)),
+            )
             .child(self.sidebar_edge(cx))
             .child(
                 v_flex()
                     .flex_1()
                     .min_w_0()
                     .h_full()
+                    .opacity(words)
                     .child(self.navbar(cx))
                     .child(pages),
             )

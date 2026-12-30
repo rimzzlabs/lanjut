@@ -30,7 +30,7 @@ use crate::shell::BAR;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
-use crate::{icons, problems, when};
+use crate::{icons, motion, moving, problems, when};
 
 const GAP: f32 = 24.0;
 /// The height of the name, the facts, and the readiness under a page.
@@ -458,7 +458,16 @@ impl Render for LibraryView {
             v_flex()
                 .gap(px(GAP))
                 .child(self.toolbar(cx))
-                .child(self.collection(&resumes, window, cx))
+                .child({
+                    let view = moving::entrance("grid-or-list", &self.list, false, window, cx);
+                    let off = motion::distance(8.0, view.share(), cx);
+                    let items = self.collection(&resumes, window, cx);
+                    div()
+                        .relative()
+                        .top(px(off.round()))
+                        .opacity(view.opacity())
+                        .child(items)
+                })
                 .into_any_element()
         };
         let content = v_flex()

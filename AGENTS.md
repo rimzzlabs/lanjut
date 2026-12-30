@@ -184,6 +184,7 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
 - The copy of the interface is in `crates/app/src/copy.rs` and `crates/app/src/copy/`. A `Word` is a `Key` of the web messages, which `crates/core/build.rs` puts in the app, or an `Own` text that only this app has, in English. A test checks each key and each value of a message against `packages/i18n/messages`.
 - A stored value never comes from the language of the interface. Only the title and the language of a new or an imported résumé do, as on the web. The `words` part of the smoke test does the same edits in each language and compares the documents.
 - The window looks and works like the web app. A change to a web screen must reach the same screen here.
+- All motion uses the named springs of `crates/app/src/motion.rs`, through `Moving`, `Passage`, `Mark`, and `entrance`. A screen never holds a duration of its own. `MOTION.md` lists each page change and interaction with its motion. Keep it true.
 - `lanjut.exe --smoke-test` drives the real window, hidden and without focus, in a temporary data folder. Extend it with each new flow.
 
 ## Releases

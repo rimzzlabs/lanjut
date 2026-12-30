@@ -1,0 +1,84 @@
+# Motion
+
+Each page change and each interaction of the desktop app, and how it moves. A
+row says "done" only when frame pictures of the hidden window were looked at.
+
+## Rules
+
+- All motion runs on the named springs of `crates/app/src/motion.rs`: `MARK`
+  (520/42) and `PILL` (500/40) from the web app, `PAGE`, `PAPER`, and `ENTRANCE`.
+  A screen never has a duration of its own.
+- `Moving` (`moving.rs`) holds a value that keeps its place and its speed when its
+  target changes, so each motion turns around in the middle.
+- A click, a key, and the wheel work at once, also during a motion.
+- With reduced motion, things fade and do not travel.
+- Nothing draws at rest. The smoke test waits until no more frames are asked for,
+  and fails when that never happens.
+
+## The window
+
+| What                  | Motion                                                        | State |
+| --------------------- | ------------------------------------------------------------- | ----- |
+| Start                 | The mark comes in, then travels to its place in the sidebar   | done  |
+| Start that fails      | The mark moves up, and the reason and the two buttons come in | done  |
+| Click or key at start | Goes to the end at once                                       | done  |
+| Light and dark        | All colors go over to the other theme                         | done  |
+| Language              | The new words fade in                                         | done  |
+| Mouse wheel           | Steps glide, add up, and turn around. A touchpad stays direct | done  |
+| Scrollbars            | They fade out at rest                                         | to do |
+| Sidebar mark          | Slides to the new page                                        | done  |
+| Sidebar fold          | The width goes to the new size                                | to do |
+
+## Pages
+
+| What                              | Motion                                                      | State |
+| --------------------------------- | ----------------------------------------------------------- | ----- |
+| Between pages of the sidebar      | The old page leaves and the new one comes, in sidebar order | done  |
+| Grid card to editor, and back     | The page of the card becomes the page on the desk           | done  |
+| List row to editor, and back      | The same, from the small page of the row                    | done  |
+| Card out of view, on the way back | The library first scrolls to the card, at once              | done  |
+| Card that is gone                 | The page change without the sheet                           | done  |
+| Create sheet to the new résumé    | The page of the sheet becomes the page on the desk          | done  |
+| Template tile to preview and back | The page of the tile becomes the first page of the preview  | done  |
+| Another résumé tab                | The new pages and the panel fade in                         | done  |
+| Tab opens, closes, or moves       | Makes room, closes the gap                                  | to do |
+| Panel tabs                        | The line slides, and the content comes from its side        | done  |
+| Form and Code                     | The pill slides, and the new view fades in                  | done  |
+| Grid and list                     | The new view fades in and rises                             | done  |
+
+## The tour
+
+| What                | Motion                                                            | State |
+| ------------------- | ----------------------------------------------------------------- | ----- |
+| Start               | The light closes in from the whole window, then the card comes in | done  |
+| Next and back       | Light, card, and arrow travel as one, and the words fade over     | done  |
+| Fast presses        | Turn to the newest step from where the light is                   | done  |
+| Step on another tab | The light waits for the layout, then goes to the final place      | done  |
+| End                 | The light opens to the whole window, and the page works at once   | done  |
+| Resize              | The light follows at once                                         | done  |
+| Target out of view  | The page jumps to its top, and does not scroll                    | to do |
+
+## Interactions
+
+| What                                         | Motion                              | State |
+| -------------------------------------------- | ----------------------------------- | ----- |
+| Segmented pills, tracker tabs, stage stepper | The mark slides                     | done  |
+| Menus and popovers                           | Fade and a short slide in; none out | to do |
+| Dialogs, sheets, and drawers                 | A short fade in; none out           | to do |
+| Hover, press, and release                    | Changes at once                     | to do |
+| Switches, checkboxes, and sliders            | Changes at once                     | to do |
+| Toasts                                       | As the component library moves them | to do |
+| Tooltips                                     | Shows at once                       | to do |
+| Accordions of the sections                   | Opens at once                       | to do |
+| Cards and rows that come, go, or move        | Changes at once                     | to do |
+| Save state, validation, empty states         | Changes at once                     | to do |
+| Progress of import and export                | A spinner                           | to do |
+
+## What GPUI cannot do here
+
+- An element has no scale. The library fades behind a page that flies and does
+  not shrink back.
+- A page in flight is a picture, and its letters have gray edges. The letters of
+  the real page have the colored edges of ClearType. The picture therefore fades
+  from the page at the end, for about 60 ms.
+- The web has no zoom of the desk, so there is none to move.

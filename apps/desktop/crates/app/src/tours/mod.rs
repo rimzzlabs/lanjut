@@ -4,6 +4,7 @@
 //! click and no key.
 
 mod layer;
+mod light;
 mod marks;
 pub mod steps;
 pub mod words;
@@ -46,6 +47,7 @@ pub struct Tours {
     pub(crate) focus: FocusHandle,
     primary: FocusHandle,
     before: Option<FocusHandle>,
+    light: light::Light,
     /// Starts tours in a window that is not in front too, for the smoke test.
     pub(crate) unseen_window: bool,
 }
@@ -69,6 +71,7 @@ impl Tours {
             focus: cx.focus_handle(),
             primary: cx.focus_handle(),
             before: None,
+            light: light::Light::default(),
             unseen_window: false,
         }
     }

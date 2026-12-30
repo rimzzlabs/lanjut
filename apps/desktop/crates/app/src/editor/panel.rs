@@ -14,8 +14,8 @@ use super::Editor;
 use crate::copy::editor as text;
 use crate::mark::{At, Mark, Shape};
 use crate::tours::{self, steps::Spot};
-use crate::ui;
 use crate::word::Word;
+use crate::{moving, ui};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tab {
@@ -183,6 +183,7 @@ impl Editor {
             Tab::Styling => self.styling_tab(window, cx).into_any_element(),
             Tab::Document => self.document_tab(window, cx).into_any_element(),
         };
+        let tab = moving::entrance("panel-tab", &(self.tab as usize), false, window, cx);
         v_flex()
             .w(px(self.panel_width(window) - 1.0))
             .h_full()
@@ -200,7 +201,13 @@ impl Editor {
                             .size_full()
                             .overflow_y_scroll()
                             .track_scroll(&self.panel_scroll)
-                            .child(body),
+                            .child(
+                                div()
+                                    .relative()
+                                    .left(tab.off(12.0, cx))
+                                    .opacity(tab.opacity())
+                                    .child(body),
+                            ),
                     )
                     .scrollbar(&self.panel_scroll, ScrollbarAxis::Vertical)
                     .child(tours::mark(Spot::Panel)),

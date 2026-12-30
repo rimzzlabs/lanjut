@@ -47,6 +47,9 @@ struct Spot {
     /// What cuts the sheet off there.
     view: Bounds<Pixels>,
     skin: Rc<Skin>,
+    /// It belongs to a sheet that is gone, so the page leaves from here, and
+    /// not from the place that has the name now.
+    lent: bool,
 }
 
 struct Flight {
@@ -89,7 +92,13 @@ pub fn spot(place: Place, skin: Skin) -> impl IntoElement {
     canvas(
         move |bounds, window, cx| {
             let view = window.content_mask().bounds;
-            let spot = Spot { bounds, view, skin };
+            let lent = false;
+            let spot = Spot {
+                bounds,
+                view,
+                skin,
+                lent,
+            };
             cx.default_global::<Flights>().spots.insert(place, spot);
         },
         |_, (), _, _| {},
@@ -98,6 +107,23 @@ pub fn spot(place: Place, skin: Skin) -> impl IntoElement {
     .top_0()
     .left_0()
     .size_full()
+}
+
+/// Has a picture of a page at hand that is drawn as text, so that the sheet can
+/// leave in the first frame.
+pub fn picture(scene: Arc<Scene>) -> impl IntoElement {
+    canvas(
+        move |bounds, window, cx| {
+            let wide = (f32::from(bounds.size.width) * window.scale_factor()).round() as u32;
+            sheet::prepare(&scene, wide, window.current_view(), cx);
+            sheet::nearest(&scene, wide, cx);
+        },
+        |_, (), _, _| {},
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .w_full()
 }
 
 /// Forgets the places of a page that marks them again in this frame.
@@ -129,7 +155,7 @@ pub fn is_away(place: &Place, cx: &App) -> bool {
 pub fn hand_over(from: &Place, to: Place, cx: &mut App) {
     let spots = &mut cx.default_global::<Flights>().spots;
     if let Some(spot) = spots.remove(from) {
-        spots.insert(to, spot);
+        spots.insert(to, Spot { lent: true, ..spot });
     }
 }
 
@@ -161,6 +187,9 @@ pub fn turn(home: &Place, to_desk: bool, cx: &mut App) -> bool {
     let Some(flight) = flying.find(|flight| flight.home == *home) else {
         return false;
     };
+    if !to_desk && flight.is_lent() {
+        return false;
+    }
     flight.way.to(if to_desk { 1.0 } else { 0.0 });
     flight.landing = None;
     flight.waited = 0;
@@ -268,6 +297,10 @@ struct Pose {
 }
 
 impl Flight {
+    fn is_lent(&self) -> bool {
+        self.home_spot.as_ref().is_some_and(|spot| spot.lent)
+    }
+
     fn goal(&self) -> &Place {
         if self.way.target() > 0.5 {
             &self.desk
@@ -484,7 +517,9 @@ fn see(index: usize, cx: &mut App) -> Option<Rc<Pose>> {
     let flight = flying.get_mut(index)?;
     let home = spots.get(&flight.home).cloned();
     let desk = spots.get(&flight.desk).cloned();
-    flight.home_spot = home.or_else(|| flight.home_spot.take());
+    if !flight.is_lent() {
+        flight.home_spot = home.or_else(|| flight.home_spot.take());
+    }
     flight.desk_spot = desk.or_else(|| flight.desk_spot.take());
     flight.pose().map(Rc::new)
 }

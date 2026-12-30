@@ -26,7 +26,7 @@ use lanjut_core::templates::Template;
 use crate::editor::Editor;
 use crate::editor::page_text::words;
 use crate::flight::{self, Place, Skin};
-use crate::{copy, faces, page, ui};
+use crate::{copy, faces, moving, page, ui};
 
 /// What the pages show next.
 pub struct Request {
@@ -332,6 +332,10 @@ impl Render for Preview {
         flight::forget(|place| matches!(place, Place::Desk(_)), cx);
         let editor = self.editor.as_ref().and_then(WeakEntity::upgrade);
         let editor = editor.filter(|editor| editor.read(cx).edits_page());
+        // Another résumé comes in as soon as its pages are there.
+        let id = self.drawn.resume.id.clone();
+        let busy = flight::is_busy(cx);
+        let shown = moving::entrance("pages", &id, busy, window, cx).opacity();
         let count = self.drawn.pages.len();
         let drawn = (&self.drawn.pages, self.drawn.texts.clone());
         let layers = editor.as_ref().map(|editor| {
@@ -353,6 +357,7 @@ impl Render for Preview {
         let column = v_flex()
             .w_full()
             .gap(px(23.0))
+            .opacity(shown)
             .children(notice)
             .child(sheets_under(
                 drawn.0,
