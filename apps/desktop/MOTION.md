@@ -80,12 +80,15 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | Menus and popovers                           | A short fade and slide in, a short fade out                                                                                               | to do |
 | Sheets from the right                        | `PAPER`, a short way and a fade, with the backdrop; turns around in the middle                                                            | done  |
 | Drawers from below                           | `PAPER`, the full height, with the backdrop; a drag pulls one down and a throw closes it                                                  | done  |
-| Dialogs                                      | In the middle of the window. A short fade and slide in, and back out, as the component library moves them                                 | done  |
+| Dialogs                                      | The component library moves them by a few pixels, which nobody sees                                                                       | to do |
 | Hover, press, and release                    | Buttons, rows, tabs, and cards: the color fades. A press moves a button 1 px down                                                         | done  |
 | Switches, checkboxes, and sliders            | A switch slides and a check fades, as the component library moves them. The ring of a slider grows out of its thumb, and its number fades | done  |
 | Side panel that shows an entry or a check    | The panel glides to it                                                                                                                    | done  |
-| Toasts                                       | Slide in and fade out, as the component library moves them                                                                                | done  |
-| Tooltips                                     | Fade in and rise by 4 px, as the component library moves them                                                                             | done  |
+| Edges of the sidebar and the side panel      | They stay under the pointer while the button is down, and Escape takes them back                                                          | done  |
+| Path in the page bar                         | The color of the text fades, with no ground                                                                                               | done  |
+| Grip of a section                            | It shows with the pointer on the row, and a ground fades in under it                                                                      | done  |
+| Toasts                                       | Slide in and fade out, as the component library moves them                                                                                | to do |
+| Tooltips                                     | Fade in and rise by 4 px, as the component library moves them                                                                             | to do |
 | Accordions of the sections                   | The height opens and closes, the caret turns, and it turns around in the middle                                                           | done  |
 | Cards and rows that come, go, or move        | Library, job tracker, and dragged sections: they glide to their places, and new ones fade in. One that goes, goes at once                 | done  |
 | Save state, validation, empty states         | Changes at once                                                                                                                           | to do |

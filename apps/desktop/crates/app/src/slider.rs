@@ -229,6 +229,11 @@ fn hold(
         })
         .on_drag_move(move |event: &DragMoveEvent<Thumb>, window, cx| {
             if event.drag(cx).0 == id {
+                if event.event.pressed_button != Some(MouseButton::Left) {
+                    // The release went to another window.
+                    cx.stop_active_drag(window);
+                    return;
+                }
                 let x = f32::from(event.event.position.x - event.bounds.left());
                 dragged(x - held.grab.get(), event.bounds.size.width, window, cx);
             }

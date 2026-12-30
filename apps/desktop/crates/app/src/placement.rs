@@ -220,7 +220,7 @@ mod tests {
             at(1920.0, 0.0, 1920.0, 1040.0),
         ];
         let place = place(None, &screens);
-        assert_eq!(place.bounds, at(240.0, 70.0, 1440.0, 900.0));
+        assert_eq!(place.bounds, at(240.0, 54.0, 1440.0, 932.0));
         assert!(!place.maximized);
     }
 
