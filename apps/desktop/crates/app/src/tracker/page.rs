@@ -6,8 +6,6 @@ use gpui::{
     Styled as _, Subscription, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _,
-    alert::Alert,
     h_flex,
     input::{InputEvent, InputState},
     scroll::{ScrollableElement as _, ScrollbarAxis},
@@ -23,6 +21,7 @@ use crate::library::{LibraryView, shown_title};
 use crate::library_view::padding;
 use crate::menu::{self, Menu, Row};
 use crate::moving;
+use crate::notice::Notice;
 use crate::settle::places;
 use crate::ui::{self, Look};
 
@@ -221,22 +220,12 @@ fn nothing(cx: &App) -> gpui::Div {
     v_flex()
         .py(px(80.0))
         .items_center()
+        .child(ui::empty_mark("kanban", cx))
+        .child(ui::title(text::EMPTY, 24.0).mt(px(16.0)))
         .child(
-            div()
-                .size(px(40.0))
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(ui::RADIUS_LG))
-                .bg(cx.theme().muted)
-                .child(ui::plain_icon("kanban", cx).size(px(24.0))),
-        )
-        .child(ui::brand(text::EMPTY, 24.0).mt(px(16.0)))
-        .child(
-            ui::muted(text::EMPTY_BODY, 14.0, cx)
+            ui::empty_body(text::EMPTY_BODY, cx)
                 .mt(px(8.0))
-                .max_w(px(448.0))
-                .text_center(),
+                .max_w(px(448.0)),
         )
 }
 
@@ -252,7 +241,7 @@ impl Render for TrackerView {
             .gap(px(24.0))
             .child(self.toolbar(cx))
             .when(unknown > 0, |this| {
-                this.child(Alert::warning("unknown-stage", text::unknown(unknown)))
+                this.child(Notice::warning("unknown-stage", text::unknown(unknown)))
             })
             .map(|this| {
                 if is_empty {

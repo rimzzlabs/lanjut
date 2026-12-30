@@ -14,13 +14,18 @@ pub const FONT: &str = "Inter";
 /// Inter has no Chinese signs. Left alone, Windows takes each sign from another
 /// font, so one word has two weights.
 const CHINESE: &str = "Microsoft YaHei UI";
-/// The face of the wordmark and the titles.
+/// The face of the wordmark.
 pub const BRAND: &str = "Plus Jakarta Sans";
+/// The same letters, closer together, for the titles. GPUI has no letter
+/// spacing (`scripts/build-interface-fonts.py`).
+pub const TITLE: &str = "Lanjut Title";
 /// The faces of the interface that no résumé uses. Inter Medium loads with the
 /// rest of Inter, because the text system keeps the faces that it finds first.
-pub const INTERFACE_FACES: [&[u8]; 2] = [
+pub const INTERFACE_FACES: [&[u8]; 4] = [
     include_bytes!("../assets/fonts/Inter-Medium.ttf"),
     include_bytes!("../assets/fonts/PlusJakartaSans-Bold.ttf"),
+    include_bytes!("../assets/fonts/LanjutTitle-Bold.ttf"),
+    include_bytes!("../assets/fonts/LanjutTitle-ExtraBold.ttf"),
 ];
 /// The key in the settings file.
 pub const SETTING: &str = "theme";
@@ -265,20 +270,23 @@ impl Shades {
         let (p, q) = (&from.palette, &to.palette);
         let (e, f) = (&from.extra, &to.extra);
         let mix = |from: Hsla, to: Hsla| mixed(from, to, share);
+        // Words and ground would meet at the same gray. The words therefore
+        // keep their color until the ground is half way, and change there.
+        let ink = |from: Hsla, to: Hsla| if share < 0.5 { from } else { to };
         Self {
             palette: Palette {
                 background: mix(p.background, q.background),
                 card: mix(p.card, q.card),
-                foreground: mix(p.foreground, q.foreground),
+                foreground: ink(p.foreground, q.foreground),
                 muted: mix(p.muted, q.muted),
-                muted_foreground: mix(p.muted_foreground, q.muted_foreground),
+                muted_foreground: ink(p.muted_foreground, q.muted_foreground),
                 accent: mix(p.accent, q.accent),
                 accent_active: mix(p.accent_active, q.accent_active),
                 border: mix(p.border, q.border),
                 input: mix(p.input, q.input),
                 primary_hover: mix(p.primary_hover, q.primary_hover),
-                primary_ink: mix(p.primary_ink, q.primary_ink),
-                danger: mix(p.danger, q.danger),
+                primary_ink: ink(p.primary_ink, q.primary_ink),
+                danger: ink(p.danger, q.danger),
             },
             extra: Extra {
                 dark: if share < 0.5 { e.dark } else { f.dark },
@@ -425,11 +433,6 @@ pub fn hex(color: &str) -> Hsla {
     gpui::rgb(u32::from_be_bytes([0, r, g, b])).into()
 }
 
-/// The brand blue, the same in both themes.
-pub fn accent() -> Hsla {
-    oklch(0.52, 0.2, 262.0)
-}
-
 /// The surface of cards, menus and dialogs.
 pub fn card(cx: &App) -> Hsla {
     cx.theme().group_box
@@ -447,6 +450,39 @@ mod tests {
         };
         assert_eq!(hex(oklch(0.52, 0.2, 262.0)), [0x1f, 0x5e, 0xd9]);
         assert_eq!(hex(gray(1.0)), [255, 255, 255]);
+    }
+
+    fn light_of(color: Hsla) -> f32 {
+        let color = Rgba::from(color);
+        let part = |part: f32| {
+            if part <= 0.040_45 {
+                part / 12.92
+            } else {
+                ((part + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        part(color.b).mul_add(
+            0.0722,
+            part(color.r).mul_add(0.2126, part(color.g) * 0.7152),
+        )
+    }
+
+    fn contrast(a: Hsla, b: Hsla) -> f32 {
+        let (a, b) = (light_of(a) + 0.05, light_of(b) + 0.05);
+        (a / b).max(b / a)
+    }
+
+    #[test]
+    fn words_stay_readable_while_the_theme_changes() {
+        let (light, dark) = (Shades::of(false), Shades::of(true));
+        for (from, to) in [(light, dark), (dark, light)] {
+            for step in 0_u8..=100 {
+                let share = f32::from(step) / 100.0;
+                let now = Shades::between(&from, &to, share).palette;
+                let least = contrast(now.foreground, now.background);
+                assert!(least > 3.0, "{least} at {share}");
+            }
+        }
     }
 
     #[test]

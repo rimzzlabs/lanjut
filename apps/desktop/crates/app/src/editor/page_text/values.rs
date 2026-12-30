@@ -252,7 +252,7 @@ impl Editor {
             return self.on_date_key(event, window, cx);
         }
         cx.stop_propagation();
-        cx.notify();
+        self.repaint(cx);
     }
 
     pub(super) fn list_of_dates(&self, address: &Address, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -297,7 +297,7 @@ impl Editor {
                 {
                     value.at_present = true;
                     open.at = None;
-                    cx.notify();
+                    this.repaint(cx);
                 }
             }))
             .on_click(cx.listener(|this, _, window, cx| this.toggle_present(window, cx)));
@@ -398,7 +398,7 @@ impl Editor {
         {
             self.left_links.insert(id.clone());
             self.focus.focus(window, cx);
-            cx.notify();
+            self.repaint(cx);
         } else {
             self.close_value(window, cx);
         }

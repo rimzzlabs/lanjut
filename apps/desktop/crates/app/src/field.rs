@@ -101,6 +101,15 @@ impl Field {
         }
     }
 
+    /// Whether the résumé still has what the field belongs to.
+    pub fn is_in(&self, resume: &Resume) -> bool {
+        match self {
+            Self::Header(_) | Self::ContactLabel(_) | Self::Color(_) => true,
+            Self::LinkUrl(id) => link_of(resume, id).is_some(),
+            Self::Entry { section, entry, .. } => entry_of(resume, section, entry).is_some(),
+        }
+    }
+
     /// The document of a rich text field.
     pub fn doc<'a>(&self, resume: &'a Resume) -> Option<&'a Value> {
         let Self::Entry {
@@ -155,13 +164,17 @@ impl Field {
     /// Whether `text` stands for what the résumé holds. Markdown has more than
     /// one way to write the same text, and the person's own way stays.
     pub fn agrees(&self, resume: &Resume, text: &str) -> bool {
+        let stored = self.read(resume);
+        if stored.as_deref() == Some(text) {
+            return true;
+        }
         // The field shows the number as it is stored.
         if matches!(self, Self::Header("phone")) {
-            return self.read(resume).as_deref() == Some(text);
+            return false;
         }
         let mut written = resume.clone();
         self.write(&mut written, text);
-        self.read(&written) == self.read(resume)
+        self.read(&written) == stored
     }
 }
 
@@ -237,6 +250,7 @@ mod tests {
             kind: FieldKind::Plain,
         };
         assert_eq!(field.read(&Resume::blank("Blank")), None);
+        assert!(!field.is_in(&Resume::blank("Blank")));
     }
 
     #[test]

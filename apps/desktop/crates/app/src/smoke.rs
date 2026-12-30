@@ -15,6 +15,8 @@ mod editing;
 mod first;
 mod folds;
 mod forms;
+#[cfg(feature = "screenshots")]
+mod fresh;
 mod glides;
 mod imports;
 mod keys;
@@ -23,6 +25,7 @@ mod locks;
 
 mod drags;
 mod head;
+mod hovers;
 mod letters;
 mod looks;
 mod marks;
@@ -40,6 +43,7 @@ mod page_rest;
 mod page_values;
 mod profiles;
 mod reach;
+mod row_press;
 mod rows;
 mod run;
 mod sizes;
@@ -94,7 +98,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 36] = [
+const PARTS: [&str; 37] = [
     "pages",
     "editor",
     "profiles",
@@ -124,6 +128,7 @@ const PARTS: [&str; 36] = [
     "splash",
     "changes",
     "morph-more",
+    "hovers",
     "looks",
     "names",
     "sizes",
@@ -176,6 +181,7 @@ impl Smoke {
 
     /// Draws a whole frame, although nobody sees the window.
     async fn draw(&self, name: &str, cx: &mut AsyncApp) -> Check {
+        self.shows_what_is_new(cx).await?;
         // A frame can ask for another one, such as after it measured text.
         for _ in 0..3 {
             self.update(cx, |_, window, cx| {
@@ -193,6 +199,7 @@ impl Smoke {
 
     /// Waits for the pages that other threads lay out and draw.
     async fn settled(&self, cx: &mut AsyncApp) -> Check {
+        self.shows_what_is_new(cx).await?;
         for _ in 0..500 {
             let done = self.update(cx, |workspace, window, cx| {
                 window.refresh();
@@ -227,6 +234,15 @@ impl Smoke {
     #[cfg(not(feature = "screenshots"))]
     fn picture(&self, _: &str, _: &mut AsyncApp) -> Check {
         ensure(self.pictures.is_none(), "this build cannot write pictures")
+    }
+
+    #[cfg(not(feature = "screenshots"))]
+    #[expect(
+        clippy::unused_async,
+        reason = "only a build with pictures compares them"
+    )]
+    async fn shows_what_is_new(&self, _: &mut AsyncApp) -> Check {
+        Ok(())
     }
 
     fn editor(&self, cx: &mut AsyncApp) -> Check<Entity<Editor>> {
@@ -313,6 +329,7 @@ impl Smoke {
             "splash" => self.splash(cx).await,
             "changes" => self.changes(cx).await,
             "morph-more" => self.morph_more(cx).await,
+            "hovers" => self.hovers(cx).await,
             "looks" => self.looks(cx).await,
             "names" => self.names(cx).await,
             "sizes" => self.sizes(cx).await,
@@ -321,7 +338,7 @@ impl Smoke {
             "glides" => self.glides_all(cx).await,
             "toasts" => self.toasts_part(cx).await,
             "words" => self.words(cx).await,
-            "bars" => self.bars(cx).await,
+            "bars" => self.bar_widths(cx).await,
             "code" => {
                 self.open_sample(cx).await?;
                 self.code_mode(cx).await

@@ -293,7 +293,7 @@ impl Splash {
                     .items_center()
                     .text_center()
                     .gap(px(8.0))
-                    .child(ui::brand(text::FAILED, 20.0))
+                    .child(ui::title(text::FAILED, 20.0))
                     .child(ui::muted(text::FAILED_HINT, 14.0, cx))
                     .child(ui::muted(reason.to_owned(), 12.0, cx)),
             )

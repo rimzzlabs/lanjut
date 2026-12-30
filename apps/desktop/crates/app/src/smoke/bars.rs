@@ -180,7 +180,7 @@ impl Smoke {
         Ok(all)
     }
 
-    pub(super) async fn bars(&self, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn bar_widths(&self, cx: &mut AsyncApp) -> Check {
         for (key, ..) in short::all() {
             let on_board = WORDS.iter().any(|(known, _)| *known == key);
             let on_screen = ["platform.sidebar.", "tracker.stages.", "editor.code.mode"];

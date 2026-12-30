@@ -6,6 +6,7 @@ mod heading;
 mod letter;
 mod paginate;
 mod rows;
+mod thumbnail;
 
 use std::sync::Arc;
 
@@ -19,6 +20,7 @@ use crate::view::{Block, BlockKind, Item, Origin, Page, page_of};
 pub use letter::{LetterSheets, letter_pages, letter_pages_on_screen, letter_pages_to_edit};
 use paginate::Pages;
 use rows::{Row, plain_line, stack, two_sides, with_gap};
+pub use thumbnail::thumbnail;
 
 pub const PAGE_WIDTH: f32 = 794.0;
 pub const PAGE_HEIGHT: f32 = 1123.0;
@@ -514,12 +516,6 @@ pub fn pages(resume: &Resume, template: Template) -> Vec<Scene> {
 /// out for the parsers.
 pub fn pages_on_screen(resume: &Resume, template: Template) -> Vec<Scene> {
     lay_out(resume, template, true, Pages::default())
-}
-
-/// A small picture of a résumé: its content from the top of the first sheet
-/// down to the edge, with no page break. The sheet cuts what goes past it.
-pub fn thumbnail(resume: &Resume, template: Template) -> Scene {
-    lay_out(resume, template, true, Pages::endless()).swap_remove(0)
 }
 
 /// The pages of the screen with the place of each text in the document. The

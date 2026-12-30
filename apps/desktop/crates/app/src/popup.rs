@@ -55,6 +55,7 @@ pub struct Popup {
     open: bool,
     wide: bool,
     takes_focus: bool,
+    on_press: bool,
     /// The focus of a button that is somewhere else.
     button: Option<FocusHandle>,
     on_change: Option<OnChange>,
@@ -74,6 +75,7 @@ impl Popup {
             open: false,
             wide: false,
             takes_focus: true,
+            on_press: false,
             button: None,
             on_change: None,
             on_key: None,
@@ -130,6 +132,13 @@ impl Popup {
         self
     }
 
+    /// The button opens it as it goes down, as a menu does on the web. A form
+    /// opens on the click.
+    pub const fn on_press(mut self) -> Self {
+        self.on_press = true;
+        self
+    }
+
     pub fn on_open_change(
         mut self,
         change: impl Fn(bool, &mut Window, &mut App) + 'static,
@@ -177,6 +186,9 @@ impl RenderOnce for Popup {
         });
         if open && !was && self.takes_focus {
             focus.focus(window, cx);
+            // The focus goes there in the middle of a frame, and what is drawn
+            // already still shows the ring of before.
+            window.defer(cx, |window, _| window.refresh());
         }
         if !open && was && (focused.is_none() || focus.contains_focused(window, cx)) {
             let before = state.update(cx, |state, _| state.before.take());
@@ -239,10 +251,18 @@ impl RenderOnce for Popup {
             return div().children(content).into_any_element();
         }
         let trigger = self.trigger.map(|trigger| {
-            trigger
-                .track_focus(&button)
-                .opens(open)
-                .on_click(move |_, window, cx| change(!open, window, cx))
+            let (trigger, by_mouse) = (trigger.track_focus(&button).opens(open), change.clone());
+            let on_press = self.on_press;
+            let trigger = if on_press {
+                trigger.on_press(move |window, cx| by_mouse(!open, window, cx))
+            } else {
+                trigger
+            };
+            trigger.on_click(move |event, window, cx| {
+                if !on_press || event.is_keyboard() {
+                    change(!open, window, cx);
+                }
+            })
         });
         let noted = cx.has_global::<Places>().then(|| {
             let id = self.id.to_string();

@@ -194,6 +194,9 @@ impl Workspace {
                     .when(several, |this| {
                         this.child(
                             ui::icon_button("delete-profile", "trash", words::DELETE, 36.0, cx)
+                                .quiet()
+                                .inked(cx.theme().danger)
+                                .over(cx.theme().danger.opacity(0.1))
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     this.ask_profile_delete(vec![id.clone()], window, cx);
                                 })),
@@ -238,6 +241,7 @@ impl Workspace {
                 ui::small(
                     ui::button("delete-selected", Look::Ghost, cx)
                         .accessibility_label(words::SELECT_DELETE)
+                        .over(cx.theme().danger.opacity(0.1))
                         .child(
                             ui::content()
                                 .text_color(cx.theme().danger)
@@ -376,11 +380,23 @@ impl Workspace {
             .w_full()
             .pl(px(10.0))
             .rounded(px(ui::RADIUS_MD))
+            .relative()
             .when(picked, |this| this.bg(cx.theme().primary.opacity(0.08)))
+            .child(
+                crate::glow::glow(
+                    SharedString::from(format!("over-{}", profile.id)),
+                    if picked {
+                        cx.theme().primary.opacity(0.04)
+                    } else {
+                        cx.theme().muted
+                    },
+                )
+                .radius(ui::RADIUS_MD),
+            )
             .child(
                 ui::button(
                     SharedString::from(format!("select-{}", profile.id)),
-                    ui::Look::Ghost,
+                    ui::Look::Bare,
                     cx,
                 )
                 .size(px(32.0))
@@ -389,13 +405,14 @@ impl Workspace {
                 .rounded(px(16.0))
                 .accessibility_label(words::select(&name))
                 .toggled(picked)
+                .steady()
                 .child(mark)
                 .on_click(cx.listener(move |this, _, _, cx| this.pick_profile(&box_id, cx))),
             )
             .child(
                 ui::button(
                     SharedString::from(format!("switch-{}", profile.id)),
-                    Look::Ghost,
+                    Look::Bare,
                     cx,
                 )
                 .h_full()

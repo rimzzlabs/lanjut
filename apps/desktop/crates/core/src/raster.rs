@@ -17,7 +17,7 @@ use crate::layout::{PAGE_HEIGHT, PAGE_WIDTH};
 use crate::photo;
 use crate::scene::{Mark, Rgb, Scene};
 
-/// Below this many pixels, the dashes of a rule run into each other.
+/// Below this many pixels, the dashes of a rule would run into each other.
 const SMALLEST_DASH: f32 = 0.7;
 
 #[derive(Default)]
@@ -126,11 +126,18 @@ impl Canvas {
                 color,
                 opacity,
             } => {
+                let ink = paint(*color, *opacity);
                 if dash * s < SMALLEST_DASH {
-                    self.rect(*x, *y, *width, 1.0, &paint(*color, opacity / 2.0));
+                    // The dots keep one pixel on and one off, as a browser
+                    // draws them. Smaller ones would run into a gray line.
+                    let (start, end) = ((x * s).round(), ((x + width) * s).round());
+                    let mut at = start;
+                    while at < end {
+                        self.rect(at / s, *y, 1.0 / s, 1.0, &ink);
+                        at += 2.0;
+                    }
                     return;
                 }
-                let ink = paint(*color, *opacity);
                 let mut offset = 0.0;
                 while offset < *width {
                     self.rect(x + offset, *y, dash.min(width - offset), 1.0, &ink);
@@ -242,6 +249,26 @@ mod tests {
             let dark = image.pixels().filter(|pixel| pixel.0[0] < 230).count();
             assert!(dark > 3000, "{} is almost empty", template.name());
         }
+    }
+
+    #[test]
+    fn a_dotted_rule_keeps_its_dots_on_a_small_sheet() {
+        let mark = Mark::Dashes {
+            x: 100.0,
+            y: 100.0,
+            width: 500.0,
+            dash: 1.0,
+            color: [0, 0, 0],
+            opacity: 1.0,
+        };
+        let scene = Scene {
+            marks: vec![mark],
+            ..Scene::default()
+        };
+        let image = draw(&scene, 270).expect("the page has a size");
+        let row = (100.0 * 270.0 / PAGE_WIDTH) as u32;
+        let inks: Vec<u8> = (40..60).map(|x| image.get_pixel(x, row).0[0]).collect();
+        assert!(inks.windows(2).all(|two| (two[0] < 250) != (two[1] < 250)));
     }
 
     #[test]

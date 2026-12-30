@@ -8,7 +8,7 @@ use std::rc::Rc;
 use gpui::{
     Anchor, App, Context, Entity, IntoElement, ParentElement as _, Styled as _, Window, div, px,
 };
-use gpui_component::{WindowExt as _, alert::Alert};
+use gpui_component::WindowExt as _;
 
 use crate::asks;
 use crate::bar;
@@ -16,6 +16,7 @@ use crate::conflict::{self, Choice, Kind};
 use crate::copy::{conflict as versions, leave as text};
 use crate::editor::letter::DocumentKind;
 use crate::editor::{Editor, Unsaved};
+use crate::notice::Notice;
 use crate::popup::Popup;
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -75,7 +76,7 @@ fn ask(
         );
         let mut ask = asks::question(dialog, text::title(leaving, &title)).hint(reason);
         if failed.get() && unsaved.is_some() {
-            ask = ask.child(Alert::error("save-failed", text::save_failed(kind.item())));
+            ask = ask.child(Notice::error("save-failed", text::save_failed(kind.item())));
         }
         ask = ask.button(
             bar::plain("stay", Look::Outline, words.stay, cx)

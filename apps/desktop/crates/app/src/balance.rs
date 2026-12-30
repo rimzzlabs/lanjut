@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use gpui::{
     App, AvailableSpace, Bounds, Element, ElementId, GlobalElementId, InspectorElementId, LayoutId,
-    Pixels, SharedString, Style, TextAlign, Window, WrappedLine, px, size,
+    Pixels, SharedString, Style, Window, WrappedLine, px, size,
 };
 
 /// More lines than this stay as they are, as in a browser.
@@ -114,9 +114,10 @@ impl Element for Balanced {
         cx: &mut App,
     ) {
         let row = window.line_height();
+        let align = window.text_style().text_align;
         let mut at = bounds.origin;
         for line in lines.borrow().iter() {
-            line.paint(at, row, TextAlign::Left, None, window, cx).ok();
+            line.paint(at, row, align, Some(bounds), window, cx).ok();
             at.y += line.size(row).height;
         }
     }

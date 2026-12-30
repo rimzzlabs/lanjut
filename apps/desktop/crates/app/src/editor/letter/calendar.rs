@@ -16,6 +16,7 @@ use lanjut_core::letter::today;
 use lanjut_core::letter_words::letter_date;
 
 use crate::copy::{self, letter as text};
+use crate::over::Over;
 use crate::ui::{self, Look};
 use crate::{moving, theme};
 
@@ -183,6 +184,7 @@ impl DayCalendar {
         let theme = cx.theme();
         let is_chosen = self.chosen == Some(day);
         let is_out = day.first_of_month() != self.month.first_of_month();
+        let is_soft = is_out && !is_chosen && day != self.today;
         let (hover, muted) = (theme::extra(cx).ghost_hover, theme.muted);
         div()
             .id(SharedString::from(day.to_string()))
@@ -202,17 +204,23 @@ impl DayCalendar {
                 }
                 let this = if day == self.today {
                     this.bg(muted)
-                } else if is_out {
-                    this.text_color(theme.muted_foreground)
                 } else {
                     this
                 };
-                this.hover(|this| this.bg(hover).text_color(theme.foreground))
+                this.hover(|this| this.bg(hover))
             })
             .when(focused && self.at == day, |this| {
                 this.shadow(ui::focus_ring(cx))
             })
-            .child(day.day().to_string())
+            .child(Over::new(move |share, cx| {
+                let theme = cx.theme();
+                let soft = theme::mixed(theme.muted_foreground, theme.foreground, share);
+                h_flex()
+                    .size(px(CELL))
+                    .justify_center()
+                    .when(is_soft, |this| this.text_color(soft))
+                    .child(day.day().to_string())
+            }))
             .on_click(cx.listener(move |_, _, _, cx| Self::choose(day, cx)))
     }
 }

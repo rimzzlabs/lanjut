@@ -57,6 +57,7 @@ use crate::conflict::Kind;
 use crate::drawer::Layer;
 use crate::edit_lock::{self, Hold};
 use crate::field::Field;
+use crate::kept::Kept;
 use crate::moving;
 use crate::preview::Preview;
 use crate::rescue;
@@ -149,6 +150,8 @@ pub struct Editor {
     width: Option<f32>,
     pub(crate) panel_scroll: ScrollHandle,
     readiness_open: bool,
+    /// The forms beside the page.
+    forms: Option<Entity<Kept<Self>>>,
     /// The sheet with the forms, in a window with no room for the panel.
     forms_open: bool,
     forms_layer: Layer,
@@ -163,6 +166,8 @@ pub struct Editor {
     section_places: Option<crate::settle::Places>,
     /// How much of the grip under the pointer shows, for the smoke test.
     pub(crate) grip_share: f32,
+    /// The section that shows its grip.
+    pub(crate) grip_of: Option<String>,
     /// What the panel scrolls to when it draws next.
     aim: scroll::Aim,
     pub(crate) document: Option<DocumentTab>,
@@ -223,6 +228,7 @@ impl Editor {
             width: None,
             panel_scroll: ScrollHandle::new(),
             readiness_open: false,
+            forms: None,
             forms_open: false,
             forms_layer: Layer::new(cx),
             date_open: None,
@@ -232,6 +238,7 @@ impl Editor {
             entry_places: None,
             section_places: None,
             grip_share: 0.0,
+            grip_of: None,
             aim: scroll::Aim::default(),
             document: None,
             leftovers: leftovers::Leftovers::default(),

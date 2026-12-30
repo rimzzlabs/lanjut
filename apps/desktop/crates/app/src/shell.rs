@@ -170,6 +170,12 @@ impl Workspace {
             .toggled(active)
             .when(self.folded, |this| this.tooltip(label))
             .bg(gpui::transparent_black())
+            .steady()
+            .over(if active {
+                theme::extra(cx).sidebar_hover.opacity(0.6)
+            } else {
+                theme::extra(cx).sidebar_hover
+            })
             .child(
                 ui::content()
                     .w_full()
@@ -203,6 +209,7 @@ impl Workspace {
             .when_some(self.names(), |this, shown| {
                 this.child(
                     ui::muted(label, 12.0, cx)
+                        .text_color(cx.theme().foreground.opacity(0.7))
                         .h(px((32.0 * share).round()))
                         .opacity(shown)
                         .overflow_hidden()
@@ -242,13 +249,13 @@ impl Workspace {
                         .opacity(shown)
                         .child(splash::home(
                             Part::Name,
-                            ui::brand(copy::APP, NAME).line_height(px(17.5)),
+                            ui::brand(copy::APP, NAME).line_height(px(20.0)),
                             cx,
                         ))
                         .child(splash::home(
                             Part::Tagline,
                             ui::muted(text::TAGLINE, TAGLINE, cx)
-                                .line_height(px(15.0))
+                                .line_height(px(16.0))
                                 .truncate(),
                             cx,
                         )),
@@ -368,13 +375,13 @@ impl Workspace {
                         .child(
                             div()
                                 .text_size(px(14.0))
-                                .line_height(px(17.5))
+                                .line_height(px(20.0))
                                 .font_weight(FontWeight::MEDIUM)
                                 .child(text::SETTINGS),
                         )
                         .child(
                             ui::muted(text::version(), 12.0, cx)
-                                .line_height(px(15.0))
+                                .line_height(px(16.0))
                                 .font_weight(FontWeight::NORMAL),
                         ),
                 )
@@ -390,13 +397,14 @@ impl Workspace {
             .px(px(8.0 * self.unfolded.value()))
             .accessibility_label(text::SETTINGS)
             .opens(self.settings_open)
+            .over(theme::extra(cx).sidebar_hover)
             .when(folded, |this| this.tooltip(text::SETTINGS))
             .when(self.settings_open, |this| {
                 this.bg(theme::extra(cx).sidebar_hover)
             })
             .child(self.settings_tile(names, cx))
             .when_some(names, |this, shown| {
-                this.child(ui::plain_icon("dots-three-vertical-bold", cx).opacity(shown))
+                this.child(ui::quiet_icon("dots-three-vertical-bold", cx).opacity(shown))
             })
             .on_click(cx.listener(|this, _, window, cx| {
                 this.show_settings(!this.settings_open, window, cx);

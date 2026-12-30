@@ -21,6 +21,7 @@ use crate::{icons, limit, motion, theme};
 use lanjut_core::words::Piece;
 
 /// `rounded-md`, `rounded-lg`, and `rounded-xl` of the web app.
+pub const RADIUS_SM: f32 = 9.6;
 pub const RADIUS_MD: f32 = 12.8;
 pub const RADIUS_LG: f32 = 16.0;
 pub const RADIUS_XL: f32 = 22.4;
@@ -179,7 +180,7 @@ pub fn plain(
 /// A square ghost button that holds one icon. Its name is its tooltip too.
 pub fn icon_button(
     id: impl Into<ElementId>,
-    icon: &str,
+    icon: &'static str,
     label: impl Into<SharedString>,
     size: f32,
     cx: &App,
@@ -198,7 +199,7 @@ pub fn icon_button(
         .rounded(px(radius))
         .accessibility_label(label.clone())
         .tooltip(label)
-        .child(icons::icon(icon).text_color(cx.theme().foreground))
+        .child(InkIcon(icon))
 }
 
 /// A row of a menu that this app draws itself.
@@ -215,7 +216,7 @@ pub fn menu_row(
         .child(content().w_full().child(icon).child(label))
 }
 
-/// A title in the brand face.
+/// The name of the app and a number, in the brand face.
 pub fn brand(text: impl Into<SharedString>, size: f32) -> Div {
     div()
         .font_family(theme::BRAND)
@@ -223,6 +224,12 @@ pub fn brand(text: impl Into<SharedString>, size: f32) -> Div {
         .text_size(px(size))
         .line_height(relative(1.33))
         .child(text.into())
+}
+
+/// A title in the brand face, as tight as on the web. The heading of a list of
+/// templates is `EXTRA_BOLD`.
+pub fn title(text: impl Into<SharedString>, size: f32) -> Div {
+    brand(text, size).font_family(theme::TITLE)
 }
 
 pub fn muted(text: impl Into<SharedString>, size: f32, cx: &App) -> Div {
@@ -425,6 +432,29 @@ pub fn focus_ring(cx: &App) -> Vec<BoxShadow> {
     }]
 }
 
+/// The 2px ring inside a tab that has the focus.
+pub fn inner_ring(cx: &App) -> Vec<BoxShadow> {
+    vec![BoxShadow {
+        color: cx.theme().ring,
+        offset: point(px(0.0), px(0.0)),
+        blur_radius: px(0.0),
+        spread_radius: px(2.0),
+        inset: true,
+    }]
+}
+
+/// The line under a row of tabs. A border would lie over the mark of the
+/// active tab.
+pub fn hairline(cx: &App) -> Div {
+    div()
+        .absolute()
+        .left_0()
+        .right_0()
+        .bottom_0()
+        .h(px(1.0))
+        .bg(cx.theme().border)
+}
+
 /// The 32px size of a button.
 pub fn small(button: Control) -> Control {
     button.h(px(32.0)).rounded(px(10.0))
@@ -484,9 +514,17 @@ pub fn select(
         )
 }
 
-/// A button that does something only when `on`, and is half clear when not.
+/// The value of a select, in the small letters of the settings.
+pub fn small_text(text: impl Into<SharedString>) -> Div {
+    div()
+        .text_size(px(12.0))
+        .line_height(px(16.0))
+        .child(text.into())
+}
+
+/// A button that does something only when `on`.
 pub fn enabled(button: Control, on: bool) -> Control {
-    button.disabled(!on).when(!on, |this| this.opacity(0.5))
+    button.disabled(!on)
 }
 
 /// A longer hint under a control, with room between its lines.
@@ -494,20 +532,45 @@ pub fn hint(text: impl Into<SharedString>, cx: &App) -> Div {
     muted(text, 14.0, cx).line_height(px(21.0))
 }
 
-/// A hint whose lines are about the same length.
-pub fn balanced_hint(text: impl Into<SharedString>, cx: &App) -> Div {
+/// Muted text whose lines are about the same length.
+pub fn balanced(text: impl Into<SharedString>, size: f32, cx: &App) -> Div {
     div()
-        .text_size(px(14.0))
-        .line_height(px(21.0))
+        .text_size(px(size))
+        .line_height(px(if size < 13.0 { 16.0 } else { 20.0 }))
         .text_color(cx.theme().muted_foreground)
         .child(Balanced(text.into()))
+}
+
+pub fn balanced_hint(text: impl Into<SharedString>, cx: &App) -> Div {
+    balanced(text, 14.0, cx).line_height(px(21.0))
+}
+
+/// The icon of a page that is empty, on its gray ground.
+pub fn empty_mark(icon: &str, cx: &App) -> Div {
+    div()
+        .size(px(40.0))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(RADIUS_LG))
+        .bg(cx.theme().muted)
+        .child(plain_icon(icon, cx).size(px(24.0)))
+}
+
+/// What to do on a page that is empty, under its title.
+pub fn empty_body(text: impl Into<SharedString>, cx: &App) -> Div {
+    balanced(text, 14.0, cx)
+        .w_full()
+        .line_height(px(22.75))
+        .text_center()
 }
 
 /// The start of an address that a person does not type, flush with the rest.
 pub fn prefixed(input: Input, prefix: impl Into<SharedString>, cx: &App) -> Input {
     Styled::gap(input, px(0.0))
         .pl(px(8.0))
-        .prefix(muted(prefix, 14.0, cx))
+        .prefix(muted(prefix, 14.0, cx).font_weight(FontWeight::MEDIUM))
 }
 
 pub fn label(text: impl Into<SharedString>) -> Div {

@@ -9,9 +9,7 @@ use gpui::{
     Styled as _, Window, div, point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _,
-    alert::Alert,
-    h_flex,
+    ActiveTheme as _, h_flex,
     scroll::{ScrollableElement as _, ScrollbarAxis},
     v_flex,
 };
@@ -28,6 +26,7 @@ use crate::glow::glow;
 use crate::leaving::fades;
 use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
 use crate::menu::{self, Menu, Row};
+use crate::notice::Notice;
 use crate::settle::places;
 use crate::sheet::sheet;
 use crate::shell::BAR;
@@ -92,11 +91,16 @@ impl LibraryView {
                 .stays()
                 .into()
             });
-            let layout = [(text::GRID, false), (text::LIST, true)].map(|(label, as_list)| {
+            let layouts = [
+                (text::GRID, "squares-four", false),
+                (text::LIST, "list-bullets", true),
+            ];
+            let layout = layouts.map(|(label, icon, as_list)| {
                 let view = view.clone();
                 menu::item(label, move |window, cx| {
                     view.update(cx, |view, cx| view.set_list(as_list, window, cx));
                 })
+                .icon(icon)
                 .checked(as_list == list)
                 .stays()
                 .into()
@@ -227,12 +231,22 @@ impl LibraryView {
     fn facts(&self, resume: &Arc<Resume>, cx: &App) -> Div {
         let template = Template::name_of(&resume.template_id);
         let letters = self.library().letters_of(&resume.id).len();
-        ui::muted(
-            text::facts(&template, letters, &when::since(&resume.updated_at)),
-            12.0,
-            cx,
-        )
-        .truncate()
+        let facts = text::facts(&template, letters, &when::since(&resume.updated_at));
+        // Only the name of the template gives way in a narrow card.
+        let facts = facts.into_iter().enumerate().map(|(index, fact)| {
+            h_flex()
+                .gap(px(6.0))
+                .when(index == 0, |this| this.min_w_0())
+                .when(index > 0, |this| this.flex_none().child("·"))
+                .child(div().min_w_0().truncate().child(fact))
+        });
+        h_flex()
+            .min_w_0()
+            .gap(px(6.0))
+            .text_size(px(12.0))
+            .line_height(px(16.0))
+            .text_color(cx.theme().muted_foreground)
+            .children(facts)
     }
 
     fn grid_item(
@@ -434,18 +448,27 @@ impl LibraryView {
 
     fn no_match(&self, query: String, cx: &mut Context<Self>) -> gpui::Div {
         v_flex()
-            .py(px(64.0))
-            .gap(px(16.0))
+            .py(px(48.0))
             .items_center()
-            .child(ui::brand(text::NO_MATCH, 18.0))
+            .child(ui::empty_mark("magnifying-glass", cx))
+            .child(ui::title(text::NO_MATCH, 18.0).mt(px(16.0)))
+            .child(
+                ui::muted(format!("“{query}”"), 14.0, cx)
+                    .mt(px(8.0))
+                    .max_w(px(576.0))
+                    .line_height(px(22.75))
+                    .truncate(),
+            )
             .child(
                 ui::labeled(
                     "create-query",
-                    Look::Outline,
-                    "plus",
+                    Look::Primary,
+                    "file-plus",
                     text::create(&query),
                     cx,
                 )
+                .mt(px(16.0))
+                .max_w(px(240.0))
                 .on_click(cx.listener(move |_, _, _, cx| {
                     cx.emit(LibraryEvent::Create(Some(query.clone())));
                 })),
@@ -477,7 +500,7 @@ impl LibraryView {
         Some(
             v_flex()
                 .gap(px(12.0))
-                .child(Alert::warning("bad-files", text::BAD_FILES_BODY).title(text::BAD_FILES))
+                .child(Notice::warning("bad-files", text::BAD_FILES_BODY).title(text::BAD_FILES))
                 .children(files.iter().enumerate().map(row)),
         )
     }
@@ -493,7 +516,7 @@ impl Render for LibraryView {
             v_flex()
                 .gap(px(12.0))
                 .items_start()
-                .child(Alert::error("load-failed", error).title(text::LOAD_FAILED))
+                .child(Notice::error("load-failed", error).title(text::LOAD_FAILED))
                 .child(
                     ui::plain("load-again", Look::Outline, text::TRY_AGAIN, cx)
                         .on_click(cx.listener(|this, _, _, cx| this.reload(cx))),

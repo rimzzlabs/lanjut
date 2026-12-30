@@ -59,7 +59,7 @@ fn is_sized(scene: &Arc<Scene>, wide: Pixels, window: &Window, cx: &App) -> bool
     });
     if is_sized {
         moving::count_frame();
-        window.request_animation_frame();
+        moving::next_frame(window);
     }
     is_sized
 }
@@ -179,33 +179,39 @@ impl Paper {
         }
     }
 
+    fn paint_text(&self, mark: &Mark, opacity: f32, window: &mut Window, cx: &App) {
+        let Mark::Text {
+            face,
+            size,
+            x,
+            y,
+            color,
+            glyphs,
+            ..
+        } = mark
+        else {
+            return;
+        };
+        let Some(font) = faces::id(*face, cx) else {
+            return;
+        };
+        let letter = self.letter(*size, window);
+        for glyph in glyphs {
+            window
+                .paint_glyph(
+                    self.at(x + glyph.x, y + glyph.y),
+                    font,
+                    GlyphId(u32::from(glyph.id)),
+                    letter,
+                    ink(*color, opacity, self.light),
+                )
+                .ok();
+        }
+    }
+
     fn paint(&self, mark: &Mark, window: &mut Window, cx: &mut App) {
         match mark {
-            Mark::Text {
-                face,
-                size,
-                x,
-                y,
-                color,
-                glyphs,
-                ..
-            } => {
-                let Some(font) = faces::id(*face, cx) else {
-                    return;
-                };
-                let letter = self.letter(*size, window);
-                for glyph in glyphs {
-                    window
-                        .paint_glyph(
-                            self.at(x + glyph.x, y + glyph.y),
-                            font,
-                            GlyphId(u32::from(glyph.id)),
-                            letter,
-                            ink(*color, 1.0, self.light),
-                        )
-                        .ok();
-                }
-            }
+            Mark::Text { .. } => self.paint_text(mark, 1.0, window, cx),
             Mark::Rect {
                 x,
                 y,
@@ -368,4 +374,32 @@ pub fn page(scene: Arc<Scene>, cx: &App) -> Div {
         .bg(paper(cx))
         .overflow_hidden()
         .child(over(scene, cx))
+}
+
+/// Draws the letters of a page with no ink, from one mark on, until the time is
+/// over. Gives the mark that comes next, or nothing after the last one.
+pub fn ready(
+    scene: &Scene,
+    bounds: Bounds<Pixels>,
+    from: usize,
+    until: Instant,
+    window: &mut Window,
+    cx: &App,
+) -> Option<usize> {
+    let paper = Paper {
+        origin: bounds.origin,
+        scale: f32::from(bounds.size.width) / PAGE_WIDTH,
+        light: light(cx),
+        rough: false,
+    };
+    let view = window.content_mask().bounds;
+    for (index, mark) in scene.marks.iter().enumerate().skip(from) {
+        if Instant::now() > until {
+            return Some(index);
+        }
+        if paper.is_seen(mark, view) {
+            paper.paint_text(mark, 0.0, window, cx);
+        }
+    }
+    None
 }

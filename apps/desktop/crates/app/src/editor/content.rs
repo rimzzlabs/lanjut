@@ -1,9 +1,9 @@
 //! The Content tab: one row for each section, and the form of the open one.
 
 use gpui::{
-    Anchor, AnyElement, Context, InteractiveElement as _, IntoElement, ParentElement as _,
-    SharedString, StatefulInteractiveElement as _, Styled as _, Window, div, point,
-    prelude::FluentBuilder as _, px,
+    Anchor, AnyElement, App, Context, Div, Entity, InteractiveElement as _, IntoElement,
+    ParentElement as _, SharedString, Stateful, StatefulInteractiveElement as _, Styled as _,
+    Window, div, point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::edit;
@@ -16,7 +16,6 @@ use super::drag::SECTIONS;
 use super::{Editor, Part, Tab};
 use crate::copy::editor as text;
 use crate::fold::{Fold, fold};
-use crate::glow::glow;
 use crate::icons;
 use crate::menu::{self, Menu, Row};
 use crate::motion;
@@ -25,8 +24,8 @@ use crate::ui::{self, Look};
 
 /// The height of a closed row, with the line under it.
 pub(super) const ROW: f32 = 55.0;
-/// From the edge of the panel to the name of the section.
-const GRIP: f32 = 44.0;
+/// The place of the caret, up to the eye.
+const CARET: f32 = 39.0;
 /// The size of the dots of a grip.
 pub(super) const DOTS: f32 = 20.0;
 
@@ -50,6 +49,16 @@ fn title_of(section: &Section) -> SharedString {
         Some(SectionKind::Custom) if section.title.trim().is_empty() => text::custom::BLANK.into(),
         Some(SectionKind::Custom) | None => section.title.clone().into(),
         Some(kind) => text::section(kind).title.into(),
+    }
+}
+
+/// Keeps whether the pointer is over something.
+fn watch(over: Entity<bool>) -> impl Fn(&bool, &mut Window, &mut App) + 'static {
+    move |on, _, cx| {
+        over.update(cx, |over, cx| {
+            *over = *on;
+            cx.notify();
+        });
     }
 }
 
@@ -108,7 +117,7 @@ impl Editor {
         } else {
             (
                 "circle-dashed",
-                cx.theme().muted_foreground,
+                cx.theme().muted_foreground.opacity(0.7),
                 text::readiness::NEEDS_WORK,
             )
         };
@@ -129,7 +138,7 @@ impl Editor {
         (hidden, held): (bool, f32),
         fold: &Fold,
         cx: &mut Context<Self>,
-    ) -> impl IntoElement + use<> {
+    ) -> Stateful<Div> {
         let open = self.part.as_ref() == Some(&part);
         let theme = cx.theme();
         let ink = if open { theme.link } else { theme.foreground };
@@ -140,6 +149,7 @@ impl Editor {
             .aria_label(title.clone())
             .aria_expanded(open)
             .tab_index(0)
+            .relative()
             .w_full()
             .h(px(ROW - 1.0))
             .px(px(16.0))
@@ -159,7 +169,18 @@ impl Editor {
             }))
             .children(target.and_then(|target| self.mark(target, cx)))
             .child(div().flex_1())
-            .child(fold.turn(ui::plain_icon("caret-down", cx)))
+            .child(fold.turn(ui::quiet_icon("caret-down", cx)))
+            // The caret keeps its hand where the rest of the head can drag.
+            .child(
+                div()
+                    .id("caret")
+                    .absolute()
+                    .top_0()
+                    .right_0()
+                    .w(px(CARET))
+                    .h_full()
+                    .cursor_pointer(),
+            )
             .on_click(cx.listener(move |this, _, _, cx| this.toggle_part(&part, cx)))
     }
 
@@ -239,7 +260,6 @@ impl Editor {
         let key = SharedString::from(format!("fold-{}", section.id));
         let fold = fold(key, open && !dragged, dragged, window, cx);
         let icon = icon_of(kind);
-        let taps = part.clone();
         let group = SharedString::from(format!("section-{}", section.id));
         let movable = is_movable(section);
         let is_over = |part: &'static str, window: &mut Window, cx: &mut Context<Self>| {
@@ -247,7 +267,7 @@ impl Editor {
             window.use_keyed_state(key, cx, |_, _| false)
         };
         let row_over = is_over("row", window, cx);
-        let grip_over = is_over("grip", window, cx);
+        let tools_over = is_over("tools", window, cx);
         let focus = window.use_keyed_state(
             (gpui::ElementId::from(group.clone()), "focus"),
             cx,
@@ -255,7 +275,7 @@ impl Editor {
         );
         let focus = focus.read(cx).clone();
         let by_key = focus.is_focused(window) && window.last_input_was_keyboard();
-        let shows = movable && (dragged || by_key || *row_over.read(cx) || *grip_over.read(cx));
+        let shows = movable && (dragged || by_key || *row_over.read(cx) || *tools_over.read(cx));
         let held = motion::fade(
             (gpui::ElementId::from(group.clone()), "held"),
             shows,
@@ -265,6 +285,9 @@ impl Editor {
         );
         if shows {
             self.grip_share = held;
+            self.grip_of = Some(section.id.clone());
+        } else if self.grip_of.as_ref() == Some(&section.id) {
+            self.grip_of = None;
         }
         let name = (icon, title.clone());
         let head = self.head(part, name, target, (hidden, held), &fold, cx);
@@ -276,74 +299,68 @@ impl Editor {
             ("eye", text::HIDE)
         };
         let tools = h_flex()
+            .id("tools")
             .absolute()
             .top(px(11.0))
             .right(px(40.0))
+            // They cover the head, which then has no pointer over it.
             .occlude()
+            .on_hover(watch(tools_over))
             .when(kind == Some(SectionKind::Custom), |this| {
                 this.child(self.custom_menu(section, cx))
             })
             .child(
-                ui::icon_button("visibility", icon, label, 32.0, cx).on_click(cx.listener(
-                    move |this, _, window, cx| {
+                // The eye stays soft under the pointer. Only its ground comes.
+                ui::icon_button("visibility", icon, label, 32.0, cx)
+                    .quiet()
+                    .inked(cx.theme().muted_foreground)
+                    .on_click(cx.listener(move |this, _, window, cx| {
                         this.change(window, cx, |resume| {
                             edit::set_hidden(resume, &id, !hidden);
                         });
-                    },
-                )),
+                    })),
             );
+        // The sign that the row moves, in the place of the icon, and the way in
+        // for the keyboard. It lies under the head, which has the pointer.
         let grip = movable.then(|| {
-            let handle = Self::takes_keys(
+            Self::takes_keys(
                 div()
                     .id("grip")
                     .absolute()
-                    .left_0()
-                    .top_0()
-                    .w(px(GRIP))
-                    .h(px(ROW - 1.0))
+                    .left(px(8.0))
+                    .top(px(9.0))
+                    .w(px(32.0))
+                    .h(px(36.0))
                     .track_focus(&focus)
                     .rounded(px(ui::RADIUS_MD))
-                    .cursor_grab()
-                    .active(|this| this.cursor_grabbing())
-                    .occlude()
-                    // It covers the row, which then has no pointer over it.
-                    .on_hover(move |on, _, cx| {
-                        grip_over.update(cx, |over, cx| {
-                            *over = *on;
-                            cx.notify();
-                        });
-                    })
-                    .child(
-                        glow("dots", cx.theme().foreground.opacity(0.1))
-                            .radius(8.0)
-                            .smaller(gpui::Edges {
-                                top: 13.0,
-                                right: GRIP - 38.0,
-                                bottom: 13.0,
-                                left: 10.0,
-                            }),
-                    )
-                    // Their middle is the middle of the icon.
                     .child(
                         ui::plain_icon("dots-six-vertical-bold", cx)
                             .absolute()
-                            .left(px(24.0 - DOTS / 2.0))
-                            .top(px((ROW - 1.0 - DOTS) / 2.0))
+                            .left(px(16.0 - DOTS / 2.0))
+                            .top(px(18.0 - DOTS / 2.0))
                             .size(px(DOTS))
                             .opacity((held * 2.0 - 1.0).max(0.0)),
-                    )
-                    // The grip lies over a part of the head, so a click on it
-                    // does what one on the head does.
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.toggle_part(&taps, cx);
-                    })),
+                    ),
                 SECTIONS,
                 &section.id,
                 text::REORDER_SECTION,
                 cx,
-            );
-            Self::drags(handle, SECTIONS, &section.id, places, cx)
+            )
         });
+        let head = if movable {
+            let head = head.cursor_grab().active(|this| this.cursor_grabbing());
+            Self::drags(head, SECTIONS, &section.id, places, cx)
+        } else {
+            head
+        };
+        let bar = div()
+            .id("bar")
+            .relative()
+            .w_full()
+            .on_hover(watch(row_over))
+            .children(grip)
+            .child(head)
+            .child(tools);
         let up = motion::fade(
             (gpui::ElementId::from(group.clone()), "up"),
             dragged,
@@ -353,16 +370,8 @@ impl Editor {
         );
         let theme = cx.theme();
         let ring = theme.foreground.opacity(0.1 * up);
-        Self::item(fold, head, form, cx)
+        Self::item(fold, bar, form, cx)
             .id(group)
-            .on_hover(move |on, _, cx| {
-                row_over.update(cx, |over, cx| {
-                    *over = *on;
-                    cx.notify();
-                });
-            })
-            .child(tools)
-            .children(grip)
             .child(self.anchor(&section.id))
             // Nothing shows through the row until it is home.
             .when(dragged || places.is_lifted(&section.id), |this| {

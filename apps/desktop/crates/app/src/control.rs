@@ -7,12 +7,13 @@ use std::rc::Rc;
 
 use gpui::{
     AbsoluteLength, AnyElement, App, ClickEvent, Context, DefiniteLength, DispatchPhase, ElementId,
-    Entity, FocusHandle, Hsla, InteractiveElement, Interactivity, IntoElement, MouseExitEvent,
-    MouseMoveEvent, ParentElement, RenderOnce, ScrollEvent, SharedString, StyleRefinement, Styled,
-    Window, canvas, linear_color_stop, linear_gradient, prelude::FluentBuilder as _, px,
+    Entity, FocusHandle, Hsla, InteractiveElement, Interactivity, IntoElement, MouseButton,
+    MouseExitEvent, MouseMoveEvent, ParentElement, RenderOnce, ScrollEvent, SharedString,
+    StyleRefinement, Styled, Window, canvas, linear_color_stop, linear_gradient,
+    prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _, Disableable, Selectable as _,
+    ActiveTheme as _, Disableable, FocusableExt, Selectable as _,
     button::{Button, ButtonCustomVariant, ButtonVariants as _},
 };
 
@@ -29,8 +30,16 @@ pub struct Control {
     is_open: bool,
     /// It opens something over the page, and stays where it is when pressed.
     is_steady: bool,
+    /// The color of its text at rest, when the pointer changes it.
+    quiet: Option<Hsla>,
+    /// The color of its text under the pointer.
+    inked: Option<Hsla>,
     is_quiet: bool,
     says: Option<Text>,
+    over: Option<Hsla>,
+    edge: Option<Hsla>,
+    is_row: bool,
+    focus: Option<FocusHandle>,
 }
 
 impl Control {
@@ -43,8 +52,14 @@ impl Control {
             is_off: false,
             is_open: false,
             is_steady: false,
+            quiet: None,
+            inked: None,
             is_quiet: false,
             says: None,
+            over: None,
+            edge: None,
+            is_row: false,
+            focus: None,
         }
     }
 
@@ -55,6 +70,18 @@ impl Control {
 
     pub fn on_click(self, act: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.with(|button| button.on_click(act))
+    }
+
+    /// Acts as the left button of the mouse goes down.
+    pub fn on_press(self, act: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        let is_off = self.is_off;
+        self.with(|button| {
+            button.capture_any_mouse_down(move |event, window, cx| {
+                if event.button == MouseButton::Left && !is_off {
+                    act(window, cx);
+                }
+            })
+        })
     }
 
     pub fn tooltip(self, text: impl Into<SharedString>) -> Self {
@@ -69,8 +96,9 @@ impl Control {
         self.with(|button| button.toggled(on))
     }
 
-    pub fn track_focus(self, focus: &FocusHandle) -> Self {
-        self.with(|button| button.track_focus(focus))
+    pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
+        self.focus = Some(focus.clone());
+        self
     }
 
     /// It stands in a bar and says this. When it does not show the whole word,
@@ -84,6 +112,37 @@ impl Control {
     /// Its text is muted, and only the pointer gives it its full color.
     pub const fn quiet(mut self) -> Self {
         self.is_quiet = true;
+        self
+    }
+
+    /// The same with another color at rest than the muted one.
+    pub const fn quiet_in(mut self, color: Hsla) -> Self {
+        self.quiet = Some(color);
+        self
+    }
+
+    pub const fn inked(mut self, color: Hsla) -> Self {
+        self.inked = Some(color);
+        self
+    }
+
+    /// Its ground under the pointer, when it is not the one of its look.
+    pub const fn over(mut self, ground: Hsla) -> Self {
+        self.over = Some(ground);
+        self
+    }
+
+    /// The color of its border under the pointer.
+    pub const fn edge(mut self, color: Hsla) -> Self {
+        self.edge = Some(color);
+        self
+    }
+
+    /// A row of a list: it does not move when pressed, and the keyboard gives
+    /// it the ground of the pointer and a ring inside its edge.
+    pub const fn row(mut self) -> Self {
+        self.is_row = true;
+        self.is_steady = true;
         self
     }
 
@@ -145,7 +204,7 @@ fn colors(look: Look, cx: &App) -> (Hsla, Hsla, Hsla) {
     }
 }
 
-fn note(on: bool) -> impl FnOnce(&mut bool, &mut Context<bool>) {
+pub(crate) fn note(on: bool) -> impl FnOnce(&mut bool, &mut Context<bool>) {
     move |hovered, cx| {
         *hovered = on;
         cx.notify();
@@ -155,7 +214,7 @@ fn note(on: bool) -> impl FnOnce(&mut bool, &mut Context<bool>) {
 /// Hears that the pointer is no longer over the button. The tooltip has the
 /// one listener that a button can have for this, so each move is first taken
 /// as one beside the button, until the button says that it is on it.
-fn leaves(here: Rc<Cell<bool>>, hovered: Entity<bool>) -> impl IntoElement {
+pub(crate) fn leaves(here: Rc<Cell<bool>>, hovered: Entity<bool>) -> impl IntoElement {
     canvas(
         |_, _, _| {},
         move |_, (), window, cx| {
@@ -190,19 +249,48 @@ fn leaves(here: Rc<Cell<bool>>, hovered: Entity<bool>) -> impl IntoElement {
     .size_0()
 }
 
+/// Gives a button that has no border one inside its edge. Its padding shrinks
+/// by as much, so nothing in it moves.
+fn lined(mut button: Button, width: f32, color: Hsla) -> Button {
+    let style = button.style();
+    if style.border_widths.top.is_some() {
+        return button;
+    }
+    let less = |side: &mut Option<DefiniteLength>| {
+        if let Some(DefiniteLength::Absolute(AbsoluteLength::Pixels(room))) = side {
+            *room = (*room - px(width)).max(px(0.0));
+        }
+    };
+    let padding = &mut style.padding;
+    less(&mut padding.left);
+    less(&mut padding.right);
+    less(&mut padding.top);
+    less(&mut padding.bottom);
+    button.border(px(width)).border_color(color)
+}
+
 impl RenderOnce for Control {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let hidden = self.says.as_ref().and_then(|text| text.hidden(window));
-        let hovered = window.use_keyed_state((self.id.clone(), "hovered"), cx, |_, _| false);
-        let on = !self.is_off && (self.is_open || *hovered.read(cx));
         let id = self.id.clone();
+        let focus = self.focus.unwrap_or_else(|| {
+            let key = (self.id.clone(), "focus");
+            let own = window.use_keyed_state(key, cx, |_, cx| cx.focus_handle());
+            own.read(cx).clone()
+        });
+        let is_marked = focus.is_focused(window) && window.last_input_was_keyboard();
+        let hovered = window.use_keyed_state((self.id.clone(), "hovered"), cx, |_, _| false);
+        let is_on_row = self.is_row && is_marked;
+        let on = !self.is_off && (self.is_open || is_on_row || *hovered.read(cx));
         let key = (self.id, "hover");
         let share = motion::fade(key, on, motion::TOUCH, window, cx);
         let (mut ink, ground, under) = colors(self.look, cx);
-        if self.is_quiet {
-            ink = theme::mixed(cx.theme().muted_foreground, ink, share);
+        let under = self.over.unwrap_or(under);
+        let quiet = self.is_quiet.then_some(cx.theme().muted_foreground);
+        if let Some(quiet) = self.quiet.or(quiet) {
+            ink = theme::mixed(quiet, self.inked.unwrap_or(ink), share);
         }
-        let mut button = self.button;
+        let mut button = self.button.track_focus(&focus);
         let padding = &button.style().padding;
         let side = |side: &Option<DefiniteLength>| match side {
             Some(DefiniteLength::Absolute(AbsoluteLength::Pixels(side))) => f32::from(*side),
@@ -210,6 +298,14 @@ impl RenderOnce for Control {
         };
         let sides = (side(&padding.left), side(&padding.right));
         let noted = self.says.as_ref().and_then(|_| bar::note(&id, sides, cx));
+        // The library draws the ring, and colors a border only if there is
+        // one. On the web each button has a clear one, which turns blue.
+        if is_marked && self.is_row {
+            button = FocusableExt::focus_ring(button, false);
+            button = lined(button, 2.0, cx.theme().ring);
+        } else if is_marked && self.look != Look::Primary {
+            button = lined(button, 1.0, cx.theme().ring);
+        }
         // The ground that the caller chose, if there is one.
         let own = button.style().background.as_ref();
         let own = own.and_then(gpui::Fill::color).and_then(|it| it.as_solid());
@@ -220,6 +316,15 @@ impl RenderOnce for Control {
             .hover_foreground(ink)
             .hover(now)
             .active(under);
+        // The library has a look of its own for a button that is off. On the web
+        // it is the same button, half clear.
+        if self.is_off {
+            button = button.text_color(ink).opacity(0.5);
+        }
+        if let Some(edge) = self.edge {
+            let rest = button.style().border_color.unwrap_or(edge);
+            button = button.border_color(theme::mixed(rest, edge, share));
+        }
         let is_steady = self.is_steady;
         let here = Rc::new(Cell::new(false));
         let enters = hovered.clone();

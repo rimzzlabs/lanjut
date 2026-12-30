@@ -24,13 +24,13 @@ pub(super) const LETTER_ICON: &str = "envelope-simple";
 const WIDEST: f32 = 216.0;
 
 /// What the button shows: the icon, the name, and a caret when it opens a menu.
-fn label(icon: &str, name: SharedString, caret: bool, cx: &App) -> gpui::Div {
+fn label(icon: &'static str, name: SharedString, caret: bool, cx: &App) -> gpui::Div {
     h_flex()
         .min_w_0()
         .gap(px(6.0))
         .text_size(px(14.0))
         .font_weight(FontWeight::MEDIUM)
-        .child(ui::quiet_icon(icon, cx).flex_none())
+        .child(ui::quiet_icon(icon, cx))
         .child(div().min_w_0().truncate().child(name))
         .when(caret, |this| {
             this.child(
@@ -194,6 +194,7 @@ impl Editor {
             .px(px(8.0))
             .max_w(px(WIDEST - 9.0))
             .rounded(px(8.0))
+            .over(cx.theme().foreground.opacity(0.06))
             .child(label(icon, name.clone(), has_letters, cx).opacity(shown));
         let whole: SharedString = match (has_letters, self.shows_letter()) {
             (false, _) => text::ADD.into(),

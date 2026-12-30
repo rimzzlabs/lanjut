@@ -14,6 +14,11 @@ use crate::passage::opacity_of;
 /// then goes on a little later, and does not jump.
 const LONGEST: Duration = Duration::from_millis(34);
 
+#[cfg(feature = "screenshots")]
+thread_local! {
+    static WAITING: std::cell::RefCell<Vec<gpui::EntityId>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
 thread_local! {
     static FRAMES: Cell<u64> = const { Cell::new(0) };
     static STEP: Cell<Duration> = const { Cell::new(LONGEST) };
@@ -28,7 +33,35 @@ pub fn slow_down(step: Option<Duration>) {
 /// Asks for one more frame, because something still moves.
 pub fn ask_frame(window: &Window) {
     count_frame();
+    next_frame(window);
+}
+
+/// Draws the view that draws now again in the next frame.
+pub fn next_frame(window: &Window) {
+    #[cfg(feature = "screenshots")]
+    waits(window);
     window.request_animation_frame();
+}
+
+/// The view that draws now has asked Windows for a frame.
+#[cfg(feature = "screenshots")]
+pub fn waits(window: &Window) {
+    WAITING.with_borrow_mut(|waiting| waiting.push(window.current_view()));
+}
+
+/// Whether a view waits for a frame.
+#[cfg(feature = "screenshots")]
+pub fn is_awaited() -> bool {
+    WAITING.with_borrow(|waiting| !waiting.is_empty())
+}
+
+/// Gives the views the frame that they wait for. Windows gives a hidden window
+/// none.
+#[cfg(feature = "screenshots")]
+pub fn wake(cx: &mut gpui::App) {
+    for view in WAITING.take() {
+        cx.notify(view);
+    }
 }
 
 /// Something moves that gets its frames in another way.

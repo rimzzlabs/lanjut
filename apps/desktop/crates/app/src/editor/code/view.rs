@@ -84,25 +84,20 @@ fn switch<T: Copy + PartialEq + 'static>(
             let value = choice.value;
             let says = bar::Text::new(choice.label, 20.0).size(12.0);
             let shown = match choice.icon {
-                Some(name) => icons::icon(name)
-                    .text_color(if on { cx.theme().foreground } else { quiet })
-                    .into_any_element(),
+                Some(name) => ui::InkIcon(name).into_any_element(),
                 None => says.clone().into_any_element(),
             };
-            ui::button((id, index), Look::Ghost, cx)
+            // Only the text answers to the pointer.
+            ui::button((id, index), Look::Bare, cx)
                 .says(says)
                 .when(choice.icon.is_some(), |this| this.tooltip(choice.label))
-                .child(
-                    ui::content()
-                        .text_size(px(12.0))
-                        .when(!on, |this| this.text_color(quiet))
-                        .child(shown),
-                )
+                .child(ui::content().text_size(px(12.0)).child(shown))
                 .min_w(px(36.0))
                 .h(px(height - 6.0))
                 .px(px(10.0))
-                .rounded(px(10.0))
+                .rounded(px(ui::RADIUS_SM))
                 .toggled(on)
+                .when(!on, |this| this.quiet_in(quiet))
                 .when(on, |this| this.bg(raised))
                 .when(on && !dark, |this| this.shadow(ui::shadow_xs()))
                 .when(on && dark, |this| this.border_1().border_color(border))

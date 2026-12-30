@@ -168,6 +168,23 @@ impl Smoke {
         Ok(())
     }
 
+    /// The scrollbar of the panel comes with the wheel, and fades out at rest.
+    async fn bars(&self, cx: &mut AsyncApp) -> Check {
+        self.resize_both(WIDTH, 648, cx).await?;
+        self.act(cx, |editor, _, cx| {
+            editor.show_part(Some(crate::editor::Part::Personal), cx);
+        })?;
+        self.rest(cx).await?;
+        let place = at(1300.0, 400.0);
+        self.hand(moved(place, false), cx)?;
+        self.hand(super::speed::wheel(place, -2.0), cx)?;
+        self.film("bar-in", 10, cx).await?;
+        self.film("bar-out", 60, cx).await?;
+        self.resize_both(WIDTH, HEIGHT, cx).await?;
+        self.act(cx, |editor, _, cx| editor.show_part(None, cx))?;
+        self.rest(cx).await
+    }
+
     fn point_at(&self, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
         self.hand(moved(at(x, y), false), cx)?;
         self.hand(moved(at(x, y), false), cx)
@@ -240,6 +257,7 @@ impl Smoke {
         })?;
         self.rest(cx).await?;
         self.grips(cx).await?;
+        self.bars(cx).await?;
         self.act(cx, |editor, _, cx| {
             let ids: Vec<_> = editor.tabs.open.iter().map(|tab| tab.id.clone()).collect();
             cx.emit(crate::editor::EditorEvent::Move(

@@ -5,13 +5,12 @@ use gpui::{
     AnyElement, Context, FontWeight, IntoElement, ParentElement as _, Styled as _, div,
     prelude::FluentBuilder as _, px,
 };
-use gpui_component::{
-    ActiveTheme as _, Disableable as _, alert::Alert, h_flex, switch::Switch, v_flex,
-};
+use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, switch::Switch, v_flex};
 use lanjut_core::feedback::{Account, Answers, Field, ISSUES_URL, answers, lines_to_text, title};
 
 use super::words::{self as own, Trouble, Way};
 use super::{FeedbackView, Sent, column, outside, words};
+use crate::notice::Notice;
 use crate::ui::{self, Look};
 use crate::{icons, theme};
 
@@ -154,7 +153,7 @@ impl FeedbackView {
         v_flex()
             .w_full()
             .gap(px(12.0))
-            .child(Alert::error("trouble", trouble.body()).title(trouble.title()))
+            .child(Notice::error("trouble", trouble.body()).title(trouble.title()))
             .child(self.ways(trouble.way(), cx))
     }
 
@@ -236,7 +235,13 @@ impl FeedbackView {
                         .text_center()
                         .gap(px(8.0))
                         .child(icon.mb(px(8.0)))
-                        .child(ui::brand(words.text(title), 18.0))
+                        .child(
+                            div()
+                                .text_size(px(18.0))
+                                .line_height(px(28.0))
+                                .font_weight(gpui::FontWeight::MEDIUM)
+                                .child(words.text(title)),
+                        )
                         .child(ui::hint(words.text(body), cx).max_w(px(440.0)))
                         .when(cut, |this| {
                             this.child(ui::hint(own::CUT, cx).max_w(px(440.0)))

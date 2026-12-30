@@ -42,10 +42,14 @@ impl CreateSheet {
                 cx.theme().border
             })
             .when(on, |this| this.shadow(vec![ui::ring(cx.theme().primary)]))
+            // The ground under it: the ring is a shadow, and would show through.
             .bg(theme::card(cx))
+            .over(theme::card(cx))
             .text_color(cx.theme().foreground)
             .accessibility_label(label)
             .toggled(on)
+            .steady()
+            .when(!on, |this| this.edge(cx.theme().ring.opacity(0.5)))
             .child(
                 ui::content()
                     .w_full()

@@ -14,6 +14,7 @@ impl Smoke {
             })?;
             cx.background_executor().timer(ANIMATION).await;
             self.draw(&format!("look-library-{end}"), cx).await?;
+            self.nothing_found(end, cx).await?;
             self.asks_over_library(end, cx).await?;
             self.beside_asks(cx).await?;
             self.tip_and_toast(end, cx).await?;
@@ -30,6 +31,32 @@ impl Smoke {
             })?;
             cx.background_executor().timer(ANIMATION).await;
         }
+        Ok(())
+    }
+
+    /// A search with no match shows what was searched, and offers to make it.
+    async fn nothing_found(&self, end: &str, cx: &mut AsyncApp) -> Check {
+        let look_for = |words: &'static str, cx: &mut AsyncApp| {
+            self.update(cx, |workspace, window, cx| {
+                let search = workspace.read(cx).library.read(cx).search.clone();
+                search.update(cx, |search, cx| search.set_value(words, window, cx));
+            })
+        };
+        look_for("zebra", cx)?;
+        cx.background_executor().timer(ANIMATION).await;
+        self.draw(&format!("look-search-{end}"), cx).await?;
+        // The place of the web: `click` adds the strip of the window.
+        self.click(833.0, 342.0, cx).await?;
+        cx.background_executor().timer(ANIMATION).await;
+        let opens = self.update(cx, |workspace, _, cx| {
+            matches!(workspace.read(cx).sheet, Some(Sheet::Create(_)))
+        })?;
+        ensure(opens, "the search with no match makes no résumé")?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.close_sheet(window, cx));
+        })?;
+        look_for("", cx)?;
+        cx.background_executor().timer(ANIMATION).await;
         Ok(())
     }
 

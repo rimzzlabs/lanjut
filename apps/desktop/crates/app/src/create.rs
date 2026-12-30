@@ -3,6 +3,7 @@
 
 mod content;
 mod narrow;
+mod slides;
 
 use std::path::Path;
 use std::sync::Arc;
@@ -27,6 +28,7 @@ use lanjut_core::templates::Template;
 
 use crate::bar;
 use crate::copy::{self, create as text};
+use crate::dashes::dashes;
 use crate::drawer::{LG, Layer, is_below};
 use crate::flight::{self, Place, Skin};
 use crate::ui::{self, Look};
@@ -76,6 +78,7 @@ pub struct CreateSheet {
     zoomed: bool,
     layer: Layer,
     carousel: FocusHandle,
+    slides: slides::Slides,
 }
 
 impl EventEmitter<CreateEvent> for CreateSheet {}
@@ -106,6 +109,7 @@ impl CreateSheet {
             zoomed: false,
             layer: Layer::new(cx),
             carousel: cx.focus_handle(),
+            slides: slides::Slides::new(),
         };
         sheet.draw_tiles(cx);
         sheet.draw(cx);
@@ -325,26 +329,23 @@ impl CreateSheet {
                         .child(number.to_string())
                 }
             });
-        let name = ui::plain(("step", number), Look::Link, label, cx)
+        let name = ui::plain(("step", number), Look::Bare, label, cx)
+            .quiet()
             .px(px(0.0))
             .h(px(24.0))
-            .disabled(!done)
-            .font_weight(if on {
-                FontWeight::MEDIUM
-            } else {
-                FontWeight::NORMAL
-            })
+            .font_weight(FontWeight::NORMAL)
             .on_click(cx.listener(|this, _, _, cx| this.go(false, cx)));
-        // A disabled button fades, and the current step must not.
+        // Only a finished step is a button. A disabled one would fade.
         let name = if on {
             div()
                 .text_size(px(14.0))
                 .font_weight(FontWeight::MEDIUM)
                 .child(label)
                 .into_any_element()
+        } else if !done {
+            ui::muted(label, 14.0, cx).into_any_element()
         } else {
-            name.text_color(cx.theme().muted_foreground)
-                .into_any_element()
+            name.into_any_element()
         };
         h_flex()
             .gap(px(8.0))
@@ -450,9 +451,8 @@ impl CreateSheet {
             .justify_center()
             .gap(px(12.0))
             .rounded(px(4.0))
-            .border_1()
-            .border_dashed()
-            .border_color(cx.theme().border)
+            .relative()
+            .child(dashes(4.0, 1.0, cx.theme().border))
             .child(
                 icons::icon("file-arrow-up")
                     .size(px(24.0))

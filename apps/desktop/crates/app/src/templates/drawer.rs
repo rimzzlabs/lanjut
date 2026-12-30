@@ -63,7 +63,13 @@ impl TemplatesView {
             .gap(px(12.0))
             .border_b_1()
             .border_color(cx.theme().border)
-            .child(ui::brand(open.name(), 20.0).flex_1().min_w_0().truncate())
+            .child(
+                ui::title(open.name(), 20.0)
+                    .font_weight(gpui::FontWeight::EXTRA_BOLD)
+                    .flex_1()
+                    .min_w_0()
+                    .truncate(),
+            )
             .child(drawer::close_button(&close, cx));
         let pages = div()
             .relative()

@@ -2,12 +2,14 @@
 //! to drop a file, the file that is read, and the note about what can go wrong.
 
 use gpui::{
-    App, ClickEvent, FontWeight, IntoElement, ParentElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    App, ClickEvent, FontWeight, IntoElement, ParentElement as _, SharedString, Styled as _,
+    Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, h_flex, spinner::Spinner, v_flex};
 
+use crate::balance::Balanced;
 use crate::copy::import as text;
+use crate::dashes::dashes;
 use crate::icons;
 use crate::ui::{self, Look};
 
@@ -15,17 +17,19 @@ pub type Click = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 /// Where to drop a file. In a narrow place the text takes two lines.
 pub fn drop_zone(narrow: bool, browse: Click, cx: &App) -> impl IntoElement + use<> {
-    ui::button("browse", Look::Ghost, cx)
+    let zone = ui::button("browse", Look::Ghost, cx)
+        .steady()
+        .over(cx.theme().muted.opacity(0.4))
         .w_full()
         .h(px(if narrow { 146.0 } else { 140.0 }))
         .rounded(px(ui::RADIUS_XL))
-        .border_1()
-        .border_dashed()
-        .border_color(cx.theme().border)
         .accessibility_label(text::DROP)
         .child(
             v_flex()
+                .w_full()
+                .px(px(14.0))
                 .items_center()
+                .text_center()
                 .gap(px(8.0))
                 .child(
                     icons::icon("upload-simple")
@@ -33,13 +37,20 @@ pub fn drop_zone(narrow: bool, browse: Click, cx: &App) -> impl IntoElement + us
                         .text_color(cx.theme().muted_foreground),
                 )
                 .child(
-                    ui::label(text::DROP)
-                        .text_center()
-                        .when(narrow, |this| this.w(px(220.0)).whitespace_normal()),
+                    div()
+                        .w_full()
+                        .text_size(px(14.0))
+                        .line_height(px(20.0))
+                        .child(Balanced(SharedString::from(text::DROP))),
                 )
                 .child(ui::muted(text::DROP_HINT, 12.0, cx).font_weight(FontWeight::NORMAL)),
         )
-        .on_click(browse)
+        .on_click(browse);
+    div()
+        .relative()
+        .w_full()
+        .child(zone)
+        .child(dashes(ui::RADIUS_XL, 1.0, cx.theme().border))
 }
 
 /// The file in place of the drop zone. It can go once it is read.

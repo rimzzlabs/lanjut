@@ -8,7 +8,7 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div,
     prelude::FluentBuilder as _, px,
 };
-use gpui_component::{ActiveTheme as _, WindowExt as _, alert::Alert, h_flex, v_flex};
+use gpui_component::{ActiveTheme as _, WindowExt as _, h_flex, v_flex};
 use lanjut_core::backup::Profile;
 use lanjut_core::model::{Entry, Resume};
 use lanjut_core::profiles::{NAME_MAX, same_named};
@@ -23,6 +23,7 @@ use crate::copy::{conflict, profiles as text};
 use crate::edit_lock::{self, Hold};
 use crate::editor::{Editor, EditorEvent};
 use crate::library::LibraryView;
+use crate::notice::Notice;
 use crate::ui::{self, Look};
 use crate::wrong::wrong;
 
@@ -342,7 +343,7 @@ impl ProfileForm {
             v_flex()
                 .w_full()
                 .gap(px(8.0))
-                .child(Alert::warning("same-name", body).title(text::same_title(&name)))
+                .child(Notice::warning("same-name", body).title(text::same_title(&name)))
                 .when(!kept, |this| {
                     this.child(
                         h_flex().child(

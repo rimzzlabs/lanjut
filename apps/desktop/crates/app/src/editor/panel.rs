@@ -2,8 +2,8 @@
 
 use gpui::{
     AnyElement, App, Context, CursorStyle, InteractiveElement as _, IntoElement, MouseButton,
-    MouseDownEvent, ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    MouseDownEvent, ParentElement as _, StatefulInteractiveElement as _, StyleRefinement,
+    Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, h_flex,
@@ -15,6 +15,7 @@ use super::Editor;
 use crate::bar;
 use crate::copy::editor as text;
 use crate::grab::{self, End, Start};
+use crate::kept::{Kept, kept};
 use crate::mark::{At, Mark, Shape};
 use crate::tours::{self, steps::Spot};
 use crate::word::Word;
@@ -111,7 +112,7 @@ impl Editor {
         cx.notify();
     }
 
-    fn tab_list(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn tab_list(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let ink = cx.theme().foreground;
         let at = At::default();
         let line = Shape {
@@ -124,11 +125,13 @@ impl Editor {
             .w_full()
             .h(px(40.0))
             .flex_none()
-            .border_b_1()
-            .border_color(cx.theme().border)
+            .pb(px(1.0))
+            .child(ui::hairline(cx))
             .child(Mark::new("tab-line", &at, line))
             .children(Tab::ALL.into_iter().map(|tab| {
                 let on = tab == self.tab;
+                let (share, hovered) = crate::glow::over(tab.label(), window, cx);
+                let share = if on { 1.0 } else { share };
                 div()
                     .id(tab.label())
                     .role(gpui::Role::Tab)
@@ -145,9 +148,10 @@ impl Editor {
                     .children(bar::note(&tab.label().into(), (0.0, 0.0), cx))
                     .text_size(px(14.0))
                     .font_weight(gpui::FontWeight::MEDIUM)
-                    .text_color(if on { ink } else { cx.theme().muted_foreground })
+                    .text_color(crate::theme::mixed(cx.theme().muted_foreground, ink, share))
+                    .on_hover(crate::glow::note(hovered))
                     .child(crate::glow::glow("glow", ink.opacity(0.04)))
-                    .focus_visible(|this| this.bg(ink.opacity(0.08)))
+                    .focus_visible(|this| this.shadow(ui::inner_ring(cx)))
                     .child(bar::Says::from(tab.label()).shown)
                     .children(on.then(|| at.here(tab as usize)))
                     .on_click(cx.listener(move |this, _, _, cx| this.show_tab(tab, cx)))
@@ -201,12 +205,25 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let body = self.panel_body(window, cx);
+        let width = px(self.panel_width(window) - 1.0);
+        let editor = cx.entity();
+        let forms = self.forms.get_or_insert_with(|| {
+            let draw = |editor: &mut Self, window: &mut Window, cx: &mut Context<Self>| {
+                editor.panel_body(window, cx).into_any_element()
+            };
+            Kept::new(&editor, draw, cx)
+        });
+        let size = StyleRefinement::default().w(width).h_full().flex_none();
+        // Nobody sees the forms in the first frame of an editor that comes in,
+        // and the page has enough to do then.
+        let is_away = self.arrival <= 0.0;
+        let forms = (!is_away).then(|| kept(forms, size));
         h_flex()
             .h_full()
             .flex_none()
             .child(self.edge(cx))
-            .child(body)
+            .w(width + px(1.0))
+            .children(forms)
     }
 
     /// The tabs and the open one, without the edge.
@@ -232,7 +249,7 @@ impl Editor {
             .w(px(self.panel_width(window) - 1.0))
             .h_full()
             .bg(cx.theme().background)
-            .child(tours::marked(Spot::PanelTabs, self.tab_list(cx)))
+            .child(tours::marked(Spot::PanelTabs, self.tab_list(window, cx)))
             .when(!self.shows_letter(), |this| {
                 this.children(self.leftovers_bar(cx))
             })
@@ -289,7 +306,7 @@ pub fn block_head(
                 .flex_1()
                 .min_w_0()
                 .child(ui::label(title))
-                .child(ui::muted(hint, 12.0, cx)),
+                .child(ui::balanced(hint, 12.0, cx)),
         )
         .children(reset)
 }

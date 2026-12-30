@@ -116,15 +116,15 @@ true: change the row in the commit that changes the behavior.
 
 The smallest window is 900 px wide, so only the web's `lg` (1024) and `xl` (1280) widths count.
 
-| Web behavior                                                                                               | State   | Note                                                                                   |
-| ---------------------------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------- |
-| Below 1024: a template opens in a drawer over the gallery                                                  | same    |                                                                                        |
-| Below 1024: the create sheet takes the whole width, with a carousel, dots, and the large pages in a drawer | same    | The arrow keys move the carousel too.                                                  |
-| Below 1024: the profile and the preferences are a drawer                                                   | same    |                                                                                        |
-| Below 1280: no side panel; an Edit button opens the forms in a sheet                                       | same    | A readiness check opens the sheet at its form. It does not put the caret in the field. |
-| A drag closes a drawer                                                                                     | same    | From the upper part of the drawer, by its way or its speed.                            |
-| A drag moves the carousel                                                                                  | missing | The dots and the arrow keys do it.                                                     |
-| A drawer and a sheet slide in and out                                                                      | same    |                                                                                        |
+| Web behavior                                                                                               | State | Note                                                                                   |
+| ---------------------------------------------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------------------- |
+| Below 1024: a template opens in a drawer over the gallery                                                  | same  |                                                                                        |
+| Below 1024: the create sheet takes the whole width, with a carousel, dots, and the large pages in a drawer | same  | The arrow keys move the carousel too.                                                  |
+| Below 1024: the profile and the preferences are a drawer                                                   | same  |                                                                                        |
+| Below 1280: no side panel; an Edit button opens the forms in a sheet                                       | same  | A readiness check opens the sheet at its form. It does not put the caret in the field. |
+| A drag closes a drawer                                                                                     | same  | From the upper part of the drawer, by its way or its speed.                            |
+| A drag moves the carousel                                                                                  | same  | It ends on the nearest page, or on the next one after a throw.                         |
+| A drawer and a sheet slide in and out                                                                      | same  |                                                                                        |
 
 ## Job tracker
 
@@ -166,11 +166,6 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 - What is lost then: the last 1.5 seconds in a profile or in an application, and a text with an error in
   the code mode.
 
-## Known faults
-
-- A row that is dropped outside its list can hold the tour of the editor back.
-  The tour then starts later, and nothing is lost.
-
 ## Cover letters
 
 | Web behavior                                                                         | State     | Note                                                                                                                                                                                                  |
@@ -198,10 +193,11 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 
 - In German, the label "Dokumentsprache" of the Styling tab breaks in the middle
   of the word.
-- The dotted rules of Kode and the dashed ones of Ketik look solid in some small
-  pictures of a page.
 - Dialogs: the page behind is not blurred, because the window cannot do it. It is 38 percent
   darker instead of 32. In the dark theme the thin light line at the top of the card is missing.
 - The focus ring can stay on Workspace after a move to Browse Template.
-- Template page: large headings are looser, bullets are smaller, the text column is
-  2 px wider, and the tiles have no page counter.
+- Focus by keyboard: a red button has the blue ring, where the web has a red one. A
+  card that is a choice has the ring of a button, which is a little stronger.
+- Tooltips have no arrow. Fields and selects have no shadow.
+- The page on the screen follows the PDF, as everywhere in the desktop app. So a bullet stands
+  3 px nearer to its text than on the web's screen, and the text column is 2 px wider.

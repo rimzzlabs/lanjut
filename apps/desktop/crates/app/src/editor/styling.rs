@@ -8,9 +8,7 @@ use gpui::{
     Anchor, AnyElement, Context, Div, FontFeatures, IntoElement, ParentElement as _, SharedString,
     Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
-use gpui_component::{
-    ActiveTheme as _, Disableable as _, alert::Alert, h_flex, switch::Switch, v_flex,
-};
+use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, switch::Switch, v_flex};
 use lanjut_core::colors;
 use lanjut_core::fonts::{CATALOG, catalog_family, is_serif};
 use lanjut_core::labels::LANGUAGES;
@@ -25,6 +23,7 @@ use super::panel::block_head;
 use crate::copy::editor::{personal, styling as text};
 use crate::field::Field;
 use crate::menu::{self, Menu, Row};
+use crate::notice::Notice;
 use crate::slider::{Change, Scale, slider};
 use crate::theme;
 use crate::ui::{self, Look};
@@ -126,7 +125,7 @@ impl Editor {
                 .gap(px(16.0))
                 .child(
                     ui::muted(shown_value(measure, value), 12.0, cx)
-                        .text_color(cx.theme().foreground)
+                        .text_color(cx.theme().foreground.opacity(0.8))
                         .font_features(FontFeatures(Arc::new(vec![("tnum".into(), 1)]))),
                 )
                 .child(control),
@@ -281,7 +280,7 @@ impl Editor {
                 text::LABELS_WARNING_BODY.into()
             };
             fields.push(
-                Alert::warning("contact-labels", body)
+                Notice::warning("contact-labels", body)
                     .title(text::LABELS_WARNING)
                     .into_any_element(),
             );
