@@ -67,16 +67,16 @@ impl Smoke {
         let mut times = Vec::with_capacity(frames);
         let mut acts = 0.0;
         for frame in 0..frames {
-            let took = self.update(cx, |workspace, window, cx| {
-                let start = Instant::now();
+            // What the frame puts off until it is drawn counts too.
+            let start = Instant::now();
+            self.update(cx, |workspace, window, cx| {
                 step(frame, workspace, window, cx);
                 if frame == 0 {
                     acts = start.elapsed().as_secs_f32() * 1000.0;
                 }
                 window.draw(cx).clear(cx);
-                start.elapsed().as_secs_f32() * 1000.0
             })?;
-            times.push(took);
+            times.push(start.elapsed().as_secs_f32() * 1000.0);
             cx.background_executor()
                 .timer(Duration::from_millis(4))
                 .await;
@@ -267,6 +267,13 @@ impl Smoke {
         .await?;
         self.motion("tracker to library", cx, |workspace, window, cx| {
             workspace.close(window, cx);
+        })
+        .await?;
+        let folder = self.folder.clone();
+        self.gesture("start", 300, cx, |frame, _, window, cx| {
+            if frame == 0 {
+                super::splash::start_in(folder.clone(), window, cx);
+            }
         })
         .await
     }
