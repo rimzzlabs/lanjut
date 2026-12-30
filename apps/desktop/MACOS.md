@@ -20,6 +20,27 @@ Without `LANJUT_DATA_DIR`, the data is in `~/Library/Application Support/Lanjut`
 The window has the buttons of macOS, and the app draws none. The bar of the page is at the top edge, and
 its empty parts move the window. A double-click there does what the person chose in the system settings.
 
+## The menu bar
+
+The menus are in `menu_bar.rs`, and only macOS has them.
+
+| Menu   | Items                                                                                          |
+| ------ | ---------------------------------------------------------------------------------------------- |
+| Lanjut | Services, Hide Lanjut (Cmd+H), Hide Others (Option+Cmd+H), Show All, Quit Lanjut (Cmd+Q)       |
+| File   | Save (Cmd+S), Close Tab (Cmd+W), Close Window (Shift+Cmd+W)                                    |
+| Edit   | Undo (Cmd+Z), Redo (Shift+Cmd+Z), Cut (Cmd+X), Copy (Cmd+C), Paste (Cmd+V), Select All (Cmd+A) |
+| Window | Minimize (Cmd+M), Zoom, Enter Full Screen (Ctrl+Cmd+F)                                         |
+
+- A key goes to the window first. The menu acts only when nothing in the window took the key.
+- Close Tab closes the window when no résumé is on screen. It does nothing while a dialog, a sheet, or a
+  tour is open.
+- Quit, Close Window, and Close Tab save first. If the save fails, they ask, and only one question is open
+  at a time.
+- Quit in the menu of the Dock icon, and a log out, do not ask. GPUI tells the app only when it already
+  ends. An edit from the last moments that is not saved yet is lost, and so is work that could not be saved.
+- Undo, Redo, Save, Copy, Edit, Close Tab, and Select All follow the language of the app. The other names
+  are in English.
+
 ## The keys
 
 Cmd does what Ctrl does on Windows. The keys are in `keys.rs`, and the bindings are in `main.rs`.
@@ -48,4 +69,5 @@ character.
 - Text from another program comes in without its bold, italic, lists, and links.
 - `--smoke-test` and `--measure` stop with an error.
 
-The macOS code is in `mac.rs`, `keys.rs`, `scale/native_mac.rs`, and `smoke_mac.rs`, in `crates/app/src`.
+The macOS code is in `mac.rs`, `menu_bar.rs`, `rich/menu_bar.rs`, `keys.rs`, `scale/native_mac.rs`, and
+`smoke_mac.rs`, in `crates/app/src`.
