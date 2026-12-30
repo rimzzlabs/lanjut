@@ -42,6 +42,7 @@ row says "done" only when frame pictures of the hidden window were looked at.
 | Template tile to preview and back | The page of the tile becomes the first page of the preview               | done  |
 | Another résumé tab                | The new pages and the panel fade in                                      | done  |
 | Tab opens, closes, or moves       | The other tabs and the "+" glide to their places, and a new tab fades in | done  |
+| Name of a tab                     | The line under it fades in. The tab grows with the letters at once       | done  |
 | Panel tabs                        | The line slides, and the content comes from its side                     | done  |
 | Form and Code                     | The pill slides, and the new view fades in                               | done  |
 | Grid and list                     | The new view fades in and rises                                          | done  |

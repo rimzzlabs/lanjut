@@ -1,46 +1,10 @@
-//! The keyboard of the tabs: a new name, the order, and the list of the "+".
+//! The keyboard of the tabs: their order, and the list of the "+".
 
 use gpui::{Context, Focusable as _, KeyDownEvent, Window};
 
 use super::{Editor, EditorEvent};
-use crate::files;
-use crate::toast;
 
 impl Editor {
-    /// Saves the new name. One that is too short says so. The field then stays
-    /// after an Enter, and the old name comes back when the field lost the
-    /// focus.
-    pub(super) fn finish_rename(
-        &mut self,
-        by_enter: bool,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let Some((id, input, _)) = &self.tabs.renaming else {
-            return;
-        };
-        let (id, title) = (id.clone(), input.read(cx).value().trim().to_owned());
-        let was = self.tabs.open.iter().find(|tab| tab.id == id);
-        let was = was.map(|tab| self.title_of_tab(tab));
-        if was.as_ref().is_some_and(|was| *was == title) {
-            return self.end_rename(cx);
-        }
-        if let Some(problem) = files::title_problem(&title) {
-            toast::show(toast::error(problem), window, cx);
-            if !by_enter {
-                self.end_rename(cx);
-            }
-            return;
-        }
-        self.end_rename(cx);
-        cx.emit(EditorEvent::Rename(id, title));
-    }
-
-    pub(crate) fn end_rename(&mut self, cx: &mut Context<Self>) {
-        self.tabs.renaming = None;
-        cx.notify();
-    }
-
     /// The keys of a tab: F2 names it, and Alt+Shift with an arrow moves it.
     pub(super) fn on_tab_key(
         &mut self,

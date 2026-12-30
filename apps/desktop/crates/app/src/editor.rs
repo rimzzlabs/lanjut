@@ -24,6 +24,7 @@ mod saving;
 mod scroll;
 mod styling;
 mod tab_keys;
+pub(crate) mod tab_name;
 mod tabs;
 
 use std::collections::{HashMap, HashSet};

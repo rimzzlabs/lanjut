@@ -1,9 +1,11 @@
 //! The strip with one tab for each open résumé, and the "+" that opens another
 //! one. The window owns the list, and the strip asks it for each change.
 
+use std::collections::HashMap;
+
 use gpui::{
-    AnyElement, AppContext as _, ClickEvent, Context, Entity, InteractiveElement as _, IntoElement,
-    KeyDownEvent, MouseButton, ParentElement as _, ScrollHandle, SharedString,
+    AnyElement, AppContext as _, ClickEvent, Context, Entity, FocusHandle, InteractiveElement as _,
+    IntoElement, KeyDownEvent, MouseButton, ParentElement as _, ScrollHandle, SharedString,
     StatefulInteractiveElement as _, Styled as _, Subscription, Window, canvas, div, point,
     prelude::FluentBuilder as _, px,
 };
@@ -16,6 +18,7 @@ use gpui_component::{
 
 use super::drag::TABS;
 use super::letter::LetterAct;
+use super::tab_name::Renaming;
 use super::{Editor, EditorEvent, SaveState};
 use lanjut_core::search::searchable;
 
@@ -27,11 +30,13 @@ use crate::settle::places;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
-use crate::{copy, icons, limit, theme, when};
+use crate::{copy, icons, theme, when};
 
 /// The list has a search field when it holds more résumés than this.
 const SEARCH_FROM: usize = 7;
 const CORNER: f32 = 9.6;
+/// The strip has a frame before its first tab.
+pub(super) const FIRST_TAB: usize = 1;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OpenTab {
@@ -53,7 +58,9 @@ pub struct Tabs {
     pub saved: Vec<SavedResume>,
     pub list_open: bool,
     pub(super) search: Option<(Entity<InputState>, Subscription)>,
-    pub(crate) renaming: Option<(String, Entity<InputState>, Subscription)>,
+    pub(crate) renaming: Option<Renaming>,
+    /// The tab itself, for the way back from the field of its name.
+    pub(super) focus: HashMap<String, FocusHandle>,
     pub(crate) scroll: ScrollHandle,
 }
 
@@ -129,6 +136,12 @@ impl Editor {
         saved: Vec<SavedResume>,
         cx: &mut Context<Self>,
     ) {
+        let mut old = std::mem::take(&mut self.tabs.focus);
+        for tab in &open {
+            let focus = old.remove(&tab.id);
+            let focus = focus.unwrap_or_else(|| cx.focus_handle().tab_index(0).tab_stop(true));
+            self.tabs.focus.insert(tab.id.clone(), focus);
+        }
         self.tabs.open = open;
         self.tabs.saved = saved;
         cx.notify();
@@ -140,28 +153,6 @@ impl Editor {
         } else {
             shown(&tab.title)
         }
-    }
-
-    pub fn start_rename(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(tab) = self.tabs.open.iter().find(|tab| tab.id == id) else {
-            return;
-        };
-        let title = self.title_of_tab(tab);
-        let input = cx.new(|cx| InputState::new(window, cx).default_value(title));
-        limit::set(&input, crate::files::TITLE_MAX, window, cx);
-        input.update(cx, |input, cx| {
-            input.focus(window, cx);
-            input.select_all(window, cx);
-        });
-        let events = cx.subscribe_in(&input, window, |this, _, event, window, cx| match event {
-            InputEvent::PressEnter { .. } => this.finish_rename(true, window, cx),
-            InputEvent::Blur if window.is_window_active() => {
-                this.finish_rename(false, window, cx);
-            }
-            _ => {}
-        });
-        self.tabs.renaming = Some((id.to_owned(), input, events));
-        cx.notify();
     }
 
     fn tab_icon(&self, active: bool, cx: &Context<Self>) -> AnyElement {
@@ -185,27 +176,10 @@ impl Editor {
         icon.into_any_element()
     }
 
-    fn tab_name(&self, tab: &OpenTab, active: bool, cx: &mut Context<Self>) -> AnyElement {
-        if let Some((id, input, _)) = &self.tabs.renaming
-            && *id == tab.id
-        {
-            return div()
-                .w(px(140.0))
-                .on_key_down(cx.listener(|this, event: &KeyDownEvent, _, cx| {
-                    if event.keystroke.key == "escape" {
-                        this.end_rename(cx);
-                    }
-                }))
-                .child(
-                    ui::field(input, text::RENAME, cx)
-                        .h(px(24.0))
-                        .px(px(4.0))
-                        .rounded(px(6.0)),
-                )
-                .into_any_element();
-        }
+    fn tab_name(&self, tab: &OpenTab, active: bool, cx: &Context<Self>) -> AnyElement {
         let theme = cx.theme();
         ui::label(self.title_of_tab(tab))
+            .line_height(px(20.0))
             .min_w_0()
             .truncate()
             .text_color(if active {
@@ -216,7 +190,14 @@ impl Editor {
             .into_any_element()
     }
 
-    fn tab_view(&self, index: usize, tab: &OpenTab, cx: &mut Context<Self>) -> AnyElement {
+    fn tab_view(
+        &mut self,
+        index: usize,
+        tab: &OpenTab,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let field = self.name_field(tab, window, cx);
         let active = tab.id == self.resume().id;
         let title = self.title_of_tab(tab);
         let group = SharedString::from(format!("tab-{}", tab.id));
@@ -228,8 +209,9 @@ impl Editor {
                 .id("close")
                 .role(gpui::Role::Button)
                 .aria_label(text::close(&title))
-                .size(px(20.0))
-                .flex_none()
+                .absolute()
+                .right(px(6.0))
+                .size(px(24.0))
                 .flex()
                 .items_center()
                 .justify_center()
@@ -253,15 +235,13 @@ impl Editor {
             .role(gpui::Role::Tab)
             .aria_label(title.clone())
             .aria_selected(active)
-            .tab_index(0)
             .relative()
             .flex_none()
             .h(px(36.0))
             .max_w(px(224.0))
             .pl(px(12.0))
-            .pr(px(8.0))
+            .pr(px(32.0))
             .gap(px(8.0))
-            .cursor_pointer()
             .when(active, |this| {
                 this.bg(fill)
                     .rounded_t(px(CORNER))
@@ -272,16 +252,28 @@ impl Editor {
                 this.child(glow("glow", ink.opacity(0.06)).radius(CORNER).room(2.0))
             })
             .when(self.is_dragged(&tab.id, cx), |this| this.opacity(0.5))
-            .child(self.tab_icon(active, cx))
+            .child(self.tab_icon(active, cx));
+        // While the name is edited, the tab does nothing else.
+        if let Some(field) = field {
+            return body.child(field).into_any_element();
+        }
+        let focus = self.tabs.focus.get(&tab.id);
+        let body = body
+            .when_some(focus, |this, focus| this.track_focus(focus))
+            .cursor_pointer()
             .child(self.tab_name(tab, active, cx))
             .child(close)
             .on_click(cx.listener(move |this, event: &ClickEvent, window, cx| {
-                if event.click_count() == 2 {
-                    this.start_rename(&shows, window, cx);
-                } else if shows != this.resume().id {
+                if shows == this.resume().id {
+                    if event.click_count() == 2 {
+                        this.start_rename(&shows, window, cx);
+                    } else if this.shows_letter() {
+                        cx.emit(EditorEvent::Letter(LetterAct::Resume));
+                    }
+                } else if event.click_count() < 2 {
+                    // The second click of two comes here only when unsaved
+                    // work stopped the move. Then no name opens.
                     cx.emit(EditorEvent::Show(shows.clone()));
-                } else if this.shows_letter() {
-                    cx.emit(EditorEvent::Letter(LetterAct::Resume));
                 }
             }))
             .on_key_down(cx.listener(move |this, event: &KeyDownEvent, window, cx| {
@@ -477,16 +469,21 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let places = places("tab-places", false, window, cx);
-        let ends = self::places("strip-places", false, window, cx);
+        // What is beside a name that grows goes with it, and does not glide.
+        let names = self.tabs.renaming.is_some();
+        let places = places("tab-places", names, window, cx);
+        let ends = self::places("strip-places", names, window, cx);
         let ids = self.tabs.open.iter().map(|tab| tab.id.clone()).collect();
-        let tabs: Vec<_> = self
-            .drawn_order(ids, cx)
-            .iter()
-            .filter_map(|id| self.tabs.open.iter().find(|tab| tab.id == *id).cloned())
+        let order = self.drawn_order(ids, cx);
+        let find = |id: &String| self.tabs.open.iter().find(|tab| tab.id == *id).cloned();
+        let order: Vec<_> = order.iter().filter_map(find).collect();
+        let tabs: Vec<_> = order
+            .into_iter()
             .enumerate()
             .map(|(index, tab)| {
-                let view = div().flex_none().child(self.tab_view(index, &tab, cx));
+                let view = div()
+                    .flex_none()
+                    .child(self.tab_view(index, &tab, window, cx));
                 places.item(tab.id, view, window, cx)
             })
             .collect();
