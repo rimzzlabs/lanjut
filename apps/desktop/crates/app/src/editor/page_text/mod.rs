@@ -7,6 +7,7 @@ mod controls;
 mod keys;
 mod line_link;
 mod pointer;
+mod rest;
 mod values;
 mod view;
 pub mod words;
@@ -81,6 +82,10 @@ pub struct PageText {
     at: Option<Place>,
     /// The one Tab stop of each block.
     stops: HashMap<Place, FocusHandle>,
+    /// The block that had the focus when the page last looked.
+    resting: Option<Place>,
+    /// The current text of that block still has to come into view.
+    reveal: bool,
     /// A mouse opened the text, so no ring shows when it closes.
     quiet: bool,
     /// Tab came to a value from an open text, so the next Tab goes on.
@@ -127,6 +132,7 @@ impl Editor {
 
     /// Turns the edits on the page on and off. Call it before a frame.
     pub(super) fn settle_page(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.settle_rest(window);
         let on = self.takes_page_edits(window, cx);
         if on != self.page.on {
             self.page.on = on;
@@ -337,8 +343,11 @@ impl Editor {
     /// Gives a block the focus, at one of its texts.
     fn focus_place(&mut self, place: &Place, window: &mut Window, cx: &mut Context<Self>) {
         self.page.at = Some(place.clone());
-        let block = self.page.stops.get(&view::block_of(place));
-        let focus = block.unwrap_or(&self.focus).clone();
+        let block = view::block_of(place);
+        let stop = self.page.stops.get(&block);
+        let focus = stop.unwrap_or(&self.focus).clone();
+        self.page.resting = stop.is_some().then_some(block);
+        self.page.reveal = true;
         focus.focus(window, cx);
         self.repaint(cx);
     }

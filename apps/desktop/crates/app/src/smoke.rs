@@ -15,6 +15,7 @@ mod page;
 mod page_contacts;
 mod page_gone;
 mod page_locks;
+mod page_rest;
 mod page_values;
 mod profiles;
 mod reach;

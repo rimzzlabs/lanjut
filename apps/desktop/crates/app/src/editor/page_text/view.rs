@@ -13,6 +13,7 @@ use gpui::{
 };
 use gpui_component::ActiveTheme as _;
 use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
+use lanjut_core::page_text::Address;
 use lanjut_core::scene::Scene;
 use lanjut_core::spot::{Part, Place};
 
@@ -119,6 +120,10 @@ impl Editor {
         }
     }
 
+    pub fn open_address(&self) -> Option<&Address> {
+        self.page.open.as_ref().map(|open| &open.address)
+    }
+
     /// The field that takes the keys of the open text.
     pub fn page_field(&self) -> Option<Entity<RichField>> {
         self.page.open.as_ref().map(|open| open.field.clone())
@@ -148,11 +153,14 @@ impl Editor {
         })
     }
 
+    /// The stop of a block on one of its pages. A block that goes on over a
+    /// page has one stop, on its first page, and its ring is where the current
+    /// text is.
     fn stop(
         &mut self,
-        block: &Place,
-        texts: &[&Printed],
-        window: &Window,
+        (block, texts): (&Place, &[&Printed]),
+        (index, drawn): (usize, &[Printed]),
+        ring: Option<&Address>,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let (left, top, right, bottom) = around(texts)?;
@@ -162,8 +170,9 @@ impl Editor {
             .entry(block.clone())
             .or_insert_with(|| cx.focus_handle().tab_stop(true))
             .clone();
-        let rest = self.rest_in(block, texts);
-        let current = texts.get(rest.unwrap_or(0))?;
+        let all = self.texts_of(block, drawn);
+        let is_first = all.first().is_some_and(|first| first.page == index);
+        let current = all.get(self.rest_in(block, &all).unwrap_or(0))?;
         let resume = self.session.resume();
         let part = current.spot.place.part;
         let label = words::label(resume, part, &current.address);
@@ -185,11 +194,8 @@ impl Editor {
         let ghost = ghost.then(|| words::kind(resume, part, &current.address));
         let expanded = (!part.is_typed()).then(|| self.is_open_value(current));
         // What an entry does not have draws a ring of its own.
-        let shows_ring =
-            rest.is_some() && (!current.spot.stops.is_empty() || current.ghost.is_some());
-        let shows_ring =
-            shows_ring && focus.is_focused(window) && !self.page.quiet && self.page.open.is_none();
-        let ring = shows_ring
+        let shows_ring = !current.spot.stops.is_empty() || current.ghost.is_some();
+        let ring = (shows_ring && ring == Some(&current.address))
             .then(|| {
                 let of = texts.iter().filter(|text| text.address == current.address);
                 around(&of.copied().collect::<Vec<_>>())
@@ -237,7 +243,7 @@ impl Editor {
             div()
                 .absolute()
                 .inset_0()
-                .child(stop)
+                .children(is_first.then_some(stop))
                 .children(ring)
                 .into_any_element(),
         )
@@ -267,9 +273,12 @@ impl Editor {
                 None => blocks.push((block, vec![text])),
             }
         }
+        let ring = self.ring_in(texts, window);
         let stops: Vec<_> = blocks
             .iter()
-            .filter_map(|(block, texts)| self.stop(block, texts, window, cx))
+            .filter_map(|(block, on_page)| {
+                self.stop((block, on_page), (index, texts), ring.as_ref(), cx)
+            })
             .collect();
         let ghosts = self.ghosts(texts, index, cx);
         let width = boxes.borrow().get(index).map(|page| page.size.width);
@@ -277,13 +286,13 @@ impl Editor {
         let values = self.values(texts, (index, scale), window, cx);
         let (placing, painting) = (cx.entity(), cx.entity());
         let drawing = canvas(
-            move |bounds, _, cx| {
+            move |bounds, window, cx| {
                 {
                     let mut boxes = boxes.borrow_mut();
                     boxes.truncate(index);
                     boxes.push(bounds);
                 }
-                Self::place_page(&placing, cx);
+                Self::place_page(&placing, index, window, cx);
             },
             move |_, (), window, cx| {
                 if let Some(field) = painting.read(cx).page_field() {
@@ -303,8 +312,11 @@ impl Editor {
         )
     }
 
-    fn place_page(this: &Entity<Self>, cx: &mut App) {
-        this.update(cx, |this, cx| this.place_text(cx));
+    fn place_page(this: &Entity<Self>, index: usize, window: &mut Window, cx: &mut App) {
+        this.update(cx, |this, cx| {
+            this.place_text(cx);
+            this.reveal_rest(index, window, cx);
+        });
     }
 
     /// The keys of the open text, and what floats beside it.

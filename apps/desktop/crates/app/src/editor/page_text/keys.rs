@@ -11,9 +11,12 @@ use crate::preview::Printed;
 impl Editor {
     /// The texts of the pages in reading order, each one once.
     pub(super) fn reading_order(&self, cx: &gpui::App) -> Vec<Printed> {
-        let drawn = self.preview.read(cx).drawn();
+        self.offered(&self.preview.read(cx).drawn().texts)
+    }
+
+    pub(super) fn offered(&self, drawn: &[Printed]) -> Vec<Printed> {
         let mut texts: Vec<Printed> = Vec::new();
-        for text in drawn.texts.iter() {
+        for text in drawn {
             if !texts.iter().any(|other| other.address == text.address) && self.is_offered(text) {
                 texts.push(text.clone());
             }
@@ -54,16 +57,12 @@ impl Editor {
     /// The text of a block that has the focus: the first one when the focus
     /// comes from another block. Nothing when that text left the page. The
     /// résumé says so, because the page that shows can be older.
-    pub(super) fn rest_in<T: std::borrow::Borrow<Printed>>(
-        &self,
-        block: &Place,
-        texts: &[T],
-    ) -> Option<usize> {
+    pub(super) fn rest_in(&self, block: &Place, texts: &[Printed]) -> Option<usize> {
         let now = self.page.at.as_ref();
         let Some(now) = now.filter(|now| view::block_of(now) == *block) else {
             return Some(0);
         };
-        let mut texts = texts.iter().map(std::borrow::Borrow::borrow);
+        let mut texts = texts.iter();
         texts.position(|text| *text.spot.place == *now && self.is_shown(text))
     }
 
@@ -83,6 +82,15 @@ impl Editor {
             || !is_printed_empty(resume, &text.address)
     }
 
+    /// An arrow key makes another text of the block the current one.
+    fn rest_at(&mut self, text: &Printed, cx: &mut Context<Self>) {
+        self.page.at = Some((*text.spot.place).clone());
+        self.page.quiet = false;
+        self.page.tabbed = false;
+        self.page.reveal = true;
+        self.repaint(cx);
+    }
+
     /// Tab in a block that has the focus. After Tab came here from an open
     /// text it goes on text by text, and else to the next block.
     pub(super) fn tab_in_block(
@@ -91,6 +99,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        self.settle_rest(window);
         if self.page.tabbed {
             self.next_text(forward, window, cx);
         } else {
@@ -108,11 +117,8 @@ impl Editor {
     ) {
         let stroke = &event.keystroke;
         let held = stroke.modifiers;
-        let texts: Vec<_> = self
-            .reading_order(cx)
-            .into_iter()
-            .filter(|text| view::block_of(&text.spot.place) == *block)
-            .collect();
+        self.settle_rest(window);
+        let texts = self.texts_of(block, &self.preview.read(cx).drawn().texts);
         let key = stroke.key.as_str();
         if held.control || held.alt || held.platform {
             return;
@@ -125,10 +131,7 @@ impl Editor {
                 && let Some(first) = texts.first()
             {
                 cx.stop_propagation();
-                self.page.at = Some((*first.spot.place).clone());
-                self.page.quiet = false;
-                self.page.tabbed = false;
-                self.repaint(cx);
+                self.rest_at(first, cx);
             }
             return;
         };
@@ -155,10 +158,7 @@ impl Editor {
             && let Some(next) = block_stop(key, texts.len(), at)
         {
             cx.stop_propagation();
-            self.page.at = Some((*texts[next].spot.place).clone());
-            self.page.quiet = false;
-            self.page.tabbed = false;
-            return self.repaint(cx);
+            return self.rest_at(&texts[next], cx);
         }
         // The first letter opens the text and goes into it.
         let letter = stroke.key_char.as_deref().filter(|letter| {

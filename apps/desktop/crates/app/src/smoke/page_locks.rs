@@ -12,12 +12,13 @@ use super::*;
 /// The name of the second program's part. It never runs by itself.
 pub const SECOND: &str = "page-second";
 /// The parts of the edit on the page.
-pub const PARTS: [&str; 6] = [
+pub const PARTS: [&str; 7] = [
     "page",
     "page-templates",
     "page-values",
     "page-contacts",
     "page-gone",
+    "page-rest",
     "page-locks",
 ];
 
@@ -28,6 +29,7 @@ impl Smoke {
             "page-values" => self.page_values(cx).await,
             "page-contacts" => self.page_contact_forms(cx).await,
             "page-gone" => self.page_gone(cx).await,
+            "page-rest" => self.page_rest(cx).await,
             "page-locks" => self.page_locks(cx).await,
             _ => {
                 self.settled(cx).await?;

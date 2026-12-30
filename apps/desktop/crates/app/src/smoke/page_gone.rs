@@ -205,6 +205,8 @@ impl Smoke {
 
     /// The place of an emptied entry goes once the entry has a text again.
     async fn page_kept_place(&self, cx: &mut AsyncApp) -> Check {
+        // The page first follows the focus of the date that closed last.
+        self.settled(cx).await?;
         let name = self.entry(SectionKind::Languages, "name", cx)?;
         self.show_on_page(&name, cx).await?;
         self.click_text(&name, 0, cx).await?;
