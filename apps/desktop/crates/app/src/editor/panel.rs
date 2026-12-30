@@ -183,6 +183,9 @@ impl Editor {
             Tab::Content => self.content_tab(window, cx).into_any_element(),
             Tab::Layout => self.layout_tab(cx).into_any_element(),
             Tab::Styling => self.styling_tab(window, cx).into_any_element(),
+            Tab::Document if self.shows_letter() => {
+                self.letter_document_tab(window, cx).into_any_element()
+            }
             Tab::Document => self.document_tab(window, cx).into_any_element(),
         };
         let tab = moving::entrance(

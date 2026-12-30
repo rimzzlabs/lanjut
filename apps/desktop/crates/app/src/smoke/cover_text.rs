@@ -9,6 +9,7 @@ use lanjut_core::page_text::Address;
 use super::*;
 use crate::editor::Tab;
 use crate::editor::letter::LetterAct;
+use crate::files::{Format, write_pair};
 
 const BODY: Address = Address::Letter(LetterField::Body);
 const DATE: Address = Address::Letter(LetterField::Date);
@@ -49,6 +50,7 @@ impl Smoke {
         self.cover_page(cx).await?;
         self.cover_placeholder(cx).await?;
         self.cover_hints(cx).await?;
+        self.cover_downloads(cx).await?;
         self.cover_styling(cx).await
     }
 
@@ -239,6 +241,46 @@ impl Smoke {
             "typing did not go into the empty body",
         )?;
         self.key("escape", cx).await
+    }
+
+    /// A letter with placeholders asks before its download. The test always goes
+    /// back there, so the dialog of Windows never opens.
+    async fn cover_downloads(&self, cx: &mut AsyncApp) -> Check {
+        self.ask_letter(LetterAct::New, cx).await?;
+        self.act(cx, |editor, _, cx| editor.show_tab(Tab::Document, cx))?;
+        self.settled(cx).await?;
+        for (what, name) in [
+            "cover-download",
+            "cover-download-resume",
+            "cover-download-both",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            self.act(cx, |editor, _, cx| editor.choose_download(what, cx))?;
+            self.still(cx).await?;
+            self.draw(name, cx).await?;
+        }
+        let left = placeholder_spans(&self.cover_body(cx)?).len();
+        ensure(left > 0, "a new letter has no placeholder")?;
+        self.act(cx, |editor, window, cx| editor.download_letter(window, cx))?;
+        self.still(cx).await?;
+        self.draw("cover-placeholders", cx).await?;
+        ensure(self.asks(cx)?, "a download with placeholders did not ask")?;
+        self.press(0, cx).await?;
+        ensure(!self.asks(cx)?, "Go back did not close the question")?;
+        let folder = self.folder.join("downloads");
+        std::fs::create_dir_all(&folder).map_err(text)?;
+        for format in [Format::Pdf, Format::Docx, Format::Text] {
+            let pair = self.act(cx, |editor, _, _| editor.letter_pair(format))?;
+            let written = write_pair(&folder, pair.ok_or("no letter to download")?)?;
+            let sizes = written.map(|path| std::fs::metadata(path).map_or(0, |file| file.len()));
+            ensure(
+                sizes.iter().all(|size| *size > 100),
+                &format!("a download is too small: {sizes:?}"),
+            )?;
+        }
+        Ok(())
     }
 
     async fn cover_styling(&self, cx: &mut AsyncApp) -> Check {

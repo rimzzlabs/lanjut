@@ -52,6 +52,28 @@ pub mod panel {
     pub const EDIT_RESUME: Word = Key("letter.panel.editResume");
     pub const OPTIONAL: Word = Key("letter.panel.optional");
     pub const IDEAS: Word = Key("letter.panel.ideas");
+    pub const DOWNLOAD_HINT: Word = Key("letter.panel.downloadHint");
+    pub const FAILED: Word = Key("letter.panel.downloadFailed");
+    pub const WHAT: Word = Key("letter.panel.what");
+    pub const DOWNLOADS: [Word; 3] = [
+        Key("letter.panel.download.letter"),
+        Key("letter.panel.download.resume"),
+        Key("letter.panel.download.both"),
+    ];
+    pub const FILES: Word = Key("forms.download.files");
+}
+
+/// The question before a download with words of the template in it.
+pub mod placeholders {
+    use super::{Key, Word, fill};
+
+    pub const BODY: Word = Key("letter.placeholders.description");
+    pub const BACK: Word = Key("letter.placeholders.back");
+    pub const GO: Word = Key("letter.placeholders.download");
+
+    pub fn title(count: usize) -> String {
+        fill("letter.placeholders.title", &[("count", &count)])
+    }
 }
 
 /// The words of the rename dialog for a letter.

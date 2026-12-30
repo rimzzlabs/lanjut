@@ -5,6 +5,7 @@
 
 pub mod calendar;
 mod control;
+pub mod document;
 mod form;
 mod length;
 pub mod page;
@@ -21,6 +22,7 @@ use lanjut_core::letter_words::{LetterField, ResolvedLetter};
 use lanjut_core::session::{LetterSession, StepKind, StepOwner, step_owner};
 
 use self::calendar::DayCalendar;
+use self::document::LetterDownload;
 use super::{Editor, Input, SaveState};
 use crate::conflict::Kind;
 use crate::rescue;
@@ -90,6 +92,7 @@ pub struct Letters {
     /// The calendar that opened last, of the form or of the page.
     days: Option<(Entity<DayCalendar>, Subscription)>,
     pub(crate) days_open: bool,
+    download: LetterDownload,
 }
 
 impl Editor {
@@ -140,6 +143,7 @@ impl Editor {
         self.letters.inputs.clear();
         self.letters.days = None;
         self.letters.days_open = false;
+        self.letters.download = LetterDownload::default();
         if let Some(open) = self.letters.open.take() {
             rescue::forget(&open.session.letter().id);
             if !open.session.is_dirty() {

@@ -142,18 +142,87 @@ pub fn save_as(
         .detach();
 }
 
-/// Asks for a place, writes the file there, and tells the person.
+/// A file that is still to be made.
+pub struct Made {
+    pub name: String,
+    pub bytes: Box<dyn FnOnce() -> Result<Vec<u8>, String> + Send>,
+}
+
 pub fn export(resume: Resume, name: &str, format: Format, window: &mut Window, cx: &mut App) {
+    let made = Made {
+        name: file_name(name, format),
+        bytes: Box::new(move || format.bytes(&resume)),
+    };
+    export_made(made, copy::export::FAILED, window, cx);
+}
+
+/// Asks for a place, writes the file there, and tells the person.
+pub fn export_made(made: Made, trouble: Word, window: &mut Window, cx: &mut App) {
     save_as(
-        &file_name(name, format),
-        move || format.bytes(&resume),
-        |written, window, cx| match written {
+        &made.name,
+        made.bytes,
+        move |written, window, cx| match written {
             Ok(path) => exported(path, window, cx),
-            Err(message) => failed(copy::export::FAILED, message, window, cx),
+            Err(message) => failed(trouble, message, window, cx),
         },
         window,
         cx,
     );
+}
+
+/// A name that no file of a folder has, as a browser counts them.
+fn free_path(folder: &Path, name: &str) -> PathBuf {
+    let (stem, ending) = name.rsplit_once('.').unwrap_or((name, ""));
+    let numbered = (1..).map(|count| folder.join(format!("{stem} ({count}).{ending}")));
+    std::iter::once(folder.join(name))
+        .chain(numbered)
+        .find(|path| !path.exists())
+        .unwrap_or_default()
+}
+
+/// Writes two files that belong together. It makes both first, so an error
+/// leaves none of them alone. No file that is there is replaced.
+pub fn write_pair(folder: &Path, pair: [Made; 2]) -> Result<[PathBuf; 2], String> {
+    let [first, second] = pair;
+    let (one, two) = ((first.bytes)()?, (second.bytes)()?);
+    let write = |name: &str, bytes: &[u8]| {
+        let path = free_path(folder, name);
+        let written = write_atomic(&path, bytes);
+        written.map(|()| path).map_err(|error| error.to_string())
+    };
+    Ok([write(&first.name, &one)?, write(&second.name, &two)?])
+}
+
+/// Asks for a folder and writes both files there.
+pub fn export_pair(pair: [Made; 2], trouble: Word, window: &mut Window, cx: &mut App) {
+    let answer = cx.prompt_for_paths(gpui::PathPromptOptions {
+        files: false,
+        directories: true,
+        multiple: false,
+        prompt: None,
+    });
+    window
+        .spawn(cx, async move |cx| {
+            let written = match answer.await {
+                Ok(Ok(Some(paths))) => {
+                    let Some(folder) = paths.into_iter().next() else {
+                        return;
+                    };
+                    let work = async move { write_pair(&folder, pair) };
+                    cx.background_executor().spawn(work).await
+                }
+                Ok(Err(error)) => Err(error.to_string()),
+                _ => return,
+            };
+            cx.update(|window, cx| match written {
+                Ok(paths) => paths
+                    .into_iter()
+                    .for_each(|path| exported(path, window, cx)),
+                Err(message) => failed(trouble, message, window, cx),
+            })
+            .ok();
+        })
+        .detach();
 }
 
 fn exported(path: PathBuf, window: &mut Window, cx: &mut App) {
@@ -302,6 +371,29 @@ mod tests {
         assert_eq!(name(&read), name(&sample("en", "x")));
         let large = vec![b' '; 10 * 1024 * 1024 + 1];
         assert_eq!(error("b.json", &large), copy::import::TOO_LARGE.text());
+        std::fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn two_files_of_one_download_replace_nothing() {
+        let folder = std::env::temp_dir().join(format!("lanjut-{}", lanjut_core::model::new_id()));
+        std::fs::create_dir_all(&folder).unwrap();
+        let made = |bytes: Result<Vec<u8>, String>| Made {
+            name: "Ada.txt".into(),
+            bytes: Box::new(move || bytes),
+        };
+        let pair = || [made(Ok(b"letter".into())), made(Ok(b"resume".into()))];
+        let written = write_pair(&folder, pair()).unwrap();
+        assert_eq!(
+            written.map(|path| name_of(&path)),
+            ["Ada.txt", "Ada (1).txt"]
+        );
+        let again = write_pair(&folder, pair()).unwrap();
+        assert_eq!(name_of(&again[1]), "Ada (3).txt");
+        assert_eq!(std::fs::read(folder.join("Ada.txt")).unwrap(), b"letter");
+        let broken = [made(Ok(b"letter".into())), made(Err("no".into()))];
+        assert_eq!(write_pair(&folder, broken).unwrap_err(), "no");
+        assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 4);
         std::fs::remove_dir_all(folder).unwrap();
     }
 

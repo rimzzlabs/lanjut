@@ -24,8 +24,9 @@ use crate::copy::{self, download};
 use crate::files::{self, Format};
 use crate::import_box;
 use crate::ui::{self, Look};
+use crate::word::Word;
 
-const FORMATS: [Format; 3] = [Format::Pdf, Format::Docx, Format::Text];
+pub(super) const FORMATS: [Format; 3] = [Format::Pdf, Format::Docx, Format::Text];
 const BACKUPS: [Format; 2] = [Format::Json, Format::Yaml];
 
 pub struct DocumentTab {
@@ -180,7 +181,15 @@ impl Editor {
         .detach();
     }
 
-    fn formats(chosen: usize, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    /// A row of joined buttons of which one is on, as wide as its place.
+    pub(super) fn choices(
+        id: &'static str,
+        labels: &[Word],
+        chosen: usize,
+        pick: fn(&mut Self, usize, &mut Context<Self>),
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement + use<> {
+        let count = labels.len();
         let line = cx.theme().input;
         h_flex()
             .w_full()
@@ -189,22 +198,22 @@ impl Editor {
             .border_1()
             .border_color(line)
             .overflow_hidden()
-            .children(FORMATS.into_iter().enumerate().map(|(index, format)| {
+            .children(labels.iter().enumerate().map(|(index, label)| {
                 let on = index == chosen;
-                ui::plain(("format", index), Look::Ghost, format.label(), cx)
+                ui::plain((id, index), Look::Ghost, *label, cx)
                     .flex_1()
                     .h_full()
                     .rounded_none()
                     // The row does not clip to its corners, so its ends round too.
                     .when(index == 0, |this| this.rounded_l(px(ui::RADIUS_MD - 1.0)))
-                    .when(index + 1 == FORMATS.len(), |this| {
+                    .when(index + 1 == count, |this| {
                         this.rounded_r(px(ui::RADIUS_MD - 1.0))
                     })
                     .toggled(on)
                     .when(index > 0, |this| this.border_l_1().border_color(line))
                     .when(on, |this| this.bg(cx.theme().muted))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.form(window, cx).format = index;
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        pick(this, index, cx);
                         cx.notify();
                     }))
             }))
@@ -220,7 +229,11 @@ impl Editor {
         }
     }
 
-    fn download_block(&mut self, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn download_block(
+        &mut self,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
         let form = self.form(window, cx);
         let (chosen, name) = (form.format, form.name.clone());
         let format = FORMATS[chosen];
@@ -232,7 +245,17 @@ impl Editor {
                 download::FORMAT,
                 v_flex()
                     .gap(px(12.0))
-                    .child(Self::formats(chosen, cx))
+                    .child(Self::choices(
+                        "format",
+                        &FORMATS.map(Format::label),
+                        chosen,
+                        |this, index, _| {
+                            if let Some(form) = &mut this.document {
+                                form.format = index;
+                            }
+                        },
+                        cx,
+                    ))
                     .child(ui::hint(format.hint(), cx)),
             ))
             .child(ui::form_field(
