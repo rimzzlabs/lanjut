@@ -541,6 +541,16 @@ div.page-text-empty {
   }
 }
 
+/* A section row is held or dragged (`holdGrabCursor`). The pointer can be over
+   anything then, so the cursor covers the whole page. */
+:root[data-grabbing],
+:root[data-grabbing] *,
+:root[data-grabbing] *::before,
+:root[data-grabbing] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: must win over the cursor of each element under the pointer. */
+  cursor: grabbing !important;
+}
+
 /* A toggle eases the width. A drag follows the pointer with no delay. */
 [data-sidebar-panel][data-animate] {
   transition: flex-grow 200ms ease-linear;
