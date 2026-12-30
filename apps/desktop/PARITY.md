@@ -197,6 +197,8 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
   of the word.
 - The dotted rules of Kode and the dashed ones of Ketik look solid in some small
   pictures of a page.
+- Dialogs: the page behind is not blurred, because the window cannot do it. It is 38 percent
+  darker instead of 32. In the dark theme the thin light line at the top of the card is missing.
 - The focus ring can stay on Workspace after a move to Browse Template.
 - Template page: large headings are looser, bullets are smaller, the text column is
   2 px wider, and the tiles have no page counter.

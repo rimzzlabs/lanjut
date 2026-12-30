@@ -1,10 +1,7 @@
 //! The text that an import could not place: a button over the panel, and a
 //! dialog to copy it from.
 
-use gpui::{
-    ClipboardItem, Context, InteractiveElement as _, IntoElement, ParentElement as _,
-    StatefulInteractiveElement as _, Styled as _, Window, div, px,
-};
+use gpui::{ClipboardItem, Context, IntoElement, ParentElement as _, Styled as _, Window, div, px};
 use gpui_component::{ActiveTheme as _, WindowExt as _, h_flex, v_flex};
 
 use super::Editor;
@@ -123,13 +120,7 @@ impl Editor {
             asks::form(dialog, text::TITLE)
                 .w(512.0)
                 .hint(text::DESCRIPTION)
-                .child(
-                    div()
-                        .id("leftover-list")
-                        .max_h(px(320.0))
-                        .overflow_y_scroll()
-                        .child(v_flex().gap(px(8.0)).children(rows)),
-                )
+                .child(v_flex().gap(px(8.0)).children(rows))
                 .button(
                     ui::plain("close-leftovers", Look::Outline, text::CLOSE, cx)
                         .on_click(|_, window, cx| window.close_dialog(cx)),

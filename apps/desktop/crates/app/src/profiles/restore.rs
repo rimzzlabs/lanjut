@@ -4,7 +4,7 @@ use gpui::{
     App, AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, Styled as _,
     Window, px,
 };
-use gpui_component::{WindowExt as _, h_flex, v_flex};
+use gpui_component::{WindowExt as _, v_flex};
 use lanjut_core::backup_plan::{ImportPlan, ProfileAction};
 
 use super::pick::{self, Pick};
@@ -41,7 +41,7 @@ pub fn ask(
     window.open_dialog(cx, move |dialog, window, cx| {
         asks::question(dialog, title.clone())
             .hint(hint)
-            .child(shown.clone())
+            .whole(shown.clone())
             .show(window, cx)
     });
     form
@@ -101,24 +101,23 @@ impl Render for RestoreForm {
                 cx,
             ));
         }
-        v_flex()
+        let body = v_flex()
             .gap(px(24.0))
-            .child(pick::boxed("restore-list", rows, cx))
-            .child(
-                h_flex()
-                    .justify_end()
-                    .gap(px(8.0))
-                    .child(
-                        ui::plain("cancel", Look::Outline, text::CANCEL, cx)
-                            .on_click(|_, window, cx| window.close_dialog(cx)),
-                    )
-                    .child(
-                        ui::enabled(
-                            ui::plain("restore", Look::Primary, text::restore_action(count), cx),
-                            count > 0,
-                        )
-                        .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx))),
-                    ),
-            )
+            .child(pick::boxed("restore-list", rows, cx));
+        let cancel = ui::plain("cancel", Look::Outline, text::CANCEL, cx)
+            .on_click(|_, window, cx| window.close_dialog(cx));
+        let go = ui::enabled(
+            ui::plain("restore", Look::Primary, text::restore_action(count), cx),
+            count > 0,
+        )
+        .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
+        v_flex()
+            .size_full()
+            .min_h_0()
+            .child(asks::panel(0.0, [body.into_any_element()]))
+            .child(asks::foot(
+                [cancel.into_any_element(), go.into_any_element()],
+                cx,
+            ))
     }
 }

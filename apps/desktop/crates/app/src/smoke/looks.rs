@@ -15,6 +15,7 @@ impl Smoke {
             cx.background_executor().timer(ANIMATION).await;
             self.draw(&format!("look-library-{end}"), cx).await?;
             self.asks_over_library(end, cx).await?;
+            self.beside_asks(cx).await?;
             self.tip_and_toast(end, cx).await?;
             self.overlay(
                 &format!("look-create-{end}"),
@@ -67,6 +68,39 @@ impl Smoke {
                 self.key("shift-tab", cx).await?;
                 self.picture(&format!("look-delete-key-{end}"), cx)?;
             }
+            self.update(cx, |_, window, cx| window.close_all_dialogs(cx))?;
+            cx.background_executor().timer(ANIMATION).await;
+        }
+        Ok(())
+    }
+
+    /// A press beside a form closes it, and the card itself does not. A
+    /// question waits for its buttons.
+    async fn beside_asks(&self, cx: &mut AsyncApp) -> Check {
+        type Ask = fn(&mut LibraryView, &Resume, &mut Window, &mut Context<LibraryView>);
+        let (form, question): (Ask, Ask) = (LibraryView::ask_rename, LibraryView::ask_delete);
+        for (ask, x, y, stays) in [
+            (form, 720.0, 180.0, true),
+            (form, 485.0, 300.0, false),
+            (form, 720.0, 700.0, false),
+            (form, 300.0, 700.0, false),
+            (question, 720.0, 700.0, true),
+            (question, 300.0, 700.0, true),
+        ] {
+            self.update(cx, |workspace, window, cx| {
+                let library = workspace.read(cx).library.clone();
+                library.update(cx, |library, cx| {
+                    let resume = library.resumes()[2].clone();
+                    ask(library, &resume, window, cx);
+                });
+            })?;
+            cx.background_executor().timer(ANIMATION).await;
+            self.click(x, y, cx).await?;
+            cx.background_executor().timer(ANIMATION).await;
+            ensure(
+                self.asks(cx)? == stays,
+                &format!("a press at {x}, {y} is wrong for a dialog"),
+            )?;
             self.update(cx, |_, window, cx| window.close_all_dialogs(cx))?;
             cx.background_executor().timer(ANIMATION).await;
         }

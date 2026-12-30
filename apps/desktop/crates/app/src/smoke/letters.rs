@@ -36,14 +36,14 @@ impl Smoke {
         })?;
         ensure(ask.is_some(), "the backup of version 4 was refused")?;
         self.draw("letters-restore", cx).await?;
-        self.click(890.0, 566.0, cx).await?;
+        self.click(881.0, 431.0, cx).await?;
         self.draw("letters-library", cx).await?;
         self.has_letters(Some(1), "the restore")?;
         // The menu of the first card, its last row, and the red button.
         self.click(517.0, 552.0, cx).await?;
         self.click(462.0, 697.0, cx).await?;
         self.draw("letters-delete", cx).await?;
-        self.click(897.0, 488.0, cx).await?;
+        self.click(918.0, 318.0, cx).await?;
         self.draw("letters-undo", cx).await?;
         self.has_letters(None, "the delete")?;
         // The button of the note at the top.

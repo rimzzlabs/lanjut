@@ -5,11 +5,12 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui::{
-    AnyElement, App, ClickEvent, Div, FontWeight, IntoElement, ParentElement, SharedString,
-    Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    AnyElement, App, BoxShadow, ClickEvent, Div, FontWeight, InteractiveElement as _, IntoElement,
+    MouseButton, ParentElement, SharedString, Styled as _, Window, WindowControlArea, div, point,
+    prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
-    ActiveTheme as _, Theme, WindowExt as _,
+    ActiveTheme as _, TITLE_BAR_HEIGHT, Theme, WindowExt as _,
     dialog::{Dialog, DialogEntrance},
     h_flex,
     scroll::ScrollableElement as _,
@@ -24,8 +25,12 @@ const PADDING: f32 = 24.0;
 /// Where the content of the library starts, under its own title: a line of
 /// 17.5 px and a gap of 7 px.
 const UNDER_TITLE: f32 = 24.5;
-/// The room for the focus ring of a control at the edge of the scrolled part.
-const RING: f32 = 3.0;
+/// What the window keeps free around a card, and the room for its shadow.
+const EDGE: f32 = 16.0;
+const ROOM: f32 = 24.0;
+/// The blur of the web makes the page behind quiet. Without it, the same quiet
+/// needs a little more than the 32 percent there.
+const DIM: f32 = 0.38;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
@@ -39,19 +44,22 @@ enum Kind {
 
 pub struct Ask {
     dialog: Dialog,
+    width: f32,
     kind: Kind,
     title: SharedString,
     marked: Option<Vec<Piece>>,
     hint: Option<SharedString>,
     marked_hint: Option<Vec<Piece>>,
     body: Vec<AnyElement>,
+    whole: Option<AnyElement>,
     buttons: Vec<AnyElement>,
 }
 
 /// `AlertDialog` of the web.
 pub fn question(dialog: Dialog, title: impl Into<SharedString>) -> Ask {
     Ask::new(
-        dialog.w(px(512.0)).overlay_closable(false),
+        dialog.overlay_closable(false),
+        512.0,
         Kind::Question,
         title.into(),
     )
@@ -59,12 +67,12 @@ pub fn question(dialog: Dialog, title: impl Into<SharedString>) -> Ask {
 
 /// `Dialog` of the web.
 pub fn form(dialog: Dialog, title: impl Into<SharedString>) -> Ask {
-    Ask::new(dialog.w(px(448.0)), Kind::Form, title.into())
+    Ask::new(dialog, 448.0, Kind::Form, title.into())
 }
 
 /// A form that only its buttons close.
 pub fn plain(dialog: Dialog, title: impl Into<SharedString>) -> Ask {
-    Ask::new(dialog.w(px(448.0)), Kind::Plain, title.into())
+    Ask::new(dialog, 448.0, Kind::Plain, title.into())
 }
 
 pub fn text_of(pieces: &[Piece]) -> String {
@@ -92,7 +100,7 @@ pub fn backdrop(window: &mut Window, cx: &mut App) -> Option<Div> {
             .top_0()
             .left_0()
             .size_full()
-            .bg(gpui::black().opacity(0.1 * share))
+            .bg(gpui::black().opacity(DIM * share))
     })
 }
 
@@ -128,15 +136,17 @@ fn rise(window: &mut Window, cx: &mut App) -> f32 {
 }
 
 impl Ask {
-    fn new(dialog: Dialog, kind: Kind, title: SharedString) -> Self {
+    fn new(dialog: Dialog, width: f32, kind: Kind, title: SharedString) -> Self {
         Self {
             dialog,
+            width,
             kind,
             title,
             marked: None,
             hint: None,
             marked_hint: None,
             body: Vec::new(),
+            whole: None,
             buttons: Vec::new(),
         }
     }
@@ -146,8 +156,15 @@ impl Ask {
         self
     }
 
-    pub fn w(self, width: f32) -> Self {
-        self.with(|dialog| dialog.w(px(width)))
+    pub fn w(mut self, width: f32) -> Self {
+        self.width = width;
+        self
+    }
+
+    /// A view that draws its own `panel` and `foot`.
+    pub fn whole(mut self, view: impl IntoElement) -> Self {
+        self.whole = Some(view.into_any_element());
+        self
     }
 
     /// The line under the title.
@@ -181,71 +198,68 @@ impl Ask {
             _ => self.title.clone(),
         };
         let head = head(
-            self.kind,
             self.title,
             self.marked.as_deref(),
             self.hint,
             self.marked_hint.as_deref(),
             cx,
         );
-        let (body, buttons) = (self.body, self.buttons);
+        let (body, whole, buttons) = (self.body, self.whole, self.buttons);
         let ink = cx.theme().foreground;
-        let content = v_flex()
-            .size_full()
+        let has_panel = !body.is_empty() || whole.is_some();
+        let card = v_flex()
+            .relative()
+            .top(px(rise))
+            .w_full()
             .min_h_0()
-            .gap(px(PADDING))
-            .child(head)
-            .when(!body.is_empty(), |this| {
-                this.child(
-                    div()
-                        .flex_1()
-                        .min_h_0()
-                        .overflow_hidden()
-                        .m(px(-RING))
-                        .child(
-                            v_flex()
-                                .size_full()
-                                .overflow_y_scrollbar()
-                                .p(px(RING))
-                                .gap(px(PADDING))
-                                .children(body),
-                        ),
-                )
-            })
-            .when(!buttons.is_empty(), |this| {
-                this.child(
-                    h_flex()
-                        .flex_none()
-                        .flex_wrap()
-                        .justify_end()
-                        .gap(px(8.0))
-                        .children(buttons),
-                )
-            })
+            .max_h_full()
+            .rounded(px(ui::RADIUS_XL))
+            .border_1()
+            .border_color(cx.theme().border)
+            .bg(theme::card(cx))
+            .shadow(shadow())
+            .occlude()
+            .child(head.map(|this| {
+                let this = this
+                    .p(px(PADDING))
+                    .when(has_close, |this| this.pr(px(56.0)));
+                if has_panel { this.pb(px(12.0)) } else { this }
+            }))
+            .when(!body.is_empty(), |this| this.child(panel(PADDING, body)))
+            .children(whole)
+            .when(!buttons.is_empty(), |this| this.child(foot(buttons, cx)))
             // The last one, so that Tab comes to it after the fields.
             .when(has_close, |this| {
                 this.child(
-                    div().absolute().top(px(-8.0)).right(px(-8.0)).child(
+                    div().absolute().top(px(16.0)).right(px(16.0)).child(
                         ui::icon_button("close-dialog", "x", copy::window::CLOSE, 32.0, cx)
                             .on_click(|_, window, cx| window.close_dialog(cx)),
                     ),
                 )
             });
+        // The surface of the library is as high as the window, and nobody sees
+        // it. The card stands in it with a quarter of the free height above.
+        let content = v_flex()
+            .size_full()
+            .px(px(ROOM))
+            .child(beside(!is_question))
+            .child(div().flex_grow(1.0).flex_basis(px(0.0)))
+            .child(card)
+            .child(div().flex_grow(3.0).flex_basis(px(0.0)));
         let content = Rc::new(RefCell::new(Some(content.into_any_element())));
+        let height = window.viewport_size().height - px(2.0 * EDGE);
         self.dialog
+            .w(px(self.width + 2.0 * ROOM))
+            .h(height)
             .centered()
             // The library fades it. The way up is `rise`, because its own one
             // comes from above.
             .entrance(DialogEntrance::Fade)
-            .relative()
-            .top(px(rise))
             .close_button(false)
-            .bg(theme::card(cx))
-            .rounded(px(ui::RADIUS_XL))
+            .bg(gpui::transparent_black())
             .border_0()
-            .shadow(vec![ui::ring(ink.opacity(0.1))])
-            .p(px(PADDING))
-            .pt(px(0.0))
+            .shadow(Vec::new())
+            .p(px(0.0))
             // The title of the library only names the dialog for a screen
             // reader. It does not show, and it always takes one line.
             .text_color(gpui::transparent_black())
@@ -255,12 +269,71 @@ impl Ask {
                 place
                     .min_h_0()
                     .rounded_none()
-                    .mt(px(PADDING - UNDER_TITLE))
+                    .mt(px(-UNDER_TITLE))
                     .text_color(ink)
                     .whitespace_normal()
                     .children(content.take())
             })
     }
+}
+
+/// The body between the title and the buttons. It scrolls in a short window.
+pub fn panel(gap: f32, body: impl IntoIterator<Item = AnyElement>) -> Div {
+    div().flex_1().min_h_0().overflow_hidden().child(
+        v_flex()
+            .size_full()
+            .overflow_y_scrollbar()
+            .p(px(PADDING))
+            .pt(px(4.0))
+            .gap(px(gap))
+            .children(body),
+    )
+}
+
+/// The bar of buttons at the bottom.
+pub fn foot(buttons: impl IntoIterator<Item = AnyElement>, cx: &App) -> Div {
+    h_flex()
+        .flex_none()
+        .flex_wrap()
+        .justify_end()
+        .gap(px(8.0))
+        .px(px(PADDING))
+        .py(px(16.0))
+        .border_t_1()
+        .border_color(cx.theme().border)
+        .rounded_b(px(ui::RADIUS_XL - 1.0))
+        .bg(cx.theme().muted.opacity(0.72))
+        .children(buttons)
+}
+
+/// A press beside the card closes a form. The empty ground also moves the
+/// window, as the backdrop of the library does.
+fn beside(closes: bool) -> impl IntoElement {
+    div()
+        .absolute()
+        .inset_0()
+        .window_control_area(WindowControlArea::Drag)
+        .when(closes, |this| {
+            this.on_mouse_down(MouseButton::Left, |event, window, cx| {
+                if event.position.y >= TITLE_BAR_HEIGHT {
+                    cx.stop_propagation();
+                    window.close_dialog(cx);
+                }
+            })
+        })
+}
+
+/// `shadow-lg/5` of the web.
+fn shadow() -> Vec<BoxShadow> {
+    [(10.0, 15.0, -3.0), (4.0, 6.0, -4.0)]
+        .map(|(y, blur, spread)| BoxShadow {
+            color: gpui::black().opacity(0.05),
+            offset: point(px(0.0), px(y)),
+            blur_radius: px(blur),
+            spread_radius: px(spread),
+            inset: false,
+        })
+        .into()
 }
 
 impl ParentElement for Ask {
@@ -270,30 +343,23 @@ impl ParentElement for Ask {
 }
 
 fn head(
-    kind: Kind,
     title: SharedString,
     marked: Option<&[Piece]>,
     hint: Option<SharedString>,
     marked_hint: Option<&[Piece]>,
     cx: &App,
-) -> impl IntoElement + use<> {
-    let (size, line, gap) = match kind {
-        Kind::Question => (18.0, 28.0, 6.0),
-        Kind::Form | Kind::Plain => (14.0, 14.0, 8.0),
-    };
+) -> Div {
     let title = div()
-        .text_size(px(size))
-        .line_height(px(line))
-        .font_weight(FontWeight::MEDIUM)
-        // The close button is beside it.
-        .when(kind == Kind::Form, |this| this.pr(px(PADDING)))
+        .text_size(px(20.0))
+        .line_height(px(25.0))
+        .font_weight(FontWeight::BOLD)
         .map(|this| match marked {
             Some(pieces) => this.child(ui::with_strong(pieces)),
             None => this.child(title),
         });
     v_flex()
         .flex_none()
-        .gap(px(gap))
+        .gap(px(8.0))
         .child(title)
         .children(hint.map(|hint| {
             let line = div()

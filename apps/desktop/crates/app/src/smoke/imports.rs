@@ -52,6 +52,14 @@ fn pdf_of(lines: &[&str]) -> Vec<u8> {
 }
 
 impl Smoke {
+    /// The smallest window: the body of a dialog scrolls, and its title and
+    /// its buttons stay.
+    async fn short_window(&self, name: &str, cx: &mut AsyncApp) -> Check {
+        self.resize_both(900, 600, cx).await?;
+        self.draw(name, cx).await?;
+        self.resize(WIDTH, cx).await
+    }
+
     pub(super) async fn imports(&self, cx: &mut AsyncApp) -> Check {
         self.text_files(cx).await?;
         let mut lines = vec!["Ada Lovelace", "Engineer", "ada@example.org"];
@@ -135,6 +143,7 @@ impl Smoke {
         })?;
         self.still(cx).await?;
         self.draw("dialog-leftovers", cx).await?;
+        self.short_window("dialog-leftovers-short", cx).await?;
         self.update(cx, |_, window, cx| window.close_dialog(cx))?;
         self.still(cx).await?;
 
@@ -307,6 +316,9 @@ impl Smoke {
                 });
             })?;
             self.draw(name, cx).await?;
+            if name == "paste-schema" {
+                self.short_window("paste-short", cx).await?;
+            }
         }
         ensure(self.asks(cx)?, "the paste dialog closed")?;
         // The first button after the text: replace.

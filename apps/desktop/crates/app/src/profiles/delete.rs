@@ -56,7 +56,7 @@ pub fn ask_delete(
     window.open_dialog(cx, move |dialog, window, cx| {
         asks::question(dialog, title.clone())
             .hint(text::delete_lost(count))
-            .child(shown.clone())
+            .whole(shown.clone())
             .show(window, cx)
     });
     Some(form)
@@ -133,22 +133,21 @@ impl Render for DeleteForm {
             );
         }
         let target = (resumes > 0).then(|| self.target_field(resumes, cx));
-        v_flex()
+        let body = v_flex()
             .gap(px(24.0))
             .child(pick::boxed("delete-list", rows, cx))
-            .children(target)
-            .child(
-                h_flex()
-                    .justify_end()
-                    .gap(px(8.0))
-                    .child(
-                        ui::plain("cancel", Look::Outline, text::CANCEL, cx)
-                            .on_click(|_, window, cx| window.close_dialog(cx)),
-                    )
-                    .child(
-                        ui::plain("delete", Look::Danger, text::delete_action(count), cx)
-                            .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx))),
-                    ),
-            )
+            .children(target);
+        let cancel = ui::plain("cancel", Look::Outline, text::CANCEL, cx)
+            .on_click(|_, window, cx| window.close_dialog(cx));
+        let go = ui::plain("delete", Look::Danger, text::delete_action(count), cx)
+            .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
+        v_flex()
+            .size_full()
+            .min_h_0()
+            .child(asks::panel(0.0, [body.into_any_element()]))
+            .child(asks::foot(
+                [cancel.into_any_element(), go.into_any_element()],
+                cx,
+            ))
     }
 }

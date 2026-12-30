@@ -3,7 +3,7 @@
 
 use gpui::{
     AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, SharedString,
-    Styled as _, Subscription, WeakEntity, Window, div, prelude::FluentBuilder as _, px,
+    Styled as _, Subscription, WeakEntity, Window, div, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable as _, WindowExt as _, h_flex,
@@ -172,40 +172,34 @@ impl Render for PasteForm {
                     this.import(replaces, window, cx);
                 }))
         };
-        let buttons = h_flex().justify_end().gap(px(8.0)).map(|this| {
-            if self.blank {
-                return this.child(button(
-                    "import",
-                    Look::Primary,
-                    text::PASTE_IMPORT,
-                    true,
-                    cx,
-                ));
-            }
-            this.child(button(
-                "replace",
-                Look::Outline,
-                text::PASTE_REPLACE,
+        let buttons = if self.blank {
+            vec![button(
+                "import",
+                Look::Primary,
+                text::PASTE_IMPORT,
                 true,
                 cx,
-            ))
-            .child(button(
-                "create",
-                Look::Primary,
-                text::PASTE_CREATE,
-                false,
-                cx,
-            ))
-        });
-        v_flex()
+            )]
+        } else {
+            vec![
+                button("replace", Look::Outline, text::PASTE_REPLACE, true, cx),
+                button("create", Look::Primary, text::PASTE_CREATE, false, cx),
+            ]
+        };
+        let body = v_flex()
             .gap(px(12.0))
             .child(
                 Textarea::new(&self.input)
                     .aria_label(text::PASTE_LABEL)
                     .h(px(288.0)),
             )
-            .children(self.status(cx))
-            .child(buttons)
+            .children(self.status(cx));
+        let buttons = buttons.into_iter().map(IntoElement::into_any_element);
+        v_flex()
+            .size_full()
+            .min_h_0()
+            .child(asks::panel(0.0, [body.into_any_element()]))
+            .child(asks::foot(buttons, cx))
     }
 }
 
@@ -225,7 +219,7 @@ impl Editor {
                 .hint(text::PASTE_HINT)
                 // Enter would close it, and the pasted text would go.
                 .on_ok(|_, _, _| false)
-                .child(form.clone())
+                .whole(form.clone())
                 .show(window, cx)
         });
         input

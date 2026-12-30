@@ -29,7 +29,7 @@ pub fn ask_export(
     window.open_dialog(cx, move |dialog, window, cx| {
         asks::question(dialog, text::EXPORT_TITLE)
             .hint(text::EXPORT_HINT)
-            .child(form.clone())
+            .whole(form.clone())
             .show(window, cx)
     });
 }
@@ -70,60 +70,56 @@ impl Render for ExportForm {
                 cx,
             ));
         }
-        v_flex()
-            .gap(px(24.0))
-            .child(
-                v_flex()
-                    .gap(px(8.0))
-                    .when(several, |this| {
-                        this.child(
-                            h_flex()
-                                .justify_between()
-                                .child(ui::muted(text::selected(count), 12.0, cx))
-                                .child(
-                                    ui::small(ui::plain(
-                                        "pick-all",
-                                        Look::Ghost,
-                                        if every { text::NONE } else { text::ALL },
-                                        cx,
-                                    ))
-                                    .on_click(cx.listener(
-                                        move |this, _, _, cx| {
-                                            this.picked =
-                                                if every { Vec::new() } else { all.clone() };
-                                            cx.notify();
-                                        },
-                                    )),
-                                ),
-                        )
-                    })
-                    .child(pick::boxed("export-list", rows, cx)),
-            )
-            .child(
-                h_flex()
-                    .justify_end()
-                    .gap(px(8.0))
-                    .child(
-                        ui::plain("cancel", Look::Outline, text::CANCEL, cx)
-                            .on_click(|_, window, cx| window.close_dialog(cx)),
-                    )
-                    .child(
-                        ui::enabled(
-                            ui::labeled(
-                                "export",
-                                Look::Primary,
-                                "download-simple",
-                                text::download(count),
-                                cx,
+        let body = v_flex().gap(px(24.0)).child(
+            v_flex()
+                .gap(px(8.0))
+                .when(several, |this| {
+                    this.child(
+                        h_flex()
+                            .justify_between()
+                            .child(ui::muted(text::selected(count), 12.0, cx))
+                            .child(
+                                ui::small(ui::plain(
+                                    "pick-all",
+                                    Look::Ghost,
+                                    if every { text::NONE } else { text::ALL },
+                                    cx,
+                                ))
+                                .on_click(cx.listener(
+                                    move |this, _, _, cx| {
+                                        this.picked = if every { Vec::new() } else { all.clone() };
+                                        cx.notify();
+                                    },
+                                )),
                             ),
-                            count > 0,
-                        )
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            let picked = this.picked.clone();
-                            this.library
-                                .update(cx, |library, cx| library.back_up(&picked, window, cx));
-                        })),
-                    ),
-            )
+                    )
+                })
+                .child(pick::boxed("export-list", rows, cx)),
+        );
+        let cancel = ui::plain("cancel", Look::Outline, text::CANCEL, cx)
+            .on_click(|_, window, cx| window.close_dialog(cx));
+        let go = ui::enabled(
+            ui::labeled(
+                "export",
+                Look::Primary,
+                "download-simple",
+                text::download(count),
+                cx,
+            ),
+            count > 0,
+        )
+        .on_click(cx.listener(|this, _, window, cx| {
+            let picked = this.picked.clone();
+            this.library
+                .update(cx, |library, cx| library.back_up(&picked, window, cx));
+        }));
+        v_flex()
+            .size_full()
+            .min_h_0()
+            .child(asks::panel(0.0, [body.into_any_element()]))
+            .child(asks::foot(
+                [cancel.into_any_element(), go.into_any_element()],
+                cx,
+            ))
     }
 }
