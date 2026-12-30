@@ -252,6 +252,10 @@
             "description": "Experiencia, Educación, Habilidades y las demás secciones estándar ahora muestran siempre su título estándar, en el idioma de tu CV. Si alguna de las tuyas tenía otro nombre, solo cambia el título: todo su contenido sigue ahí. Para usar un título propio, añade una sección personalizada."
           },
           {
+            "title": "Arrastra una sección por toda su fila",
+            "description": "En el editor, ahora puedes mover una sección desde cualquier parte de su fila, no solo desde un control pequeño. Con el ratón, pulsa y arrastra. En el móvil, mantén pulsada la fila un momento y arrastra. Un clic o un toque sigue abriendo la sección."
+          },
+          {
             "title": "Corrección de errores",
             "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. Si editas tu currículum como texto en el Modo desarrollador, las palabras en negrita o cursiva justo antes de un carácter chino ahora se quedan en negrita o cursiva. Si ves tu biblioteca como lista, ahora se abre directamente como lista, sin mostrar antes la cuadrícula. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio. Si tus últimos cambios no se pueden guardar, Lanjut ahora te pregunta antes de ir a otra página y te avisa antes de cerrar la ventana."
           }
