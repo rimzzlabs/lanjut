@@ -36,7 +36,7 @@ impl Smoke {
             stored.header.fields.plain("firstName") == "Smoke",
             "the edit was not saved",
         )?;
-        // Ctrl+Z in a focused text field goes to the document's own undo.
+        // Ctrl+Z in a text field stays in that field, also at its first step.
         let input = self
             .first_name(&editor, cx)?
             .ok_or("the form has no first name")?;
@@ -44,15 +44,24 @@ impl Smoke {
             input.update(cx, |input, cx| input.focus(window, cx));
         })?;
         self.draw("editor-focused", cx).await?;
-        let undo = Keystroke::parse("ctrl-z").map_err(text)?;
-        self.update(cx, |_, window, cx| window.dispatch_keystroke(undo, cx))?;
-        let undone = self.update(cx, |_, _, cx| {
-            let first = Field::Header("firstName").read(editor.read(cx).resume());
-            first.as_deref() == Some(input.read(cx).value().as_ref())
-                && first.as_deref() != Some("Smoke")
-                && editor.read(cx).session.can_redo()
+        self.key("x", cx).await?;
+        let value =
+            |cx: &mut AsyncApp| self.update(cx, |_, _, cx| input.read(cx).value().to_string());
+        ensure(value(cx)? != "Smoke", "a key did not reach the field")?;
+        self.key("ctrl-z", cx).await?;
+        ensure(value(cx)? == "Smoke", "Ctrl+Z did not undo in the field")?;
+        for _ in 0..3 {
+            self.key("ctrl-z", cx).await?;
+        }
+        let steps = self.update(cx, |_, _, cx| editor.read(cx).session.can_redo())?;
+        ensure(!steps, "Ctrl+Z in a field reached the résumé")?;
+        // Without a field, it goes through the steps of the résumé.
+        self.update(cx, |_, window, cx| {
+            editor.focus_handle(cx).focus(window, cx);
         })?;
-        ensure(undone, "Ctrl+Z did not undo in the document and the field")
+        self.key("ctrl-z", cx).await?;
+        let undone = self.update(cx, |_, _, cx| editor.read(cx).session.can_redo())?;
+        ensure(undone, "Ctrl+Z did not undo in the résumé")
     }
 
     pub(super) async fn show_personal(

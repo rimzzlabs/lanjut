@@ -416,6 +416,7 @@ impl Workspace {
             )
             .child(trail)
             .child(div().flex_1())
+            .children(self.unsaved_button(cx))
             .child(
                 ui::button("star", Look::Ghost, cx)
                     .text_color(cx.theme().muted_foreground)

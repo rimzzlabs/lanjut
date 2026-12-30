@@ -12,7 +12,7 @@ use gpui_component::{
 };
 use lanjut_core::rich_edit::{Kind, Mark};
 
-use super::{RichEvent, RichField};
+use super::RichField;
 use crate::copy::editor::rich as text;
 use crate::popup::Popup;
 use crate::theme;
@@ -155,12 +155,24 @@ impl RichField {
             .border_1()
             .border_color(cx.theme().input)
             .child(
-                history("undo", "arrow-u-up-left", text::UNDO, self.can_undo, cx)
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(RichEvent::Undo))),
+                history(
+                    "undo",
+                    "arrow-u-up-left",
+                    text::UNDO,
+                    self.history.can_undo(),
+                    cx,
+                )
+                .on_click(cx.listener(|this, _, window, cx| this.undo(window, cx))),
             )
             .child(
-                history("redo", "arrow-u-up-right", text::REDO, self.can_redo, cx)
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(RichEvent::Redo))),
+                history(
+                    "redo",
+                    "arrow-u-up-right",
+                    text::REDO,
+                    self.history.can_redo(),
+                    cx,
+                )
+                .on_click(cx.listener(|this, _, window, cx| this.redo(window, cx))),
             )
             .child(
                 div()

@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::Duration;
 
 use gpui::{
     AppContext as _, Context, Entity, EventEmitter, ParentElement as _, ScrollHandle, Styled as _,
@@ -26,14 +27,16 @@ use lanjut_core::store::{Library, SaveError, Store};
 use lanjut_core::templates::Template;
 
 use crate::copy::{self, library as text};
+use crate::files::{TITLE_MAX, TITLE_MIN};
 use crate::ui::{self, Look};
 use crate::{avatar, download, files, problems, theme};
 
 const ACTIVE: &str = "activeProfile";
 const LAYOUT: &str = "libraryView";
 const SORT: &str = "librarySort";
-const TITLE_MIN: usize = 3;
-const TITLE_MAX: usize = 100;
+
+/// How long a deleted résumé can come back.
+const UNDO_SHOWS: Duration = Duration::from_secs(10);
 
 pub enum LibraryEvent {
     Open(String),
@@ -41,6 +44,8 @@ pub enum LibraryEvent {
     Create(Option<String>),
     /// Opens the template page.
     Templates,
+    /// A new name for a résumé.
+    Rename(String, String),
     /// Files that may be open changed under their tabs.
     Rewritten,
     /// A résumé is gone, so nothing may save it again.
@@ -289,11 +294,11 @@ impl LibraryView {
         window.open_dialog(cx, move |dialog, _, cx| {
             let (state, view, id) = (input.clone(), view.clone(), id.clone());
             // Gives whether the name is one that the dialog can close with.
-            let rename = Rc::new(move |window: &mut Window, cx: &mut gpui::App| {
+            let rename = Rc::new(move |cx: &mut gpui::App| {
                 let title = state.read(cx).value().trim().to_string();
                 let fits = (TITLE_MIN..=TITLE_MAX).contains(&title.chars().count());
                 if fits {
-                    view.update(cx, |view, cx| view.rename(&id, &title, window, cx));
+                    view.update(cx, |view, cx| view.rename(&id, &title, cx));
                 }
                 fits
             });
@@ -314,7 +319,7 @@ impl LibraryView {
                                 .child(ui::muted(copy::rename::LIMITS, 14.0, cx)),
                         )),
                 )
-                .on_ok(move |_, window, cx| confirm(window, cx))
+                .on_ok(move |_, _, cx| confirm(cx))
                 .footer(
                     DialogFooter::new()
                         .child(
@@ -330,7 +335,7 @@ impl LibraryView {
                                 cx,
                             )
                             .on_click(move |_, window, cx| {
-                                if rename(window, cx) {
+                                if rename(cx) {
                                     window.close_dialog(cx);
                                 }
                             }),
@@ -339,19 +344,23 @@ impl LibraryView {
         });
     }
 
-    pub fn rename(&mut self, id: &str, title: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(resume) = self.library.resumes.iter().find(|resume| resume.id == id) else {
-            return;
+    /// Gives a résumé another name. The window does it, because the résumé can
+    /// have undo steps in a tab.
+    pub fn rename(&mut self, id: &str, title: &str, cx: &mut Context<Self>) {
+        cx.emit(LibraryEvent::Rename(id.into(), title.into()));
+    }
+
+    /// Writes a new name to a file. Gives the revision before, and the résumé
+    /// as it is now.
+    pub fn write_title(&mut self, id: &str, title: &str) -> Result<(u64, Resume), SaveError> {
+        let Some(Ok(mut next)) = self.store.read_resume(id)? else {
+            return Err(SaveError::Conflict);
         };
-        if resume.title == title {
-            return;
-        }
-        let mut next = resume.clone();
+        let before = next.revision.unwrap_or(0);
         next.title = title.into();
         next.updated_at = now_iso();
-        let expected = Some(resume.revision.unwrap_or(0));
-        let result = self.store.save_resume(&next, expected).map(|_| ());
-        self.after(result, window, cx);
+        next.revision = Some(self.store.save_resume(&next, Some(before))?);
+        Ok((before, next))
     }
 
     pub fn duplicate(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
@@ -394,7 +403,7 @@ impl LibraryView {
         });
     }
 
-    /// Deletes a résumé and offers it back for a few seconds.
+    /// Deletes a résumé and offers it back for ten seconds.
     pub fn delete(&mut self, resume: &Resume, window: &mut Window, cx: &mut Context<Self>) {
         // What the undo puts back is the file as it is now.
         let stored = match self.store.read_resume(&resume.id) {
@@ -407,8 +416,8 @@ impl LibraryView {
         }
         cx.emit(LibraryEvent::Deleted(resume.id.clone()));
         let view = cx.entity();
-        let note =
-            Notification::info(text::deleted(shown_title(resume))).action(move |_, _, cx| {
+        let note = Notification::info(text::deleted(shown_title(resume)))
+            .action(move |_, _, cx| {
                 let (view, stored) = (view.clone(), stored.clone());
                 Button::new("undo-delete")
                     .label(text::UNDO)
@@ -419,7 +428,8 @@ impl LibraryView {
                         });
                         note.dismiss(window, cx);
                     }))
-            });
+            })
+            .timeout(Some(UNDO_SHOWS));
         window.push_notification(note, cx);
     }
 }

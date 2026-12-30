@@ -24,6 +24,7 @@ const BULLET: Pixels = px(5.0);
 struct Row {
     range: Range<usize>,
     kind: Kind,
+    level: usize,
     /// The number of an item in its list.
     number: usize,
     x: Pixels,
@@ -101,20 +102,33 @@ impl Layout {
     ) -> Self {
         let mut rows: Vec<Row> = Vec::new();
         let mut y = px(0.0);
-        for (range, kind) in text.lines() {
-            let last = rows.last().map(|row| (row.kind, row.number));
-            let listed = kind != Kind::Paragraph;
-            let number = match last {
-                Some((before, number)) if listed && before == kind => number + 1,
-                _ => 1,
-            };
-            y += match last {
-                Some((before, _)) if before == kind && listed => BETWEEN_ITEMS,
-                Some((before, _)) if before != Kind::Paragraph || listed => AROUND_LIST,
-                None if listed => AROUND_LIST,
+        // The kind and the last number of each list that is open.
+        let mut open: Vec<(Kind, usize)> = Vec::new();
+        for (range, line) in text.lines() {
+            let (kind, level) = (line.kind, line.level);
+            let mut number = 0;
+            if line.is_item() {
+                let list = open.get(level - 1).copied();
+                number = match list {
+                    Some((before, number)) if before == kind && line.opens.is_none() => number + 1,
+                    _ => line.start(),
+                };
+                open.truncate(level - 1);
+                open.push((kind, number));
+            }
+            open.truncate(level);
+            y += match rows.last() {
+                Some(row) if level > 0 && row.level == level => {
+                    if line.is_item() {
+                        BETWEEN_ITEMS
+                    } else {
+                        px(0.0)
+                    }
+                }
+                before if level > 0 || before.is_some_and(|row| row.level > 0) => AROUND_LIST,
                 _ => px(0.0),
             };
-            let x = if listed { INDENT } else { px(0.0) };
+            let x = INDENT * level as f32;
             let line = SharedString::from(text.text()[range.clone()].to_owned());
             let shaped = (!range.is_empty())
                 .then(|| {
@@ -132,6 +146,7 @@ impl Layout {
             rows.push(Row {
                 range,
                 kind,
+                level,
                 number,
                 x,
                 y,
@@ -140,7 +155,7 @@ impl Layout {
             });
             y += height;
         }
-        if rows.last().is_some_and(|row| row.kind != Kind::Paragraph) {
+        if rows.last().is_some_and(|row| row.level > 0) {
             y += AROUND_LIST;
         }
         Self { rows, height: y }

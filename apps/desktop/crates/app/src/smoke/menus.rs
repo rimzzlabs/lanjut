@@ -24,7 +24,7 @@ impl Smoke {
         self.still(cx).await
     }
 
-    async fn key(&self, key: &'static str, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn key(&self, key: &'static str, cx: &mut AsyncApp) -> Check {
         let stroke = Keystroke::parse(key).map_err(text)?;
         self.update(cx, |_, window, cx| {
             window.dispatch_keystroke(stroke.clone(), cx);

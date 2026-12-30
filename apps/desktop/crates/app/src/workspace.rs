@@ -16,7 +16,8 @@ use lanjut_core::session::Session;
 use lanjut_core::store::Store;
 
 use crate::create::{CreateEvent, CreateSheet, Start};
-use crate::editor::{Editor, ask_to_leave};
+use crate::editor::Editor;
+use crate::leave::Leaving;
 use crate::library::{LibraryEvent, LibraryView};
 use crate::profiles::{Closing, Mode, ProfileForm};
 use crate::shell::sidebar_width;
@@ -73,6 +74,9 @@ pub struct Workspace {
     pub profile_open: bool,
     /// The profiles that are selected in the profile menu.
     pub picked: Vec<String>,
+    /// The dialog that asks which version to keep is on screen.
+    pub(crate) asks_which: bool,
+    pub(crate) unsaved_open: bool,
     /// The résumés that have a tab, in the order of the strip.
     pub tabs: Vec<String>,
     /// The undo steps of the tabs that are not on screen.
@@ -100,18 +104,27 @@ impl Workspace {
                 this.show_tabs(cx);
                 cx.notify();
             }),
+            // Another window can have written while this one was behind it.
+            cx.observe_window_activation(window, |this, window, cx| {
+                if window.is_window_active() {
+                    this.follow_disk(window, cx);
+                }
+            }),
             cx.observe_window_appearance(window, |this, window, cx| {
                 theme::apply(this.theme, window, cx);
             }),
         ];
         let this = cx.weak_entity();
         window.on_window_should_close(cx, move |window, cx| {
-            let editor = this.upgrade().and_then(|this| this.read(cx).editor.clone());
-            let saved = editor.is_none_or(|editor| editor.update(cx, |editor, cx| editor.save(cx)));
-            if !saved {
-                ask_to_leave(window, cx, |window, _| window.remove_window());
-            }
-            saved
+            let Some(this) = this.upgrade() else {
+                return true;
+            };
+            this.update(cx, |this, cx| {
+                this.leave_editor(Leaving::Close, window, cx, |_, window, _| {
+                    window.remove_window();
+                });
+            });
+            false
         });
         Self {
             theme: choice,
@@ -138,6 +151,8 @@ impl Workspace {
             picked: Vec::new(),
             store,
             tabs: Vec::new(),
+            asks_which: false,
+            unsaved_open: false,
             parked: HashMap::new(),
             editor_events: None,
             sheet_events: None,
@@ -147,21 +162,20 @@ impl Workspace {
 
     /// Goes to the template page. It stays as the person left it.
     pub fn show_templates(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.leave_editor(window, cx, |this, window, cx| {
-            if this.templates.is_none() {
-                let library = this.library.clone();
-                let view = cx.new(|cx| TemplatesView::new(library, cx));
-                this._subscriptions
-                    .push(cx.subscribe_in(&view, window, Self::on_templates));
-                this.templates = Some(view);
-            } else if this.page == Page::Templates {
-                // The link of the page that is open leads back to its start.
-                this.update_templates(cx, |view, cx| view.pick(None, cx));
-            }
-            this.page = Page::Templates;
-            this.library.update(cx, LibraryView::reload);
-            cx.notify();
-        });
+        self.settle(cx);
+        if self.templates.is_none() {
+            let library = self.library.clone();
+            let view = cx.new(|cx| TemplatesView::new(library, cx));
+            self._subscriptions
+                .push(cx.subscribe_in(&view, window, Self::on_templates));
+            self.templates = Some(view);
+        } else if self.page == Page::Templates {
+            // The link of the page that is open leads back to its start.
+            self.update_templates(cx, |view, cx| view.pick(None, cx));
+        }
+        self.page = Page::Templates;
+        self.library.update(cx, LibraryView::reload);
+        cx.notify();
     }
 
     fn update_templates(
@@ -214,6 +228,7 @@ impl Workspace {
         match event {
             LibraryEvent::Open(id) => self.open(id, window, cx),
             LibraryEvent::Deleted(id) => self.forget(id, window, cx),
+            LibraryEvent::Rename(id, title) => self.rename(id, title, window, cx),
             LibraryEvent::Rewritten => self.follow_disk(window, cx),
             LibraryEvent::Templates => self.show_templates(window, cx),
             LibraryEvent::Create(title) => {

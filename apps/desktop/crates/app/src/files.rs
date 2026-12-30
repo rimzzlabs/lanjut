@@ -93,6 +93,9 @@ fn documents() -> PathBuf {
     })
 }
 
+pub const TITLE_MIN: usize = 3;
+pub const TITLE_MAX: usize = 100;
+
 type Done = Box<dyn FnOnce(Result<PathBuf, String>, &mut Window, &mut App)>;
 
 /// Asks for a place and writes the file there, away from the window's thread.
@@ -185,6 +188,23 @@ pub fn read_resume(path: &Path) -> Result<Resume, String> {
     parse(&text, &name)
 }
 
+/// The name of a file without the ending of a format that Lanjut reads.
+pub fn title_of(path: &Path) -> String {
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let cut = name.rsplit_once('.').filter(|(_, ending)| {
+        let ending = ending.to_lowercase();
+        matches!(ending.as_str(), "pdf" | "json" | "yml" | "yaml")
+    });
+    let title = cut.map_or(&*name, |(title, _)| title).trim();
+    if title.is_empty() { &name } else { title }.to_owned()
+}
+
+/// A name that a résumé can take: 3 to 100 characters, cut at the end.
+pub fn usable_title(title: &str) -> Option<String> {
+    let title: String = title.trim().chars().take(TITLE_MAX).collect();
+    (title.chars().count() >= TITLE_MIN).then_some(title)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,6 +218,15 @@ mod tests {
         );
         assert_eq!(file_name("  ...  ", Format::Text), "resume.txt");
         assert_eq!(file_name("Ada.pdf", Format::Pdf), "Ada.pdf");
+    }
+
+    #[test]
+    fn a_file_gives_a_new_resume_its_name() {
+        assert_eq!(title_of(Path::new("C:/x/Ada 2026.JSON")), "Ada 2026");
+        assert_eq!(title_of(Path::new("notes.v2")), "notes.v2");
+        assert_eq!(title_of(Path::new(".json")), ".json");
+        assert_eq!(usable_title(" ab "), None);
+        assert_eq!(usable_title(&"x".repeat(140)).unwrap().len(), 100);
     }
 
     #[test]

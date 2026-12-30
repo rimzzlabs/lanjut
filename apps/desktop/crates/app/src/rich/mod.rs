@@ -2,18 +2,19 @@
 //! italic, and links. The text shows as it prints, as in the web app.
 
 mod element;
+mod history;
 mod input;
 mod toolbar;
 
 use std::ops::Range;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use gpui::{
     AppContext as _, Bounds, ClipboardItem, Context, Entity, EventEmitter, FocusHandle, Focusable,
     InteractiveElement as _, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent,
     MouseMoveEvent, ParentElement as _, Pixels, Point, Render, ScrollHandle, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div, point,
+    StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, actions, div, point,
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, input::InputState, v_flex};
@@ -22,17 +23,20 @@ use serde_json::Value;
 use unicode_segmentation::UnicodeSegmentation as _;
 
 use self::element::{LINE, Layout, RichElement};
+use self::history::{History, Step};
 use crate::copy::editor::rich as text;
+use crate::editor::{Redo, Undo};
 use crate::{theme, ui};
 
+actions!(lanjut, [Nest, Unnest]);
+
+pub const FIELD: &str = "LanjutRichText";
 const BLINK: Duration = Duration::from_millis(530);
 
 pub enum RichEvent {
     Changed,
     /// The person left the field.
     Left,
-    Undo,
-    Redo,
 }
 
 pub struct RichField {
@@ -58,8 +62,7 @@ pub struct RichField {
     link: Entity<InputState>,
     /// Which link popover is open: the toolbar's or the one at the selection.
     link_open: Option<bool>,
-    can_undo: bool,
-    can_redo: bool,
+    pub(super) history: History,
     _events: [Subscription; 3],
 }
 
@@ -91,8 +94,10 @@ impl RichField {
             }),
             cx.subscribe_in(&link, window, Self::on_link_input),
         ];
+        let text = RichText::from_doc(doc);
         Self {
-            text: RichText::from_doc(doc),
+            history: History::new(text.clone()),
+            text,
             label: label.into(),
             placeholder: placeholder.into(),
             selection: 0..0,
@@ -109,8 +114,6 @@ impl RichField {
             follow: false,
             link,
             link_open: None,
-            can_undo: false,
-            can_redo: false,
             _events: events,
         }
     }
@@ -126,16 +129,12 @@ impl RichField {
             return;
         }
         self.text = next;
+        self.history = History::new(self.text.clone());
         self.marked = None;
         self.next_style = None;
         let end = self.floor(self.head().min(self.text.len()));
         self.selection = end..end;
         cx.notify();
-    }
-
-    pub fn set_history(&mut self, undo: bool, redo: bool) {
-        self.can_undo = undo;
-        self.can_redo = redo;
     }
 
     fn floor(&self, mut offset: usize) -> usize {
@@ -210,11 +209,54 @@ impl RichField {
     }
 
     pub(super) fn changed(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let now = (self.text.clone(), self.selection.clone());
+        self.history.record(now, Instant::now());
+        self.redraw(window, cx);
+    }
+
+    fn redraw(&mut self, window: &Window, cx: &mut Context<Self>) {
         self.column = None;
         self.follow = true;
         window.notify_text_input_changed(&self.focus);
         self.restart_blink(cx);
         cx.emit(RichEvent::Changed);
+    }
+
+    /// Goes to another step of this field. At its last step nothing happens,
+    /// as in the web app: the résumé's own steps are behind other buttons.
+    fn take(&mut self, step: Option<Step>, window: &Window, cx: &mut Context<Self>) {
+        if let Some((text, selection)) = step {
+            (self.text, self.selection) = (text, selection);
+            self.reversed = false;
+            self.marked = None;
+            self.next_style = None;
+            self.redraw(window, cx);
+        }
+    }
+
+    pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let step = self.history.undo();
+        self.take(step, window, cx);
+    }
+
+    pub fn redo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let step = self.history.redo();
+        self.take(step, window, cx);
+    }
+
+    /// Puts the items of the selection one list deeper, or one out. Where that
+    /// does nothing, Tab goes on to the next field.
+    fn nest(&mut self, deeper: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let done = if deeper {
+            self.text.sink(&self.selection)
+        } else {
+            self.text.lift(&self.selection)
+        };
+        if done {
+            self.changed(window, cx);
+        } else {
+            cx.propagate();
+        }
     }
 
     fn typing_style(&self) -> Style {
@@ -357,7 +399,7 @@ impl RichField {
                 self.go(to, shift, window, cx);
             }
             "backspace" => {
-                if self.selection.is_empty() && self.text.leave_list(head) {
+                if self.selection.is_empty() && self.text.back(head) {
                     self.changed(window, cx);
                 } else {
                     self.erase(self.before(head, ctrl), window, cx);
@@ -480,7 +522,12 @@ impl RichField {
         div()
             .id("rich-text")
             .aria_label(self.label.clone())
+            .key_context(FIELD)
             .track_focus(&self.focus)
+            .on_action(cx.listener(|this, _: &Undo, window, cx| this.undo(window, cx)))
+            .on_action(cx.listener(|this, _: &Redo, window, cx| this.redo(window, cx)))
+            .on_action(cx.listener(|this, _: &Nest, window, cx| this.nest(true, window, cx)))
+            .on_action(cx.listener(|this, _: &Unnest, window, cx| this.nest(false, window, cx)))
             .cursor_text()
             .w_full()
             .min_h(px(96.0))
@@ -492,7 +539,8 @@ impl RichField {
             .rounded(px(ui::RADIUS_MD))
             .border_1()
             .border_color(if focused { ring } else { cx.theme().input })
-            .bg(theme::extra(cx).field)
+            // The ring is drawn under the whole field, so its fill is opaque.
+            .bg(cx.theme().background.blend(theme::extra(cx).field))
             .when(focused, |this| this.shadow(ui::focus_ring(cx)))
             .on_key_down(cx.listener(Self::on_key))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))

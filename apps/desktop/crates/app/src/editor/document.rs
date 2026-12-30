@@ -16,6 +16,7 @@ use gpui_component::{
     notification::Notification,
     v_flex,
 };
+use lanjut_core::edit::replace_content;
 use lanjut_core::interchange::to_json;
 use lanjut_core::model::Resume;
 
@@ -34,18 +35,6 @@ pub struct DocumentTab {
     name: Entity<InputState>,
     /// What an import read, while the person chooses where it goes.
     pending: Option<Resume>,
-}
-
-/// Puts the content of an imported résumé in the open one, which stays the
-/// same file in the same profile.
-fn replace(open: &mut Resume, imported: &Resume) {
-    let mut next = imported.clone();
-    next.id.clone_from(&open.id);
-    next.title.clone_from(&open.title);
-    next.created_at.clone_from(&open.created_at);
-    next.profile_id.clone_from(&open.profile_id);
-    next.revision = open.revision;
-    *open = next;
 }
 
 fn is_blank(resume: &Resume) -> bool {
@@ -76,7 +65,7 @@ impl Editor {
             Err(problem) => files::failed(copy::import::FAILED, problem, window, cx),
             // A blank résumé has nothing to lose.
             Ok(imported) if is_blank(self.resume()) => {
-                self.change(window, cx, |resume| replace(resume, &imported));
+                self.change(window, cx, |resume| replace_content(resume, &imported));
             }
             Ok(imported) => {
                 self.form(window, cx).pending = Some(imported);
@@ -86,7 +75,12 @@ impl Editor {
     }
 
     fn import_path(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
-        self.take_import(files::read_resume(path), window, cx);
+        // A new résumé takes the name of the file, not the one inside it.
+        let read = files::read_resume(path).map(|mut resume| {
+            resume.title = files::title_of(path);
+            resume
+        });
+        self.take_import(read, window, cx);
     }
 
     fn browse(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -133,7 +127,7 @@ impl Editor {
                         .child(
                             ui::plain("import", Look::Primary, text::IMPORT, cx).on_click(
                                 move |_, window, cx| {
-                                    let read = files::parse(&input.read(cx).value(), "");
+                                    let read = files::parse(&input.read(cx).value(), text::PASTED);
                                     if read.is_ok() {
                                         window.close_dialog(cx);
                                     }
@@ -304,7 +298,9 @@ impl Editor {
                             .flex_1()
                             .on_click(cx.listener(|this, _, window, cx| {
                                 if let Some(imported) = this.form(window, cx).pending.take() {
-                                    this.change(window, cx, |resume| replace(resume, &imported));
+                                    this.change(window, cx, |resume| {
+                                        replace_content(resume, &imported)
+                                    });
                                     cx.notify();
                                 }
                             })),
@@ -313,7 +309,11 @@ impl Editor {
                         ui::plain("create-new", Look::Primary, text::CREATE_NEW, cx)
                             .flex_1()
                             .on_click(cx.listener(|this, _, window, cx| {
-                                if let Some(imported) = this.form(window, cx).pending.take() {
+                                if let Some(mut imported) = this.form(window, cx).pending.take() {
+                                    // It looks like the résumé that is open.
+                                    let look = this.resume().template_id.clone();
+                                    imported.template_id = look;
+                                    imported.language = copy::LANGUAGE.into();
                                     cx.emit(EditorEvent::Import(Box::new(imported)));
                                     cx.notify();
                                 }

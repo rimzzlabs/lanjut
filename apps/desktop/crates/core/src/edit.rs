@@ -170,3 +170,31 @@ pub fn apply_profile(resume: &mut Resume, profile: &crate::backup::Profile) {
         }
     }
 }
+/// Puts what a file says in the open résumé: its header and its sections. The
+/// look, the language, and the name stay.
+pub fn replace_content(open: &mut Resume, imported: &Resume) {
+    open.header.clone_from(&imported.header);
+    open.sections.clone_from(&imported.sections);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::sample;
+
+    #[test]
+    fn an_import_in_place_brings_only_the_words() {
+        let mut open = sample("en", "Mine");
+        open.template_id = "ketat".into();
+        open.colors = Some(serde_json::json!({ "name": "#123456" }));
+        open.font = Some("lora".into());
+        let imported = sample("de", "File");
+        let before = open.clone();
+        replace_content(&mut open, &imported);
+        assert_eq!(open.header, imported.header);
+        assert_eq!(open.sections, imported.sections);
+        open.header = before.header.clone();
+        open.sections.clone_from(&before.sections);
+        assert_eq!(open, before);
+    }
+}

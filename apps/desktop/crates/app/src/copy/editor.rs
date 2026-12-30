@@ -360,6 +360,7 @@ pub mod styling {
 }
 
 pub mod document {
+    pub const PASTED: &str = "Pasted resume";
     pub const DOWNLOAD: &str = "Download";
     pub const DOWNLOAD_HINT: &str = "Get a file to send with your applications.";
     pub const BACKUP: &str = "Backup";
@@ -379,6 +380,7 @@ pub mod document {
 }
 
 pub mod tabs {
+    pub const RENAME_FAILED: &str = "The new name was not saved, so the old one stays.";
     pub const ADD: &str = "Open or create a resume";
     pub const NEW: &str = "New resume";
     pub const SEARCH: &str = "Search resumes";

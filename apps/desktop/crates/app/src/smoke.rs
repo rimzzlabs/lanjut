@@ -7,6 +7,7 @@ mod editing;
 mod menus;
 mod profiles;
 mod speed;
+mod unsaved;
 
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
@@ -399,13 +400,22 @@ impl Smoke {
         self.show_personal(&editor, "editor-theirs", cx).await?;
         self.type_text(&editor, "Mine", cx)?;
         let conflict = self.update(cx, |_, _, cx| {
-            editor.update(cx, |editor, cx| !editor.save(cx) && editor.has_conflict())
+            editor.update(cx, |editor, cx| {
+                !editor.save(cx) && editor.conflict().is_some()
+            })
         })?;
         ensure(conflict, "a save replaced the work of another program")?;
         self.draw("editor-conflict", cx).await?;
-        self.update(cx, |_, window, cx| {
-            editor.update(cx, |editor, cx| editor.keep_as_copy(window, cx));
+        let asks = self.update(cx, |workspace, window, cx| {
+            let asks = window.has_active_dialog(cx);
+            window.close_all_dialogs(cx);
+            workspace.update(cx, |workspace, cx| {
+                workspace.asks_which = false;
+                workspace.keep_copy(window, cx);
+            });
+            asks
         })?;
+        ensure(asks, "a conflict did not ask which version to keep")?;
         let library = store.load().map_err(text)?;
         let has = |test: &dyn Fn(&Resume) -> bool| library.resumes.iter().any(test);
         ensure(
@@ -413,7 +423,8 @@ impl Smoke {
                 && has(&|resume| resume.header.fields.plain("firstName") == "Mine"),
             "one of the two versions is gone",
         )?;
-        ensure(damaged.is_file(), "the damaged file is gone")
+        ensure(damaged.is_file(), "the damaged file is gone")?;
+        self.unsaved_work(cx).await
     }
 
     fn exports(&self, cx: &mut AsyncApp) -> Check {

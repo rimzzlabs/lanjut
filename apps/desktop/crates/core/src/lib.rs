@@ -29,6 +29,7 @@ pub mod readiness;
 pub mod registry;
 pub mod rich;
 pub mod rich_edit;
+mod rich_lists;
 pub mod scene;
 pub mod sections;
 pub mod session;

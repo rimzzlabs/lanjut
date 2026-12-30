@@ -1,5 +1,6 @@
-//! Restricted rich text as one string with a style for each byte and a kind
-//! for each line, the shape that a text field edits.
+//! Restricted rich text as one string with a style for each byte and a place
+//! in the lists for each line, the shape that a text field edits. `rich_lists`
+//! holds what changes the lists.
 
 use std::ops::Range;
 use std::rc::Rc;
@@ -7,7 +8,7 @@ use std::rc::Rc;
 use serde_json::{Value, json};
 
 use crate::links::safe_href;
-use crate::markdown::{keep_unchanged, paragraph_node};
+use crate::markdown::paragraph_node;
 use crate::rich::{Run, runs_of};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -46,12 +47,44 @@ pub enum Kind {
     Number,
 }
 
-/// A line is a paragraph or an item of a list. `\n` parts two lines.
+/// Where a line stands. A level counts the lists around it, so an item of a
+/// list is at 1 or more. A paragraph at 1 or more is one more paragraph of the
+/// item above it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Line {
+    pub kind: Kind,
+    pub level: usize,
+    /// The attributes of a list that starts here although the item above could
+    /// take this one, or that has some of its own.
+    pub opens: Option<Rc<Value>>,
+}
+
+impl Line {
+    pub const fn new(kind: Kind, level: usize) -> Self {
+        Self {
+            kind,
+            level,
+            opens: None,
+        }
+    }
+
+    pub fn is_item(&self) -> bool {
+        self.kind != Kind::Paragraph
+    }
+
+    /// The number of the first item of a list that starts here.
+    pub fn start(&self) -> usize {
+        let start = self.opens.as_ref().and_then(|list| list["start"].as_u64());
+        start.map_or(1, |start| usize::try_from(start).unwrap_or(1))
+    }
+}
+
+/// `\n` parts two lines.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RichText {
-    text: String,
-    styles: Vec<Style>,
-    kinds: Vec<Kind>,
+    pub(crate) text: String,
+    pub(crate) styles: Vec<Style>,
+    pub(crate) rows: Vec<Line>,
 }
 
 impl Default for RichText {
@@ -59,7 +92,7 @@ impl Default for RichText {
         Self {
             text: String::new(),
             styles: Vec::new(),
-            kinds: vec![Kind::Paragraph],
+            rows: vec![Line::new(Kind::Paragraph, 0)],
         }
     }
 }
@@ -69,31 +102,128 @@ fn children(node: &Value) -> &[Value] {
     content.map_or(&[], Vec::as_slice)
 }
 
+fn list_kind(node: &Value) -> Option<Kind> {
+    match node.get("type").and_then(Value::as_str) {
+        Some("bulletList") => Some(Kind::Bullet),
+        Some("orderedList") => Some(Kind::Number),
+        _ => None,
+    }
+}
+
+/// The attributes of a list that say more than their defaults.
+fn attributes(list: &Value) -> Option<Rc<Value>> {
+    let attrs = list.get("attrs")?;
+    let own = attrs.as_object()?.iter().any(|(key, value)| {
+        let default = key == "start" && value.as_u64() == Some(1);
+        !default && !value.is_null()
+    });
+    own.then(|| Rc::new(attrs.clone()))
+}
+
+fn read_blocks(nodes: &[Value], level: usize, lines: &mut Vec<(Line, Vec<Run>)>) {
+    let mut before = None;
+    for node in nodes {
+        let kind = list_kind(node);
+        if let Some(kind) = kind {
+            let mut opens = attributes(node);
+            if before == Some(kind) {
+                opens = opens.or_else(|| Some(Rc::new(Value::Null)));
+            }
+            for item in children(node) {
+                let content = children(item);
+                let first = content.first().filter(|node| list_kind(node).is_none());
+                let line = Line {
+                    kind,
+                    level: level + 1,
+                    opens: opens.take(),
+                };
+                lines.push((line, first.map(runs_of).unwrap_or_default()));
+                read_blocks(&content[usize::from(first.is_some())..], level + 1, lines);
+            }
+        } else {
+            lines.push((Line::new(Kind::Paragraph, level), runs_of(node)));
+        }
+        before = kind;
+    }
+}
+
+/// The nodes that a run of lines makes inside something at `level`.
+fn write_blocks(lines: &[(Line, Value)], level: usize) -> Vec<Value> {
+    let mut nodes: Vec<Value> = Vec::new();
+    let mut open: Option<Kind> = None;
+    let mut at = 0;
+    while let Some((line, paragraph)) = lines.get(at) {
+        at += 1;
+        if !line.is_item() {
+            nodes.push(paragraph.clone());
+            open = None;
+            continue;
+        }
+        let rest = &lines[at..];
+        let inside = |line: &Line| line.level > level + usize::from(line.is_item());
+        let size = rest.iter().take_while(|(line, _)| inside(line)).count();
+        at += size;
+        let mut content = vec![paragraph.clone()];
+        content.extend(write_blocks(&rest[..size], level + 1));
+        let item = json!({ "type": "listItem", "content": content });
+        let goes_on = open == Some(line.kind) && line.opens.is_none();
+        let list = nodes.last_mut().filter(|_| goes_on);
+        if let Some(items) = list.and_then(|list| list["content"].as_array_mut()) {
+            items.push(item);
+        } else {
+            let name = if line.kind == Kind::Bullet {
+                "bulletList"
+            } else {
+                "orderedList"
+            };
+            let mut list = json!({ "type": name, "content": [item] });
+            if let Some(attrs) = line.opens.as_ref().filter(|attrs| attrs.is_object()) {
+                list["attrs"] = (**attrs).clone();
+            }
+            nodes.push(list);
+        }
+        open = Some(line.kind);
+    }
+    nodes
+}
+
+/// Puts the old node back for each block at the start and at the end that
+/// holds the same lines.
+fn keep_unchanged(old: &[Value], new: &mut [Value]) {
+    let read = |node: &Value| {
+        let mut lines = Vec::new();
+        read_blocks(std::slice::from_ref(node), 0, &mut lines);
+        lines
+    };
+    let before: Vec<_> = old.iter().map(read).collect();
+    let after: Vec<_> = new.iter().map(read).collect();
+    let shortest = new.len().min(old.len());
+    let head = (0..shortest)
+        .take_while(|i| after[*i] == before[*i])
+        .count();
+    let tail = (0..shortest - head)
+        .take_while(|i| after[after.len() - 1 - i] == before[before.len() - 1 - i])
+        .count();
+    new[..head].clone_from_slice(&old[..head]);
+    let (from, old_from) = (new.len() - tail, old.len() - tail);
+    new[from..].clone_from_slice(&old[old_from..]);
+}
+
 impl RichText {
     pub fn from_doc(doc: Option<&Value>) -> Self {
         let mut lines = Vec::new();
-        for node in doc.map_or(&[][..], children) {
-            let kind = match node.get("type").and_then(Value::as_str) {
-                Some("bulletList") => Kind::Bullet,
-                Some("orderedList") => Kind::Number,
-                _ => {
-                    lines.push((Kind::Paragraph, runs_of(node)));
-                    continue;
-                }
-            };
-            lines.extend(children(node).iter().map(|item| (kind, runs_of(item))));
-        }
+        read_blocks(doc.map_or(&[][..], children), 0, &mut lines);
         let mut rich = Self::default();
         if lines.is_empty() {
             return rich;
         }
-        rich.kinds.clear();
-        for (kind, runs) in lines {
-            if !rich.kinds.is_empty() {
+        rich.rows.clear();
+        for (line, runs) in lines {
+            if !rich.rows.is_empty() {
                 rich.text.push('\n');
                 rich.styles.push(Style::default());
             }
-            rich.kinds.push(kind);
+            rich.rows.push(line);
             for run in runs {
                 let text = run.text.replace('\n', " ");
                 let style = Style {
@@ -111,34 +241,18 @@ impl RichText {
     /// The document after an edit of `current`. The blocks that did not change
     /// keep their own node.
     pub fn to_doc(&self, current: Option<&Value>) -> Value {
-        let mut content: Vec<Value> = Vec::new();
-        let mut last = Kind::Paragraph;
-        for (range, kind) in self.lines() {
-            let mut paragraph = paragraph_node(&self.runs(range));
-            if children(&paragraph).is_empty() {
-                paragraph = json!({ "type": "paragraph" });
-            }
-            if kind == Kind::Paragraph {
-                content.push(paragraph);
-            } else {
-                let item = json!({ "type": "listItem", "content": [paragraph] });
-                let open = content.last_mut().filter(|_| last == kind);
-                match open.and_then(|list| list["content"].as_array_mut()) {
-                    Some(items) => items.push(item),
-                    None => {
-                        let list = if kind == Kind::Bullet {
-                            "bulletList"
-                        } else {
-                            "orderedList"
-                        };
-                        content.push(json!({ "type": list, "content": [item] }));
-                    }
+        let lines: Vec<_> = self
+            .lines()
+            .map(|(range, line)| {
+                let mut paragraph = paragraph_node(&self.runs(range));
+                if children(&paragraph).is_empty() {
+                    paragraph = json!({ "type": "paragraph" });
                 }
-            }
-            last = kind;
-        }
-        let old: Vec<_> = current.map_or(&[][..], children).iter().collect();
-        keep_unchanged(&old, &mut content);
+                (line.clone(), paragraph)
+            })
+            .collect();
+        let mut content = write_blocks(&lines, 0);
+        keep_unchanged(current.map_or(&[][..], children), &mut content);
         json!({ "type": "doc", "content": content })
     }
 
@@ -156,22 +270,22 @@ impl RichText {
 
     /// Whether nothing is there, not even the item of a list.
     pub fn is_blank(&self) -> bool {
-        self.text.is_empty() && self.kinds == [Kind::Paragraph]
+        self.text.is_empty() && self.rows.iter().all(|line| !line.is_item())
     }
 
-    pub fn lines(&self) -> impl Iterator<Item = (Range<usize>, Kind)> {
+    pub fn lines(&self) -> impl Iterator<Item = (Range<usize>, &Line)> {
         let mut start = 0;
         self.text
             .split('\n')
-            .zip(&self.kinds)
-            .map(move |(line, kind)| {
-                let range = start..start + line.len();
+            .zip(&self.rows)
+            .map(move |(text, line)| {
+                let range = start..start + text.len();
                 start = range.end + 1;
-                (range, *kind)
+                (range, line)
             })
     }
 
-    fn line_at(&self, offset: usize) -> usize {
+    pub(crate) fn line_at(&self, offset: usize) -> usize {
         self.text[..offset].matches('\n').count()
     }
 
@@ -183,7 +297,7 @@ impl RichText {
     }
 
     pub fn kind_at(&self, offset: usize) -> Kind {
-        self.kinds[self.line_at(offset)]
+        self.rows[self.line_at(offset)].kind
     }
 
     /// The text of a range as runs of one style each.
@@ -227,38 +341,18 @@ impl RichText {
     pub fn replace(&mut self, range: Range<usize>, text: &str, style: &Style) {
         let text = text.replace("\r\n", "\n").replace('\r', "\n");
         let (first, last) = (self.line_at(range.start), self.line_at(range.end));
-        let kind = self.kinds[first];
-        let added = std::iter::repeat_n(kind, text.matches('\n').count());
-        self.kinds.splice(first + 1..=last, added);
+        let line = Line {
+            opens: None,
+            ..self.rows[first].clone()
+        };
+        let added = std::iter::repeat_n(line, text.matches('\n').count());
+        self.rows.splice(first + 1..=last, added);
         self.styles.splice(
             range.clone(),
             std::iter::repeat_n(style.clone(), text.len()),
         );
         self.text.replace_range(range, &text);
-    }
-
-    /// Ends the line. An empty item of a list ends the list instead. Gives the
-    /// place of the caret.
-    pub fn enter(&mut self, range: Range<usize>, style: &Style) -> usize {
-        let line = self.line_range(range.start);
-        if range.is_empty() && line.is_empty() && self.kind_at(range.start) != Kind::Paragraph {
-            let at = self.line_at(range.start);
-            self.kinds[at] = Kind::Paragraph;
-            return range.start;
-        }
-        self.replace(range.clone(), "\n", style);
-        range.start + 1
-    }
-
-    /// Takes the start of a list item out of its list. Gives whether it did.
-    pub fn leave_list(&mut self, offset: usize) -> bool {
-        let at = self.line_at(offset);
-        let starts = self.line_range(offset).start == offset;
-        if !starts || self.kinds[at] == Kind::Paragraph {
-            return false;
-        }
-        self.kinds[at] = Kind::Paragraph;
-        true
+        self.settle();
     }
 
     pub fn has(&self, range: Range<usize>, mark: Mark) -> bool {
@@ -276,22 +370,6 @@ impl RichText {
         for at in self.letters(range).collect::<Vec<_>>() {
             self.styles[at].set(mark, on);
         }
-    }
-
-    pub fn is_kind(&self, range: &Range<usize>, kind: Kind) -> bool {
-        let lines = self.line_at(range.start)..=self.line_at(range.end);
-        self.kinds[lines].iter().all(|line| *line == kind)
-    }
-
-    /// Makes a list of the lines, or paragraphs when they are that list.
-    pub fn toggle_kind(&mut self, range: &Range<usize>, kind: Kind) {
-        let next = if self.is_kind(range, kind) {
-            Kind::Paragraph
-        } else {
-            kind
-        };
-        let lines = self.line_at(range.start)..=self.line_at(range.end);
-        self.kinds[lines].fill(next);
     }
 
     /// The whole link that a range touches, with its address.
@@ -403,9 +481,6 @@ mod tests {
         let at = rich.enter(7..7, &Style::default());
         assert_eq!(rich.enter(at..at, &Style::default()), at);
         assert_eq!(rich.kind_at(at), Kind::Paragraph);
-        assert!(rich.leave_list(0));
-        assert_eq!(rich.kind_at(0), Kind::Paragraph);
-        assert!(!rich.leave_list(0));
     }
 
     #[test]

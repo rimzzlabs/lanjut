@@ -11,9 +11,9 @@ mod entries;
 mod grid;
 mod layout;
 mod links;
-mod notice;
 mod panel;
 mod photo;
+mod saving;
 mod styling;
 mod tabs;
 
@@ -28,9 +28,8 @@ use gpui::{
     Styled as _, Subscription, Task, Window, actions, prelude::FluentBuilder as _,
 };
 use gpui_component::{
-    WindowExt as _, h_flex,
-    input::{InputEvent, InputState},
-    notification::Notification,
+    h_flex,
+    input::{self, InputEvent, InputState},
     v_flex,
 };
 
@@ -42,15 +41,14 @@ use lanjut_core::scene::Scene;
 use lanjut_core::session::Session;
 use lanjut_core::store::{SaveError, Store};
 
+use crate::conflict::Kind;
 use crate::field::Field;
-use crate::files;
 use crate::preview::Preview;
 use crate::rich::{RichEvent, RichField};
-use crate::{copy, problems};
 
 pub use self::document::DocumentTab;
-pub use self::notice::ask_to_leave;
 pub use self::panel::Tab;
+pub use self::saving::Unsaved;
 pub use self::tabs::{OpenTab, SavedResume};
 
 actions!(lanjut, [Undo, Redo, Save, PastePhoto]);
@@ -74,8 +72,8 @@ pub enum EditorEvent {
     New,
     /// Saves a résumé that a file held as a new one.
     Import(Box<Resume>),
-    /// The résumé on screen is another file now.
-    Replaced(String),
+    /// Another window wrote or deleted the file first.
+    Conflict,
     /// The person changed the profile that this form is for.
     Edited,
 }
@@ -116,6 +114,8 @@ pub struct Editor {
     looks_old: bool,
     looks_task: Option<Task<()>>,
     state: SaveState,
+    /// What another window did to the file, if it got there first.
+    conflict: Option<Kind>,
     waiting_since: Option<Instant>,
     timer: Option<Task<()>>,
     focus: FocusHandle,
@@ -162,6 +162,7 @@ impl Editor {
             looks_old: true,
             looks_task: None,
             state: SaveState::Rest,
+            conflict: None,
             waiting_since: None,
             timer: None,
             focus: cx.focus_handle(),
@@ -206,6 +207,8 @@ impl Editor {
             .track_focus(&self.focus)
             .on_action(cx.listener(|this, _: &Undo, window, cx| this.undo(window, cx)))
             .on_action(cx.listener(|this, _: &Redo, window, cx| this.redo(window, cx)))
+            .on_action(|_: &input::Undo, _, _| {})
+            .on_action(|_: &input::Redo, _, _| {})
             .child(personal)
             .children(
                 summary.map(|section| self.body_form(&section, SectionKind::Summary, window, cx)),
@@ -245,14 +248,13 @@ impl Editor {
         change: impl FnOnce(&mut Resume),
     ) {
         if self.session.edit(Instant::now(), change) {
-            self.changed(window, cx);
+            self.changed(cx);
             self.refresh_inputs(window, cx);
         }
     }
 
-    fn changed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn changed(&mut self, cx: &mut Context<Self>) {
         if self.of_profile {
-            self.show_history(window, cx);
             cx.emit(EditorEvent::Edited);
             return cx.notify();
         }
@@ -261,31 +263,20 @@ impl Editor {
             .update(cx, |preview, cx| preview.show(resume, false, cx));
         self.readiness = readiness::measure(resume);
         self.looks_old = true;
-        self.show_history(window, cx);
         self.schedule_save(cx);
         cx.notify();
     }
 
-    /// Tells the rich text fields whether their undo and redo do something.
-    fn show_history(&self, _: &Window, cx: &mut Context<Self>) {
-        let (undo, redo) = (self.session.can_undo(), self.session.can_redo());
-        for (input, _) in self.inputs.values() {
-            if let Input::Rich(field) = input {
-                field.update(cx, |field, _| field.set_history(undo, redo));
-            }
-        }
-    }
-
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.session.undo() {
-            self.changed(window, cx);
+            self.changed(cx);
             self.refresh_inputs(window, cx);
         }
     }
 
     pub fn redo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.session.redo() {
-            self.changed(window, cx);
+            self.changed(cx);
             self.refresh_inputs(window, cx);
         }
     }
@@ -343,7 +334,7 @@ impl Editor {
                         let text = state.read(cx).value().to_string();
                         let write = |resume: &mut Resume| target.write(resume, &text);
                         if this.session.edit(Instant::now(), write) {
-                            this.changed(window, cx);
+                            this.changed(cx);
                             // A pasted address can move a link to its platform, and
                             // the field then shows only the rest of it.
                             if matches!(target, Field::LinkUrl(_) | Field::ContactLabel(_)) {
@@ -372,91 +363,37 @@ impl Editor {
             return state.clone();
         }
         let doc = field.doc(self.resume()).cloned();
-        let (undo, redo) = (self.session.can_undo(), self.session.can_redo());
-        let state = cx.new(|cx| {
-            let mut state = RichField::new(doc.as_ref(), copy.0, copy.1, window, cx);
-            state.set_history(undo, redo);
-            state
-        });
+        let state = cx.new(|cx| RichField::new(doc.as_ref(), copy.0, copy.1, window, cx));
         let target = field.clone();
-        let subscription = cx.subscribe_in(
-            &state,
-            window,
-            move |this, state, event, window, cx| match event {
-                RichEvent::Changed => {
-                    let doc = state.read(cx).doc(target.doc(this.session.resume()));
-                    let Field::Entry {
-                        section,
-                        entry,
-                        key,
-                        ..
-                    } = &target
-                    else {
-                        return;
-                    };
-                    let changed = this.session.edit(Instant::now(), |resume| {
-                        edit::set_rich(resume, (section, entry), key, doc);
-                    });
-                    if changed {
-                        this.changed(window, cx);
+        let subscription =
+            cx.subscribe_in(
+                &state,
+                window,
+                move |this, state, event, _, cx| match event {
+                    RichEvent::Changed => {
+                        let doc = state.read(cx).doc(target.doc(this.session.resume()));
+                        let Field::Entry {
+                            section,
+                            entry,
+                            key,
+                            ..
+                        } = &target
+                        else {
+                            return;
+                        };
+                        let changed = this.session.edit(Instant::now(), |resume| {
+                            edit::set_rich(resume, (section, entry), key, doc);
+                        });
+                        if changed {
+                            this.changed(cx);
+                        }
                     }
-                }
-                RichEvent::Left => this.session.end_step(),
-                RichEvent::Undo => this.undo(window, cx),
-                RichEvent::Redo => this.redo(window, cx),
-            },
-        );
+                    RichEvent::Left => this.session.end_step(),
+                },
+            );
         self.inputs
             .insert(field, (Input::Rich(state.clone()), subscription));
         state
-    }
-
-    fn schedule_save(&mut self, cx: &mut Context<Self>) {
-        let since = *self.waiting_since.get_or_insert_with(Instant::now);
-        if matches!(self.state, SaveState::Rest | SaveState::Landed) {
-            self.state = SaveState::Waiting;
-        }
-        if self.timer.is_some() && since.elapsed() > LONGEST_WAIT {
-            return;
-        }
-        self.timer = Some(cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(PAUSE).await;
-            this.update(cx, |this, cx| {
-                this.save(cx);
-            })
-            .ok();
-        }));
-    }
-
-    /// Writes what waits. Gives whether nothing is left to save.
-    pub fn save(&mut self, cx: &mut Context<Self>) -> bool {
-        self.waiting_since = None;
-        if !self.session.is_dirty() {
-            return true;
-        }
-        let result = self.session.save(&self.store);
-        cx.notify();
-        if let Err(error) = result {
-            self.timer = None;
-            self.state = SaveState::Failed(error);
-            return false;
-        }
-        self.state = SaveState::Landed;
-        self.timer = Some(cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(CHECK_SHOWS).await;
-            this.update(cx, |this, cx| {
-                this.state = SaveState::Rest;
-                this.timer = None;
-                cx.notify();
-            })
-            .ok();
-        }));
-        true
-    }
-
-    /// Whether another program changed the file first.
-    pub fn has_conflict(&self) -> bool {
-        matches!(self.state, SaveState::Failed(SaveError::Conflict))
     }
 
     /// Shows another résumé, and gives the undo steps of the one before.
@@ -471,6 +408,7 @@ impl Editor {
         self.document = None;
         self.link_memory.clear();
         self.state = SaveState::Rest;
+        self.conflict = None;
         self.timer = None;
         self.waiting_since = None;
         self.panel_scroll.set_offset(gpui::Point::default());
@@ -481,35 +419,6 @@ impl Editor {
         });
         cx.notify();
         before
-    }
-
-    fn open_saved_version(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        match self.store.read_resume(&self.resume().id) {
-            Ok(Some(Ok(resume))) => {
-                self.open(Session::stored(resume), cx);
-            }
-            Ok(Some(Err(problem))) => {
-                files::failed(copy::save::FAILED, problems::problem(&problem), window, cx);
-            }
-            Ok(None) => {
-                window.push_notification(Notification::warning(copy::save::GONE), cx);
-            }
-            Err(error) => files::failed(copy::save::FAILED, error.to_string(), window, cx),
-        }
-    }
-
-    pub fn keep_as_copy(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let title = copy::library::copy_of(&self.resume().title);
-        match self.session.save_as_copy(&self.store, &title) {
-            Ok(session) => {
-                let id = session.resume().id.clone();
-                self.open(session, cx);
-                cx.emit(EditorEvent::Replaced(id));
-            }
-            Err(error) => {
-                files::failed(copy::save::FAILED, problems::save_error(&error), window, cx);
-            }
-        }
     }
 }
 
@@ -523,6 +432,9 @@ impl Render for Editor {
             .track_focus(&self.focus)
             .on_action(cx.listener(|this, _: &Undo, window, cx| this.undo(window, cx)))
             .on_action(cx.listener(|this, _: &Redo, window, cx| this.redo(window, cx)))
+            // A field with nothing left to undo stops there.
+            .on_action(|_: &input::Undo, _, _| {})
+            .on_action(|_: &input::Redo, _, _| {})
             .on_action(cx.listener(|this, _: &Save, _, cx| {
                 this.save(cx);
             }))
@@ -548,7 +460,6 @@ impl Render for Editor {
                     .min_w_0()
                     .h_full()
                     .child(self.strip(window, cx))
-                    .children(self.save_notice(cx))
                     .child(self.desk(window, cx)),
             )
             .child(panel)

@@ -1,0 +1,163 @@
+//! How the changes of the editor reach the disk, and what happens when they
+//! do not.
+
+use std::time::Instant;
+
+use gpui::{Context, Window};
+use lanjut_core::session::Session;
+use lanjut_core::store::{Problem, SaveError};
+
+use super::{CHECK_SHOWS, Editor, EditorEvent, LONGEST_WAIT, PAUSE, SaveState};
+use crate::conflict::Kind;
+use crate::{copy, files, problems};
+
+/// Why the last changes are not on disk.
+pub enum Unsaved {
+    /// The save comes after a pause.
+    Waiting,
+    Failed(String),
+    /// The file is one that must stay as it is.
+    Refused {
+        newer: bool,
+        why: String,
+    },
+    Conflict(Kind),
+}
+
+impl Unsaved {
+    /// Whether another save can land.
+    pub const fn can_save(&self) -> bool {
+        matches!(self, Self::Waiting | Self::Failed(_))
+    }
+}
+
+impl Editor {
+    pub(super) fn schedule_save(&mut self, cx: &mut Context<Self>) {
+        let since = *self.waiting_since.get_or_insert_with(Instant::now);
+        if matches!(self.state, SaveState::Rest | SaveState::Landed) {
+            self.state = SaveState::Waiting;
+        }
+        if self.timer.is_some() && since.elapsed() > LONGEST_WAIT {
+            return;
+        }
+        self.timer = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(PAUSE).await;
+            this.update(cx, |this, cx| {
+                this.save(cx);
+            })
+            .ok();
+        }));
+    }
+
+    /// Writes what waits. Gives whether nothing is left to save.
+    pub fn save(&mut self, cx: &mut Context<Self>) -> bool {
+        self.waiting_since = None;
+        if !self.session.is_dirty() {
+            return true;
+        }
+        let result = self.session.save(&self.store);
+        cx.notify();
+        if let Err(error) = result {
+            self.timer = None;
+            if matches!(error, SaveError::Conflict) {
+                self.conflict = Some(self.what_happened());
+                cx.emit(EditorEvent::Conflict);
+            }
+            self.state = SaveState::Failed(error);
+            return false;
+        }
+        self.conflict = None;
+        self.state = SaveState::Landed;
+        self.timer = Some(cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(CHECK_SHOWS).await;
+            this.update(cx, |this, cx| {
+                this.state = SaveState::Rest;
+                this.timer = None;
+                cx.notify();
+            })
+            .ok();
+        }));
+        true
+    }
+
+    fn what_happened(&self) -> Kind {
+        match self.store.read_resume(&self.resume().id) {
+            Ok(None) => Kind::Deleted,
+            _ => Kind::Changed,
+        }
+    }
+
+    /// What another window did to the file, while the person has not decided.
+    pub const fn conflict(&self) -> Option<Kind> {
+        self.conflict
+    }
+
+    /// Why the résumé is not saved, or nothing when it is.
+    pub fn unsaved(&self) -> Option<Unsaved> {
+        if let Some(kind) = self.conflict {
+            return Some(Unsaved::Conflict(kind));
+        }
+        if !self.session.is_dirty() {
+            return None;
+        }
+        Some(match &self.state {
+            SaveState::Failed(SaveError::Refused(problem)) => Unsaved::Refused {
+                newer: matches!(problem, Problem::Newer(_)),
+                why: problems::problem(problem),
+            },
+            SaveState::Failed(error) => Unsaved::Failed(problems::save_error(error)),
+            _ => Unsaved::Waiting,
+        })
+    }
+
+    /// The file is gone, and another window took it away.
+    pub fn was_deleted(&mut self, cx: &mut Context<Self>) {
+        if self.conflict.is_none() {
+            self.timer = None;
+            self.conflict = Some(Kind::Deleted);
+            cx.emit(EditorEvent::Conflict);
+            cx.notify();
+        }
+    }
+
+    /// Shows the version of the other window, and drops this one.
+    pub fn show_saved(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        match self.store.read_resume(&self.resume().id) {
+            Ok(Some(Ok(resume))) => {
+                self.open(Session::stored(resume), cx);
+            }
+            Ok(Some(Err(problem))) => {
+                files::failed(copy::save::FAILED, problems::problem(&problem), window, cx);
+            }
+            Ok(None) => {
+                self.conflict = None;
+                self.was_deleted(cx);
+            }
+            Err(error) => files::failed(copy::save::FAILED, error.to_string(), window, cx),
+        }
+    }
+
+    /// Names the résumé and saves it. A name that does not land goes away
+    /// again, and gives false.
+    pub fn rename(&mut self, title: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        self.change(window, cx, |resume| resume.title = title.to_owned());
+        if self.save(cx) {
+            return true;
+        }
+        self.undo(window, cx);
+        false
+    }
+
+    /// Writes the résumé back after another window deleted it.
+    pub fn restore(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.conflict = None;
+        self.state = match self.session.restore(&self.store) {
+            Ok(()) => SaveState::Rest,
+            Err(error) => {
+                files::failed(copy::save::FAILED, problems::save_error(&error), window, cx);
+                SaveState::Failed(error)
+            }
+        };
+        cx.notify();
+    }
+}

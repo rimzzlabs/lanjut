@@ -2,11 +2,13 @@
 //! their undo steps, as long as nobody else changes their files.
 
 use gpui::{AppContext as _, Context, Entity, Focusable as _, Window};
+use gpui_component::{WindowExt as _, notification::Notification};
 use lanjut_core::model::Resume;
 use lanjut_core::session::Session;
 
 use crate::create::Start;
-use crate::editor::{Editor, EditorEvent, OpenTab, SavedResume, ask_to_leave};
+use crate::editor::{Editor, EditorEvent, OpenTab, SavedResume};
+use crate::leave::Leaving;
 use crate::library::LibraryView;
 use crate::workspace::{Page, Workspace};
 use crate::{copy, files, problems};
@@ -18,19 +20,43 @@ fn neighbour(tabs: &[String], id: &str) -> Option<String> {
     next.or_else(|| tabs.get(at.checked_sub(1)?)).cloned()
 }
 
-fn moved(tabs: &mut Vec<String>, id: &str, target: &str) {
-    let place = |id: &str| tabs.iter().position(|tab| tab == id);
-    if let (Some(from), Some(to)) = (place(id), place(target)) {
-        let id = tabs.remove(from);
-        tabs.insert(to, id);
+/// Gives `id` the place of `target`. Only the visible tabs change places: a tab
+/// of another profile keeps its own.
+fn moved(tabs: &mut [String], visible: &[String], id: &str, target: &str) {
+    let mut order = visible.to_vec();
+    let place = |id: &str| order.iter().position(|tab| tab == id);
+    let (Some(from), Some(to)) = (place(id), place(target)) else {
+        return;
+    };
+    let id = order.remove(from);
+    order.insert(to, id);
+    let places = tabs.iter_mut().filter(|tab| visible.contains(tab));
+    for (tab, next) in places.zip(order) {
+        *tab = next;
     }
+}
+
+fn rename_failed(window: &mut Window, cx: &mut Context<Workspace>) {
+    let note = Notification::error(copy::editor::tabs::RENAME_FAILED);
+    window.push_notification(note, cx);
 }
 
 impl Workspace {
     /// The résumé that the editor holds.
-    fn shown(&self, cx: &Context<Self>) -> Option<String> {
+    pub(crate) fn shown(&self, cx: &Context<Self>) -> Option<String> {
         let editor = self.editor.as_ref()?;
         Some(editor.read(cx).resume().id.clone())
+    }
+
+    /// The tabs of the active profile and the one on screen. Those of the other
+    /// profiles stay open and come back with their profile.
+    fn visible_tabs(&self, cx: &Context<Self>) -> Vec<String> {
+        let shown = self.shown(cx);
+        let listed = self.library.read(cx).resumes();
+        let shows = |id: &&String| {
+            shown.as_ref() == Some(id) || listed.iter().any(|resume| resume.id == **id)
+        };
+        self.tabs.iter().filter(shows).cloned().collect()
     }
 
     /// Gives the strip its tabs, and its list of the saved résumés.
@@ -46,9 +72,9 @@ impl Workspace {
                 .map(|resume| resume.title.clone())
                 .unwrap_or_default()
         };
-        let tabs = self.tabs.iter().map(|id| OpenTab {
-            id: id.clone(),
-            title: title(id),
+        let tabs = self.visible_tabs(cx).into_iter().map(|id| OpenTab {
+            title: title(&id),
+            id,
         });
         let tabs = tabs.collect();
         let mut saved: Vec<_> = library.resumes();
@@ -62,30 +88,86 @@ impl Workspace {
         editor.update(cx, |editor, cx| editor.set_tabs(tabs, saved, cx));
     }
 
-    /// Runs a move away from the résumé on screen. Work that cannot be saved
-    /// asks first.
-    pub fn leave_editor(
-        &mut self,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-        go: impl Fn(&mut Self, &mut Window, &mut Context<Self>) + 'static,
-    ) {
-        if let Some(editor) = self.editor.clone()
-            && !editor.update(cx, |editor, cx| editor.save(cx))
-        {
-            let this = cx.entity();
-            return ask_to_leave(window, cx, move |window, cx| {
-                this.update(cx, |this, cx| go(this, window, cx));
-            });
+    /// Saves what waits, before a page takes the place of the editor. Work
+    /// that cannot be saved stays open behind that page.
+    pub fn settle(&self, cx: &mut Context<Self>) {
+        if let Some(editor) = &self.editor {
+            editor.update(cx, |editor, cx| editor.save(cx));
         }
-        go(self, window, cx);
     }
 
     pub fn open(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        // The way back to work that is still open, with what is not saved.
+        let waits = |editor: &Entity<Editor>| {
+            let editor = editor.read(cx);
+            editor.resume().id == id && editor.unsaved().is_some()
+        };
+        if self.editor.as_ref().is_some_and(waits) {
+            self.page = Page::Editor;
+            self.settle(cx);
+            self.ask_which(window, cx);
+            return cx.notify();
+        }
         let id = id.to_owned();
-        self.leave_editor(window, cx, move |this, window, cx| {
+        self.leave_editor(Leaving::Switch, window, cx, move |this, window, cx| {
             this.show_resume(&id, window, cx);
         });
+    }
+
+    /// Gives a résumé another name, as one undo step of its tab. A name that
+    /// was not saved goes away again.
+    pub fn rename(&mut self, id: &str, title: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let editor = self.editor.clone();
+        if let Some(editor) = editor.filter(|editor| editor.read(cx).resume().id == id) {
+            let named = editor.update(cx, |editor, cx| editor.rename(title, window, cx));
+            if !named {
+                rename_failed(window, cx);
+            }
+        } else {
+            let written = self
+                .library
+                .update(cx, |library, _| library.write_title(id, title));
+            match written {
+                Ok((before, resume)) => {
+                    if let Some(session) = self.parked.get_mut(id)
+                        && !session.renamed(before, resume)
+                    {
+                        self.parked.remove(id);
+                    }
+                }
+                Err(_) => rename_failed(window, cx),
+            }
+        }
+        self.library.update(cx, LibraryView::reload);
+        self.show_tabs(cx);
+    }
+
+    /// Saves the work on screen as a résumé of its own, with a tab beside the
+    /// original. That one stays with the version of the other window.
+    pub fn keep_copy(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(editor) = self.editor.clone() else {
+            return;
+        };
+        let (id, saved) = {
+            let session = &editor.read(cx).session;
+            let title = copy::library::copy_of(&session.resume().title);
+            let saved = session.save_as_copy(&self.store, &title);
+            (session.resume().id.clone(), saved)
+        };
+        match saved {
+            Ok(session) => {
+                let copy = session.resume().id.clone();
+                editor.update(cx, |editor, cx| editor.open(session, cx));
+                let at = self.tabs.iter().position(|tab| *tab == id);
+                self.tabs
+                    .insert(at.map_or(self.tabs.len(), |at| at + 1), copy);
+            }
+            Err(error) => {
+                files::failed(copy::save::FAILED, problems::save_error(&error), window, cx);
+            }
+        }
+        self.library.update(cx, LibraryView::reload);
+        self.show_tabs(cx);
     }
 
     fn read(&self, id: &str, window: &mut Window, cx: &mut Context<Self>) -> Option<Resume> {
@@ -141,29 +223,33 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Shows the open résumé as it is on disk now, when something other than
-    /// its editor wrote it.
+    /// Follows what something other than the editor wrote to the open files.
+    /// The undo steps stay when only the profile changed.
     pub fn follow_disk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(editor) = self.editor.clone() else {
-            return;
-        };
-        let (id, revision, dirty) = {
-            let session = &editor.read(cx).session;
-            let id = session.resume().id.clone();
-            (id, session.revision(), session.is_dirty())
-        };
-        if let Ok(Some(Ok(stored))) = self.store.read_resume(&id)
-            && !dirty
-            && Some(stored.revision.unwrap_or(0)) != revision
-        {
-            editor.update(cx, |editor, cx| {
-                editor.open(Session::stored(stored), cx);
-            });
-        }
         self.library.update(cx, LibraryView::reload);
+        let store = self.store.clone();
+        self.parked.retain(|id, session| {
+            let stored = store.read_resume(id).ok().flatten();
+            matches!(stored, Some(Ok(stored)) if session.moved(&stored))
+        });
+        if let Some(editor) = self.editor.clone() {
+            let id = editor.read(cx).resume().id.clone();
+            let idle = editor.read(cx).unsaved().is_none();
+            match self.store.read_resume(&id) {
+                Ok(Some(Ok(stored))) if idle => editor.update(cx, |editor, cx| {
+                    if !editor.session.moved(&stored) {
+                        editor.open(Session::stored(stored), cx);
+                    }
+                }),
+                Ok(None) if self.page == Page::Editor => {
+                    editor.update(cx, Editor::was_deleted);
+                }
+                Ok(None) if idle => self.forget(&id, window, cx),
+                _ => {}
+            }
+        }
         self.show_tabs(cx);
         cx.notify();
-        window.refresh();
     }
 
     fn close_tab(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -172,7 +258,7 @@ impl Workspace {
             return self.show_tabs(cx);
         }
         let id = id.to_owned();
-        self.leave_editor(window, cx, move |this, window, cx| {
+        self.leave_editor(Leaving::Close, window, cx, move |this, window, cx| {
             this.go_on_without(&id, window, cx);
         });
     }
@@ -184,7 +270,7 @@ impl Workspace {
 
     /// Takes the tab on screen away, and shows the one beside it.
     fn go_on_without(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let next = neighbour(&self.tabs, id);
+        let next = neighbour(&self.visible_tabs(cx), id);
         self.drop_tab(id);
         match next {
             Some(next) if self.page == Page::Editor => self.show_resume(&next, window, cx),
@@ -207,8 +293,9 @@ impl Workspace {
     }
 
     /// Goes to the library. The tabs stay for the way back.
-    pub fn close(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.leave_editor(window, cx, |this, _, cx| this.leave(cx));
+    pub fn close(&mut self, _: &mut Window, cx: &mut Context<Self>) {
+        self.settle(cx);
+        self.leave(cx);
     }
 
     fn leave(&mut self, cx: &mut Context<Self>) {
@@ -238,9 +325,7 @@ impl Workspace {
         match event {
             EditorEvent::Show(id) => self.open(id, window, cx),
             EditorEvent::Close(id) => self.close_tab(id, window, cx),
-            EditorEvent::Rename(id, title) => {
-                library.update(cx, |library, cx| library.rename(id, title, window, cx));
-            }
+            EditorEvent::Rename(id, title) => self.rename(id, title, window, cx),
             EditorEvent::Duplicate(id) => {
                 let Some(resume) = self.saved_resume(id, cx) else {
                     return;
@@ -258,7 +343,8 @@ impl Workspace {
                 }
             }
             EditorEvent::Move(id, target) => {
-                moved(&mut self.tabs, id, target);
+                let visible = self.visible_tabs(cx);
+                moved(&mut self.tabs, &visible, id, target);
                 self.show_tabs(cx);
             }
             EditorEvent::New => self.create(Start::Sample, None, None, window, cx),
@@ -267,11 +353,7 @@ impl Workspace {
             }
             // Only the form of a profile says this.
             EditorEvent::Edited => {}
-            EditorEvent::Replaced(id) => {
-                self.tabs.push(id.clone());
-                library.update(cx, LibraryView::reload);
-                self.show_tabs(cx);
-            }
+            EditorEvent::Conflict => self.ask_which(window, cx),
         }
     }
 }
@@ -295,7 +377,11 @@ mod tests {
     #[test]
     fn a_tab_moves_to_the_place_of_another_one() {
         let mut order = tabs();
-        moved(&mut order, "c", "a");
+        moved(&mut order, &tabs(), "c", "a");
         assert_eq!(order, ["c", "a", "b"]);
+        // `a` is of another profile, so it keeps its place.
+        let visible = ["c", "b"].map(String::from);
+        moved(&mut order, &visible, "b", "c");
+        assert_eq!(order, ["b", "a", "c"]);
     }
 }

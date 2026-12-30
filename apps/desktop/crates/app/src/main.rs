@@ -12,6 +12,7 @@ mod faces;
 mod field;
 mod files;
 mod icons;
+mod leave;
 mod library;
 mod library_empty;
 mod library_view;
@@ -43,10 +44,11 @@ use gpui::{
     App, AppContext as _, Bounds, KeyBinding, TitlebarOptions, WindowBounds, WindowOptions, px,
     size,
 };
-use gpui_component::Root;
+use gpui_component::{Root, input};
 use lanjut_core::store::Store;
 
 use crate::editor::{CONTEXT, PastePhoto, Redo, Save, Undo};
+use crate::rich::{FIELD, Nest, Unnest};
 use crate::workspace::Workspace;
 
 /// Another folder for the data, for tests.
@@ -63,19 +65,17 @@ fn init(cx: &mut App) {
     theme::load_fonts(cx);
     faces::load_family(theme::FONT, cx);
     let in_editor = Some(CONTEXT);
-    let in_field = format!("{CONTEXT} > Input");
-    let in_field = Some(in_field.as_str());
-    // A text field has its own undo. Here the document's undo wins, so one
-    // key goes back through every change in order.
+    // A text field has an undo of its own, as in the web app. These keys only
+    // reach the résumé when no field has the focus.
     cx.bind_keys([
         KeyBinding::new("ctrl-z", Undo, in_editor),
         KeyBinding::new("ctrl-y", Redo, in_editor),
         KeyBinding::new("ctrl-shift-z", Redo, in_editor),
         KeyBinding::new("ctrl-s", Save, in_editor),
         KeyBinding::new("ctrl-v", PastePhoto, in_editor),
-        KeyBinding::new("ctrl-z", Undo, in_field),
-        KeyBinding::new("ctrl-y", Redo, in_field),
-        KeyBinding::new("ctrl-shift-z", Redo, in_field),
+        KeyBinding::new("ctrl-shift-z", input::Redo, Some("Input")),
+        KeyBinding::new("tab", Nest, Some(FIELD)),
+        KeyBinding::new("shift-tab", Unnest, Some(FIELD)),
     ]);
 }
 

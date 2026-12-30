@@ -108,6 +108,48 @@ impl Session {
         true
     }
 
+    /// Follows a rename that the library wrote to the file. It is one more
+    /// undo step, as a rename in the editor is. Unsaved work and a file that
+    /// someone else wrote give false.
+    pub fn renamed(&mut self, before: u64, written: Resume) -> bool {
+        if self.dirty || self.revision != Some(before) {
+            return false;
+        }
+        self.revision = Some(written.revision.unwrap_or(0));
+        self.past.push(std::mem::replace(&mut self.resume, written));
+        if self.past.len() > LIMIT {
+            self.past.remove(0);
+        }
+        self.future.clear();
+        self.last_edit = None;
+        true
+    }
+
+    /// Follows a move to another profile. It is no undo step, and the steps
+    /// move along, so an undo never brings the old profile back. A file that
+    /// changed in another way gives false.
+    pub fn moved(&mut self, stored: &Resume) -> bool {
+        let mut mine = self.resume.clone();
+        mine.profile_id.clone_from(&stored.profile_id);
+        mine.revision = stored.revision;
+        if mine != *stored {
+            return false;
+        }
+        let steps = self.past.iter_mut().chain(&mut self.future);
+        for resume in steps.chain([&mut self.resume]) {
+            resume.profile_id.clone_from(&stored.profile_id);
+        }
+        self.revision = Some(stored.revision.unwrap_or(0));
+        true
+    }
+
+    /// Writes the résumé back, with its id, after another program deleted it.
+    pub fn restore(&mut self, store: &Store) -> Result<(), SaveError> {
+        self.revision = None;
+        self.dirty = true;
+        self.save(store)
+    }
+
     /// Writes the résumé if it changed since the last save.
     pub fn save(&mut self, store: &Store) -> Result<(), SaveError> {
         if !self.dirty {
@@ -124,5 +166,58 @@ impl Session {
         let mut copy = self.resume.duplicate(title);
         copy.revision = Some(store.save_resume(&copy, None)?);
         Ok(Self::stored(copy))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::sample;
+
+    fn typed(session: &mut Session, value: &str) {
+        session.end_step();
+        session.edit(Instant::now(), |resume| {
+            resume.header.fields.set_plain("firstName", value);
+        });
+    }
+
+    fn saved() -> Session {
+        let mut resume = sample("en", "Old");
+        resume.revision = Some(4);
+        let mut session = Session::stored(resume);
+        typed(&mut session, "Ada");
+        session.dirty = false;
+        session.revision = Some(5);
+        session
+    }
+
+    #[test]
+    fn a_rename_from_the_library_keeps_the_undo_steps_and_is_one_itself() {
+        let mut session = saved();
+        let mut written = session.resume().clone();
+        written.title = "New".into();
+        written.revision = Some(6);
+        assert!(!session.renamed(4, written.clone()));
+        assert!(session.renamed(5, written));
+        assert_eq!(session.revision(), Some(6));
+        assert!(session.undo());
+        assert_eq!(session.resume().title, "Old");
+        assert_eq!(session.resume().header.fields.plain("firstName"), "Ada");
+        assert!(session.undo());
+        assert_ne!(session.resume().header.fields.plain("firstName"), "Ada");
+    }
+
+    #[test]
+    fn a_move_to_another_profile_takes_the_undo_steps_along() {
+        let mut session = saved();
+        let mut stored = session.resume().clone();
+        stored.profile_id = Some("next".into());
+        stored.revision = Some(6);
+        assert!(session.moved(&stored));
+        assert!(session.undo());
+        assert_eq!(session.resume().profile_id.as_deref(), Some("next"));
+        // Another person's words are no move.
+        stored.title = "Other".into();
+        assert!(!session.moved(&stored));
     }
 }

@@ -75,7 +75,7 @@ impl CreateSheet {
         cx: &mut Context<Self>,
     ) -> Self {
         let mut sheet = Self {
-            title: title.filter(|title| title.chars().count() >= 3),
+            title: title.as_deref().and_then(files::usable_title),
             profile,
             template: look.map_or(Template::Awal, |look| look.layout),
             look,
@@ -115,7 +115,14 @@ impl CreateSheet {
         let mut resume = match self.start {
             Start::Sample => self.sample(title),
             Start::Blank => Resume::blank(title),
-            Start::Import => self.imported.as_ref()?.resume.clone(),
+            Start::Import => {
+                let file = self.imported.as_ref()?;
+                let mut resume = file.resume.clone();
+                let named = files::usable_title(&files::title_of(Path::new(&file.name)));
+                resume.title = named.unwrap_or_else(|| title.into());
+                resume.language = copy::LANGUAGE.into();
+                resume
+            }
         };
         if self.start != Start::Import
             && let Some(profile) = &self.profile

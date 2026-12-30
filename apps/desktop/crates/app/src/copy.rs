@@ -3,6 +3,8 @@
 //! from the section registry of `lanjut-core`.
 
 pub const APP: &str = "Lanjut";
+/// The language of the interface, which a new résumé takes.
+pub const LANGUAGE: &str = "en";
 
 pub mod conflict {
     pub const CHANGED: &str = "Your last changes in this window are not saved. Keep the version from the other window, or save yours as a copy.";
@@ -13,6 +15,7 @@ pub mod conflict {
     pub const RESTORE: &str = "Restore it";
     pub const CLOSE: &str = "Close";
     pub const PROFILE: &str = "profile";
+    pub const RESUME: &str = "resume";
 
     pub fn changed(item: &str) -> String {
         format!("Another window changed this {item}")
@@ -220,6 +223,7 @@ pub mod download {
 }
 
 pub mod editor;
+pub mod leave;
 pub mod profiles;
 
 pub mod export {
@@ -248,20 +252,7 @@ pub mod import {
 
 pub mod save {
     pub const FAILED: &str = "Not saved";
-    pub const CONFLICT_TITLE: &str = "This résumé changed somewhere else";
     pub const CONFLICT_BODY: &str = "Another window or program changed or deleted the file, so Lanjut did not save over it. Which version do you want to keep?";
-    pub const LOAD_SAVED: &str = "Open the saved version";
-    pub const KEEP_COPY: &str = "Keep mine as a copy";
-    pub const REFUSED_TITLE: &str = "Lanjut cannot replace this file";
-    pub const IO_TITLE: &str = "Lanjut could not save your last change";
-    pub const IO_BODY: &str =
-        "Your changes are still on screen. Export a copy before you close this window.";
-    pub const TRY_AGAIN: &str = "Try again";
-    pub const LEAVE_TITLE: &str = "Leave without saving?";
-    pub const LEAVE_BODY: &str = "Your last changes are not saved. They are lost if you leave now.";
-    pub const LEAVE: &str = "Leave without saving";
-    pub const STAY: &str = "Stay";
-    pub const GONE: &str = "The saved version is gone. Keep yours as a copy.";
 }
 
 pub mod problem {
