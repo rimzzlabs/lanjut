@@ -6,7 +6,7 @@
 
 use std::time::Duration;
 
-use gpui::{App, Div, ElementId, ParentElement as _, Styled as _, Window, div, px};
+use gpui::{App, Div, ElementId, ParentElement as _, SpringConfig, Styled as _, Window, div, px};
 use gpui_base::motion::{ReducedMotion, Transition, transition};
 
 use crate::copy::preferences as text;
@@ -70,6 +70,21 @@ pub fn apply(choice: Choice, cx: &mut App) {
     };
     cx.set_reduce_motion(still);
 }
+
+/// The springs of the app. Each kind of motion has one, so that everything of
+/// that kind moves alike. The first two have the numbers of the web app.
+///
+/// The mark of the page in the sidebar, of a tab, and of a stage.
+pub const MARK: SpringConfig = SpringConfig::new(520.0, 42.0, 1.0);
+/// The pill of a segmented control, and the knob of a switch.
+pub const PILL: SpringConfig = SpringConfig::new(500.0, 40.0, 1.0);
+/// A page that comes in as the one before it goes.
+pub const PAGE: SpringConfig = SpringConfig::new(676.0, 52.0, 1.0);
+/// A sheet of paper that goes from its card to the desk, and back.
+pub const PAPER: SpringConfig = SpringConfig::new(484.0, 44.0, 1.0);
+
+/// The mark of Lanjut as the app starts. It goes a little too far, and back.
+pub const ENTRANCE: SpringConfig = SpringConfig::new(420.0, 28.0, 1.0);
 
 /// Hover, press, and a page that comes in.
 pub const TOUCH: Duration = Duration::from_millis(120);

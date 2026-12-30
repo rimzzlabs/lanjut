@@ -67,7 +67,7 @@ pub struct LibraryView {
     pub(crate) error: Option<String>,
     cards: HashMap<String, Card>,
     /// The résumés of the active profile, the one edited last first.
-    rows: Vec<Rc<Resume>>,
+    rows: Vec<Arc<Resume>>,
     /// Its applications that this version can read, and how many it cannot.
     applications: Rc<Vec<Application>>,
     unknown: usize,
@@ -175,7 +175,7 @@ impl LibraryView {
             .map_or_else(|| copy::shell::GUEST.into(), avatar::label)
     }
 
-    fn of<'a>(&'a self, profile: Option<&'a Profile>) -> impl Iterator<Item = &'a Resume> {
+    fn of<'a>(&'a self, profile: Option<&'a Profile>) -> impl Iterator<Item = &'a Arc<Resume>> {
         let id = profile.map(|profile| &profile.id);
         self.library
             .resumes
@@ -184,15 +184,12 @@ impl LibraryView {
     }
 
     /// The résumés of the active profile, the one edited last first.
-    pub fn resumes(&self) -> Vec<Rc<Resume>> {
+    pub fn resumes(&self) -> Vec<Arc<Resume>> {
         self.rows.clone()
     }
 
     fn list_rows(&mut self) {
-        self.rows = self
-            .of(self.active())
-            .map(|resume| Rc::new(resume.clone()))
-            .collect();
+        self.rows = self.of(self.active()).cloned().collect();
         let profile = self.active();
         let applications = profile.map(applications_of).unwrap_or_default();
         let stored = profile.map_or(0, |profile| profile.applications.len());
@@ -261,9 +258,29 @@ impl LibraryView {
         cx.notify();
     }
 
+    /// The page that the card of a résumé shows now.
+    pub(crate) fn first_page(&self, id: &str) -> Option<Arc<Scene>> {
+        self.cards.get(id)?.first.clone()
+    }
+
+    /// The card shows a page that the editor laid out, until its own is there.
+    pub(crate) fn lend_page(&mut self, id: &str, page: Arc<Scene>) {
+        let known = self.cards.get(id).map(|card| card.edited.clone());
+        let resume = self.rows.iter().find(|resume| resume.id == id);
+        if let Some(resume) = resume.filter(|resume| known.as_ref() != Some(&resume.updated_at)) {
+            let ready = readiness::measure(resume).percent;
+            let card = Card {
+                edited: known.unwrap_or_default(),
+                first: Some(page),
+                ready,
+            };
+            self.cards.insert(id.into(), card);
+        }
+    }
+
     /// What a card shows. The page of a résumé that changed comes a moment
     /// later, and the old one stays until then.
-    pub(crate) fn card(&mut self, resume: &Rc<Resume>, cx: &mut Context<Self>) -> Card {
+    pub(crate) fn card(&mut self, resume: &Arc<Resume>, cx: &mut Context<Self>) -> Card {
         let old = self.cards.get(&resume.id);
         if let Some(card) = old.filter(|card| card.edited == resume.updated_at) {
             return card.clone();

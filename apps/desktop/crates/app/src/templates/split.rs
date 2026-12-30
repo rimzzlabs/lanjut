@@ -1,7 +1,7 @@
 //! One preset at full size, the others of its field beside it, and the bar
 //! that says what the pages show and what to do with the look.
 
-use std::rc::Rc;
+use std::sync::Arc;
 
 use gpui::{
     Context, FontWeight, InteractiveElement as _, IntoElement, KeyDownEvent, ParentElement as _,
@@ -110,7 +110,7 @@ impl TemplatesView {
             });
         let button = ui::select("source", text::WITH, shown, cx).max_w(px(224.0));
         Menu::new("sources", button, move |_| {
-            let item = |label: &str, resume: Option<Rc<lanjut_core::model::Resume>>| {
+            let item = |label: &str, resume: Option<Arc<lanjut_core::model::Resume>>| {
                 let view = view.clone();
                 let on = current == resume.as_ref().map(|resume| resume.id.clone());
                 menu::item(label.to_owned(), move |_, cx| {

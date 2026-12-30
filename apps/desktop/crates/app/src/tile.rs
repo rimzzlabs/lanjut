@@ -10,6 +10,7 @@ use gpui::{
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::scene::Scene;
 
+use crate::flight::{self, Place, Skin};
 use crate::sheet::sheet;
 use crate::{icons, theme, ui};
 
@@ -44,6 +45,18 @@ pub fn tile(
     chosen: Option<bool>,
     cx: &App,
 ) -> Stateful<Div> {
+    tile_at(None, id, name, scene, chosen, cx)
+}
+
+/// The same, with a sheet that can fly from its `place`.
+pub fn tile_at(
+    place: Option<Place>,
+    id: impl Into<ElementId>,
+    name: impl Into<SharedString>,
+    scene: Option<Arc<Scene>>,
+    chosen: Option<bool>,
+    cx: &App,
+) -> Stateful<Div> {
     let on = chosen == Some(true);
     let dark = theme::extra(cx).dark;
     let edge = if dark { gpui::white() } else { gpui::black() };
@@ -60,15 +73,19 @@ pub fn tile(
         .rounded(px(CORNER + 5.0))
         .border_2()
         .border_color(cx.theme().primary);
+    let shadows = vec![
+        ui::ring(edge.opacity(if dark { 0.1 } else { 0.05 })),
+        ui::shadow(1.0, 2.0, 0.0, 0.06),
+        ui::shadow(8.0, 20.0, -10.0, 0.25),
+    ];
+    let away = place
+        .as_ref()
+        .is_some_and(|place| flight::is_away(place, cx));
     let paper = div()
         .relative()
         .w_full()
         .rounded(px(CORNER))
-        .shadow(vec![
-            ui::ring(edge.opacity(if dark { 0.1 } else { 0.05 })),
-            ui::shadow(1.0, 2.0, 0.0, 0.06),
-            ui::shadow(8.0, 20.0, -10.0, 0.25),
-        ])
+        .shadow(shadows.clone())
         .group_hover(GROUP, |this| {
             this.top(px(-2.0)).shadow(vec![
                 ui::ring(edge.opacity(if dark { 0.1 } else { 0.05 })),
@@ -77,7 +94,17 @@ pub fn tile(
             ])
         })
         .child(sheet.rounded(px(CORNER)))
-        .when(on, |this| this.child(ring));
+        .when(on, |this| this.child(ring))
+        .when(away, |this| this.opacity(0.0));
+    let spot = place.map(|place| {
+        let skin = Skin {
+            radius: CORNER,
+            border: None,
+            shadows,
+        };
+        flight::spot(place, skin)
+    });
+    let paper = div().relative().w_full().child(paper).children(spot);
     let ink = if on {
         cx.theme().foreground
     } else {

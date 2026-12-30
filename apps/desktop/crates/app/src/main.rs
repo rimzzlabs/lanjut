@@ -16,6 +16,7 @@ mod feedback;
 mod field;
 mod file_drag;
 mod files;
+mod flight;
 mod guide;
 mod icons;
 mod import_box;
@@ -26,12 +27,16 @@ mod library_empty;
 mod library_view;
 mod limit;
 mod links;
+mod mark;
 mod menu;
 mod motion;
+mod moving;
 mod narrow;
 mod open_tabs;
 mod page;
+mod pages;
 mod panels;
+mod passage;
 mod placement;
 mod popup;
 mod preferences;
@@ -44,6 +49,7 @@ mod sheet;
 mod shell;
 mod slider;
 mod smoke;
+mod splash;
 mod templates;
 mod theme;
 mod tile;
@@ -64,7 +70,6 @@ use lanjut_core::store::Store;
 
 use crate::editor::{CONTEXT, PastePhoto, Redo, Save, Undo};
 use crate::rich::{FIELD, Nest, Unnest};
-use crate::workspace::Workspace;
 
 /// Another folder for the data, for tests.
 const DATA_DIR: &str = "LANJUT_DATA_DIR";
@@ -94,11 +99,13 @@ fn init(cx: &mut App) {
     ]);
 }
 
-fn run() -> Result<(), String> {
-    let folder = data_dir().ok_or("Windows gave no folder for the data")?;
-    let store = Store::open(folder).map_err(|error| error.to_string())?;
-    let place = placement::Place::read(&store.settings());
-    language::load(&store.settings(), || sys_locale::get_locales().collect());
+fn run() {
+    let folder = data_dir();
+    // A start that fails says why in the window.
+    let opened = splash::open(folder.as_ref());
+    let settings = opened.as_ref().map(Store::settings).unwrap_or_default();
+    let place = placement::Place::read(&settings);
+    language::load(&settings, || sys_locale::get_locales().collect());
     gpui_platform::application()
         .with_assets(icons::Assets)
         .run(move |cx| {
@@ -112,17 +119,12 @@ fn run() -> Result<(), String> {
             })
             .detach();
             cx.open_window(placement::options(place, cx), move |window, cx| {
-                let workspace = cx.new(|cx| Workspace::new(store, window, cx));
-                workspace.update(cx, |workspace, cx| {
-                    Workspace::watch_windows(window, cx);
-                    workspace.remember_place(window, cx);
-                });
-                placement::reveal(place.is_some_and(|place| place.maximized), window, cx);
-                cx.new(|cx| Root::new(workspace, window, cx).font(theme::window_font()))
+                let splash = cx.new(|cx| splash::Splash::new(folder, opened, window, cx));
+                splash::reveal(place, window, cx);
+                cx.new(|cx| Root::new(splash, window, cx).font(theme::window_font()))
             })
             .detach();
         });
-    Ok(())
 }
 
 fn main() {
@@ -138,8 +140,5 @@ fn main() {
             std::process::exit(smoke::run(part.into()));
         }
     }
-    if let Err(error) = run() {
-        eprintln!("{error}");
-        std::process::exit(1);
-    }
+    run();
 }

@@ -27,6 +27,7 @@ use lanjut_core::templates::Template;
 
 use crate::copy::{self, create as text};
 use crate::drawer::{LG, Layer, is_below};
+use crate::flight::{self, Place, Skin};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::{faces, files, icons, import_box, page, theme, tile};
@@ -276,6 +277,11 @@ impl CreateSheet {
         .detach();
     }
 
+    /// The first page of the new résumé, as the preview shows it.
+    pub fn first_page(&self) -> Option<Arc<Scene>> {
+        self.pages.first().cloned()
+    }
+
     pub fn submit(&mut self, cx: &mut Context<Self>) {
         if let Some(resume) = self.resume() {
             let file = self.imported.as_ref();
@@ -420,10 +426,19 @@ impl CreateSheet {
     }
 
     fn preview(&self, cx: &App) -> Div {
-        let sheets = self
-            .pages
-            .iter()
-            .map(|scene| ui::paper(page::page(scene.clone(), cx)));
+        let sheets = self.pages.iter().enumerate().map(|(index, scene)| {
+            let skin = Skin {
+                radius: 3.0,
+                border: None,
+                shadows: ui::paper_shadows(),
+            };
+            let spot = (index == 0).then(|| flight::spot(Place::Draft, skin));
+            div()
+                .relative()
+                .w_full()
+                .child(ui::paper(page::page(scene.clone(), cx)))
+                .children(spot)
+        });
         let waiting = v_flex()
             .w_full()
             .h(px(480.0))

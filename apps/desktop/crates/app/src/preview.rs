@@ -25,6 +25,7 @@ use lanjut_core::templates::Template;
 
 use crate::editor::Editor;
 use crate::editor::page_text::words;
+use crate::flight::{self, Place, Skin};
 use crate::{copy, faces, page, ui};
 
 /// What the pages show next.
@@ -233,6 +234,17 @@ impl Preview {
         self.drawing.is_none()
     }
 
+    /// Shows a page that is known already, until the pages of the résumé that
+    /// opens are laid out.
+    pub fn lend_page(&mut self, page: Arc<Scene>, cx: &mut Context<Self>) {
+        if !self.is_drawn() {
+            self.drawn.pages = vec![page];
+            self.drawn.texts = Rc::default();
+            self.scroll_to_top();
+            cx.notify();
+        }
+    }
+
     pub fn scroll_to_top(&self) {
         self.scroll.set_offset(gpui::Point::default());
     }
@@ -256,27 +268,40 @@ impl Preview {
 
 /// The pages under each other, as wide as there is room for, at most A4.
 pub fn sheets(pages: &[Arc<Scene>], cx: &App) -> Div {
-    sheets_under(pages, Vec::new(), cx)
+    sheets_under(pages, Place::Sheet, Vec::new(), cx)
 }
 
 /// The same with something over each page.
-fn sheets_under(pages: &[Arc<Scene>], layers: Vec<Option<AnyElement>>, cx: &App) -> Div {
+fn sheets_under(
+    pages: &[Arc<Scene>],
+    place: fn(usize) -> Place,
+    layers: Vec<Option<AnyElement>>,
+    cx: &App,
+) -> Div {
     let mut layers = layers.into_iter();
     let count = pages.len();
     // The paper is always light, so the counter keeps its light ink.
     let ink = gpui::rgb(0x52_52_52);
     let sheets = pages.iter().enumerate().map(|(index, scene)| {
-        div()
+        let shadows = vec![
+            ui::shadow(1.0, 3.0, 0.0, 0.1),
+            ui::shadow(1.0, 2.0, -1.0, 0.1),
+        ];
+        let skin = Skin {
+            radius: 4.0,
+            border: Some(cx.theme().border),
+            shadows: shadows.clone(),
+        };
+        let away = flight::is_away(&place(index), cx);
+        let paper = div()
             .relative()
             .w_full()
             .rounded(px(4.0))
             .overflow_hidden()
             .border_1()
             .border_color(cx.theme().border)
-            .shadow(vec![
-                ui::shadow(1.0, 3.0, 0.0, 0.1),
-                ui::shadow(1.0, 2.0, -1.0, 0.1),
-            ])
+            .shadow(shadows)
+            .when(away, |this| this.opacity(0.0))
             .child(page::page(scene.clone(), cx).rounded(px(3.0)))
             .children(layers.next().flatten())
             .child(
@@ -287,7 +312,12 @@ fn sheets_under(pages: &[Arc<Scene>], layers: Vec<Option<AnyElement>>, cx: &App)
                     .text_size(px(10.4))
                     .text_color(ink)
                     .child(format!("{}/{count}", index + 1)),
-            )
+            );
+        div()
+            .relative()
+            .w_full()
+            .child(paper)
+            .child(flight::spot(place(index), skin))
     });
     v_flex()
         .w_full()
@@ -299,6 +329,7 @@ fn sheets_under(pages: &[Arc<Scene>], layers: Vec<Option<AnyElement>>, cx: &App)
 
 impl Render for Preview {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        flight::forget(|place| matches!(place, Place::Desk(_)), cx);
         let editor = self.editor.as_ref().and_then(WeakEntity::upgrade);
         let editor = editor.filter(|editor| editor.read(cx).edits_page());
         let count = self.drawn.pages.len();
@@ -323,7 +354,12 @@ impl Render for Preview {
             .w_full()
             .gap(px(23.0))
             .children(notice)
-            .child(sheets_under(drawn.0, layers.unwrap_or_default(), cx));
+            .child(sheets_under(
+                drawn.0,
+                Place::Desk,
+                layers.unwrap_or_default(),
+                cx,
+            ));
         div()
             .relative()
             .size_full()

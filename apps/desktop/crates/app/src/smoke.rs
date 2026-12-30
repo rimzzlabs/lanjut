@@ -12,6 +12,7 @@ mod keys;
 mod limits;
 mod locks;
 mod menus;
+mod morph;
 mod narrow;
 mod narrow_focus;
 mod page;
@@ -25,6 +26,7 @@ mod reach;
 mod rows;
 mod run;
 mod speed;
+mod splash;
 mod tours;
 mod tracker;
 mod unsaved;
@@ -71,9 +73,9 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 15] = [
+const PARTS: [&str; 17] = [
     "pages", "editor", "profiles", "tracker", "limits", "unsaved", "writing", "reach", "imports",
-    "code", "locks", "forms", "keys", "words", "rows",
+    "code", "locks", "forms", "keys", "words", "rows", "morph", "splash",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -134,10 +136,7 @@ impl Smoke {
                 cx.background_executor()
                     .timer(Duration::from_millis(130))
                     .await;
-                return self.update(cx, |_, window, cx| {
-                    window.refresh();
-                    window.draw(cx).clear(cx);
-                });
+                return self.rest(cx).await;
             }
             cx.background_executor()
                 .timer(Duration::from_millis(10))
@@ -219,6 +218,8 @@ impl Smoke {
             "forms" => self.forms(cx).await,
             "keys" => self.keys(cx).await,
             "rows" => self.rows(cx).await,
+            "morph" => self.morph(cx).await,
+            "splash" => self.splash(cx).await,
             "words" => self.words(cx).await,
             "code" => {
                 self.open_sample(cx).await?;

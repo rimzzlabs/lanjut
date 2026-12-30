@@ -138,7 +138,8 @@ impl Smoke {
         self.press(0, cx).await?;
         ensure(!self.asks(cx)?, "the question about the versions stayed")?;
         let library = store.load().map_err(text)?;
-        let has = |test: &dyn Fn(&Resume) -> bool| library.resumes.iter().any(test);
+        let has =
+            |test: &dyn Fn(&Resume) -> bool| library.resumes.iter().any(|resume| test(resume));
         ensure(
             has(&|resume| resume.title == "Their version")
                 && has(&|resume| resume.header.fields.plain("firstName") == "Mine"),

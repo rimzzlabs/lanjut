@@ -1,12 +1,12 @@
 //! How the library looks: the search and the views, the résumés as a grid or a
 //! list, and the page with no résumé.
 
-use std::rc::Rc;
+use std::sync::Arc;
 
 use gpui::{
     Anchor, AnyElement, App, Context, Div, ExternalPaths, FontWeight, InteractiveElement as _,
     IntoElement, ParentElement as _, Render, SharedString, StatefulInteractiveElement as _,
-    Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    Styled as _, Window, div, point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _,
@@ -22,9 +22,11 @@ use lanjut_core::store::BadFile;
 use lanjut_core::templates::Template;
 
 use crate::copy::library as text;
+use crate::flight::{self, Place, Skin};
 use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
 use crate::menu::{self, Menu, Row};
 use crate::sheet::sheet;
+use crate::shell::BAR;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -33,6 +35,8 @@ use crate::{icons, problems, when};
 const GAP: f32 = 24.0;
 /// The height of the name, the facts, and the readiness under a page.
 const FACTS: f32 = 60.0;
+/// The height of a row of the list with the gap under it.
+const LIST_ROW: f32 = 82.2;
 
 /// As in the web app: the columns follow the width that the list has.
 fn columns(width: f32) -> u16 {
@@ -119,14 +123,14 @@ impl LibraryView {
     }
 
     /// The menu is not a part of the item that opens.
-    fn menu(&self, resume: &Rc<Resume>, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn menu(&self, resume: &Arc<Resume>, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         div()
             .id("actions")
             .on_click(|_, _, cx| cx.stop_propagation())
             .child(self.actions(resume, cx))
     }
 
-    fn actions(&self, resume: &Rc<Resume>, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn actions(&self, resume: &Arc<Resume>, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         type Act = fn(&mut LibraryView, &Resume, &mut Window, &mut Context<LibraryView>);
         let (view, resume) = (cx.entity(), resume.clone());
         let button = ui::icon_button(
@@ -158,8 +162,22 @@ impl LibraryView {
         .anchor(Anchor::TopRight, 4.0)
     }
 
-    fn sheet(card: &Card, cx: &App) -> Div {
-        ui::paper(sheet(card.first.clone(), px(3.0).into(), cx)).relative()
+    /// The page of a résumé. Its place is empty while the page is on the desk
+    /// or on its way.
+    fn sheet(card: &Card, resume: &Resume, cx: &App) -> Div {
+        let place = Place::Card(resume.id.clone());
+        let skin = Skin {
+            radius: 3.0,
+            border: None,
+            shadows: ui::paper_shadows(),
+        };
+        let paper = ui::paper(sheet(card.first.clone(), px(3.0).into(), cx));
+        let paper = paper.when(flight::is_away(&place, cx), |this| this.opacity(0.0));
+        div()
+            .relative()
+            .w_full()
+            .child(paper)
+            .child(flight::spot(place, skin))
     }
 
     /// The whole item opens its résumé, as the stretched link of the web does.
@@ -173,7 +191,7 @@ impl LibraryView {
             }))
     }
 
-    fn name_line(&self, resume: &Rc<Resume>, latest: bool, cx: &mut Context<Self>) -> Div {
+    fn name_line(&self, resume: &Arc<Resume>, latest: bool, cx: &mut Context<Self>) -> Div {
         let id = resume.id.clone();
         let title = shown_title(resume).to_owned();
         let name = ui::button(SharedString::from(format!("name-{id}")), Look::Link, cx)
@@ -200,7 +218,7 @@ impl LibraryView {
             .when(latest, |this| this.child(latest_mark(cx)))
     }
 
-    fn facts(resume: &Rc<Resume>, cx: &App) -> Div {
+    fn facts(resume: &Arc<Resume>, cx: &App) -> Div {
         let template = Template::name_of(&resume.template_id);
         ui::muted(
             text::facts(&template, &when::since(&resume.updated_at)),
@@ -212,7 +230,7 @@ impl LibraryView {
 
     fn grid_item(
         &mut self,
-        resume: &Rc<Resume>,
+        resume: &Arc<Resume>,
         latest: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
@@ -221,7 +239,7 @@ impl LibraryView {
             .min_w_0()
             .h_full()
             .gap(px(16.0))
-            .child(Self::sheet(&card, cx))
+            .child(Self::sheet(&card, resume, cx))
             .child(
                 h_flex()
                     .h(px(FACTS))
@@ -243,7 +261,7 @@ impl LibraryView {
 
     fn list_item(
         &mut self,
-        resume: &Rc<Resume>,
+        resume: &Arc<Resume>,
         latest: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
@@ -254,7 +272,12 @@ impl LibraryView {
             .pr(px(12.0))
             .rounded(px(ui::RADIUS_XL))
             .hover(|this| this.bg(cx.theme().muted.opacity(0.6)))
-            .child(div().w(px(44.0)).flex_none().child(Self::sheet(&card, cx)))
+            .child(
+                div()
+                    .w(px(44.0))
+                    .flex_none()
+                    .child(Self::sheet(&card, resume, cx)),
+            )
             .child(
                 v_flex()
                     .flex_1()
@@ -273,19 +296,64 @@ impl LibraryView {
         Self::opens(item, resume, cx)
     }
 
-    fn collection(
-        &mut self,
-        resumes: &[Rc<Resume>],
-        window: &Window,
-        cx: &mut Context<Self>,
-    ) -> AnyElement {
+    /// The résumés that the search leaves, in the order that shows.
+    fn found(&self, resumes: &[Arc<Resume>], cx: &App) -> Vec<Arc<Resume>> {
         let query = self.search.read(cx).value().trim().to_string();
-        let latest = resumes.first().map(|resume| resume.id.clone());
         let mut found = ranked(resumes.to_vec(), &query, |resume| shown_title(resume));
         if self.by_name {
             found.sort_by_key(|resume| shown_title(resume).to_lowercase());
         }
+        found
+    }
+
+    /// How many cards a row of the grid has, and its height with the gap.
+    fn rows_of_grid(&self) -> (usize, f32) {
+        let width = 2.0f32.mul_add(-padding(self.room), self.room);
+        let count = usize::from(columns(width));
+        let card = (width - GAP * (count - 1) as f32) / count as f32;
+        let row = card * PAGE_HEIGHT / PAGE_WIDTH + 16.0 + FACTS + 40.0;
+        (count, row)
+    }
+
+    /// Scrolls the page of a résumé into view. False means that the résumé is
+    /// not in the list that shows.
+    pub(crate) fn reveal(&self, id: &str, window: &Window, cx: &App) -> bool {
+        let found = self.found(&self.resumes(), cx);
+        let Some(at) = found.iter().position(|resume| resume.id == id) else {
+            return false;
+        };
+        let (count, row, space) = if self.list {
+            (1, LIST_ROW, 4.0)
+        } else {
+            let (count, row) = self.rows_of_grid();
+            (count, row, 40.0)
+        };
+        let start = padding(self.room) + 36.0 + GAP + (at / count) as f32 * row;
+        let end = start + row - space;
+        let room = f32::from(window.viewport_size().height) - BAR;
+        let offset = self.scroll.offset();
+        let top = -f32::from(offset.y);
+        let next = if start - GAP < top {
+            start - GAP
+        } else if end + GAP > top + room {
+            end + GAP - room
+        } else {
+            return true;
+        };
+        self.scroll.set_offset(point(offset.x, px(-next.max(0.0))));
+        true
+    }
+
+    fn collection(
+        &mut self,
+        resumes: &[Arc<Resume>],
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let latest = resumes.first().map(|resume| resume.id.clone());
+        let found = self.found(resumes, cx);
         if found.is_empty() {
+            let query = self.search.read(cx).value().trim().to_string();
             return self.no_match(query, cx).into_any_element();
         }
         let is_latest = |resume: &Resume| Some(&resume.id) == latest.as_ref();
@@ -302,9 +370,7 @@ impl LibraryView {
             .grid_cols(columns(width))
             .gap_x(px(GAP))
             .gap_y(px(40.0));
-        let count = usize::from(columns(width));
-        let card = (width - GAP * (count - 1) as f32) / count as f32;
-        let row = card * PAGE_HEIGHT / PAGE_WIDTH + 16.0 + FACTS + 40.0;
+        let (count, row) = self.rows_of_grid();
         let view = f32::from(window.viewport_size().height);
         let top = -f32::from(self.scroll.offset().y);
         for (index, resume) in found.iter().enumerate() {
@@ -374,6 +440,7 @@ impl LibraryView {
 
 impl Render for LibraryView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        flight::forget(|place| matches!(place, Place::Card(_)), cx);
         let resumes = self.resumes();
         let body = if let Some(error) = self.error.clone() {
             v_flex()

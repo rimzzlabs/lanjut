@@ -251,3 +251,32 @@ fn a_section_moves_without_a_change_to_its_content() {
     edit::move_section(&mut resume, &id, false);
     assert_eq!(resume, before);
 }
+
+#[test]
+fn a_file_that_changed_is_read_again() {
+    let (_folder, store) = Folder::new();
+    let resume = sample("en", "One");
+    store.save_resume(&resume, None).unwrap();
+    let path = store.resume_path(&resume.id);
+    let title = || store.load().unwrap().resumes[0].title.clone();
+    let write = |name: &str, age: u64| {
+        let text = fs::read_to_string(&path).unwrap();
+        let text = text.replacen(&title(), name, 1);
+        fs::write(&path, text).unwrap();
+        let file = fs::File::options().write(true).open(&path).unwrap();
+        let time = std::time::SystemTime::now() - Duration::from_secs(age);
+        file.set_modified(time).unwrap();
+    };
+    write("Two", 60);
+    assert_eq!((title(), title()), ("Two".into(), "Two".into()));
+    // As long as before, at another time.
+    write("Six", 30);
+    assert_eq!(title(), "Six");
+    // Two writes at one time of the clock.
+    write("Ten", 0);
+    assert_eq!(title(), "Ten");
+    fs::write(&path, "broken").unwrap();
+    assert_eq!(store.load().unwrap().bad_files.len(), 1);
+    fs::remove_file(&path).unwrap();
+    assert!(store.load().unwrap().resumes.is_empty());
+}

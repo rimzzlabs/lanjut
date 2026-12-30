@@ -19,6 +19,7 @@ use super::form::{ApplicationSheet, Closing, Tab};
 use super::{card, stage_icon, stage_icon_on};
 use crate::copy::tracker as text;
 use crate::library::shown_title;
+use crate::mark::{At, Mark, Shape};
 use crate::menu::{self, Menu};
 use crate::ui::{self, Look};
 use crate::word::Word;
@@ -50,7 +51,7 @@ impl ApplicationSheet {
             )
     }
 
-    fn step(&self, stage: Stage, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn step(&self, stage: Stage, at: &At, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let on = self.values.stage == stage;
         let quiet = cx.theme().muted_foreground;
         let ink = match (on, stage) {
@@ -78,9 +79,8 @@ impl ApplicationSheet {
             .line_height(px(16.0))
             .font_weight(FontWeight::MEDIUM)
             .text_color(if on { cx.theme().foreground } else { quiet })
-            .when(on, |this| {
-                this.bg(cx.theme().background).shadow(ui::shadow_xs())
-            })
+            .relative()
+            .children(on.then(|| at.here(stage as usize)))
             .child(icons::icon(icon).size(px(20.0)).text_color(ink))
             .child(text::stage(stage))
             .on_click(cx.listener(move |this, _, window, cx| this.set_stage(stage, window, cx)))
@@ -89,9 +89,16 @@ impl ApplicationSheet {
     /// One Tab stop, with the arrow keys between its choices.
     fn stepper(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let ring = cx.theme().ring;
+        let at = At::default();
+        let mark = Shape {
+            color: cx.theme().background,
+            radius: ui::RADIUS_MD,
+            shadows: ui::shadow_xs(),
+            ..Shape::default()
+        };
         let steps: Vec<_> = Stage::ALL
             .into_iter()
-            .map(|stage| self.step(stage, cx).into_any_element())
+            .map(|stage| self.step(stage, &at, cx).into_any_element())
             .collect();
         v_flex()
             .flex_none()
@@ -106,6 +113,7 @@ impl ApplicationSheet {
                     .aria_label(text::STAGE)
                     .track_focus(&self.stage_focus)
                     .tab_index(0)
+                    .relative()
                     .gap(px(4.0))
                     .p(px(4.0))
                     .rounded(px(ui::RADIUS_LG))
@@ -126,6 +134,7 @@ impl ApplicationSheet {
                         }
                         cx.stop_propagation();
                     }))
+                    .child(Mark::new("stage-mark", &at, mark))
                     .children(steps),
             )
             .child(ui::muted(text::meaning(self.values.stage), 14.0, cx).text_center())
@@ -143,13 +152,21 @@ impl ApplicationSheet {
             ApplicationMatch::Report(report) => Some(report.score),
             _ => None,
         };
+        let at = At::default();
+        let line = Shape {
+            color: ink,
+            is_line: true,
+            ..Shape::default()
+        };
         h_flex()
+            .relative()
             .flex_none()
             .h(px(40.0))
             .px(px(24.0))
             .gap(px(16.0))
             .border_b_1()
             .border_color(cx.theme().border)
+            .child(Mark::new("tab-line", &at, line))
             .children(tabs.into_iter().map(|(tab, name)| {
                 let on = tab == self.tab;
                 h_flex()
@@ -171,17 +188,7 @@ impl ApplicationSheet {
                     .when_some(score.filter(|_| tab == Tab::Match), |this, score| {
                         this.child(div().text_color(quiet).child(format!("{score}%")))
                     })
-                    .when(on, |this| {
-                        this.child(
-                            div()
-                                .absolute()
-                                .bottom(px(-1.0))
-                                .left_0()
-                                .right_0()
-                                .h(px(2.0))
-                                .bg(ink),
-                        )
-                    })
+                    .children(on.then(|| at.here(tab as usize)))
                     .on_click(cx.listener(move |this, _, _, cx| this.show_tab(tab, cx)))
             }))
     }

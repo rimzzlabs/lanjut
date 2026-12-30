@@ -45,7 +45,7 @@ impl Smoke {
                 .timer(Duration::from_millis(20))
                 .await;
         }
-        Ok(())
+        self.rest(cx).await
     }
 
     fn settings(&self, cx: &mut AsyncApp) -> Check<(bool, bool, bool)> {

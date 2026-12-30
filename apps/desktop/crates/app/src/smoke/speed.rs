@@ -63,10 +63,14 @@ impl Smoke {
         mut step: impl FnMut(usize, &Entity<Workspace>, &mut Window, &mut App),
     ) -> Check {
         let mut times = Vec::with_capacity(frames);
+        let mut acts = 0.0;
         for frame in 0..frames {
             let took = self.update(cx, |workspace, window, cx| {
                 let start = Instant::now();
                 step(frame, workspace, window, cx);
+                if frame == 0 {
+                    acts = start.elapsed().as_secs_f32() * 1000.0;
+                }
                 window.draw(cx).clear(cx);
                 start.elapsed().as_secs_f32() * 1000.0
             })?;
@@ -75,16 +79,33 @@ impl Smoke {
                 .timer(Duration::from_millis(4))
                 .await;
         }
+        let first = times[0];
         times.sort_by(f32::total_cmp);
         let part = |share: f32| times[((times.len() - 1) as f32 * share) as usize];
         let late = times.iter().filter(|time| **time > BUDGET).count();
         println!(
-            "{name:<22} median {:>6.2}  p95 {:>6.2}  worst {:>6.2} ms  over {BUDGET} ms: {late}/{frames}",
+            "{name:<22} median {:>6.2}  p95 {:>6.2}  worst {:>6.2}  first {first:>6.2} (work {acts:>5.2}) ms  over {BUDGET} ms: {late}/{frames}",
             part(0.5),
             part(0.95),
             part(1.0),
         );
         Ok(())
+    }
+
+    /// Starts a motion and draws its frames until it is over.
+    async fn motion(
+        &self,
+        name: &str,
+        cx: &mut AsyncApp,
+        start: impl Fn(&mut Workspace, &mut Window, &mut Context<Workspace>),
+    ) -> Check {
+        self.gesture(name, 90, cx, |frame, workspace, window, cx| {
+            if frame == 0 {
+                workspace.update(cx, |workspace, cx| start(workspace, window, cx));
+            }
+        })
+        .await?;
+        self.rest(cx).await
     }
 
     async fn wheel_over(&self, name: &str, position: Point<Pixels>, cx: &mut AsyncApp) -> Check {
@@ -157,12 +178,18 @@ impl Smoke {
         })?;
         self.drag("sidebar drag", edge, 60.0, cx).await?;
 
-        let start = Instant::now();
-        self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.open(&first, window, cx));
-            window.draw(cx).clear(cx);
-        })?;
-        println!("editor, first frame    {:?}", start.elapsed());
+        self.motion("open a résumé", cx, |workspace, window, cx| {
+            workspace.open(&first, window, cx);
+        })
+        .await?;
+        self.motion("close a résumé", cx, |workspace, window, cx| {
+            workspace.close(window, cx);
+        })
+        .await?;
+        self.motion("open it again", cx, |workspace, window, cx| {
+            workspace.open(&first, window, cx);
+        })
+        .await?;
         let editor = self.editor(cx)?;
         self.show_personal(&editor, "editor", cx).await?;
         self.wheel_over("preview scroll", at(600.0, 500.0), cx)
@@ -213,6 +240,14 @@ impl Smoke {
         })?;
         self.draw("templates", cx).await?;
         self.wheel_over("template scroll", at(800.0, 500.0), cx)
-            .await
+            .await?;
+        self.motion("templates to tracker", cx, |workspace, window, cx| {
+            workspace.show_tracker(window, cx);
+        })
+        .await?;
+        self.motion("tracker to library", cx, |workspace, window, cx| {
+            workspace.close(window, cx);
+        })
+        .await
     }
 }

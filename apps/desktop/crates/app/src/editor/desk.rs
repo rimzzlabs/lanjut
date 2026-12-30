@@ -11,10 +11,28 @@ use lanjut_core::sections::Order;
 use super::Editor;
 use crate::copy::{self, editor as text};
 use crate::menu::{self, Menu, Row};
+use crate::passage::opacity_of;
 use crate::popup::Popup;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::{icons, theme};
+
+/// While a page flies to the desk, it is over all of the editor but this bar.
+/// What is drawn that late does not fade with the page around it.
+fn over_the_page(bar: gpui::Div, flying: Option<f32>) -> gpui::AnyElement {
+    match flying {
+        Some(opacity) => div()
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+            .child(gpui::deferred(
+                div().relative().size_full().opacity(opacity).child(bar),
+            ))
+            .into_any_element(),
+        None => bar.into_any_element(),
+    }
+}
 
 impl Editor {
     pub fn show_readiness(&mut self, open: bool, cx: &mut Context<Self>) {
@@ -207,6 +225,7 @@ impl Editor {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let edit = self.edit_button(window, cx);
+        let busy = crate::flight::is_busy(cx);
         div()
             .relative()
             .flex_1()
@@ -215,15 +234,18 @@ impl Editor {
             .pt(px(8.0))
             .bg(cx.theme().muted)
             .child(tours::mark(Spot::Preview))
-            .child(
+            .child(if busy {
+                self.preview.clone().into_any_element()
+            } else {
                 self.preview
                     .clone()
-                    .cached(gpui::StyleRefinement::default().size_full()),
-            )
-            .child(
+                    .cached(gpui::StyleRefinement::default().size_full())
+                    .into_any_element()
+            })
+            .child(over_the_page(
                 h_flex()
                     .absolute()
-                    .bottom(px(16.0))
+                    .bottom(px(16.0) - self.off(24.0, cx))
                     .left(px(16.0))
                     .right(px(16.0))
                     .gap(px(8.0))
@@ -235,6 +257,7 @@ impl Editor {
                             .justify_end()
                             .children(edit.map(|button| tours::marked(Spot::Edit, button))),
                     ),
-            )
+                busy.then(|| opacity_of(self.arrival)),
+            ))
     }
 }

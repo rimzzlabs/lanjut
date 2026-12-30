@@ -5,13 +5,14 @@
 mod applications;
 pub mod changes;
 pub mod edit_lock;
+mod known;
 mod leftovers;
 
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
-use serde::de::DeserializeOwned;
 use serde_json::{Map, Value};
 
 use crate::backup::{Profile, ProfileBackup};
@@ -52,7 +53,7 @@ pub struct BadFile {
 #[derive(Debug, Default)]
 pub struct Library {
     /// The newest edit first.
-    pub resumes: Vec<Resume>,
+    pub resumes: Vec<Arc<Resume>>,
     pub profiles: Vec<Profile>,
     pub bad_files: Vec<BadFile>,
 }
@@ -70,6 +71,7 @@ pub struct ImportSummary {
 
 pub struct Store {
     root: PathBuf,
+    known: known::Known,
 }
 
 /// Reads a résumé document, and refuses one of another schema version.
@@ -166,7 +168,10 @@ impl Store {
         let root = root.into();
         fs::create_dir_all(root.join("resumes"))?;
         fs::create_dir_all(root.join("profiles"))?;
-        Ok(Self { root })
+        Ok(Self {
+            root,
+            known: known::Known::default(),
+        })
     }
 
     pub fn root(&self) -> &Path {
@@ -193,20 +198,21 @@ impl Store {
         Ok(lock)
     }
 
-    fn read_folder<T: DeserializeOwned>(
+    fn read_folder<T>(
         &self,
         folder: &str,
-        parse: fn(&str) -> Result<T, Problem>,
+        read: impl Fn(&fs::DirEntry, &Path) -> io::Result<Option<Result<T, Problem>>>,
         id: fn(&T) -> &str,
         bad_files: &mut Vec<BadFile>,
     ) -> io::Result<Vec<T>> {
         let mut found = Vec::new();
         for file in fs::read_dir(self.root.join(folder))? {
-            let path = file?.path();
+            let file = file?;
+            let path = file.path();
             if path.extension().is_none_or(|extension| extension != "json") {
                 continue;
             }
-            let problem = match read_existing(&path, parse) {
+            let problem = match read(&file, &path) {
                 Ok(None) => continue,
                 Ok(Some(Ok(item))) => {
                     // A save goes to the name that the id gives, so a copy
@@ -230,11 +236,15 @@ impl Store {
 
     pub fn load(&self) -> io::Result<Library> {
         let mut bad_files = Vec::new();
-        let mut resumes =
-            self.read_folder("resumes", parse_resume, |resume| &resume.id, &mut bad_files)?;
+        let mut resumes = self.read_folder(
+            "resumes",
+            |file, path| self.known.read(file, path),
+            |resume: &Arc<Resume>| &resume.id,
+            &mut bad_files,
+        )?;
         let mut profiles = self.read_folder(
             "profiles",
-            parse_profile,
+            |_, path| read_existing(path, parse_profile),
             |profile| &profile.id,
             &mut bad_files,
         )?;

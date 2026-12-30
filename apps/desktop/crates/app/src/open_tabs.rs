@@ -1,6 +1,8 @@
 //! Which résumés are open. Only the one on screen is live. The others keep
 //! their undo steps, as long as nobody else changes their files.
 
+use std::sync::Arc;
+
 use gpui::{AppContext as _, Context, Entity, Focusable as _, Window};
 use gpui_component::{WindowExt as _, notification::Notification};
 use lanjut_core::feedback::{Area, Kind};
@@ -76,7 +78,7 @@ impl Workspace {
     /// The tabs of the last time, without the résumés that are gone.
     pub fn stored_tabs(
         settings: &serde_json::Map<String, Value>,
-        resumes: &[Resume],
+        resumes: &[Arc<Resume>],
     ) -> Vec<String> {
         let stored = settings.get(TABS).and_then(Value::as_array);
         let ids = stored.into_iter().flatten().filter_map(Value::as_str);
@@ -447,7 +449,7 @@ mod tests {
             .map(|id| {
                 let mut resume = lanjut_core::model::sample("en", id);
                 resume.id = id.into();
-                resume
+                Arc::new(resume)
             })
             .into();
         let read = |tabs: Value| {

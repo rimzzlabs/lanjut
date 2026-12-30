@@ -82,7 +82,11 @@ impl Library {
     /// The résumés that show under a profile.
     pub fn owned(&self, id: &str) -> Vec<&Resume> {
         let owns = |resume: &&Resume| self.owner(resume).is_some_and(|owner| owner.id == id);
-        self.resumes.iter().filter(owns).collect()
+        self.resumes
+            .iter()
+            .map(AsRef::as_ref)
+            .filter(owns)
+            .collect()
     }
 
     /// A profile with its résumés, for a backup file.
@@ -164,7 +168,7 @@ impl Store {
                 if resume.profile_id.as_ref().is_some_and(known) {
                     continue;
                 }
-                let mut pinned = resume.clone();
+                let mut pinned = Resume::clone(resume);
                 pinned.profile_id = Some(home.id.clone());
                 self.save_resume(&pinned, Some(resume.revision.unwrap_or(0)))?;
             }

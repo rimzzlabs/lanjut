@@ -263,7 +263,7 @@ fn a_plan_says_what_the_web_app_says() {
             let mut resume = Resume::blank("");
             resume.id = text(stamp, "id").into();
             resume.updated_at = text(stamp, "updatedAt").into();
-            library.resumes.push(resume);
+            library.resumes.push(resume.into());
         }
         for stamp in local["applications"].as_array().unwrap() {
             let mut job = Application::new("p-work");

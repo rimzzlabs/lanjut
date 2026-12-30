@@ -171,6 +171,8 @@ pub struct Editor {
     /// The document and the panel, while they are frozen.
     inside: [FocusHandle; 2],
     pub(crate) page: page_text::PageText,
+    /// How far the whole page is in, as one page gives way to another.
+    arrival: f32,
 }
 
 impl EventEmitter<EditorEvent> for Editor {}
@@ -223,6 +225,7 @@ impl Editor {
             notice: cx.focus_handle(),
             inside: [cx.focus_handle(), cx.focus_handle()],
             page: page_text::PageText::default(),
+            arrival: 1.0,
         }
     }
 
@@ -263,6 +266,17 @@ impl Editor {
 
     pub fn resume(&self) -> &Resume {
         self.session.resume()
+    }
+
+    /// How far the page of the editor is in, from 0 to 1. Its parts come in
+    /// from their sides.
+    pub const fn arrive(&mut self, share: f32) {
+        self.arrival = share;
+    }
+
+    /// How far a part still is from its place, in pixels.
+    pub(crate) fn off(&self, full: f32, cx: &gpui::App) -> gpui::Pixels {
+        gpui::px(crate::motion::distance(full, self.arrival, cx).round())
     }
 
     pub fn is_drawn(&self, cx: &gpui::App) -> bool {
@@ -548,7 +562,12 @@ impl Render for Editor {
         let coding = self.is_coding(cx);
         let panel = (!coding && !Self::is_narrow(window)).then(|| {
             let panel = self.panel(window, cx).into_any_element();
-            self.frozen_part(1, panel, window, cx).h_full().flex_none()
+            let off = self.off(48.0, cx);
+            self.frozen_part(1, panel, window, cx)
+                .relative()
+                .left(off)
+                .h_full()
+                .flex_none()
         });
         let body = if coding {
             self.code_workspace(window, cx)
@@ -590,7 +609,13 @@ impl Render for Editor {
                     .flex_1()
                     .min_w_0()
                     .h_full()
-                    .child(self.strip(window, cx))
+                    .child(
+                        gpui::div()
+                            .relative()
+                            .w_full()
+                            .top(-self.off(12.0, cx))
+                            .child(self.strip(window, cx)),
+                    )
                     .child(body.flex().flex_col().flex_1().min_h_0().w_full()),
             )
             .children(panel)

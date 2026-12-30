@@ -16,8 +16,9 @@ use gpui_component::{
     v_flex,
 };
 
+use crate::mark::{At, Mark, Shape};
 use crate::word::Word;
-use crate::{icons, limit, theme};
+use crate::{icons, limit, motion, theme};
 use lanjut_core::words::Piece;
 
 /// `rounded-md`, `rounded-lg`, and `rounded-xl` of the web app.
@@ -68,12 +69,16 @@ pub fn paper(child: impl IntoElement) -> Div {
         .w_full()
         .rounded(px(3.0))
         .overflow_hidden()
-        .shadow(vec![
-            ring(gpui::black().opacity(0.06)),
-            shadow(1.0, 2.0, 0.0, 0.06),
-            shadow(6.0, 16.0, -8.0, 0.18),
-        ])
+        .shadow(paper_shadows())
         .child(child)
+}
+
+pub fn paper_shadows() -> Vec<BoxShadow> {
+    vec![
+        ring(gpui::black().opacity(0.06)),
+        shadow(1.0, 2.0, 0.0, 0.06),
+        shadow(6.0, 16.0, -8.0, 0.18),
+    ]
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -341,12 +346,22 @@ pub fn segmented(
     } else {
         cx.theme().background
     };
+    let at = At::default();
+    let pill = Shape {
+        color: raised,
+        radius: 10.0,
+        border: dark.then(|| cx.theme().input),
+        shadows: if dark { Vec::new() } else { shadow_xs() },
+        is_line: false,
+    };
     h_flex()
+        .relative()
         .flex_none()
         .h(px(36.0))
         .p(px(3.0))
         .rounded(px(RADIUS_MD))
         .bg(cx.theme().muted)
+        .child(Mark::new((id, labels.len()), &at, pill).spring(motion::PILL))
         .children(labels.iter().enumerate().map(|(index, label)| {
             let label: SharedString = (*label).into();
             let (on, pick) = (index == selected, pick.clone());
@@ -366,11 +381,9 @@ pub fn segmented(
                 .h(px(30.0))
                 .rounded(px(10.0))
                 .toggled(on)
-                .when(on, |this| this.bg(raised))
-                .when(on && !dark, |this| this.shadow(shadow_xs()))
-                .when(on && dark, |this| {
-                    this.border_1().border_color(cx.theme().input)
-                })
+                .relative()
+                .children(on.then(|| at.here(index)))
+                .bg(gpui::transparent_black())
                 .on_click(move |_, window, cx| pick(index, window, cx))
         }))
 }

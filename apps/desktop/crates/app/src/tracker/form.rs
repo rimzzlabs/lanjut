@@ -256,7 +256,7 @@ impl ApplicationSheet {
         let resumes = &self.library.read(cx).library().resumes;
         let id = self.values.resume_id.as_deref();
         let resume = resumes.iter().find(|resume| Some(&*resume.id) == id);
-        self.found = match_application(id, resume, &self.values.posting_text);
+        self.found = match_application(id, resume.map(AsRef::as_ref), &self.values.posting_text);
     }
 
     /// Another window can change the linked résumé, or delete the application.

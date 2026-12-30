@@ -211,6 +211,46 @@ fn ask(key: Key, scene: &Arc<Scene>, window: &Window, cx: &mut App) {
     .detach();
 }
 
+/// Draws a page in one more width, before something needs it.
+pub fn prepare(scene: &Arc<Scene>, width: u32, view: EntityId, cx: &mut App) {
+    let key = (Arc::as_ptr(scene) as usize, width);
+    let now = cx.background_executor().now();
+    let sheets = cx.default_global::<Sheets>();
+    let known = sheets.all.get(&key);
+    if known.is_some_and(|sheet| sheet.asked && sheet.scene.strong_count() > 0) {
+        return;
+    }
+    let sheet = Sheet {
+        scene: Arc::downgrade(scene),
+        image: None,
+        since: None,
+        seen: now,
+        asked: true,
+        view,
+    };
+    sheets.all.insert(key, sheet);
+    enqueue(key, cx);
+}
+
+/// The image of a page that is best for a width: the smallest that is as wide,
+/// or the largest there is.
+pub fn nearest(scene: &Arc<Scene>, width: u32, cx: &mut App) -> Option<Arc<RenderImage>> {
+    let page = Arc::as_ptr(scene) as usize;
+    let now = cx.background_executor().now();
+    let sheets = cx.default_global::<Sheets>();
+    let ready = sheets.all.iter_mut().filter(|((of, _), _)| *of == page);
+    let ready = ready.filter_map(|((_, wide), sheet)| {
+        let image = sheet.image.clone()?;
+        sheet.seen = now;
+        Some((*wide, image))
+    });
+    // A little wider than the image still looks sharp in motion.
+    let fits = |wide: u32| wide * 11 / 10 >= width;
+    ready
+        .min_by_key(|(wide, _)| (!fits(*wide), wide.abs_diff(width)))
+        .map(|(_, image)| image)
+}
+
 fn paint(
     scene: &Arc<Scene>,
     bounds: Bounds<Pixels>,

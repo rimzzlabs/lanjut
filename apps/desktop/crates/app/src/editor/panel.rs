@@ -2,8 +2,7 @@
 
 use gpui::{
     AnyElement, App, Context, InteractiveElement as _, IntoElement, MouseButton,
-    ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    ParentElement as _, StatefulInteractiveElement as _, Styled as _, Window, div, px,
 };
 use gpui_component::{
     ActiveTheme as _, h_flex,
@@ -13,6 +12,7 @@ use gpui_component::{
 
 use super::Editor;
 use crate::copy::editor as text;
+use crate::mark::{At, Mark, Shape};
 use crate::tours::{self, steps::Spot};
 use crate::ui;
 use crate::word::Word;
@@ -79,12 +79,20 @@ impl Editor {
 
     fn tab_list(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let ink = cx.theme().foreground;
+        let at = At::default();
+        let line = Shape {
+            color: ink,
+            is_line: true,
+            ..Shape::default()
+        };
         h_flex()
+            .relative()
             .w_full()
             .h(px(40.0))
             .flex_none()
             .border_b_1()
             .border_color(cx.theme().border)
+            .child(Mark::new("tab-line", &at, line))
             .children(Tab::ALL.into_iter().map(|tab| {
                 let on = tab == self.tab;
                 div()
@@ -106,17 +114,7 @@ impl Editor {
                     .hover(|this| this.bg(ink.opacity(0.04)))
                     .focus_visible(|this| this.bg(ink.opacity(0.08)))
                     .child(tab.label())
-                    .when(on, |this| {
-                        this.child(
-                            div()
-                                .absolute()
-                                .bottom(px(-1.0))
-                                .left_0()
-                                .right_0()
-                                .h(px(2.0))
-                                .bg(ink),
-                        )
-                    })
+                    .children(on.then(|| at.here(tab as usize)))
                     .on_click(cx.listener(move |this, _, _, cx| this.show_tab(tab, cx)))
             }))
     }

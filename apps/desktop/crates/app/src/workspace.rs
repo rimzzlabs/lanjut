@@ -6,13 +6,14 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    AppContext as _, Context, Entity, FocusHandle, Image, ImageFormat, InteractiveElement as _,
-    IntoElement, MouseButton, ParentElement as _, Render, Styled as _, Subscription, Window, div,
+    AppContext as _, Context, Entity, FocusHandle, Image, InteractiveElement as _, IntoElement,
+    MouseButton, ParentElement as _, Render, Styled as _, Subscription, Window, div,
     prelude::FluentBuilder as _,
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::feedback::{Area, Kind};
 use lanjut_core::presets::Preset;
+use lanjut_core::scene::Scene;
 use lanjut_core::session::Session;
 use lanjut_core::store::Store;
 use lanjut_core::store::changes::Changes;
@@ -21,9 +22,11 @@ use lanjut_core::store::edit_lock::{EditKind, EditLocks};
 use crate::create::{CreateEvent, CreateSheet, Start};
 use crate::editor::Editor;
 use crate::feedback::FeedbackView;
+use crate::flight;
 use crate::guide::GuideView;
 use crate::leave::Leaving;
 use crate::library::{LibraryEvent, LibraryView};
+use crate::passage::Passage;
 use crate::profiles::{Closing, EditHere, Mode, ProfileForm};
 use crate::shell::sidebar_width;
 use crate::templates::{TemplatesEvent, TemplatesView};
@@ -32,7 +35,6 @@ use crate::tracker::{self, ApplicationSheet, TrackerEvent, TrackerView};
 use crate::word::Word;
 use crate::{copy, files, motion, placement, titlebar};
 
-static LOGO: &[u8] = include_bytes!("../../../../web/public/favicon.svg");
 const SIDEBAR: &str = "sidebarWidth";
 const PLACE_REST: std::time::Duration = std::time::Duration::from_millis(400);
 const FOLDED: &str = "sidebarFolded";
@@ -115,6 +117,9 @@ pub struct Workspace {
     pub(crate) changes: Changes,
     pub(crate) tours: crate::tours::Tours,
     place_timer: Option<gpui::Task<()>>,
+    pub(crate) passage: Passage<Page>,
+    /// The résumé that the create sheet has just made, and its first page.
+    pub(crate) newborn: Option<(String, Arc<Scene>)>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -165,7 +170,7 @@ impl Workspace {
             theme: choice,
             motion,
             page: Page::Library,
-            logo: Arc::new(Image::from_bytes(ImageFormat::Svg, LOGO.to_vec())),
+            logo: crate::splash::logo(),
             library,
             editor: None,
             templates: None,
@@ -204,6 +209,8 @@ impl Workspace {
             changes,
             tours: crate::tours::Tours::new(&settings, cx),
             place_timer: None,
+            passage: Passage::new(Page::Library),
+            newborn: None,
             _subscriptions: subscriptions,
         }
     }
@@ -246,7 +253,7 @@ impl Workspace {
         cx.notify();
     }
 
-    fn update_templates(
+    pub(crate) fn update_templates(
         &self,
         cx: &mut Context<Self>,
         act: impl FnOnce(&mut TemplatesView, &mut Context<TemplatesView>),
@@ -448,6 +455,13 @@ impl Workspace {
             cx.subscribe_in(&sheet, window, |this, _, event, window, cx| match event {
                 CreateEvent::Cancelled => this.close_sheet(window, cx),
                 CreateEvent::Created(resume, leftovers) => {
+                    if let Some(Sheet::Create(sheet)) = &this.sheet
+                        && let Some(page) = sheet.read(cx).first_page()
+                    {
+                        let card = flight::Place::Card(resume.id.clone());
+                        flight::hand_over(&flight::Place::Draft, card, cx);
+                        this.newborn = Some((resume.id.clone(), page));
+                    }
                     this.close_sheet(window, cx);
                     this.library.update(cx, |library, cx| {
                         library.create(resume, leftovers, window, cx);
@@ -505,38 +519,7 @@ impl Render for Workspace {
             cx.defer_in(window, Self::bring_sheet_back);
         }
         let room = f32::from(window.viewport_size().width) - self.sidebar_space(window) - 1.0;
-        let view = match (self.page, &self.editor) {
-            (Page::Editor, Some(editor)) => editor.clone().into_any_element(),
-            (Page::Templates, _) if self.templates.is_some() => {
-                self.update_templates(cx, |view, _| view.set_room(room));
-                div()
-                    .size_full()
-                    .children(self.templates.clone())
-                    .into_any_element()
-            }
-            (Page::Tracker, _) if self.tracker.is_some() => {
-                if let Some(view) = &self.tracker {
-                    view.update(cx, |view, _| view.set_room(room));
-                }
-                div()
-                    .size_full()
-                    .children(self.tracker.clone())
-                    .into_any_element()
-            }
-            (Page::Guide, _) => div()
-                .size_full()
-                .children(self.guide_page(room, cx))
-                .into_any_element(),
-            (Page::Feedback, _) => div()
-                .size_full()
-                .children(self.feedback.clone())
-                .into_any_element(),
-            _ => {
-                self.library.update(cx, |library, _| library.set_room(room));
-                let whole = gpui::StyleRefinement::default().size_full();
-                self.library.clone().cached(whole).into_any_element()
-            }
-        };
+        let pages = self.pages(room, window, cx);
         let covered = self.sheet.is_some() || self.tours.shown().is_some();
         h_flex()
             .id("workspace")
@@ -569,10 +552,18 @@ impl Render for Workspace {
                     .min_w_0()
                     .h_full()
                     .child(self.navbar(cx))
-                    .child(div().flex_1().min_h_0().w_full().child(view)),
+                    .child(pages),
             )
             .child(self.settings_layer(window, cx))
             .children(self.narrow_layer(window, cx))
+            .child(
+                div()
+                    .absolute()
+                    .top_0()
+                    .left_0()
+                    .size_full()
+                    .child(flight::layer()),
+            )
             .children(self.sheet_layer(window, cx))
             .children(self.tour_layer(window, cx))
             .child(titlebar::layer(covered, window, cx))

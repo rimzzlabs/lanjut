@@ -5,7 +5,6 @@ mod drawer;
 mod split;
 
 use std::collections::{HashMap, HashSet};
-use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
@@ -24,7 +23,9 @@ use lanjut_core::scene::Scene;
 
 use crate::copy::templates as text;
 use crate::drawer::Layer;
+use crate::flight::{self, Place, Way};
 use crate::library::LibraryView;
+use crate::passage::{From, Passage};
 use crate::tours::{self, steps::Spot};
 use crate::{faces, page, tile, ui};
 
@@ -46,7 +47,7 @@ pub struct TemplatesView {
     library: Entity<LibraryView>,
     pub(crate) open: Option<Preset>,
     /// The saved résumé that the pages show. Without one they show the sample.
-    source: Option<Rc<Resume>>,
+    source: Option<Arc<Resume>>,
     tiles: HashMap<Key, Arc<Scene>>,
     pages: Vec<Arc<Scene>>,
     gallery_scroll: ScrollHandle,
@@ -59,6 +60,9 @@ pub struct TemplatesView {
     /// The window has no room for the presets beside the pages.
     narrow: bool,
     layer: Layer,
+    /// Between the gallery and the open preset, and the preset on that way.
+    passage: Passage<bool>,
+    shown: Option<Preset>,
     _library: Subscription,
 }
 
@@ -86,6 +90,8 @@ impl TemplatesView {
             room: 0.0,
             narrow: false,
             layer: Layer::new(cx),
+            passage: Passage::new(false),
+            shown: None,
             _library: cx.observe(&library, |this: &mut Self, _, cx| this.follow(cx)),
             library,
         };
@@ -114,7 +120,7 @@ impl TemplatesView {
         }
     }
 
-    pub fn show(&mut self, source: Option<Rc<Resume>>, cx: &mut Context<Self>) {
+    pub fn show(&mut self, source: Option<Arc<Resume>>, cx: &mut Context<Self>) {
         self.tiles.retain(|(of, _), _| of.is_none());
         self.source = source;
         self.draw(cx);
@@ -124,8 +130,66 @@ impl TemplatesView {
         if preset.map(|preset| preset.field) != self.open.map(|open| open.field) {
             self.list_scroll.set_offset(gpui::Point::default());
         }
+        // The tile of the gallery is the first page until the pages are there.
+        if let Some(preset) = preset.filter(|_| self.open.is_none())
+            && let Some(tile) = self.tiles.get(&(None, preset.id()))
+        {
+            self.pages = vec![tile.clone()];
+        }
         self.open = preset;
         self.draw(cx);
+    }
+
+    /// The page of a tile becomes the open preset, or goes back into its tile.
+    fn change(&mut self, to_sheet: bool, window: &Window, cx: &mut Context<Self>) {
+        let flies = self.fly_tile(to_sheet, window, cx);
+        let side = match (flies, to_sheet) {
+            (true, _) => From::Nowhere,
+            (false, true) => From::Right,
+            (false, false) => From::Left,
+        };
+        self.passage.go(to_sheet, side);
+    }
+
+    fn fly_tile(&self, to_sheet: bool, window: &Window, cx: &mut Context<Self>) -> bool {
+        let Some(preset) = self.shown.filter(|_| !self.narrow) else {
+            return false;
+        };
+        let home = Place::Tile(preset.id());
+        if !to_sheet && let Some(off) = flight::out_of_view(&home, cx) {
+            let offset = self.gallery_scroll.offset();
+            let margin = px(if off == px(0.0) { 0.0 } else { 24.0 });
+            let by = if off < px(0.0) {
+                off - margin
+            } else {
+                off + margin
+            };
+            self.gallery_scroll
+                .set_offset(gpui::point(offset.x, (offset.y - by).min(px(0.0))));
+        }
+        if flight::turn(&home, to_sheet, cx) {
+            return true;
+        }
+        let Some(tile) = self.tiles.get(&(None, preset.id())).cloned() else {
+            return false;
+        };
+        let page = |place: &Place| match place {
+            Place::Sheet(page) => Some(*page),
+            _ => None,
+        };
+        let seen = if to_sheet {
+            Some(0)
+        } else {
+            flight::most_seen(page, cx)
+        };
+        let Some(sheet) = seen.and_then(|page| Some((page, self.pages.get(page)?.clone()))) else {
+            return false;
+        };
+        let way = Way {
+            home: (home, tile),
+            desk: (Place::Sheet(sheet.0), sheet.1),
+        };
+        flight::fly(way, to_sheet, window, cx)
     }
 
     fn draw(&mut self, cx: &mut Context<Self>) {
@@ -145,8 +209,6 @@ impl TemplatesView {
                 })
                 .ok();
             }));
-        } else {
-            self.pages.clear();
         }
         self.draw_tiles(cx);
         cx.notify();
@@ -222,7 +284,8 @@ impl TemplatesView {
             .map(|(index, preset)| {
                 let scene = self.tiles.get(&(None, preset.id())).cloned();
                 let is_first = first && index == 0;
-                tile::tile(
+                tile::tile_at(
+                    Some(Place::Tile(preset.id())),
                     gpui::SharedString::from(preset.id()),
                     text::preset_name(&preset),
                     scene,
@@ -294,10 +357,28 @@ impl TemplatesView {
 impl Render for TemplatesView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.settle_width(window, cx);
-        let view = match self.open {
-            Some(preset) if !self.narrow => self.split(preset, window, cx).into_any_element(),
-            _ => self.gallery(window, cx).into_any_element(),
-        };
-        div().size_full().child(view)
+        let split = self.open.filter(|_| !self.narrow);
+        if split.is_some() {
+            self.shown = split;
+        }
+        if self.passage.now() != Some(split.is_some()) {
+            self.change(split.is_some(), window, cx);
+        }
+        flight::forget(
+            |place| matches!(place, Place::Tile(_) | Place::Sheet(_)),
+            cx,
+        );
+        let shown = self.passage.frame(window, cx);
+        let views: Vec<_> = shown
+            .iter()
+            .map(|shown| {
+                let view = match self.shown.filter(|_| shown.key) {
+                    Some(preset) => self.split(preset, window, cx).into_any_element(),
+                    None => self.gallery(window, cx).into_any_element(),
+                };
+                shown.place(view, window, cx)
+            })
+            .collect();
+        div().relative().size_full().children(views)
     }
 }

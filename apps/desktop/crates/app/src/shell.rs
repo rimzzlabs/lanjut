@@ -18,6 +18,7 @@ use gpui_component::{
 use lanjut_core::backup::Profile;
 
 use crate::copy::{self, shell as text};
+use crate::mark::{At, Mark, Shape};
 use crate::motion::Side;
 use crate::popup::Popup;
 use crate::profiles::Mode;
@@ -27,7 +28,7 @@ use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::workspace::{Page, Sheet, Workspace};
-use crate::{icons, links};
+use crate::{icons, links, splash};
 
 const RAIL: f32 = 48.0;
 pub const BAR: f32 = 52.0;
@@ -69,11 +70,12 @@ impl Workspace {
         id: &'static str,
         icon: &str,
         label: Word,
-        active: bool,
+        active: Option<&At>,
         act: impl Fn(&mut Self, &ClickEvent, &mut Window, &mut Context<Self>) + 'static,
         cx: &mut Context<Self>,
     ) -> Button {
-        let colors = theme::extra(cx);
+        let mark = active.map(|at| at.here(self.page as usize));
+        let active = active.is_some();
         let ink = if active {
             cx.theme().link
         } else {
@@ -93,12 +95,9 @@ impl Workspace {
             .accessibility_label(label)
             .toggled(active)
             .when(self.folded, |this| this.tooltip(label))
-            .bg(if active {
-                colors.sidebar_mark
-            } else {
-                gpui::transparent_black()
-            })
-            .when(active, |this| this.shadow(ui::shadow_xs()))
+            .bg(gpui::transparent_black())
+            .relative()
+            .children(mark)
             .child(
                 ui::content()
                     .w_full()
@@ -115,7 +114,7 @@ impl Workspace {
             "nav-tour",
             "compass",
             Word::Own(tours::words::replay()),
-            false,
+            None,
             |this, _, window, cx| this.replay_tour(window, cx),
             cx,
         );
@@ -138,6 +137,14 @@ impl Workspace {
     pub fn sidebar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let colors = theme::extra(cx);
         let library = matches!(self.page, Page::Library | Page::Editor);
+        let at = At::default();
+        let on = |is_on: bool| is_on.then_some(&at);
+        let mark = Shape {
+            color: colors.sidebar_mark,
+            radius: ui::RADIUS_MD,
+            shadows: ui::shadow_xs(),
+            ..Shape::default()
+        };
         let brand = h_flex()
             .id("brand")
             .window_control_area(WindowControlArea::Drag)
@@ -145,7 +152,7 @@ impl Workspace {
             .flex_none()
             .px(px(if self.folded { 10.0 } else { 8.0 }))
             .gap(px(8.0))
-            .child(img(self.logo.clone()).size(px(28.0)).flex_none())
+            .child(splash::home(img(self.logo.clone()).size(px(28.0)), cx))
             .when(!self.folded, |this| {
                 this.child(
                     v_flex()
@@ -162,7 +169,7 @@ impl Workspace {
             "nav-workspace",
             "layout",
             text::WORKSPACE,
-            library,
+            on(library),
             |this, _, window, cx| this.close(window, cx),
             cx,
         ));
@@ -170,7 +177,7 @@ impl Workspace {
             "nav-templates",
             "squares-four",
             text::BROWSE,
-            self.page == Page::Templates,
+            on(self.page == Page::Templates),
             |this, _, window, cx| this.show_templates(window, cx),
             cx,
         ));
@@ -178,7 +185,7 @@ impl Workspace {
             "nav-tracker",
             "kanban",
             text::TRACKER,
-            self.page == Page::Tracker,
+            on(self.page == Page::Tracker),
             |this, _, window, cx| this.show_tracker(window, cx),
             cx,
         ));
@@ -188,7 +195,7 @@ impl Workspace {
                 "nav-guide",
                 "question",
                 text::GUIDE,
-                self.page == Page::Guide,
+                on(self.page == Page::Guide),
                 |this, _, window, cx| this.show_guide(window, cx),
                 cx,
             ))
@@ -197,7 +204,7 @@ impl Workspace {
                 "nav-feedback",
                 "chat-circle-text",
                 text::FEEDBACK,
-                self.page == Page::Feedback,
+                on(self.page == Page::Feedback),
                 |this, _, window, cx| this.show_feedback(window, cx),
                 cx,
             ));
@@ -209,9 +216,11 @@ impl Workspace {
             .child(brand)
             .child(
                 v_flex()
+                    .relative()
                     .flex_1()
                     .min_h_0()
                     .pt(px(8.0))
+                    .child(Mark::new("page-mark", &at, mark))
                     .gap(px(8.0))
                     .child(tours::marked(Spot::Nav, pages))
                     .child(other),

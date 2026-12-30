@@ -21,7 +21,7 @@ pub const BUTTONS: f32 = BUTTON * 3.0;
 /// Windows 10 and 11 both have this font with the signs of the buttons.
 const SIGNS: &str = "Segoe MDL2 Assets";
 /// Over every menu, dialog, and tour.
-const ON_TOP: usize = gpui_base::POPUP_PRIORITY + 1000;
+pub const ON_TOP: usize = gpui_base::POPUP_PRIORITY + 1000;
 
 /// A control in the bar that takes its own clicks. All the rest of the bar
 /// moves the window.
