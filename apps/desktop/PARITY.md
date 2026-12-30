@@ -74,7 +74,7 @@ true: change the row in the commit that changes the behavior.
 | Tabs come back after a reload                                 | different  | They also come back after a restart. The app starts on the library.                                                                                        |
 | Leave and close guards, with save, drop, and stay             | different  | The save comes first, and the question only when it fails.                                                                                                 |
 | Conflict dialog: keep the other version, copy, restore, close | same       |                                                                                                                                                            |
-| One window edits a résumé at a time                           | different  | There is no lock. A second window can edit until its save is refused. Then the dialog asks.                                                                |
+| One window edits a résumé at a time                           | same       | Also a profile. Two running copies of the app take the place of two browser windows.                                                                       |
 | Readiness meter and its jumps                                 | same       |                                                                                                                                                            |
 | Résumé not found, with a suggestion                           | not needed | There is no address to mistype.                                                                                                                            |
 | Edit the text on the page                                     | missing    |                                                                                                                                                            |
@@ -90,7 +90,7 @@ true: change the row in the commit that changes the behavior.
 | Paste dialog: a check while typing                            | different  | The same checks. The details of an error have other words.                                                                                                 |
 | Import limits and messages                                    | same       | The report link opens the feedback page as a bug about Import.                                                                                             |
 | Title and language of an imported résumé                      | same       |                                                                                                                                                            |
-| Lists follow another window                                   | different  | They follow when the window comes to the front.                                                                                                            |
+| Lists follow another window                                   | same       | The app looks at the disk every 200 ms. A rename from a frozen window shows at once in the window that edits, without a question if nothing waits there.   |
 | Styling: font, spacing, colors, labels, photo                 | to check   |                                                                                                                                                            |
 
 ## Templates

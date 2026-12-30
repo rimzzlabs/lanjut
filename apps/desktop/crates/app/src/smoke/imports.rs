@@ -122,6 +122,15 @@ impl Smoke {
         )?;
         self.draw("editor-leftovers", cx).await?;
         self.update(cx, |_, window, cx| {
+            editor.update(cx, |editor, cx| editor.undo(window, cx));
+        })?;
+        ensure(
+            self.update(cx, |_, _, cx| {
+                editor.read(cx).resume().header == before.header
+            })?,
+            "Undo did not bring the words back",
+        )?;
+        self.update(cx, |_, window, cx| {
             editor.update(cx, |editor, cx| editor.show_leftovers(window, cx));
         })?;
         self.still(cx).await?;
@@ -139,6 +148,22 @@ impl Smoke {
         ensure(
             self.left(cx)?.is_empty() && store.leftovers(&id).is_empty(),
             "the leftovers did not go",
+        )?;
+
+        // Another résumé that opens meanwhile does not get the file.
+        self.update(cx, |_, window, cx| {
+            editor.update(cx, |editor, cx| editor.import_path(path, window, cx));
+        })?;
+        let other = self.other_tab(&id, cx)?;
+        self.go_to(&other, cx)?;
+        let stored = self.on_disk(&other)?.ok_or("the résumé is not on disk")?;
+        cx.background_executor().timer(Duration::from_secs(2)).await;
+        ensure(
+            self.update(cx, |_, _, cx| {
+                let editor = editor.read(cx);
+                !editor.is_reading() && editor.resume().header == stored.header
+            })? && self.on_disk(&other)?.as_ref() == Some(&stored),
+            "a file went to the résumé that opened while it was read",
         )
     }
 
@@ -218,7 +243,16 @@ impl Smoke {
             sheet.update(cx, |_, cx| cx.emit(CreateEvent::ReportImport));
         })?;
         self.still(cx).await?;
-        self.about_import(cx)
+        self.about_import(cx)?;
+        // The way back leads to the sheet as it was.
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
+        })?;
+        self.still(cx).await?;
+        ensure(
+            self.create_sheet(cx)? == sheet,
+            "the create sheet did not come back after the report",
+        )
     }
 
     fn about_import(&self, cx: &mut AsyncApp) -> Check {

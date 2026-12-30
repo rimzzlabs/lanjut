@@ -17,6 +17,13 @@ pub mod conflict {
     pub const PROFILE: &str = "profile";
     pub const RESUME: &str = "resume";
 
+    pub const FROZEN: &str = "Only one window edits it at a time, so no change is lost. What you see here can be out of date.";
+    pub const EDIT_HERE: &str = "Edit here";
+
+    pub fn frozen(item: &str) -> String {
+        format!("This {item} is open in another window")
+    }
+
     pub fn changed(item: &str) -> String {
         format!("Another window changed this {item}")
     }

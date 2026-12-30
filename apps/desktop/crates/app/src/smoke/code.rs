@@ -105,6 +105,8 @@ impl Smoke {
         self.switch_while_reading(cx).await?;
         self.wrong_text(cx).await?;
         self.leave_wrong_text(cx).await?;
+        self.off_with_error(cx).await?;
+        self.copy_and_delete(cx).await?;
         self.changed_under_code(cx).await?;
         self.looks_of_code(cx).await
     }
@@ -414,6 +416,68 @@ impl Smoke {
         self.go_to(&id, cx)?;
         self.still(cx).await?;
         ensure(!self.has_code_error(cx)?, "the dropped text came back")
+    }
+
+    /// Developer mode goes off over a text with an error. The person cannot see
+    /// that text any more, so nothing asks about it.
+    async fn off_with_error(&self, cx: &mut AsyncApp) -> Check {
+        let id = self.open_id(cx)?;
+        let other = self.other_tab(&id, cx)?;
+        self.show_format(CodeFormat::Yaml, cx).await?;
+        self.break_code(cx).await?;
+        let turn = |smoke: &Self, on, cx: &mut AsyncApp| {
+            smoke.update(cx, |workspace, window, cx| {
+                workspace.update(cx, |workspace, cx| {
+                    workspace.set_developer_mode(on, window, cx);
+                });
+            })
+        };
+        turn(self, false, cx)?;
+        self.go_to(&other, cx)?;
+        self.still(cx).await?;
+        ensure(
+            !self.asks(cx)? && self.open_id(cx)? == other,
+            "a text that nobody sees asked before the tab changed",
+        )?;
+        turn(self, true, cx)?;
+        self.go_to(&id, cx)?;
+        self.still(cx).await
+    }
+
+    /// A copy and a delete from the tab menu, right after a key in the code.
+    async fn copy_and_delete(&self, cx: &mut AsyncApp) -> Check {
+        self.show_format(CodeFormat::Markdown, cx).await?;
+        let id = self.open_id(cx)?;
+        let first = self.code_value(cx)?.lines().next().map(str::to_owned);
+        self.caret_after(&first.ok_or("the code is empty")?, cx)?;
+        self.type_fast("Copied", cx)?;
+        self.act(cx, |_, _, cx| cx.emit(EditorEvent::Duplicate(id.clone())))?;
+        self.still(cx).await?;
+        let copy = self.open_id(cx)?;
+        let last = |resume: &Resume| resume.header.fields.plain("lastName").to_owned();
+        ensure(
+            copy != id
+                && last(&self.now(cx)?).ends_with("Copied")
+                && self
+                    .code_value(cx)?
+                    .lines()
+                    .next()
+                    .is_some_and(|line| line.ends_with("Copied")),
+            "a copy while the code was read lost the last keys",
+        )?;
+        self.type_fast("Gone", cx)?;
+        let resume = self.now(cx)?;
+        self.update(cx, |workspace, window, cx| {
+            let library = workspace.read(cx).library.clone();
+            library.update(cx, |library, cx| library.delete(&resume, window, cx));
+        })?;
+        self.still(cx).await?;
+        ensure(
+            self.on_disk(&copy)?.is_none() && self.open_id(cx)? != copy && !self.asks(cx)?,
+            "a delete while the code is open left the résumé",
+        )?;
+        self.go_to(&id, cx)?;
+        self.still(cx).await
     }
 
     /// Another window writes the file while the code is open.

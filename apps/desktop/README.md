@@ -22,6 +22,8 @@ never with the text of a résumé. It is not released yet: there is no signed bu
   JSON, and YAML.
 - The code mode: the open résumé as Markdown, YAML, or JSON, beside its page. Developer mode in the
   preferences adds the switch to the editor.
+- Two running copies of the app: one of them edits a résumé or a profile at a time, and the other one
+  offers "Edit here".
 - Profiles with their backup, and the job tracker with its keyword match.
 - A light and a dark theme.
 

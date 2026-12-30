@@ -7,6 +7,7 @@ mod conflict;
 mod copy;
 mod create;
 mod download;
+mod edit_lock;
 mod editor;
 mod faces;
 mod feedback;
@@ -116,6 +117,7 @@ fn run() -> Result<(), String> {
             .detach();
             cx.open_window(window_options(true, cx), |window, cx| {
                 let workspace = cx.new(|cx| Workspace::new(store, window, cx));
+                workspace.update(cx, |_, cx| Workspace::watch_windows(window, cx));
                 cx.new(|cx| Root::new(workspace, window, cx))
             })
             .detach();

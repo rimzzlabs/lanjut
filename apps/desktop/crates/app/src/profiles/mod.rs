@@ -10,4 +10,4 @@ mod restore;
 
 pub use self::delete::ask_delete;
 pub use self::export::ask_export;
-pub use self::form::{Closing, Mode, ProfileForm};
+pub use self::form::{Closing, EditHere, Mode, ProfileForm};

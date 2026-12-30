@@ -3,7 +3,7 @@
 
 use std::time::Instant;
 
-use gpui::{Context, Window};
+use gpui::{App, Context, Window};
 use lanjut_core::session::Session;
 use lanjut_core::store::{Problem, SaveError};
 
@@ -55,6 +55,11 @@ impl Editor {
     pub fn save(&mut self, cx: &mut Context<Self>) -> bool {
         self.settle_code(cx);
         self.waiting_since = None;
+        if self.is_frozen() {
+            // The other window has the file now.
+            self.timer = None;
+            return self.unsaved(cx).is_none();
+        }
         if !self.session.is_dirty() {
             // Something else wrote it, or an undo took the change back.
             if matches!(self.state, SaveState::Waiting) {
@@ -62,12 +67,12 @@ impl Editor {
                 self.timer = None;
                 cx.notify();
             }
-            return !self.code.has_error();
+            return !self.has_code_error(cx);
         }
         match self.session.save(&self.store) {
             Ok(()) => {
                 self.landed(cx);
-                !self.code.has_error()
+                !self.has_code_error(cx)
             }
             Err(error) => {
                 self.refused(error, cx);
@@ -115,13 +120,28 @@ impl Editor {
         self.conflict
     }
 
+    /// Only the code on the screen can hold an error that the person knows of.
+    fn has_code_error(&self, cx: &App) -> bool {
+        self.is_coding(cx) && self.code.has_error()
+    }
+
+    /// Another window edits the résumé now, and work of this one did not land.
+    pub fn lost_with_work(&mut self, cx: &mut Context<Self>) {
+        if self.session.is_dirty() && self.conflict.is_none() {
+            self.timer = None;
+            self.conflict = Some(self.what_happened());
+            cx.emit(EditorEvent::Conflict);
+            cx.notify();
+        }
+    }
+
     /// Why the résumé is not saved, or nothing when it is.
-    pub fn unsaved(&self) -> Option<Unsaved> {
+    pub fn unsaved(&self, cx: &App) -> Option<Unsaved> {
         if let Some(kind) = self.conflict {
             return Some(Unsaved::Conflict(kind));
         }
         if !self.session.is_dirty() {
-            return self.code.has_error().then_some(Unsaved::Code);
+            return self.has_code_error(cx).then_some(Unsaved::Code);
         }
         Some(match &self.state {
             SaveState::Failed(SaveError::Refused(problem)) => Unsaved::Refused {
@@ -129,7 +149,7 @@ impl Editor {
                 why: problems::problem(problem),
             },
             SaveState::Failed(error) => Unsaved::Failed(problems::save_error(error)),
-            _ if self.code.has_error() => Unsaved::Code,
+            _ if self.has_code_error(cx) => Unsaved::Code,
             _ => Unsaved::Waiting,
         })
     }

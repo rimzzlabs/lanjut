@@ -16,7 +16,7 @@ pub const DISCARD_HINT: &str =
 pub const KEEP: &str = "Keep editing";
 pub const DISCARD: &str = "Discard";
 pub const UNAPPLIED: &str =
-    "The code has an error, so Lanjut did not apply your last changes to it.";
+    "The code holds a text that Lanjut did not apply, because it has an error.";
 pub const DEVELOPER: &str = "Developer mode";
 pub const DEVELOPER_HINT: &str =
     "Adds a Form and Code switch to the editor. Edit a resume as Markdown, YAML, or JSON.";

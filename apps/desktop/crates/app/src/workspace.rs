@@ -15,6 +15,8 @@ use lanjut_core::feedback::{Area, Kind};
 use lanjut_core::presets::Preset;
 use lanjut_core::session::Session;
 use lanjut_core::store::Store;
+use lanjut_core::store::changes::Changes;
+use lanjut_core::store::edit_lock::{EditKind, EditLocks};
 
 use crate::create::{CreateEvent, CreateSheet, Start};
 use crate::editor::Editor;
@@ -22,7 +24,7 @@ use crate::feedback::FeedbackView;
 use crate::guide::GuideView;
 use crate::leave::Leaving;
 use crate::library::{LibraryEvent, LibraryView};
-use crate::profiles::{Closing, Mode, ProfileForm};
+use crate::profiles::{Closing, EditHere, Mode, ProfileForm};
 use crate::shell::sidebar_width;
 use crate::templates::{TemplatesEvent, TemplatesView};
 use crate::theme::{self, Choice};
@@ -100,12 +102,20 @@ pub struct Workspace {
     pub(crate) parked: HashMap<String, Session>,
     pub(crate) editor_events: Option<Subscription>,
     sheet_events: Option<Subscription>,
+    /// The create sheet, while the person reports an import from it.
+    waiting_sheet: Option<(Sheet, Option<Subscription>)>,
+    pub(crate) locks: EditLocks,
+    /// The items whose lock this window has asked for.
+    pub(crate) held: Vec<(EditKind, String)>,
+    pub(crate) changes: Changes,
     _subscriptions: Vec<Subscription>,
 }
 
 impl Workspace {
     pub fn new(store: Store, window: &mut Window, cx: &mut Context<Self>) -> Self {
         let store = Rc::new(store);
+        let changes = Changes::new(&store);
+        let locks = EditLocks::new(&store);
         let settings = store.settings();
         let text = |key: &str| settings.get(key).and_then(|value| value.as_str());
         let choice = text(theme::SETTING).map_or_else(Choice::default, Choice::parse);
@@ -121,12 +131,6 @@ impl Workspace {
             cx.observe(&library, |this: &mut Self, _, cx| {
                 this.show_tabs(cx);
                 cx.notify();
-            }),
-            // Another window can have written while this one was behind it.
-            cx.observe_window_activation(window, |this, window, cx| {
-                if window.is_window_active() {
-                    this.follow_disk(window, cx);
-                }
             }),
             cx.observe_window_appearance(window, |this, window, cx| {
                 theme::apply(this.theme, window, cx);
@@ -182,6 +186,10 @@ impl Workspace {
             parked: HashMap::new(),
             editor_events: None,
             sheet_events: None,
+            waiting_sheet: None,
+            locks,
+            held: Vec::new(),
+            changes,
             _subscriptions: subscriptions,
         }
     }
@@ -327,14 +335,27 @@ impl Workspace {
     }
 
     pub fn show_profile(&mut self, mode: Mode, window: &mut Window, cx: &mut Context<Self>) {
+        let active = self
+            .library
+            .read(cx)
+            .active()
+            .map(|active| active.id.clone());
+        if let Some(id) = active.filter(|_| mode == Mode::Active) {
+            self.hold(EditKind::Profile, &id);
+            self.library.update(cx, LibraryView::reload);
+        }
         let form = cx.new(|cx| ProfileForm::new(mode, &self.library, window, cx));
-        self.sheet_events =
-            Some(
-                cx.subscribe_in(&form, window, |this, _, _: &Closing, window, cx| {
-                    this.close_sheet(window, cx);
-                }),
-            );
+        let closing = cx.subscribe_in(&form, window, |this, _, _: &Closing, window, cx| {
+            this.close_sheet(window, cx);
+        });
+        let taking = cx.subscribe_in(&form, window, |this, form, _: &EditHere, window, cx| {
+            if let Some(id) = form.read(cx).stored_id() {
+                this.edit_here(EditKind::Profile, &id, window, cx);
+            }
+        });
+        self.sheet_events = Some(Subscription::join(closing, taking));
         self.show_sheet(Sheet::Profile(form), window, cx);
+        self.follow_locks(window, cx);
     }
 
     /// Goes to the job tracker. It starts with no search and every stage.
@@ -399,12 +420,24 @@ impl Workspace {
                     });
                 }
                 CreateEvent::ReportImport => {
-                    this.close_sheet(window, cx);
+                    // The file and the choices wait for the way back.
+                    let events = this.sheet_events.take();
+                    this.waiting_sheet = this.sheet.take().map(|sheet| (sheet, events));
                     this.show_feedback_about(Some((Kind::Bug, Area::Import)), window, cx);
                 }
             }),
         );
         self.show_sheet(Sheet::Create(sheet), window, cx);
+    }
+
+    /// The create sheet shows again after a report about an import.
+    fn bring_sheet_back(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.sheet.is_none()
+            && let Some((sheet, events)) = self.waiting_sheet.take()
+        {
+            self.sheet_events = events;
+            self.show_sheet(sheet, window, cx);
+        }
     }
 
     fn sheet_layer(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -471,6 +504,9 @@ impl Workspace {
 
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.page != Page::Feedback && self.waiting_sheet.is_some() {
+            cx.defer_in(window, Self::bring_sheet_back);
+        }
         let room = f32::from(window.viewport_size().width) - self.sidebar_space(window) - 1.0;
         let view = match (self.page, &self.editor) {
             (Page::Editor, Some(editor)) => editor.clone().into_any_element(),

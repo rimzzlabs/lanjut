@@ -3,9 +3,10 @@
 use std::time::Duration;
 
 use gpui::{
-    AnyElement, AppContext as _, Context, Entity, EventEmitter, InteractiveElement as _,
-    IntoElement, ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _,
-    Subscription, Task, Window, div, prelude::FluentBuilder as _, px,
+    AnyElement, AppContext as _, Context, Entity, EventEmitter, FocusHandle,
+    InteractiveElement as _, IntoElement, ParentElement as _, Render,
+    StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div,
+    prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, WindowExt as _, alert::Alert, dialog::DialogFooter, h_flex, v_flex,
@@ -18,7 +19,8 @@ use lanjut_core::text::join_present;
 
 use super::ask_delete;
 use crate::avatar;
-use crate::copy::profiles as text;
+use crate::copy::{conflict, profiles as text};
+use crate::edit_lock::{self, Hold};
 use crate::editor::{Editor, EditorEvent};
 use crate::library::LibraryView;
 use crate::theme;
@@ -38,6 +40,9 @@ pub enum Mode {
 /// The form is done, and its sheet can close.
 pub struct Closing;
 
+/// "Edit here", while another window edits the profile.
+pub struct EditHere;
+
 pub struct ProfileForm {
     mode: Mode,
     library: Entity<LibraryView>,
@@ -50,11 +55,15 @@ pub struct ProfileForm {
     missing: bool,
     timer: Option<Task<()>>,
     changed: bool,
+    hold: Hold,
+    notice: FocusHandle,
+    inside: FocusHandle,
     _fields: Subscription,
     _library: Subscription,
 }
 
 impl EventEmitter<Closing> for ProfileForm {}
+impl EventEmitter<EditHere> for ProfileForm {}
 
 /// A résumé that only carries the fields of a profile.
 fn carrier(profile: &Profile) -> Resume {
@@ -121,6 +130,9 @@ impl ProfileForm {
             missing: false,
             timer: None,
             changed: false,
+            hold: Hold::None,
+            notice: cx.focus_handle(),
+            inside: cx.focus_handle(),
             _fields: events,
             _library: cx.observe_in(library, window, Self::follow),
         }
@@ -142,6 +154,27 @@ impl ProfileForm {
         (fields, events)
     }
 
+    /// The id of the saved profile that the form edits.
+    pub fn stored_id(&self) -> Option<String> {
+        (self.mode == Mode::Active).then(|| self.profile.id.clone())
+    }
+
+    pub fn set_hold(&mut self, hold: Hold, window: &mut Window, cx: &mut Context<Self>) {
+        if self.hold == hold {
+            return;
+        }
+        self.hold = hold;
+        self.timer = None;
+        self.fields
+            .update(cx, |fields, cx| fields.set_hold(hold, window, cx));
+        cx.notify();
+    }
+
+    /// The next look at the library shows what the other window saved.
+    pub fn thaw(&mut self) {
+        self.hold = Hold::None;
+    }
+
     /// Shows what another window saved.
     fn follow(&mut self, _: Entity<LibraryView>, window: &mut Window, cx: &mut Context<Self>) {
         if self.mode == Mode::New {
@@ -158,7 +191,7 @@ impl ProfileForm {
             self.timer = None;
             return cx.emit(Closing);
         };
-        if stored.revision() != self.profile.revision() {
+        if !self.hold.is_frozen() && stored.revision() != self.profile.revision() {
             (self.fields, self._fields) = Self::fields_of(&stored, &self.library, window, cx);
             self.profile = stored;
             self.changed = false;
@@ -209,6 +242,9 @@ impl ProfileForm {
     /// Saves what is typed. A profile needs a first name.
     fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         self.timer = None;
+        if self.hold.is_frozen() {
+            return false;
+        }
         let draft = self.draft(cx);
         let first = draft.header.fields.plain("firstName");
         self.missing = first.trim().is_empty();
@@ -405,18 +441,35 @@ impl Render for ProfileForm {
                         this.child(self.delete_box(cx))
                     }),
             );
-        div().relative().size_full().child(form).child(
-            div().absolute().top(px(17.0)).right(px(17.0)).child(
-                ui::icon_button(
-                    "close-sheet",
-                    "x",
-                    crate::copy::preferences::CLOSE,
-                    30.0,
-                    cx,
-                )
-                .on_click(cx.listener(|_, _, _, cx| cx.emit(Closing))),
-            ),
-        )
+        let frozen = self.hold.is_frozen();
+        if frozen && self.inside.contains_focused(window, cx) {
+            self.notice.focus(window, cx);
+        }
+        let notice = frozen.then(|| {
+            let take = cx.listener(|_, _, _, cx| cx.emit(EditHere));
+            edit_lock::notice(self.hold, conflict::PROFILE, &self.notice, take, cx)
+        });
+        let form = div()
+            .size_full()
+            .when(frozen, |this| this.track_focus(&self.inside))
+            .child(form);
+        div()
+            .relative()
+            .size_full()
+            .child(form)
+            .children(notice)
+            .child(
+                div().absolute().top(px(17.0)).right(px(17.0)).child(
+                    ui::icon_button(
+                        "close-sheet",
+                        "x",
+                        crate::copy::preferences::CLOSE,
+                        30.0,
+                        cx,
+                    )
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(Closing))),
+                ),
+            )
     }
 }
 

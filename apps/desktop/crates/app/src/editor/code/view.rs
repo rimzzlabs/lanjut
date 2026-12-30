@@ -141,6 +141,9 @@ impl Editor {
             choices.into(),
             self.is_coding(cx),
             |this, code, window, cx| {
+                if this.is_frozen() {
+                    return;
+                }
                 if code {
                     this.show_code(window, cx);
                 } else {
@@ -149,6 +152,13 @@ impl Editor {
             },
             cx,
         );
+        let switch = div()
+            .relative()
+            .child(switch)
+            .when(self.is_frozen(), |this| {
+                let over = div().absolute().inset_0().occlude();
+                this.opacity(0.5).child(over)
+            });
         let switch = div().flex_none().pl(px(12.0)).mb(px(3.0)).child(switch);
         Some(switch.into_any_element())
     }

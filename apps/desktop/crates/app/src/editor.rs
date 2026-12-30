@@ -47,6 +47,7 @@ use lanjut_core::session::Session;
 use lanjut_core::store::{SaveError, Store};
 
 use crate::conflict::Kind;
+use crate::edit_lock::{self, Hold};
 use crate::field::Field;
 use crate::limit;
 use crate::preview::Preview;
@@ -80,6 +81,8 @@ pub enum EditorEvent {
     Import(Box<Imported>),
     /// The person wants to report an import that went wrong.
     ReportImport,
+    /// "Edit here", while another window edits the résumé.
+    EditHere,
     /// Another window wrote or deleted the file first.
     Conflict,
     /// The person changed the profile that this form is for.
@@ -146,6 +149,12 @@ pub struct Editor {
     /// The photo as an image, with the text that it was read from.
     photo: Option<(String, Arc<Image>)>,
     pub(crate) code: code::Code,
+    /// Another window edits the résumé, so nothing changes it here.
+    pub(crate) hold: Hold,
+    /// The notice over a frozen résumé.
+    notice: FocusHandle,
+    /// The document and the panel, while they are frozen.
+    inside: [FocusHandle; 2],
 }
 
 impl EventEmitter<EditorEvent> for Editor {}
@@ -189,6 +198,9 @@ impl Editor {
             link_memory: HashMap::new(),
             photo: None,
             code: code::Code::default(),
+            hold: Hold::None,
+            notice: cx.focus_handle(),
+            inside: [cx.focus_handle(), cx.focus_handle()],
         }
     }
 
@@ -260,10 +272,61 @@ impl Editor {
         change: impl FnOnce(&mut Resume),
     ) {
         self.settle_code(cx);
-        if self.session.edit(Instant::now(), change) {
+        if !self.is_frozen() && self.session.edit(Instant::now(), change) {
             self.changed(cx);
             self.refresh_inputs(window, cx);
         }
+    }
+
+    pub fn is_frozen(&self) -> bool {
+        self.hold.is_frozen()
+    }
+
+    /// Freezes the résumé, or lets the person edit it again.
+    pub fn set_hold(&mut self, hold: Hold, window: &mut Window, cx: &mut Context<Self>) {
+        if self.hold == hold {
+            return;
+        }
+        self.hold = hold;
+        if hold.is_frozen() {
+            self.resizing = false;
+            self.date_open = None;
+            self.readiness_open = false;
+        } else {
+            self.refresh_inputs(window, cx);
+        }
+        cx.notify();
+    }
+
+    /// Puts a frozen part under its cover. The keyboard cannot stay in it.
+    fn frozen_part(
+        &self,
+        part: usize,
+        content: AnyElement,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
+        let inside = &self.inside[part];
+        let holder = gpui::div().relative();
+        if !self.is_frozen() {
+            return holder.child(content);
+        }
+        if inside.contains_focused(window, cx) {
+            self.notice.focus(window, cx);
+        }
+        let over = if part == 0 {
+            let take = cx.listener(|_, _, _, cx| cx.emit(EditorEvent::EditHere));
+            let item = crate::copy::conflict::RESUME;
+            edit_lock::notice(self.hold, item, &self.notice, take, cx)
+        } else {
+            edit_lock::cover(cx).into_any_element()
+        };
+        let content = v_flex()
+            .size_full()
+            .min_h_0()
+            .track_focus(inside)
+            .child(content);
+        holder.child(content).child(over)
     }
 
     fn changed(&mut self, cx: &mut Context<Self>) {
@@ -283,14 +346,14 @@ impl Editor {
 
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.settle_code(cx);
-        if self.session.undo() {
+        if !self.is_frozen() && self.session.undo() {
             self.changed(cx);
             self.refresh_inputs(window, cx);
         }
     }
 
     pub fn redo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.session.redo() {
+        if !self.is_frozen() && self.session.redo() {
             self.changed(cx);
             self.refresh_inputs(window, cx);
         }
@@ -350,6 +413,7 @@ impl Editor {
         let subscription =
             cx.subscribe_in(&state, window, move |this, state, event, window, cx| {
                 match event {
+                    InputEvent::Change if this.is_frozen() => {}
                     InputEvent::Change => {
                         let text = state.read(cx).value().to_string();
                         let write = |resume: &mut Resume| target.write(resume, &text);
@@ -401,6 +465,7 @@ impl Editor {
                 &state,
                 window,
                 move |this, state, event, _, cx| match event {
+                    RichEvent::Changed if this.is_frozen() => {}
                     RichEvent::Changed => {
                         let doc = state.read(cx).doc(target.doc(this.session.resume()));
                         let Field::Entry {
@@ -457,12 +522,16 @@ impl Editor {
 impl Render for Editor {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let coding = self.is_coding(cx);
-        let panel = (!coding).then(|| self.panel(window, cx).into_any_element());
+        let panel = (!coding).then(|| {
+            let panel = self.panel(window, cx).into_any_element();
+            self.frozen_part(1, panel, window, cx).h_full().flex_none()
+        });
         let body = if coding {
             self.code_workspace(window, cx)
         } else {
             self.desk(window, cx).into_any_element()
         };
+        let body = self.frozen_part(0, body, window, cx);
         h_flex()
             .size_full()
             .items_start()
@@ -498,7 +567,7 @@ impl Render for Editor {
                     .min_w_0()
                     .h_full()
                     .child(self.strip(window, cx))
-                    .child(body),
+                    .child(body.flex().flex_col().flex_1().min_h_0().w_full()),
             )
             .children(panel)
     }

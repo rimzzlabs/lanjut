@@ -74,6 +74,9 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if self.is_frozen() {
+            return;
+        }
         let Imported { resume, leftovers } = imported;
         self.change(window, cx, |open| replace_content(open, &resume));
         self.keep_leftovers(leftovers, window, cx);

@@ -7,6 +7,7 @@ mod code;
 mod editing;
 mod imports;
 mod limits;
+mod locks;
 mod menus;
 mod profiles;
 mod reach;
@@ -52,9 +53,9 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 10] = [
+const PARTS: [&str; 11] = [
     "pages", "editor", "profiles", "tracker", "limits", "unsaved", "writing", "reach", "imports",
-    "code",
+    "code", "locks",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -195,6 +196,9 @@ impl Smoke {
 
     async fn check(&self, part: &str, cx: &mut AsyncApp) -> Check {
         self.prepare(cx).await?;
+        if part == locks::SECOND {
+            return self.second(cx).await;
+        }
         self.draw("library-empty", cx).await?;
         self.library(cx).await?;
         match part {
@@ -226,6 +230,10 @@ impl Smoke {
             "imports" => {
                 self.open_sample(cx).await?;
                 self.imports(cx).await
+            }
+            "locks" => {
+                self.open_sample(cx).await?;
+                self.locks(cx).await
             }
             "code" => {
                 self.open_sample(cx).await?;
@@ -532,7 +540,12 @@ pub fn run_all() -> i32 {
 
 /// Runs one part, and gives the exit code of the program.
 pub fn run(part: String) -> i32 {
-    let folder = std::env::temp_dir().join(format!("lanjut-smoke-{}", std::process::id()));
+    // The second window of a part works in the folder of the first.
+    let given = std::env::args()
+        .find_map(|argument| argument.strip_prefix(locks::FOLDER).map(PathBuf::from));
+    let is_first = given.is_none();
+    let own = || std::env::temp_dir().join(format!("lanjut-smoke-{}", std::process::id()));
+    let folder = given.unwrap_or_else(own);
     let store = match Store::open(&folder) {
         Ok(store) => store,
         Err(error) => {
@@ -569,7 +582,9 @@ pub fn run(part: String) -> i32 {
             })
             .detach();
         });
-    remove(&folder);
+    if is_first {
+        remove(&folder);
+    }
     match result.replace(Ok(())) {
         Ok(()) => {
             println!("{done} passed");

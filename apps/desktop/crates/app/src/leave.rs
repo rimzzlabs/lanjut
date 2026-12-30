@@ -39,7 +39,7 @@ fn ask(leaving: Leaving, editor: &Entity<Editor>, go: Go, window: &mut Window, c
     let title = editor.read(cx).resume().title.clone();
     let failed = Rc::new(Cell::new(false));
     window.open_dialog(cx, move |dialog, _, cx| {
-        let unsaved = editor.read(cx).unsaved();
+        let unsaved = editor.read(cx).unsaved(cx);
         let words = text::words(leaving);
         let mut footer = DialogFooter::new().child(
             ui::plain("stay", Look::Outline, words.stay, cx)
@@ -184,7 +184,7 @@ impl Workspace {
     /// The button of the bar while the work on screen is not saved.
     pub fn unsaved_button(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
         let editor = self.editor.as_ref().filter(|_| self.page == Page::Editor)?;
-        let unsaved = editor.read(cx).unsaved()?;
+        let unsaved = editor.read(cx).unsaved(cx)?;
         if matches!(unsaved, Unsaved::Waiting | Unsaved::Code) {
             return None;
         }

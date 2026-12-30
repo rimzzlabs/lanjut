@@ -6,6 +6,7 @@ use gpui_component::{WindowExt as _, notification::Notification};
 use lanjut_core::feedback::{Area, Kind};
 use lanjut_core::model::Resume;
 use lanjut_core::session::Session;
+use lanjut_core::store::edit_lock::EditKind;
 use serde_json::Value;
 
 use crate::create::Start;
@@ -131,7 +132,7 @@ impl Workspace {
         // The way back to work that is still open, with what is not saved.
         let waits = |editor: &Entity<Editor>| {
             let editor = editor.read(cx);
-            editor.resume().id == id && editor.unsaved().is_some()
+            editor.resume().id == id && editor.unsaved(cx).is_some()
         };
         if self.editor.as_ref().is_some_and(waits) {
             self.page = Page::Editor;
@@ -148,8 +149,12 @@ impl Workspace {
     /// Gives a résumé another name, as one undo step of its tab. A name that
     /// was not saved goes away again.
     pub fn rename(&mut self, id: &str, title: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let editor = self.editor.clone();
-        if let Some(editor) = editor.filter(|editor| editor.read(cx).resume().id == id) {
+        let editor = self.editor.clone().filter(|editor| {
+            // The name of a frozen résumé goes to the file, as from the library.
+            let editor = editor.read(cx);
+            editor.resume().id == id && !editor.is_frozen()
+        });
+        if let Some(editor) = editor {
             let named = editor.update(cx, |editor, cx| editor.rename(title, window, cx));
             if !named {
                 rename_failed(window, cx);
@@ -198,6 +203,7 @@ impl Workspace {
             }
         }
         self.library.update(cx, LibraryView::reload);
+        self.follow_locks(window, cx);
         self.show_tabs(cx);
     }
 
@@ -213,6 +219,8 @@ impl Workspace {
     }
 
     fn show_resume(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        // The lock comes first, so nobody writes after this read.
+        self.hold(EditKind::Resume, id);
         let Some(resume) = self.read(id, window, cx) else {
             self.tabs.retain(|tab| tab != id);
             if self.shown(cx).as_deref() == Some(id) || self.page == Page::Library {
@@ -246,6 +254,7 @@ impl Workspace {
             self.tabs.push(id.into());
         }
         self.page = Page::Editor;
+        self.follow_locks(window, cx);
         self.library.update(cx, LibraryView::reload);
         self.show_tabs(cx);
         if let Some(editor) = &self.editor {
@@ -257,6 +266,9 @@ impl Workspace {
     /// Follows what something other than the editor wrote to the open files.
     /// The undo steps stay when only the profile changed.
     pub fn follow_disk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(editor) = &self.editor {
+            editor.update(cx, |editor, cx| editor.settle_code(cx));
+        }
         self.library.update(cx, LibraryView::reload);
         let store = self.store.clone();
         self.parked.retain(|id, session| {
@@ -265,10 +277,11 @@ impl Workspace {
         });
         if let Some(editor) = self.editor.clone() {
             let id = editor.read(cx).resume().id.clone();
-            let idle = editor.read(cx).unsaved().is_none();
+            let idle = editor.read(cx).unsaved(cx).is_none();
             match self.store.read_resume(&id) {
                 Ok(Some(Ok(stored))) if idle => editor.update(cx, |editor, cx| {
-                    if !editor.session.moved(&stored) {
+                    // What is frozen stays as it was, until "Edit here".
+                    if !editor.is_frozen() && !editor.session.moved(&stored) {
                         editor.open(Session::stored(stored), cx);
                     }
                 }),
@@ -340,7 +353,9 @@ impl Workspace {
             && let Some(editor) = self.editor.clone()
         {
             editor.update(cx, |editor, cx| editor.save(cx));
-            return Some(editor.read(cx).resume().clone());
+            if !editor.read(cx).is_frozen() {
+                return Some(editor.read(cx).resume().clone());
+            }
         }
         self.store.read_resume(id).ok().flatten()?.ok()
     }
@@ -386,6 +401,11 @@ impl Workspace {
             }
             EditorEvent::ReportImport => {
                 self.show_feedback_about(Some((Kind::Bug, Area::Import)), window, cx);
+            }
+            EditorEvent::EditHere => {
+                if let Some(id) = self.shown(cx) {
+                    self.edit_here(EditKind::Resume, &id, window, cx);
+                }
             }
             // Only the form of a profile says this.
             EditorEvent::Edited => {}

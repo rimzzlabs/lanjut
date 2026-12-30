@@ -321,7 +321,10 @@ impl Editor {
         let format = Developer::of(cx).format;
         // The résumé changed under the field since its last frame. The field
         // shows the résumé again, and never writes the old one over it.
-        if !self.is_coding(cx) || self.code.shown != Some((self.code.version, format)) {
+        if self.is_frozen()
+            || !self.is_coding(cx)
+            || self.code.shown != Some((self.code.version, format))
+        {
             return cx.notify();
         }
         let read = self.code.draft.take().and_then(|draft| draft.read);
