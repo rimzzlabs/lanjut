@@ -3,6 +3,7 @@
 //! exports. It works in a folder of its own, never on the person's data.
 
 mod browsing;
+mod buttons;
 mod changes;
 mod code;
 mod editing;
@@ -79,7 +80,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 22] = [
+const PARTS: [&str; 23] = [
     "pages",
     "editor",
     "profiles",
@@ -97,6 +98,7 @@ const PARTS: [&str; 22] = [
     "rows",
     "marks",
     "slides",
+    "buttons",
     "letters",
     "morph",
     "splash",
@@ -246,6 +248,7 @@ impl Smoke {
             "rows" => self.rows(cx).await,
             "marks" => self.marks(cx).await,
             "slides" => self.slides(cx).await,
+            "buttons" => self.buttons(cx).await,
             "letters" => self.letters(cx).await,
             "morph" => self.morph(cx).await,
             "splash" => self.splash(cx).await,
