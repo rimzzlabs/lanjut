@@ -15,7 +15,6 @@ pub mod words;
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::Arc;
 use std::time::Instant;
 
 use gpui::{
@@ -161,7 +160,7 @@ impl Editor {
         let contact = self.page.value.as_ref().and_then(Value::contact);
         let held = self.blank_entries().chain(contact);
         let request = Request {
-            resume: Arc::new(self.session.resume().clone()),
+            resume: self.session.shared(),
             letter: self.letter_to_draw(),
             to_top,
             places: self.page.on,

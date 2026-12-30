@@ -33,8 +33,17 @@ impl Editor {
 
     /// The texts of one block, each one once, on all its pages.
     pub(super) fn texts_of(&self, block: &Place, texts: &[Printed]) -> Vec<Printed> {
-        let mut all = self.offered(texts);
-        all.retain(|text| view::block_of(&text.spot.place) == *block);
+        let mut all: Vec<Printed> = Vec::new();
+        for text in texts {
+            // Each stop asks for this, so only the texts of its own block are
+            // compared and copied.
+            if view::block_of(&text.spot.place) == *block
+                && !all.iter().any(|other| other.address == text.address)
+                && self.is_offered(text)
+            {
+                all.push(text.clone());
+            }
+        }
         all
     }
 

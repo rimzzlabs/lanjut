@@ -403,7 +403,7 @@ impl Editor {
     }
 
     fn read_readiness(&mut self, cx: &mut Context<Self>) {
-        let resume = self.session.resume().clone();
+        let resume = self.session.shared();
         self.reading_readiness = Some(cx.spawn(async move |this, cx| {
             let read = cx.background_spawn(async move { readiness::measure(&resume) });
             let readiness = read.await;

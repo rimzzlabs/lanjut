@@ -199,9 +199,10 @@ impl Smoke {
     /// The blocks of a short and of a long résumé change their order, and the
     /// pages their look.
     async fn glide_pages(&self, editor: &Entity<Editor>, cx: &mut AsyncApp) -> Check {
-        for (name, look, more) in [
-            ("order, as it is", "look, as it is", 0),
-            ("order, long", "look, long", 16),
+        let before = self.now(cx)?;
+        for (name, look, still, more) in [
+            ("order, as it is", "look, as it is", "still, as it is", 0),
+            ("order, long", "look, long", "still, long", 16),
         ] {
             self.update(cx, |_, window, cx| {
                 editor.update(cx, |editor, cx| {
@@ -224,7 +225,22 @@ impl Smoke {
                 editor.read(cx).preview().read(cx).page_count()
             })?;
             println!("{name}: {pages} pages");
+            // The hidden window gets no frames for what moves by itself, and
+            // the desk draws only when it is told to.
+            let moves = |cx: &mut App| {
+                let preview = editor.read(cx).preview().clone();
+                if preview.read(cx).glides() {
+                    preview.update(cx, |_, cx| cx.notify());
+                }
+            };
+            // The same frames with nothing on its way.
+            self.gesture(still, 80, cx, |_, _, _, cx| {
+                let preview = editor.read(cx).preview().clone();
+                preview.update(cx, |_, cx| cx.notify());
+            })
+            .await?;
             self.gesture(name, 80, cx, |frame, _, window, cx| {
+                moves(cx);
                 if frame % 20 == 0 {
                     let order = [Order::SkillsFirst, Order::ExperienceFirst][frame / 20 % 2];
                     editor.update(cx, |editor, cx| {
@@ -234,6 +250,7 @@ impl Smoke {
             })
             .await?;
             self.gesture(look, 80, cx, |frame, _, window, cx| {
+                moves(cx);
                 if frame % 40 == 0 {
                     let id = ["klasik", "ketat"][frame / 40 % 2];
                     editor.update(cx, |editor, cx| {
@@ -243,7 +260,13 @@ impl Smoke {
             })
             .await?;
         }
-        Ok(())
+        // What comes after this measures the résumé as it was.
+        self.update(cx, |_, window, cx| {
+            editor.update(cx, |editor, cx| {
+                editor.change(window, cx, |resume| *resume = before);
+            });
+        })?;
+        self.settled(cx).await
     }
 
     pub(super) async fn measure(&self, cx: &mut AsyncApp) -> Check {
