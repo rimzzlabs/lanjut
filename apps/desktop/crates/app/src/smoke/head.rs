@@ -23,6 +23,21 @@ impl Smoke {
         Ok(())
     }
 
+    /// The pointer rests for 300 ms, and the icon is gone.
+    async fn grip_is_there(&self, cx: &mut AsyncApp) -> Check {
+        for _ in 0..2 {
+            cx.background_executor()
+                .timer(Duration::from_millis(300))
+                .await;
+            self.update(cx, |_, window, cx| {
+                window.refresh();
+                window.draw(cx).clear(cx);
+            })?;
+        }
+        let share = self.act(cx, |editor, _, _| editor.grip_share)?;
+        ensure(share == 1.0, &format!("only {share} of the grip shows"))
+    }
+
     async fn looks_of(&self, name: &str, cx: &mut AsyncApp) -> Check {
         self.go(cx, |workspace, window, cx| workspace.close(window, cx))?;
         self.rest(cx).await?;
@@ -34,8 +49,10 @@ impl Smoke {
         self.rest(cx).await?;
         self.draw(&format!("head-{name}-editor"), cx).await?;
         self.over_a_section(200.0, cx).await?;
+        self.grip_is_there(cx).await?;
         self.picture(&format!("head-{name}-row"), cx)?;
         self.over_a_section(24.0, cx).await?;
+        self.grip_is_there(cx).await?;
         self.picture(&format!("head-{name}-grip"), cx)
     }
 

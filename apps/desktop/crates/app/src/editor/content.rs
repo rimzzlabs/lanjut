@@ -146,8 +146,12 @@ impl Editor {
             .gap(px(12.0))
             .cursor_pointer()
             .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
-            // The grip takes the place of the icon.
-            .child(icons::icon(icon).text_color(ink).opacity(1.0 - held))
+            // The icon goes first, and then the grip comes in its place.
+            .child(
+                icons::icon(icon)
+                    .text_color(ink)
+                    .opacity((1.0 - held * 2.0).max(0.0)),
+            )
             .child(ui::label(title).min_w_0().truncate().text_color(if hidden {
                 muted
             } else {
@@ -259,6 +263,9 @@ impl Editor {
             window,
             cx,
         );
+        if shows {
+            self.grip_share = held;
+        }
         let name = (icon, title.clone());
         let head = self.head(part, name, target, (hidden, held), &fold, cx);
         let form = fold.shows().then(|| self.section_form(section, window, cx));
@@ -318,12 +325,12 @@ impl Editor {
                     )
                     // Their middle is the middle of the icon.
                     .child(
-                        ui::plain_icon("dots-six-vertical", cx)
+                        ui::plain_icon("dots-six-vertical-bold", cx)
                             .absolute()
                             .left(px(24.0 - DOTS / 2.0))
                             .top(px((ROW - 1.0 - DOTS) / 2.0))
                             .size(px(DOTS))
-                            .opacity(held),
+                            .opacity((held * 2.0 - 1.0).max(0.0)),
                     )
                     // The grip lies over a part of the head, so a click on it
                     // does what one on the head does.

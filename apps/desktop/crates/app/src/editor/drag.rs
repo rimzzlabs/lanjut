@@ -426,7 +426,7 @@ impl Editor {
             .rounded(px(ui::RADIUS_MD))
             .cursor_grab()
             .child(
-                ui::plain_icon("dots-six-vertical", cx)
+                ui::plain_icon("dots-six-vertical-bold", cx)
                     .size(px(super::content::DOTS))
                     .opacity(0.6)
                     .group_hover(group.clone(), |this| this.opacity(1.0)),
