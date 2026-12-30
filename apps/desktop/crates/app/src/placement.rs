@@ -10,6 +10,10 @@ use gpui::{
 use serde_json::{Map, Value, json};
 
 use crate::copy;
+#[cfg(target_os = "macos")]
+use crate::mac::cloak;
+#[cfg(target_os = "macos")]
+pub use crate::mac::tint;
 
 pub const SETTING: &str = "window";
 const WIDTH: f32 = 1440.0;
@@ -136,6 +140,7 @@ pub fn number(window: &Window) -> Option<isize> {
 }
 
 /// A cloaked window is open and draws, but nobody sees it.
+#[cfg(windows)]
 #[allow(unsafe_code)] // A call to Windows, with the handle of an open window.
 fn cloak(number: isize, on: bool) {
     use windows::Win32::Foundation::HWND;
@@ -150,6 +155,7 @@ fn cloak(number: isize, on: bool) {
 }
 
 /// The color that Windows fills new room with while the window grows.
+#[cfg(windows)]
 #[allow(unsafe_code)] // Calls to Windows, with the handle of an open window.
 pub fn tint(window: &Window, color: Hsla) {
     use windows::Win32::Foundation::{COLORREF, HWND};
@@ -175,6 +181,8 @@ pub fn tint(window: &Window, color: Hsla) {
 /// frames are drawn in the final size.
 pub fn reveal(maximized: bool, window: &mut Window, cx: &App) {
     let Some(number) = number(window) else {
+        #[cfg(target_os = "macos")]
+        crate::mac::come_to_front(maximized, window, cx);
         window.activate_window();
         return;
     };

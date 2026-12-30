@@ -1,6 +1,8 @@
 //! Lanjut for Windows.
 
 #![windows_subsystem = "windows"]
+// Only the smoke test uses some parts, and it runs on Windows only.
+#![cfg_attr(target_os = "macos", allow(dead_code, unused_imports))]
 
 mod after;
 mod asks;
@@ -37,6 +39,8 @@ mod library_empty;
 mod library_view;
 mod limit;
 mod links;
+#[cfg(target_os = "macos")]
+mod mac;
 mod mark;
 mod menu;
 mod motion;
@@ -61,6 +65,7 @@ mod sheet;
 mod shell;
 mod slide;
 mod slider;
+#[cfg_attr(target_os = "macos", path = "smoke_mac.rs")]
 mod smoke;
 mod splash;
 mod swap;
@@ -90,10 +95,17 @@ use crate::rich::{FIELD, Nest, Unnest};
 /// Another folder for the data, for tests.
 const DATA_DIR: &str = "LANJUT_DATA_DIR";
 
+#[cfg(windows)]
+fn usual_data_dir() -> Option<PathBuf> {
+    Some(PathBuf::from(std::env::var_os("APPDATA")?).join("Lanjut"))
+}
+#[cfg(target_os = "macos")]
+use mac::usual_data_dir;
+
 fn data_dir() -> Option<PathBuf> {
     std::env::var_os(DATA_DIR)
         .map(PathBuf::from)
-        .or_else(|| Some(PathBuf::from(std::env::var_os("APPDATA")?).join("Lanjut")))
+        .or_else(usual_data_dir)
 }
 
 fn init(cx: &mut App) {

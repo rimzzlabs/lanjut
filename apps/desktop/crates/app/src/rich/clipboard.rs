@@ -7,9 +7,12 @@ use lanjut_core::rich_edit::RichText;
 use serde_json::Value;
 
 use super::RichField;
+#[cfg(target_os = "macos")]
+use crate::mac::clipboard_html;
 
 /// The HTML that another program put on the clipboard. GPUI gives plain text
 /// only.
+#[cfg(windows)]
 #[allow(unsafe_code)] // Calls to Windows. The lock ends before the clipboard closes.
 fn clipboard_html() -> Option<String> {
     use windows::Win32::Foundation::HGLOBAL;
