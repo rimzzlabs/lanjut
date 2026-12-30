@@ -128,7 +128,7 @@ impl LibraryView {
             .items_center()
             .justify_center()
             .child(fanned_pages())
-            .child(ui::brand(text::empty_title(named.as_deref()), 24.0).mt(px(24.0)))
+            .child(ui::title(text::empty_title(named.as_deref()), 24.0).mt(px(24.0)))
             .child(
                 ui::muted(body, 14.0, cx)
                     .mt(px(8.0))
@@ -210,7 +210,7 @@ impl LibraryView {
         v_flex()
             .pt(px(32.0))
             .gap(px(12.0))
-            .child(ui::brand(text::THANKS, 16.0))
+            .child(ui::title(text::THANKS, 16.0))
             .child(
                 h_flex()
                     .p(px(20.0))

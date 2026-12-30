@@ -46,7 +46,7 @@ impl ApplicationSheet {
                 v_flex()
                     .min_w_0()
                     .gap(px(2.0))
-                    .child(ui::brand(title, 20.0).line_height(px(28.0)).truncate())
+                    .child(ui::title(title, 20.0).line_height(px(28.0)).truncate())
                     .child(ui::muted(body, 14.0, cx).truncate()),
             )
     }

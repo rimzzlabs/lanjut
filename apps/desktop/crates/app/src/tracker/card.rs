@@ -196,7 +196,7 @@ pub fn card<F: Fn(&mut Window, &mut App) + 'static>(
                 .min_w_0()
                 .gap(px(6.0))
                 .child(
-                    ui::brand(application.role.clone(), 20.0)
+                    ui::title(application.role.clone(), 20.0)
                         .line_height(px(25.0))
                         .line_clamp(2),
                 )

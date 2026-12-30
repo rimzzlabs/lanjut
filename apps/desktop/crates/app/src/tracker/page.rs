@@ -226,7 +226,7 @@ fn nothing(cx: &App) -> gpui::Div {
                 .bg(cx.theme().muted)
                 .child(ui::plain_icon("kanban", cx).size(px(24.0))),
         )
-        .child(ui::brand(text::EMPTY, 24.0).mt(px(16.0)))
+        .child(ui::title(text::EMPTY, 24.0).mt(px(16.0)))
         .child(
             ui::muted(text::EMPTY_BODY, 14.0, cx)
                 .mt(px(8.0))

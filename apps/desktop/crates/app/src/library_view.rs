@@ -435,7 +435,7 @@ impl LibraryView {
             .py(px(64.0))
             .gap(px(16.0))
             .items_center()
-            .child(ui::brand(text::NO_MATCH, 18.0))
+            .child(ui::title(text::NO_MATCH, 18.0))
             .child(
                 ui::labeled(
                     "create-query",

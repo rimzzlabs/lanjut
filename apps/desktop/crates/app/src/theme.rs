@@ -14,13 +14,18 @@ pub const FONT: &str = "Inter";
 /// Inter has no Chinese signs. Left alone, Windows takes each sign from another
 /// font, so one word has two weights.
 const CHINESE: &str = "Microsoft YaHei UI";
-/// The face of the wordmark and the titles.
+/// The face of the wordmark.
 pub const BRAND: &str = "Plus Jakarta Sans";
+/// The same letters, closer together, for the titles. GPUI has no letter
+/// spacing (`scripts/build-interface-fonts.py`).
+pub const TITLE: &str = "Lanjut Title";
 /// The faces of the interface that no résumé uses. Inter Medium loads with the
 /// rest of Inter, because the text system keeps the faces that it finds first.
-pub const INTERFACE_FACES: [&[u8]; 2] = [
+pub const INTERFACE_FACES: [&[u8]; 4] = [
     include_bytes!("../assets/fonts/Inter-Medium.ttf"),
     include_bytes!("../assets/fonts/PlusJakartaSans-Bold.ttf"),
+    include_bytes!("../assets/fonts/LanjutTitle-Bold.ttf"),
+    include_bytes!("../assets/fonts/LanjutTitle-ExtraBold.ttf"),
 ];
 /// The key in the settings file.
 pub const SETTING: &str = "theme";

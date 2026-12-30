@@ -309,7 +309,11 @@ impl TemplatesView {
                     .relative()
                     .children(first.then(|| tours::mark(Spot::TemplateList)))
                     .gap(px(4.0))
-                    .child(ui::brand(title, 20.0).line_height(px(28.0)))
+                    .child(
+                        ui::title(title, 20.0)
+                            .font_weight(gpui::FontWeight::EXTRA_BOLD)
+                            .line_height(px(28.0)),
+                    )
                     .child(ui::muted(body, 14.0, cx)),
             )
             .child(

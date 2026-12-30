@@ -235,7 +235,13 @@ impl FeedbackView {
                         .text_center()
                         .gap(px(8.0))
                         .child(icon.mb(px(8.0)))
-                        .child(ui::brand(words.text(title), 18.0))
+                        .child(
+                            div()
+                                .text_size(px(18.0))
+                                .line_height(px(28.0))
+                                .font_weight(gpui::FontWeight::MEDIUM)
+                                .child(words.text(title)),
+                        )
                         .child(ui::hint(words.text(body), cx).max_w(px(440.0)))
                         .when(cut, |this| {
                             this.child(ui::hint(own::CUT, cx).max_w(px(440.0)))

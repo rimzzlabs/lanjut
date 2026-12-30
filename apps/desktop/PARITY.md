@@ -192,10 +192,11 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 
 - In German, the label "Dokumentsprache" of the Styling tab breaks in the middle
   of the word.
-- The dotted rules of Kode and the dashed ones of Ketik look solid in some small
-  pictures of a page.
 - Dialogs: the page behind is not blurred, because the window cannot do it. It is 38 percent
   darker instead of 32. In the dark theme the thin light line at the top of the card is missing.
 - The focus ring can stay on Workspace after a move to Browse Template.
-- Template page: large headings are looser, bullets are smaller, the text column is
-  2 px wider, and the tiles have no page counter.
+- Focus by keyboard: a red button has the blue ring, where the web has a red one. A
+  card that is a choice has the ring of a button, which is a little stronger.
+- Tooltips have no arrow. Fields and selects have no shadow.
+- The page on the screen follows the PDF, as everywhere in the desktop app. So a bullet stands
+  3 px nearer to its text than on the web's screen, and the text column is 2 px wider.

@@ -218,7 +218,7 @@ pub fn menu_row(
         .child(content().w_full().child(icon).child(label))
 }
 
-/// A title in the brand face.
+/// The name of the app and a number, in the brand face.
 pub fn brand(text: impl Into<SharedString>, size: f32) -> Div {
     div()
         .font_family(theme::BRAND)
@@ -226,6 +226,12 @@ pub fn brand(text: impl Into<SharedString>, size: f32) -> Div {
         .text_size(px(size))
         .line_height(relative(1.33))
         .child(text.into())
+}
+
+/// A title in the brand face, as tight as on the web. The heading of a list of
+/// templates is `EXTRA_BOLD`.
+pub fn title(text: impl Into<SharedString>, size: f32) -> Div {
+    brand(text, size).font_family(theme::TITLE)
 }
 
 pub fn muted(text: impl Into<SharedString>, size: f32, cx: &App) -> Div {
