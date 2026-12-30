@@ -70,7 +70,7 @@ impl Editor {
         let editor = cx.entity();
         // It says what is wrong once the person typed, or pressed Enter.
         let tried = Rc::new(Cell::new(false));
-        window.open_dialog(cx, move |dialog, _, cx| {
+        window.open_dialog(cx, move |dialog, window, cx| {
             let (state, editor, id) = (input.clone(), editor.clone(), id.clone());
             let asked = tried.clone();
             let name = input.read(cx).value();
@@ -119,7 +119,7 @@ impl Editor {
                             }
                         }),
                 )
-                .show(cx)
+                .show(window, cx)
         });
     }
 }

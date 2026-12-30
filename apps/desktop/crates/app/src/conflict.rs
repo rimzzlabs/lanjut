@@ -34,7 +34,7 @@ pub fn ask(
     cx: &mut App,
 ) {
     let choices = Rc::new(choices);
-    window.open_dialog(cx, move |dialog, _, cx| {
+    window.open_dialog(cx, move |dialog, window, cx| {
         let (title, body) = match kind {
             Kind::Changed => (text::changed(item), text::CHANGED),
             Kind::Deleted => (text::deleted(item), text::DELETED),
@@ -54,6 +54,6 @@ pub fn ask(
                 },
             ));
         }
-        ask.show(cx)
+        ask.show(window, cx)
     });
 }

@@ -4,6 +4,7 @@ import {
   DialogContent,
   DialogDescription,
   DialogHeader,
+  DialogPanel,
   DialogTitle,
   DialogTrigger,
 } from "@lanjut/ui/components/dialog";
@@ -55,7 +56,9 @@ export function EditorDocumentPaste() {
         </DialogHeader>
         <Suspense
           fallback={
-            <Skeleton className={cn(PASTE_BOX_HEIGHT, "w-full rounded-md")} />
+            <DialogPanel>
+              <Skeleton className={cn(PASTE_BOX_HEIGHT, "w-full rounded-md")} />
+            </DialogPanel>
           }
         >
           <LazyPasteForm onDone={() => setOpen(false)} />

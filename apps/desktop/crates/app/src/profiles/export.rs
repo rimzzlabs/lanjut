@@ -26,11 +26,11 @@ pub fn ask_export(
 ) {
     let library = library.clone();
     let form = cx.new(|_| ExportForm { library, picked });
-    window.open_dialog(cx, move |dialog, _, cx| {
+    window.open_dialog(cx, move |dialog, window, cx| {
         asks::question(dialog, text::EXPORT_TITLE)
             .hint(text::EXPORT_HINT)
             .child(form.clone())
-            .show(cx)
+            .show(window, cx)
     });
 }
 

@@ -13,7 +13,7 @@ use gpui_component::{
 
 use super::Editor;
 use crate::copy::editor as text;
-use crate::grab::{self, End};
+use crate::grab::{self, End, Start};
 use crate::mark::{At, Mark, Shape};
 use crate::tours::{self, steps::Spot};
 use crate::word::Word;
@@ -74,6 +74,7 @@ impl Editor {
         let (moves, ends) = (cx.entity(), cx.entity());
         grab::start(
             CursorStyle::ResizeLeftRight,
+            Start::AtOnce,
             move |at, window, cx| {
                 moves.update(cx, |this, cx| {
                     this.resize(f32::from(at.x) - off, window, cx);

@@ -8,6 +8,7 @@ import {
   ResponsiveDialogContent,
   ResponsiveDialogDescription,
   ResponsiveDialogHeader,
+  ResponsiveDialogPanel,
   ResponsiveDialogTitle,
 } from "../shared/responsive-dialog";
 import { PlatformResumeDownloadForm } from "./platform-resume-download-form";
@@ -53,18 +54,22 @@ export function PlatformResumeActionDownload(
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
 
-        {missing && <p className="text-sm text-destructive">{t("missing")}</p>}
-        {!missing && (
-          <PlatformResumeDownloadForm
-            key={props.resume.title}
-            defaultFileName={props.resume.title}
-            generating={loading || exporting}
-            autoFocusFileName
-            onSubmit={(format, fileName) =>
-              void handleDownload(format, fileName)
-            }
-          />
-        )}
+        <ResponsiveDialogPanel>
+          {missing && (
+            <p className="text-sm text-destructive">{t("missing")}</p>
+          )}
+          {!missing && (
+            <PlatformResumeDownloadForm
+              key={props.resume.title}
+              defaultFileName={props.resume.title}
+              generating={loading || exporting}
+              autoFocusFileName
+              onSubmit={(format, fileName) =>
+                void handleDownload(format, fileName)
+              }
+            />
+          )}
+        </ResponsiveDialogPanel>
       </ResponsiveDialogContent>
     </ResponsiveDialog>
   );

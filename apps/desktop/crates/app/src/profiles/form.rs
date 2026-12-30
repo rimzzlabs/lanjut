@@ -305,7 +305,7 @@ impl ProfileForm {
 
     fn ask_same(&self, name: String, window: &mut Window, cx: &mut Context<Self>) {
         let view = cx.entity();
-        window.open_dialog(cx, move |dialog, _, cx| {
+        window.open_dialog(cx, move |dialog, window, cx| {
             let view = view.clone();
             asks::question(dialog, text::same_title(&name))
                 .hint(text::SAME_CONFIRM)
@@ -324,7 +324,7 @@ impl ProfileForm {
                         },
                     ),
                 )
-                .show(cx)
+                .show(window, cx)
         });
     }
 

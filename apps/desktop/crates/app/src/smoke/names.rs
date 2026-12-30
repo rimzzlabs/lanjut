@@ -22,7 +22,7 @@ fn near(a: f32, b: f32) -> bool {
 }
 
 impl Smoke {
-    fn tab_box(&self, index: usize, cx: &mut AsyncApp) -> Check<Box> {
+    pub(super) fn tab_box(&self, index: usize, cx: &mut AsyncApp) -> Check<Box> {
         let editor = self.editor(cx)?;
         let found = self.update(cx, |_, _, cx| {
             editor.read(cx).tabs.scroll.bounds_for_item(index + 1)
@@ -31,7 +31,7 @@ impl Smoke {
         Ok((found.left().into(), found.size.width.into()))
     }
 
-    fn open_tabs(&self, cx: &mut AsyncApp) -> Check<Vec<OpenTab>> {
+    pub(super) fn open_tabs(&self, cx: &mut AsyncApp) -> Check<Vec<OpenTab>> {
         let editor = self.editor(cx)?;
         self.update(cx, |_, _, cx| editor.read(cx).tabs.open.clone())
     }

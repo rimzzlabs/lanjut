@@ -148,11 +148,19 @@ impl Smoke {
 
     /// A click on the grip of a section opens it, as one on its head does.
     async fn grips(&self, cx: &mut AsyncApp) -> Check {
-        self.point_at(1032.0, 176.0, cx)?;
+        let left = self.act(cx, |editor, window, _| {
+            f32::from(window.viewport_size().width) - editor.panel_width(window)
+        })?;
+        // The second section can move. The far end of its grip lies over the
+        // icon.
+        let (x, y) = (left + 25.0, 230.0);
+        self.point_at(x, y, cx)?;
+        self.rest(cx).await?;
+        self.film("grip", 4, cx).await?;
         self.rest(cx).await?;
         self.picture("grip", cx)?;
         for open in [true, false] {
-            self.tap(1032.0, 176.0, cx)?;
+            self.tap(x, y, cx)?;
             self.rest(cx).await?;
             let is_open = self.act(cx, |editor, _, _| editor.part.is_some())?;
             ensure(is_open == open, "a click on the grip was lost")?;

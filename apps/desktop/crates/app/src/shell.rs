@@ -13,7 +13,7 @@ use lanjut_core::backup::Profile;
 
 use crate::control::Control;
 use crate::copy::{self, shell as text};
-use crate::grab::{self, End};
+use crate::grab::{self, End, Start};
 use crate::mark::{At, Mark, Shape};
 use crate::motion::Side;
 use crate::popup::Popup;
@@ -93,6 +93,7 @@ impl Workspace {
         let (moves, ends) = (cx.entity(), cx.entity());
         grab::start(
             CursorStyle::ResizeLeftRight,
+            Start::AtOnce,
             move |at, window, cx| {
                 moves.update(cx, |this, cx| {
                     this.drag_sidebar(f32::from(at.x) - off, window, cx);

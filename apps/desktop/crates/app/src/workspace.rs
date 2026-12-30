@@ -586,6 +586,7 @@ impl Render for Workspace {
             )
             .children(self.sheet_layer(window, cx))
             .children(self.tour_layer(window, cx))
+            .children(crate::asks::backdrop(window, cx))
             .child(titlebar::layer(window, cx))
             .children(crate::grab::layer(window, cx))
             .child(crate::wheel::catcher())

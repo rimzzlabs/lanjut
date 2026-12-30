@@ -80,7 +80,7 @@ impl Editor {
     pub fn show_leftovers(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let items = self.leftovers().to_vec();
         let editor = cx.weak_entity();
-        window.open_dialog(cx, move |dialog, _, cx| {
+        window.open_dialog(cx, move |dialog, window, cx| {
             let line = cx.theme().border;
             let rows: Vec<_> = items
                 .iter()
@@ -146,7 +146,7 @@ impl Editor {
                         },
                     ),
                 )
-                .show(cx)
+                .show(window, cx)
         });
     }
 }

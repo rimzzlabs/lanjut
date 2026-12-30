@@ -62,13 +62,13 @@ pub fn open(resume: &Resume, window: &mut Window, cx: &mut gpui::App) {
     let title = text::title(&resume.title);
     let form = cx.new(|cx| DownloadForm::new(resume.clone(), window, cx));
     let name = form.read(cx).name.clone();
-    window.open_dialog(cx, move |dialog, _, cx| {
+    window.open_dialog(cx, move |dialog, window, cx| {
         asks::form(dialog, title.clone())
             .w(384.0)
             .hint(text::HINT)
             .on_ok(|_, _, _| false)
             .child(form.clone())
-            .show(cx)
+            .show(window, cx)
     });
     // The dialog has the focus by now, and would give it to its first button.
     name.update(cx, |name, cx| {

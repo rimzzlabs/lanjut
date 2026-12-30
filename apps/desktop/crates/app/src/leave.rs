@@ -65,7 +65,7 @@ fn ask(
         })
     };
     let failed = Rc::new(Cell::new(false));
-    window.open_dialog(cx, move |dialog, _, cx| {
+    window.open_dialog(cx, move |dialog, window, cx| {
         let unsaved = editor.read(cx).unsaved_of(kind, cx);
         let words = text::words(leaving);
         let reason = unsaved.as_ref().map_or_else(
@@ -108,7 +108,7 @@ fn ask(
                 },
             ));
         }
-        ask.show(cx)
+        ask.show(window, cx)
     });
 }
 

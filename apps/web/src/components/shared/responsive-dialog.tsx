@@ -6,6 +6,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
   DialogTitle,
 } from "@lanjut/ui/components/dialog";
 import {
@@ -112,6 +113,15 @@ export function ResponsiveDialogDescription(props: SectionProps) {
   const isMobile = useContext(MobileContext);
   const Description = isMobile ? DrawerDescription : DialogDescription;
   return <Description {...props} />;
+}
+
+/** The body. A dialog scrolls it here, and a drawer scrolls all its content. */
+export function ResponsiveDialogPanel(props: { children?: ReactNode }) {
+  const isMobile = useContext(MobileContext);
+
+  if (isMobile) return props.children;
+
+  return <DialogPanel>{props.children}</DialogPanel>;
 }
 
 export function ResponsiveDialogFooter(props: SectionProps) {

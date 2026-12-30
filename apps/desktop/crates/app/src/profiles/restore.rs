@@ -38,11 +38,11 @@ pub fn ask(
         left_out: Vec::new(),
     });
     let shown = form.clone();
-    window.open_dialog(cx, move |dialog, _, cx| {
+    window.open_dialog(cx, move |dialog, window, cx| {
         asks::question(dialog, title.clone())
             .hint(hint)
             .child(shown.clone())
-            .show(cx)
+            .show(window, cx)
     });
     form
 }

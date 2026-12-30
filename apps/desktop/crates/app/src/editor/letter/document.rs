@@ -58,7 +58,7 @@ fn ask(
     cx: &mut App,
 ) {
     let go = std::rc::Rc::new(go);
-    window.open_dialog(cx, move |dialog, _, cx| {
+    window.open_dialog(cx, move |dialog, window, cx| {
         let go = go.clone();
         asks::question(dialog, copy::placeholders::title(count))
             .hint(copy::placeholders::BODY)
@@ -74,7 +74,7 @@ fn ask(
                     },
                 ),
             )
-            .show(cx)
+            .show(window, cx)
     });
 }
 

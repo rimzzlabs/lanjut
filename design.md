@@ -676,6 +676,29 @@ link, and destructive stay flat. The `--primary-*` mixes are declared on `:root`
 `.light`, and `.dark`, so a `.light` preview inside a dark page mixes its own
 primary.
 
+### Dialogs
+
+`Dialog` and `AlertDialog` share one look, taken from coss UI (`dialog.tsx` and
+`alert-dialog.tsx` in `packages/ui`).
+
+- The overlay is 32% black with a small blur, and fades over 200ms.
+- The popup sits a little above the center of the window: a quarter of the free height
+  is above it. It has `rounded-xl`, a 1px border, and a faint shadow. A dialog is
+  `max-w-md` and an alert dialog is `max-w-lg`, unless the caller sets a width.
+- The header has 24px of padding. The title is `text-xl` bold. The footer is a bar with
+  a top border on `muted` at 72%, and it holds the buttons.
+- Content between the two goes in `DialogPanel` or `AlertDialogPanel`, which sets the
+  padding. The popup is never taller than the window: the panel scrolls, and the header
+  and the footer stay in view. With no panel, the header scrolls. A form around the
+  panel and the footer takes `className="contents"`, or the panel cannot scroll.
+- It opens and closes over 200ms with a fade and a 2% scale. A dialog that opens another
+  one shrinks by 10% and fades out behind it. Reduced motion keeps the fade only.
+- Below `sm` it is a full-width panel at the bottom edge, with square corners, a top
+  border only, and a 16px slide. `ResponsiveDialog` never shows this panel, because it
+  is a drawer below `md`.
+- The command palette opts out of the bottom panel, and its top edge stays at a third of
+  the window.
+
 ### Logo
 
 The mark is a slanted L that holds a sheet of paper with one clipped corner. The gap

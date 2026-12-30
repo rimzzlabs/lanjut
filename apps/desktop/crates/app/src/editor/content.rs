@@ -19,11 +19,12 @@ use crate::fold::{Fold, fold};
 use crate::glow::glow;
 use crate::icons;
 use crate::menu::{self, Menu, Row};
-use crate::settle::places;
+use crate::motion;
+use crate::settle::{Places, places};
 use crate::ui::{self, Look};
 
 /// The height of a closed row, with the line under it.
-const ROW: f32 = 55.0;
+pub(super) const ROW: f32 = 55.0;
 
 const fn icon_of(kind: Option<SectionKind>) -> &'static str {
     match kind {
@@ -214,6 +215,7 @@ impl Editor {
     fn section_item(
         &mut self,
         section: &Section,
+        places: &Places,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
@@ -224,7 +226,7 @@ impl Editor {
         let title = title_of(section);
         let target = kind.map(Target::Section);
         // A row on its way shows its head only.
-        let dragged = self.is_dragged(&section.id, cx);
+        let dragged = self.is_dragged(&section.id);
         let key = SharedString::from(format!("fold-{}", section.id));
         let fold = fold(key, open && !dragged, dragged, window, cx);
         let icon = icon_of(kind);
@@ -269,8 +271,10 @@ impl Editor {
                     .cursor_grab()
                     .active(|this| this.cursor_grabbing())
                     .occlude()
-                    .opacity(0.0)
+                    .opacity(if dragged { 1.0 } else { 0.0 })
                     .group_hover(group.clone(), |this| this.opacity(1.0))
+                    // It covers the row, which then has no pointer over it.
+                    .hover(|this| this.opacity(1.0))
                     .child(
                         glow("dots", cx.theme().foreground.opacity(0.1))
                             .radius(6.0)
@@ -292,20 +296,32 @@ impl Editor {
                 text::REORDER_SECTION,
                 cx,
             );
-            Self::drags(handle, SECTIONS, &section.id, title, cx)
+            Self::drags(handle, SECTIONS, &section.id, places, cx)
         });
-        let item = Self::item(fold, head, form, cx)
+        let up = motion::fade(
+            (gpui::ElementId::from(group.clone()), "up"),
+            dragged,
+            motion::TOUCH,
+            window,
+            cx,
+        );
+        let theme = cx.theme();
+        let ring = theme.foreground.opacity(0.1 * up);
+        Self::item(fold, head, form, cx)
             .id(group.clone())
             .group(group)
             .child(tools)
             .children(grip)
             .child(self.anchor(&section.id))
-            .when(self.is_dragged(&section.id, cx), |this| this.opacity(0.4));
-        if is_movable(section) {
-            Self::makes_room(item, SECTIONS, &section.id, cx)
-        } else {
-            item
-        }
+            // Nothing shows through the row until it is home.
+            .when(dragged || places.is_lifted(&section.id), |this| {
+                this.bg(theme.background)
+                    .rounded(px(ui::RADIUS_MD))
+                    .shadow(vec![
+                        ui::shadow(10.0, 28.0, -10.0, 0.3 * up),
+                        ui::ring(ring),
+                    ])
+            })
     }
 
     pub(super) fn content_tab(
@@ -313,6 +329,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
+        self.carry_on(false, window, cx);
         let open = self.part == Some(Part::Personal);
         let fold = fold("fold-personal", open, false, window, cx);
         let head = self.head(
@@ -332,11 +349,11 @@ impl Editor {
         // A part that opens or closes moves the rows under it already.
         let places = places("section-places", !self.holds_a_row(), window, cx);
         let rows: Vec<_> = self
-            .drawn_order(ids, cx)
+            .drawn_order(ids)
             .iter()
             .filter_map(|id| sections.iter().find(|section| section.id == *id))
             .map(|section| {
-                let row = self.section_item(section, window, cx);
+                let row = self.section_item(section, &places, window, cx);
                 let row = div().w_full().child(row);
                 places.item(section.id.clone(), row, window, cx)
             })
@@ -346,8 +363,9 @@ impl Editor {
             .w_full()
             .child(places.frame(false))
             .child(personal)
-            .children(rows);
-        v_flex().w_full().child(Self::takes_drops(list, cx)).child(
+            .children(rows)
+            .child(places.top());
+        v_flex().w_full().child(list).child(
             div().w_full().p(px(16.0)).child(
                 ui::labeled("add-section", Look::Outline, "plus", text::ADD_SECTION, cx)
                     .w_full()

@@ -53,11 +53,11 @@ pub fn ask_delete(
     });
     let shown = form.clone();
     let count = form.read(cx).gone.len();
-    window.open_dialog(cx, move |dialog, _, cx| {
+    window.open_dialog(cx, move |dialog, window, cx| {
         asks::question(dialog, title.clone())
             .hint(text::delete_lost(count))
             .child(shown.clone())
-            .show(cx)
+            .show(window, cx)
     });
     Some(form)
 }

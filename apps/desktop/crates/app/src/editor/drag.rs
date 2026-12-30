@@ -1,49 +1,46 @@
-//! Rows that a person drags to another place. The others make room at once,
-//! and the résumé changes when the row lands.
+//! Rows that a person drags to another place. The row itself moves, and never
+//! out of its list. The others make room at once, and the résumé changes when
+//! the row lands.
 
 use gpui::{
-    AppContext as _, Context, Div, DragMoveEvent, InteractiveElement, IntoElement, KeyDownEvent,
-    ParentElement as _, Render, SharedString, Stateful, StatefulInteractiveElement as _,
-    Styled as _, Window, div, px,
+    Context, CursorStyle, Div, InteractiveElement, KeyDownEvent, MouseButton, ParentElement as _,
+    Pixels, Point, SharedString, Stateful, StatefulInteractiveElement as _, Styled as _, Window,
+    div, point, px,
 };
-use gpui_component::ActiveTheme as _;
 use lanjut_core::sections;
 
 use super::entries::Place;
+use super::reorder::{self, RowView, Span};
 use super::{Editor, EditorEvent};
 use crate::copy::editor as text;
+use crate::grab::{self, End, Start};
+use crate::moving::{self, Clock};
+use crate::settle::Places;
+use crate::ui;
 use crate::word::Word;
-use crate::{theme, ui};
 
 /// The list of the sections, and the one of the tabs. Every other list has the
 /// id of its section.
 pub const SECTIONS: &str = "sections";
 pub const TABS: &str = "tabs";
 
-/// A row on its way, and what shows at the pointer.
-#[derive(Clone)]
-pub struct Row {
+/// The height of a section that is on its way: it shows its head only.
+const HEAD: f32 = super::content::ROW;
+
+/// A row that the pointer holds.
+pub(super) struct Pull {
     list: String,
     id: String,
-    label: SharedString,
-}
-
-impl Render for Row {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .px(px(12.0))
-            .py(px(8.0))
-            .max_w(px(240.0))
-            .truncate()
-            .rounded(px(ui::RADIUS_MD))
-            .bg(theme::card(cx))
-            .border_1()
-            .border_color(cx.theme().border)
-            .shadow(vec![ui::shadow(4.0, 12.0, -2.0, 0.15)])
-            .text_size(px(14.0))
-            .text_color(cx.theme().foreground)
-            .child(self.label.clone())
-    }
+    places: Places,
+    /// Where the pointer took it, from the start of the list.
+    from: Point<Pixels>,
+    /// Where the pointer is in the window.
+    at: Point<Pixels>,
+    /// The places of the rows before the move, in their order.
+    spots: Vec<(String, Span)>,
+    clock: Clock,
+    /// The part of the list that shows moves by itself at its ends.
+    scrolled: f32,
 }
 
 /// The ids after `dragged` lands in the place of `over`.
@@ -57,20 +54,20 @@ fn landed(mut ids: Vec<String>, dragged: &str, over: &str) -> Vec<String> {
 }
 
 impl Editor {
-    fn is_moving(&self, cx: &Context<Self>) -> bool {
-        self.carried || cx.has_active_drag()
+    const fn is_moving(&self) -> bool {
+        self.carried || self.pull.is_some()
     }
 
     /// The order to draw a list in while one of its rows is on its way.
-    pub(super) fn drawn_order(&self, ids: Vec<String>, cx: &Context<Self>) -> Vec<String> {
+    pub(super) fn drawn_order(&self, ids: Vec<String>) -> Vec<String> {
         match &self.drop {
-            Some((dragged, over)) if self.is_moving(cx) => landed(ids, dragged, over),
+            Some((dragged, over)) if self.is_moving() => landed(ids, dragged, over),
             _ => ids,
         }
     }
 
-    pub(super) fn is_dragged(&self, id: &str, cx: &Context<Self>) -> bool {
-        self.is_moving(cx) && self.drop.as_ref().is_some_and(|(dragged, _)| dragged == id)
+    pub(super) fn is_dragged(&self, id: &str) -> bool {
+        self.is_moving() && self.drop.as_ref().is_some_and(|(dragged, _)| dragged == id)
     }
 
     /// Lets a handle, or a whole row, start the move of a row.
@@ -78,53 +75,207 @@ impl Editor {
         handle: Stateful<Div>,
         list: &str,
         id: &str,
-        label: impl Into<SharedString>,
+        places: &Places,
         cx: &Context<Self>,
     ) -> Stateful<Div> {
-        let row = Row {
-            list: list.into(),
-            id: id.into(),
-            label: label.into(),
+        let (list, id, places) = (list.to_owned(), id.to_owned(), places.clone());
+        handle.on_mouse_down(
+            MouseButton::Left,
+            cx.listener(move |_, _, window, cx| {
+                let (list, id, places) = (list.clone(), id.clone(), places.clone());
+                let from = window.mouse_position();
+                let starts = if list == TABS {
+                    Start::Sideways(5.0)
+                } else {
+                    Start::Anywhere(8.0)
+                };
+                let (moves, ends) = (cx.entity(), cx.entity());
+                let begun = std::cell::Cell::new(false);
+                grab::start(
+                    CursorStyle::ClosedHand,
+                    starts,
+                    move |at, _, cx| {
+                        moves.update(cx, |this, cx| {
+                            if !begun.replace(true) {
+                                this.take(&list, &id, &places, from);
+                            }
+                            this.pull_to(at);
+                            cx.notify();
+                        });
+                    },
+                    move |how, window, cx| {
+                        ends.update(cx, |this, cx| this.end_pull(how, window, cx));
+                    },
+                    window,
+                    cx,
+                );
+            }),
+        )
+    }
+
+    fn take(&mut self, list: &str, id: &str, places: &Places, from: Point<Pixels>) {
+        let ids = if list == TABS {
+            self.tabs.open.iter().map(|tab| tab.id.clone()).collect()
+        } else {
+            self.movable(list)
         };
-        let editor = cx.entity();
-        handle.on_drag(row, move |row, _, _, cx| {
-            editor.update(cx, |this, _| {
-                this.carried = false;
-                this.drop = Some((row.id.clone(), row.id.clone()));
-            });
-            cx.new(|_| row.clone())
-        })
+        let mut spots: Vec<_> = places
+            .spots()
+            .into_iter()
+            .filter(|spot| ids.iter().any(|id| *id == spot.key.as_ref()))
+            .map(|spot| {
+                let span = if list == TABS {
+                    (spot.at.left(), spot.at.right())
+                } else {
+                    (spot.at.top(), spot.at.bottom())
+                };
+                (
+                    spot.key.to_string(),
+                    Span::new(span.0.into(), span.1.into()),
+                )
+            })
+            .collect();
+        spots.sort_by(|a, b| a.1.start.total_cmp(&b.1.start));
+        if list == SECTIONS {
+            reorder::fold(&mut spots, id, HEAD);
+        }
+        self.let_go();
+        places.hold(id);
+        self.drop = Some((id.to_owned(), id.to_owned()));
+        self.pull = Some(Pull {
+            list: list.to_owned(),
+            id: id.to_owned(),
+            places: places.clone(),
+            from: places.inside(from),
+            at: from,
+            spots,
+            clock: Clock::default(),
+            scrolled: 0.0,
+        });
     }
 
-    /// Takes note when a dragged row of the same list is over this one.
-    pub(super) fn makes_room<E: InteractiveElement>(
-        row: E,
-        list: &str,
-        id: &str,
-        cx: &Context<Self>,
-    ) -> E {
-        let (list, id) = (list.to_owned(), id.to_owned());
-        row.on_drag_move(cx.listener(move |this, event: &DragMoveEvent<Row>, _, cx| {
-            if !event.bounds.contains(&event.event.position) {
-                return;
-            }
-            let row = event.drag(cx);
-            if row.list != list || row.id == id {
-                return;
-            }
-            let next = Some((row.id.clone(), id.clone()));
-            if this.drop != next {
-                this.drop = next;
-                cx.notify();
-            }
-        }))
+    fn pull_to(&mut self, at: Point<Pixels>) {
+        if let Some(pull) = &mut self.pull {
+            pull.at = at;
+        }
+        self.stay_under();
     }
 
-    /// Ends the move when the row lands anywhere in its list.
-    pub(super) fn takes_drops<E: InteractiveElement>(list: E, cx: &Context<Self>) -> E {
-        list.on_drop(cx.listener(|this, row: &Row, window, cx| {
-            this.land(&row.list, &row.id, window, cx);
-        }))
+    /// Brings the row to the pointer, as far as its list goes, and finds the
+    /// place that it takes.
+    fn stay_under(&mut self) {
+        let Some(pull) = &self.pull else {
+            return;
+        };
+        let Some((_, own)) = pull.spots.iter().find(|(id, _)| *id == pull.id) else {
+            return;
+        };
+        let way = pull.places.inside(pull.at) - pull.from;
+        let is_tab = pull.list == TABS;
+        let by = if is_tab {
+            let scroll = &self.tabs.scroll;
+            let view = f32::from(scroll.bounds().size.width);
+            let more = f32::from(scroll.max_offset().x);
+            let row = RowView {
+                view,
+                row: view + if self.tabs.scrolls() { more } else { 0.0 },
+                scrolled: -f32::from(scroll.offset().x),
+            };
+            let start = pull.places.inside(scroll.bounds().origin).x.into();
+            reorder::keep_in_row(way.x.into(), *own, start, row)
+        } else {
+            reorder::keep_in_list(way.y.into(), *own, &pull.spots)
+        };
+        let now = Span::new(own.start + by, own.end + by);
+        let over = reorder::under_drag(&pull.spots, &pull.id, now);
+        pull.places.pull(if is_tab {
+            point(px(by), px(0.0))
+        } else {
+            point(px(0.0), px(by))
+        });
+        self.drop = over.map(|over| (pull.id.clone(), over));
+    }
+
+    /// The list goes on by itself while the pointer is at one of its ends. Each
+    /// frame of a list calls it.
+    pub(super) fn carry_on(&mut self, is_tabs: bool, window: &Window, cx: &Context<Self>) {
+        let Some(pull) = &mut self.pull else {
+            return;
+        };
+        if (pull.list == TABS) != is_tabs {
+            return;
+        }
+        let gone = is_tabs && !self.tabs.open.iter().any(|tab| tab.id == pull.id);
+        if gone {
+            return self.let_go();
+        }
+        let passed = pull
+            .clock
+            .tick(cx.background_executor().now())
+            .as_secs_f32();
+        let (now, before) = (passed, std::mem::replace(&mut pull.scrolled, passed));
+        let at = pull.at;
+        let (scroll, zone, fast) = if is_tabs {
+            (&self.tabs.scroll, 0.15, 400.0)
+        } else {
+            (&self.panel_scroll, 0.2, 900.0)
+        };
+        let view = scroll.bounds();
+        let (at, start, end) = if is_tabs {
+            (at.x, view.left(), view.right())
+        } else {
+            (at.y, view.top(), view.bottom())
+        };
+        let speed = reorder::pace(at.into(), Span::new(start.into(), end.into()), zone);
+        if speed == 0.0 || (is_tabs && !self.tabs.scrolls()) {
+            return;
+        }
+        let old = scroll.offset();
+        let step = px(-speed * fast * (now - before));
+        let most = scroll.max_offset();
+        let next = if is_tabs {
+            point((old.x + step).clamp(-most.x, px(0.0)), old.y)
+        } else {
+            point(old.x, (old.y + step).clamp(-most.y, px(0.0)))
+        };
+        let ends = if is_tabs {
+            (old.x <= -most.x && speed > 0.0) || (old.x >= px(0.0) && speed < 0.0)
+        } else {
+            (old.y <= -most.y && speed > 0.0) || (old.y >= px(0.0) && speed < 0.0)
+        };
+        if !ends {
+            scroll.set_offset(next);
+            moving::ask_frame(window);
+        }
+        self.stay_under();
+    }
+
+    /// How far the pointer brought a row, for the smoke test.
+    pub(crate) fn pulled(&self) -> Option<(f32, f32)> {
+        let by = self.pull.as_ref()?.places.pulled()?;
+        Some((by.x.into(), by.y.into()))
+    }
+
+    pub(crate) fn row_middle(&self, id: &str) -> Option<f32> {
+        let middle = self.entry_places.as_ref()?.middle(id)?;
+        Some(middle.y.into())
+    }
+
+    pub(crate) fn pulled_id(&self) -> Option<String> {
+        self.pull.as_ref().map(|pull| pull.id.clone())
+    }
+
+    fn end_pull(&mut self, how: End, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(pull) = self.pull.take() else {
+            return;
+        };
+        pull.places.let_go();
+        if how == End::Released {
+            self.land(&pull.list, &pull.id, window, cx);
+        } else {
+            self.drop = None;
+            cx.notify();
+        }
     }
 
     /// Puts the row `id` where it is over now.
@@ -212,6 +363,9 @@ impl Editor {
     pub(super) fn let_go(&mut self) {
         self.carried = false;
         self.drop = None;
+        if let Some(pull) = self.pull.take() {
+            pull.places.let_go();
+        }
     }
 
     /// Lets go of a row that the keyboard holds, and moves nothing.
@@ -243,11 +397,7 @@ impl Editor {
     }
 
     /// The grip of a row, as a 24px square.
-    pub(super) fn grip(
-        place: Place<'_>,
-        label: impl Into<SharedString>,
-        cx: &Context<Self>,
-    ) -> Stateful<Div> {
+    pub(super) fn grip(place: Place<'_>, places: &Places, cx: &Context<Self>) -> Stateful<Div> {
         let (list, id) = (place.section, place.entry);
         let handle = div()
             .id(SharedString::from(format!("grip-{id}")))
@@ -260,7 +410,7 @@ impl Editor {
             .cursor_grab()
             .child(ui::quiet_icon("dots-six-vertical", cx));
         let handle = Self::takes_keys(handle, list, id, text::reorder(place.kind), cx);
-        Self::drags(handle, list, id, label, cx)
+        Self::drags(handle, list, id, places, cx)
     }
 }
 

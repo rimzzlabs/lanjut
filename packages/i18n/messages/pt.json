@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Um visual todo novo",
-            "description": "O Lanjut tem uma nova cor azul, um novo logotipo e uma nova página inicial, que carrega mais rápido e rola com fluidez, até no celular. As páginas se movem com mais suavidade enquanto você trabalha. A página inicial também mostra como o Lanjut se compara aos criadores pagos típicos. As listas de idiomas ficaram mais curtas: mostram alguns, e os outros estão a um toque."
+            "description": "O Lanjut tem uma nova cor azul, um novo logotipo e uma nova página inicial, que carrega mais rápido e rola com fluidez, até no celular. As páginas se movem com mais suavidade enquanto você trabalha. A página inicial também mostra como o Lanjut se compara aos criadores pagos típicos. As listas de idiomas ficaram mais curtas: mostram alguns, e os outros estão a um toque. As caixas de diálogo têm títulos mais claros e, nas longas, os botões continuam à vista enquanto você rola."
           },
           {
             "title": "Modelos para a sua área",
@@ -253,7 +253,7 @@
           },
           {
             "title": "Correções",
-            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. No modo código, o texto em negrito ou itálico logo antes de um caractere chinês agora é lido de volta em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela."
+            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. Se você edita o currículo como texto no Modo desenvolvedor, as palavras em negrito ou itálico logo antes de um caractere chinês agora continuam em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela."
           }
         ],
         "1_8_4": [
@@ -283,7 +283,7 @@
         "1_8_0": [
           {
             "title": "Trabalhe com seu assistente de IA",
-            "description": "No app para desktop, abra Ajustes, depois Assistente de IA, e ative Trabalhar com um assistente de IA. Depois conecte o assistente que você já usa: Claude Code, Codex, Cursor, LM Studio, Claude Desktop ou outro. Peça a ele para encurtar seus tópicos, adaptar seu resumo a uma vaga, trocar o modelo ou criar um perfil novo, e seu currículo muda na tela. Cada mudança em um currículo é um passo de desfazer, e ele pergunta antes de excluir um currículo ou salvar um arquivo. Ele fica desligado até você ativar, e o Lanjut não envia nada para um servidor próprio."
+            "description": "No app para desktop, abra Ajustes, depois Assistente de IA, e ative Trabalhar com um assistente de IA. Depois conecte o assistente que você já usa: Claude Code, Codex, Cursor, LM Studio, Claude Desktop ou outro. Peça a ele para encurtar seus tópicos, adaptar seu resumo a uma vaga, trocar o modelo ou criar um perfil novo, e seu currículo muda na tela. Você desfaz cada mudança com um só passo, e o assistente pergunta antes de excluir um currículo ou salvar um arquivo. Ele fica desligado até você ativar, e o Lanjut não envia nada para um servidor próprio."
           },
           {
             "title": "Lanjut em francês",
@@ -403,7 +403,7 @@
         "0_26_0": [
           {
             "title": "Modo desenvolvedor: seu currículo como texto",
-            "description": "Ative o Modo desenvolvedor em Preferências, e o editor ganha um seletor Formulário e Código. Código mostra seu currículo em Markdown, YAML ou JSON, sozinho ou ao lado da página, e a página acompanha o texto enquanto você digita. O Lanjut não aplica um texto com erro, então seu currículo continua como estava. O Modo desenvolvedor fica desligado até você ativar."
+            "description": "O Modo desenvolvedor é para quem prefere editar o currículo como texto em vez de usar um formulário. Ative em Preferências, e o editor deixa você alternar entre Formulário e Código. Código mostra seu currículo em Markdown, YAML ou JSON, sozinho ou ao lado da página, e a página muda enquanto você digita. Se o texto tiver um erro, o Lanjut não o usa, então seu currículo continua como estava. O Modo desenvolvedor fica desligado até você ativar."
           }
         ],
         "0_25_0": [
@@ -555,15 +555,15 @@
           },
           {
             "title": "Uma aba Documento mais clara",
-            "description": "A aba Documento agora se divide em Baixar, Backup e Importar. Cada formato de download diz quando usá-lo, e um backup em JSON ou YAML pode ser copiado ou baixado em um só lugar."
+            "description": "A aba Documento agora se divide em Baixar, Backup e Importar. Cada formato de download diz quando usá-lo, e você pode copiar ou baixar um backup do currículo em um só lugar."
           },
           {
             "title": "Formulários que usam um painel mais largo",
             "description": "Arraste o painel de edição para alargá-lo e os campos de cada seção ficam lado a lado, em duas colunas."
           },
           {
-            "title": "Cole JSON ou YAML",
-            "description": "Cole na aba Documento um currículo que você copiou como JSON ou YAML. O texto aparece colorido, e qualquer erro surge antes de você importar."
+            "title": "Cole um backup",
+            "description": "Copiou um backup do seu currículo? Cole na aba Documento para trazer o currículo de volta. O texto aparece colorido, e qualquer erro surge antes de você importar."
           },
           {
             "title": "Faça backup de um perfil",
@@ -633,7 +633,7 @@
         "0_14_0": [
           {
             "title": "Adicione uma foto ao cabeçalho",
-            "description": "Agora você pode pôr uma foto no currículo. Ela é opcional e vem desligada. Adicione em Informações pessoais e escolha o tamanho, o arredondamento dos cantos e a posição. A foto vai junto nas exportações em PDF e Word, e o texto do currículo continua totalmente legível para os leitores automáticos."
+            "description": "Agora você pode pôr uma foto no currículo. Ela é opcional e vem desligada. Adicione em Informações pessoais e escolha o tamanho, o arredondamento dos cantos e a posição. A foto vai junto nas exportações em PDF e Word, e o texto do currículo continua totalmente legível para o software de recrutamento."
           },
           {
             "title": "Um visual novo",
@@ -685,11 +685,11 @@
         "0_10_0": [
           {
             "title": "Feedback sem conta no GitHub",
-            "description": "Relate um bug ou peça um recurso direto do app. Nós criamos a issue no GitHub para você, com o nome que você informar, protegida por uma verificação rápida."
+            "description": "Relate um bug ou peça um recurso direto do app. Nós publicamos no GitHub para você, com o nome que você informar, depois de uma verificação rápida de que você é uma pessoa."
           },
           {
-            "title": "Exportação e importação em JSON e YAML",
-            "description": "Copie ou baixe seu currículo em JSON ou YAML e importe qualquer um dos dois de volta, sem perdas. O texto formatado viaja como Markdown simples."
+            "title": "Faça backup do currículo e traga-o de volta",
+            "description": "Copie seu currículo ou baixe-o como arquivo de backup e importe-o de novo sem perder nada. Negrito, itálico, links e listas também voltam."
           },
           {
             "title": "Oculte seções",
@@ -705,11 +705,11 @@
           },
           {
             "title": "Escolha sua fonte",
-            "description": "Escolha entre quinze fontes seguras para currículos, agrupadas em sem serifa, com serifa e monoespaçadas, e o documento inteiro as segue na prévia e no PDF. Cada modelo mantém sua fonte padrão até você escolher, e a prévia agora usa exatamente os mesmos arquivos de fonte que o PDF incorpora."
+            "description": "Escolha entre quinze fontes seguras para currículos, agrupadas em sem serifa, com serifa e monoespaçadas, e o documento inteiro as segue na prévia e no PDF. Cada modelo mantém sua fonte padrão até você escolher, e a prévia agora usa exatamente as mesmas fontes que o PDF."
           },
           {
             "title": "Altura da linha e espaço entre letras",
-            "description": "Mais dois controles na aba Documento, que partem dos valores reais de cada modelo: aperte ou afrouxe a altura da linha e o espaço entre letras em qualquer direção, ambos limitados à faixa em que o texto do PDF ainda é extraído sem problemas, então seu estilo nunca prejudica a leitura pelo ATS."
+            "description": "Mais dois controles na aba Documento, que partem dos valores de cada modelo. Aperte ou afrouxe a altura da linha e o espaço entre letras. Os dois ficam na faixa em que o software de recrutamento ainda consegue ler o texto do seu PDF."
           },
           {
             "title": "Controles de tamanho da fonte",
@@ -803,7 +803,7 @@
           },
           {
             "title": "Idioma por currículo",
-            "description": "Escolha inglês ou indonésio para cada documento, e os títulos das seções e as datas das exportações em PDF, DOCX e TXT seguem essa escolha."
+            "description": "Escolha inglês ou indonésio para cada documento, e os títulos das seções e as datas das exportações em PDF, Word e texto simples seguem essa escolha."
           },
           {
             "title": "Reordene habilidades e idiomas",
@@ -845,7 +845,7 @@
           },
           {
             "title": "Atualizações do app mais seguras",
-            "description": "Uma cópia de backup fica no seu dispositivo antes de qualquer mudança no formato dos dados, e um currículo que o app ainda não consegue ler recebe um aviso em vez de sumir."
+            "description": "Uma cópia de backup fica no seu dispositivo antes que uma atualização mude a forma como seus currículos são salvos, e um currículo que o app ainda não consegue ler recebe um aviso em vez de sumir."
           },
           {
             "title": "Tour guiado",
@@ -857,7 +857,7 @@
           },
           {
             "title": "Relate bugs e pedidos",
-            "description": "Relate um bug ou peça um recurso pela barra lateral. Nós preenchemos a issue no GitHub para você."
+            "description": "Relate um bug ou peça um recurso pela barra lateral. Nós preenchemos o relato no GitHub para você, pronto para enviar."
           },
           {
             "title": "Gavetas no celular",
@@ -891,7 +891,7 @@
         "0_2_0": [
           {
             "title": "Exporte seu currículo",
-            "description": "Salve seu currículo em PDF, DOCX ou texto simples."
+            "description": "Salve seu currículo em PDF, Word ou texto simples."
           },
           {
             "title": "Texto formatado na prévia",
@@ -2251,7 +2251,7 @@
       },
       "companyIcons": {
         "title": "Ícones de empresas nas candidaturas.",
-        "body": "Quando você adiciona o site de uma empresa a uma candidatura, seu navegador carrega o ícone desse site a partir do endereço da própria empresa, então a empresa pode ver a requisição. O app para desktop não o carrega e mostra a primeira letra no lugar."
+        "body": "Quando você adiciona o site de uma empresa a uma candidatura, seu navegador carrega o ícone desse site a partir do endereço da própria empresa, então a empresa pode ver a requisição."
       },
       "donations": {
         "title": "Doações.",
