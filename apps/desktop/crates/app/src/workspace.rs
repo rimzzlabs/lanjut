@@ -114,6 +114,7 @@ pub struct Workspace {
     /// The items whose lock this window has asked for.
     pub(crate) held: Vec<(EditKind, String)>,
     pub(crate) changes: Changes,
+    pub(crate) tours: crate::tours::Tours,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -198,6 +199,7 @@ impl Workspace {
             locks,
             held: Vec::new(),
             changes,
+            tours: crate::tours::Tours::new(&settings, cx),
             _subscriptions: subscriptions,
         }
     }
@@ -518,6 +520,7 @@ impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         crate::after::run(window, cx);
         crate::file_drag::wake(window, cx);
+        self.follow_tours(window, cx);
         if self.page != Page::Feedback && self.waiting_sheet.is_some() {
             cx.defer_in(window, Self::bring_sheet_back);
         }
@@ -590,5 +593,6 @@ impl Render for Workspace {
             .child(self.settings_layer(window, cx))
             .children(self.narrow_layer(window, cx))
             .children(self.sheet_layer(window, cx))
+            .children(self.tour_layer(window, cx))
     }
 }

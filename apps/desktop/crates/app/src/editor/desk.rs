@@ -12,6 +12,7 @@ use super::Editor;
 use crate::copy::{self, editor as text};
 use crate::menu::{self, Menu, Row};
 use crate::popup::Popup;
+use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::{icons, theme};
 
@@ -213,6 +214,7 @@ impl Editor {
             .w_full()
             .pt(px(8.0))
             .bg(cx.theme().muted)
+            .child(tours::mark(Spot::Preview))
             .child(
                 self.preview
                     .clone()
@@ -226,8 +228,13 @@ impl Editor {
                     .right(px(16.0))
                     .gap(px(8.0))
                     .child(div().flex_1())
-                    .child(self.bar(cx).flex_none())
-                    .child(h_flex().flex_1().justify_end().children(edit)),
+                    .child(tours::marked(Spot::Readiness, self.bar(cx)).flex_none())
+                    .child(
+                        h_flex()
+                            .flex_1()
+                            .justify_end()
+                            .children(edit.map(|button| tours::marked(Spot::Edit, button))),
+                    ),
             )
     }
 }

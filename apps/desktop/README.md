@@ -28,12 +28,11 @@ never with the text of a résumé. It is not released yet: there is no signed bu
   offers "Edit here".
 - Profiles with their backup, and the job tracker with its keyword match.
 - A light and a dark theme.
+- Guided tours of the library, the templates, and the editor.
 - The seven languages of the web app, for the interface and for each résumé on its own. The first
   start takes the first language of Windows that the app has. The words come from
   `packages/i18n/messages` at build time. Texts that only this app has are in English, such as the
   answers after a feedback report was sent.
-
-Not here yet: the tours.
 
 ## Build and run
 

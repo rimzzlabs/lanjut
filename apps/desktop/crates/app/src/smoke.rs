@@ -24,6 +24,7 @@ mod profiles;
 mod reach;
 mod run;
 mod speed;
+mod tours;
 mod tracker;
 mod unsaved;
 mod window;
@@ -173,6 +174,7 @@ impl Smoke {
         self.prepare(cx).await?;
         match part {
             locks::SECOND => return self.second(cx).await,
+            tours::PART => return self.guided(cx).await,
             first::PART => return self.first_start(cx).await,
             page_locks::SECOND => return self.page_second(cx).await,
             _ => {}

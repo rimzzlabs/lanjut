@@ -25,6 +25,7 @@ use lanjut_core::scene::Scene;
 use crate::copy::templates as text;
 use crate::drawer::Layer;
 use crate::library::LibraryView;
+use crate::tours::{self, steps::Spot};
 use crate::{faces, page, tile, ui};
 
 /// Below this window width the web app shows three columns.
@@ -208,11 +209,19 @@ impl TemplatesView {
         }));
     }
 
+    pub fn scroll_to_top(&self, cx: &mut Context<Self>) {
+        self.gallery_scroll.scroll_to_top_of_item(0);
+        cx.notify();
+    }
+
     fn section(&self, field: Field, columns: u16, cx: &mut Context<Self>) -> impl IntoElement {
         let (title, body) = text::field(field);
+        let first = field == Field::ALL[0];
         let tiles: Vec<_> = presets::of_field(field)
-            .map(|preset| {
+            .enumerate()
+            .map(|(index, preset)| {
                 let scene = self.tiles.get(&(None, preset.id())).cloned();
+                let is_first = first && index == 0;
                 tile::tile(
                     gpui::SharedString::from(preset.id()),
                     text::preset_name(&preset),
@@ -224,12 +233,16 @@ impl TemplatesView {
                 .tab_index(0)
                 .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
                 .on_click(cx.listener(move |this, _, _, cx| this.pick(Some(preset), cx)))
+                .relative()
+                .children(is_first.then(|| tours::mark(Spot::TemplateTry)))
             })
             .collect();
         v_flex()
             .gap(px(20.0))
             .child(
                 v_flex()
+                    .relative()
+                    .children(first.then(|| tours::mark(Spot::TemplateList)))
                     .gap(px(4.0))
                     .child(ui::brand(title, 20.0).line_height(px(28.0)))
                     .child(ui::muted(body, 14.0, cx)),

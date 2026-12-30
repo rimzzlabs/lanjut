@@ -25,6 +25,7 @@ use crate::copy::library as text;
 use crate::library::{Card, LibraryEvent, LibraryView, shown_title};
 use crate::menu::{self, Menu, Row};
 use crate::sheet::sheet;
+use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::{icons, problems, when};
@@ -110,10 +111,11 @@ impl LibraryView {
                 ),
             )))
             .child(self.view_menu(cx))
-            .child(
+            .child(tours::marked(
+                Spot::Create,
                 ui::labeled("new", Look::Primary, "plus", text::NEW, cx)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Create(None)))),
-            )
+            ))
     }
 
     fn menu(&self, resume: &Rc<Resume>, cx: &mut Context<Self>) -> impl IntoElement + use<> {

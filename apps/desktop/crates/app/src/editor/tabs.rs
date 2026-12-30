@@ -19,6 +19,7 @@ use super::{Editor, EditorEvent, SaveState};
 use crate::copy::editor::tabs as text;
 use crate::menu::{self, ContextMenu, Row};
 use crate::popup::Popup;
+use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::{copy, icons, limit, theme, when};
@@ -502,6 +503,8 @@ impl Editor {
             .children(tabs);
         h_flex()
             .w_full()
+            .relative()
+            .child(tours::mark(Spot::Tabs))
             .h(px(40.0))
             .flex_none()
             .items_end()

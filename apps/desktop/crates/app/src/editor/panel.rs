@@ -13,6 +13,7 @@ use gpui_component::{
 
 use super::Editor;
 use crate::copy::editor as text;
+use crate::tours::{self, steps::Spot};
 use crate::ui;
 use crate::word::Word;
 
@@ -188,7 +189,7 @@ impl Editor {
             .w(px(self.panel_width(window) - 1.0))
             .h_full()
             .bg(cx.theme().background)
-            .child(self.tab_list(cx))
+            .child(tours::marked(Spot::PanelTabs, self.tab_list(cx)))
             .children(self.leftovers_bar(cx))
             .child(
                 div()
@@ -203,7 +204,8 @@ impl Editor {
                             .track_scroll(&self.panel_scroll)
                             .child(body),
                     )
-                    .scrollbar(&self.panel_scroll, ScrollbarAxis::Vertical),
+                    .scrollbar(&self.panel_scroll, ScrollbarAxis::Vertical)
+                    .child(tours::mark(Spot::Panel)),
             )
     }
 }

@@ -8,6 +8,7 @@ use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, v_flex};
 
 use crate::copy::library as text;
 use crate::library::{LibraryEvent, LibraryView};
+use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word::Key;
 use crate::{links, theme};
@@ -180,7 +181,8 @@ impl LibraryView {
     fn ways_to_start(cx: &mut Context<Self>) -> gpui::Div {
         h_flex()
             .gap(px(8.0))
-            .child(
+            .child(tours::marked(
+                Spot::Create,
                 ui::labeled(
                     "start-sample",
                     Look::Primary,
@@ -190,7 +192,7 @@ impl LibraryView {
                 )
                 .h(px(40.0))
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Create(None)))),
-            )
+            ))
             .child(
                 ui::labeled(
                     "browse-templates",

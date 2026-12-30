@@ -22,6 +22,7 @@ use crate::motion::Side;
 use crate::popup::Popup;
 use crate::profiles::Mode;
 use crate::theme::{self, Choice};
+use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::workspace::{Page, Sheet, Workspace};
@@ -107,6 +108,19 @@ impl Workspace {
             .on_click(cx.listener(act))
     }
 
+    /// Starts the tour of the page again.
+    fn replay_item(&self, window: &Window, cx: &mut Context<Self>) -> Button {
+        let item = self.nav_item(
+            "nav-tour",
+            "compass",
+            Word::Own(tours::words::replay()),
+            false,
+            |this, _, window, cx| this.replay_tour(window, cx),
+            cx,
+        );
+        ui::enabled(item, self.tour_here(window, cx).is_some())
+    }
+
     fn nav_group(&self, label: Word, cx: &App) -> gpui::Div {
         v_flex().p(px(8.0)).gap(px(4.0)).when(!self.folded, |this| {
             this.child(
@@ -175,6 +189,7 @@ impl Workspace {
                 |this, _, window, cx| this.show_guide(window, cx),
                 cx,
             ))
+            .child(tours::marked(Spot::Replay, self.replay_item(window, cx)))
             .child(self.nav_item(
                 "nav-feedback",
                 "chat-circle-text",
@@ -195,7 +210,7 @@ impl Workspace {
                     .min_h_0()
                     .pt(px(8.0))
                     .gap(px(8.0))
-                    .child(pages)
+                    .child(tours::marked(Spot::Nav, pages))
                     .child(other),
             )
             .child(div().p(px(8.0)).child(self.settings(cx)))

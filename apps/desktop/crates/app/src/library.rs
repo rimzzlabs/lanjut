@@ -143,6 +143,11 @@ impl LibraryView {
         &self.library
     }
 
+    pub fn scroll_to_top(&self, cx: &mut Context<Self>) {
+        self.scroll.scroll_to_top_of_item(0);
+        cx.notify();
+    }
+
     pub fn set_room(&mut self, room: f32) {
         self.room = room;
     }
