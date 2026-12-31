@@ -4,6 +4,7 @@
 //! theme.
 
 mod cards;
+mod code_line;
 mod rest;
 mod typed;
 
@@ -33,6 +34,9 @@ impl Smoke {
         }
         if part.starts_with(rest::PICTURES) {
             return self.rest_looks(part, cx).await;
+        }
+        if part.starts_with(code_line::PICTURES) {
+            return self.line_looks(part, cx).await;
         }
         if part.starts_with(typed::PICTURES) {
             return self.typed_looks(part, cx).await;
