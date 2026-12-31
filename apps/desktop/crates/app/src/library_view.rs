@@ -36,7 +36,7 @@ use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::{icons, motion, moving, problems, when};
-use card_facts::{LINE, ROW_GAP};
+use card_facts::{LINE, MARK_GAP, ROW_GAP, mark_goes_below};
 use library_grid::{BESIDE_ROW, BESIDE_TEXT, GAP, MENU};
 
 pub fn padding(room: f32) -> f32 {
@@ -197,7 +197,14 @@ impl LibraryView {
             }))
     }
 
-    fn name_line(&self, resume: &Arc<Resume>, latest: bool, cx: &mut Context<Self>) -> Div {
+    /// `below`: the mark of the last edit has a line of its own.
+    fn name_line(
+        &self,
+        resume: &Arc<Resume>,
+        latest: bool,
+        below: bool,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let id = resume.id.clone();
         let title = shown_title(resume).to_owned();
         let name = ui::button(SharedString::from(format!("name-{id}")), Look::Link, cx)
@@ -217,6 +224,14 @@ impl LibraryView {
                 cx.stop_propagation();
                 cx.emit(LibraryEvent::Open(id.clone()));
             }));
+        if latest && below {
+            let name = h_flex().min_w_0().child(name);
+            return v_flex()
+                .min_w_0()
+                .gap(px(MARK_GAP))
+                .child(name)
+                .child(latest_mark(cx));
+        }
         h_flex()
             .min_w_0()
             .gap(px(8.0))
@@ -255,6 +270,7 @@ impl LibraryView {
     ) -> impl IntoElement + use<> {
         let card = self.card(resume, cx);
         let room = self.card_width().1 - BESIDE_TEXT;
+        let below = mark_goes_below(room);
         let item = v_flex()
             .min_w_0()
             .h_full()
@@ -269,7 +285,7 @@ impl LibraryView {
                             .flex_1()
                             .min_w_0()
                             .gap(px(4.0))
-                            .child(self.name_line(resume, latest, cx))
+                            .child(self.name_line(resume, latest, below, cx))
                             .child(self.facts(resume, room, window, cx))
                             .child(ready_line(card.ready, cx)),
                     )
@@ -305,7 +321,7 @@ impl LibraryView {
                     .flex_1()
                     .min_w_0()
                     .gap(px(4.0))
-                    .child(self.name_line(resume, latest, cx))
+                    .child(self.name_line(resume, latest, false, cx))
                     .child(self.facts(resume, room, window, cx)),
             )
             .child(

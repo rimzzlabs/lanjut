@@ -18,14 +18,24 @@ const HOLD: char = '\u{a0}';
 pub const LINE: f32 = 16.0;
 /// The name, the readiness, and the two gaps around the line.
 const BESIDE: f32 = 20.0 + 4.0 + 4.0 + 16.0;
+/// Under this width of the text, the mark of the last edit takes a line of its
+/// own under the name. The text of a row in the list is always wider.
+const NARROW: f32 = 224.0;
+pub const MARK_GAP: f32 = 2.0;
 /// The gap between two rows of the grid.
 pub const ROW_GAP: f32 = 40.0;
 
 pub type Lines = Rc<[SharedString]>;
 
-/// How high everything under the page of a card is.
-fn height(lines: usize) -> f32 {
-    LINE.mul_add(lines.max(1) as f32, BESIDE)
+pub fn mark_goes_below(room: f32) -> bool {
+    room < NARROW
+}
+
+/// How high everything under the page of a card is. `below`: the mark of the
+/// last edit is under the name.
+fn height(lines: usize, below: bool) -> f32 {
+    let mark = if below { MARK_GAP + LINE } else { 0.0 };
+    LINE.mul_add(lines.max(1) as f32, BESIDE) + mark
 }
 
 /// Breaks a text at its spaces. What no-break spaces hold together goes to the
@@ -135,6 +145,7 @@ impl CardFacts {
     pub fn rows(
         &mut self,
         found: &[Arc<Resume>],
+        latest: Option<&str>,
         grid: &Grid,
         window: &Window,
         text: impl Fn(&Resume) -> String,
@@ -142,12 +153,16 @@ impl CardFacts {
         self.fit(grid.column);
         let mut top = 0.0;
         let row = |cards: &[Arc<Resume>]| {
-            let near = top + grid.page + height(1) + ROW_GAP > grid.from && top < grid.to;
-            let lines = cards.iter().map(|card| match self.known.get(&card.id) {
-                Some(known) if !near => known.lines.len(),
-                _ => self.lines(&card.id, text(card), grid.column, window).len(),
+            let near = top + grid.page + height(1, false) + ROW_GAP > grid.from && top < grid.to;
+            let heights = cards.iter().map(|card| {
+                let lines = match self.known.get(&card.id) {
+                    Some(known) if !near => known.lines.len(),
+                    _ => self.lines(&card.id, text(card), grid.column, window).len(),
+                };
+                let is_latest = latest == Some(card.id.as_str());
+                height(lines, is_latest && mark_goes_below(grid.column))
             });
-            let height = grid.page + height(lines.max().unwrap_or(1));
+            let height = grid.page + heights.fold(0.0, f32::max);
             let row = Row { top, height, near };
             top += height + ROW_GAP;
             row
@@ -242,8 +257,16 @@ mod tests {
 
     #[test]
     fn one_line_keeps_the_height_that_a_card_had() {
-        assert_eq!(height(1), 60.0);
-        assert_eq!(height(2), 76.0);
+        assert_eq!(height(1, false), 60.0);
+        assert_eq!(height(2, false), 76.0);
+    }
+
+    #[test]
+    fn the_mark_of_the_last_edit_goes_below_the_name_in_a_narrow_card() {
+        assert!(mark_goes_below(223.0));
+        assert!(!mark_goes_below(224.0));
+        assert_eq!(height(1, true), 78.0);
+        assert_eq!(height(2, true), 94.0);
     }
 
     #[test]

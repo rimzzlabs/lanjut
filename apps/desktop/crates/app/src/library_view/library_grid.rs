@@ -56,8 +56,11 @@ impl LibraryView {
             from: top - view,
             to: top + view * 2.0,
         };
+        let latest = self.resumes().first().map(|resume| resume.id.clone());
         let mut facts = self.facts.borrow_mut();
-        let rows = facts.rows(found, &grid, window, |resume| self.facts_of(resume));
+        let rows = facts.rows(found, latest.as_deref(), &grid, window, |resume| {
+            self.facts_of(resume)
+        });
         (count, rows)
     }
 
