@@ -88,6 +88,9 @@ The layout gives a list of marks for each page (`scene.rs`). The preview and the
 marks, so they cannot differ. For the edits on the page, the layout also tells the place in the
 document of each printed line (`spot.rs`). That adds no mark.
 
+No test copies to the clipboard of the person. `scripts/own-clipboard.ps1` runs the one test that
+copies for real, in a window station with a clipboard of its own.
+
 ## Keep it in step with the web app
 
 `crates/core` mirrors `packages/resume/src`. After a change there, write the fixtures again from the

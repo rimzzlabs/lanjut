@@ -1,7 +1,7 @@
 //! Copy, cut, and paste in a rich text field, and what typing makes of the
 //! text: lists, bold, italic, and links.
 
-use gpui::{ClipboardItem, Context, Window};
+use gpui::{App, ClipboardItem, Context, Window};
 use lanjut_core::addresses::address;
 use lanjut_core::rich_edit::RichText;
 use serde_json::Value;
@@ -9,6 +9,12 @@ use serde_json::Value;
 use super::RichField;
 #[cfg(target_os = "macos")]
 use crate::mac::clipboard_html;
+
+// The Mac does not put it on its clipboard yet.
+#[cfg_attr(not(windows), allow(dead_code))]
+mod html;
+#[cfg(windows)]
+mod windows_html;
 
 /// The HTML that another program put on the clipboard. GPUI gives plain text
 /// only.
@@ -50,15 +56,24 @@ fn clipboard_html() -> Option<String> {
     }
 }
 
+/// A copy holds the plain text, the document for a paste in this app, and the
+/// HTML for other programs.
+fn write(part: &RichText, cx: &App) {
+    let doc = part.to_doc(None);
+    let text = part.text().to_owned();
+    let item = ClipboardItem::new_string_with_metadata(text, doc.to_string());
+    cx.write_to_clipboard(item);
+    // Without the HTML, the plain text is there.
+    #[cfg(windows)]
+    windows_html::add(&html::of_doc(&doc), part.text());
+}
+
 impl RichField {
     pub(super) fn copy(&self, cx: &mut Context<Self>) {
         if self.selection.is_empty() {
             return;
         }
-        let part = self.text.slice(self.selection.clone());
-        let doc = part.to_doc(None).to_string();
-        let text = part.text().to_owned();
-        cx.write_to_clipboard(ClipboardItem::new_string_with_metadata(text, doc));
+        write(&self.text.slice(self.selection.clone()), cx);
     }
 
     pub(super) fn select_all(&mut self, window: &Window, cx: &mut Context<Self>) {
@@ -163,5 +178,48 @@ impl RichField {
         self.next_style = None;
         self.changed(window, cx);
         true
+    }
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+
+    const HTML: &str = "<p>Led <strong>four <em>teams</em></strong> &amp; 五 👩 at <a \
+                        href=\"https://a.example/?a=1&amp;b=2\">A</a></p><ul><li>One<ol \
+                        start=\"3\"><li>Two</li></ol></li></ul><p>End</p>";
+
+    /// The clipboard belongs to the person who works on this computer, so this
+    /// runs only in a window station of its own: `scripts/own-clipboard.ps1`.
+    #[test]
+    #[ignore = "scripts/own-clipboard.ps1 runs it with a clipboard of its own"]
+    fn a_copy_takes_its_format_to_other_programs() {
+        let Ok(last) = std::env::var("LANJUT_OWN_CLIPBOARD") else {
+            return;
+        };
+        gpui_platform::application().run(move |cx| {
+            let part = RichText::from_html(HTML).expect("a text");
+            write(&part, cx);
+            let item = cx.read_from_clipboard().expect("a copy");
+            assert_eq!(item.text().as_deref(), Some(part.text()));
+            let doc = item
+                .metadata()
+                .map(|doc| serde_json::from_str::<Value>(doc));
+            let doc = doc.expect("the document").expect("a document");
+            assert_eq!(RichText::from_doc(Some(&doc)), part);
+            let html = clipboard_html().expect("the HTML");
+            assert_eq!(RichText::from_html(&html), Some(part.clone()));
+
+            // The copy of another program came in between.
+            cx.write_to_clipboard(ClipboardItem::new_string("Words only".into()));
+            assert!(clipboard_html().is_none(), "plain text has HTML");
+            assert!(!windows_html::add("<p>One</p>", "One"));
+            assert!(clipboard_html().is_none(), "HTML went to another text");
+            if last == "copy" {
+                write(&part, cx);
+            }
+            println!("the last one was {last}");
+            cx.quit();
+        });
     }
 }
