@@ -21,6 +21,9 @@ const ROUND: f32 = 1.0;
 /// Between `NARROWEST` and the width that shows the forms beside the page.
 const NARROW: i32 = 1016;
 
+/// The filter of the tracker goes by its widest choice.
+const STAGES: &str = "tracker.stages.";
+
 /// Each word of a button that is not on a screen below, with its icon.
 const WORDS: [(&str, &str); 45] = [
     ("editor.saveStatus.failed", "warning"),
@@ -215,12 +218,7 @@ impl Smoke {
     pub(super) async fn bar_widths(&self, cx: &mut AsyncApp) -> Check {
         for (key, ..) in short::all() {
             let on_board = WORDS.iter().any(|(known, _)| *known == key);
-            let on_screen = [
-                "platform.sidebar.",
-                "tracker.stages.",
-                "editor.code.mode",
-                "feedback.",
-            ];
+            let on_screen = ["platform.sidebar.", STAGES, "editor.code.mode", "feedback."];
             let on_screen = on_screen.iter().any(|start| key.starts_with(start));
             let on_screen = on_screen
                 || [
@@ -316,6 +314,11 @@ impl Smoke {
             ("feedback.next", bar::ICON, 14.0),
             ("feedback.send", bar::ICON, 14.0),
             ("feedback.openGitHub", bar::ICON, 14.0),
+            ("tracker.stages.saved", 40.0, 14.0),
+            ("tracker.stages.applied", 40.0, 14.0),
+            ("tracker.stages.interview", 40.0, 14.0),
+            ("tracker.stages.offer", 40.0, 14.0),
+            ("tracker.stages.rejected", 40.0, 14.0),
         ];
         let words: Vec<_> = board.chain(others).collect();
         let mut cut = Vec::new();
@@ -323,7 +326,10 @@ impl Smoke {
             set_language(language);
             for &(key, beside, size) in &words {
                 let values: [Value; 3] = [("name", &"Ketat"), ("title", &"Mine"), ("count", &2)];
-                let says = Says::fill(key, &values);
+                let mut says = Says::fill(key, &values);
+                if key.starts_with(STAGES) {
+                    says = says.among(Stage::ALL.map(tracker::stage));
+                }
                 let is_cut = self.update(cx, |_, window, _| says.room(beside, size, window).1)?;
                 if is_cut {
                     cut.push(format!("{language} {key}: {}", says.shown));

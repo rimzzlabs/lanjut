@@ -91,9 +91,7 @@ const SHORT: &[(&str, &[(&str, &str)])] = &[
         "platform.templates.applyTo",
         &[("fr", "Pour {title}"), ("de", "Für {title}")],
     ),
-    ("tracker.stages.saved", &[("fr", "Gardée")]),
-    ("tracker.stages.interview", &[("id", "Interview")]),
-    ("tracker.stages.rejected", &[("es", "Rechazo")]),
+    ("tracker.stages.interview", &[("id", "Interviu")]),
     (
         "tracker.newApplication",
         &[("fr", "Candidature"), ("es", "Candidatura")],
@@ -270,7 +268,7 @@ pub fn all() -> impl Iterator<Item = (&'static str, &'static str, &'static str)>
 mod tests {
     use std::collections::HashSet;
 
-    use lanjut_core::words::LANGUAGES;
+    use lanjut_core::words::{LANGUAGES, Value, fill_message};
 
     use super::*;
 
@@ -280,7 +278,9 @@ mod tests {
         for (key, language, word) in all() {
             assert!(seen.insert((key, language)), "{key} is there twice");
             assert!(LANGUAGES[1..].contains(&language), "{language}");
-            let web = super::super::web(language, key, &[("count", &2)]);
+            let values: [Value; 3] = [("name", &"Ketat"), ("title", &"Mine"), ("count", &2)];
+            let web = super::super::web(language, key, &values);
+            let word = fill_message(language, word, &values);
             assert!(!web.is_empty() && web != key, "no {key}");
             assert!(word.chars().count() < web.chars().count(), "{word}: {web}");
         }
