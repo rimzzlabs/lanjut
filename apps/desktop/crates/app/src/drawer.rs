@@ -272,6 +272,8 @@ pub fn from_right(
     let (beside, escape) = (close.clone(), close);
     let panel = v_flex()
         .size_full()
+        .border_l_1()
+        .border_color(cx.theme().border)
         .bg(theme::card(cx))
         .shadow(vec![ui::shadow(10.0, 24.0, -4.0, 0.2)])
         .on_key_down(move |event: &KeyDownEvent, window, cx| {

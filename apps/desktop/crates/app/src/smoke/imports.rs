@@ -188,12 +188,34 @@ impl Smoke {
         .ok_or_else(|| "the create sheet did not open".into())
     }
 
+    /// The second step of the create sheet before a file is there.
+    async fn content_steps(&self, cx: &mut AsyncApp) -> Check {
+        for (start, name) in [
+            (Start::Sample, "sheet-content"),
+            (Start::Import, "sheet-content-import"),
+        ] {
+            self.overlay(name, cx, |workspace, window, cx| {
+                workspace.create(start, None, None, window, cx);
+            })
+            .await?;
+            let sheet = self.create_sheet(cx)?;
+            self.update(cx, |_, window, cx| {
+                crate::toast::check::clear(window, cx);
+                sheet.update(cx, |sheet, cx| sheet.go(true, cx));
+            })?;
+            self.draw_both(name, cx).await?;
+            self.shut(cx)?;
+        }
+        Ok(())
+    }
+
     async fn pdf_in_sheet(&self, path: &Path, cx: &mut AsyncApp) -> Check {
         let count = |cx: &mut AsyncApp| {
             self.update(cx, |workspace, _, cx| {
                 workspace.read(cx).library.read(cx).resumes().len()
             })
         };
+        self.content_steps(cx).await?;
         let before = count(cx)?;
         let wrong = self.folder.join("broken.pdf");
         std::fs::write(&wrong, "no pdf").map_err(text)?;
@@ -217,13 +239,13 @@ impl Smoke {
                 ensure(count(cx)? == before, "a closed sheet made a résumé")?;
                 continue;
             }
-            self.draw("sheet-import-wrong", cx).await?;
+            self.draw_both("sheet-import-wrong", cx).await?;
             let made = self.update(cx, |_, _, cx| sheet.read(cx).resume().is_some())?;
             ensure(!made, "a broken PDF gave a résumé")?;
             self.update(cx, |_, _, cx| {
                 sheet.update(cx, |sheet, cx| sheet.read(path, cx));
             })?;
-            self.draw("sheet-import-read", cx).await?;
+            self.draw_both("sheet-import-read", cx).await?;
             self.update(cx, |_, _, cx| {
                 sheet.update(cx, |sheet, cx| sheet.submit(cx));
             })?;

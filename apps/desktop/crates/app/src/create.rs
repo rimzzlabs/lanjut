@@ -20,7 +20,7 @@ use gpui_component::{
 use lanjut_core::backup::Profile;
 use lanjut_core::edit::apply_profile;
 use lanjut_core::import::Imported;
-use lanjut_core::layout::{PAGE_WIDTH, pages_on_screen, thumbnail};
+use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH, pages_on_screen, thumbnail};
 use lanjut_core::model::{Resume, sample};
 use lanjut_core::presets::{Preset, field_sample};
 use lanjut_core::scene::Scene;
@@ -29,10 +29,10 @@ use lanjut_core::templates::Template;
 use crate::copy::{self, create as text};
 use crate::dashes::dashes;
 use crate::drawer::{LG, Layer, is_below};
-use crate::flight::{self, Place, Skin};
+use crate::preview;
 use crate::ui::{self, Look};
 use crate::word::Word;
-use crate::{faces, files, icons, import_box, page, theme, tile};
+use crate::{faces, files, icons, import_box, theme, tile};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Start {
@@ -427,29 +427,14 @@ impl CreateSheet {
     }
 
     fn preview(&self, cx: &App) -> Div {
-        let sheets = self.pages.iter().enumerate().map(|(index, scene)| {
-            let skin = Skin {
-                radius: 3.0,
-                border: None,
-                shadows: ui::paper_shadows(),
-            };
-            let first = index == 0;
-            let spot = first.then(|| flight::spot(Place::Draft, skin));
-            let picture = first.then(|| flight::picture(scene.clone()));
-            div()
-                .relative()
-                .w_full()
-                .child(ui::paper(page::page(scene.clone(), cx)))
-                .children(spot)
-                .children(picture)
-        });
         let waiting = v_flex()
             .w_full()
-            .h(px(480.0))
+            .aspect_ratio(PAGE_WIDTH / PAGE_HEIGHT)
             .items_center()
             .justify_center()
             .gap(px(12.0))
             .rounded(px(4.0))
+            .bg(cx.theme().background.opacity(0.6))
             .relative()
             .child(dashes(4.0, 1.0, cx.theme().border))
             .child(
@@ -475,6 +460,7 @@ impl CreateSheet {
                             div()
                                 .flex_none()
                                 .text_size(px(14.0))
+                                .line_height(px(20.0))
                                 .font_weight(FontWeight::MEDIUM)
                                 .child(self.template.name()),
                         )
@@ -489,17 +475,15 @@ impl CreateSheet {
                 div().flex_1().min_h_0().child(
                     div()
                         .size_full()
-                        .child(
-                            div().px(px(32.0)).pb(px(32.0)).child(
-                                v_flex()
-                                    .w_full()
-                                    .max_w(px(PAGE_WIDTH))
-                                    .mx_auto()
-                                    .gap(px(24.0))
-                                    .children(sheets)
-                                    .when(self.pages.is_empty(), |this| this.child(waiting)),
+                        .child(div().px(px(32.0)).pb(px(32.0)).child(
+                            v_flex().w_full().max_w(px(PAGE_WIDTH)).mx_auto().child(
+                                if self.pages.is_empty() {
+                                    waiting
+                                } else {
+                                    preview::draft_sheets(&self.pages, cx)
+                                },
                             ),
-                        )
+                        ))
                         .overflow_y_scrollbar(),
                 ),
             )
@@ -530,14 +514,17 @@ impl CreateSheet {
         let (back, next) = if self.on_content {
             (
                 ui::labeled("back", Look::Outline, "caret-left", text::BACK, cx)
+                    .pl(px(10.0))
                     .on_click(cx.listener(|this, _, _, cx| this.go(false, cx))),
                 ui::labeled("submit", Look::Primary, "plus", text::CREATE, cx)
+                    .pl(px(10.0))
                     .disabled(self.resume().is_none())
                     .on_click(cx.listener(|this, _, _, cx| this.submit(cx))),
             )
         } else {
             (
                 ui::labeled("back", Look::Outline, "x", text::CANCEL, cx)
+                    .pl(px(10.0))
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(CreateEvent::Cancelled))),
                 ui::button("submit", Look::Primary, cx)
                     .accessibility_label(text::NEXT)

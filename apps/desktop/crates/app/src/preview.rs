@@ -350,6 +350,21 @@ pub fn sheets(pages: &[Arc<Scene>], cx: &App) -> Div {
     sheets_under(pages, None, 1.0, Place::Sheet, Vec::new(), None, cx)
 }
 
+/// The pages of a résumé that is not made yet. The first one goes to the desk
+/// with it, so its picture is ready before.
+pub fn draft_sheets(pages: &[Arc<Scene>], cx: &App) -> Div {
+    let place = |index| {
+        if index == 0 {
+            Place::Draft
+        } else {
+            Place::Sheet(index)
+        }
+    };
+    let picture = pages.first().cloned().map(flight::picture);
+    let layers = vec![picture.map(IntoElement::into_any_element)];
+    sheets_under(pages, None, 1.0, place, layers, None, cx)
+}
+
 /// The same with something over each page, and with a share of the ink.
 fn sheets_under(
     pages: &[Arc<Scene>],

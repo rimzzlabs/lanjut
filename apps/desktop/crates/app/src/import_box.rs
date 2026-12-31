@@ -21,7 +21,7 @@ pub fn drop_zone(narrow: bool, browse: Click, cx: &App) -> impl IntoElement + us
         .steady()
         .over(cx.theme().muted.opacity(0.4))
         .w_full()
-        .h(px(if narrow { 146.0 } else { 140.0 }))
+        .h(px(if narrow { 146.0 } else { 126.0 }))
         .rounded(px(ui::RADIUS_XL))
         .accessibility_label(text::DROP)
         .child(
@@ -94,7 +94,7 @@ pub fn file(name: String, is_reading: bool, remove: Click, cx: &App) -> impl Int
 pub fn disclaimer(report: Click, cx: &App) -> impl IntoElement + use<> {
     let words = text::DISCLAIMER
         .split(' ')
-        .map(|word| ui::muted(format!("{word}\u{a0}"), 12.0, cx).line_height(px(18.0)));
+        .map(|word| ui::muted(format!("{word}\u{a0}"), 12.0, cx).line_height(px(16.0)));
     h_flex()
         .w_full()
         .items_start()
@@ -108,10 +108,16 @@ pub fn disclaimer(report: Click, cx: &App) -> impl IntoElement + use<> {
         .child(
             div().flex_1().min_w_0().child(
                 h_flex().flex_wrap().children(words).child(
-                    ui::plain("report-import", Look::Link, text::REPORT, cx)
+                    ui::button("report-import", Look::Link, cx)
                         .px(px(0.0))
-                        .h(px(18.0))
-                        .text_size(px(12.0))
+                        .h(px(20.0))
+                        .accessibility_label(text::REPORT)
+                        .child(
+                            div()
+                                .text_size(px(12.0))
+                                .line_height(px(20.0))
+                                .child(text::REPORT),
+                        )
                         .on_click(report),
                 ),
             ),
