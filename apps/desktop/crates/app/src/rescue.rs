@@ -28,35 +28,47 @@ impl Document {
     }
 }
 
-struct Unsaved {
+pub struct Unsaved {
     root: PathBuf,
     document: Document,
     revision: Option<u64>,
 }
 
+impl Unsaved {
+    pub fn resume(store: &Store, session: &Session) -> Self {
+        Self {
+            root: store.root().to_owned(),
+            document: Document::Resume(session.shared()),
+            revision: session.revision(),
+        }
+    }
+
+    pub fn letter(store: &Store, session: &LetterSession) -> Self {
+        Self {
+            root: store.root().to_owned(),
+            document: Document::Letter(session.shared()),
+            revision: session.revision(),
+        }
+    }
+}
+
 /// The open résumé, and its open letter.
 static UNSAVED: Mutex<Vec<Unsaved>> = Mutex::new(Vec::new());
 
-fn keep(store: &Store, document: Document, revision: Option<u64>) {
+fn keep(work: Unsaved) {
     if let Ok(mut unsaved) = UNSAVED.lock() {
-        unsaved.retain(|one| one.document.id() != document.id());
-        unsaved.push(Unsaved {
-            root: store.root().to_owned(),
-            document,
-            revision,
-        });
+        unsaved.retain(|one| one.document.id() != work.document.id());
+        unsaved.push(work);
     }
 }
 
 /// Keeps what waits for its save.
 pub fn remember(store: &Store, session: &Session) {
-    let document = Document::Resume(session.shared());
-    keep(store, document, session.revision());
+    keep(Unsaved::resume(store, session));
 }
 
 pub fn remember_letter(store: &Store, session: &LetterSession) {
-    let document = Document::Letter(session.shared());
-    keep(store, document, session.revision());
+    keep(Unsaved::letter(store, session));
 }
 
 /// The changes of the document are saved, or the person dropped them.
@@ -67,7 +79,7 @@ pub fn forget(id: &str) {
 }
 
 /// A write that fails has nobody left to tell.
-fn write(unsaved: &Unsaved) {
+pub fn write(unsaved: &Unsaved) {
     let Ok(store) = Store::open(&unsaved.root) else {
         return;
     };
@@ -99,14 +111,17 @@ fn save() {
     if unsaved.is_empty() {
         return;
     }
+    in_time(move || unsaved.iter().for_each(write));
+}
+
+/// Does the work away from the window. Gives whether it ended in 2 seconds.
+pub fn in_time(work: impl FnOnce() + Send + 'static) -> bool {
     let (done, wait) = mpsc::channel();
     std::thread::spawn(move || {
-        for one in &unsaved {
-            write(one);
-        }
+        work();
         done.send(())
     });
-    wait.recv_timeout(Duration::from_secs(2)).ok();
+    wait.recv_timeout(Duration::from_secs(2)).is_ok()
 }
 
 #[cfg(test)]

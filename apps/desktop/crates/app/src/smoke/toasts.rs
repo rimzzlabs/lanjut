@@ -20,6 +20,22 @@ fn same(is: gpui::Pixels, wanted: f32, room: f32) -> bool {
     (f32::from(is) - wanted).abs() < 0.01 + room
 }
 
+/// What Windows says of a pointer that moves in a window.
+const MOVES: u32 = 0x0200;
+/// What it says of one that left. GPUI tells of it only as a hover that ends.
+const LEAVES: u32 = 0x02A3;
+
+/// Sends the window a message about the pointer, as Windows does. Call it
+/// outside an update, because GPUI hears of it at once.
+#[allow(unsafe_code)] // A call to Windows, with the handle of an open window.
+fn tell(number: isize, message: u32, x: i32, y: i32) {
+    use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::SendMessageW;
+    let place = LPARAM(((y << 16) | x) as isize);
+    let handle = HWND(number as *mut _);
+    unsafe { SendMessageW(handle, message, Some(WPARAM(0)), Some(place)) };
+}
+
 impl Smoke {
     fn toasts(&self, cx: &mut AsyncApp) -> Check<Vec<Seen>> {
         self.update(cx, |_, window, cx| seen(window, cx))
@@ -64,6 +80,7 @@ impl Smoke {
         self.three(cx).await?;
         self.swiped(cx).await?;
         self.time_is_over(cx).await?;
+        self.out_of_the_window(cx).await?;
         self.by_keyboard(cx).await?;
         self.kinds(cx).await?;
         self.without_motion(cx).await
@@ -217,6 +234,38 @@ impl Smoke {
         ensure(self.toasts(cx)?.is_empty(), "its time never ends")?;
         self.film("toast-out", 16, cx).await?;
         self.still(cx).await
+    }
+
+    /// The pointer goes from a toast straight out of the window, where it moves
+    /// no more.
+    async fn out_of_the_window(&self, cx: &mut AsyncApp) -> Check {
+        self.point(ELSEWHERE.0, ELSEWHERE.1, cx).await?;
+        for text in ["One.", "Two.", "Three."] {
+            let short = Some(Duration::from_millis(1500));
+            self.toast(toast::success(text).timeout(short), cx)?;
+        }
+        self.still(cx).await?;
+        let number = self.update(cx, |_, window, _| window::window_number(window))??;
+        let scale = self.update(cx, |_, window, _| window.scale_factor())?;
+        let is_spread = |cx: &mut AsyncApp| {
+            self.update(cx, |_, window, cx| {
+                window.draw(cx).clear(cx);
+                let all = seen(window, cx);
+                all.len() == 3 && all.iter().all(|one| one.is_open)
+            })
+        };
+        // It comes back once. The real pointer is not here, so Windows can
+        // say at any wait that it left, and nothing waits in between.
+        for round in 0..2 {
+            let x = LOWEST.0.mul_add(scale, round as f32) as i32;
+            tell(number, MOVES, x, (LOWEST.1 * scale) as i32);
+            ensure(is_spread(cx)?, "the pointer did not spread them")?;
+            tell(number, LEAVES, 0, 0);
+            ensure(!is_spread(cx)?, "they wait for a pointer that left")?;
+        }
+        self.wait(1700, cx).await?;
+        ensure(self.toasts(cx)?.is_empty(), "their time stands still")?;
+        self.point(ELSEWHERE.0, ELSEWHERE.1, cx).await
     }
 
     async fn by_keyboard(&self, cx: &mut AsyncApp) -> Check {

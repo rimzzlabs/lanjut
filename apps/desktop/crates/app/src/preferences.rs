@@ -11,6 +11,7 @@ use crate::copy::{language, preferences as text, size};
 use crate::drawer::aside;
 use crate::editor::code::{Developer, words};
 use crate::motion;
+use crate::scale;
 use crate::theme::{self, Choice};
 use crate::ui::{self, Look};
 use crate::workspace::Workspace;
@@ -145,13 +146,16 @@ pub fn view(
                 .child(workspace.language_select("preferences-language", None, 36.0, cx)),
         )
         .child(ui::separator(cx))
-        .child(
-            h_flex()
-                .gap(px(16.0))
-                .child(heading(size::LABEL, size::HINT, cx).flex_1().min_w_0())
-                .child(workspace.size_field(cx)),
-        )
-        .child(ui::separator(cx))
+        .when(scale::CAN_RESIZE, |this| {
+            this.child(
+                h_flex()
+                    .debug_selector(|| "preferences-size-row".into())
+                    .gap(px(16.0))
+                    .child(heading(size::LABEL, size::HINT, cx).flex_1().min_w_0())
+                    .child(workspace.size_field(cx)),
+            )
+            .child(ui::separator(cx))
+        })
         .child(
             h_flex()
                 .gap(px(16.0))

@@ -161,6 +161,8 @@ struct Toaster {
     pull: Option<Pull>,
     /// The pointer is not in the window.
     is_away: bool,
+    /// The system had the pointer in the window at its last move.
+    was_in: bool,
     /// The time runs also while nobody can see the window.
     unseen: bool,
     spread: bool,
@@ -182,6 +184,13 @@ struct Kept {
 
 impl Global for Kept {}
 
+/// Whether the system has the pointer in the window. On Windows, GPUI sends no
+/// `MouseExitEvent` for a pointer that leaves, and only ends this hover. The
+/// other systems send the event, and there this call can mean something else.
+fn has_pointer(window: &Window) -> bool {
+    !cfg!(target_os = "windows") || window.is_window_hovered()
+}
+
 fn toaster(cx: &mut App) -> Entity<Toaster> {
     if let Some(shown) = cx.try_global::<Shown>() {
         return shown.0.clone();
@@ -192,6 +201,7 @@ fn toaster(cx: &mut App) -> Entity<Toaster> {
         before: None,
         pull: None,
         is_away: true,
+        was_in: false,
         unseen: false,
         spread: false,
         floor: Moving::new(EDGE, PAPER, 0.1),
@@ -327,7 +337,8 @@ impl Toaster {
     }
 
     fn is_over(&self, window: &Window) -> bool {
-        !self.is_away && self.region(window).contains(&window.mouse_position())
+        let has_left = self.is_away || (self.was_in && !has_pointer(window));
+        !has_left && self.region(window).contains(&window.mouse_position())
     }
 
     fn press(&mut self, key: u64, at: Point<Pixels>, cx: &Context<Self>) {
@@ -344,6 +355,7 @@ impl Toaster {
 
     fn moved(&mut self, at: Point<Pixels>, window: &Window, cx: &mut Context<Self>) {
         self.is_away = false;
+        self.was_in = has_pointer(window);
         if let Some(pull) = &self.pull {
             let way = at - pull.from;
             let (x, y) = pulled(way.x.into(), way.y.into());

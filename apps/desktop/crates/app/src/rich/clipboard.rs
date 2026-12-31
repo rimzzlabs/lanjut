@@ -7,9 +7,12 @@ use lanjut_core::rich_edit::RichText;
 use serde_json::Value;
 
 use super::RichField;
+#[cfg(target_os = "macos")]
+use crate::mac::clipboard_html;
 
 /// The HTML that another program put on the clipboard. GPUI gives plain text
 /// only.
+#[cfg(windows)]
 #[allow(unsafe_code)] // Calls to Windows. The lock ends before the clipboard closes.
 fn clipboard_html() -> Option<String> {
     use windows::Win32::Foundation::HGLOBAL;
@@ -56,6 +59,19 @@ impl RichField {
         let doc = part.to_doc(None).to_string();
         let text = part.text().to_owned();
         cx.write_to_clipboard(ClipboardItem::new_string_with_metadata(text, doc));
+    }
+
+    pub(super) fn select_all(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.selection = 0..self.text.len();
+        self.reversed = false;
+        self.moved(window, cx);
+    }
+
+    pub(super) fn cut(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.copy(cx);
+        if !self.selection.is_empty() {
+            self.erase(self.head(), window, cx);
+        }
     }
 
     /// Pastes with bold, italic, lists, and links, or only the words.

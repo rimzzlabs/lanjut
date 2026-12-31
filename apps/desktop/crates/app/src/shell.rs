@@ -1,26 +1,28 @@
 //! The frame around every page, as in the web app: the sidebar that folds to
 //! icons, the bar at the top, and the two menus in them.
 
-mod edge;
+mod brand;
+pub mod edge;
 mod profile;
 
 use gpui::{
     Anchor, App, ClickEvent, Context, CursorStyle, FontWeight, InteractiveElement as _,
     IntoElement, MouseButton, MouseDownEvent, ParentElement as _, SharedString, Styled as _,
-    Window, WindowControlArea, div, img, point, prelude::FluentBuilder as _, px,
+    Window, div, img, point, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, switch::Switch, v_flex};
 use lanjut_core::backup::Profile;
 
 use crate::bar;
 use crate::control::Control;
-use crate::copy::{self, shell as text};
+use crate::copy::shell as text;
 use crate::grab::{self, End, Start};
 use crate::mark::{At, Mark, Shape};
 use crate::motion::Side;
 use crate::popup::Popup;
 use crate::profiles::Mode;
-use crate::splash::{self, Part};
+use crate::scale;
+use crate::splash;
 use crate::theme::{self, Choice};
 use crate::titlebar;
 use crate::tours::{self, steps::Spot};
@@ -34,6 +36,9 @@ pub const NAME: f32 = 14.0;
 pub const TAGLINE: f32 = 12.0;
 
 const RAIL: f32 = 48.0;
+/// The mark, and the left edge of what the open sidebar holds.
+const MARK: f32 = 28.0;
+const EDGE: f32 = 16.0;
 /// The head of the sidebar, as high as the bar of the web.
 const HEAD: f32 = 52.0;
 /// The bar of the page. It is lower than on the web, because the strip of the
@@ -186,7 +191,11 @@ impl Workspace {
                 ui::content()
                     .w_full()
                     .gap(px(8.0))
-                    .child(icons::icon(icon).text_color(ink))
+                    .child(
+                        icons::icon(icon)
+                            .text_color(ink)
+                            .debug_selector(|| format!("{id}-icon")),
+                    )
                     .when_some(self.names(), |this, shown| {
                         this.child(div().opacity(shown).child(label))
                     }),
@@ -239,34 +248,6 @@ impl Workspace {
             // cuts them off.
             ..Shape::default()
         };
-        let brand = h_flex()
-            .id("brand")
-            .window_control_area(WindowControlArea::Drag)
-            .h(px(HEAD))
-            .flex_none()
-            .overflow_hidden()
-            .px(px(2.0f32.mul_add(-self.unfolded.value(), 10.0)))
-            .gap(px(8.0))
-            .child(splash::home(Part::Mark, img(self.logo.clone()).size(px(28.0)), cx).flex_none())
-            .when_some(self.names(), |this, shown| {
-                this.child(
-                    v_flex()
-                        .min_w_0()
-                        .opacity(shown)
-                        .child(splash::home(
-                            Part::Name,
-                            ui::brand(copy::APP, NAME).line_height(px(20.0)),
-                            cx,
-                        ))
-                        .child(splash::home(
-                            Part::Tagline,
-                            ui::muted(text::TAGLINE, TAGLINE, cx)
-                                .line_height(px(16.0))
-                                .truncate(),
-                            cx,
-                        )),
-                )
-            });
         let pages = self.nav_group(text::PAGES, cx).child(self.nav_item(
             "nav-workspace",
             "layout",
@@ -310,7 +291,8 @@ impl Workspace {
             .w(px(self.sidebar_space(window)))
             .flex_none()
             .bg(colors.sidebar)
-            .child(brand)
+            .pt(px(titlebar::corner(window).1 + titlebar::over_brand(window)))
+            .child(self.brand(cx))
             .child(
                 v_flex()
                     .relative()
@@ -374,6 +356,7 @@ impl Workspace {
             .gap(px(8.0))
             .child(
                 h_flex()
+                    .debug_selector(|| "settings-tile".into())
                     .size(px(32.0))
                     .flex_none()
                     .justify_center()
@@ -459,7 +442,8 @@ impl Workspace {
             28.0,
             cx,
         );
-        let size = self.size_select("settings-size", Some(self.size_open.clone()), 28.0, cx);
+        let size = scale::CAN_RESIZE
+            .then(|| self.size_select("settings-size", Some(self.size_open.clone()), 28.0, cx));
         let row = |icon: &str, label: Word| {
             h_flex()
                 .h(px(36.0))
@@ -492,7 +476,11 @@ impl Workspace {
                         ),
                     )
                     .child(row("translate", crate::copy::language::LABEL).child(language))
-                    .child(row("text-aa", crate::copy::size::LABEL).child(size))
+                    .children(size.map(|size| {
+                        row("text-aa", crate::copy::size::LABEL)
+                            .debug_selector(|| "settings-size-row".into())
+                            .child(size)
+                    }))
                     .child(
                         ui::menu_row(
                             "more-settings",
@@ -569,13 +557,13 @@ impl Workspace {
                 )
             })
             .child(crumb(self.page.name().into()));
-        h_flex()
-            .id("navbar")
-            .window_control_area(WindowControlArea::Drag)
+        // The bar begins beside the buttons of the system.
+        let free = titlebar::corner(window).0 - self.sidebar_space(window) - 1.0;
+        titlebar::moves(h_flex().id("navbar"))
             .h(px(titlebar::STRIP + BAR + 1.0))
             .pt(px(titlebar::STRIP))
             .flex_none()
-            .pl(px(20.0))
+            .pl(px(free.max(20.0)))
             .pr(px(bar_padding(window.viewport_size().width.into())))
             .gap(px(10.0))
             .border_b_1()
@@ -602,6 +590,9 @@ impl Workspace {
             .child(titlebar::solid(self.profile(cx)))
     }
 }
+
+#[cfg(all(test, target_os = "macos"))]
+mod spacing_test;
 
 #[cfg(test)]
 mod tests {

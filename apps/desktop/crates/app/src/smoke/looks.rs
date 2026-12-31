@@ -32,7 +32,8 @@ impl Smoke {
             })?;
             cx.background_executor().timer(ANIMATION).await;
         }
-        self.new_cards(cx).await
+        self.new_cards(cx).await?;
+        self.card_rows(cx).await
     }
 
     /// A card that comes into the library never holds the frame: its readiness

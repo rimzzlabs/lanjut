@@ -78,6 +78,8 @@ impl Workspace {
         }
         self.settle(cx);
         show(id);
+        #[cfg(target_os = "macos")]
+        crate::menu_bar::show(window.is_fullscreen(), cx);
         self.remember(SETTING, id.into(), window, cx);
         self.library
             .update(cx, |library, cx| library.read_words_again(window, cx));

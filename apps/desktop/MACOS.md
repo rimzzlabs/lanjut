@@ -1,0 +1,82 @@
+# Lanjut on macOS
+
+This page is for people who build the desktop app on a Mac. The app is made for Windows first, and on
+macOS it is a debug build only.
+
+## Build and run
+
+Install [rustup](https://rustup.rs) and the Xcode Command Line Tools. Full Xcode is not necessary,
+because the shaders compile when the app starts. Run these in `apps/desktop`:
+
+```bash
+cargo build
+LANJUT_DATA_DIR="$(mktemp -d)" ./target/debug/lanjut
+```
+
+Without `LANJUT_DATA_DIR`, the data is in `~/Library/Application Support/Lanjut`.
+
+## The window
+
+The window has the buttons of macOS, and the app draws none. The bar of the page is at the top edge, and
+its empty parts move the window. A double-click there does what the person chose in the system settings.
+
+## The menu bar
+
+The menus are in `menu_bar.rs`, and only macOS has them.
+
+| Menu   | Items                                                                                          |
+| ------ | ---------------------------------------------------------------------------------------------- |
+| Lanjut | Services, Hide Lanjut (Cmd+H), Hide Others (Option+Cmd+H), Show All, Quit Lanjut (Cmd+Q)       |
+| File   | Save (Cmd+S), Close Tab (Cmd+W), Close Window (Shift+Cmd+W)                                    |
+| Edit   | Undo (Cmd+Z), Redo (Shift+Cmd+Z), Cut (Cmd+X), Copy (Cmd+C), Paste (Cmd+V), Select All (Cmd+A) |
+| Window | Minimize (Cmd+M), Zoom, Enter Full Screen (Ctrl+Cmd+F)                                         |
+
+- A key goes to the window first. The menu acts only when nothing in the window took the key.
+- Close Tab closes the window when no résumé is on screen. It does nothing while a dialog, a sheet, or a
+  tour is open.
+- Quit, Close Window, and Close Tab save first. If the save fails, they ask, and only one question is open
+  at a time.
+- Quit in the menu of the Dock icon, a log out, a restart, and a shutdown do not ask. GPUI tells the app
+  only when it already ends. The app then saves one last time, for 2 seconds at most
+  (`menu_bar/last_save.rs`). Work that cannot be saved then is lost, and the last good file stays.
+- The names follow the language of the app. They are the words of macOS (the `.loctable` files of AppKit, and
+  the menus of its apps), so a few differ from the words inside the app.
+- GPUI knows the Window menu only by its English name, so `mac/window_menu.rs` tells macOS which one it is.
+- macOS adds a full screen item of its own, in the language of the Mac. `mac/window_menu.rs` turns it off for
+  the running app, so only the item of the app shows. No setting of the Mac changes.
+- Globe+F (fn+F) is the key of that item of macOS, so `menu_bar.rs` binds it too. The menu shows Ctrl+Cmd+F,
+  because that binding comes first. A key that stays down changes full screen only once.
+
+## The keys
+
+Cmd does what Ctrl does on Windows. The keys are in `keys.rs`, and the bindings are in `main.rs`.
+
+| Keys                            | What they do                                     |
+| ------------------------------- | ------------------------------------------------ |
+| Cmd+Z, Cmd+Shift+Z or Cmd+Y     | Undo, redo                                       |
+| Cmd+S                           | Save                                             |
+| Cmd+C, Cmd+X, Cmd+V, Cmd+A      | Copy, cut, paste, select all                     |
+| Cmd+Shift+V                     | Paste without the format, in a long text         |
+| Cmd+B, Cmd+I, Cmd+K             | Bold, italic, link                               |
+| Option+Left or Right            | Go one word                                      |
+| Cmd+Left or Right               | Go to the start or the end of the line           |
+| Cmd+Up or Down                  | Go to the start or the end of the text           |
+| Option+Backspace, Cmd+Backspace | Delete the word, delete to the start of the line |
+| Option+Shift+Left or Right      | Move a résumé tab that has the focus             |
+
+Shift with a key that moves the caret extends the selection. Option with a letter types a special
+character.
+
+## What does not work yet
+
+- GPUI 0.3.0 can leave its tasks, the autosave too, without a turn while the window draws
+  (zed-industries/gpui#233). `mac/turns.rs` gives them one after 0.1 seconds. Remove it when GPUI has the fix
+  (zed-industries/gpui#728) and a measurement shows no late save.
+- The UI size is not offered: GPUI cannot change the scale of a window on macOS. A saved size stays in the
+  settings. `CAN_RESIZE` in `scale/native_mac.rs` turns the setting, its keys, and Cmd with the wheel on again.
+- The animation setting "System" does not read "Reduce motion" of macOS.
+- Text from another program comes in without its bold, italic, lists, and links.
+- `--smoke-test` and `--measure` stop with an error.
+
+The macOS code is in `mac.rs`, `mac/`, `menu_bar.rs`, `menu_bar/`, `editor/last_save.rs`, `rich/menu_bar.rs`, `keys.rs`, `scale/native_mac.rs`, and
+`smoke_mac.rs`, in `crates/app/src`.

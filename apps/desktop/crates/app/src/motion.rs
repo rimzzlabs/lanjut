@@ -14,6 +14,8 @@ use gpui::{
 use gpui_base::motion::{ReducedMotion, Transition, transition};
 
 use crate::copy::preferences as text;
+#[cfg(target_os = "macos")]
+use crate::mac::windows_moves;
 use crate::word::Word;
 
 pub const SETTING: &str = "animation";
@@ -54,6 +56,7 @@ impl Choice {
 }
 
 /// Whether Windows shows animations ("Show animations in Windows").
+#[cfg(windows)]
 #[allow(unsafe_code)] // A call to Windows that fills one flag.
 fn windows_moves() -> bool {
     use windows::Win32::UI::WindowsAndMessaging::{

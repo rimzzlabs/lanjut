@@ -2,6 +2,7 @@
 //! gets another number of pixels for each point, so every part grows alike and
 //! all the letters are drawn at their real size. The layout keeps its points.
 
+#[cfg_attr(target_os = "macos", path = "scale/native_mac.rs")]
 mod native;
 
 use std::time::Duration;
@@ -17,7 +18,7 @@ use crate::copy::size as text;
 use crate::menu::{self, Menu};
 use crate::workspace::Workspace;
 use crate::{toast, ui};
-pub use native::{choice, choose, factor, is_settled, of_first_screen, percent};
+pub use native::{CAN_RESIZE, choice, choose, factor, is_settled, of_first_screen, percent};
 
 /// How far a ring reaches out of its box, for one that looks like a line of
 /// `points`. GPUI moves the edge of a shadow out to the next whole pixel, so a
@@ -150,6 +151,9 @@ struct Note;
 impl Workspace {
     /// Hears the keys of the size wherever the focus is, also in a dialog.
     pub fn listen_for_size(window: &Window, cx: &mut Context<Self>) {
+        if !CAN_RESIZE {
+            return;
+        }
         let (window, this) = (window.window_handle(), cx.entity().downgrade());
         let run = move |cx: &mut App, to: fn(u32) -> Choice| {
             let this = this.clone();

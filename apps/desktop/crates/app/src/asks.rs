@@ -6,7 +6,7 @@ use std::rc::Rc;
 
 use gpui::{
     AnyElement, App, BoxShadow, ClickEvent, Div, FontWeight, InteractiveElement as _, IntoElement,
-    MouseButton, ParentElement, SharedString, Styled as _, Window, WindowControlArea, div,
+    MouseButton, ParentElement, SharedString, Styled as _, Window, div,
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
@@ -19,7 +19,7 @@ use gpui_component::{
 use lanjut_core::words::Piece;
 
 use crate::moving::Moving;
-use crate::{bar, copy, motion, theme, ui};
+use crate::{bar, copy, motion, theme, titlebar, ui};
 
 const PADDING: f32 = 24.0;
 /// Where the content of the library starts, under its own title: a line of
@@ -310,18 +310,14 @@ pub fn foot(buttons: impl IntoIterator<Item = AnyElement>, cx: &App) -> Div {
 /// A press beside the card closes a form. The empty ground also moves the
 /// window, as the backdrop of the library does.
 fn beside(closes: bool) -> impl IntoElement {
-    div()
-        .absolute()
-        .inset_0()
-        .window_control_area(WindowControlArea::Drag)
-        .when(closes, |this| {
-            this.on_mouse_down(MouseButton::Left, |event, window, cx| {
-                if event.position.y >= TITLE_BAR_HEIGHT {
-                    cx.stop_propagation();
-                    window.close_dialog(cx);
-                }
-            })
+    titlebar::moves(div().absolute().inset_0()).when(closes, |this| {
+        this.on_mouse_down(MouseButton::Left, |event, window, cx| {
+            if event.position.y >= TITLE_BAR_HEIGHT {
+                cx.stop_propagation();
+                window.close_dialog(cx);
+            }
         })
+    })
 }
 
 /// `shadow-lg/5` of the web.

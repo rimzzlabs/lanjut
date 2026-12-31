@@ -11,6 +11,8 @@ pub(crate) mod drag;
 mod entries;
 mod grid;
 mod inputs;
+#[cfg(target_os = "macos")]
+mod last_save;
 mod layout;
 mod leftovers;
 pub mod letter;
@@ -285,8 +287,8 @@ impl Editor {
             .track_focus(&self.focus)
             .on_action(cx.listener(|this, _: &Undo, window, cx| this.undo(window, cx)))
             .on_action(cx.listener(|this, _: &Redo, window, cx| this.redo(window, cx)))
-            .on_action(|_: &input::Undo, _, _| {})
-            .on_action(|_: &input::Redo, _, _| {})
+            .on_action(cx.listener(Self::on_field_undo))
+            .on_action(cx.listener(Self::on_field_redo))
             .child(personal)
             .children(
                 summary.map(|section| self.body_form(&section, SectionKind::Summary, window, cx)),
@@ -449,6 +451,20 @@ impl Editor {
         }
     }
 
+    /// A field with nothing left to undo stops there. The Edit menu of macOS
+    /// also undoes with no field in use.
+    fn on_field_undo(&mut self, _: &input::Undo, window: &mut Window, cx: &mut Context<Self>) {
+        if !crate::keys::in_input(window) {
+            self.undo(window, cx);
+        }
+    }
+
+    fn on_field_redo(&mut self, _: &input::Redo, window: &mut Window, cx: &mut Context<Self>) {
+        if !crate::keys::in_input(window) {
+            self.redo(window, cx);
+        }
+    }
+
     /// Shows the résumé's text in every input that says something else, and
     /// drops the inputs of what is gone.
     fn refresh_inputs(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -532,12 +548,13 @@ impl Render for Editor {
             .on_action(cx.listener(|this, _: &Undo, window, cx| this.undo(window, cx)))
             .on_action(cx.listener(|this, _: &Redo, window, cx| this.redo(window, cx)))
             // A field with nothing left to undo stops there.
-            .on_action(|_: &input::Undo, _, _| {})
-            .on_action(|_: &input::Redo, _, _| {})
+            .on_action(cx.listener(Self::on_field_undo))
+            .on_action(cx.listener(Self::on_field_redo))
             .on_action(cx.listener(|this, _: &Save, _, cx| {
                 this.save(cx);
             }))
             .on_action(cx.listener(Self::paste_photo))
+            .capture_action(cx.listener(Self::on_menu_paste))
             .child(
                 v_flex()
                     .flex_1()

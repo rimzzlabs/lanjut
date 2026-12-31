@@ -117,6 +117,8 @@ impl RenderOnce for Notice {
                     .flex_1()
                     .min_w_0()
                     .gap(px(2.0))
+                    // The grid of the web keeps the gap to a second row.
+                    .when(self.title.is_none(), |this| this.pb(px(2.0)))
                     .when_some(self.title, |this, title| {
                         this.child(
                             div()

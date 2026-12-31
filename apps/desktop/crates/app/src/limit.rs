@@ -180,7 +180,8 @@ pub fn set<M: InputModeKind>(
         let state = state.read(cx);
         let stroke = &event.keystroke;
         let held = stroke.modifiers;
-        let shortcut = held.platform || held.control != held.alt;
+        let shortcut =
+            (held.platform || held.control != held.alt) && !crate::keys::types_with_option(stroke);
         if shortcut || !state.presentation().focus_handle().is_focused(window) {
             return;
         }
