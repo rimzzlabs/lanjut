@@ -390,7 +390,7 @@ impl Editor {
                     let browse = cx.listener(|this, _, window, cx| this.browse(window, cx));
                     let zone = v_flex()
                         .gap(px(12.0))
-                        .child(import_box::drop_zone(true, Box::new(browse), cx))
+                        .child(import_box::drop_zone(Box::new(browse), cx))
                         .child(crate::wrong::wrong("wrong-file", problem, 12.0));
                     swap("import-file", 0, zone)
                 }

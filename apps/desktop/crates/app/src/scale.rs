@@ -196,7 +196,12 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let view = cx.entity();
-        let shown = text::value(native::choice(), native::percent());
+        // In the menu of the settings a long word would push the list out of it.
+        let shown = if inner.is_some() {
+            text::short(native::choice())
+        } else {
+            text::value(native::choice(), native::percent())
+        };
         let button = ui::select(place, text::LABEL, ui::small_text(shown), cx).h(px(height));
         Menu::new(format!("sizes-{place}"), button, move |_: &App| {
             let choices =

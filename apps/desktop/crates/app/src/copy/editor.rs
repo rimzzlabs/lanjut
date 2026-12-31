@@ -373,6 +373,7 @@ pub mod custom {
 
 pub mod styling {
     use super::{Key, Own, Word, fill};
+    use crate::copy::number::decimal;
 
     pub const GENERAL: Word = Key("editor.styling.general");
     pub const GENERAL_HINT: Word = Key("editor.styling.generalHint");
@@ -442,7 +443,7 @@ pub mod styling {
     pub const HEX_INVALID: Word = Key("editor.styling.colorInvalid");
 
     pub fn too_light(ratio: f64, floor: f64) -> String {
-        let ratio = tenths(ratio);
+        let ratio = decimal(&tenths(ratio).to_string());
         fill(
             "editor.styling.colorTooLight",
             &[("ratio", &ratio), ("min", &floor)],
@@ -452,7 +453,10 @@ pub mod styling {
     pub fn contrast(level: &str, ratio: f64) -> String {
         fill(
             "editor.styling.contrast",
-            &[("level", &level), ("ratio", &tenths(ratio))],
+            &[
+                ("level", &level),
+                ("ratio", &decimal(&tenths(ratio).to_string())),
+            ],
         )
     }
 

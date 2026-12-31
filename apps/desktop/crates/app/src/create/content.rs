@@ -71,11 +71,19 @@ impl CreateSheet {
                             .items_start()
                             .gap(px(2.0))
                             .child(label)
-                            .child(ui::muted(hint, 12.0, cx).font_weight(FontWeight::NORMAL)),
+                            .child(
+                                ui::muted(hint, 12.0, cx)
+                                    .w_full()
+                                    .whitespace_normal()
+                                    .font_weight(FontWeight::NORMAL),
+                            ),
                     )
-                    .when(on, |this| {
-                        this.child(icons::icon("check-bold").text_color(cx.theme().link))
-                    }),
+                    // It keeps its room when it is off, so no text moves.
+                    .child(
+                        icons::icon("check-bold")
+                            .flex_none()
+                            .text_color(cx.theme().link.opacity(if on { 1.0 } else { 0.0 })),
+                    ),
             )
             .on_click(cx.listener(move |this, _, _, cx| this.pick(start, cx)));
         chosen(button, on, ui::RADIUS_XL, cx)
@@ -103,7 +111,7 @@ impl CreateSheet {
         let error = crate::wrong::wrong("wrong-file", self.error.clone(), 8.0);
         let zone = v_flex()
             .gap(px(8.0))
-            .child(import_box::drop_zone(false, Box::new(browse), cx))
+            .child(import_box::drop_zone(Box::new(browse), cx))
             .child(error);
         part.child(swap("import-file", 0, zone))
     }

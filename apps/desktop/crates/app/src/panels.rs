@@ -59,7 +59,7 @@ impl Workspace {
             Sheet::Application(form) => (room.min(576.0), form.into_any_element()),
             Sheet::Preferences => (
                 (room * 0.96).min(704.0),
-                preferences::view(self, cx).into_any_element(),
+                preferences::view(self, (room < LG).then_some(room), cx).into_any_element(),
             ),
         };
         let low = is_low && drawer::is_below(LG, window);

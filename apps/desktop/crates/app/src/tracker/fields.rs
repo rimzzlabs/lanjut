@@ -39,8 +39,7 @@ impl ApplicationSheet {
         let mark = self.written.as_ref().map(|item| card::mark(item, 44.0, cx));
         h_flex()
             .flex_none()
-            .p(px(24.0))
-            .pb(px(16.0))
+            .p(px(16.0))
             .pr(px(48.0))
             .gap(px(12.0))
             .children(mark)
@@ -102,10 +101,13 @@ impl ApplicationSheet {
     fn stepper(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let ring = cx.theme().ring;
         let at = At::default();
+        // `ring-1` of the web: a line around the mark that takes no room.
+        let mut shadows = ui::shadow_xs();
+        shadows.push(ui::ring(cx.theme().foreground.opacity(0.1)));
         let mark = Shape {
             color: cx.theme().background,
             radius: ui::RADIUS_MD,
-            shadows: ui::shadow_xs(),
+            shadows,
             ..Shape::default()
         };
         let steps: Vec<_> = Stage::ALL
@@ -127,7 +129,8 @@ impl ApplicationSheet {
                     .tab_index(0)
                     .relative()
                     .gap(px(4.0))
-                    .p(px(4.0))
+                    // The border is a part of the 4 px around the choices.
+                    .p(px(3.0))
                     .rounded(px(ui::RADIUS_LG))
                     .bg(cx.theme().muted)
                     .border_1()
@@ -154,7 +157,12 @@ impl ApplicationSheet {
 
     fn tabs(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let ink = cx.theme().foreground;
-        let quiet = cx.theme().muted_foreground;
+        let quiet = if theme::extra(cx).dark {
+            cx.theme().muted_foreground
+        } else {
+            ink.opacity(0.6)
+        };
+        let score_ink = cx.theme().muted_foreground;
         let tabs = [
             (Tab::Details, Word::Key("tracker.tabs.details")),
             (Tab::Match, Word::Key("tracker.tabs.match")),
@@ -173,9 +181,9 @@ impl ApplicationSheet {
         h_flex()
             .relative()
             .flex_none()
-            .h(px(40.0))
-            .px(px(24.0))
-            .gap(px(16.0))
+            .h(px(37.0))
+            .px(px(28.0))
+            .gap(px(18.0))
             .pb(px(1.0))
             .child(ui::hairline(cx))
             .child(Mark::new("tab-line", &at, line))
@@ -201,7 +209,7 @@ impl ApplicationSheet {
                     .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
                     .child(name)
                     .when_some(score.filter(|_| tab == Tab::Match), |this, score| {
-                        this.child(div().text_color(quiet).child(format!("{score}%")))
+                        this.child(div().text_color(score_ink).child(format!("{score}%")))
                     })
                     .children(on.then(|| at.here(tab as usize)))
                     .on_click(cx.listener(move |this, _, _, cx| this.show_tab(tab, cx)))

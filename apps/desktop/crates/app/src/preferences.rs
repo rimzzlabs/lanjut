@@ -14,9 +14,12 @@ use crate::theme::{self, Choice};
 use crate::ui::{self, Look};
 use crate::workspace::Workspace;
 
+/// The corners and the space of a picture follow the width of its tile, so
+/// the picture always fills it.
 fn theme_tile(
     choice: Choice,
     active: bool,
+    width: f32,
     cx: &mut Context<Workspace>,
 ) -> impl IntoElement + use<> {
     let shown = match choice {
@@ -24,6 +27,8 @@ fn theme_tile(
         Choice::Dark => "lanjut/theme-dark.svg",
         Choice::System => "lanjut/theme-system.svg",
     };
+    let (corner, inside) = (width * 0.07, width * 0.026);
+    let around = inside.mul_add(2.0, 2.0);
     v_flex()
         .flex_1()
         .min_w_0()
@@ -32,9 +37,9 @@ fn theme_tile(
         .child(chosen(
             ui::button(choice.id(), Look::Ghost, cx)
                 .w_full()
-                .h(px(126.2))
-                .p(px(5.0))
-                .rounded(px(13.6))
+                .h(px((width - around).mul_add(0.625, around)))
+                .p(px(inside))
+                .rounded(px(corner))
                 .border_1()
                 .bg(theme::card(cx))
                 .border_color(if active {
@@ -52,7 +57,7 @@ fn theme_tile(
                     this.pick_theme(choice, window, cx);
                 })),
             active,
-            13.6,
+            corner,
             cx,
         ))
         .child(
@@ -82,11 +87,18 @@ fn heading(title: impl IntoElement, hint: impl Into<gpui::SharedString>, cx: &gp
         .child(ui::muted(hint, 14.0, cx))
 }
 
-pub fn view(workspace: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement + use<> {
+/// `low` is the width of the drawer that shows it in a narrow window.
+pub fn view(
+    workspace: &Workspace,
+    low: Option<f32>,
+    cx: &mut Context<Workspace>,
+) -> impl IntoElement + use<> {
+    let side = if low.is_some() { 16.0 } else { 48.0 };
+    let tile = (low.unwrap_or(704.0) - 2.0 * side - 24.0) / 3.0;
     let (current, moving) = (workspace.theme, workspace.motion);
     let tiles: Vec<_> = [Choice::Light, Choice::Dark, Choice::System]
         .into_iter()
-        .map(|choice| theme_tile(choice, choice == current, cx))
+        .map(|choice| theme_tile(choice, choice == current, tile, cx))
         .collect();
     let picked = motion::Choice::ALL
         .iter()
@@ -98,7 +110,8 @@ pub fn view(workspace: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElem
         .relative()
         .size_full()
         .overflow_y_scroll()
-        .p(px(48.0))
+        .p(px(side))
+        .when(low.is_some(), |this| this.pb(px(32.0)))
         .gap(px(20.0))
         .child(
             v_flex()
@@ -179,10 +192,10 @@ pub fn view(workspace: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElem
                         })),
                 ),
         )
-        .child(
+        .children(low.is_none().then(|| {
             div().absolute().top(px(17.0)).right(px(17.0)).child(
                 ui::icon_button("close-sheet", "x", text::CLOSE, 30.0, cx)
                     .on_click(cx.listener(|this, _, window, cx| this.close_sheet(window, cx))),
-            ),
-        )
+            )
+        }))
 }
