@@ -240,7 +240,7 @@ impl Smoke {
             self.draw(&format!("cover-menu-{most}"), cx).await?;
             let width = self.update(cx, |_, _, cx| {
                 let places = &cx.global::<Places>().0;
-                places.get("menu-surface").map(|(at, _)| at.size.width)
+                places.get("surface-of-menu").map(|(at, _)| at.size.width)
             })?;
             let width = f32::from(width.ok_or("the menu has no place")?);
             ensure(

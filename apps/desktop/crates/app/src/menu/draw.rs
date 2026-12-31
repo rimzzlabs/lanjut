@@ -69,7 +69,7 @@ pub(super) fn surface(
         .rounded(px(ui::RADIUS_MD))
         .id("surface")
         .role(gpui::Role::Menu)
-        .children(noted("menu-surface".into(), true, cx))
+        .children(noted("surface-of-menu".into(), true, cx))
         .child(
             v_flex()
                 .id("rows")
