@@ -7,9 +7,10 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use lanjut_core::feedback::Field;
+use lanjut_core::words::{LANGUAGES, set_language};
 
 use super::*;
-use crate::feedback::{Step, outside};
+use crate::feedback::{FeedbackView, Step, outside};
 
 const FOUND: &str = r#"{"issues":[
     {"number":12,"title":"PDF misses the photo in the header","state":"open","url":"https://github.com/rimzzlabs/lanjut/issues/12"},
@@ -78,6 +79,31 @@ impl Smoke {
             .timer(Duration::from_millis(time))
             .await;
         self.still(cx).await
+    }
+
+    /// The list in the smallest window, and the note of the last step in a
+    /// tall one, which shows all of it.
+    async fn in_each_language(&self, view: &Entity<FeedbackView>, cx: &mut AsyncApp) -> Check {
+        let go_to = |step: Step, cx: &mut AsyncApp| {
+            self.update(cx, |_, _, cx| {
+                view.update(cx, |view, cx| {
+                    view.step = step;
+                    cx.notify();
+                });
+            })
+        };
+        for (step, height) in [(Step::Details, 600), (Step::Review, 1500)] {
+            self.resize_both(900, height, cx).await?;
+            go_to(step, cx)?;
+            for language in LANGUAGES {
+                set_language(language);
+                self.draw(&format!("similar-{step:?}-{language}"), cx)
+                    .await?;
+            }
+            set_language(LANGUAGES[0]);
+        }
+        go_to(Step::Details, cx)?;
+        self.resize(900, cx).await
     }
 
     pub(super) async fn similar(&self, cx: &mut AsyncApp) -> Check {
@@ -150,6 +176,7 @@ impl Smoke {
         self.waits(1500, cx).await?;
         ensure(self.found(cx)? == 2, "the next search shows nothing")?;
         self.draw_both("similar-narrow", cx).await?;
+        self.in_each_language(&view, cx).await?;
         self.retitle("Photo", cx).await?;
         ensure(self.found(cx)? == 0, "a short title shows issues")?;
         ensure(
