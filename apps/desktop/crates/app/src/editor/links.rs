@@ -187,7 +187,13 @@ impl Editor {
             ))
     }
 
-    fn links_field(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
+    /// In a section of the panel, the web puts more room under a text.
+    fn links_field(
+        &mut self,
+        in_section: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let links = editable_links(&self.resume().header);
         let full = links.len() >= MAX_LINKS;
         let rows: Vec<_> = links
@@ -203,7 +209,11 @@ impl Editor {
             .w_full()
             .gap(px(12.0))
             .child(ui::label(text::LINKS).line_height(px(20.0)).h(px(20.0)))
-            .child(ui::hint(text::links_hint(), cx).when(rows.is_empty(), |this| this.mt(px(-4.0))))
+            .child(
+                ui::hint(text::links_hint(), cx)
+                    .when(rows.is_empty(), |this| this.mt(px(-4.0)))
+                    .when(in_section, |this| this.mb(px(16.0))),
+            )
             .when(!rows.is_empty(), |this| {
                 this.child(v_flex().w_full().gap(px(8.0)).children(rows))
             })
@@ -238,6 +248,7 @@ impl Editor {
         };
         let names = pair(self, ["firstName", "lastName"], cx);
         let places = pair(self, ["city", "country"], cx);
+        let links = self.links_field(under_names.is_none(), window, cx);
         v_flex()
             .w_full()
             .gap(px(28.0))
@@ -246,7 +257,7 @@ impl Editor {
             .children(under_names)
             .child(self.header_field("jobTitle", window, cx))
             .child(self.header_field("email", window, cx))
-            .child(self.links_field(window, cx))
+            .child(links)
             .child(places)
             .child(self.header_field("phone", window, cx).child(ui::muted(
                 text::PHONE_HINT,
