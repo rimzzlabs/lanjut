@@ -16,10 +16,12 @@ import {
   currentSidebarBounds,
   type SidebarBounds,
   sidebarBounds,
+  sidebarHandleMove,
 } from "@/lib/sidebar-width";
 import { useSidebarStore } from "@/lib/store";
 import { isSidebarSheet } from "@/lib/store/sidebar-store";
 
+const SIDEBAR_PANEL = "sidebar";
 // The icon rail. The handle beside it draws the 1px line.
 const COLLAPSED_SIZE = "3rem";
 // A little longer than the 200ms of the width in globals.css.
@@ -69,6 +71,7 @@ export function PlatformSidebarLayout(props: PlatformSidebarLayoutProps) {
   const bounds = useSidebarBounds();
   const panelRef = usePanelRef();
   const panelElement = useRef<HTMLDivElement>(null);
+  const pageElement = useRef<HTMLDivElement>(null);
   const [defaultSize] = useState(startSize);
 
   // The store is the source of the open state: the trigger, Cmd+B, and the
@@ -116,21 +119,41 @@ export function PlatformSidebarLayout(props: PlatformSidebarLayoutProps) {
   }
 
   // Only a width the person chose is saved. Until then the sidebar keeps
-  // following the viewport rule.
+  // following the viewport rule. A drag has set the open state in onResize by
+  // now, so only a key unfolds here.
   function onLayoutChanged(
-    _layout: unknown,
+    layout: Record<string, number>,
     meta: { isUserInteraction: boolean },
   ) {
     const panel = panelRef.current;
-    if (!meta.isUserInteraction || !panel || panel.isCollapsed()) return;
-    useSidebarStore.getState().setWidth(Math.round(panel.getSize().inPixels));
+    const sidebar = panelElement.current;
+    const page = pageElement.current;
+    if (!meta.isUserInteraction || !panel || !sidebar || !page) return;
+
+    const store = useSidebarStore.getState();
+    const move = sidebarHandleMove({
+      open: store.open,
+      collapsed: panel.isCollapsed(),
+      share: layout[SIDEBAR_PANEL],
+      total: sidebar.offsetWidth + page.offsetWidth,
+    });
+    if (move.kind === "width") {
+      store.setWidth(move.width);
+      return;
+    }
+    const open = move.kind === "unfold";
+    if (open !== store.open) store.setOpen(open);
+    // The panel library is still reporting this move, so the next one waits.
+    if (open) {
+      queueMicrotask(() => panel.resize(openSize(currentSidebarBounds())));
+    }
   }
 
   return (
     <div className="h-svh min-w-0 flex-1">
       <ResizablePanelGroup onLayoutChanged={onLayoutChanged}>
         <ResizablePanel
-          id="sidebar"
+          id={SIDEBAR_PANEL}
           data-sidebar-panel=""
           panelRef={panelRef}
           elementRef={panelElement}
@@ -162,7 +185,11 @@ export function PlatformSidebarLayout(props: PlatformSidebarLayoutProps) {
           className="bg-sidebar-border transition-colors after:w-2 focus-visible:bg-foreground/25 focus-visible:ring-0 data-[separator=active]:bg-foreground/25 data-[separator=hover]:bg-foreground/15"
         />
 
-        <ResizablePanel id="page" style={{ overflow: "clip" }}>
+        <ResizablePanel
+          id="page"
+          elementRef={pageElement}
+          style={{ overflow: "clip" }}
+        >
           {props.children}
         </ResizablePanel>
       </ResizablePanelGroup>
