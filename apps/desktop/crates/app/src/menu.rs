@@ -254,9 +254,8 @@ impl Menu {
         self
     }
 
-    /// The one width of the list. A long label is cut.
-    pub const fn width(mut self, width: f32) -> Self {
-        self.least = width;
+    /// The most width of the list. A longer label is cut.
+    pub const fn most(mut self, width: f32) -> Self {
         self.most = Some(width);
         self
     }

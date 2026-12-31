@@ -211,7 +211,8 @@ impl Editor {
                 editor.read(cx).document_rows(editor.downgrade())
             })
             .anchor(Anchor::TopRight, 4.0)
-            .width(256.0)
+            .least(256.0)
+            .most(320.0)
             .into_any_element()
         } else {
             ui::enabled(button, !self.is_frozen())
