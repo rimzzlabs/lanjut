@@ -654,7 +654,8 @@ Light:
 - `--background` oklch(0.975 0 0), `--card` / `--popover` oklch(1 0 0), so a white card stands off the page
 - `--foreground` oklch(0.2 0 0), `--muted-foreground` oklch(0.48 0 0), 5.4:1 or more on every grey surface
 - `--muted` oklch(0.95 0 0), `--accent` / `--secondary` oklch(0.935 0 0): grey washes that read on the page and on a card
-- `--border` oklch(0.89 0 0): hairlines. `--input` oklch(0.64 0 0): the edge of a field, a switch, or a checkbox, 3:1 on the page (WCAG 1.4.11)
+- `--border` oklch(0.89 0 0): hairlines, and the edge of a control that you press (a button, a select, a joined toggle), because its text or icon already shows it
+- `--input` oklch(0.64 0 0): the edge of a control that you type in or check (a text field, a checkbox, a radio, a switch). Empty or off, it has no other mark, so its edge keeps 3:1 on the page (WCAG 1.4.11). In dark mode both kinds take `--input` (`border-border dark:border-input`)
 - `--primary` oklch(0.52 0.2 262): cobalt (#1f5ed9), white text on it at 5.7:1. The default button's 8% lighter top keeps white text at 4.8:1. The logo and favicon keep the brand cobalt #2867e4, which is artwork, not a fill under text
 - `--primary-ink` — the same cobalt, for blue text
 
