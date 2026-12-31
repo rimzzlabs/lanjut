@@ -1,6 +1,7 @@
 //! The frame around every page, as in the web app: the sidebar that folds to
 //! icons, the bar at the top, and the two menus in them.
 
+mod edge;
 mod profile;
 
 use gpui::{
@@ -44,11 +45,16 @@ fn narrowest(window: f32) -> f32 {
     window.mul_add(0.0575, 142.0).clamp(208.0, 288.0)
 }
 
+/// The narrowest and the widest sidebar in a window of this width.
+fn bounds(window: f32) -> (f32, f32) {
+    let least = narrowest(window);
+    (least, (window * 0.25).clamp(least, 480.0_f32.max(least)))
+}
+
 /// The width that a person picked, kept inside what the window has room for.
 /// Below the narrowest width the sidebar folds.
 pub fn sidebar_width(picked: Option<f32>, window: f32) -> f32 {
-    let least = narrowest(window);
-    let most = (window * 0.25).clamp(least, 480.0_f32.max(least));
+    let (least, most) = bounds(window);
     picked.unwrap_or(least).clamp(least, most)
 }
 
@@ -221,7 +227,7 @@ impl Workspace {
             })
     }
 
-    pub fn sidebar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    pub fn sidebar(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let colors = theme::extra(cx);
         let library = matches!(self.page, Page::Library | Page::Editor);
         let at = At::default();
@@ -324,6 +330,7 @@ impl Workspace {
                     .child(splash::rise(other, 5, cx)),
             )
             .child(splash::rise(div().p(px(8.0)), 6, cx).child(self.settings(cx)))
+            .child(self.edge_stop(window, cx))
     }
 
     /// The line between the sidebar and the page. A drag changes the width.
@@ -335,9 +342,10 @@ impl Workspace {
     /// lie over the half of it.
     pub fn sidebar_handle(
         &self,
-        window: &Window,
+        window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
+        let by_key = edge::focus(window, cx).is_focused(window) && window.last_input_was_keyboard();
         div()
             .id("sidebar-handle")
             .absolute()
@@ -347,6 +355,10 @@ impl Workspace {
             .w(px(7.0))
             .cursor(CursorStyle::ResizeLeftRight)
             .occlude()
+            .when(by_key, |this| {
+                let line = div().ml(px(3.0)).w(px(1.0)).h_full();
+                this.child(line.bg(cx.theme().foreground.opacity(0.25)))
+            })
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|this, event: &MouseDownEvent, window, cx| {
