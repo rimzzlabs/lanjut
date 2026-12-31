@@ -48,7 +48,7 @@
     "library": {
       "welcome": {
         "title": "Willkommen bei Lanjut",
-        "content": "Ein kostenloser Lebenslauf-Generator, der lokal arbeitet. Alles, was du schreibst, bleibt in diesem Browser. Nichts wird an einen Server gesendet."
+        "content": "Ein kostenloser Lebenslauf-Generator, der lokal arbeitet. Deine Lebensläufe bleiben in diesem Browser und werden nie an einen Server gesendet."
       },
       "create": {
         "title": "Lebenslauf erstellen",
@@ -2108,7 +2108,7 @@
       },
       "storage": {
         "question": "Wo wird mein Lebenslauf gespeichert?",
-        "answer": "Dein Lebenslauf wird in diesem Browser auf diesem Gerät gespeichert. Lanjut legt deine Lebensläufe im eigenen Speicher des Browsers ab und sendet nichts an einen Server. Wenn du die Seitendaten löschst oder den Browser wechselst, bleiben die Lebensläufe zurück. Sichere dein Profil deshalb auf der Profil-Seite. Eine Datei enthält das Profil und alle seine Lebensläufe, und du kannst sie auf einem anderen Gerät importieren."
+        "answer": "Dein Lebenslauf wird in diesem Browser auf diesem Gerät gespeichert. Lanjut legt deine Lebensläufe im eigenen Speicher des Browsers ab und sendet sie nie an einen Server. Wenn du die Seitendaten löschst oder den Browser wechselst, bleiben die Lebensläufe zurück. Sichere dein Profil deshalb auf der Profil-Seite. Eine Datei enthält das Profil und alle seine Lebensläufe, und du kannst sie auf einem anderen Gerät importieren."
       },
       "offline": {
         "question": "Funktioniert Lanjut offline?",
@@ -2226,7 +2226,7 @@
   },
   "privacy": {
     "metaTitle": "Datenschutz",
-    "metaDescription": "Was Lanjut speichert und was es sendet. Deine Lebensläufe bleiben in deinem Browser, nichts wird hochgeladen, und es gibt kein Konto, keine Analyse und keine Werbung.",
+    "metaDescription": "Was Lanjut speichert und was es sendet. Deine Lebensläufe bleiben in deinem Browser und werden nie an einen Server gesendet. Kein Konto, keine Analyse, keine Werbung.",
     "heading": "Datenschutz",
     "lead": "Du brauchst kein Konto, um Lanjut zu nutzen, und es hat weder Analyse noch Werbung. Deine Lebensläufe bleiben auf deinem Gerät. Unten steht jedes Mal, wenn die Seite einen Server kontaktiert, damit du jedes prüfen kannst.",
     "storedTitle": "Was auf deinem Gerät bleibt",
