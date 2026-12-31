@@ -11,7 +11,7 @@ use gpui_component::{
     ActiveTheme as _, h_flex,
     input::{IndentInline, OutdentInline, Textarea},
     kbd::Kbd,
-    resizable::{h_resizable, resizable_panel},
+    resizable::{ResizableState, h_resizable, resizable_panel},
     tooltip::Tooltip,
     v_flex,
 };
@@ -21,6 +21,7 @@ use super::{Developer, FORMATS, View, format_name, words};
 use crate::bar;
 use crate::editor::Editor;
 use crate::menu::{self, Menu};
+use crate::shell::edge;
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::{icons, theme};
@@ -344,8 +345,31 @@ impl Editor {
                 .child(self.desk(window, cx))
                 .into_any_element(),
             View::Split => {
-                let sizes = px(NARROWEST)..gpui::Pixels::MAX;
+                let key = "code-split-sizes";
+                let split = window.use_keyed_state(key, cx, |_, _| ResizableState::default());
+                let shared = f32::from(split.read(cx).container_size());
+                // As on the web. Nothing is measured in the first frame.
+                let least = if shared > 0.0 {
+                    shared * 0.3
+                } else {
+                    NARROWEST
+                };
+                let sizes = px(least)..gpui::Pixels::MAX;
+                let moves = split.clone();
+                let stop = edge::stop("code-edge", window, cx).left_0().on_key_down(
+                    move |event, window, cx| {
+                        moves.update(cx, |split, cx| {
+                            let from = split.sizes().first().map_or(0.0, |size| (*size).into());
+                            let bounds = (least, shared - least);
+                            if let Some(to) = edge::key(event, from, bounds, shared) {
+                                cx.stop_propagation();
+                                split.resize_panel(0, px(to), window, cx);
+                            }
+                        });
+                    },
+                );
                 h_resizable("code-split")
+                    .with_state(&split)
                     .child(
                         resizable_panel()
                             .size_range(sizes.clone())
@@ -354,7 +378,9 @@ impl Editor {
                     .child(
                         resizable_panel()
                             .size_range(sizes)
-                            .child(v_flex().size_full().child(self.desk(window, cx))),
+                            .child(stop)
+                            .child(v_flex().size_full().child(self.desk(window, cx)))
+                            .children(edge::ring("code-edge", window, cx)),
                     )
                     .into_any_element()
             }

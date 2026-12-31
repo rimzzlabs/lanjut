@@ -12,6 +12,7 @@ mod cover_locks;
 mod cover_motion;
 mod cover_text;
 mod covers;
+mod edge_keys;
 mod editing;
 mod first;
 mod folds;

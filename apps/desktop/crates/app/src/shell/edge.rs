@@ -1,10 +1,13 @@
-//! The edge of the sidebar by the keyboard, with the steps of the handle on the
-//! web (`sidebar-width.ts`, and the keys of `react-resizable-panels`).
+//! The edges between two parts of the window by the keyboard, with the steps of
+//! the handles on the web (`sidebar-width.ts`, and the keys of
+//! `react-resizable-panels`).
 
 use gpui::{
-    Context, FocusHandle, InteractiveElement as _, IntoElement, KeyDownEvent, Keystroke, Role,
-    StatefulInteractiveElement as _, Styled as _, Window, div, px,
+    App, Context, Div, FocusHandle, InteractiveElement as _, IntoElement, KeyDownEvent, Keystroke,
+    ParentElement as _, Role, Stateful, StatefulInteractiveElement as _, Styled as _, Window, div,
+    px,
 };
+use gpui_component::ActiveTheme as _;
 
 use super::{RAIL, bounds, sidebar_width};
 use crate::workspace::Workspace;
@@ -48,15 +51,70 @@ impl Move {
         }
         let (least, most) = bounds(window);
         let from = sidebar_width(picked, window);
-        let to = share.mul_add(room(window), from);
         // The saved width is a whole number, so it can miss the bound a little.
         let is_least = from - least < 1.0;
+        let to = share.mul_add(room(window), from);
         if share < 0.0 && (is_least || to < f32::midpoint(RAIL, least)) {
             return Some((true, picked));
         }
-        let to = to.clamp(least, most);
-        ((to - from).abs() >= 1.0).then(|| (false, Some(to.round())))
+        let to = slid(share, from, (least, most), room(window))?;
+        Some((false, Some(to.round())))
     }
+}
+
+/// The new width of the part before an edge, or nothing when the edge stays.
+fn slid(share: f32, from: f32, (least, most): (f32, f32), room: f32) -> Option<f32> {
+    let to = share.mul_add(room, from).clamp(least, most.max(least));
+    ((to - from).abs() >= 1.0).then_some(to)
+}
+
+/// Where a key takes an edge that never folds: the width of the part before it,
+/// between two bounds, when both parts share `room`.
+pub fn key(event: &KeyDownEvent, from: f32, bounds: (f32, f32), room: f32) -> Option<f32> {
+    match Move::of(&event.keystroke)? {
+        Move::By(share) => slid(share, from, bounds, room),
+        Move::Toggle => None,
+    }
+}
+
+/// The stop of the Tab key on an edge that never folds. The caller gives it a
+/// place and the keys.
+pub fn stop(id: &'static str, window: &mut Window, cx: &mut App) -> Stateful<Div> {
+    div()
+        .id(id)
+        .role(Role::Splitter)
+        .track_focus(&focus_of(id, window, cx))
+        .absolute()
+        .top_0()
+        .bottom_0()
+        .w(px(1.0))
+}
+
+/// The ring of that edge while the keyboard is on it: 1 px on each side of the
+/// line. It comes after both parts, which would lie over it.
+pub fn ring(id: &'static str, window: &mut Window, cx: &mut App) -> Option<Div> {
+    let on = focus_of(id, window, cx).is_focused(window) && window.last_input_was_keyboard();
+    on.then(|| {
+        let side = || div().w(px(1.0)).h_full().bg(cx.theme().ring);
+        div()
+            .absolute()
+            .top_0()
+            .bottom_0()
+            .left(px(-1.0))
+            .w(px(3.0))
+            .flex()
+            .justify_between()
+            .child(side())
+            .child(side())
+    })
+}
+
+/// The same handle in each frame, for everything that draws in one view.
+fn focus_of(id: &'static str, window: &mut Window, cx: &mut App) -> FocusHandle {
+    let own = window.use_keyed_state(id, cx, |_, cx| {
+        cx.focus_handle().tab_index(0).tab_stop(true)
+    });
+    own.read(cx).clone()
 }
 
 /// What the sidebar and the page share. The line between them is 1 px.
@@ -66,10 +124,7 @@ fn room(window: f32) -> f32 {
 
 /// The focus of the edge. Call it while the workspace draws.
 pub fn focus(window: &mut Window, cx: &mut Context<Workspace>) -> FocusHandle {
-    let own = window.use_keyed_state("sidebar-edge-focus", cx, |_, cx| {
-        cx.focus_handle().tab_index(0).tab_stop(true)
-    });
-    own.read(cx).clone()
+    focus_of("sidebar-edge", window, cx)
 }
 
 impl Workspace {
@@ -154,6 +209,24 @@ mod tests {
         for step in [LEFT, HOME] {
             assert_eq!(step.apply(true, Some(300.0), 1440.0), None);
         }
+    }
+
+    #[test]
+    fn an_edge_that_never_folds_stops_at_its_bounds() {
+        let press = |key: &'static str, from| {
+            let event = KeyDownEvent {
+                keystroke: Keystroke::parse(key).unwrap(),
+                is_held: false,
+                prefer_character_input: false,
+            };
+            super::key(&event, from, (400.0, 800.0), 1200.0)
+        };
+        assert_eq!(press("right", 600.0), Some(660.0));
+        assert_eq!(press("left", 420.0), Some(400.0));
+        assert_eq!(press("left", 400.0), None);
+        assert_eq!(press("home", 600.0), Some(400.0));
+        assert_eq!(press("end", 600.0), Some(800.0));
+        assert_eq!(press("enter", 600.0), None);
     }
 
     #[test]
