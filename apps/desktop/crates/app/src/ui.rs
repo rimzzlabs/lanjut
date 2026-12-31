@@ -1,6 +1,8 @@
 //! The controls of the web app (`packages/ui`), with its sizes, corners, and
 //! shades. The views use these, so a control looks the same everywhere.
 
+pub mod ground;
+
 use std::rc::Rc;
 
 use gpui::{
@@ -465,19 +467,7 @@ pub fn select(
     shown: impl IntoElement,
     cx: &App,
 ) -> Control {
-    button(id, Look::Ghost, cx)
-        .border_1()
-        .border_color(theme::extra(cx).outline_border)
-        .bg(theme::extra(cx).field)
-        .accessibility_label(label)
-        .child(
-            content()
-                .w_full()
-                .justify_between()
-                .font_weight(FontWeight::NORMAL)
-                .child(shown)
-                .child(quiet_icon("caret-down", cx)),
-        )
+    ground::select_on(ground::sunken(id, cx), label, shown, cx)
 }
 
 /// The value of a select, in the small letters of the settings.
