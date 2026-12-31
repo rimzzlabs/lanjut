@@ -10,8 +10,6 @@ use super::RichField;
 #[cfg(target_os = "macos")]
 use crate::mac::clipboard_html;
 
-// The Mac does not put it on its clipboard yet.
-#[cfg_attr(not(windows), allow(dead_code))]
 mod html;
 #[cfg(windows)]
 mod windows_html;
@@ -66,6 +64,8 @@ fn write(part: &RichText, cx: &App) {
     // Without the HTML, the plain text is there.
     #[cfg(windows)]
     windows_html::add(&html::of_doc(&doc), part.text());
+    #[cfg(target_os = "macos")]
+    crate::mac::add_clipboard_html(&html::of_doc(&doc));
 }
 
 impl RichField {

@@ -55,7 +55,6 @@ pub fn windows_moves() -> bool {
 }
 
 /// Adds HTML to the text that GPUI just wrote, for other programs.
-#[allow(dead_code, reason = "`rich/clipboard.rs` calls it after the next join")]
 pub fn add_clipboard_html(html: &str) {
     clipboard::add_html(html);
 }

@@ -79,8 +79,9 @@ the templates. `mac/code_font.rs` loads it before the first window.
 
 GPUI reads and writes the plain text and the document of the app itself. `mac/clipboard.rs` reads the
 `public.html` of other programs, so a paste keeps bold, italic, lists, and links. HTML over 4 MiB, or in an
-encoding other than UTF-8 and marked UTF-16, comes in as plain text. `add_clipboard_html` puts HTML beside the
-text that GPUI wrote and clears nothing. The tests use a clipboard of their own, never the one of the person.
+encoding other than UTF-8 and marked UTF-16, comes in as plain text. After a copy or a cut
+in a long text, `add_clipboard_html` puts HTML beside the text that GPUI wrote and clears nothing, so another
+program keeps the format too. The tests use a clipboard of their own, never the one of the person.
 
 ## What does not work yet
 
