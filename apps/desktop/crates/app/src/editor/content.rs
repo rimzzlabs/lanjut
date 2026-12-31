@@ -217,7 +217,7 @@ impl Editor {
             .px(px(0.0))
             .rounded(px(10.0))
             .accessibility_label(text::custom::MENU)
-            .child(ui::plain_icon("dots-three-vertical-bold", cx));
+            .child(ui::plain_icon("dots-three-vertical", cx));
         Menu::new("custom-menu", button, move |_| {
             let (renames, removes) = (editor.clone(), editor.clone());
             let (id, title, gone) = (id.clone(), title.clone(), id.clone());
@@ -298,17 +298,17 @@ impl Editor {
         } else {
             ("eye", text::HIDE)
         };
+        let is_custom = kind == Some(SectionKind::Custom);
+        let (top, right) = if is_custom { (9.0, 36.0) } else { (11.0, 40.0) };
         let tools = h_flex()
             .id("tools")
             .absolute()
-            .top(px(11.0))
-            .right(px(40.0))
+            .top(px(top))
+            .right(px(right))
+            .gap(px(4.0))
             // They cover the head, which then has no pointer over it.
             .occlude()
             .on_hover(watch(tools_over))
-            .when(kind == Some(SectionKind::Custom), |this| {
-                this.child(self.custom_menu(section, cx))
-            })
             .child(
                 // The eye stays soft under the pointer. Only its ground comes.
                 ui::icon_button("visibility", icon, label, 32.0, cx)
@@ -319,7 +319,8 @@ impl Editor {
                             edit::set_hidden(resume, &id, !hidden);
                         });
                     })),
-            );
+            )
+            .when(is_custom, |this| this.child(self.custom_menu(section, cx)));
         // The sign that the row moves, in the place of the icon, and the way in
         // for the keyboard. It lies under the head, which has the pointer.
         let grip = movable.then(|| {

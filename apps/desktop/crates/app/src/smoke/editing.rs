@@ -138,7 +138,8 @@ impl Smoke {
             self.update(cx, |_, _, cx| {
                 editor.update(cx, |editor, cx| editor.show_part(Some(part), cx));
             })?;
-            self.draw(&format!("form-{}", section.type_id), cx).await?;
+            self.draw_both(&format!("form-{}", section.type_id), cx)
+                .await?;
         }
         let dated = sections
             .iter()
@@ -194,7 +195,30 @@ impl Smoke {
             editor.ask_section_name(None, window, cx);
         })
         .await?;
+        self.draw_both("dialog-section", cx).await?;
         self.update(cx, |_, window, cx| window.close_all_dialogs(cx))?;
+        self.update(cx, |_, window, cx| {
+            editor.update(cx, |editor, cx| {
+                editor.name_section(None, "Talks", window, cx);
+            });
+        })?;
+        self.draw_both("form-custom", cx).await?;
+        self.with_editor(&editor, "form-custom-list", cx, |editor, window, cx| {
+            editor.change(window, cx, |resume| {
+                if let Some(id) = resume.sections.last().map(|section| section.id.clone()) {
+                    lanjut_core::sections::set_variant(resume, &id, true);
+                }
+            });
+            editor.scroll_panel_to_end(cx);
+        })
+        .await?;
+        self.draw_both("form-custom-list", cx).await?;
+        self.update(cx, |_, window, cx| {
+            editor.update(cx, |editor, cx| {
+                editor.undo(window, cx);
+                editor.undo(window, cx);
+            });
+        })?;
         let pages = self.update(cx, |_, _, cx| {
             editor.read(cx).preview().read(cx).page_count()
         })?;

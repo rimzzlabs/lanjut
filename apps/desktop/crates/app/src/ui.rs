@@ -544,6 +544,8 @@ pub fn label(text: impl Into<SharedString>) -> Div {
     div()
         .text_size(px(14.0))
         .line_height(px(19.25))
+        // The text takes whole pixels only, and what is below would drift.
+        .min_h(px(19.25))
         .font_weight(FontWeight::MEDIUM)
         .child(text.into())
 }

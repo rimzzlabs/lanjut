@@ -131,7 +131,9 @@ impl Editor {
         let grid = if wide {
             grid.grid_cols(2).gap(px(12.0))
         } else {
-            grid.gap(px(24.0))
+            // Two fields of a certificate are as near as any others.
+            let near = place.kind == SectionKind::Certifications;
+            grid.gap(px(if near { 12.0 } else { 24.0 }))
         };
         grid.children(fields)
     }

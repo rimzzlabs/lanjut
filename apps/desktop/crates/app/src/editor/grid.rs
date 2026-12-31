@@ -208,7 +208,7 @@ impl Editor {
         let kind = SectionKind::Certifications;
         let form = v_flex()
             .w_full()
-            .gap(px(16.0))
+            .gap(px(12.0))
             .child(Self::add_button(&section.id, kind, cx));
         if section.entries.is_empty() {
             return form.child(Self::empty("certificate", kind, cx));
