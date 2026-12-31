@@ -55,7 +55,7 @@ pub fn lights() -> Option<Point<Pixels>> {
     IS_MAC.then(|| point(px(LIGHTS.0), px(LIGHTS.1)))
 }
 
-const fn corner_of(is_mac: bool, is_full: bool) -> (f32, f32) {
+pub const fn corner_of(is_mac: bool, is_full: bool) -> (f32, f32) {
     // In full screen macOS hides its buttons.
     if is_mac && !is_full {
         (LIGHTS_ROOM, BAR)

@@ -20,6 +20,9 @@ Without `LANJUT_DATA_DIR`, the data is in `~/Library/Application Support/Lanjut`
 The window has the buttons of macOS, and the app draws none. The bar of the page is at the top edge, and
 its empty parts move the window. A double-click there does what the person chose in the system settings.
 
+The sheet of a new résumé leaves the buttons free at its left (`panels.rs`). Below 1024 points it covers the
+window, and its title starts beside the buttons (`create/narrow.rs`).
+
 ## The menu bar
 
 The menus are in `menu_bar.rs`, and only macOS has them.

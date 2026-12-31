@@ -36,6 +36,16 @@ fn stepped(key: &str, at: usize, count: usize) -> Option<usize> {
     }
 }
 
+/// Where the title of the sheet starts. A small window shows nothing beside
+/// the sheet, so the buttons of macOS, which take `corner`, stand on it.
+pub(super) fn title_left(room: f32, corner: f32) -> f32 {
+    if room < drawer::LG {
+        corner.max(PADDING)
+    } else {
+        PADDING
+    }
+}
+
 impl CreateSheet {
     fn at(&self) -> usize {
         let mut all = Template::ALL.into_iter();
@@ -324,6 +334,18 @@ impl CreateSheet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_title_starts_beside_the_buttons_of_macos_in_a_small_window_only() {
+        let left =
+            |room, is_mac, is_full| title_left(room, crate::titlebar::corner_of(is_mac, is_full).0);
+        assert_eq!(left(900.0, true, false), 80.0);
+        assert_eq!(left(1024.0, true, false), 16.0);
+        // There macOS hides its buttons, and Windows has them at the right.
+        for (is_mac, is_full) in [(true, true), (false, false), (false, true)] {
+            assert_eq!(left(900.0, is_mac, is_full), 16.0);
+        }
+    }
 
     #[test]
     fn the_chosen_page_is_in_the_middle_and_the_ends_stay_at_the_edge() {
