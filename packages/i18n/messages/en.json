@@ -48,7 +48,7 @@
     "library": {
       "welcome": {
         "title": "Welcome to Lanjut",
-        "content": "A free, local-first résumé builder. Everything you write stays in this browser; nothing is ever sent to a server."
+        "content": "A free, local-first résumé builder. Your résumés stay in this browser and are never sent to a server."
       },
       "create": {
         "title": "Create a résumé",
@@ -2112,7 +2112,7 @@
       },
       "storage": {
         "question": "Where is my résumé saved?",
-        "answer": "Your résumé is saved in this browser, on this device. Lanjut keeps your résumés in the browser's own storage and sends nothing to a server. If you clear your site data or switch browsers, the résumés stay behind, so back up your profile on the Profiles page. One file holds the profile and all its résumés, and it imports on another device."
+        "answer": "Your résumé is saved in this browser, on this device. Lanjut keeps your résumés in the browser's own storage and never sends them to a server. If you clear your site data or switch browsers, the résumés stay behind, so back up your profile on the Profiles page. One file holds the profile and all its résumés, and it imports on another device."
       },
       "offline": {
         "question": "Does Lanjut work offline?",
@@ -2230,7 +2230,7 @@
   },
   "privacy": {
     "metaTitle": "Privacy",
-    "metaDescription": "What Lanjut keeps and what it sends. Your résumés stay in your browser, nothing is uploaded, and there is no account, no analytics, and no ads.",
+    "metaDescription": "What Lanjut keeps and what it sends. Your résumés stay in your browser and are never sent to a server. No account, no analytics, and no ads.",
     "heading": "Privacy",
     "lead": "You need no account to use Lanjut, and it has no analytics or ads. Your résumés stay on your device. Below is every time the site talks to a server, so you can check each one.",
     "storedTitle": "What stays on your device",

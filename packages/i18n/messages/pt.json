@@ -48,7 +48,7 @@
     "library": {
       "welcome": {
         "title": "Boas-vindas ao Lanjut",
-        "content": "Um criador de currículo grátis e local primeiro. Tudo o que você escreve fica neste navegador. Nada é enviado a um servidor."
+        "content": "Um criador de currículo grátis e local primeiro. Seus currículos ficam neste navegador e nunca são enviados a um servidor."
       },
       "create": {
         "title": "Crie um currículo",
@@ -2112,7 +2112,7 @@
       },
       "storage": {
         "question": "Onde meu currículo fica salvo?",
-        "answer": "Seu currículo fica salvo neste navegador, neste dispositivo. O Lanjut guarda seus currículos no armazenamento do próprio navegador e não envia nada a um servidor. Se você limpar os dados do site ou trocar de navegador, os currículos ficam para trás, então faça o backup do seu perfil na página Perfis. Um arquivo guarda o perfil e todos os seus currículos, e ele pode ser importado em outro dispositivo."
+        "answer": "Seu currículo fica salvo neste navegador, neste dispositivo. O Lanjut guarda seus currículos no armazenamento do próprio navegador e nunca os envia a um servidor. Se você limpar os dados do site ou trocar de navegador, os currículos ficam para trás, então faça o backup do seu perfil na página Perfis. Um arquivo guarda o perfil e todos os seus currículos, e ele pode ser importado em outro dispositivo."
       },
       "offline": {
         "question": "O Lanjut funciona offline?",
@@ -2230,7 +2230,7 @@
   },
   "privacy": {
     "metaTitle": "Privacidade",
-    "metaDescription": "O que o Lanjut guarda e o que ele envia. Seus currículos ficam no seu navegador, nada é enviado, e não há conta, análise de uso nem anúncios.",
+    "metaDescription": "O que o Lanjut guarda e o que ele envia. Seus currículos ficam no seu navegador e nunca são enviados a um servidor. Sem conta, sem análise de uso e sem anúncios.",
     "heading": "Privacidade",
     "lead": "Você não precisa de conta para usar o Lanjut, e ele não tem análise de uso nem anúncios. Seus currículos ficam no seu dispositivo. Abaixo está cada vez que o site fala com um servidor, para você conferir uma por uma.",
     "storedTitle": "O que fica no seu dispositivo",

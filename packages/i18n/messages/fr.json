@@ -48,7 +48,7 @@
     "library": {
       "welcome": {
         "title": "Bienvenue sur Lanjut",
-        "content": "Un créateur de CV gratuit et local. Tout ce que vous écrivez reste dans ce navigateur. Rien n'est jamais envoyé à un serveur."
+        "content": "Un créateur de CV gratuit et local. Vos CV restent dans ce navigateur et ne sont jamais envoyés à un serveur."
       },
       "create": {
         "title": "Créer un CV",
@@ -2112,7 +2112,7 @@
       },
       "storage": {
         "question": "Où mon CV est-il enregistré ?",
-        "answer": "Votre CV est enregistré dans ce navigateur, sur cet appareil. Lanjut garde vos CV dans le stockage propre au navigateur et n'envoie rien à un serveur. Si vous effacez les données du site ou changez de navigateur, les CV restent derrière, alors sauvegardez votre profil sur la page Profils. Un seul fichier contient le profil et tous ses CV, et il s'importe sur un autre appareil."
+        "answer": "Votre CV est enregistré dans ce navigateur, sur cet appareil. Lanjut garde vos CV dans le stockage propre au navigateur et ne les envoie jamais à un serveur. Si vous effacez les données du site ou changez de navigateur, les CV restent derrière, alors sauvegardez votre profil sur la page Profils. Un seul fichier contient le profil et tous ses CV, et il s'importe sur un autre appareil."
       },
       "offline": {
         "question": "Lanjut fonctionne-t-il hors ligne ?",
@@ -2230,7 +2230,7 @@
   },
   "privacy": {
     "metaTitle": "Confidentialité",
-    "metaDescription": "Ce que Lanjut garde et ce qu'il envoie. Vos CV restent dans votre navigateur, rien n'est envoyé, et il n'y a ni compte, ni statistiques d'audience, ni publicité.",
+    "metaDescription": "Ce que Lanjut garde et ce qu'il envoie. Vos CV restent dans votre navigateur et ne vont jamais sur un serveur. Ni compte, ni statistiques d'audience, ni publicité.",
     "heading": "Confidentialité",
     "lead": "Vous n'avez besoin d'aucun compte pour utiliser Lanjut, et il n'a ni statistiques d'audience ni publicité. Vos CV restent sur votre appareil. Voici chaque fois que le site échange avec un serveur, pour que vous puissiez vérifier chacun de ces échanges.",
     "storedTitle": "Ce qui reste sur votre appareil",
