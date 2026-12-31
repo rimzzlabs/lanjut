@@ -391,7 +391,8 @@ impl Smoke {
             cx,
             |frame, workspace, window, cx| {
                 if frame % 10 == 0 {
-                    let id = ids[frame / 10 % ids.len()].clone();
+                    // The first one is on the screen already.
+                    let id = ids[(frame / 10 + 1) % ids.len()].clone();
                     workspace.update(cx, |workspace, cx| workspace.open(&id, window, cx));
                 }
             },
@@ -428,6 +429,14 @@ impl Smoke {
         .await?;
         self.motion("tracker to library", cx, |workspace, window, cx| {
             workspace.close(window, cx);
+        })
+        .await?;
+        // What a person does, before a pile that no one makes in one frame.
+        self.motion("one toast", cx, |workspace, window, cx| {
+            workspace.library.update(cx, |library, cx| {
+                let resume = library.resumes()[0].clone();
+                library.delete(&resume, window, cx);
+            });
         })
         .await?;
         self.motion("three toasts", cx, |workspace, window, cx| {
