@@ -121,7 +121,8 @@ editorial
   profiles, or the editor. Each tour also starts by itself the first time its page
   opens. A tour only points. The spotlight blocks clicks on its target, and the page
   under the card is inert, sheets included, so no step can open a sheet or a menu.
-  Focus moves to the card's primary button on each step. The editor tour walks the
+  Focus moves to the card's primary button on each step. A card always stays in the
+  window, 8px from its edge (`useTourCardShift`). The editor tour walks the
   preview, the résumé tabs, the floating bar with the readiness, then the four tabs of the side panel; below `xl` it shows the Edit
   button before the tabs. Below `md`, where the
   sidebar is a sheet, the library tour's two sidebar steps point at the menu
