@@ -1,4 +1,5 @@
 import type { InlineRun, RichBlock } from "@lanjut/resume/rich-content";
+import { richRows } from "@lanjut/resume/rich-rows";
 import { A, pipe, S } from "@mobily/ts-belt";
 import {
   BorderStyle,
@@ -90,10 +91,10 @@ export function richParagraphs(
       ];
     }
     return A.map(
-      block.items,
-      (item) =>
+      richRows(block),
+      (row) =>
         new Paragraph({
-          children: inlineRuns(item, size),
+          children: inlineRuns(row.runs, size),
           bullet: { level: 0 },
           spacing: { after: 40, line },
         }),

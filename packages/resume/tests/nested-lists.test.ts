@@ -22,7 +22,8 @@ import {
 import { resumeToYaml } from "../src/interchange/yaml";
 import { createLetter } from "../src/letter/create-letter";
 import { createProfile } from "../src/profile";
-import { richBlocksToText, tiptapToRichBlocks } from "../src/rich-content";
+import { tiptapToRichBlocks } from "../src/rich-content";
+import { richBlocksToText } from "../src/rich-rows";
 import { SEED_RESUME } from "../src/seed";
 import type { Resume } from "../src/types";
 
