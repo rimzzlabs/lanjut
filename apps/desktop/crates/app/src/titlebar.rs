@@ -29,7 +29,7 @@ pub const STRIP: f32 = if IS_MAC { 0.0 } else { 28.0 };
 const IS_MAC: bool = cfg!(target_os = "macos");
 /// The place of the first button of macOS. The three are 16 high and take 54,
 /// so this is the middle of the bar.
-const LIGHTS: (f32, f32) = (14.0, (BAR - 16.0) / 2.0);
+const LIGHTS: (f32, f32) = (16.0, (BAR - 16.0) / 2.0);
 /// What the buttons of macOS take of the bar, with the room beside them.
 const LIGHTS_ROOM: f32 = LIGHTS.0 + 54.0 + 10.0;
 /// The box of a button that shows.
@@ -68,6 +68,21 @@ const fn corner_of(is_mac: bool, is_full: bool) -> (f32, f32) {
 /// system.
 pub fn corner(window: &Window) -> (f32, f32) {
     corner_of(IS_MAC, window.is_fullscreen())
+}
+
+const fn over_brand_of(is_mac: bool, is_full: bool) -> f32 {
+    match (is_mac, is_full) {
+        (false, _) => 0.0,
+        (true, true) => 4.0,
+        (true, false) => 8.0,
+    }
+}
+
+/// The room that the mark of the sidebar gets over its own row on macOS. It is
+/// then as far from the buttons as from the labels under it, and in full screen
+/// as far from the top as from the left.
+pub fn over_brand(window: &Window) -> f32 {
+    over_brand_of(IS_MAC, window.is_fullscreen())
 }
 
 /// How much of the bar stands over a sidebar that is narrower than the corner,
@@ -279,9 +294,17 @@ mod tests {
 
     #[test]
     fn only_a_window_with_the_buttons_of_macos_keeps_a_corner_free() {
-        assert_eq!(corner_of(true, false), (78.0, BAR));
+        assert_eq!(corner_of(true, false), (80.0, BAR));
         assert_eq!(corner_of(true, true), (0.0, 0.0));
         assert_eq!(corner_of(false, false), (0.0, 0.0));
+    }
+
+    #[test]
+    fn only_macos_gives_the_mark_more_room_at_the_top() {
+        assert_eq!(over_brand_of(false, false), 0.0);
+        assert_eq!(over_brand_of(false, true), 0.0);
+        assert_eq!(over_brand_of(true, true), 4.0);
+        assert_eq!(over_brand_of(true, false), 8.0);
     }
 
     #[test]
@@ -291,9 +314,9 @@ mod tests {
 
     #[test]
     fn the_bar_covers_the_top_of_a_folded_sidebar_only() {
-        assert_eq!(over_sidebar(78.0, 48.0), 1.0);
-        assert_eq!(over_sidebar(78.0, 98.0), 0.5);
-        assert_eq!(over_sidebar(78.0, 208.0), 0.0);
+        assert_eq!(over_sidebar(80.0, 48.0), 1.0);
+        assert_eq!(over_sidebar(80.0, 100.0), 0.5);
+        assert_eq!(over_sidebar(80.0, 208.0), 0.0);
         assert_eq!(over_sidebar(0.0, 48.0), 0.0);
     }
     #[cfg(target_os = "macos")]

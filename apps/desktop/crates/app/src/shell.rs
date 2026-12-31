@@ -1,6 +1,7 @@
 //! The frame around every page, as in the web app: the sidebar that folds to
 //! icons, the bar at the top, and the two menus in them.
 
+mod brand;
 mod profile;
 
 use gpui::{
@@ -12,13 +13,13 @@ use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, switch::Switch,
 use lanjut_core::backup::Profile;
 
 use crate::control::Control;
-use crate::copy::{self, shell as text};
+use crate::copy::shell as text;
 use crate::grab::{self, End, Start};
 use crate::mark::{At, Mark, Shape};
 use crate::motion::Side;
 use crate::popup::Popup;
 use crate::profiles::Mode;
-use crate::splash::{self, Part};
+use crate::splash;
 use crate::theme::{self, Choice};
 use crate::titlebar;
 use crate::tours::{self, steps::Spot};
@@ -32,6 +33,9 @@ pub const NAME: f32 = 14.0;
 pub const TAGLINE: f32 = 12.0;
 
 const RAIL: f32 = 48.0;
+/// The mark, and the left edge of what the open sidebar holds.
+const MARK: f32 = 28.0;
+const EDGE: f32 = 16.0;
 /// The head of the sidebar, as high as the bar of the web.
 const HEAD: f32 = 52.0;
 /// The bar of the page. It is lower than on the web, because the strip of the
@@ -173,7 +177,11 @@ impl Workspace {
                 ui::content()
                     .w_full()
                     .gap(px(8.0))
-                    .child(icons::icon(icon).text_color(ink))
+                    .child(
+                        icons::icon(icon)
+                            .text_color(ink)
+                            .debug_selector(|| format!("{id}-icon")),
+                    )
                     .when_some(self.names(), |this, shown| {
                         this.child(div().opacity(shown).child(label))
                     }),
@@ -225,32 +233,6 @@ impl Workspace {
             // cuts them off.
             ..Shape::default()
         };
-        let brand = titlebar::moves(h_flex().id("brand"))
-            .h(px(HEAD))
-            .flex_none()
-            .overflow_hidden()
-            .px(px(2.0f32.mul_add(-self.unfolded.value(), 10.0)))
-            .gap(px(8.0))
-            .child(splash::home(Part::Mark, img(self.logo.clone()).size(px(28.0)), cx).flex_none())
-            .when_some(self.names(), |this, shown| {
-                this.child(
-                    v_flex()
-                        .min_w_0()
-                        .opacity(shown)
-                        .child(splash::home(
-                            Part::Name,
-                            ui::brand(copy::APP, NAME).line_height(px(17.5)),
-                            cx,
-                        ))
-                        .child(splash::home(
-                            Part::Tagline,
-                            ui::muted(text::TAGLINE, TAGLINE, cx)
-                                .line_height(px(15.0))
-                                .truncate(),
-                            cx,
-                        )),
-                )
-            });
         let pages = self.nav_group(text::PAGES, cx).child(self.nav_item(
             "nav-workspace",
             "layout",
@@ -291,8 +273,8 @@ impl Workspace {
             .w(px(self.sidebar_space(window)))
             .flex_none()
             .bg(colors.sidebar)
-            .pt(px(titlebar::corner(window).1))
-            .child(brand)
+            .pt(px(titlebar::corner(window).1 + titlebar::over_brand(window)))
+            .child(self.brand(cx))
             .child(
                 v_flex()
                     .relative()
@@ -317,26 +299,6 @@ impl Workspace {
     /// The line between the sidebar and the page. A drag changes the width.
     pub fn sidebar_edge(cx: &App) -> gpui::Div {
         div().h_full().w(px(1.0)).flex_none().bg(cx.theme().border)
-    }
-
-    /// The buttons of macOS are wider than a folded sidebar. The bar of the page
-    /// then goes on over it, so that they stand on one ground.
-    pub fn bar_over_sidebar(&self, window: &Window, cx: &App) -> Option<gpui::Div> {
-        let (width, height) = titlebar::corner(window);
-        let space = self.sidebar_space(window);
-        let shown = titlebar::over_sidebar(width, space);
-        (shown > 0.0).then(|| {
-            div()
-                .absolute()
-                .top_0()
-                .left_0()
-                .w(px(space + 1.0))
-                .h(px(height + 1.0))
-                .border_b_1()
-                .border_color(cx.theme().border)
-                .bg(cx.theme().background)
-                .opacity(shown)
-        })
     }
 
     /// What the pointer takes of the edge. It comes after the page, which would
@@ -370,6 +332,7 @@ impl Workspace {
             .gap(px(8.0))
             .child(
                 h_flex()
+                    .debug_selector(|| "settings-tile".into())
                     .size(px(32.0))
                     .flex_none()
                     .justify_center()
@@ -597,6 +560,9 @@ impl Workspace {
             .child(titlebar::solid(self.profile(cx)))
     }
 }
+
+#[cfg(all(test, target_os = "macos"))]
+mod spacing_test;
 
 #[cfg(test)]
 mod tests {
