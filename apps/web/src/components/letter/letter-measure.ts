@@ -1,12 +1,7 @@
 import { A } from "@mobily/ts-belt";
 import type { LetterUnit } from "@/lib/letter-flow";
 
-/** The parts of the body that a page break goes around. */
-const BODY_UNITS = [
-  ":scope .letter-body > p",
-  ":scope .letter-body li",
-  ":scope .letter-body li > :is(ul, ol) ~ p",
-].join(", ");
+const LISTS = ":scope > ul, :scope > ol";
 
 /** The place of a paragraph or a list item among the children of the body. */
 export type BodyPath = ReadonlyArray<number>;
@@ -28,7 +23,7 @@ function bodyPath(element: Element): BodyPath {
 
 /** The end of an item without its sub-list. */
 function ownBottom(element: Element): number {
-  const subList = element.querySelector(":scope > ul, :scope > ol");
+  const subList = element.querySelector(LISTS);
   const { top, height } = (
     subList?.previousElementSibling ?? element
   ).getBoundingClientRect();
@@ -39,6 +34,17 @@ function ownBottom(element: Element): number {
 function keepBottom(element: Element): number {
   const first = element.querySelector(":scope > :is(ul, ol) > li");
   return first ? keepBottom(first) : ownBottom(element);
+}
+
+/**
+ * Whether a page break goes around an element of the body: an item, or a
+ * paragraph that no item measures with its first lines.
+ */
+function isBodyUnit(element: Element): boolean {
+  const parent = element.parentElement;
+  if (element.tagName === "LI" || parent?.tagName !== "LI") return true;
+  const list = parent.querySelector(LISTS);
+  return list !== null && childIndex(list) < childIndex(element);
 }
 
 function lineHeightOf(element: Element): number {
@@ -66,7 +72,10 @@ export function measureLetter(layer: HTMLElement): ReadonlyArray<MeasuredUnit> {
     layer.querySelectorAll<HTMLElement>("[data-letter-block]"),
   );
   return A.flatMap(blocks, (block) => {
-    const parts = Array.from(block.querySelectorAll(BODY_UNITS));
+    const parts = A.filter(
+      Array.from(block.querySelectorAll(".letter-body p, .letter-body li")),
+      isBodyUnit,
+    );
     if (A.isEmpty(parts)) {
       return [measured(block, { block: block.dataset.letterBlock ?? "" })];
     }
