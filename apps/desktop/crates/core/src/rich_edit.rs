@@ -16,6 +16,10 @@ use crate::text::js_trim;
 pub struct Style {
     pub bold: bool,
     pub italic: bool,
+    /// Only an answer of the feedback form has it. No document takes it: a
+    /// `Run`, which every document is read from and written as, has no place
+    /// for it.
+    pub underline: bool,
     pub href: Option<Arc<str>>,
 }
 
@@ -23,6 +27,7 @@ pub struct Style {
 pub enum Mark {
     Bold,
     Italic,
+    Underline,
 }
 
 impl Style {
@@ -30,6 +35,7 @@ impl Style {
         match mark {
             Mark::Bold => self.bold,
             Mark::Italic => self.italic,
+            Mark::Underline => self.underline,
         }
     }
 
@@ -37,6 +43,7 @@ impl Style {
         match mark {
             Mark::Bold => self.bold = on,
             Mark::Italic => self.italic = on,
+            Mark::Underline => self.underline = on,
         }
     }
 }
@@ -251,6 +258,7 @@ impl RichText {
                 let style = Style {
                     bold: run.bold,
                     italic: run.italic,
+                    underline: false,
                     href: run.href.map(Into::into),
                 };
                 rich.styles.extend(std::iter::repeat_n(style, text.len()));
@@ -341,23 +349,41 @@ impl RichText {
         self.row(self.line_at(offset)).kind
     }
 
-    /// The text of a range as runs of one style each.
-    pub fn runs(&self, range: Range<usize>) -> Vec<Run> {
-        let mut runs: Vec<Run> = Vec::new();
+    /// The parts of a range that have one style each.
+    pub fn stretches(&self, range: Range<usize>) -> impl Iterator<Item = (Range<usize>, &Style)> {
         let mut from = range.start;
-        while from < range.end {
-            let style = &self.styles[from];
+        std::iter::from_fn(move || {
+            let style = self.styles[from..range.end].first()?;
             let same = self.styles[from..range.end]
                 .iter()
                 .take_while(|other| *other == style)
                 .count();
-            runs.push(Run {
-                text: self.text[from..from + same].into(),
-                bold: style.bold,
-                italic: style.italic,
-                href: style.href.as_deref().map(Into::into),
-            });
-            from += same;
+            let part = from..from + same;
+            from = part.end;
+            Some((part, style))
+        })
+    }
+
+    /// The text of a range as the runs of a document, which has no underline.
+    pub fn runs(&self, range: Range<usize>) -> Vec<Run> {
+        let mut runs: Vec<Run> = Vec::new();
+        for (part, style) in self.stretches(range) {
+            let text = &self.text[part];
+            match runs.last_mut() {
+                Some(last)
+                    if last.bold == style.bold
+                        && last.italic == style.italic
+                        && last.href.as_deref() == style.href.as_deref() =>
+                {
+                    last.text.push_str(text);
+                }
+                _ => runs.push(Run {
+                    text: text.into(),
+                    bold: style.bold,
+                    italic: style.italic,
+                    href: style.href.as_deref().map(Into::into),
+                }),
+            }
         }
         runs
     }
@@ -510,6 +536,27 @@ mod tests {
         assert!(rich.has(0..7, Mark::Bold));
         rich.toggle(0..7, Mark::Bold);
         assert_eq!(write(&rich), "one two");
+    }
+
+    #[test]
+    fn a_document_never_has_an_underline() {
+        let mut rich = read("one **two** three");
+        let plain = rich.to_doc(None);
+        rich.toggle(2..9, Mark::Underline);
+        assert!(rich.has(2..9, Mark::Underline));
+        assert_eq!(rich.to_doc(None), plain);
+        assert_eq!(rich.to_doc(Some(&plain)), plain);
+        // A copy goes into another text as its document.
+        let copy = rich.slice(0..rich.len()).to_doc(None);
+        assert_eq!(copy, plain);
+        // Nor does a text that comes with one keep it.
+        let underlined = json!({ "type": "text", "text": "x", "marks": [{ "type": "underline" }] });
+        let doc =
+            json!({ "type": "doc", "content": [{ "type": "paragraph", "content": [underlined] }] });
+        assert!(!RichText::from_doc(Some(&doc)).has(0..1, Mark::Underline));
+        let pasted = RichText::from_html("<p><u>one</u> <ins>two</ins></p>").unwrap();
+        assert_eq!(pasted.text(), "one two");
+        assert!((0..7).all(|at| !pasted.styles[at].underline));
     }
 
     #[test]

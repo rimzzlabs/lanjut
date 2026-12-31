@@ -179,6 +179,7 @@ impl Workspace {
             })
             .accessibility_label(label)
             .toggled(active)
+            .takes_focus()
             .when(self.folded, |this| this.tooltip(label))
             .bg(gpui::transparent_black())
             .steady()

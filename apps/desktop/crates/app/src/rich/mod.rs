@@ -73,6 +73,10 @@ pub struct RichField {
     dragging: bool,
     /// Whether the text can hold placeholders of a letter.
     pub(super) placeholders: bool,
+    /// Whether a text can be underlined. Only the feedback form allows it.
+    pub(super) underlines: bool,
+    /// What the text says is refused, so its edge is red.
+    wrong: bool,
     /// The press of now had no Shift, so a click takes a whole placeholder.
     takes_whole: bool,
     pub(super) caret_shows: bool,
@@ -135,6 +139,8 @@ impl RichField {
             ends_line: false,
             dragging: false,
             placeholders: false,
+            underlines: false,
+            wrong: false,
             takes_whole: false,
             caret_shows: true,
             blink: None,
@@ -151,6 +157,25 @@ impl RichField {
     pub const fn marks_placeholders(mut self) -> Self {
         self.placeholders = true;
         self
+    }
+
+    pub const fn allows_underline(mut self) -> Self {
+        self.underlines = true;
+        self
+    }
+
+    /// Its name and its placeholder, in the language of now.
+    pub fn set_words(&mut self, label: Word, placeholder: Word, cx: &mut Context<Self>) {
+        self.label = label.into();
+        self.placeholder = placeholder.into();
+        cx.notify();
+    }
+
+    pub fn set_wrong(&mut self, wrong: bool, cx: &mut Context<Self>) {
+        if self.wrong != wrong {
+            self.wrong = wrong;
+            cx.notify();
+        }
     }
 
     /// The whole placeholder for a caret in it, so the person can type over it.
@@ -505,6 +530,16 @@ impl RichField {
             }
             "b" if ctrl => self.toggle(Mark::Bold, window, cx),
             "i" if ctrl => self.toggle(Mark::Italic, window, cx),
+            // Elsewhere it does nothing, and types no letter.
+            "u" if ctrl => {
+                if self.underlines {
+                    self.toggle(Mark::Underline, window, cx);
+                }
+            }
+            // In the editor these are bound, and do not come here.
+            "z" if ctrl && shift => self.redo(window, cx),
+            "z" if ctrl => self.undo(window, cx),
+            "y" if ctrl => self.redo(window, cx),
             "c" if ctrl => self.copy(cx),
             "x" if ctrl => {
                 self.cut(window, cx);

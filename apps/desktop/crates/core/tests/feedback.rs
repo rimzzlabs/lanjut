@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 use common::{lines, resumes, text};
 use lanjut_core::feedback::*;
+use lanjut_core::rich_edit::{Mark, RichText};
 use serde_json::{Value, json};
 
 const LANGUAGES: [&str; 7] = ["en", "id", "fr", "es", "de", "pt", "zh"];
@@ -54,6 +55,46 @@ fn writes_each_text_as_the_web_does() {
                 assert!(body.contains(&format!("by **{name}**")), "{source:?}");
             }
         }
+    }
+}
+
+/// Reads a document of the web, with the underlines that only a field holds.
+fn underlined(doc: &Value) -> RichText {
+    fn walk(node: &Value, rich: &mut RichText, at: &mut usize) {
+        if let Some(text) = node["text"].as_str() {
+            while rich.text().as_bytes()[*at] == b'\n' {
+                *at += 1;
+            }
+            let range = *at..*at + text.len();
+            let marks = node["marks"].as_array().into_iter().flatten();
+            if marks.into_iter().any(|mark| mark["type"] == "underline") {
+                rich.toggle(range.clone(), Mark::Underline);
+            }
+            *at = range.end;
+        }
+        for child in node["content"].as_array().into_iter().flatten() {
+            walk(child, rich, at);
+        }
+    }
+    let mut rich = RichText::from_doc(Some(doc));
+    walk(doc, &mut rich, &mut 0);
+    rich
+}
+
+#[test]
+fn writes_a_formatted_answer_as_the_web_does() {
+    for case in lines("feedback-rich") {
+        let rich = underlined(&case["doc"]);
+        assert_eq!(write_marked(&rich), case["marked"], "{}", case["doc"]);
+    }
+}
+
+#[test]
+fn asks_for_similar_issues_as_the_web_does() {
+    let cases = &lines("feedback-similar")[0];
+    for case in cases["queries"].as_array().unwrap() {
+        let title = case[0].as_str().unwrap();
+        assert_eq!(similar_query(title), case[1], "{title:?}");
     }
 }
 

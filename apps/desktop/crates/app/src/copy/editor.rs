@@ -45,6 +45,7 @@ pub mod rich {
     pub const REDO: Word = Key("editor.richText.redo");
     pub const BOLD: Word = Key("editor.richText.bold");
     pub const ITALIC: Word = Key("editor.richText.italic");
+    pub const UNDERLINE: Word = Key("editor.richText.underline");
     pub const BULLETS: Word = Key("editor.richText.bulletList");
     pub const NUMBERS: Word = Key("editor.richText.orderedList");
     pub const LINK: Word = Key("editor.richText.link");

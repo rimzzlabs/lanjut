@@ -196,8 +196,7 @@ impl FeedbackView {
     ) -> impl IntoElement + use<> {
         let words = words();
         let label = words.label(self.form.kind, field);
-        let problem = self.form.problem(field);
-        let problem = problem.filter(|_| self.checked.contains(&field));
+        let problem = self.problem(field);
         let sending = self.is_sending();
         let control = match field.input() {
             Input::Line => self.lines.get(&field).map(|input| {
@@ -206,15 +205,14 @@ impl FeedbackView {
                     .framed(problem.is_some(), cx)
                     .into_any_element()
             }),
-            Input::Short | Input::Long => self.areas.get(&field).map(|input| {
-                let rows = if field.input() == Input::Short {
-                    68.0
-                } else {
-                    112.0
-                };
+            Input::Long => self
+                .riches
+                .get(&field)
+                .map(|input| input.clone().into_any_element()),
+            Input::Short => self.areas.get(&field).map(|input| {
                 Textarea::new(input)
                     .aria_label(label)
-                    .h(px(rows))
+                    .h(px(68.0))
                     .rounded(px(ui::RADIUS_MD))
                     .bg(theme::extra(cx).field)
                     .text_size(px(14.0))
@@ -253,6 +251,9 @@ impl FeedbackView {
                 problem.map(|problem| words.problem(problem)),
                 8.0,
             ))
+            .when(field == Field::Title, |this| {
+                this.children(self.similar_issues(cx))
+            })
     }
 
     pub(super) fn details_step(&self, cx: &mut Context<Self>) -> AnyElement {

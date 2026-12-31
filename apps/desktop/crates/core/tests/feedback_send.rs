@@ -304,3 +304,58 @@ fn takes_only_a_safe_address() {
     assert!(Client::new("https://example.test/").is_ok());
     assert!(Client::new("http://[::1]:9/").is_ok());
 }
+
+fn similar(answer: String) -> Option<Vec<SimilarIssue>> {
+    let (address, _requests) = serve(vec![answer]);
+    Client::new(&address).unwrap().similar("photo missing")
+}
+
+#[test]
+fn a_search_sends_the_words_of_the_title_and_nothing_else() {
+    let issue = json!({ "number": 7, "title": "PDF", "state": "open", "url": URL });
+    let body = json!({ "issues": [issue] }).to_string();
+    let (address, requests) = serve(vec![answer(200, "", &body)]);
+    let query = similar_query("The PDF: misses my photo? \u{6f22}");
+    let found = Client::new(&address).unwrap().similar(&query);
+    let wanted = SimilarIssue {
+        number: 7,
+        title: "PDF".into(),
+        is_open: true,
+        url: URL.into(),
+    };
+    assert_eq!(found, Some(vec![wanted]));
+    let (head, body) = requests.recv().unwrap();
+    let line = head.lines().next().unwrap();
+    assert!(
+        line.ends_with("?q=The%20PDF%20misses%20my%20photo%20%E6%BC%A2 HTTP/1.1"),
+        "{line}"
+    );
+    assert!(body.is_empty());
+}
+
+#[test]
+fn a_search_takes_only_issues_that_it_can_open() {
+    let issue =
+        |state: &str, url: &str| json!({ "number": 7, "title": "PDF", "state": state, "url": url });
+    let body = json!({ "issues": [
+        issue("open", "https://x.test/7"),
+        issue("open", "javascript:alert(1)"),
+        issue("merged", URL),
+        issue("closed", URL),
+        null,
+    ]});
+    let found = similar(answer(200, "", &body.to_string())).unwrap();
+    assert_eq!(found.len(), 1);
+    assert!(!found[0].is_open);
+}
+
+#[test]
+fn a_search_that_fails_finds_nothing() {
+    assert_eq!(similar(answer(503, "", "{}")), Some(vec![]));
+    assert_eq!(similar(answer(404, "", "<!doctype html>")), Some(vec![]));
+    assert_eq!(similar(answer(200, "", r#"{"issues":{}}"#)), Some(vec![]));
+    assert_eq!(similar(answer(200, "", "<!doctype html>")), None);
+    // Nobody listens there.
+    let client = Client::new("http://127.0.0.1:1/api/feedback/similar").unwrap();
+    assert_eq!(client.similar("photo missing"), None);
+}

@@ -21,7 +21,7 @@ impl FeedbackView {
     pub(super) fn own_issue(&self) -> Option<Issue> {
         let report = self.form.report().ok()?;
         let details = self.sent_details();
-        Some(issue(&report, details, Delivery::Github, Answers::Plain))
+        Some(issue(&report, details, Delivery::Github, Answers::Marked))
     }
 
     pub(super) fn prefilled(&self) -> Option<Prefilled> {
@@ -57,6 +57,7 @@ impl FeedbackView {
             Err(problems) => {
                 self.checked
                     .extend(problems.iter().map(|(field, _)| *field));
+                self.mark_wrong(cx);
                 if let Some((field, _)) = problems.first() {
                     if *field != Field::Name {
                         self.go_to(Step::Details, window, cx);

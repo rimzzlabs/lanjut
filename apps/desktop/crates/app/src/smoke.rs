@@ -2,6 +2,7 @@
 //! draws the library and the editor with sample résumés, edits, saves, and
 //! exports. It works in a folder of its own, never on the person's data.
 
+mod answers;
 mod asks;
 mod bars;
 mod browsing;
@@ -37,6 +38,7 @@ mod morph_more;
 mod names;
 mod narrow;
 mod narrow_focus;
+mod nav;
 mod own_words;
 mod page;
 mod page_contacts;
@@ -50,6 +52,7 @@ mod report;
 mod row_press;
 mod rows;
 mod run;
+mod similar;
 mod sizes;
 mod slides;
 mod speed;
@@ -103,7 +106,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 41] = [
+const PARTS: [&str; 44] = [
     "pages",
     "editor",
     "profiles",
@@ -111,6 +114,8 @@ const PARTS: [&str; 41] = [
     "limits",
     "unsaved",
     "writing",
+    "answers",
+    "similar",
     "reach",
     "report",
     "imports",
@@ -137,6 +142,7 @@ const PARTS: [&str; 41] = [
     "hovers",
     "looks",
     "names",
+    "nav",
     "sizes",
     "drags",
     "glides",
@@ -300,6 +306,8 @@ impl Smoke {
             }
             "profiles" => self.people(cx).await,
             "tracker" => self.applications(cx).await,
+            "answers" => self.formatted_answers(cx).await,
+            "similar" => self.similar(cx).await,
             "reach" => self.reach(cx).await,
             "report" => self.report_sheet(cx).await,
             "imports" => {
@@ -342,6 +350,7 @@ impl Smoke {
             "hovers" => self.hovers(cx).await,
             "looks" => self.looks(cx).await,
             "names" => self.names(cx).await,
+            "nav" => self.nav(cx).await,
             "sizes" => self.sizes(cx).await,
             sizes::PICTURES => self.size_pictures(cx).await,
             _ if part.starts_with(tongues::PICTURES) => self.tongue(part, cx).await,

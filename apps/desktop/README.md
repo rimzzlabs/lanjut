@@ -1,8 +1,10 @@
 # Lanjut for Windows
 
 The native desktop app, in Rust with [GPUI](https://www.gpui.rs/). It has no webview, and it needs no
-account. It makes one network call: a feedback report goes to lanjut.org when the person presses Send,
-never with the text of a résumé. It is not released yet: there is no signed build and no download.
+account. It reaches the network only from the feedback form, and never with the text of a résumé: a
+report goes to lanjut.org when the person presses Send, and the words of its title go there when the
+typing pauses, to look for similar issues. It is not released yet: there is no signed build and no
+download.
 
 ## What works
 

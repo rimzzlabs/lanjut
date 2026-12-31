@@ -5,7 +5,9 @@
 mod answer;
 mod inline;
 mod issue;
+mod rich;
 mod send;
+mod similar;
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -19,7 +21,9 @@ pub use issue::{
     Answer, Answers, Delivery, ISSUES_URL, Issue, NEW_ISSUE_URL, Prefilled, WINDOWS_URL_LIMIT,
     answers, issue, title,
 };
+pub use rich::write_marked;
 pub use send::{BadEndpoint, Client, Outcome, Outgoing, TIMEOUT, TooLarge};
+pub use similar::{SIMILAR_MIN, SIMILAR_TIMEOUT, SimilarIssue, similar_query};
 
 use crate::fonts::catalog_family;
 use crate::model::Resume;

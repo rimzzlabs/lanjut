@@ -17,7 +17,7 @@ use super::{Detail, Details, Report};
 pub const TIMEOUT: Duration = Duration::from_secs(30);
 /// The longest body that the server reads.
 const MAX_BODY: usize = 40 * 1024;
-const MAX_ANSWER: u64 = 64 * 1024;
+pub(super) const MAX_ANSWER: u64 = 64 * 1024;
 const LONGEST_WAIT: u64 = 24 * 60 * 60;
 /// What the server gets for a detail that it needs and the person left out.
 const NOT_SHARED: &str = "Not shared";
@@ -142,8 +142,8 @@ impl Outcome {
 
 /// Sends reports to one address.
 pub struct Client {
-    endpoint: String,
-    agent: Agent,
+    pub(super) endpoint: String,
+    pub(super) agent: Agent,
 }
 
 impl Client {
@@ -241,7 +241,7 @@ fn outcome_of_error(error: &Error) -> Outcome {
 
 /// The address of an issue, if it is one. The app opens it in the browser, so
 /// nothing else may pass.
-fn issue_url(answer: &Value) -> Option<String> {
+pub(super) fn issue_url(answer: &Value) -> Option<String> {
     let url = Url::parse(answer.get("url")?.as_str()?).ok()?;
     let is_issue = url.scheme() == "https"
         && url.host_str() == Some("github.com")

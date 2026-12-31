@@ -2,9 +2,11 @@
 //! questions of that kind, and a look at all that becomes public.
 
 pub mod outside;
+mod preview;
 mod review;
 mod send;
 mod sheet;
+mod similar;
 mod steps;
 mod words;
 
@@ -12,9 +14,9 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use gpui::{
     AnyElement, AppContext as _, Bounds, Context, Div, Entity, EventEmitter, FocusHandle,
-    FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Render,
-    ScrollHandle, StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div,
-    prelude::FluentBuilder as _, px,
+    Focusable as _, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _, Pixels,
+    Render, ScrollHandle, StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window,
+    div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable as _, h_flex,
@@ -24,14 +26,18 @@ use gpui_component::{
     v_flex,
 };
 use lanjut_core::feedback::{
-    self, Account, Area, Details, Field, Form, Input, Kind, Outgoing, WordingLanguage, Words,
+    self, Account, Area, Details, Field, Form, Input, Kind, Outgoing, Problem, WordingLanguage,
+    Words, write_marked,
 };
 
 use crate::bar::Says;
 use crate::drawer::aside;
+use crate::rich::{RichEvent, RichField};
 use crate::ui::{self, Look};
+use crate::word::Word;
 use crate::{bar, copy, icons, limit};
 pub use sheet::FeedbackSheet;
+use similar::Similar;
 pub use words::Trouble;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -81,6 +87,9 @@ pub struct FeedbackView {
     pub sent: Option<Sent>,
     lines: BTreeMap<Field, Entity<InputState>>,
     areas: BTreeMap<Field, Entity<TextareaState>>,
+    /// The long answers. The form holds each as Markdown.
+    riches: BTreeMap<Field, Entity<RichField>>,
+    similar: Similar,
     /// The fields that say what is wrong with them: each one that the person
     /// changed, and all of a step after Next.
     checked: BTreeSet<Field>,
@@ -120,6 +129,8 @@ impl FeedbackView {
             sent: None,
             lines: BTreeMap::new(),
             areas: BTreeMap::new(),
+            riches: BTreeMap::new(),
+            similar: Similar::default(),
             checked: BTreeSet::new(),
             details,
             includes_details: true,
@@ -163,12 +174,9 @@ impl FeedbackView {
                 ));
                 self.lines.insert(field, input);
             }
-            Input::Short | Input::Long if !self.areas.contains_key(&field) => {
+            Input::Short if !self.areas.contains_key(&field) => {
                 let input = cx.new(|cx| TextareaState::new(window, cx).placeholder(hint));
-                // A long answer that is too long says so, as on the web.
-                if field.input() == Input::Short {
-                    limit::set(&input, field.limit(), window, cx);
-                }
+                limit::set(&input, field.limit(), window, cx);
                 self._typing.push(cx.subscribe(
                     &input,
                     move |this, input, event: &InputEvent, cx| {
@@ -182,6 +190,25 @@ impl FeedbackView {
                 ));
                 self.areas.insert(field, input);
             }
+            Input::Long if !self.riches.contains_key(&field) => {
+                let label = words().label(Kind::Bug, field);
+                let input = cx.new(|cx| {
+                    RichField::new(None, Word::Own(label), Word::Own(hint), window, cx)
+                        .allows_underline()
+                });
+                let focus = input.read(cx).focus_handle(cx);
+                self._typing
+                    .push(cx.on_focus(&focus, window, move |this, _, cx| this.reveal(field, cx)));
+                // One that is too long says so, as on the web.
+                self._typing
+                    .push(cx.subscribe(&input, move |this, input, event, cx| {
+                        if matches!(event, RichEvent::Changed) {
+                            let text = write_marked(input.read(cx).text());
+                            this.typed(field, &text, cx);
+                        }
+                    }));
+                self.riches.insert(field, input);
+            }
             _ => {}
         }
     }
@@ -192,6 +219,9 @@ impl FeedbackView {
         }
         self.form.set_text(field, text);
         self.checked.insert(field);
+        if field == Field::Title {
+            self.look_for_similar(cx);
+        }
         self.changed(cx);
     }
 
@@ -199,7 +229,22 @@ impl FeedbackView {
     /// holds.
     fn changed(&mut self, cx: &mut Context<Self>) {
         self.trouble = None;
+        self.mark_wrong(cx);
         cx.notify();
+    }
+
+    /// What is wrong with a field, once the person has been at it.
+    fn problem(&self, field: Field) -> Option<Problem> {
+        let problem = self.form.problem(field);
+        problem.filter(|_| self.checked.contains(&field))
+    }
+
+    /// A long answer draws its own edge.
+    fn mark_wrong(&self, cx: &mut Context<Self>) {
+        for (field, input) in &self.riches {
+            let wrong = self.problem(*field).is_some();
+            input.update(cx, |input, cx| input.set_wrong(wrong, cx));
+        }
     }
 
     fn choose(&mut self, field: Field, id: &str, cx: &mut Context<Self>) {
@@ -231,6 +276,12 @@ impl FeedbackView {
         for (field, area) in &self.areas {
             area.update(cx, |area, cx| {
                 area.set_placeholder(hint(*field), window, cx)
+            });
+        }
+        for (field, input) in &self.riches {
+            let label = words().label(self.form.kind, *field);
+            input.update(cx, |input, cx| {
+                input.set_words(Word::Own(label), Word::Own(hint(*field)), cx);
             });
         }
         cx.notify();
@@ -285,12 +336,14 @@ impl FeedbackView {
         place.is_some_and(|place| place.top() >= view.top() && place.bottom() <= view.bottom())
     }
 
-    fn focus_field(&mut self, field: Field, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn focus_field(&mut self, field: Field, window: &mut Window, cx: &mut Context<Self>) {
         self.reveal(field, cx);
         if let Some(input) = self.lines.get(&field) {
             input.update(cx, |input, cx| input.focus(window, cx));
         } else if let Some(input) = self.areas.get(&field) {
             input.update(cx, |input, cx| input.focus(window, cx));
+        } else if let Some(input) = self.riches.get(&field) {
+            input.read(cx).focus_handle(cx).focus(window, cx);
         }
     }
 
@@ -316,6 +369,7 @@ impl FeedbackView {
             Step::Details => {
                 let fields = self.form.kind.fields();
                 self.checked.extend(fields);
+                self.mark_wrong(cx);
                 let wrong = |field: &&Field| self.form.problem(**field).is_some();
                 match fields.iter().find(wrong) {
                     Some(field) => self.focus_field(*field, window, cx),
@@ -337,7 +391,12 @@ impl FeedbackView {
         for input in self.areas.values() {
             input.update(cx, |input, cx| input.set_value("", window, cx));
         }
+        for input in self.riches.values() {
+            input.update(cx, |input, cx| input.show(None, cx));
+        }
+        self.similar = Similar::default();
         self.checked.clear();
+        self.mark_wrong(cx);
         self.trouble = None;
         self.sent = None;
         self.last = None;

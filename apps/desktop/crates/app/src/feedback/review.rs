@@ -6,10 +6,10 @@ use gpui::{
     prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, switch::Switch, v_flex};
-use lanjut_core::feedback::{Account, Answers, Field, ISSUES_URL, answers, lines_to_text, title};
+use lanjut_core::feedback::{Account, Answers, Field, ISSUES_URL, answers, title};
 
 use super::words::{self as own, Trouble, Way};
-use super::{Closing, FeedbackView, Sent, column, outside, words};
+use super::{Closing, FeedbackView, Sent, column, outside, preview, words};
 use crate::notice::Notice;
 use crate::ui::{self, Look};
 use crate::{icons, theme};
@@ -34,7 +34,7 @@ impl FeedbackView {
         let Ok(report) = self.form.report() else {
             return panel.into_any_element();
         };
-        let parts = answers(&report, Answers::Plain).into_iter().map(|answer| {
+        let parts = answers(&report, Answers::Marked).into_iter().map(|answer| {
             let label = words().label(self.form.kind, answer.field);
             v_flex()
                 .w_full()
@@ -50,7 +50,7 @@ impl FeedbackView {
                                 .border_l_2()
                                 .border_color(cx.theme().border)
                         })
-                        .child(lines_to_text(&answer.lines)),
+                        .children(answer.lines.iter().map(|line| preview::line(line, cx))),
                 )
         });
         panel
@@ -112,9 +112,15 @@ impl FeedbackView {
 
     fn what_goes(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
         let relayed = self.account == Account::None;
+        let rest = match (self.similar.has_asked, relayed) {
+            (true, _) => own::ASKED,
+            (false, true) => own::RELAY_ONLY,
+            (false, false) => own::GITHUB_ONLY,
+        };
         Self::panel(own::SENT_HERE.text(), cx)
             .gap(px(8.0))
             .child(ui::hint(if relayed { own::RELAY } else { own::GITHUB }, cx))
+            .child(ui::hint(rest, cx))
             .when(relayed && !self.includes_details, |this| {
                 this.child(ui::hint(own::RELAY_NO_DETAILS, cx))
             })

@@ -113,6 +113,7 @@ mod tests {
         same("cmd-a", "ctrl-a");
         same("cmd-b", "ctrl-b");
         same("cmd-i", "ctrl-i");
+        same("cmd-u", "ctrl-u");
         same("cmd-k", "ctrl-k");
         same("cmd-c", "ctrl-c");
         same("cmd-x", "ctrl-x");
@@ -146,6 +147,7 @@ mod tests {
         for key in [
             "ctrl-a",
             "ctrl-b",
+            "ctrl-u",
             "ctrl-left",
             "alt-a",
             "alt-up",

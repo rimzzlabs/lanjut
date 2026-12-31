@@ -118,7 +118,7 @@ impl Smoke {
         })
     }
 
-    fn page_now(&self, cx: &mut AsyncApp) -> Check<Page> {
+    pub(super) fn page_now(&self, cx: &mut AsyncApp) -> Check<Page> {
         self.update(cx, |workspace, _, cx| workspace.read(cx).page)
     }
 

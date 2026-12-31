@@ -31,9 +31,9 @@ pub enum Delivery {
 /// How the long answers of a report are written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Answers {
-    /// Every character is text. The desktop app sends this.
+    /// Every character is text.
     Plain,
-    /// The few marks that the web's rich-text field writes.
+    /// The few marks that the rich text field writes.
     Marked,
 }
 
@@ -146,7 +146,7 @@ fn answer_block(answer: &Answer) -> String {
 }
 
 /// The start of a text, at most this many UTF-16 units.
-fn cut(text: &str, units: usize) -> &str {
+pub(super) fn cut(text: &str, units: usize) -> &str {
     let mut left = units;
     let end = text.char_indices().find(|(_, c)| {
         let fits = c.len_utf16() <= left;

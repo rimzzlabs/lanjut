@@ -136,9 +136,19 @@ impl RichField {
         let (id, icon, label) = match mark {
             Mark::Bold => ("bold", "text-b", text::BOLD),
             Mark::Italic => ("italic", "text-italic", text::ITALIC),
+            Mark::Underline => ("underline", "text-underline", text::UNDERLINE),
         };
         ui::toggle((id, usize::from(bubble)), icon, label, self.is_on(mark), cx)
             .on_click(cx.listener(move |this, _, window, cx| this.toggle(mark, window, cx)))
+    }
+
+    fn underline_button(
+        &self,
+        bubble: bool,
+        cx: &mut Context<Self>,
+    ) -> Option<impl IntoElement + use<>> {
+        self.underlines
+            .then(|| self.mark_button(bubble, Mark::Underline, cx))
     }
 
     fn list_button(&self, kind: Kind, cx: &mut Context<Self>) -> impl IntoElement + use<> {
@@ -193,6 +203,7 @@ impl RichField {
             )
             .child(self.mark_button(false, Mark::Bold, cx))
             .child(self.mark_button(false, Mark::Italic, cx))
+            .children(self.underline_button(false, cx))
             .child(self.list_button(Kind::Bullet, cx))
             .child(self.list_button(Kind::Number, cx))
             .child(self.link_button(false, cx))
@@ -235,6 +246,7 @@ impl RichField {
             .occlude()
             .child(self.mark_button(true, Mark::Bold, cx))
             .child(self.mark_button(true, Mark::Italic, cx))
+            .children(self.underline_button(true, cx))
             .child(self.link_button(true, cx));
         Some(
             deferred(
