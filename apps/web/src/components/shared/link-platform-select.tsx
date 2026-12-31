@@ -52,7 +52,7 @@ export function LinkPlatformSelect(props: LinkPlatformSelectProps) {
     >
       <SelectTrigger
         aria-label={`${props["aria-label"]}: ${platformName(props.value)}`}
-        className="shrink-0"
+        className="shrink-0 bg-card hover:bg-muted aria-expanded:bg-muted"
       >
         <SelectValue>
           {(value: LinkPlatform) => <LinkPlatformIcon platform={value} />}

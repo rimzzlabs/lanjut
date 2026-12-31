@@ -580,7 +580,9 @@ editorial
   handle between two prefixed platforms and the address between Website and
   Other link. It clears a value that means nothing on the new platform, such as
   a handle as a website, and the row brings back what it held on a platform when
-  the person switches back. A Website or Other link that holds a bare word shows
+  the person switches back. The platform select has the ground of the "Add link"
+  button (`bg-card`), because its light edge is weak on the grey of an open
+  section. A Website or Other link that holds a bare word shows
   "Enter a full address" after the field loses focus. An outline
   "Add link" button adds a row with LinkedIn, then Website, then Other link, and
   at five links it reads "5 links added" and is disabled. A row on Website or
