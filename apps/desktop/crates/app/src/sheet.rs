@@ -25,6 +25,10 @@ const ROOM: usize = 96 * 1024 * 1024;
 /// A sheet that was not drawn for so long is off the screen.
 const AWAY: Duration = Duration::from_secs(5);
 
+/// A sheet with fewer pixels across is drawn larger and then made smaller.
+const SMALL: u32 = 120;
+const FINER: u32 = 4;
+
 /// A page and how many pixels wide its image is.
 type Key = (usize, u32);
 
@@ -58,8 +62,28 @@ pub fn is_idle(cx: &App) -> bool {
     })
 }
 
+/// A browser prints letters of about one pixel darker than the room that they
+/// take, or a page in the list of the library would be a pale gray. This is by
+/// how much, measured there at 44 pixels.
+fn more_ink(width: u32) -> f32 {
+    const AT: f32 = 44.0;
+    const MOST: f32 = 1.8;
+    let past = (width as f32 - AT) / (SMALL as f32 - AT);
+    MOST - (MOST - 1.0) * past.clamp(0.0, 1.0)
+}
+
 fn image_of(scene: &Scene, width: u32) -> Option<Arc<RenderImage>> {
-    let mut image = raster::draw(scene, width)?;
+    let mut image = if width < SMALL {
+        let large = raster::draw(scene, width * FINER)?;
+        let mut small = image::imageops::thumbnail(&large, width, raster::height_of(width));
+        let more = more_ink(width);
+        for part in small.pixels_mut().flat_map(|pixel| &mut pixel.0[..3]) {
+            *part = 255 - (f32::from(255 - *part) * more).round().min(255.0) as u8;
+        }
+        small
+    } else {
+        raster::draw(scene, width)?
+    };
     // GPUI takes the channels as BGRA.
     for pixel in image.pixels_mut() {
         pixel.0.swap(0, 2);
@@ -316,4 +340,29 @@ pub fn sheet(scene: Option<Arc<Scene>>, corners: Corners<Pixels>, cx: &App) -> D
         move |bounds, (), window, cx| paint(&scene, bounds, corners, dark, window, cx),
     );
     paper.child(drawing.size_full())
+}
+
+#[cfg(test)]
+mod tests {
+    use lanjut_core::layout::thumbnail;
+    use lanjut_core::model::sample;
+    use lanjut_core::templates::Template;
+
+    use super::{SMALL, image_of, more_ink};
+
+    #[test]
+    fn a_larger_sheet_gets_no_more_ink() {
+        assert!(more_ink(44) > more_ink(88) && more_ink(88) > 1.0);
+        assert!((more_ink(SMALL) - 1.0).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn a_small_sheet_has_the_size_that_was_asked_for() {
+        let resume = sample("en", "A sheet");
+        let page = thumbnail(&resume, Template::ALL[0]);
+        for width in [1, 44, SMALL] {
+            let image = image_of(&page, width).expect("an image");
+            assert_eq!(image.size(0).width.0, width as i32);
+        }
+    }
 }

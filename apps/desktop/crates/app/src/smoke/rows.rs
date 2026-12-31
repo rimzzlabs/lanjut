@@ -103,7 +103,7 @@ impl Smoke {
             let library = workspace.read(cx).library.clone();
             library.update(cx, |library, cx| library.set_list(true, window, cx));
         })?;
-        self.draw("rows-list", cx).await?;
+        self.draw_both("rows-list", cx).await?;
         let list = [
             ("the small page", 280.0, 184.0),
             ("the title of the row", 350.0, 174.0),
