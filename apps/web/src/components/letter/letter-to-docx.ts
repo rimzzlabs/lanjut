@@ -1,5 +1,6 @@
-import { A, pipe, S } from "@mobily/ts-belt";
+import { A, S } from "@mobily/ts-belt";
 import { type Document, Paragraph, TextRun } from "docx";
+import type { NumberedLists } from "../editor/docx/docx-numbering";
 import {
   headerParagraphs,
   richParagraphs,
@@ -32,7 +33,10 @@ function lineParagraphs(
   });
 }
 
-function blockParagraphs(block: LetterBlock): ReadonlyArray<Paragraph> {
+function blockParagraphs(
+  block: LetterBlock,
+  numbers: NumberedLists,
+): ReadonlyArray<Paragraph> {
   if (block.kind === "header") return headerParagraphs(block.header);
   if (block.kind === "recipient") {
     return lineParagraphs(A.map(block.lines, (line) => line.text));
@@ -42,6 +46,7 @@ function blockParagraphs(block: LetterBlock): ReadonlyArray<Paragraph> {
       after: PARAGRAPH_GAP,
       size: TEXT_SIZE,
       line: LINE,
+      numbers,
     });
   }
   if (block.kind === "signOff") {
@@ -54,9 +59,11 @@ function blockParagraphs(block: LetterBlock): ReadonlyArray<Paragraph> {
 
 /** The letter as a Word document, in reading order, with no table or column. */
 export function buildLetterDocx(letter: LetterPreview): Document {
-  return pipe(
-    buildLetterBlocks(letter),
-    A.flatMap(blockParagraphs),
-    wordDocument,
+  const blocks = buildLetterBlocks(letter);
+  const body = A.flatMap(blocks, (block) =>
+    block.kind === "body" ? block.body : [],
+  );
+  return wordDocument(body, (numbers) =>
+    A.flatMap(blocks, (block) => blockParagraphs(block, numbers)),
   );
 }
