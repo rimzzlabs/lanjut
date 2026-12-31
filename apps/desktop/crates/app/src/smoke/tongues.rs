@@ -7,6 +7,7 @@ use lanjut_core::feedback::Account;
 use lanjut_core::presets::{self, Field};
 use lanjut_core::words::LANGUAGES;
 
+use super::tours::looks;
 use super::*;
 use crate::create::Start;
 use crate::editor::Tab;
@@ -20,6 +21,9 @@ pub const PICTURES: &str = "tongue-";
 
 impl Smoke {
     pub(super) async fn tongue(&self, part: &str, cx: &mut AsyncApp) -> Check {
+        if part.starts_with(looks::PICTURES) {
+            return self.tour_looks(part, cx).await;
+        }
         let part = part.trim_start_matches(PICTURES);
         let (part, end) = part
             .strip_suffix("-dark")
@@ -156,11 +160,14 @@ impl Smoke {
             workspace.show_templates(window, cx);
         })
         .await?;
-        let look = presets::of_field(Field::Software).next();
-        self.overlay(&name("template"), cx, |workspace, _, cx| {
-            workspace.update_templates(cx, |view, cx| view.pick(look, cx));
-        })
-        .await?;
+        // Kode and Ketik, with their dashed and dotted rules.
+        let looks = presets::of_field(Field::Software);
+        for (look, screen) in looks.zip(["template", "template-ketik"]) {
+            self.overlay(&name(screen), cx, |workspace, _, cx| {
+                workspace.update_templates(cx, |view, cx| view.pick(Some(look), cx));
+            })
+            .await?;
+        }
         self.overlay(&name("tracker"), cx, |workspace, window, cx| {
             workspace.update_templates(cx, |view, cx| view.pick(None, cx));
             workspace.show_tracker(window, cx);

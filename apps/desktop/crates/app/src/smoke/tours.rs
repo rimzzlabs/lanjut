@@ -1,6 +1,8 @@
 //! The guided tours: they start by themselves once, never while a person types,
 //! and the page under them takes nothing.
 
+pub mod looks;
+
 use lanjut_core::registry::SectionKind;
 
 use super::*;
