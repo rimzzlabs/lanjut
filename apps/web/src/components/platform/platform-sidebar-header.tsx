@@ -6,8 +6,10 @@ import { Link } from "@/i18n/navigation";
 export function PlatformSidebarHeader() {
   const t = useTranslations("platform.sidebar");
 
+  // 16px is the line of the menu icons. Below lg the icon of the trigger is on
+  // it. The free right side keeps the German tagline on one line.
   return (
-    <SidebarHeader>
+    <SidebarHeader className="lg:pr-0 lg:pl-4 group-data-[collapsible=icon]:px-2">
       <div className="flex items-center gap-2">
         <SidebarTrigger className="lg:hidden group-data-[collapsible=icon]:hidden" />
 

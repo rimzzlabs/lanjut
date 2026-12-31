@@ -107,6 +107,8 @@ editorial
   it, and it leads back to the library, on the icon rail and in the phone sheet too.
   Its `aria-current` is `true` there, not `page`: the tab of the résumé is the page. The
   sidebar lists no résumés. The tabs hold the open ones, and the library holds all.
+- The open sidebar has one left line at 16px: the wordmark, the group labels, the icons, and
+  the settings tile. Below `lg` the icon of the menu button is on it, and the wordmark follows.
 - The sidebar footer holds Settings on every page (`PlatformSidebarSettings`): a
   large `SidebarMenuButton` with a primary gear tile, "Settings", the version under
   it, and a vertical dots icon. It opens a popover to its right (above it in the
