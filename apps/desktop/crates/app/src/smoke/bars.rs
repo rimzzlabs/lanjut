@@ -311,7 +311,10 @@ impl Smoke {
                 row.language, row.id, row.width, row.english
             );
             println!("{line}");
-            let key = row.id.strip_prefix("dialogs: ");
+            let key = match row.id.as_str() {
+                "report-kind: cancel" => Some("feedback.cancel"),
+                id => id.strip_prefix("dialogs: "),
+            };
             if key.is_some_and(bar::is_whole) {
                 continue;
             }

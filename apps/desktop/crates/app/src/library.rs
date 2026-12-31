@@ -26,7 +26,7 @@ use lanjut_core::store::{Library, RemovedLetters, SaveError, Store};
 use lanjut_core::templates::Template;
 
 use crate::asks;
-use crate::bar::{self, Says};
+use crate::bar;
 use crate::copy::{self, library as text};
 use crate::leaving::Leaving;
 use crate::toast;
@@ -482,13 +482,8 @@ impl LibraryView {
                 text::delete_body(title, letters),
             )
             .button(
-                bar::plain(
-                    "cancel",
-                    Look::Outline,
-                    Says::from(copy::create::CANCEL).whole(),
-                    cx,
-                )
-                .on_click(|_, window, cx| window.close_dialog(cx)),
+                bar::plain("cancel", Look::Outline, copy::create::CANCEL, cx)
+                    .on_click(|_, window, cx| window.close_dialog(cx)),
             )
             .button(
                 bar::plain("delete", Look::Danger, text::DELETE, cx).on_click(

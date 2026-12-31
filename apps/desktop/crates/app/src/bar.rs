@@ -2,7 +2,7 @@
 //! is about as wide as in English, so nothing beside it moves. A word that is
 //! too wide has a shorter one here, and the last way out is an ellipsis. The
 //! whole word of the web stays the name of the button and its tooltip. The
-//! dialogs about work that can get lost always show it, see `WHOLE`.
+//! dialogs about work that can get lost, "Save" and "Cancel" always show it, see `WHOLE`.
 
 pub mod short;
 
@@ -40,9 +40,9 @@ pub fn widest(english: f32) -> f32 {
 }
 
 /// The buttons that always show their whole word, by the start of their keys, or
-/// by the English of a word that the web does not have. Their dialogs are about
-/// work that can get lost, so they take the room that the word needs.
-const WHOLE: [&str; 13] = [
+/// by the English of a word that the web does not have. They take the room that
+/// the word needs. The dialogs here are about work that can get lost.
+const WHOLE: [&str; 15] = [
     "Keep Lanjut open",
     "Close Lanjut",
     "conflict.",
@@ -56,6 +56,8 @@ const WHOLE: [&str; 13] = [
     "profile.restore.",
     "platform.grid.delete",
     "forms.common.save",
+    "forms.common.cancel",
+    "feedback.cancel",
 ];
 
 pub fn is_whole(key: &str) -> bool {
@@ -168,13 +170,6 @@ impl Says {
     /// The button can be this much wider than the limit of the others.
     pub const fn wider(mut self, more: f32) -> Self {
         self.more = more;
-        self
-    }
-
-    /// The whole word of the web, for a button beside one of `WHOLE`.
-    pub fn whole(mut self) -> Self {
-        self.shown = self.full.clone();
-        self.is_whole = true;
         self
     }
 
@@ -296,7 +291,7 @@ mod tests {
 
     #[test]
     fn a_word_that_shows_whole_has_no_shorter_one() {
-        assert!(is_whole("profile.deleteTitle") && !is_whole("forms.common.cancel"));
+        assert!(is_whole("profile.deleteTitle") && !is_whole("forms.common.back"));
         for (key, language, word) in short::all() {
             assert!(!is_whole(key), "{language} {key}: {word}");
         }

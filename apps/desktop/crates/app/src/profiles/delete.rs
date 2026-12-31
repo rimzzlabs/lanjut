@@ -11,7 +11,7 @@ use lanjut_core::profiles::next_active;
 use super::pick;
 use crate::asks;
 use crate::avatar;
-use crate::bar::{self, Says};
+use crate::bar;
 use crate::copy::{self, profiles as text};
 use crate::library::LibraryView;
 use crate::menu::{self, Menu};
@@ -138,13 +138,8 @@ impl Render for DeleteForm {
             .gap(px(24.0))
             .child(pick::boxed("delete-list", rows, cx))
             .children(target);
-        let cancel = bar::plain(
-            "cancel",
-            Look::Outline,
-            Says::from(text::CANCEL).whole(),
-            cx,
-        )
-        .on_click(|_, window, cx| window.close_dialog(cx));
+        let cancel = bar::plain("cancel", Look::Outline, text::CANCEL, cx)
+            .on_click(|_, window, cx| window.close_dialog(cx));
         let go = bar::plain("delete", Look::Danger, text::delete_action(count), cx)
             .on_click(cx.listener(|this, _, window, cx| this.submit(window, cx)));
         v_flex()

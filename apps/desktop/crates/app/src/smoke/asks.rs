@@ -10,7 +10,7 @@ use lanjut_core::backup::Profile;
 use lanjut_core::backup_write::to_backup;
 use lanjut_core::code_edit::CodeFormat;
 use lanjut_core::model::now_iso;
-use lanjut_core::words::{LANGUAGES, Value, set_language};
+use lanjut_core::words::{LANGUAGES, set_language};
 
 use super::*;
 use crate::bar::{self, Says, Seen};
@@ -19,7 +19,7 @@ use crate::copy::{conflict as versions, leave};
 use crate::editor::code::Developer;
 use crate::editor::letter::{DocumentKind, LetterAct};
 use crate::leave::Leaving;
-use crate::profiles::{Mode, ask_delete};
+use crate::profiles::{Mode, ask_delete, ask_export};
 use crate::word::Word::{self, Key};
 
 /// The usual window, and the smallest one with its frame.
@@ -43,8 +43,10 @@ const NAME: [Button; 2] = [
 enum Foot {
     /// Every button shows the whole word.
     Question,
-    /// A form, where "Cancel" can be shorter.
+    /// A form, where each button has an icon.
     Form,
+    /// The button that goes on can show a shorter word.
+    Short,
 }
 
 fn edge(place: &Bounds<gpui::Pixels>) -> [f32; 4] {
@@ -65,6 +67,13 @@ impl Smoke {
                 self.update(cx, |_, _, cx| cx.set_global(Seen::default()))?;
                 let shown = format!("ask-{name}-{size}-{language}");
                 self.draw(&shown, cx).await?;
+                let buttons = buttons.iter().map(|&(id, word)| {
+                    let says = match word {
+                        Key(key) => Says::fill(key, &[("count", &1)]),
+                        own => own.into(),
+                    };
+                    (id, says)
+                });
                 self.foot_fits(&shown, kind, buttons, cx)?;
             }
         }
@@ -75,7 +84,13 @@ impl Smoke {
         self.still(cx).await
     }
 
-    fn foot_fits(&self, name: &str, kind: Foot, buttons: &[Button], cx: &mut AsyncApp) -> Check {
+    fn foot_fits(
+        &self,
+        name: &str,
+        kind: Foot,
+        buttons: impl IntoIterator<Item = (&'static str, Says)>,
+        cx: &mut AsyncApp,
+    ) -> Check {
         let (seen, high) = self.update(cx, |_, window, cx| {
             let seen = std::mem::take(&mut cx.global_mut::<Seen>().0);
             (seen, f32::from(window.viewport_size().height))
@@ -90,16 +105,15 @@ impl Smoke {
             &format!("{name}: the foot is not in the window"),
         )?;
         let mut places: Vec<[f32; 4]> = Vec::new();
-        for &(id, word) in buttons {
+        for (id, says) in buttons {
             let at = *seen.get(id).ok_or(format!("{name}: there is no {id}"))?;
-            let values: [Value; 1] = [("count", &1)];
-            let says = match word {
-                Key(key) => Says::fill(key, &values),
-                own => own.into(),
-            };
-            let (says, beside) = match kind {
-                Foot::Question => (says.whole(), bar::PLAIN),
-                Foot::Form => (says, bar::LABELED),
+            ensure(
+                kind == Foot::Short || says.shown == says.full,
+                &format!("{name}: {:?} is not the whole word", says.shown),
+            )?;
+            let beside = match kind {
+                Foot::Form => bar::LABELED,
+                _ => bar::PLAIN,
             };
             let (needs, is_cut) = self.update(cx, |_, window, _| {
                 let (_, is_cut) = says.room(beside, 14.0, window);
@@ -137,6 +151,7 @@ impl Smoke {
         self.open_sample(cx).await?;
         self.names_in_all(cx).await?;
         self.letters_in_all(cx).await?;
+        self.report_in_all(cx).await?;
         self.profiles_in_all(cx).await
     }
 
@@ -319,7 +334,43 @@ impl Smoke {
         ];
         self.in_all("same-name", Foot::Question, &same, cx).await?;
         self.close_all(cx)?;
-        self.still(cx).await
+        self.still(cx).await?;
+
+        self.update(cx, |_, window, cx| {
+            ask_export(&library, vec![zoe.id.clone()], window, cx);
+        })?;
+        let export = [
+            ("cancel", Key("forms.common.cancel")),
+            ("export", Key("profile.export.download")),
+        ];
+        self.in_all("export", Foot::Short, &export, cx).await
+    }
+
+    /// The feedback form is no dialog, and starts with "Cancel".
+    async fn report_in_all(&self, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.show_feedback(window, cx));
+        })?;
+        for (size, width, height) in SIZES {
+            self.resize_both(width, height, cx).await?;
+            for language in LANGUAGES {
+                set_language(language);
+                self.update(cx, |_, _, cx| cx.set_global(Seen::default()))?;
+                let shown = format!("ask-report-{size}-{language}");
+                self.draw(&shown, cx).await?;
+                let first = [
+                    ("cancel", Says::report("feedback.cancel")),
+                    ("next", Says::report("feedback.next")),
+                ];
+                self.foot_fits(&shown, Foot::Short, first, cx)?;
+            }
+        }
+        set_language(LANGUAGES[0]);
+        self.resize_both(WIDTH, HEIGHT, cx).await?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.close_feedback(window, cx));
+        })?;
+        self.settled(cx).await
     }
 
     async fn code_in_all(&self, cx: &mut AsyncApp) -> Check {
