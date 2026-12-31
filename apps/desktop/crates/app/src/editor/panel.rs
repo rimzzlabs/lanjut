@@ -1,9 +1,9 @@
 //! The side panel: its four tabs, and the edge that resizes it.
 
 use gpui::{
-    AnyElement, App, Context, CursorStyle, InteractiveElement as _, IntoElement, MouseButton,
-    MouseDownEvent, ParentElement as _, StatefulInteractiveElement as _, StyleRefinement,
-    Styled as _, Window, div, prelude::FluentBuilder as _, px,
+    AnyElement, App, Context, CursorStyle, InteractiveElement as _, IntoElement, KeyDownEvent,
+    MouseButton, MouseDownEvent, ParentElement as _, StatefulInteractiveElement as _,
+    StyleRefinement, Styled as _, Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, h_flex,
@@ -17,6 +17,7 @@ use crate::copy::editor as text;
 use crate::grab::{self, End, Start};
 use crate::kept::{Kept, kept};
 use crate::mark::{At, Mark, Shape};
+use crate::shell::edge;
 use crate::tours::{self, steps::Spot};
 use crate::word::Word;
 use crate::{moving, ui};
@@ -101,6 +102,19 @@ impl Editor {
         cx.notify();
     }
 
+    /// A key moves the edge as on the web: the page keeps 40 percent of the
+    /// room that both share.
+    fn push_edge(&mut self, event: &KeyDownEvent, window: &Window, cx: &mut Context<Self>) {
+        let page = f32::from(self.preview.read(cx).scroll().bounds().size.width);
+        let room = page + self.panel_width(window);
+        let bounds = ((room * 0.4).max(room - WIDEST), room - NARROWEST);
+        if let Some(page) = edge::key(event, page, bounds, room) {
+            cx.stop_propagation();
+            self.width = Some((room - page).round());
+            cx.notify();
+        }
+    }
+
     pub fn scroll_panel_to_end(&self, cx: &mut Context<Self>) {
         self.panel_scroll.scroll_to_bottom();
         cx.notify();
@@ -158,7 +172,7 @@ impl Editor {
             }))
     }
 
-    fn edge(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn edge(&self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         div()
             .relative()
             .w(px(1.0))
@@ -198,6 +212,13 @@ impl Editor {
                         }),
                     ),
             )
+            .child(
+                edge::stop("panel-stop", window, cx)
+                    .left_0()
+                    .on_key_down(cx.listener(|this, event, window, cx| {
+                        this.push_edge(event, window, cx);
+                    })),
+            )
     }
 
     pub(super) fn panel(
@@ -221,9 +242,11 @@ impl Editor {
         h_flex()
             .h_full()
             .flex_none()
-            .child(self.edge(cx))
+            .relative()
+            .child(self.edge(window, cx))
             .w(width + px(1.0))
             .children(forms)
+            .children(edge::ring("panel-stop", window, cx))
     }
 
     /// The tabs and the open one, without the edge.

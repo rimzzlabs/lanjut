@@ -33,6 +33,22 @@ pub struct Places(pub HashMap<String, (Bounds<Pixels>, bool)>);
 
 impl Global for Places {}
 
+/// Keeps the place of what it lies in, under this name.
+pub fn noted(id: String, open: bool, cx: &App) -> Option<impl IntoElement + use<>> {
+    cx.has_global::<Places>().then(|| {
+        canvas(
+            move |bounds, _, cx| {
+                cx.global_mut::<Places>().0.insert(id, (bounds, open));
+            },
+            |_, (), _, _| {},
+        )
+        .absolute()
+        .top_0()
+        .left_0()
+        .size_full()
+    })
+}
+
 struct State {
     open: bool,
     focus: FocusHandle,
@@ -264,19 +280,7 @@ impl RenderOnce for Popup {
                 }
             })
         });
-        let noted = cx.has_global::<Places>().then(|| {
-            let id = self.id.to_string();
-            canvas(
-                move |bounds, _, cx| {
-                    cx.global_mut::<Places>().0.insert(id, (bounds, open));
-                },
-                |_, (), _, _| {},
-            )
-            .absolute()
-            .top_0()
-            .left_0()
-            .size_full()
-        });
+        let noted = noted(self.id.to_string(), open, cx);
         let button = div().relative().w_full().children(trigger).children(noted);
         let mut host = Host::new(self.id, button)
             .anchor(self.anchor)

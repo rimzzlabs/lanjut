@@ -252,6 +252,9 @@ impl Smoke {
         self.rest(cx).await?;
         self.drag_panel(cx).await?;
         self.edges(cx).await?;
+        self.edge_keys(cx).await?;
+        self.panel_keys(cx).await?;
+        self.split_keys(cx).await?;
         self.act(cx, |editor, _, cx| {
             editor.show_tab(crate::editor::Tab::Content, cx);
         })?;

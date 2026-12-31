@@ -82,7 +82,7 @@ impl Editor {
                                 .min_w_0()
                                 .whitespace_normal()
                                 .text_color(if done { quiet } else { ink })
-                                .child(label),
+                                .child(ui::email::whole(label)),
                         ),
                 )
                 .on_click(cx.listener(move |this, _, window, cx| {

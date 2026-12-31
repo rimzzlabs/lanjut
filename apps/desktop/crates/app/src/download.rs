@@ -99,7 +99,7 @@ impl Render for DownloadForm {
                         },
                         cx,
                     ))
-                    .child(ui::balanced_hint(format.hint(), cx)),
+                    .child(ui::balanced_hint(ui::email::whole(format.hint()), cx)),
             ))
             .child(ui::form_field(
                 text::NAME,
