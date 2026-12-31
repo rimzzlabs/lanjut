@@ -244,7 +244,7 @@ impl Render for DayCalendar {
         let names: Vec<_> = names
             .map(|name| {
                 ui::muted(*name, 12.8, cx)
-                    .line_height(px(20.0))
+                    .line_height(px(18.3))
                     .w(px(CELL))
                     .text_center()
             })

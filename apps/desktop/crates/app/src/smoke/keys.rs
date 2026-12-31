@@ -43,7 +43,7 @@ impl Smoke {
 
     /// Opens a menu with Enter on its button. The button has the focus because
     /// the menu gave it back.
-    async fn open_by_key(&self, id: &str, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn open_by_key(&self, id: &str, cx: &mut AsyncApp) -> Check {
         self.still(cx).await?;
         let (x, y, _) = self.place(id, cx)?;
         self.click(x, y, cx).await?;
@@ -172,7 +172,11 @@ impl Smoke {
         ensure(!self.is_open("fields", cx)?, "a choice left the list open")
     }
 
-    fn open_resume<T>(&self, cx: &mut AsyncApp, read: impl FnOnce(&Resume) -> T) -> Check<T> {
+    pub(super) fn open_resume<T>(
+        &self,
+        cx: &mut AsyncApp,
+        read: impl FnOnce(&Resume) -> T,
+    ) -> Check<T> {
         let editor = self.editor(cx)?;
         self.update(cx, |_, _, cx| read(editor.read(cx).resume()))
     }

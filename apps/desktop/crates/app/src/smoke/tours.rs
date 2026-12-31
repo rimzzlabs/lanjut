@@ -1,6 +1,7 @@
 //! The guided tours: they start by themselves once, never while a person types,
 //! and the page under them takes nothing.
 
+pub mod foot;
 pub mod looks;
 
 use lanjut_core::registry::SectionKind;
@@ -109,6 +110,7 @@ impl Smoke {
         self.editor_films(cx).await?;
         self.narrow_tour(cx).await?;
         self.template_tour(cx).await?;
+        self.tour_foot(cx).await?;
         let seen = self.tours(cx, |workspace, _, cx| {
             let stored = Tours::new(&workspace.store.settings(), cx);
             [

@@ -1,6 +1,9 @@
 //! How the library looks: the search and the views, the résumés as a grid or a
 //! list, and the page with no résumé.
 
+pub mod card_facts;
+mod library_grid;
+
 use std::sync::Arc;
 
 use gpui::{
@@ -13,7 +16,6 @@ use gpui_component::{
     scroll::{ScrollableElement as _, ScrollbarAxis},
     v_flex,
 };
-use lanjut_core::layout::{PAGE_HEIGHT, PAGE_WIDTH};
 use lanjut_core::model::Resume;
 use lanjut_core::search::ranked;
 use lanjut_core::store::BadFile;
@@ -29,29 +31,13 @@ use crate::menu::{self, Menu, Row};
 use crate::notice::Notice;
 use crate::settle::places;
 use crate::sheet::sheet;
-use crate::shell::BAR;
 use crate::splash;
-use crate::titlebar::STRIP;
 use crate::tours::{self, steps::Spot};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::{icons, motion, moving, problems, when};
-
-const GAP: f32 = 24.0;
-/// The height of the name, the facts, and the readiness under a page.
-const FACTS: f32 = 60.0;
-/// The height of a row of the list with the gap under it.
-const LIST_ROW: f32 = 82.2;
-
-/// As in the web app: the columns follow the width that the list has.
-fn columns(width: f32) -> u16 {
-    match width {
-        ..672.0 => 2,
-        ..896.0 => 3,
-        ..1408.0 => 4,
-        _ => 5,
-    }
-}
+use card_facts::{LINE, MARK_GAP, ROW_GAP, mark_goes_below};
+use library_grid::{BESIDE_ROW, BESIDE_TEXT, GAP, MENU};
 
 pub fn padding(room: f32) -> f32 {
     if room < 720.0 { 24.0 } else { 32.0 }
@@ -157,7 +143,7 @@ impl LibraryView {
             SharedString::from(format!("more-{}", resume.id)),
             "dots-three",
             text::MORE,
-            32.0,
+            MENU,
             cx,
         );
         let id = SharedString::from(format!("menu-{}", resume.id));
@@ -211,7 +197,14 @@ impl LibraryView {
             }))
     }
 
-    fn name_line(&self, resume: &Arc<Resume>, latest: bool, cx: &mut Context<Self>) -> Div {
+    /// `below`: the mark of the last edit has a line of its own.
+    fn name_line(
+        &self,
+        resume: &Arc<Resume>,
+        latest: bool,
+        below: bool,
+        cx: &mut Context<Self>,
+    ) -> Div {
         let id = resume.id.clone();
         let title = shown_title(resume).to_owned();
         let name = ui::button(SharedString::from(format!("name-{id}")), Look::Link, cx)
@@ -231,6 +224,14 @@ impl LibraryView {
                 cx.stop_propagation();
                 cx.emit(LibraryEvent::Open(id.clone()));
             }));
+        if latest && below {
+            let name = h_flex().min_w_0().child(name);
+            return v_flex()
+                .min_w_0()
+                .gap(px(MARK_GAP))
+                .child(name)
+                .child(latest_mark(cx));
+        }
         h_flex()
             .min_w_0()
             .gap(px(8.0))
@@ -238,34 +239,38 @@ impl LibraryView {
             .when(latest, |this| this.child(latest_mark(cx)))
     }
 
-    fn facts(&self, resume: &Arc<Resume>, cx: &App) -> Div {
+    pub(crate) fn facts_of(&self, resume: &Resume) -> String {
         let template = Template::name_of(&resume.template_id);
         let letters = self.library().letters_of(&resume.id).len();
-        let facts = text::facts(&template, letters, &when::since(&resume.updated_at));
-        // Only the name of the template gives way in a narrow card.
-        let facts = facts.into_iter().enumerate().map(|(index, fact)| {
-            h_flex()
-                .gap(px(6.0))
-                .when(index == 0, |this| this.min_w_0())
-                .when(index > 0, |this| this.flex_none().child("·"))
-                .child(div().min_w_0().truncate().child(fact))
-        });
-        h_flex()
+        text::facts(&template, letters, &when::since(&resume.updated_at))
+    }
+
+    /// The facts in the lines that `room` gives them. Nothing of them is cut.
+    fn facts(&self, resume: &Resume, room: f32, window: &Window, cx: &App) -> Div {
+        let text = self.facts_of(resume);
+        let mut facts = self.facts.borrow_mut();
+        let lines = facts.lines(&resume.id, text, room, window);
+        v_flex()
             .min_w_0()
-            .gap(px(6.0))
             .text_size(px(12.0))
-            .line_height(px(16.0))
+            .line_height(px(LINE))
             .text_color(cx.theme().muted_foreground)
-            .children(facts)
+            .children(lines.iter().map(|line| {
+                let line = line.clone();
+                div().whitespace_nowrap().child(line)
+            }))
     }
 
     fn grid_item(
         &mut self,
         resume: &Arc<Resume>,
         latest: bool,
+        window: &Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let card = self.card(resume, cx);
+        let room = self.card_width().1 - BESIDE_TEXT;
+        let below = mark_goes_below(room);
         let item = v_flex()
             .min_w_0()
             .h_full()
@@ -273,7 +278,6 @@ impl LibraryView {
             .child(Self::sheet(&card, resume, cx))
             .child(
                 h_flex()
-                    .h(px(FACTS))
                     .items_start()
                     .gap(px(4.0))
                     .child(
@@ -281,8 +285,8 @@ impl LibraryView {
                             .flex_1()
                             .min_w_0()
                             .gap(px(4.0))
-                            .child(self.name_line(resume, latest, cx))
-                            .child(self.facts(resume, cx))
+                            .child(self.name_line(resume, latest, below, cx))
+                            .child(self.facts(resume, room, window, cx))
                             .child(ready_line(card.ready, cx)),
                     )
                     .child(div().mt(px(-6.0)).mr(px(-6.0)).child(self.menu(resume, cx))),
@@ -294,9 +298,11 @@ impl LibraryView {
         &mut self,
         resume: &Arc<Resume>,
         latest: bool,
+        window: &Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let card = self.card(resume, cx);
+        let room = 2.0f32.mul_add(-padding(self.room), self.room) - BESIDE_ROW;
         let item = h_flex()
             .gap(px(16.0))
             .p(px(8.0))
@@ -315,8 +321,8 @@ impl LibraryView {
                     .flex_1()
                     .min_w_0()
                     .gap(px(4.0))
-                    .child(self.name_line(resume, latest, cx))
-                    .child(self.facts(resume, cx)),
+                    .child(self.name_line(resume, latest, false, cx))
+                    .child(self.facts(resume, room, window, cx)),
             )
             .child(
                 div()
@@ -336,44 +342,6 @@ impl LibraryView {
             found.sort_by_key(|resume| shown_title(resume).to_lowercase());
         }
         found
-    }
-
-    /// How many cards a row of the grid has, and its height with the gap.
-    fn rows_of_grid(&self) -> (usize, f32) {
-        let width = 2.0f32.mul_add(-padding(self.room), self.room);
-        let count = usize::from(columns(width));
-        let card = (width - GAP * (count - 1) as f32) / count as f32;
-        let row = card * PAGE_HEIGHT / PAGE_WIDTH + 16.0 + FACTS + 40.0;
-        (count, row)
-    }
-
-    /// Scrolls the page of a résumé into view. False means that the résumé is
-    /// not in the list that shows.
-    pub(crate) fn reveal(&self, id: &str, window: &Window, cx: &App) -> bool {
-        let found = self.found(&self.resumes(), cx);
-        let Some(at) = found.iter().position(|resume| resume.id == id) else {
-            return false;
-        };
-        let (count, row, space) = if self.list {
-            (1, LIST_ROW, 4.0)
-        } else {
-            let (count, row) = self.rows_of_grid();
-            (count, row, 40.0)
-        };
-        let start = padding(self.room) + 36.0 + GAP + (at / count) as f32 * row;
-        let end = start + row - space;
-        let room = f32::from(window.viewport_size().height) - STRIP - BAR;
-        let offset = self.scroll.offset();
-        let top = -f32::from(offset.y);
-        let next = if start - GAP < top {
-            start - GAP
-        } else if end + GAP > top + room {
-            end + GAP - room
-        } else {
-            return true;
-        };
-        self.scroll.set_offset(point(offset.x, px(-next.max(0.0))));
-        true
     }
 
     /// Puts the card that goes back into its place. Gives its id, and how much
@@ -421,34 +389,36 @@ impl LibraryView {
                 .gap(px(4.0))
                 .child(places.frame(false));
             for (index, resume) in found.iter().enumerate() {
-                let item = self.list_item(resume, is_latest(resume), cx);
+                let item = self.list_item(resume, is_latest(resume), window, cx);
                 let item = splash::rise(div().w_full(), 2 + index, cx).child(item);
                 let item = fades(item, share(&resume.id));
                 list = list.child(places.item(resume.id.clone(), item, window, cx));
             }
             return list.into_any_element();
         }
-        let width = 2.0f32.mul_add(-padding(self.room), self.room);
-        let places = places("grid-places", false, window, cx);
+        let (count, rows) = self.rows_of_grid(&found, window);
+        // The words above the screen can take a line more or less.
+        let offset = self.scroll.offset();
+        let seen = -f32::from(offset.y) - self.start_of_cards();
+        let moved = self.facts.borrow_mut().moved(&found, &rows, seen);
+        if moved != 0.0 {
+            self.scroll.set_offset(offset - point(px(0.0), px(moved)));
+        }
+        let places = places("grid-places", moved != 0.0, window, cx);
         let mut grid = div()
             .relative()
             .grid()
-            .grid_cols(columns(width))
+            .grid_cols(count as u16)
             .gap_x(px(GAP))
-            .gap_y(px(40.0))
+            .gap_y(px(ROW_GAP))
             .child(places.frame(false));
-        let (count, row) = self.rows_of_grid();
-        let view = f32::from(window.viewport_size().height);
-        let top = -f32::from(self.scroll.offset().y);
         for (index, resume) in found.iter().enumerate() {
-            // A card far from the screen only keeps its place.
-            let at = (index / count) as f32 * row;
-            let near = at + row > top - view && at < top + view * 2.0;
-            let item = if near {
-                let item = self.grid_item(resume, is_latest(resume), cx);
+            let row = rows[index / count];
+            let item = if row.near {
+                let item = self.grid_item(resume, is_latest(resume), window, cx);
                 splash::rise(div().w_full(), 2 + index, cx).child(item)
             } else {
-                div().h(px(row - 40.0))
+                div().h(px(row.height))
             };
             let item = fades(item, share(&resume.id));
             grid = grid.child(places.item(resume.id.clone(), item, window, cx));

@@ -107,8 +107,10 @@ impl Layer {
     }
 }
 
-pub fn backdrop(cx: &App) -> gpui::Hsla {
-    gpui::black().opacity(if theme::extra(cx).dark { 0.4 } else { 0.12 })
+/// The web dims the page by 10 percent and blurs it. There is no blur here, so
+/// it is a little darker.
+pub fn backdrop() -> gpui::Hsla {
+    gpui::black().opacity(0.12)
 }
 
 /// How far the close button of a sheet stands from the right. Under the strip
@@ -240,7 +242,7 @@ pub fn from_below(
         .inset_0()
         .when(open, gpui::InteractiveElement::occlude)
         .overflow_hidden()
-        .bg(backdrop(cx).alpha(backdrop(cx).a * share))
+        .bg(backdrop().alpha(backdrop().a * share))
         .when(open, |this| {
             this.child(pulled(slide, height.into(), &close))
         })
@@ -307,7 +309,7 @@ pub fn from_right(
         .when(open, gpui::InteractiveElement::occlude)
         .overflow_hidden()
         .pt(px(top))
-        .bg(backdrop(cx).alpha(backdrop(cx).a * share))
+        .bg(backdrop().alpha(backdrop().a * share))
         .child(
             div()
                 .id("sheet-backdrop")

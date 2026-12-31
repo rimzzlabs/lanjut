@@ -3,6 +3,9 @@
 //! `tongue-de-900x600` one of that size. `-dark` at the end takes the dark
 //! theme.
 
+mod cards;
+mod rest;
+
 use lanjut_core::feedback::Account;
 use lanjut_core::presets::{self, Field};
 use lanjut_core::words::LANGUAGES;
@@ -23,6 +26,12 @@ impl Smoke {
     pub(super) async fn tongue(&self, part: &str, cx: &mut AsyncApp) -> Check {
         if part.starts_with(looks::PICTURES) {
             return self.tour_looks(part, cx).await;
+        }
+        if part.starts_with(cards::PICTURES) {
+            return self.card_looks(part, cx).await;
+        }
+        if part.starts_with(rest::PICTURES) {
+            return self.rest_looks(part, cx).await;
         }
         let part = part.trim_start_matches(PICTURES);
         let (part, end) = part
