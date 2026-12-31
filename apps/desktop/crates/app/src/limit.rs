@@ -58,7 +58,7 @@ fn put_in(before: &str, now: &str, caret: usize) -> Range<usize> {
 }
 
 /// The one place where two texts differ.
-fn difference(old: &str, new: &str) -> (Range<usize>, Range<usize>) {
+pub fn difference(old: &str, new: &str) -> (Range<usize>, Range<usize>) {
     let start: usize = old
         .chars()
         .zip(new.chars())

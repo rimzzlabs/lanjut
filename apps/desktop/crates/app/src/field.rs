@@ -1,5 +1,7 @@
 //! The text of the résumé that one input edits.
 
+pub mod phone;
+
 use lanjut_core::links::{self, Link};
 use lanjut_core::model::{Entry, Resume};
 use lanjut_core::registry::FieldKind;
@@ -59,12 +61,12 @@ pub fn link_of(resume: &Resume, id: &str) -> Option<Link> {
 
 /// A phone number as the web app stores it: a "+" and digits. A number with no
 /// "+" gets one, because every number holds its country code.
-fn phone(text: &str) -> String {
-    let digits: String = text.chars().filter(char::is_ascii_digit).collect();
-    if digits.is_empty() && !text.contains('+') {
-        return digits;
+fn digits(text: &str) -> String {
+    let number: String = text.chars().filter(char::is_ascii_digit).collect();
+    if number.is_empty() && !text.contains('+') {
+        return number;
     }
-    format!("+{digits}")
+    format!("+{number}")
 }
 
 impl Field {
@@ -78,6 +80,7 @@ impl Field {
                 ],
                 ", ",
             )),
+            Self::Header("phone") => Some(phone::shown(resume.header.fields.plain("phone"))),
             Self::Header(key) => Some(resume.header.fields.plain(key).into()),
             Self::LinkUrl(id) => {
                 let link = link_of(resume, id)?;
@@ -126,7 +129,7 @@ impl Field {
 
     pub fn write(&self, resume: &mut Resume, text: &str) {
         match self {
-            Self::Header("phone") => resume.header.fields.set_plain("phone", &phone(text)),
+            Self::Header("phone") => resume.header.fields.set_plain("phone", &digits(text)),
             Self::Header(key) => {
                 resume.header.fields.set_plain(key, text);
                 // One field holds both, as in the web app.
@@ -168,7 +171,7 @@ impl Field {
         if stored.as_deref() == Some(text) {
             return true;
         }
-        // The field shows the number as it is stored.
+        // The field shows the number in its groups.
         if matches!(self, Self::Header("phone")) {
             return false;
         }
@@ -255,9 +258,9 @@ mod tests {
 
     #[test]
     fn a_phone_number_keeps_its_digits_and_one_plus() {
-        assert_eq!(phone("+62 812-345 (678)"), "+62812345678");
-        assert_eq!(phone("62a812"), "+62812");
-        assert_eq!(phone("+"), "+");
-        assert_eq!(phone("abc"), "");
+        assert_eq!(digits("+62 812-345 (678)"), "+62812345678");
+        assert_eq!(digits("62a812"), "+62812");
+        assert_eq!(digits("+"), "+");
+        assert_eq!(digits("abc"), "");
     }
 }

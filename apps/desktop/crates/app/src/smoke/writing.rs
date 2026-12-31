@@ -9,6 +9,8 @@ use super::*;
 use crate::editor::{Input, SaveState};
 use crate::rich::RichField;
 
+mod phone;
+
 impl Smoke {
     pub(super) async fn writing(&self, cx: &mut AsyncApp) -> Check {
         self.rename_open(cx).await?;
@@ -281,28 +283,5 @@ impl Smoke {
             })
         })?;
         ensure(kept, "a paste lost its bold or its lists")
-    }
-
-    async fn phone(&self, cx: &mut AsyncApp) -> Check {
-        let editor = self.editor(cx)?;
-        self.show_personal(&editor, "editor-phone", cx).await?;
-        let shown = self.update(cx, |_, window, cx| {
-            let field = Field::Header("phone");
-            let input = editor.update(cx, |editor, cx| editor.line(field, "", window, cx));
-            input.update(cx, |input, cx| {
-                input.set_value("", window, cx);
-                input.focus(window, cx);
-            });
-            input
-        })?;
-        self.write("62 812-ab", cx).await?;
-        let (shown, stored) = self.update(cx, |_, _, cx| {
-            let stored = editor.read(cx).resume().header.fields.plain("phone");
-            (shown.read(cx).value().to_string(), stored.to_owned())
-        })?;
-        ensure(
-            shown == "+62812" && stored == "+62812",
-            &format!("the phone field shows {shown:?} and holds {stored:?}"),
-        )
     }
 }
