@@ -1,4 +1,5 @@
-import { type RichBlock, richBlocksToText } from "@lanjut/resume/rich-content";
+import type { RichBlock } from "@lanjut/resume/rich-content";
+import { richBlocksToText } from "@lanjut/resume/rich-rows";
 import { A, pipe, S } from "@mobily/ts-belt";
 import { buildLetterBlocks, type LetterBlock } from "./letter-blocks";
 import type { LetterPreview } from "./letter-preview";

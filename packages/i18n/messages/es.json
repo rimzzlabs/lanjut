@@ -244,6 +244,10 @@
             "description": "En una pantalla ancha, haz clic en cualquiera de tus textos en la página del CV y escribe ahí mismo: tu nombre, tus puestos, las empresas y las descripciones. Un clic al lado de un texto te lleva al más cercano. Haz clic en una fecha, un nivel o un contacto para cambiarlo. Selecciona texto en una descripción para usar negrita, cursiva, listas y enlaces. El panel lateral cambia a la vez, y deshacer sirve para los dos."
           },
           {
+            "title": "Subpuntos en tus listas",
+            "description": "Pon puntos debajo de otro punto. Pulsa Tab en una lista para crear un subpunto y Mayús+Tab para devolverlo a su sitio. Los subpuntos y sus números ahora aparecen con sangría en la página y en los archivos PDF, Word y de texto. Una lista numerada conserva el número con el que empieza, y los archivos Word y de texto ahora muestran números reales."
+          },
+          {
             "title": "Escribe una carta de presentación",
             "description": "Cada CV tiene ahora sus propias cartas de presentación, en el mismo editor. Un menú al final de las pestañas te lleva de uno a otra. Una carta muestra siempre los datos de contacto, la plantilla, la fuente y los colores de su CV, también cuando los cambias. Empieza como una carta completa en el idioma de tu CV, con marcas en lo que solo tú puedes completar. Edítala en la página o en el panel lateral, y Lanjut te avisa antes de una descarga si queda algo pendiente. ¿Te postulas a otro sitio? Duplica la carta para otra empresa. Descarga la carta, el CV o ambos en PDF, Word o texto sin formato. También puedes empezar desde una de tus candidaturas, y tu copia de seguridad incluye tus cartas."
           },
@@ -257,7 +261,7 @@
           },
           {
             "title": "Corrección de errores",
-            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. Si editas tu currículum como texto en el Modo desarrollador, las palabras en negrita o cursiva justo antes de un carácter chino ahora se quedan en negrita o cursiva. Si ves tu biblioteca como lista, ahora se abre directamente como lista, sin mostrar antes la cuadrícula. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio. Si tus últimos cambios no se pueden guardar, Lanjut ahora te pregunta antes de ir a otra página y te avisa antes de cerrar la ventana. En la biblioteca, un CV con carta de presentación ahora siempre muestra el nombre de su plantilla. En el editor, los controles de la pestaña Estilo ahora quedan dentro del panel lateral en todos los idiomas. La página Privacidad ahora explica que Lanjut envía a GitHub las palabras del título de un comentario mientras lo escribes, para encontrar incidencias similares."
+            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. Si editas tu currículum como texto en el Modo desarrollador, las palabras en negrita o cursiva justo antes de un carácter chino ahora se quedan en negrita o cursiva. Si ves tu biblioteca como lista, ahora se abre directamente como lista, sin mostrar antes la cuadrícula. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio. Si tus últimos cambios no se pueden guardar, Lanjut ahora te pregunta antes de ir a otra página y te avisa antes de cerrar la ventana. En la biblioteca, un CV con carta de presentación ahora siempre muestra el nombre de su plantilla. En el editor, los controles de la pestaña Estilo ahora quedan dentro del panel lateral en todos los idiomas. Una lista que pegas desde Microsoft Word ahora sigue siendo una lista, sin puntos ni números sueltos en el texto. La página Privacidad ahora explica que Lanjut envía a GitHub las palabras del título de un comentario mientras lo escribes, para encontrar incidencias similares."
           }
         ],
         "1_8_4": [
@@ -1751,7 +1755,7 @@
       "addDate": "Añadir fecha",
       "addStartDate": "Añadir fecha de inicio",
       "addEndDate": "Añadir fecha de fin",
-      "moveHint": "Usa las flechas para moverte entre los textos de esta parte. Pulsa Intro para editar.",
+      "moveHint": "Usa las flechas para moverte entre los textos de esta parte. Pulsa Intro para editar. En una lista, pulsa Tab para crear un subpunto y Mayús+Tab para subir un nivel. Pulsa Escape y luego Tab para salir del texto.",
       "fullName": "Nombre completo"
     },
     "custom": {

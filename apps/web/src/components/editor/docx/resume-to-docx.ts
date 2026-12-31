@@ -1,4 +1,5 @@
 import type { InlineRun, RichBlock } from "@lanjut/resume/rich-content";
+import { richRows } from "@lanjut/resume/rich-rows";
 import { A, pipe, S } from "@mobily/ts-belt";
 import {
   BorderStyle,
@@ -19,6 +20,13 @@ import type {
   HeaderView,
   ResumePreview,
 } from "../resume-preview";
+
+import {
+  type NumberedLists,
+  numberedLists,
+  numberingOptions,
+  rowOptions,
+} from "./docx-numbering";
 
 const MUTED = "525252";
 /** Right page edge in twips for A4 with default 1-inch margins (11906 − 2·1440). */
@@ -57,6 +65,8 @@ interface RichParagraphStyle {
   size?: number;
   /** The line height, in 240ths of a line. */
   line?: number;
+  /** The numbering of the numbered lists in the document. */
+  numbers: NumberedLists;
 }
 
 function inlineRuns(
@@ -77,9 +87,9 @@ function inlineRuns(
 
 export function richParagraphs(
   blocks: ReadonlyArray<RichBlock>,
-  style: RichParagraphStyle = {},
+  style: RichParagraphStyle,
 ): ReadonlyArray<Paragraph> {
-  const { after = 80, size, line } = style;
+  const { after = 80, size, line, numbers } = style;
   return A.flatMap(blocks, (block): ReadonlyArray<Paragraph> => {
     if (block.type === "paragraph") {
       return [
@@ -90,11 +100,11 @@ export function richParagraphs(
       ];
     }
     return A.map(
-      block.items,
-      (item) =>
+      richRows(block),
+      (row) =>
         new Paragraph({
-          children: inlineRuns(item, size),
-          bullet: { level: 0 },
+          children: inlineRuns(row.runs, size),
+          ...rowOptions(row, numbers),
           spacing: { after: 40, line },
         }),
     );
@@ -263,6 +273,7 @@ function companyParagraphs(item: ExperienceItemView): ReadonlyArray<Paragraph> {
 
 function experienceParagraphs(
   item: ExperienceItemView,
+  numbers: NumberedLists,
 ): ReadonlyArray<Paragraph> {
   return [
     titleRow({
@@ -272,12 +283,13 @@ function experienceParagraphs(
     }),
     ...companyParagraphs(item),
     ...optionalSubtitle(item.companyContext),
-    ...richParagraphs(item.description),
+    ...richParagraphs(item.description, { numbers }),
   ];
 }
 
 function educationParagraphs(
   item: EducationItemView,
+  numbers: NumberedLists,
 ): ReadonlyArray<Paragraph> {
   return [
     titleRow({
@@ -285,22 +297,33 @@ function educationParagraphs(
       date: dateRange(item.startDate, item.endDate),
     }),
     ...optionalSubtitle(withLocation(item.institution, item.location)),
-    ...richParagraphs(item.details),
+    ...richParagraphs(item.details, { numbers }),
   ];
 }
 
-function blockParagraphs(block: ResumeBlock): ReadonlyArray<Paragraph> {
+/** The text of a block that can hold a list. */
+function richTextOf(block: ResumeBlock): ReadonlyArray<RichBlock> {
+  if (block.kind === "summary") return block.body;
+  if (block.kind === "experience") return block.item.description;
+  if (block.kind === "education") return block.item.details;
+  return [];
+}
+
+function blockParagraphs(
+  block: ResumeBlock,
+  numbers: NumberedLists,
+): ReadonlyArray<Paragraph> {
   switch (block.kind) {
     case "header":
       return headerParagraphs(block.header);
     case "heading":
       return [sectionHeading(block.title)];
     case "summary":
-      return richParagraphs(block.body);
+      return richParagraphs(block.body, { numbers });
     case "experience":
-      return experienceParagraphs(block.item);
+      return experienceParagraphs(block.item, numbers);
     case "education":
-      return educationParagraphs(block.item);
+      return educationParagraphs(block.item, numbers);
     case "certificate":
       return [
         titleRow({
@@ -322,14 +345,24 @@ function blockParagraphs(block: ResumeBlock): ReadonlyArray<Paragraph> {
  * document stays ATS-parseable; marks (bold/italic/links) and bullets are kept.
  */
 export function buildAwalDocx(preview: ResumePreview): Document {
-  const children = A.flatMap(buildResumeBlocks(preview), blockParagraphs);
-
-  return wordDocument(children);
+  const blocks = buildResumeBlocks(preview);
+  const lists = A.flatMap(blocks, richTextOf);
+  return wordDocument(lists, (numbers) =>
+    A.flatMap(blocks, (block) => blockParagraphs(block, numbers)),
+  );
 }
 
-/** An A4 Word document with the export's plain default style. */
-export function wordDocument(children: ReadonlyArray<Paragraph>): Document {
+/**
+ * An A4 Word document with the export's plain default style. `lists` is all the
+ * text that can hold a list, because a document names its numbering first.
+ */
+export function wordDocument(
+  lists: ReadonlyArray<RichBlock>,
+  paragraphs: (numbers: NumberedLists) => ReadonlyArray<Paragraph>,
+): Document {
+  const numbers = numberedLists(lists);
   return new Document({
+    ...numberingOptions(lists, numbers),
     styles: {
       default: {
         document: { run: { font: "Calibri", size: 20, color: "0A0A0A" } },
@@ -338,7 +371,7 @@ export function wordDocument(children: ReadonlyArray<Paragraph>): Document {
     sections: [
       {
         properties: { page: { size: { width: 11906, height: 16838 } } },
-        children,
+        children: paragraphs(numbers),
       },
     ],
   });

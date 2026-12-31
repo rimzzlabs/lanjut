@@ -244,6 +244,10 @@
             "description": "Em uma tela larga, clique em qualquer texto seu na página do currículo e escreva ali mesmo: nome, cargos, empresas e descrições. Um clique ao lado de um texto leva ao mais próximo. Clique em uma data, um nível ou um contato para mudar. Selecione texto em uma descrição para usar negrito, itálico, listas e links. O painel lateral acompanha, e desfazer vale para os dois."
           },
           {
+            "title": "Subitens nas suas listas",
+            "description": "Coloque itens abaixo de outro item. Pressione Tab em uma lista para criar um subitem e Shift+Tab para trazê-lo de volta. Os subitens e seus números agora aparecem com recuo na página e nos arquivos PDF, Word e de texto. Uma lista numerada mantém o número com que começa, e os arquivos Word e de texto agora mostram números de verdade."
+          },
+          {
             "title": "Escreva uma carta de apresentação",
             "description": "Cada currículo agora tem suas próprias cartas de apresentação, no mesmo editor. Um menu no fim das abas leva você de um para a outra. Uma carta sempre mostra os contatos, o modelo, a fonte e as cores do currículo dela, mesmo depois que você muda algo. Ela começa como uma carta completa no idioma do seu currículo, com destaque no que só você pode preencher. Edite na página ou no painel lateral, e o Lanjut avisa antes de baixar se ainda faltar algo. Vai se candidatar a outro lugar? Duplique a carta para outra empresa. Baixe a carta, o currículo ou ambos em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
           },
@@ -257,7 +261,7 @@
           },
           {
             "title": "Correções",
-            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. Se você edita o currículo como texto no Modo desenvolvedor, as palavras em negrito ou itálico logo antes de um caractere chinês agora continuam em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela. Na biblioteca, um currículo com carta de apresentação agora sempre mostra o nome do modelo. No editor, os controles da aba Estilo agora ficam dentro do painel lateral em todos os idiomas. A página Privacidade agora informa que o Lanjut envia as palavras do título de um feedback ao GitHub enquanto você digita, para encontrar issues parecidas."
+            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. Se você edita o currículo como texto no Modo desenvolvedor, as palavras em negrito ou itálico logo antes de um caractere chinês agora continuam em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela. Na biblioteca, um currículo com carta de apresentação agora sempre mostra o nome do modelo. No editor, os controles da aba Estilo agora ficam dentro do painel lateral em todos os idiomas. Uma lista que você cola do Microsoft Word agora continua sendo uma lista, sem pontos nem números soltos no texto. A página Privacidade agora informa que o Lanjut envia as palavras do título de um feedback ao GitHub enquanto você digita, para encontrar issues parecidas."
           }
         ],
         "1_8_4": [
@@ -1751,7 +1755,7 @@
       "addDate": "Adicionar data",
       "addStartDate": "Adicionar data de início",
       "addEndDate": "Adicionar data de término",
-      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar.",
+      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar. Em uma lista, pressione Tab para criar um subitem e Shift+Tab para subir um nível. Pressione Esc e depois Tab para sair do texto.",
       "fullName": "Nome completo"
     },
     "custom": {

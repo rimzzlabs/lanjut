@@ -1,4 +1,4 @@
-import { richBlocksToText } from "@lanjut/resume/rich-content";
+import { richBlocksToText } from "@lanjut/resume/rich-rows";
 import { joinPresent } from "@lanjut/resume/text";
 import { A, G, pipe, S } from "@mobily/ts-belt";
 import { buildResumeBlocks, type ResumeBlock } from "./resume-blocks";

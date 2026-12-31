@@ -244,6 +244,10 @@
             "description": "Sur un grand écran, cliquez sur n’importe lequel de vos textes dans la page du CV et écrivez directement dessus : nom, postes, entreprises et descriptions. Un clic à côté d’un texte mène au plus proche. Cliquez sur une date, un niveau ou un contact pour le modifier. Sélectionnez du texte dans une description pour le gras, l’italique, les listes et les liens. Le panneau latéral suit, et l’annulation couvre les deux."
           },
           {
+            "title": "Des sous-points dans vos listes",
+            "description": "Placez des points sous un point. Appuyez sur Tab dans une liste pour créer un sous-point, et sur Maj+Tab pour le ramener. Les sous-points et leurs numéros s'affichent maintenant avec leur retrait sur la page et dans les fichiers PDF, Word et texte brut. Une liste numérotée garde son premier numéro, et les fichiers Word et texte brut affichent maintenant de vrais numéros."
+          },
+          {
             "title": "Écrivez une lettre de motivation",
             "description": "Chaque CV a maintenant ses propres lettres de motivation, dans le même éditeur. Un menu à la fin des onglets vous mène de l’un à l’autre. Une lettre affiche toujours les coordonnées, le modèle, la police et les couleurs de son CV, même quand vous les modifiez. Elle commence avec un texte complet dans la langue de votre CV, où les passages à compléter sont surlignés. Modifiez-la sur la page ou dans le panneau latéral, et Lanjut vous prévient avant un téléchargement s’il en reste. Vous postulez ailleurs ? Dupliquez la lettre pour une autre entreprise. Téléchargez la lettre, le CV ou les deux en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
           },
@@ -257,7 +261,7 @@
           },
           {
             "title": "Corrections de bugs",
-            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Si vous modifiez votre CV sous forme de texte en mode développeur, les mots en gras ou en italique juste avant un caractère chinois restent maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre. Dans la bibliothèque, un CV avec une lettre de motivation affiche maintenant toujours le nom de son modèle. Dans l'éditeur, les réglages de l'onglet Style restent maintenant dans le panneau latéral, dans toutes les langues. La page Confidentialité précise maintenant que Lanjut envoie les mots du titre d'un retour à GitHub pendant que vous le saisissez, pour trouver des issues similaires."
+            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Si vous modifiez votre CV sous forme de texte en mode développeur, les mots en gras ou en italique juste avant un caractère chinois restent maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre. Dans la bibliothèque, un CV avec une lettre de motivation affiche maintenant toujours le nom de son modèle. Dans l'éditeur, les réglages de l'onglet Style restent maintenant dans le panneau latéral, dans toutes les langues. Une liste que vous collez depuis Microsoft Word reste maintenant une liste, sans puce ni numéro perdu dans le texte. La page Confidentialité précise maintenant que Lanjut envoie les mots du titre d'un retour à GitHub pendant que vous le saisissez, pour trouver des issues similaires."
           }
         ],
         "1_8_4": [
@@ -1751,7 +1755,7 @@
       "addDate": "Ajouter une date",
       "addStartDate": "Ajouter une date de début",
       "addEndDate": "Ajouter une date de fin",
-      "moveHint": "Utilisez les flèches pour passer d'un texte à l'autre dans cette partie. Appuyez sur Entrée pour modifier.",
+      "moveHint": "Utilisez les flèches pour passer d'un texte à l'autre dans cette partie. Appuyez sur Entrée pour modifier. Dans une liste, appuyez sur Tab pour créer un sous-point et sur Maj+Tab pour remonter d'un niveau. Appuyez sur Échap, puis sur Tab, pour quitter le texte.",
       "fullName": "Nom complet"
     },
     "custom": {

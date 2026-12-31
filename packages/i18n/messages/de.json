@@ -244,6 +244,10 @@
             "description": "Klicke auf einem breiten Bildschirm auf einen beliebigen Text von dir im Lebenslauf und schreib direkt dort: Name, Positionen, Unternehmen und Beschreibungen. Ein Klick neben einen Text führt zum nächstgelegenen. Klicke auf ein Datum, ein Niveau oder einen Kontakt, um es zu ändern. Markiere Text in einer Beschreibung für Fett, Kursiv, Listen und Links. Das Seitenpanel zieht mit, und Rückgängig gilt für beides."
           },
           {
+            "title": "Unterpunkte in deinen Listen",
+            "description": "Setze Punkte unter einen Punkt. Drücke in einer Liste Tab für einen Unterpunkt und Umschalt+Tab, um ihn zurückzuholen. Unterpunkte und ihre Nummern erscheinen jetzt eingerückt auf der Seite und in den PDF-, Word- und Textdateien. Eine nummerierte Liste behält ihre erste Nummer, und Word- und Textdateien zeigen jetzt echte Nummern."
+          },
+          {
             "title": "Schreib ein Anschreiben",
             "description": "Jeder Lebenslauf hat jetzt seine eigenen Anschreiben, im selben Editor. Über ein Menü am Ende der Tabs wechselst du zwischen ihnen. Ein Anschreiben zeigt immer Kontaktdaten, Vorlage, Schrift und Farben seines Lebenslaufs, auch wenn du sie später änderst. Es beginnt als vollständiger Text in der Sprache deines Lebenslaufs, und was nur du ergänzen kannst, ist markiert. Bearbeite es direkt auf der Seite oder im Seitenbereich. Vor dem Download erinnert dich Lanjut, falls noch etwas offen ist. Du bewirbst dich noch woanders? Kopiere das Anschreiben für ein anderes Unternehmen. Lade das Anschreiben, den Lebenslauf oder beides als PDF, Word oder reinen Text herunter. Du kannst auch mit einer deiner Bewerbungen beginnen, und dein Backup enthält auch deine Anschreiben."
           },
@@ -257,7 +261,7 @@
           },
           {
             "title": "Fehlerbehebungen",
-            "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Wenn du deinen Lebenslauf im Entwicklermodus als Text bearbeitest, bleiben fette oder kursive Wörter direkt vor einem chinesischen Zeichen jetzt fett oder kursiv. Wenn du deine Bibliothek als Liste anzeigst, öffnet sie sich jetzt sofort als Liste, ohne vorher das Raster zu zeigen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz. Wenn sich deine letzten Änderungen nicht speichern lassen, fragt Lanjut jetzt nach, bevor du die Seite wechselst, und warnt dich, bevor du das Fenster schließt. In der Bibliothek zeigt ein Lebenslauf mit Anschreiben jetzt immer den Namen seiner Vorlage. Im Editor bleiben die Einstellungen im Tab Stil jetzt in jeder Sprache innerhalb des Seitenpanels. Die Seite Datenschutz nennt jetzt auch, dass Lanjut die Wörter eines Feedback-Titels an GitHub sendet, während du ihn tippst, um ähnliche Issues zu finden."
+            "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Wenn du deinen Lebenslauf im Entwicklermodus als Text bearbeitest, bleiben fette oder kursive Wörter direkt vor einem chinesischen Zeichen jetzt fett oder kursiv. Wenn du deine Bibliothek als Liste anzeigst, öffnet sie sich jetzt sofort als Liste, ohne vorher das Raster zu zeigen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz. Wenn sich deine letzten Änderungen nicht speichern lassen, fragt Lanjut jetzt nach, bevor du die Seite wechselst, und warnt dich, bevor du das Fenster schließt. In der Bibliothek zeigt ein Lebenslauf mit Anschreiben jetzt immer den Namen seiner Vorlage. Im Editor bleiben die Einstellungen im Tab Stil jetzt in jeder Sprache innerhalb des Seitenpanels. Eine Liste, die du aus Microsoft Word einfügst, bleibt jetzt eine Liste, ohne lose Punkte oder Nummern im Text. Die Seite Datenschutz nennt jetzt auch, dass Lanjut die Wörter eines Feedback-Titels an GitHub sendet, während du ihn tippst, um ähnliche Issues zu finden."
           }
         ],
         "1_8_4": [
@@ -1751,7 +1755,7 @@
       "addDate": "Datum hinzufügen",
       "addStartDate": "Startdatum hinzufügen",
       "addEndDate": "Enddatum hinzufügen",
-      "moveHint": "Wechsle mit den Pfeiltasten zwischen den Texten in diesem Teil. Drücke die Eingabetaste, um zu bearbeiten.",
+      "moveHint": "Wechsle mit den Pfeiltasten zwischen den Texten in diesem Teil. Drücke die Eingabetaste, um zu bearbeiten. Drücke in einer Liste Tab für einen Unterpunkt und Umschalt+Tab, um eine Ebene höher zu gehen. Drücke Escape und dann Tab, um den Text zu verlassen.",
       "fullName": "Vollständiger Name"
     },
     "custom": {

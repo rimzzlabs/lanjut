@@ -14,7 +14,8 @@ import {
   countPlaceholders,
   placeholderSpans,
 } from "../src/letter/template-body";
-import { richBlocksToText, tiptapToRichBlocks } from "../src/rich-content";
+import { tiptapToRichBlocks } from "../src/rich-content";
+import { richBlocksToText } from "../src/rich-rows";
 import { SAMPLE_RESUME_LIST } from "../src/samples";
 import { SEED_RESUME } from "../src/seed";
 import { plain } from "../src/seed-runs";

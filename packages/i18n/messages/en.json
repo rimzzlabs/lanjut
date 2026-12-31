@@ -244,6 +244,10 @@
             "description": "Click any text of yours on the résumé page and type right there, on a wide screen: your name, job titles, companies, and descriptions. A click beside a text goes to the nearest one. Click a date, a level, or a contact to change it. Select text in a description for bold, italic, lists, and links. The side panel follows, and undo covers both."
           },
           {
+            "title": "Sub-points in your lists",
+            "description": "Put points under a point. Press Tab in a list to make a sub-point, and Shift+Tab to move it back. Sub-points and their numbers now show with their indent on the page and in the PDF, Word, and plain text files. A numbered list keeps the number it starts with, and Word and plain text files now show real numbers."
+          },
+          {
             "title": "Write a cover letter",
             "description": "Each résumé now has its own cover letters, in the same editor. A menu at the end of the tabs takes you from one to the other. A letter always shows the contact details, template, font, and colors of its résumé, also after you change them. It starts as a complete letter in the language of your résumé, with marks on the parts that only you can fill in. Edit it on the page or in the side panel, and Lanjut reminds you before a download if a part is still open. Applying somewhere else? Duplicate the letter for another company. Download the letter, the résumé, or both as PDF, Word, or plain text. You can start one from a job in the Job tracker, and your backup file holds your letters too."
           },
@@ -257,7 +261,7 @@
           },
           {
             "title": "Bug fixes",
-            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. If you edit your résumé as text in Developer mode, bold and italic words right before a Chinese character now stay bold or italic. A library that you keep as a list now opens as a list right away, without showing the grid first. PDF import reads more résumés correctly: custom sections such as publications or awards keep their entries, and links, places, and long titles come back where they belong. If your last changes cannot be saved, Lanjut now asks before you go to another page and warns before you close the window. In the library, a résumé with a cover letter now always shows the name of its template. In the editor, the controls of the Styling tab now stay inside the side panel in every language. The Privacy page now says that Lanjut sends the words of a feedback title to GitHub while you type it, to find similar issues."
+            "description": "French buttons and menu labels are shorter, so they no longer wrap onto a second line. If you edit your résumé as text in Developer mode, bold and italic words right before a Chinese character now stay bold or italic. A library that you keep as a list now opens as a list right away, without showing the grid first. PDF import reads more résumés correctly: custom sections such as publications or awards keep their entries, and links, places, and long titles come back where they belong. If your last changes cannot be saved, Lanjut now asks before you go to another page and warns before you close the window. In the library, a résumé with a cover letter now always shows the name of its template. In the editor, the controls of the Styling tab now stay inside the side panel in every language. A list that you paste from Microsoft Word now stays a list, with no loose dots or numbers in the text. The Privacy page now says that Lanjut sends the words of a feedback title to GitHub while you type it, to find similar issues."
           }
         ],
         "1_8_4": [
@@ -1751,7 +1755,7 @@
       "addDate": "Add date",
       "addStartDate": "Add start date",
       "addEndDate": "Add end date",
-      "moveHint": "Use the arrow keys to move between the texts of this part. Press Enter to edit.",
+      "moveHint": "Use the arrow keys to move between the texts of this part. Press Enter to edit. In a list, press Tab to make a sub-point and Shift+Tab to go one level up. Press Escape, then Tab, to leave the text.",
       "fullName": "Full name"
     },
     "custom": {
