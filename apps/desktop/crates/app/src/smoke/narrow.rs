@@ -14,6 +14,7 @@ use super::*;
 use crate::create::{CreateSheet, Start};
 use crate::field::Field;
 use crate::profiles::Mode;
+use crate::titlebar::STRIP;
 
 pub const PARTS: [&str; 1] = ["narrow"];
 
@@ -67,6 +68,20 @@ impl Smoke {
             self.forms_show(cx)?,
             "the Edit button does not show the forms",
         )?;
+        // Its x does not stand under the x of the window.
+        let under = STRIP + 28.0;
+        let edge = self.update(cx, |_, window, _| f32::from(window.viewport_size().width))?;
+        self.click_at(edge - 22.0, under, cx)?;
+        self.still(cx).await?;
+        ensure(
+            self.forms_show(cx)?,
+            "a click under the x of the window closes the forms",
+        )?;
+        self.click_at(edge - 64.0, under, cx)?;
+        self.still(cx).await?;
+        ensure(!self.forms_show(cx)?, "the x does not close the forms")?;
+        self.act(cx, |editor, _, cx| editor.open_forms(true, cx))?;
+        self.still(cx).await?;
         // Tab stays in the sheet, and Enter opens another tab of it.
         for _ in 0..40 {
             self.key("tab", cx).await?;

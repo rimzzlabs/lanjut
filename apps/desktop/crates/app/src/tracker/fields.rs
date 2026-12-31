@@ -19,6 +19,7 @@ use super::form::{ApplicationSheet, Closing, Tab};
 use super::{card, stage_icon, stage_icon_on};
 use crate::bar;
 use crate::copy::tracker as text;
+use crate::drawer::aside;
 use crate::library::shown_title;
 use crate::mark::{At, Mark, Shape};
 use crate::menu::{self, Menu};
@@ -40,7 +41,7 @@ impl ApplicationSheet {
         h_flex()
             .flex_none()
             .p(px(16.0))
-            .pr(px(48.0))
+            .pr(px(aside(17.0) + 31.0))
             .gap(px(12.0))
             .children(mark)
             .child(
@@ -522,7 +523,7 @@ impl Render for ApplicationSheet {
             )
             .children(foot)
             .child(
-                div().absolute().top(px(17.0)).right(px(17.0)).child(
+                div().absolute().top(px(17.0)).right(px(aside(17.0))).child(
                     ui::icon_button(
                         "close-sheet",
                         "x",

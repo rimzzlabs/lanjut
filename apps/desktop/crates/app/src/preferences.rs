@@ -8,6 +8,7 @@ use gpui_component::{ActiveTheme as _, h_flex, switch::Switch, v_flex};
 
 use crate::chosen::chosen;
 use crate::copy::{language, preferences as text, size};
+use crate::drawer::aside;
 use crate::editor::code::{Developer, words};
 use crate::motion;
 use crate::theme::{self, Choice};
@@ -193,7 +194,7 @@ pub fn view(
                 ),
         )
         .children(low.is_none().then(|| {
-            div().absolute().top(px(17.0)).right(px(17.0)).child(
+            div().absolute().top(px(17.0)).right(px(aside(17.0))).child(
                 ui::icon_button("close-sheet", "x", text::CLOSE, 30.0, cx)
                     .on_click(cx.listener(|this, _, window, cx| this.close_sheet(window, cx))),
             )

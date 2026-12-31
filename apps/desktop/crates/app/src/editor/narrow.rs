@@ -12,6 +12,7 @@ use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use super::{CONTEXT, Editor, Redo, Save, Undo};
 use crate::bar;
 use crate::drawer::{self, Close, Drawer, XL};
+use crate::titlebar::STRIP;
 use crate::ui::{self, Look};
 use crate::word::Word::Key;
 use crate::{icons, theme};
@@ -132,7 +133,7 @@ impl Editor {
                 h_flex()
                     .flex_none()
                     .h(px(56.0))
-                    .px(px(12.0))
+                    .pr(px(drawer::aside(12.0)))
                     .justify_end()
                     .child(drawer::close_button(&close, cx)),
             )
@@ -152,6 +153,6 @@ impl Editor {
             share,
         };
         let focus = &self.forms_layer.focus;
-        Some(drawer::from_right(drawer, (SHEET, 0.0), focus, cx))
+        Some(drawer::from_right(drawer, (SHEET, STRIP), focus, cx))
     }
 }

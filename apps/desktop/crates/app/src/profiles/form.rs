@@ -21,7 +21,7 @@ use crate::avatar;
 use crate::bar;
 use crate::copy::editor::personal;
 use crate::copy::{conflict, profiles as text};
-use crate::drawer::{LG, is_below};
+use crate::drawer::{LG, aside, is_below};
 use crate::edit_lock::{self, Hold};
 use crate::editor::{Editor, EditorEvent};
 use crate::library::LibraryView;
@@ -463,7 +463,7 @@ impl Render for ProfileForm {
             .child(form)
             .children(notice)
             .children((!low).then(|| {
-                div().absolute().top(px(17.0)).right(px(17.0)).child(
+                div().absolute().top(px(17.0)).right(px(aside(17.0))).child(
                     ui::icon_button(
                         "close-sheet",
                         "x",
