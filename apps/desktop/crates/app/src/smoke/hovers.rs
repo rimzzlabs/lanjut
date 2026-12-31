@@ -164,6 +164,10 @@ impl Smoke {
             self.under("editor", &[("add-tab", 797.0, 95.0)], end, cx)
                 .await?;
             if end == "light" {
+                // The cross of another tab, from the tab to the cross.
+                self.hover_at(("", 752.0, 95.0), cx)?;
+                self.fade_film("tab-cross", 8, cx).await?;
+                self.rest(cx).await?;
                 // Only a résumé with no tab is in the list of the "+".
                 self.click_at(752.0, 95.0, cx)?;
                 cx.background_executor().timer(ANIMATION).await;

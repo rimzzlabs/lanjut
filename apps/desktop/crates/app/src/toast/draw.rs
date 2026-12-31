@@ -15,6 +15,7 @@ use gpui_component::ActiveTheme as _;
 
 use super::pile::{Card, WIDTH};
 use super::{EDGE, Kind, Note, Toaster};
+use crate::glow::glow;
 use crate::word::Word;
 use crate::{icons, theme, ui};
 
@@ -199,12 +200,12 @@ impl Toaster {
             .opacity(card.way.words.value())
             .cursor_pointer()
             .occlude()
-            .hover(move |style| style.bg(muted))
             .focus_visible(move |style| style.shadow(ring))
             .on_mouse_down(MouseButton::Left, |_, window, cx| {
                 window.prevent_default();
                 cx.stop_propagation();
             })
+            .child(glow("toast-close-glow", muted).radius(CLOSE / 2.0))
             .child(icons::icon("x").size(px(12.0)).text_color(theme.foreground))
             .on_click(move |_, window, cx| {
                 this.update(cx, |this, cx| this.close(key, window, cx));

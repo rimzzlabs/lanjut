@@ -194,31 +194,6 @@ impl Editor {
         let group = SharedString::from(format!("tab-{}", tab.id));
         let ink = cx.theme().foreground;
         let fill = cx.theme().muted;
-        let close = {
-            let id = tab.id.clone();
-            div()
-                .id("close")
-                .role(gpui::Role::Button)
-                .aria_label(text::close(&title))
-                .absolute()
-                .right(px(6.0))
-                .size(px(24.0))
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(5.6))
-                .cursor_pointer()
-                .hover(|this| this.bg(ink.opacity(0.1)))
-                .when(!active, |this| {
-                    this.opacity(0.0)
-                        .group_hover(group.clone(), |this| this.opacity(1.0))
-                })
-                .child(icons::icon("x").size(px(12.0)).text_color(ink))
-                .on_click(cx.listener(move |_, _, _, cx| {
-                    cx.stop_propagation();
-                    cx.emit(EditorEvent::Close(id.clone()));
-                }))
-        };
         let (shows, closes, keyed) = (tab.id.clone(), tab.id.clone(), tab.id.clone());
         let body = h_flex()
             .id(group.clone())
@@ -262,6 +237,28 @@ impl Editor {
         }
         let (over, hovered) = crate::glow::over(tab.id.clone(), window, cx);
         let share = if active || lifted { 1.0 } else { over };
+        let close = {
+            let id = tab.id.clone();
+            div()
+                .id("close")
+                .role(gpui::Role::Button)
+                .aria_label(text::close(&title))
+                .absolute()
+                .right(px(6.0))
+                .size(px(24.0))
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded(px(5.6))
+                .cursor_pointer()
+                .when(!active, |this| this.opacity(over))
+                .child(glow("close-glow", ink.opacity(0.1)).radius(5.6))
+                .child(icons::icon("x").size(px(12.0)).text_color(ink))
+                .on_click(cx.listener(move |_, _, _, cx| {
+                    cx.stop_propagation();
+                    cx.emit(EditorEvent::Close(id.clone()));
+                }))
+        };
         let focus = self.tabs.focus.get(&tab.id);
         let body = body
             .when_some(focus, |this, focus| this.track_focus(focus))
