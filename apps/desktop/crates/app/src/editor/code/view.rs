@@ -30,6 +30,8 @@ const SPLIT_FROM: f32 = 1280.0;
 /// The narrowest window with room for the words about the keys (`lg`).
 const KEYS_FROM: f32 = 1024.0;
 const NARROWEST: f32 = 280.0;
+/// The room that a status with a long text keeps beside the words of the keys.
+const LONG_STATUS: f32 = 200.0;
 
 /// The syntax colors of the web app (`--syntax-*`).
 pub(super) fn ink(kind: Kind, dark: bool) -> Hsla {
@@ -209,12 +211,19 @@ impl Editor {
     }
 
     fn code_status(&self, cx: &App) -> gpui::Div {
-        let row = h_flex().flex_1().min_w_0().gap(px(6.0)).overflow_hidden();
+        let row = h_flex()
+            .flex_auto()
+            .min_w_0()
+            .gap(px(6.0))
+            .overflow_hidden();
         let icon = |name: &str, color| icons::icon(name).size(px(14.0)).text_color(color);
         let read = match &self.code.draft {
             None => Some(&Ok(None)),
             Some(draft) => draft.read.as_ref(),
         };
+        // A long text is cut, but not to less than this.
+        let is_long = matches!(read, Some(Err(_) | Ok(Some(_))));
+        let row = row.when(is_long, |row| row.flex_basis(px(LONG_STATUS)));
         match read {
             None => row.child(words::PENDING),
             Some(Ok(None)) => row
@@ -261,30 +270,52 @@ impl Editor {
     }
 
     /// One line of a fixed height, so the code does not move with the status.
+    /// Where the words about the keys do not fit beside the status, they go to
+    /// a second line, which the height hides.
     fn code_footer(&self, room: f32, cx: &App) -> impl IntoElement + use<> {
-        let key = |stroke: &'static str| gpui::Keystroke::parse(stroke).ok().map(Kbd::new);
+        const LINE: f32 = 35.0;
         h_flex()
-            .h(px(36.0))
+            .debug_selector(|| "code-footer".into())
+            .h(px(LINE + 1.0))
             .flex_none()
+            .flex_wrap()
+            .content_start()
+            .overflow_hidden()
             .px(px(24.0))
-            .gap(px(12.0))
+            .gap_x(px(12.0))
             .border_t_1()
             .border_color(cx.theme().border)
             .text_size(px(12.0))
             .text_color(cx.theme().muted_foreground)
-            .child(self.code_status(cx).id("code-status").role(Role::Status))
+            .child(
+                self.code_status(cx)
+                    .id("code-status")
+                    .debug_selector(|| "code-status".into())
+                    .h(px(LINE))
+                    .role(Role::Status),
+            )
             .when(room >= KEYS_FROM, |this| {
                 this.child(
                     h_flex()
+                        .id("code-keys")
+                        .debug_selector(|| "code-keys".into())
+                        .role(Role::Label)
+                        .aria_label(words::keys_said())
+                        .h(px(LINE))
                         .flex_none()
-                        .gap(px(4.0))
-                        .children(key("tab"))
-                        .child("indents.")
-                        // On macOS its own sign is one that few people know.
-                        .child(Kbd::label("Esc"))
-                        .child("then")
-                        .children(key("tab"))
-                        .child("leaves."),
+                        .whitespace_nowrap()
+                        .children(words::keys().into_iter().map(|hint| {
+                            div()
+                                .flex_none()
+                                .when(hint.apart, |this| this.ml(px(4.0)))
+                                .map(|this| {
+                                    if hint.is_key {
+                                        this.child(Kbd::label(hint.text))
+                                    } else {
+                                        this.child(hint.text)
+                                    }
+                                })
+                        })),
                 )
             })
     }
