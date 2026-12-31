@@ -581,8 +581,8 @@ editorial
   Other link. It clears a value that means nothing on the new platform, such as
   a handle as a website, and the row brings back what it held on a platform when
   the person switches back. The platform select has the ground of the "Add link"
-  button (`bg-card`), because its light edge is weak on the grey of an open
-  section. A Website or Other link that holds a bare word shows
+  button (`SELECT_ON_GREY`), because its light edge is weak on the grey of an open
+  section. The level selects of the skills and the languages have it too. A Website or Other link that holds a bare word shows
   "Enter a full address" after the field loses focus. An outline
   "Add link" button adds a row with LinkedIn, then Website, then Other link, and
   at five links it reads "5 links added" and is disabled. A row on Website or
