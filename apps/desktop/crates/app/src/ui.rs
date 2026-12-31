@@ -40,11 +40,15 @@ pub fn shadow(y: f32, blur: f32, spread: f32, opacity: f32) -> BoxShadow {
 }
 
 pub fn ring(color: Hsla) -> BoxShadow {
+    wide_ring(color, 1.0)
+}
+
+fn wide_ring(color: Hsla, width: f32) -> BoxShadow {
     BoxShadow {
         color,
         offset: point(px(0.0), px(0.0)),
         blur_radius: px(0.0),
-        spread_radius: px(1.0),
+        spread_radius: px(crate::scale::ring(width)),
         inset: false,
     }
 }
@@ -391,13 +395,7 @@ fn marked(pieces: &[Piece], color: Option<Hsla>, weight: FontWeight) -> gpui::St
 
 /// The 3px ring around a control that has the focus.
 pub fn focus_ring(cx: &App) -> Vec<BoxShadow> {
-    vec![BoxShadow {
-        color: cx.theme().ring.opacity(0.5),
-        offset: point(px(0.0), px(0.0)),
-        blur_radius: px(0.0),
-        spread_radius: px(3.0),
-        inset: false,
-    }]
+    vec![wide_ring(cx.theme().ring.opacity(0.5), 3.0)]
 }
 
 /// The 2px ring inside a tab that has the focus.
