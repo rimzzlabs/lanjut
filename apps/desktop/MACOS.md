@@ -36,8 +36,9 @@ The menus are in `menu_bar.rs`, and only macOS has them.
   tour is open.
 - Quit, Close Window, and Close Tab save first. If the save fails, they ask, and only one question is open
   at a time.
-- Quit in the menu of the Dock icon, and a log out, do not ask. GPUI tells the app only when it already
-  ends. An edit from the last moments that is not saved yet is lost, and so is work that could not be saved.
+- Quit in the menu of the Dock icon, a log out, a restart, and a shutdown do not ask. GPUI tells the app
+  only when it already ends. The app then saves one last time, for 2 seconds at most
+  (`menu_bar/last_save.rs`). Work that cannot be saved then is lost, and the last good file stays.
 - Undo, Redo, Save, Copy, Edit, Close Tab, and Select All follow the language of the app. The other names
   are in English.
 
@@ -69,5 +70,5 @@ character.
 - Text from another program comes in without its bold, italic, lists, and links.
 - `--smoke-test` and `--measure` stop with an error.
 
-The macOS code is in `mac.rs`, `menu_bar.rs`, `rich/menu_bar.rs`, `keys.rs`, `scale/native_mac.rs`, and
+The macOS code is in `mac.rs`, `menu_bar.rs`, `menu_bar/`, `editor/last_save.rs`, `rich/menu_bar.rs`, `keys.rs`, `scale/native_mac.rs`, and
 `smoke_mac.rs`, in `crates/app/src`.
