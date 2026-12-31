@@ -9,6 +9,9 @@ mod marks;
 pub mod steps;
 pub mod words;
 
+/// The width of the card of a step.
+pub use light::WIDTH as CARD;
+
 use std::time::Duration;
 
 use gpui::{App, Context, FocusHandle, Task, Window};
