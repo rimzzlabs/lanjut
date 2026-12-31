@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use gpui::{
-    AnyElement, AppContext as _, Context, Entity, EventEmitter, FocusHandle,
+    AnyElement, AppContext as _, Context, Entity, EventEmitter, FocusHandle, FontWeight,
     InteractiveElement as _, IntoElement, ParentElement as _, Render,
     StatefulInteractiveElement as _, Styled as _, Subscription, Task, Window, div,
     prelude::FluentBuilder as _, px,
@@ -18,6 +18,7 @@ use lanjut_core::text::join_present;
 use super::ask_delete;
 use crate::asks;
 use crate::avatar;
+use crate::copy::editor::personal;
 use crate::copy::{conflict, profiles as text};
 use crate::edit_lock::{self, Hold};
 use crate::editor::{Editor, EditorEvent};
@@ -338,36 +339,29 @@ impl ProfileForm {
         } else {
             text::SAME_HINT
         };
-        Some(
-            v_flex()
-                .w_full()
-                .gap(px(8.0))
-                .child(Notice::warning("same-name", body).title(text::same_title(&name)))
-                .when(!kept, |this| {
-                    this.child(
-                        h_flex().child(
-                            ui::small(ui::plain("keep-name", Look::Outline, text::SAME_KEEP, cx))
-                                .on_click(cx.listener(|this, _, window, cx| {
-                                    this.keep_name(cx);
-                                    if this.mode == Mode::Active {
-                                        this.save(window, cx);
-                                    }
-                                    cx.notify();
-                                })),
-                        ),
-                    )
-                })
-                .into_any_element(),
-        )
+        let notice = Notice::warning("same-name", body).title(text::same_title(&name));
+        if kept {
+            return Some(notice.into_any_element());
+        }
+        let keep = ui::small(ui::plain("keep-name", Look::Outline, text::SAME_KEEP, cx))
+            .text_color(cx.theme().muted_foreground)
+            .on_click(cx.listener(|this, _, window, cx| {
+                this.keep_name(cx);
+                if this.mode == Mode::Active {
+                    this.save(window, cx);
+                }
+                cx.notify();
+            }));
+        Some(notice.action(keep).into_any_element())
     }
 
     fn delete_box(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         h_flex()
             .w_full()
-            .p(px(16.0))
-            .gap(px(16.0))
+            .p(px(15.0))
+            .gap(px(12.0))
             .justify_between()
-            .rounded(px(ui::RADIUS_LG))
+            .rounded(px(ui::RADIUS_XL))
             .border_1()
             .border_color(cx.theme().danger.opacity(0.3))
             .child(
@@ -412,11 +406,23 @@ impl Render for ProfileForm {
             .overflow_y_scroll()
             .child(
                 v_flex()
-                    .p(px(32.0))
+                    .px(px(47.5))
                     .pt(px(48.0))
+                    .pb(px(32.0))
                     .gap(px(32.0))
                     .child(ui::heading(title, hint, cx))
-                    .child(fields)
+                    .child(
+                        v_flex()
+                            .gap(px(12.0))
+                            .child(
+                                div()
+                                    .text_size(px(16.0))
+                                    .line_height(px(24.0))
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .child(personal::INFORMATION),
+                            )
+                            .child(fields),
+                    )
                     .when(self.mode == Mode::New, |this| {
                         this.child(
                             h_flex().justify_end().child(

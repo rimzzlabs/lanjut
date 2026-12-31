@@ -57,6 +57,7 @@ pub mod personal {
     use lanjut_core::links::MAX_LINKS;
 
     pub const TITLE: Word = Key("editor.personal.accordionTitle");
+    pub const INFORMATION: Word = Key("editor.personal.personalInfo");
     pub const LINKS: Word = Key("editor.personal.links.title");
     pub fn links_hint() -> String {
         fill("editor.personal.links.description", &[("max", &MAX_LINKS)])

@@ -2,9 +2,9 @@
 //! an error has a color, so the text of a warning stays easy to read.
 
 use gpui::{
-    App, ElementId, FontWeight, InteractiveElement as _, IntoElement, ParentElement as _,
-    RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _, Window, div,
-    prelude::FluentBuilder as _, px,
+    AnyElement, App, ElementId, FontWeight, InteractiveElement as _, IntoElement,
+    ParentElement as _, RenderOnce, SharedString, StatefulInteractiveElement as _, Styled as _,
+    Window, div, prelude::FluentBuilder as _, px,
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 
@@ -16,6 +16,7 @@ pub struct Notice {
     id: ElementId,
     title: Option<SharedString>,
     body: SharedString,
+    action: Option<AnyElement>,
     lines: Vec<Line>,
     is_error: bool,
     /// It changes while the person types, so it is not an alert.
@@ -35,6 +36,7 @@ impl Notice {
             id: id.into(),
             title: None,
             body: body.into(),
+            action: None,
             lines: Vec::new(),
             is_error,
             is_status: false,
@@ -60,6 +62,12 @@ impl Notice {
 
     pub fn title(mut self, title: impl Into<SharedString>) -> Self {
         self.title = Some(title.into());
+        self
+    }
+
+    /// A button under the text.
+    pub fn action(mut self, action: impl IntoElement) -> Self {
+        self.action = Some(action.into_any_element());
         self
     }
 }
@@ -142,7 +150,11 @@ impl RenderOnce for Notice {
                                 .flex_1()
                                 .min_w_0(),
                             )
-                    })),
+                    }))
+                    .children(
+                        self.action
+                            .map(|action| h_flex().mt(px(10.0)).child(action)),
+                    ),
             )
     }
 }

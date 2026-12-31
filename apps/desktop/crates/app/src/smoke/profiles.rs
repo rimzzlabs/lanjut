@@ -33,6 +33,7 @@ impl Smoke {
             workspace.show_profile(mode, window, cx);
         })
         .await?;
+        self.draw_both(name, cx).await?;
         self.update(cx, |workspace, _, cx| match &workspace.read(cx).sheet {
             Some(Sheet::Profile(form)) => Some(form.clone()),
             _ => None,
@@ -71,7 +72,7 @@ impl Smoke {
         let form = self.profile_form(Mode::New, "profile-new", cx).await?;
         let fields = self.update(cx, |_, _, cx| form.read(cx).fields.clone())?;
         self.type_text(&fields, "ada", cx)?;
-        self.draw("profile-same-name", cx).await?;
+        self.draw_both("profile-same-name", cx).await?;
         let asks = self.update(cx, |_, window, cx| {
             form.update(cx, |form, cx| form.submit(window, cx));
             let asks = window.has_active_dialog(cx);
@@ -99,6 +100,16 @@ impl Smoke {
             .find(|profile| profile.id != GUEST)
             .cloned()
             .ok_or("the new profile is gone")?;
+        // The end of the form, where a profile can go once there is another.
+        self.profile_form(Mode::Active, "profile-edit-two", cx)
+            .await?;
+        self.update(cx, |_, window, cx| {
+            let middle = gpui::point(gpui::px(1000.0), gpui::px(500.0));
+            window.dispatch_event(super::speed::wheel(middle, -100.0), cx);
+        })?;
+        self.update(cx, |_, window, cx| crate::toast::check::clear(window, cx))?;
+        self.draw_both("profile-end", cx).await?;
+        self.close_all(cx)?;
         self.menu_and_backup(&alan, cx).await?;
         self.give_away(&alan, cx).await
     }
@@ -136,7 +147,7 @@ impl Smoke {
             library.update(cx, |library, cx| library.import_text(&file, window, cx))
         })?;
         let ask = ask.ok_or("the backup was refused")?;
-        self.draw("dialog-restore", cx).await?;
+        self.draw_both("dialog-restore", cx).await?;
         self.update(cx, |_, window, cx| {
             ask.update(cx, |ask, cx| ask.submit(window, cx));
         })?;
@@ -159,7 +170,7 @@ impl Smoke {
             ask_delete(&library, &ids, window, cx)
         })?;
         let form = form.ok_or("the delete did not ask")?;
-        self.draw("dialog-delete-profiles", cx).await?;
+        self.draw_both("dialog-delete-profiles", cx).await?;
         self.update(cx, |_, window, cx| {
             form.update(cx, |form, cx| form.submit(window, cx));
         })?;

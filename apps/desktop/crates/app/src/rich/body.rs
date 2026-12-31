@@ -35,9 +35,7 @@ impl RichField {
             .rounded(px(ui::RADIUS_MD))
             .border_1()
             .border_color(if focused { ring } else { cx.theme().input })
-            // The ring is drawn under the whole field, so its fill is opaque.
-            .bg(cx.theme().background.blend(theme::extra(cx).field))
-            .when(focused, |this| this.shadow(ui::focus_ring(cx)))
+            .bg(theme::extra(cx).field)
             .on_key_down(cx.listener(Self::on_key))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
             .on_mouse_move(cx.listener(Self::on_drag))
@@ -65,11 +63,26 @@ impl Render for RichField {
         if self.page.is_some() {
             return self.bare(window, cx).into_any_element();
         }
+        // Not a shadow, which would show through the ground of the field.
+        let ring = self.focus.is_focused(window).then(|| {
+            div()
+                .absolute()
+                .inset(px(-3.0))
+                .rounded(px(ui::RADIUS_MD + 3.0))
+                .border_3()
+                .border_color(cx.theme().ring.opacity(0.5))
+        });
         v_flex()
             .w_full()
             .gap(px(6.0))
             .child(self.toolbar(window, cx))
-            .child(self.body(window, cx))
+            .child(
+                div()
+                    .relative()
+                    .w_full()
+                    .child(self.body(window, cx))
+                    .children(ring),
+            )
             .children(self.bubble(window, cx))
             .into_any_element()
     }

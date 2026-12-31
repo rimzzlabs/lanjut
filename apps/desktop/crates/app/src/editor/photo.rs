@@ -5,7 +5,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use gpui::{
-    ClipboardEntry, Context, Div, ExternalPaths, Image, InteractiveElement as _, ObjectFit,
+    App, ClipboardEntry, Context, Div, ExternalPaths, Image, InteractiveElement as _, ObjectFit,
     ParentElement as _, PathPromptOptions, Styled as _, StyledImage as _, Window, img,
     prelude::FluentBuilder as _, px,
 };
@@ -14,10 +14,12 @@ use lanjut_core::photo;
 use serde_json::Number;
 
 use super::{Editor, Part, PastePhoto, Tab};
+use crate::control::Control;
 use crate::copy::editor::personal as text;
 use crate::slider::{Scale, slider};
 use crate::toast;
 use crate::ui::{self, Look};
+use crate::word::Word;
 
 const PREVIEW: f32 = 56.0;
 const PLACES: [&str; 3] = ["top", "center", "bottom"];
@@ -50,6 +52,18 @@ fn is_image(path: &Path) -> bool {
 
 fn whole(value: f64) -> Option<Number> {
     Some((value.round() as i64).into())
+}
+
+/// A small button whose icon has the room of a text, as these have on the web.
+fn small(id: &'static str, look: Look, icon: &str, label: Word, cx: &App) -> Control {
+    ui::small(ui::button(id, look, cx))
+        .accessibility_label(label)
+        .child(
+            ui::content()
+                .gap(px(4.0))
+                .child(ui::plain_icon(icon, cx))
+                .child(label),
+        )
 }
 
 impl Editor {
@@ -187,7 +201,12 @@ impl Editor {
     pub(super) fn photo_field(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
         let image = self.photo_image();
         let has = image.is_some();
-        let radius = read(self.resume().photo_radius.as_ref(), 0.0) as f32;
+        // A profile shows it as its picture.
+        let radius = if self.of_profile {
+            50.0
+        } else {
+            read(self.resume().photo_radius.as_ref(), 0.0) as f32
+        };
         let ring = cx.theme().ring;
         let label = if has {
             text::PHOTO_REPLACE
@@ -204,21 +223,16 @@ impl Editor {
                     .rounded(px(PREVIEW * radius / 100.0))
             }))
             .child(
-                ui::small(ui::labeled("photo", Look::Outline, "image", label, cx))
+                small("photo", Look::Outline, "image", label, cx)
                     .on_click(cx.listener(|this, _, window, cx| this.browse_photo(window, cx))),
             )
             .when(has, |this| {
                 this.child(
-                    ui::small(ui::labeled(
-                        "remove-photo",
-                        Look::Ghost,
-                        "trash",
-                        text::PHOTO_REMOVE,
-                        cx,
-                    ))
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.change(window, cx, |resume| resume.header.photo = None);
-                    })),
+                    small("remove-photo", Look::Ghost, "trash", text::PHOTO_REMOVE, cx).on_click(
+                        cx.listener(|this, _, window, cx| {
+                            this.change(window, cx, |resume| resume.header.photo = None);
+                        }),
+                    ),
                 )
             });
         v_flex()

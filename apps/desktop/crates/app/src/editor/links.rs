@@ -34,7 +34,22 @@ impl Editor {
     ) -> Div {
         let (label, placeholder) = text::field(key);
         let state = self.line(Field::Header(key), placeholder, window, cx);
-        ui::form_field(label, ui::field(&state, label, cx))
+        let field = ui::field(&state, label, cx);
+        // A profile takes its name from it.
+        if !(self.of_profile && key == "firstName") {
+            return ui::form_field(label, field);
+        }
+        let star = div()
+            .text_color(cx.theme().danger)
+            .line_height(px(19.0))
+            .child("*");
+        let label = h_flex().gap(px(2.0)).child(ui::label(label)).child(star);
+        v_flex()
+            .w_full()
+            .min_w_0()
+            .gap(px(12.0))
+            .child(label)
+            .child(field)
     }
 
     pub(crate) fn pick_platform(
@@ -187,15 +202,15 @@ impl Editor {
         v_flex()
             .w_full()
             .gap(px(12.0))
-            .child(ui::label(text::LINKS))
-            .child(ui::hint(text::links_hint(), cx))
+            .child(ui::label(text::LINKS).line_height(px(20.0)).h(px(20.0)))
+            .child(ui::hint(text::links_hint(), cx).when(rows.is_empty(), |this| this.mt(px(-4.0))))
             .when(!rows.is_empty(), |this| {
-                this.child(v_flex().w_full().mt(px(16.0)).gap(px(8.0)).children(rows))
+                this.child(v_flex().w_full().gap(px(8.0)).children(rows))
             })
             .child(
                 h_flex().child(
                     ui::enabled(
-                        ui::small(ui::labeled("add-link", Look::Outline, "plus", label, cx)),
+                        ui::labeled("add-link", Look::Outline, "plus", label, cx),
                         !full,
                     )
                     .on_click(cx.listener(|this, _, window, cx| {
