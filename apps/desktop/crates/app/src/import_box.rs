@@ -15,19 +15,20 @@ use crate::ui::{self, Look};
 
 pub type Click = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
-/// Where to drop a file. In a narrow place the text takes two lines.
-pub fn drop_zone(narrow: bool, browse: Click, cx: &App) -> impl IntoElement + use<> {
+/// Where to drop a file. It grows with the lines of its text.
+pub fn drop_zone(browse: Click, cx: &App) -> impl IntoElement + use<> {
     let zone = ui::button("browse", Look::Ghost, cx)
         .steady()
         .over(cx.theme().muted.opacity(0.4))
         .w_full()
-        .h(px(if narrow { 146.0 } else { 126.0 }))
+        .h_auto()
+        .p(px(0.0))
         .rounded(px(ui::RADIUS_XL))
         .accessibility_label(text::DROP)
         .child(
             v_flex()
                 .w_full()
-                .px(px(14.0))
+                .p(px(25.0))
                 .items_center()
                 .text_center()
                 .gap(px(8.0))
@@ -43,7 +44,11 @@ pub fn drop_zone(narrow: bool, browse: Click, cx: &App) -> impl IntoElement + us
                         .line_height(px(20.0))
                         .child(Balanced(SharedString::from(text::DROP))),
                 )
-                .child(ui::muted(text::DROP_HINT, 12.0, cx).font_weight(FontWeight::NORMAL)),
+                .child(
+                    ui::balanced(text::DROP_HINT, 12.0, cx)
+                        .w_full()
+                        .font_weight(FontWeight::NORMAL),
+                ),
         )
         .on_click(browse);
     div()
@@ -90,11 +95,32 @@ pub fn file(name: String, is_reading: bool, remove: Click, cx: &App) -> impl Int
         })
 }
 
+/// The places where a line can break: after a word, and between two Chinese
+/// characters, but never before a mark such as a comma.
+fn parts(text: &str) -> Vec<String> {
+    let mut parts: Vec<String> = vec![String::new()];
+    let mut before = ' ';
+    for now in format!("{text} ").chars() {
+        let is_wide = |sign: char| ('\u{2e80}'..='\u{ffef}').contains(&sign);
+        let is_mark = "，。、；：！？）》」』”’".contains(now);
+        let breaks = before == ' ' || (is_wide(before) || is_wide(now)) && !is_mark && now != ' ';
+        if breaks && parts.last().is_some_and(|part| !part.is_empty()) {
+            parts.push(String::new());
+        }
+        if let Some(part) = parts.last_mut() {
+            // A space at the end of a part would take no room.
+            part.push(if now == ' ' { '\u{a0}' } else { now });
+        }
+        before = now;
+    }
+    parts
+}
+
 /// Says that an import can miss something, with a way to report it.
 pub fn disclaimer(report: Click, cx: &App) -> impl IntoElement + use<> {
-    let words = text::DISCLAIMER
-        .split(' ')
-        .map(|word| ui::muted(format!("{word}\u{a0}"), 12.0, cx).line_height(px(16.0)));
+    let words = parts(text::DISCLAIMER.text())
+        .into_iter()
+        .map(|part| ui::muted(part, 12.0, cx).line_height(px(16.0)));
     h_flex()
         .w_full()
         .items_start()
@@ -122,4 +148,21 @@ pub fn disclaimer(report: Click, cx: &App) -> impl IntoElement + use<> {
                 ),
             ),
         )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parts;
+
+    #[test]
+    fn a_line_breaks_after_words_and_between_chinese_characters() {
+        assert_eq!(
+            parts("Import a file"),
+            ["Import\u{a0}", "a\u{a0}", "file\u{a0}"]
+        );
+        assert_eq!(
+            parts("导入，PDF 文件。"),
+            ["导", "入，", "PDF\u{a0}", "文", "件。\u{a0}"]
+        );
+    }
 }

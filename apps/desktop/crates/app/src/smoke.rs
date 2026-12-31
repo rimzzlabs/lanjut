@@ -2,6 +2,7 @@
 //! draws the library and the editor with sample résumés, edits, saves, and
 //! exports. It works in a folder of its own, never on the person's data.
 
+mod asks;
 mod bars;
 mod browsing;
 mod buttons;
@@ -52,6 +53,7 @@ mod slides;
 mod speed;
 mod splash;
 mod toasts;
+mod tongues;
 mod tours;
 mod tracker;
 mod unsaved;
@@ -99,7 +101,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 38] = [
+const PARTS: [&str; 40] = [
     "pages",
     "editor",
     "profiles",
@@ -138,6 +140,8 @@ const PARTS: [&str; 38] = [
     "glides",
     "toasts",
     "bars",
+    "asks",
+    "asks-more",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -337,11 +341,14 @@ impl Smoke {
             "names" => self.names(cx).await,
             "sizes" => self.sizes(cx).await,
             sizes::PICTURES => self.size_pictures(cx).await,
+            _ if part.starts_with(tongues::PICTURES) => self.tongue(part, cx).await,
             "drags" => self.drags(cx).await,
             "glides" => self.glides_all(cx).await,
             "toasts" => self.toasts_part(cx).await,
             "words" => self.words(cx).await,
             "bars" => self.bar_widths(cx).await,
+            "asks" => self.whole_asks(cx).await,
+            "asks-more" => self.more_asks(cx).await,
             "code" => {
                 self.open_sample(cx).await?;
                 self.code_mode(cx).await

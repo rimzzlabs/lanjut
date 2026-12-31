@@ -46,18 +46,19 @@ never with the text of a résumé. It is not released yet: there is no signed bu
 Install [rustup](https://rustup.rs) and the Visual Studio C++ build tools with a Windows SDK. rustup
 reads the pinned version from `rust-toolchain.toml`. Run these in `apps/desktop`:
 
-| Command                                                 | What it does                                                                                                   |
-| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `cargo run`                                             | Build and open the app                                                                                         |
-| `cargo build --release`                                 | Build `target/release/lanjut.exe`                                                                              |
-| `cargo test --workspace`                                | Run the tests                                                                                                  |
-| `cargo clippy --workspace --all-targets -- -D warnings` | Lint                                                                                                           |
-| `lanjut.exe --smoke-test`                               | Check the main flows in hidden windows, then exit                                                              |
-| `lanjut.exe --smoke-test=words`                         | Check one part only. `src/smoke.rs` names the parts                                                            |
-| `lanjut.exe --ui-size=128 --smoke-test=words`           | Check a part at another UI size                                                                                |
-| `lanjut.exe --measure`                                  | Print the frame times of the main flows                                                                        |
-| `lanjut.exe --smoke-test --screenshots=<dir> --compare` | In a build with the `screenshots` feature: also save each picture where a kept part differs from a new drawing |
-| `scripts/install.ps1`                                   | Install the release build for the current user, unsigned                                                       |
+| Command                                                            | What it does                                                                                                   |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| `cargo run`                                                        | Build and open the app                                                                                         |
+| `cargo build --release`                                            | Build `target/release/lanjut.exe`                                                                              |
+| `cargo test --workspace`                                           | Run the tests                                                                                                  |
+| `cargo clippy --workspace --all-targets -- -D warnings`            | Lint                                                                                                           |
+| `lanjut.exe --smoke-test`                                          | Check the main flows in hidden windows, then exit                                                              |
+| `lanjut.exe --smoke-test=words`                                    | Check one part only. `src/smoke.rs` names the parts                                                            |
+| `lanjut.exe --ui-size=128 --smoke-test=words`                      | Check a part at another UI size                                                                                |
+| `lanjut.exe --smoke-test=tongue-de-900x600 --screenshots=<folder>` | Draw the main screens in a language and at a window size, for a look beside the web                            |
+| `lanjut.exe --measure`                                             | Print the frame times of the main flows                                                                        |
+| `lanjut.exe --smoke-test --screenshots=<dir> --compare`            | In a build with the `screenshots` feature: also save each picture where a kept part differs from a new drawing |
+| `scripts/install.ps1`                                              | Install the release build for the current user, unsigned                                                       |
 
 moon does not run these tasks, and CI does not build this app yet.
 
@@ -77,7 +78,9 @@ Each résumé is a JSON file in `%APPDATA%\Lanjut\resumes`. It is the web app's 
   `src/copy/`.
   A button that stands in a bar, or at the foot of a dialog, goes through `src/bar.rs`: in each
   language it is at most 10 percent wider than in English, or 14 px for a short word. The
-  shorter words are in `src/bar/short.rs`, and `--smoke-test=bars` measures them all.
+  shorter words are in `src/bar/short.rs`, and `--smoke-test=bars` measures them all. "Save" and
+  the dialogs about work that can get lost show the whole word of the web (`WHOLE`), and
+  `--smoke-test=asks` and `asks-more` check that each word is whole and inside its dialog.
 
 The layout gives a list of marks for each page (`scene.rs`). The preview and the PDF draw the same
 marks, so they cannot differ. For the edits on the page, the layout also tells the place in the

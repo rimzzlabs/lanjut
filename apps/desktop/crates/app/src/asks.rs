@@ -19,7 +19,7 @@ use gpui_component::{
 use lanjut_core::words::Piece;
 
 use crate::moving::Moving;
-use crate::{copy, motion, theme, titlebar, ui};
+use crate::{bar, copy, motion, theme, titlebar, ui};
 
 const PADDING: f32 = 24.0;
 /// Where the content of the library starts, under its own title: a line of
@@ -304,6 +304,7 @@ pub fn foot(buttons: impl IntoIterator<Item = AnyElement>, cx: &App) -> Div {
         .rounded_b(px(ui::RADIUS_XL - 1.0))
         .bg(cx.theme().muted.opacity(0.72))
         .children(buttons)
+        .children(bar::note(&"foot".into(), (0.0, 0.0), cx))
 }
 
 /// A press beside the card closes a form. The empty ground also moves the

@@ -321,6 +321,7 @@ pub fn segmented(
         .children(labels.iter().enumerate().map(|(index, label)| {
             let label: SharedString = (*label).into();
             let (on, pick) = (index == selected, pick.clone());
+            let is_code = label.len() == 2 && label.is_ascii();
             let item = button((id, index), Look::Ghost, cx)
                 .accessibility_label(label.clone())
                 .child(
@@ -333,6 +334,8 @@ pub fn segmented(
                 )
                 .w_full()
                 .min_w(px(36.0))
+                // A short code such as "EN" fits in the least width.
+                .when(is_code, |this| this.px(px(0.0)))
                 .h(px(30.0))
                 .rounded(px(9.6))
                 .toggled(on)
@@ -549,7 +552,7 @@ pub fn label(text: impl Into<SharedString>) -> Div {
 }
 
 /// The title and the one-line purpose at the top of a sheet.
-pub fn heading(title: impl IntoElement, hint: impl Into<SharedString>, cx: &App) -> Div {
+pub fn heading(title: impl IntoElement, hint: Div) -> Div {
     v_flex()
         .gap(px(4.0))
         .child(
@@ -559,7 +562,7 @@ pub fn heading(title: impl IntoElement, hint: impl Into<SharedString>, cx: &App)
                 .font_weight(FontWeight::SEMIBOLD)
                 .child(title),
         )
-        .child(muted(hint, 14.0, cx))
+        .child(hint)
 }
 
 /// A control of an editor form under its label.
