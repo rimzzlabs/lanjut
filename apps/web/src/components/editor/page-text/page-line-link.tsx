@@ -70,7 +70,7 @@ export function PageLineLink(props: PageLineLinkProps) {
       data-rich-text-menu
       // See `RichTextBubbleMenu`: a late call must not bring the menu back.
       shouldShow={(context) => context.view.dom.isConnected}
-      className="z-40 rounded-md border border-input bg-popover p-0.5 shadow-md"
+      className="z-40 rounded-md border border-border bg-popover p-0.5 shadow-md dark:border-input"
     >
       <Popover open={props.open} onOpenChange={props.onOpenChange}>
         <PopoverTrigger

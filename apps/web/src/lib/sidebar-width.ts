@@ -40,3 +40,34 @@ export function currentSidebarBounds(): SidebarBounds {
   );
   return sidebarBounds(window.innerWidth, Number.isNaN(rem) ? 16 : rem);
 }
+
+export type SidebarHandleMove =
+  | { kind: "fold" }
+  | { kind: "unfold" }
+  | { kind: "width"; width: number };
+
+interface SidebarHandleState {
+  /** The open state from before the move. */
+  open: boolean;
+  collapsed: boolean;
+  /** The new share of the sidebar, 0 to 100. */
+  share: number;
+  /** The width in px that the sidebar and the page share. */
+  total: number;
+}
+
+/**
+ * What a move of the handle does. The width comes from the new share, because
+ * the elements still have the old width when an arrow key reports its move. An
+ * unfold carries no width: the sidebar goes back to the one the person chose.
+ */
+export function sidebarHandleMove(
+  state: SidebarHandleState,
+): SidebarHandleMove {
+  if (state.collapsed) return { kind: "fold" };
+  if (!state.open) return { kind: "unfold" };
+  return {
+    kind: "width",
+    width: Math.round((state.share / 100) * state.total),
+  };
+}

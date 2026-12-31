@@ -9,9 +9,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@lanjut/ui/components/select";
+import { cn } from "@lanjut/ui/lib/utils";
 import { TrashIcon } from "@phosphor-icons/react";
 import { type Control, Controller } from "react-hook-form";
 import { useTranslations } from "use-intl";
+import { SELECT_ON_GREY } from "@/components/shared/select-ground";
 import { SortableItem } from "@/components/shared/sortable-list";
 import type { LanguagesFormValues } from "../resume-form-adapter-lists";
 import { useLevelItems } from "../use-level-items";
@@ -79,7 +81,9 @@ export function EditorSectionLanguagesFormItem(
                   value={field.value || null}
                   onValueChange={(value) => field.onChange(value)}
                 >
-                  <SelectTrigger className="w-[87.888%] md:w-44">
+                  <SelectTrigger
+                    className={cn("w-[87.888%] md:w-44", SELECT_ON_GREY)}
+                  >
                     <SelectValue placeholder={t("proficiency")} />
                   </SelectTrigger>
                   <SelectContent>
