@@ -551,13 +551,20 @@ div.page-text-empty {
   cursor: grabbing !important;
 }
 
-/* A toggle eases the width. A drag follows the pointer with no delay. */
-[data-sidebar-panel][data-animate] {
-  transition: flex-grow 200ms ease-linear;
+/* A toggle eases the width. A drag follows the pointer with no delay. The page
+   beside it eases too: the two share the width by their flex-grow, so the
+   sidebar jumps at the start if only its own value eases. */
+[data-sidebar-panel][data-animate],
+[data-sidebar-panel][data-animate] ~ [data-panel] {
+  transition: flex-grow 200ms linear;
 }
 
 :root[data-motion="reduce"] [data-sidebar-panel],
-[data-group]:has([data-separator="active"]) [data-sidebar-panel] {
+:root[data-motion="reduce"] [data-sidebar-panel] ~ [data-panel],
+[data-group]:has([data-separator="active"]) [data-sidebar-panel],
+[data-group]:has([data-separator="active"])
+  [data-sidebar-panel]
+  ~ [data-panel] {
   transition: none;
 }
 

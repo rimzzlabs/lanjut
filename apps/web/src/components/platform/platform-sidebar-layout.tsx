@@ -22,6 +22,8 @@ import { isSidebarSheet } from "@/lib/store/sidebar-store";
 
 // The icon rail. The handle beside it draws the 1px line.
 const COLLAPSED_SIZE = "3rem";
+// A little longer than the 200ms of the width in globals.css.
+const TOGGLE_MS = 300;
 const BUILD_BOUNDS = sidebarBounds(1440, 16);
 
 function subscribeResize(onChange: () => void) {
@@ -70,18 +72,29 @@ export function PlatformSidebarLayout(props: PlatformSidebarLayoutProps) {
   const [defaultSize] = useState(startSize);
 
   // The store is the source of the open state: the trigger, Cmd+B, and the
-  // tour change it, and the panel follows. The width eases only from the
-  // first toggle on, so the first layout of a page load does not animate.
+  // tour change it, and the panel follows. The width eases only during a
+  // toggle, so a page load, a change of the window, and a key on the handle
+  // move it at once.
   useEffect(() => {
     const panel = panelRef.current;
-    if (!panel || open !== panel.isCollapsed()) return;
-    panelElement.current?.setAttribute("data-animate", "");
-    if (!open) {
+    const element = panelElement.current;
+    if (!panel || !element || open !== panel.isCollapsed()) return;
+    if (!isSidebarSheet()) element.setAttribute("data-animate", "");
+    if (open) {
+      panel.expand();
+      panel.resize(openSize(currentSidebarBounds()));
+    } else {
       panel.collapse();
-      return;
     }
-    panel.expand();
-    panel.resize(openSize(currentSidebarBounds()));
+
+    function settle() {
+      element?.removeAttribute("data-animate");
+    }
+    const timer = setTimeout(settle, TOGGLE_MS);
+    return () => {
+      clearTimeout(timer);
+      settle();
+    };
   }, [open, panelRef]);
 
   // With no saved width, the sidebar follows the viewport rule as the window
