@@ -3,8 +3,7 @@
 use lanjut_core::application::Stage;
 use lanjut_core::words::fill;
 
-use super::profiles::plural;
-use crate::word::Word::{self, Key, Own};
+use crate::word::Word::{self, Key, Ours};
 
 pub const NEW: Word = Key("tracker.newApplication");
 pub const EMPTY: Word = Key("tracker.emptyTitle");
@@ -52,8 +51,15 @@ pub const MATCH_RESUME_GONE: Word = Key("tracker.match.resumeGone");
 pub const MATCH_ALL: Word = Key("tracker.match.allFound");
 pub const DELETE: Word = Key("platform.grid.delete");
 pub const UNDO: Word = Key("forms.common.undo");
-pub const LINK_DROPPED: Word =
-    Own("A link is not a web address, so it was not saved. Everything else was.");
+pub const LINK_DROPPED: Word = Ours([
+    "A link is not a web address, so it was not saved. Everything else was.",
+    "Ada tautan yang bukan alamat web, jadi nggak disimpan. Sisanya tersimpan.",
+    "Un lien n'est pas une adresse web, il n'a donc pas été enregistré. Tout le reste l'a été.",
+    "Un enlace no es una dirección web, así que no se guardó. Todo lo demás sí.",
+    "Ein Link ist keine Webadresse und wurde deshalb nicht gespeichert. Alles andere schon.",
+    "Um link não é um endereço da web, então não foi salvo. Todo o resto foi.",
+    "有一个链接不是网址，所以没有保存。其他内容都已保存。",
+]);
 
 pub const fn stage(stage: Stage) -> Word {
     match stage {
@@ -121,14 +127,17 @@ pub fn more(count: usize) -> String {
     fill("tracker.match.more", &[("count", &count)])
 }
 
+const UNKNOWN: Word = Ours([
+    "{count, plural, one {# application has a stage that this version does not know, so the list leaves it out. Nothing is lost on this device, but a new backup does not hold it.} other {# applications have a stage that this version does not know, so the list leaves them out. Nothing is lost on this device, but a new backup does not hold them.}}",
+    "{count} lamaran punya tahap yang belum dikenal versi ini, jadi nggak tampil di daftar. Nggak ada yang hilang di perangkat ini, tapi cadangan baru nggak memuatnya.",
+    "{count, plural, one {# candidature a une étape que cette version ne connaît pas, donc la liste ne l'affiche pas. Rien n'est perdu sur cet appareil, mais une nouvelle sauvegarde ne la contient pas.} other {# candidatures ont une étape que cette version ne connaît pas, donc la liste ne les affiche pas. Rien n'est perdu sur cet appareil, mais une nouvelle sauvegarde ne les contient pas.}}",
+    "{count, plural, one {# candidatura tiene una etapa que esta versión no conoce, así que la lista no la muestra. No se pierde nada en este dispositivo, pero una copia nueva no la incluye.} other {# candidaturas tienen una etapa que esta versión no conoce, así que la lista no las muestra. No se pierde nada en este dispositivo, pero una copia nueva no las incluye.}}",
+    "{count, plural, one {# Bewerbung hat eine Phase, die diese Version nicht kennt. Die Liste zeigt sie deshalb nicht. Auf diesem Gerät geht nichts verloren, aber ein neues Backup enthält sie nicht.} other {# Bewerbungen haben eine Phase, die diese Version nicht kennt. Die Liste zeigt sie deshalb nicht. Auf diesem Gerät geht nichts verloren, aber ein neues Backup enthält sie nicht.}}",
+    "{count, plural, one {# candidatura tem uma etapa que esta versão não conhece, então a lista não a mostra. Nada se perde neste dispositivo, mas um novo backup não a inclui.} other {# candidaturas têm uma etapa que esta versão não conhece, então a lista não as mostra. Nada se perde neste dispositivo, mas um novo backup não as inclui.}}",
+    "有 {count} 条求职投递处于这个版本不认识的阶段，所以列表中没有显示。这台设备上没有丢失任何内容，但新的备份不会包含它们。",
+]);
+
 /// Applications whose stage is from a newer version.
 pub fn unknown(count: usize) -> String {
-    let what = plural(
-        count,
-        "application has a stage",
-        "applications have a stage",
-    );
-    format!(
-        "{what} that this version does not know, so the list leaves it out. Nothing is lost on this device, but a new backup does not hold it."
-    )
+    UNKNOWN.fill(&[("count", &count)])
 }

@@ -112,7 +112,7 @@ impl FeedbackView {
 
     fn what_goes(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
         let relayed = self.account == Account::None;
-        Self::panel(own::SENT_HERE, cx)
+        Self::panel(own::SENT_HERE.text(), cx)
             .gap(px(8.0))
             .child(ui::hint(if relayed { own::RELAY } else { own::GITHUB }, cx))
             .when(relayed && !self.includes_details, |this| {

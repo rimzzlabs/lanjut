@@ -7,6 +7,7 @@ use lanjut_core::presets::Field as Work;
 use lanjut_core::presets::of_field;
 use lanjut_core::readiness::Target;
 use lanjut_core::templates::Template;
+use lanjut_core::words::{LANGUAGES, set_language};
 
 use super::speed::{at, moved, press, release};
 use super::window::{size_hidden, window_number};
@@ -15,6 +16,7 @@ use crate::create::{CreateSheet, Start};
 use crate::field::Field;
 use crate::profiles::Mode;
 use crate::titlebar::STRIP;
+use crate::tours::{place, steps::Spot};
 
 pub const PARTS: [&str; 1] = ["narrow"];
 
@@ -23,12 +25,38 @@ const NARROW: i32 = 1000;
 
 impl Smoke {
     pub(super) async fn narrow(&self, cx: &mut AsyncApp) -> Check {
+        self.edit_beside_the_bar(cx).await?;
         self.resize(NARROW, cx).await?;
         self.narrow_forms(cx).await?;
         self.narrow_focus(cx).await?;
         self.narrow_templates(cx).await?;
         self.narrow_create(cx).await?;
         self.narrow_people(cx).await
+    }
+
+    /// In the smallest window the Edit button and the floating bar do not touch,
+    /// and the bar keeps its place in the middle of the page.
+    async fn edit_beside_the_bar(&self, cx: &mut AsyncApp) -> Check {
+        self.resize_both(916, 608, cx).await?;
+        for language in LANGUAGES {
+            set_language(language);
+            self.draw(&format!("narrow-edit-{language}"), cx).await?;
+            let spots = [Spot::Preview, Spot::Readiness, Spot::Edit];
+            let places = self.update(cx, |_, _, cx| spots.map(|spot| place(spot, cx)))?;
+            let [Some(page), Some(bar), Some(edit)] = places else {
+                return Err(format!("{language}: the bar or the button is missing"));
+            };
+            let gap = f32::from(edit.left() - bar.right());
+            let off = f32::from(bar.center().x - page.center().x);
+            println!("{language}: the Edit button is {gap:.0} px from the bar");
+            ensure(gap >= 8.0, &format!("{language}: only {gap} px of room"))?;
+            ensure(
+                off.abs() <= 1.0,
+                &format!("{language}: the bar is off by {off}"),
+            )?;
+        }
+        set_language(LANGUAGES[0]);
+        Ok(())
     }
 
     pub(super) async fn resize(&self, width: i32, cx: &mut AsyncApp) -> Check {

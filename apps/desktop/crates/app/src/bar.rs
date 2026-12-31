@@ -2,7 +2,7 @@
 //! is about as wide as in English, so nothing beside it moves. A word that is
 //! too wide has a shorter one here, and the last way out is an ellipsis. The
 //! whole word of the web stays the name of the button and its tooltip. The
-//! dialogs about work that can get lost always show it, see `WHOLE`.
+//! dialogs about work that can get lost, "Save" and "Cancel" always show it, see `WHOLE`.
 
 pub mod short;
 
@@ -39,10 +39,12 @@ pub fn widest(english: f32) -> f32 {
     (english + (english * MORE).max(LEAST)).ceil()
 }
 
-/// The buttons that always show the whole word of the web, by the start of their
-/// keys. Their dialogs are about work that can get lost, so they take the room
-/// that the word needs.
-const WHOLE: [&str; 11] = [
+/// The buttons that always show their whole word, by the start of their keys, or
+/// by the English of a word that the web does not have. They take the room that
+/// the word needs. The dialogs here are about work that can get lost.
+const WHOLE: [&str; 15] = [
+    "Keep Lanjut open",
+    "Close Lanjut",
     "conflict.",
     "editor.leave.",
     "editor.code.discard",
@@ -54,10 +56,16 @@ const WHOLE: [&str; 11] = [
     "profile.restore.",
     "platform.grid.delete",
     "forms.common.save",
+    "forms.common.cancel",
+    "feedback.cancel",
 ];
 
-pub fn is_whole(key: &str) -> bool {
-    WHOLE.iter().any(|start| key.starts_with(start))
+/// The same in one language. The German button that opens the forms has room
+/// beside it, and no shorter word of that language fits.
+const WHOLE_IN: [(&str, &str); 1] = [("editor.chrome.edit", "de")];
+
+pub fn is_whole(key: &str, language: &str) -> bool {
+    WHOLE.iter().any(|start| key.starts_with(start)) || WHOLE_IN.contains(&(key, language))
 }
 
 /// The words of the feedback form are not with the others.
@@ -140,7 +148,7 @@ impl Says {
             shown: shown.into(),
             english: vec![web(LANGUAGES[0], key, values).into()],
             more: 0.0,
-            is_whole: is_whole(key),
+            is_whole: is_whole(key, language),
         }
     }
 
@@ -166,13 +174,6 @@ impl Says {
     /// The button can be this much wider than the limit of the others.
     pub const fn wider(mut self, more: f32) -> Self {
         self.more = more;
-        self
-    }
-
-    /// The whole word of the web, for a button beside one of `WHOLE`.
-    pub fn whole(mut self) -> Self {
-        self.shown = self.full.clone();
-        self.is_whole = true;
         self
     }
 
@@ -203,7 +204,7 @@ impl From<Word> for Says {
                 shown: word.text().into(),
                 english: vec![words[0].into()],
                 more: 0.0,
-                is_whole: false,
+                is_whole: is_whole(words[0], words::language()),
             },
             Word::Own(text) => Self {
                 full: text.into(),
@@ -294,9 +295,9 @@ mod tests {
 
     #[test]
     fn a_word_that_shows_whole_has_no_shorter_one() {
-        assert!(is_whole("profile.deleteTitle") && !is_whole("forms.common.cancel"));
+        assert!(is_whole("profile.deleteTitle", "en") && !is_whole("forms.common.back", "en"));
         for (key, language, word) in short::all() {
-            assert!(!is_whole(key), "{language} {key}: {word}");
+            assert!(!is_whole(key, language), "{language} {key}: {word}");
         }
     }
 
