@@ -27,6 +27,7 @@ This page lists what Lanjut can do, by task, for people who use it. Lanjut is fr
 - On a wide screen, you can click a text on the page and type there. A date, a level, or a contact opens its own control.
 - The headings of the standard sections are fixed, because hiring software looks for them.
 - Descriptions can have bold, italic, lists, and links.
+- A list can have sub-points. Press Tab in a list to make one, and Shift+Tab to move it back. The page and every download show the levels and the numbers.
 - Undo and redo cover each edit, from one word to a change of template.
 - A meter shows what your résumé still needs. It counts your own words only, never the words of the sample.
 

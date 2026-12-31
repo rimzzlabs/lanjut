@@ -244,6 +244,10 @@
             "description": "Sur un grand écran, cliquez sur n’importe lequel de vos textes dans la page du CV et écrivez directement dessus : nom, postes, entreprises et descriptions. Un clic à côté d’un texte mène au plus proche. Cliquez sur une date, un niveau ou un contact pour le modifier. Sélectionnez du texte dans une description pour le gras, l’italique, les listes et les liens. Le panneau latéral suit, et l’annulation couvre les deux."
           },
           {
+            "title": "Des sous-points dans vos listes",
+            "description": "Placez des points sous un point. Appuyez sur Tab dans une liste pour créer un sous-point, et sur Maj+Tab pour le ramener. Les sous-points et leurs numéros s'affichent maintenant avec leur retrait sur la page et dans les fichiers PDF, Word et texte brut. Une liste numérotée garde son premier numéro, et les fichiers Word et texte brut affichent maintenant de vrais numéros."
+          },
+          {
             "title": "Écrivez une lettre de motivation",
             "description": "Chaque CV a maintenant ses propres lettres de motivation, dans le même éditeur. Un menu à la fin des onglets vous mène de l’un à l’autre. Une lettre affiche toujours les coordonnées, le modèle, la police et les couleurs de son CV, même quand vous les modifiez. Elle commence avec un texte complet dans la langue de votre CV, où les passages à compléter sont surlignés. Modifiez-la sur la page ou dans le panneau latéral, et Lanjut vous prévient avant un téléchargement s’il en reste. Vous postulez ailleurs ? Dupliquez la lettre pour une autre entreprise. Téléchargez la lettre, le CV ou les deux en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
           },

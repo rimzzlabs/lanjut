@@ -244,6 +244,10 @@
             "description": "En una pantalla ancha, haz clic en cualquiera de tus textos en la página del CV y escribe ahí mismo: tu nombre, tus puestos, las empresas y las descripciones. Un clic al lado de un texto te lleva al más cercano. Haz clic en una fecha, un nivel o un contacto para cambiarlo. Selecciona texto en una descripción para usar negrita, cursiva, listas y enlaces. El panel lateral cambia a la vez, y deshacer sirve para los dos."
           },
           {
+            "title": "Subpuntos en tus listas",
+            "description": "Pon puntos debajo de otro punto. Pulsa Tab en una lista para crear un subpunto y Mayús+Tab para devolverlo a su sitio. Los subpuntos y sus números ahora aparecen con sangría en la página y en los archivos PDF, Word y de texto. Una lista numerada conserva el número con el que empieza, y los archivos Word y de texto ahora muestran números reales."
+          },
+          {
             "title": "Escribe una carta de presentación",
             "description": "Cada CV tiene ahora sus propias cartas de presentación, en el mismo editor. Un menú al final de las pestañas te lleva de uno a otra. Una carta muestra siempre los datos de contacto, la plantilla, la fuente y los colores de su CV, también cuando los cambias. Empieza como una carta completa en el idioma de tu CV, con marcas en lo que solo tú puedes completar. Edítala en la página o en el panel lateral, y Lanjut te avisa antes de una descarga si queda algo pendiente. ¿Te postulas a otro sitio? Duplica la carta para otra empresa. Descarga la carta, el CV o ambos en PDF, Word o texto sin formato. También puedes empezar desde una de tus candidaturas, y tu copia de seguridad incluye tus cartas."
           },

@@ -244,6 +244,10 @@
             "description": "Klik teks apa pun milikmu di halaman CV, lalu langsung ketik di situ, di layar lebar: nama, posisi, perusahaan, dan deskripsi. Klik di samping teks langsung menuju teks terdekat. Klik tanggal, tingkat, atau kontak untuk mengubahnya. Pilih teks di deskripsi untuk tebal, miring, daftar, dan tautan. Panel samping ikut berubah, dan urungkan berlaku untuk keduanya."
           },
           {
+            "title": "Subpoin di dalam daftar",
+            "description": "Taruh poin di bawah poin lain. Tekan Tab di dalam daftar untuk membuat subpoin, dan Shift+Tab untuk mengembalikannya. Subpoin dan nomornya kini tampil menjorok di halaman serta di file PDF, Word, dan teks biasa. Daftar bernomor tetap mulai dari nomor yang kamu pakai, dan file Word serta teks biasa kini menampilkan nomor asli."
+          },
+          {
             "title": "Tulis surat lamaran",
             "description": "Tiap CV sekarang punya surat lamarannya sendiri, di editor yang sama. Menu di ujung tab bikin kamu gampang pindah dari satu ke yang lain. Surat selalu memakai kontak, templat, font, dan warna CV-nya, juga setelah kamu mengubahnya. Suratnya langsung berisi teks lengkap dalam bahasa CV kamu, dan bagian yang cuma kamu yang tahu sudah ditandai. Edit di halaman atau di panel samping, dan Lanjut mengingatkan sebelum kamu mengunduh kalau masih ada yang belum diisi. Mau melamar ke tempat lain? Duplikat suratnya untuk perusahaan lain. Unduh suratnya, CV-nya, atau keduanya sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
           },

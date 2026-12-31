@@ -244,6 +244,10 @@
             "description": "Klicke auf einem breiten Bildschirm auf einen beliebigen Text von dir im Lebenslauf und schreib direkt dort: Name, Positionen, Unternehmen und Beschreibungen. Ein Klick neben einen Text führt zum nächstgelegenen. Klicke auf ein Datum, ein Niveau oder einen Kontakt, um es zu ändern. Markiere Text in einer Beschreibung für Fett, Kursiv, Listen und Links. Das Seitenpanel zieht mit, und Rückgängig gilt für beides."
           },
           {
+            "title": "Unterpunkte in deinen Listen",
+            "description": "Setze Punkte unter einen Punkt. Drücke in einer Liste Tab für einen Unterpunkt und Umschalt+Tab, um ihn zurückzuholen. Unterpunkte und ihre Nummern erscheinen jetzt eingerückt auf der Seite und in den PDF-, Word- und Textdateien. Eine nummerierte Liste behält ihre erste Nummer, und Word- und Textdateien zeigen jetzt echte Nummern."
+          },
+          {
             "title": "Schreib ein Anschreiben",
             "description": "Jeder Lebenslauf hat jetzt seine eigenen Anschreiben, im selben Editor. Über ein Menü am Ende der Tabs wechselst du zwischen ihnen. Ein Anschreiben zeigt immer Kontaktdaten, Vorlage, Schrift und Farben seines Lebenslaufs, auch wenn du sie später änderst. Es beginnt als vollständiger Text in der Sprache deines Lebenslaufs, und was nur du ergänzen kannst, ist markiert. Bearbeite es direkt auf der Seite oder im Seitenbereich. Vor dem Download erinnert dich Lanjut, falls noch etwas offen ist. Du bewirbst dich noch woanders? Kopiere das Anschreiben für ein anderes Unternehmen. Lade das Anschreiben, den Lebenslauf oder beides als PDF, Word oder reinen Text herunter. Du kannst auch mit einer deiner Bewerbungen beginnen, und dein Backup enthält auch deine Anschreiben."
           },

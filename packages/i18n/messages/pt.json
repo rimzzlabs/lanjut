@@ -244,6 +244,10 @@
             "description": "Em uma tela larga, clique em qualquer texto seu na página do currículo e escreva ali mesmo: nome, cargos, empresas e descrições. Um clique ao lado de um texto leva ao mais próximo. Clique em uma data, um nível ou um contato para mudar. Selecione texto em uma descrição para usar negrito, itálico, listas e links. O painel lateral acompanha, e desfazer vale para os dois."
           },
           {
+            "title": "Subitens nas suas listas",
+            "description": "Coloque itens abaixo de outro item. Pressione Tab em uma lista para criar um subitem e Shift+Tab para trazê-lo de volta. Os subitens e seus números agora aparecem com recuo na página e nos arquivos PDF, Word e de texto. Uma lista numerada mantém o número com que começa, e os arquivos Word e de texto agora mostram números de verdade."
+          },
+          {
             "title": "Escreva uma carta de apresentação",
             "description": "Cada currículo agora tem suas próprias cartas de apresentação, no mesmo editor. Um menu no fim das abas leva você de um para a outra. Uma carta sempre mostra os contatos, o modelo, a fonte e as cores do currículo dela, mesmo depois que você muda algo. Ela começa como uma carta completa no idioma do seu currículo, com destaque no que só você pode preencher. Edite na página ou no painel lateral, e o Lanjut avisa antes de baixar se ainda faltar algo. Vai se candidatar a outro lugar? Duplique a carta para outra empresa. Baixe a carta, o currículo ou ambos em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
           },
