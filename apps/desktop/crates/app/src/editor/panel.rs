@@ -97,7 +97,11 @@ impl Editor {
 
     fn resize(&mut self, x: f32, window: &Window, cx: &mut Context<Self>) {
         let room = f32::from(window.viewport_size().width);
-        self.width = Some((room - x).clamp(NARROWEST, WIDEST));
+        self.set_panel_width(room - x, cx);
+    }
+
+    pub fn set_panel_width(&mut self, width: f32, cx: &mut Context<Self>) {
+        self.width = Some(width.clamp(NARROWEST, WIDEST));
         cx.notify();
     }
 

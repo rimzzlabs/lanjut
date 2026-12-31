@@ -11,6 +11,8 @@ use crate::feedback::{Step, Trouble};
 use crate::toast::check::{clear, count};
 use crate::toast::{self, Toast};
 
+mod codes;
+
 fn troubles() -> [(&'static str, Trouble); 6] {
     let wait = Some(Duration::from_secs(600));
     [
@@ -51,6 +53,7 @@ impl Smoke {
     pub(super) async fn own_words(&self, cx: &mut AsyncApp) -> Check {
         self.damaged_words(cx).await?;
         self.open_sample(cx).await?;
+        self.language_codes(cx).await?;
         self.failed_words(cx).await?;
         self.note_words(cx).await?;
         self.trouble_words(cx).await?;
