@@ -180,7 +180,10 @@ impl Smoke {
         )
     }
 
-    fn create_sheet(&self, cx: &mut AsyncApp) -> Check<Entity<crate::create::CreateSheet>> {
+    pub(super) fn create_sheet(
+        &self,
+        cx: &mut AsyncApp,
+    ) -> Check<Entity<crate::create::CreateSheet>> {
         self.update(cx, |workspace, _, cx| match &workspace.read(cx).sheet {
             Some(Sheet::Create(sheet)) => Some(sheet.clone()),
             _ => None,

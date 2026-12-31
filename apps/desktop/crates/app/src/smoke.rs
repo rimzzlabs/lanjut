@@ -52,6 +52,7 @@ mod slides;
 mod speed;
 mod splash;
 mod toasts;
+mod tongues;
 mod tours;
 mod tracker;
 mod unsaved;
@@ -337,6 +338,7 @@ impl Smoke {
             "names" => self.names(cx).await,
             "sizes" => self.sizes(cx).await,
             sizes::PICTURES => self.size_pictures(cx).await,
+            _ if part.starts_with(tongues::PICTURES) => self.tongue(part, cx).await,
             "drags" => self.drags(cx).await,
             "glides" => self.glides_all(cx).await,
             "toasts" => self.toasts_part(cx).await,
