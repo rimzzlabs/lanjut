@@ -27,6 +27,9 @@ const { pageName, resumeDetails } = await load(
 const { areaForPathname, buildFallbackIssueUrl } = await load(
   "src/lib/github-issue.ts",
 );
+const { isRichEmpty, richToMarkdown } = await load(
+  "src/lib/feedback/feedback-markdown.ts",
+);
 const { createFeedbackReportSchema } = await load(
   "src/lib/feedback/feedback-schema.ts",
 );
@@ -215,3 +218,60 @@ writeLines("feedback-details", [
     })),
   },
 ]);
+
+type Node = Record<string, unknown>;
+const WORDS = [
+  ..."ab \u6f22 \\*_[]<>#|~`",
+  ..."- |+ |1. |2) |10. |word|<ins>|**|\ud83d\ude00|&|@x".split("|"),
+];
+const MARKS = [
+  { type: "bold" },
+  { type: "italic" },
+  { type: "underline" },
+  { type: "link", attrs: { href: "https://x.test/a_b" } },
+];
+const some = <T>(count: number, make: (index: number) => T) =>
+  Array.from({ length: count }, (_, index) => make(index));
+
+function paragraph(): Node {
+  const content: Node[] = [];
+  for (const _ of some(random(4), () => 0)) {
+    const marks = MARKS.filter(() => random(4) === 0);
+    const text = some(1 + random(5), () => pick(WORDS)).join("");
+    const last = content.at(-1);
+    // The editor never has two texts with the same marks side by side.
+    if (last && JSON.stringify(last.marks ?? []) === JSON.stringify(marks)) {
+      last.text = `${last.text}${text}`;
+    } else {
+      content.push({ type: "text", text, ...(marks.length > 0 && { marks }) });
+    }
+  }
+  return { type: "paragraph", ...(content.length > 0 && { content }) };
+}
+
+function list(depth: number): Node {
+  const type = pick(["bulletList", "orderedList"]);
+  const start = type === "orderedList" && random(3) === 0 ? 2 + random(9) : 1;
+  const content = some(1 + random(3), () => ({
+    type: "listItem",
+    content: [
+      paragraph(),
+      ...some(random(3), () =>
+        depth < 3 && random(2) === 0 ? list(depth + 1) : paragraph(),
+      ),
+    ],
+  }));
+  return { type, ...(start > 1 && { attrs: { start } }), content };
+}
+
+// Answers of the rich text field, as the form writes them for the report.
+writeLines(
+  "feedback-rich",
+  some(RANDOM, () => {
+    const blocks = some(1 + random(4), () =>
+      random(2) === 0 ? list(1) : paragraph(),
+    );
+    const doc = { type: "doc", content: blocks };
+    return { doc, marked: isRichEmpty(doc) ? "" : richToMarkdown(doc) };
+  }),
+);

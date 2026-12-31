@@ -2,6 +2,7 @@
 //! draws the library and the editor with sample résumés, edits, saves, and
 //! exports. It works in a folder of its own, never on the person's data.
 
+mod answers;
 mod asks;
 mod bars;
 mod browsing;
@@ -102,7 +103,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 41] = [
+const PARTS: [&str; 42] = [
     "pages",
     "editor",
     "profiles",
@@ -110,6 +111,7 @@ const PARTS: [&str; 41] = [
     "limits",
     "unsaved",
     "writing",
+    "answers",
     "reach",
     "report",
     "imports",
@@ -299,6 +301,7 @@ impl Smoke {
             }
             "profiles" => self.people(cx).await,
             "tracker" => self.applications(cx).await,
+            "answers" => self.formatted_answers(cx).await,
             "reach" => self.reach(cx).await,
             "report" => self.report_sheet(cx).await,
             "imports" => {

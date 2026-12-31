@@ -5,6 +5,7 @@
 mod answer;
 mod inline;
 mod issue;
+mod rich;
 mod send;
 
 use std::collections::BTreeMap;
@@ -19,6 +20,7 @@ pub use issue::{
     Answer, Answers, Delivery, ISSUES_URL, Issue, NEW_ISSUE_URL, Prefilled, WINDOWS_URL_LIMIT,
     answers, issue, title,
 };
+pub use rich::write_marked;
 pub use send::{BadEndpoint, Client, Outcome, Outgoing, TIMEOUT, TooLarge};
 
 use crate::fonts::catalog_family;

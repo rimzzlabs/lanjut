@@ -14,7 +14,14 @@ use crate::{theme, ui};
 impl RichField {
     fn body(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let focused = self.focus.is_focused(window);
-        let ring = cx.theme().ring;
+        let theme = cx.theme();
+        let line = if self.wrong {
+            theme.danger
+        } else if focused {
+            theme.ring
+        } else {
+            theme.input
+        };
         let field = div()
             .id("rich-text")
             .aria_label(self.label.clone())
@@ -34,7 +41,7 @@ impl RichField {
             .py(px(8.0))
             .rounded(px(ui::RADIUS_MD))
             .border_1()
-            .border_color(if focused { ring } else { cx.theme().input })
+            .border_color(line)
             .bg(theme::extra(cx).field)
             .on_key_down(cx.listener(Self::on_key))
             .on_mouse_down(MouseButton::Left, cx.listener(Self::on_mouse_down))
@@ -67,13 +74,19 @@ impl Render for RichField {
             return self.bare(window, cx).into_any_element();
         }
         // Not a shadow, which would show through the ground of the field.
-        let ring = self.focus.is_focused(window).then(|| {
+        let color = if self.wrong {
+            Some(cx.theme().danger.opacity(0.2))
+        } else {
+            let focused = self.focus.is_focused(window);
+            focused.then(|| cx.theme().ring.opacity(0.5))
+        };
+        let ring = color.map(|color| {
             div()
                 .absolute()
                 .inset(px(-3.0))
                 .rounded(px(ui::RADIUS_MD + 3.0))
                 .border_3()
-                .border_color(cx.theme().ring.opacity(0.5))
+                .border_color(color)
         });
         v_flex()
             .w_full()

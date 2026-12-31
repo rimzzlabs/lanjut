@@ -53,10 +53,9 @@ fn runs(
     marked: Option<&Range<usize>>,
     colors: Colors,
 ) -> Vec<TextRun> {
-    let mut at = range.start;
     let mut runs = Vec::new();
-    for run in text.runs(range) {
-        let end = at + run.text.len();
+    for (part, run) in text.stretches(range) {
+        let (at, end) = (part.start, part.end);
         // The part that an input method still composes has a line under it.
         let mut cuts = vec![at, end];
         if let Some(marked) = marked {
@@ -82,15 +81,16 @@ fn runs(
                 font: face,
                 color,
                 background_color: None,
-                underline: (run.href.is_some() || composing).then_some(UnderlineStyle {
-                    color: Some(color),
-                    thickness: px(1.0),
-                    wavy: false,
-                }),
+                underline: (run.href.is_some() || run.underline || composing).then_some(
+                    UnderlineStyle {
+                        color: Some(color),
+                        thickness: px(1.0),
+                        wavy: false,
+                    },
+                ),
                 strikethrough: None,
             });
         }
-        at = end;
     }
     runs
 }

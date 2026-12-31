@@ -204,7 +204,7 @@ impl Smoke {
         self.still(cx).await
     }
 
-    async fn summary_field(&self, cx: &mut AsyncApp) -> Check<Entity<RichField>> {
+    pub(super) async fn summary_field(&self, cx: &mut AsyncApp) -> Check<Entity<RichField>> {
         let editor = self.editor(cx)?;
         self.update(cx, |_, window, cx| {
             editor.update(cx, |editor, cx| {
