@@ -40,6 +40,11 @@ pub fn factor() -> f32 {
     1.0
 }
 
+/// The pixels that the window draws for each point.
+pub fn pixels() -> f32 {
+    crate::mac::pixels()
+}
+
 pub fn is_settled() -> bool {
     true
 }
