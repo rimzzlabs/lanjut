@@ -396,6 +396,7 @@ editorial
   It keeps its width when the window resizes. The tabs are Content, Layout,
   Styling, and Document. They share the panel's width equally, each with its label in the
   middle, and only a label longer than its share takes more.
+  A wide row in a tab never makes the panel wider.
 - The résumé tabs (`ResumeTabStrip`) are a 40px strip above the document, with 36px tabs at its bottom. In the forms
   from `xl` it is as wide as the preview, and the side panel stands beside it at full
   height. In the code mode it spans the editor. The strip is the darker surface
@@ -501,6 +502,9 @@ editorial
     label. A color below AA on white (4.5:1 for text, 3:1 for lines) stays in the
     field with an error and never reaches the résumé. While a label is set, an
     `Alert` says that most applicant tracking systems read only the visible text. Language is content, so no reset touches it.
+    In the language row, the label keeps the width of its longest word. The seven
+    buttons get narrower together, from 36px to 24px each, and in a narrower sheet
+    they go under the label. The Density buttons go under theirs in the same way.
     Each slider row shows its value beside its label: a percent for sizes, a
     signed px offset or "Default" for spacing, and the line height to two
     decimals.
