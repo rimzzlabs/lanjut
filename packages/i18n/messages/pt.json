@@ -257,7 +257,7 @@
           },
           {
             "title": "Correções",
-            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. Se você edita o currículo como texto no Modo desenvolvedor, as palavras em negrito ou itálico logo antes de um caractere chinês agora continuam em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela. Na biblioteca, um currículo com carta de apresentação agora sempre mostra o nome do modelo. No editor, os controles da aba Estilo agora ficam dentro do painel lateral em todos os idiomas."
+            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. Se você edita o currículo como texto no Modo desenvolvedor, as palavras em negrito ou itálico logo antes de um caractere chinês agora continuam em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela. Na biblioteca, um currículo com carta de apresentação agora sempre mostra o nome do modelo. No editor, os controles da aba Estilo agora ficam dentro do painel lateral em todos os idiomas. A página Privacidade agora informa que o Lanjut envia as palavras do título de um feedback ao GitHub enquanto você digita, para encontrar issues parecidas."
           }
         ],
         "1_8_4": [
@@ -2247,7 +2247,7 @@
       },
       "feedback": {
         "title": "Feedback.",
-        "body": "Quando você envia feedback, o que você escreve vira uma issue pública no GitHub. Antes de enviar, você vê os detalhes técnicos que o acompanham, como seu navegador e a página, e pode deixá-los de fora. O texto do seu currículo nunca faz parte dele. Uma verificação da Cloudflare (Turnstile) confirma que uma pessoa o enviou. O mantenedor também recebe uma cópia da issue por e-mail, pelo Resend, um serviço de envio de e-mails."
+        "body": "Enquanto você digita um título, o Lanjut envia essas palavras ao GitHub para encontrar issues parecidas. Quando você envia feedback, o que você escreve vira uma issue pública no GitHub. Antes de enviar, você vê os detalhes técnicos que o acompanham, como seu navegador e a página, e pode deixá-los de fora. O texto do seu currículo nunca faz parte dele. Uma verificação da Cloudflare (Turnstile) confirma que uma pessoa o enviou. O mantenedor também recebe uma cópia da issue por e-mail, pelo Resend, um serviço de envio de e-mails."
       },
       "contributors": {
         "title": "Colaboradores.",
