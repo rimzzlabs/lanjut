@@ -1751,7 +1751,7 @@
       "addDate": "Tambah tanggal",
       "addStartDate": "Tambah tanggal mulai",
       "addEndDate": "Tambah tanggal selesai",
-      "moveHint": "Pakai tombol panah untuk berpindah antar teks di bagian ini. Tekan Enter untuk mengedit.",
+      "moveHint": "Pakai tombol panah untuk berpindah antar teks di bagian ini. Tekan Enter untuk mengedit. Di dalam daftar, tekan Tab untuk membuat subpoin dan Shift+Tab untuk naik satu tingkat. Tekan Escape, lalu Tab, untuk keluar dari teks.",
       "fullName": "Nama lengkap"
     },
     "custom": {

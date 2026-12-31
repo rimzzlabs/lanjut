@@ -1751,7 +1751,7 @@
       "addDate": "Adicionar data",
       "addStartDate": "Adicionar data de início",
       "addEndDate": "Adicionar data de término",
-      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar.",
+      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar. Em uma lista, pressione Tab para criar um subitem e Shift+Tab para subir um nível. Pressione Esc e depois Tab para sair do texto.",
       "fullName": "Nome completo"
     },
     "custom": {

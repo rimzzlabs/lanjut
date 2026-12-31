@@ -1751,7 +1751,7 @@
       "addDate": "添加日期",
       "addStartDate": "添加开始日期",
       "addEndDate": "添加结束日期",
-      "moveHint": "使用方向键在此部分的文本之间移动。按回车键进行编辑。",
+      "moveHint": "使用方向键在此部分的文本之间移动。按回车键进行编辑。在列表中，按 Tab 键创建子项，按 Shift+Tab 键返回上一级。先按 Esc 键，再按 Tab 键，即可离开文本。",
       "fullName": "姓名"
     },
     "custom": {

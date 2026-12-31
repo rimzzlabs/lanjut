@@ -1751,7 +1751,7 @@
       "addDate": "Add date",
       "addStartDate": "Add start date",
       "addEndDate": "Add end date",
-      "moveHint": "Use the arrow keys to move between the texts of this part. Press Enter to edit.",
+      "moveHint": "Use the arrow keys to move between the texts of this part. Press Enter to edit. In a list, press Tab to make a sub-point and Shift+Tab to go one level up. Press Escape, then Tab, to leave the text.",
       "fullName": "Full name"
     },
     "custom": {
