@@ -32,6 +32,8 @@ pub enum Spot {
 /// ends with the spot.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Side {
+    /// Over the middle of the spot, with no arrow.
+    Middle,
     Left,
     Right,
     Top,
@@ -107,7 +109,7 @@ const EDITOR: [Step; 7] = [
 ];
 
 const EDITOR_SHEET: [Step; 8] = [
-    at("preview", Spot::Preview, Side::Bottom),
+    at("preview", Spot::Preview, Side::Middle),
     at("tabs", Spot::Tabs, Side::Bottom),
     at("readiness", Spot::Readiness, Side::Top),
     at("edit", Spot::Edit, Side::TopRight),

@@ -28,6 +28,7 @@ use lanjut_core::feedback::{
 };
 
 use crate::bar::Says;
+use crate::drawer::aside;
 use crate::ui::{self, Look};
 use crate::word::Word::Own;
 use crate::{bar, copy, icons, limit};
@@ -505,15 +506,19 @@ impl Render for FeedbackView {
             return self.sent_page(&sent, cx);
         }
         let words = words();
-        let head = column().flex_none().py(px(24.0)).pr(px(56.0)).child(
-            v_flex()
-                .gap(px(16.0))
-                .child(ui::heading(
-                    words.text("title"),
-                    ui::balanced(words.text("description"), 14.0, cx),
-                ))
-                .child(h_flex().ml(px(-4.0)).my(px(-6.0)).child(self.stepper(cx))),
-        );
+        let head = column()
+            .flex_none()
+            .py(px(24.0))
+            .pr(px(aside(16.0) + 40.0))
+            .child(
+                v_flex()
+                    .gap(px(16.0))
+                    .child(ui::heading(
+                        words.text("title"),
+                        ui::balanced(words.text("description"), 14.0, cx),
+                    ))
+                    .child(h_flex().ml(px(-4.0)).my(px(-6.0)).child(self.stepper(cx))),
+            );
         let body = self.body(cx);
         let line = cx.theme().border;
         v_flex()

@@ -409,7 +409,9 @@ impl Element for RichElement {
         }
         if focused && caret && selection.is_empty() {
             let at = bounds.origin + layout.position(head) + point(px(0.0), px(1.0));
-            let caret = Bounds::new(at, size(px(1.0), LINE - px(2.0)));
+            // One width at each place of the text, also at 125 percent.
+            let wide = window.pixel_snap(px(1.0));
+            let caret = Bounds::new(at, size(wide, LINE - px(2.0)));
             window.paint_quad(fill(caret, cx.theme().caret));
         }
     }

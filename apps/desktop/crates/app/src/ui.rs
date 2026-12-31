@@ -1,6 +1,8 @@
 //! The controls of the web app (`packages/ui`), with its sizes, corners, and
 //! shades. The views use these, so a control looks the same everywhere.
 
+pub mod ground;
+
 use std::rc::Rc;
 
 use gpui::{
@@ -40,11 +42,15 @@ pub fn shadow(y: f32, blur: f32, spread: f32, opacity: f32) -> BoxShadow {
 }
 
 pub fn ring(color: Hsla) -> BoxShadow {
+    wide_ring(color, 1.0)
+}
+
+fn wide_ring(color: Hsla, width: f32) -> BoxShadow {
     BoxShadow {
         color,
         offset: point(px(0.0), px(0.0)),
         blur_radius: px(0.0),
-        spread_radius: px(1.0),
+        spread_radius: px(crate::scale::ring(width)),
         inset: false,
     }
 }
@@ -391,13 +397,7 @@ fn marked(pieces: &[Piece], color: Option<Hsla>, weight: FontWeight) -> gpui::St
 
 /// The 3px ring around a control that has the focus.
 pub fn focus_ring(cx: &App) -> Vec<BoxShadow> {
-    vec![BoxShadow {
-        color: cx.theme().ring.opacity(0.5),
-        offset: point(px(0.0), px(0.0)),
-        blur_radius: px(0.0),
-        spread_radius: px(3.0),
-        inset: false,
-    }]
+    vec![wide_ring(cx.theme().ring.opacity(0.5), 3.0)]
 }
 
 /// The 2px ring inside a tab that has the focus.
@@ -467,19 +467,7 @@ pub fn select(
     shown: impl IntoElement,
     cx: &App,
 ) -> Control {
-    button(id, Look::Ghost, cx)
-        .border_1()
-        .border_color(theme::extra(cx).outline_border)
-        .bg(theme::extra(cx).field)
-        .accessibility_label(label)
-        .child(
-            content()
-                .w_full()
-                .justify_between()
-                .font_weight(FontWeight::NORMAL)
-                .child(shown)
-                .child(quiet_icon("caret-down", cx)),
-        )
+    ground::select_on(ground::sunken(id, cx), label, shown, cx)
 }
 
 /// The value of a select, in the small letters of the settings.
