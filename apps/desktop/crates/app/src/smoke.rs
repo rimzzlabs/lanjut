@@ -37,6 +37,7 @@ mod morph_more;
 mod names;
 mod narrow;
 mod narrow_focus;
+mod nav;
 mod own_words;
 mod page;
 mod page_contacts;
@@ -104,7 +105,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 43] = [
+const PARTS: [&str; 44] = [
     "pages",
     "editor",
     "profiles",
@@ -140,6 +141,7 @@ const PARTS: [&str; 43] = [
     "hovers",
     "looks",
     "names",
+    "nav",
     "sizes",
     "drags",
     "glides",
@@ -347,6 +349,7 @@ impl Smoke {
             "hovers" => self.hovers(cx).await,
             "looks" => self.looks(cx).await,
             "names" => self.names(cx).await,
+            "nav" => self.nav(cx).await,
             "sizes" => self.sizes(cx).await,
             sizes::PICTURES => self.size_pictures(cx).await,
             _ if part.starts_with(tongues::PICTURES) => self.tongue(part, cx).await,

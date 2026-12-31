@@ -40,6 +40,7 @@ pub struct Control {
     edge: Option<Hsla>,
     is_row: bool,
     focus: Option<FocusHandle>,
+    takes_focus: bool,
 }
 
 impl Control {
@@ -59,6 +60,7 @@ impl Control {
             over: None,
             edge: None,
             is_row: false,
+            takes_focus: false,
             focus: None,
         }
     }
@@ -70,6 +72,14 @@ impl Control {
 
     pub fn on_click(self, act: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.with(|button| button.on_click(act))
+    }
+
+    /// A press gives it the focus, as on the web. The button of the library
+    /// leaves the focus where it was, so without this the next key goes on
+    /// from there.
+    pub const fn takes_focus(mut self) -> Self {
+        self.takes_focus = true;
+        self
     }
 
     /// Acts as the left button of the mouse goes down.
@@ -278,6 +288,7 @@ impl RenderOnce for Control {
             let own = window.use_keyed_state(key, cx, |_, cx| cx.focus_handle());
             own.read(cx).clone()
         });
+        let pressed = (self.takes_focus && !self.is_off).then(|| focus.clone());
         let is_marked = focus.is_focused(window) && window.last_input_was_keyboard();
         let hovered = window.use_keyed_state((self.id.clone(), "hovered"), cx, |_, _| false);
         let is_on_row = self.is_row && is_marked;
@@ -357,6 +368,11 @@ impl RenderOnce for Control {
                 if !*enters.read(cx) {
                     enters.update(cx, note(true));
                 }
+            })
+            .when_some(pressed, |this, focus| {
+                this.on_mouse_down(MouseButton::Left, move |_, window, cx| {
+                    focus.focus(window, cx);
+                })
             })
             .child(away)
             .children(noted)
