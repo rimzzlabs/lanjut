@@ -67,6 +67,11 @@ Cmd does what Ctrl does on Windows. The keys are in `keys.rs`, and the bindings 
 Shift with a key that moves the caret extends the selection. Option with a letter types a special
 character.
 
+## The font of the code
+
+Code shows in Geist Mono, as on the web, because a Mac has no Cascadia Mono. The app already carries the font for
+the templates. `mac/code_font.rs` loads it before the first window.
+
 ## What does not work yet
 
 - GPUI 0.3.0 can leave its tasks, the autosave too, without a turn while the window draws

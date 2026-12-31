@@ -7,9 +7,11 @@ use std::path::PathBuf;
 use gpui::{App, Hsla, Window};
 use gpui_component::Root;
 
+mod code_font;
 mod turns;
 mod window_menu;
 
+pub use code_font::load as load_code_font;
 pub use turns::keep as keep_turns;
 pub use window_menu::{know as know_window_menu, own_full_screen, repeats_key};
 

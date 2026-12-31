@@ -19,6 +19,7 @@ use lanjut_core::styling::{
 use lanjut_core::templates::Template;
 
 use super::Editor;
+use super::code::MONO;
 use super::panel::block_head;
 use crate::copy::editor::{personal, styling as text};
 use crate::copy::number;
@@ -372,7 +373,7 @@ impl Editor {
             .child(h_flex().flex_wrap().gap(px(4.0)).children(swatches))
             .child(
                 ui::field(&state, text::HEX, cx)
-                    .font_family("Cascadia Mono")
+                    .font_family(MONO)
                     .framed(problem.is_some(), cx),
             )
             .child(crate::wrong::wrong(
