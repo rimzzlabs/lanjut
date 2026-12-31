@@ -1,5 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync } from "node:fs";
+import { tiptapToRichBlocks } from "@lanjut/resume/rich-content";
+import { richBlocksToText } from "@lanjut/resume/rich-rows";
 import { PROSE_FEATURES } from "@lanjut/resume/schema-registry";
 import { Editor, type Extensions, type JSONContent } from "@tiptap/core";
 import { describe, expect, it } from "vitest";
@@ -121,6 +123,29 @@ describe("a real copy", () => {
     expect(rows(WORD, NO_LISTS)).toEqual(
       FIXTURE_ROWS.map((row) => ["text", 0, 1, row[3]]),
     );
+  });
+
+  it("prints the levels and the first number of the list in Word", () => {
+    for (const extensions of [FORM, PAGE]) {
+      const lines = richBlocksToText(
+        tiptapToRichBlocks(paste(WORD, extensions)),
+      );
+      expect(lines.slice(8, 12)).toEqual([
+        "- Paint",
+        "  - Blue paint",
+        "    - Dark blue paint",
+        "- Ropes",
+      ]);
+      expect(lines.slice(13, 20)).toEqual([
+        "1. Open the gate",
+        "  1. Lift the latch",
+        "    1. Oil the hinge",
+        "2. Close the gate",
+        "A line before the third step.",
+        "3. Third step",
+        "4. Fourth step",
+      ]);
+    }
   });
 
   it("goes back in one undo step", () => {
