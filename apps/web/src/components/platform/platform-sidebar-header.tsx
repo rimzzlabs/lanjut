@@ -7,11 +7,12 @@ export function PlatformSidebarHeader() {
   const t = useTranslations("platform.sidebar");
 
   // 16px is the line of the menu icons. Below lg the icon of the trigger is on
-  // it. The free right side keeps the German tagline on one line.
+  // it. The free right side keeps the German tagline on one line. The padding
+  // is the same on both sides of lg, so only a fold moves the logo.
   return (
-    <SidebarHeader className="lg:pr-0 lg:pl-4 group-data-[collapsible=icon]:px-2">
-      <div className="flex items-center gap-2">
-        <SidebarTrigger className="lg:hidden group-data-[collapsible=icon]:hidden" />
+    <SidebarHeader className="pr-0 pl-4 group-data-[collapsible=icon]:pl-2 lg:transition-[padding] lg:duration-200 lg:ease-linear">
+      <div className="flex items-center gap-2 max-lg:pr-2">
+        <SidebarTrigger className="-ml-2 lg:hidden group-data-[collapsible=icon]:hidden" />
 
         <Separator
           orientation="vertical"
