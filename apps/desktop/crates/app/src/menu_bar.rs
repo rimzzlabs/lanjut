@@ -37,6 +37,7 @@ impl Global for Open {}
 pub fn install(cx: &mut App) {
     crate::mac::follow_pixels(cx);
     crate::mac::keep_turns();
+    crate::mac::own_full_screen();
     cx.bind_keys([
         KeyBinding::new("cmd-h", Hide, None),
         KeyBinding::new("cmd-alt-h", HideOthers, None),

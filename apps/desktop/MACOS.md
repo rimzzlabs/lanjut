@@ -42,6 +42,8 @@ The menus are in `menu_bar.rs`, and only macOS has them.
 - The names follow the language of the app. They are the words of macOS (the `.loctable` files of AppKit, and
   the menus of its apps), so a few differ from the words inside the app.
 - GPUI knows the Window menu only by its English name, so `mac/window_menu.rs` tells macOS which one it is.
+- macOS adds a full screen item of its own, in the language of the Mac. `mac/window_menu.rs` turns it off for
+  the running app, so only the item of the app shows. No setting of the Mac changes.
 
 ## The keys
 
