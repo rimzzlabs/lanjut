@@ -20,7 +20,7 @@ impl Smoke {
         self.update(cx, |_, _, cx| view.read(cx).form.text(field).to_owned())
     }
 
-    async fn next(&self, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn next(&self, cx: &mut AsyncApp) -> Check {
         let view = self.feedback_form(cx)?;
         self.update(cx, |_, window, cx| {
             view.update(cx, |view, cx| view.go_on(window, cx));

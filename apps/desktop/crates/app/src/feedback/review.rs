@@ -112,9 +112,15 @@ impl FeedbackView {
 
     fn what_goes(&self, cx: &Context<Self>) -> impl IntoElement + use<> {
         let relayed = self.account == Account::None;
+        let rest = match (self.similar.has_asked, relayed) {
+            (true, _) => own::ASKED,
+            (false, true) => own::RELAY_ONLY,
+            (false, false) => own::GITHUB_ONLY,
+        };
         Self::panel(own::SENT_HERE.text(), cx)
             .gap(px(8.0))
             .child(ui::hint(if relayed { own::RELAY } else { own::GITHUB }, cx))
+            .child(ui::hint(rest, cx))
             .when(relayed && !self.includes_details, |this| {
                 this.child(ui::hint(own::RELAY_NO_DETAILS, cx))
             })

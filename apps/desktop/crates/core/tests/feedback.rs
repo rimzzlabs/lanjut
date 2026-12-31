@@ -90,6 +90,15 @@ fn writes_a_formatted_answer_as_the_web_does() {
 }
 
 #[test]
+fn asks_for_similar_issues_as_the_web_does() {
+    let cases = &lines("feedback-similar")[0];
+    for case in cases["queries"].as_array().unwrap() {
+        let title = case[0].as_str().unwrap();
+        assert_eq!(similar_query(title), case[1], "{title:?}");
+    }
+}
+
+#[test]
 fn checks_and_files_each_report_as_the_web_does() {
     let mut details = Details::default();
     details.set(Detail::App, "2.0.0");

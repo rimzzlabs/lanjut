@@ -7,6 +7,7 @@ mod inline;
 mod issue;
 mod rich;
 mod send;
+mod similar;
 
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
@@ -22,6 +23,7 @@ pub use issue::{
 };
 pub use rich::write_marked;
 pub use send::{BadEndpoint, Client, Outcome, Outgoing, TIMEOUT, TooLarge};
+pub use similar::{SIMILAR_MIN, SIMILAR_TIMEOUT, SimilarIssue, similar_query};
 
 use crate::fonts::catalog_family;
 use crate::model::Resume;

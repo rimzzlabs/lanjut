@@ -30,6 +30,9 @@ const { areaForPathname, buildFallbackIssueUrl } = await load(
 const { isRichEmpty, richToMarkdown } = await load(
   "src/lib/feedback/feedback-markdown.ts",
 );
+const { parseSimilarIssues, similarIssuesQuery } = await load(
+  "src/lib/feedback/similar-issues.ts",
+);
 const { createFeedbackReportSchema } = await load(
   "src/lib/feedback/feedback-schema.ts",
 );
@@ -275,3 +278,22 @@ writeLines(
     return { doc, marked: isRichEmpty(doc) ? "" : richToMarkdown(doc) };
   }),
 );
+
+const ISSUE = { number: 7, title: "PDF", state: "open", url: "https://x.test" };
+writeLines("feedback-similar", [
+  {
+    queries: [
+      ...texts,
+      "a".repeat(99) + "\ud83d\ude00",
+      "\u{20000}".repeat(60),
+    ].map((text) => [text, similarIssuesQuery(text)]),
+    answers: [
+      { issues: [ISSUE, { ...ISSUE, state: "closed" }] },
+      { issues: [{ ...ISSUE, number: "7" }, { ...ISSUE, title: null }, ISSUE] },
+      { issues: [{ ...ISSUE, state: "merged" }, { ...ISSUE, url: 1 }, null] },
+      { issues: {} },
+      [ISSUE],
+      null,
+    ].map((answer) => [answer, parseSimilarIssues(answer).length]),
+  },
+]);

@@ -6,6 +6,7 @@ mod preview;
 mod review;
 mod send;
 mod sheet;
+mod similar;
 mod steps;
 mod words;
 
@@ -36,6 +37,7 @@ use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::{bar, copy, icons, limit};
 pub use sheet::FeedbackSheet;
+use similar::Similar;
 pub use words::Trouble;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -87,6 +89,7 @@ pub struct FeedbackView {
     areas: BTreeMap<Field, Entity<TextareaState>>,
     /// The long answers. The form holds each as Markdown.
     riches: BTreeMap<Field, Entity<RichField>>,
+    similar: Similar,
     /// The fields that say what is wrong with them: each one that the person
     /// changed, and all of a step after Next.
     checked: BTreeSet<Field>,
@@ -127,6 +130,7 @@ impl FeedbackView {
             lines: BTreeMap::new(),
             areas: BTreeMap::new(),
             riches: BTreeMap::new(),
+            similar: Similar::default(),
             checked: BTreeSet::new(),
             details,
             includes_details: true,
@@ -215,6 +219,9 @@ impl FeedbackView {
         }
         self.form.set_text(field, text);
         self.checked.insert(field);
+        if field == Field::Title {
+            self.look_for_similar(cx);
+        }
         self.changed(cx);
     }
 
@@ -329,7 +336,7 @@ impl FeedbackView {
         place.is_some_and(|place| place.top() >= view.top() && place.bottom() <= view.bottom())
     }
 
-    fn focus_field(&mut self, field: Field, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn focus_field(&mut self, field: Field, window: &mut Window, cx: &mut Context<Self>) {
         self.reveal(field, cx);
         if let Some(input) = self.lines.get(&field) {
             input.update(cx, |input, cx| input.focus(window, cx));
@@ -387,6 +394,7 @@ impl FeedbackView {
         for input in self.riches.values() {
             input.update(cx, |input, cx| input.show(None, cx));
         }
+        self.similar = Similar::default();
         self.checked.clear();
         self.mark_wrong(cx);
         self.trouble = None;

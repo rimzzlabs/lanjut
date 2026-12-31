@@ -251,6 +251,9 @@ impl FeedbackView {
                 problem.map(|problem| words.problem(problem)),
                 8.0,
             ))
+            .when(field == Field::Title, |this| {
+                this.children(self.similar_issues(cx))
+            })
     }
 
     pub(super) fn details_step(&self, cx: &mut Context<Self>) -> AnyElement {

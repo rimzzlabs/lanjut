@@ -17,13 +17,42 @@ pub const SENT_HERE: Word = Ours([
     "这个应用会发送什么",
 ]);
 pub const RELAY: Word = Ours([
-    "Send posts this report to lanjut.org: the text above, your name if you enter one, and the technical details if they are on. Lanjut then files it as a public issue on GitHub. The app sends nothing else, and nothing before you press Send.",
-    "“Kirim” mengirim laporan ini ke lanjut.org: teks di atas, namamu kalau kamu isi, dan detail teknis kalau diaktifkan. Lanjut lalu membuatnya jadi issue publik di GitHub. Aplikasi tidak mengirim hal lain, dan tidak mengirim apa pun sebelum kamu menekan “Kirim”.",
-    "« Envoyer » transmet ce signalement à lanjut.org : le texte ci-dessus, votre nom si vous l'indiquez et les détails techniques s'ils sont activés. Lanjut en fait ensuite un ticket public sur GitHub. L'app n'envoie rien d'autre, et rien avant que vous n'appuyiez sur « Envoyer ».",
-    "«Enviar» manda este informe a lanjut.org: el texto de arriba, tu nombre si lo escribes y los detalles técnicos si están activados. Después, Lanjut crea una incidencia pública en GitHub. La app no envía nada más, ni nada antes de que pulses «Enviar».",
-    "„Senden“ schickt diesen Bericht an lanjut.org: den Text oben, deinen Namen, falls du einen angibst, und die technischen Details, falls sie eingeschaltet sind. Lanjut legt damit ein öffentliches Issue auf GitHub an. Die App sendet sonst nichts, und nichts, bevor du auf „Senden“ drückst.",
-    "“Enviar” manda este relato para lanjut.org: o texto acima, seu nome, se você informar um, e os detalhes técnicos, se estiverem ativados. Depois, o Lanjut abre uma issue pública no GitHub. O app não envia mais nada, e nada antes de você clicar em “Enviar”.",
-    "点击“发送”后，这份报告会发到 lanjut.org：上面的文字、你填写的名字（如果有），以及技术详情（如果已开启）。然后 Lanjut 会把它作为公开的 issue 提交到 GitHub。应用不会发送其他内容，在你点击“发送”之前也不会发送任何内容。",
+    "Send posts this report to lanjut.org: the text above, your name if you enter one, and the technical details if they are on. Lanjut then files it as a public issue on GitHub.",
+    "“Kirim” mengirim laporan ini ke lanjut.org: teks di atas, namamu kalau kamu isi, dan detail teknis kalau diaktifkan. Lanjut lalu membuatnya jadi issue publik di GitHub.",
+    "« Envoyer » transmet ce signalement à lanjut.org : le texte ci-dessus, votre nom si vous l'indiquez et les détails techniques s'ils sont activés. Lanjut en fait ensuite un ticket public sur GitHub.",
+    "«Enviar» manda este informe a lanjut.org: el texto de arriba, tu nombre si lo escribes y los detalles técnicos si están activados. Después, Lanjut crea una incidencia pública en GitHub.",
+    "„Senden“ schickt diesen Bericht an lanjut.org: den Text oben, deinen Namen, falls du einen angibst, und die technischen Details, falls sie eingeschaltet sind. Lanjut legt damit ein öffentliches Issue auf GitHub an.",
+    "“Enviar” manda este relato para lanjut.org: o texto acima, seu nome, se você informar um, e os detalhes técnicos, se estiverem ativados. Depois, o Lanjut abre uma issue pública no GitHub.",
+    "点击“发送”后，这份报告会发到 lanjut.org：上面的文字、你填写的名字（如果有），以及技术详情（如果已开启）。然后 Lanjut 会把它作为公开的 issue 提交到 GitHub。",
+]);
+/// After `RELAY` and `GITHUB`, while no words of a title left the app.
+pub const RELAY_ONLY: Word = Ours([
+    "The app sends nothing else, and nothing before you press Send.",
+    "Aplikasi tidak mengirim hal lain, dan tidak mengirim apa pun sebelum kamu menekan “Kirim”.",
+    "L'app n'envoie rien d'autre, et rien avant que vous n'appuyiez sur « Envoyer ».",
+    "La app no envía nada más, ni nada antes de que pulses «Enviar».",
+    "Die App sendet sonst nichts, und nichts, bevor du auf „Senden“ drückst.",
+    "O app não envia mais nada, e nada antes de você clicar em “Enviar”.",
+    "应用不会发送其他内容，在你点击“发送”之前也不会发送任何内容。",
+]);
+pub const GITHUB_ONLY: Word = Ours([
+    "The app sends nothing itself.",
+    "Aplikasi sendiri tidak mengirim apa pun.",
+    "L'app n'envoie rien elle-même.",
+    "La app no envía nada por sí misma.",
+    "Die App selbst sendet nichts.",
+    "O app em si não envia nada.",
+    "应用本身不会发送任何内容。",
+]);
+/// In the place of these two, after a search.
+pub const ASKED: Word = Ours([
+    "While you wrote the title, the app sent its words to lanjut.org to look for similar issues. It sends nothing else.",
+    "Saat kamu menulis judul, aplikasi mengirim kata-katanya ke lanjut.org untuk mencari issue serupa. Selain itu, aplikasi tidak mengirim apa pun.",
+    "Pendant que vous écriviez le titre, l'app a envoyé ses mots à lanjut.org pour chercher des tickets similaires. Elle n'envoie rien d'autre.",
+    "Mientras escribías el título, la app envió sus palabras a lanjut.org para buscar incidencias parecidas. No envía nada más.",
+    "Während du den Titel geschrieben hast, hat die App seine Wörter an lanjut.org geschickt, um ähnliche Issues zu suchen. Sonst sendet sie nichts.",
+    "Enquanto você escrevia o título, o app enviou as palavras dele para lanjut.org para procurar issues parecidas. Ele não envia mais nada.",
+    "在你填写标题时，应用把标题中的词发送到 lanjut.org，用来查找类似的 issue。除此之外不会发送任何内容。",
 ]);
 pub const RELAY_NO_DETAILS: Word = Ours([
     "With the technical details off, the report says \"Not shared\" for the version and the system.",
@@ -35,13 +64,13 @@ pub const RELAY_NO_DETAILS: Word = Ours([
     "关闭技术详情后，报告中的版本和系统会显示为“Not shared”。",
 ]);
 pub const GITHUB: Word = Ours([
-    "The app sends nothing itself. Your browser opens GitHub with the report in the address, and it becomes public only when you post it there.",
-    "Aplikasi sendiri tidak mengirim apa pun. Browsermu membuka GitHub dengan laporan di alamatnya, dan laporan itu baru jadi publik saat kamu mengirimnya di sana.",
-    "L'app n'envoie rien elle-même. Votre navigateur ouvre GitHub avec le signalement dans l'adresse, et il ne devient public que lorsque vous le publiez là-bas.",
-    "La app no envía nada por sí misma. Tu navegador abre GitHub con el informe en la dirección, y solo se hace público cuando lo publicas allí.",
-    "Die App selbst sendet nichts. Dein Browser öffnet GitHub mit dem Bericht in der Adresse. Öffentlich wird er erst, wenn du ihn dort veröffentlichst.",
-    "O app em si não envia nada. Seu navegador abre o GitHub com o relato no endereço, e ele só se torna público quando você o publica lá.",
-    "应用本身不会发送任何内容。浏览器会打开 GitHub，报告内容就在网址里，只有你在那里发布后才会公开。",
+    "Your browser opens GitHub with the report in the address, and it becomes public only when you post it there.",
+    "Browsermu membuka GitHub dengan laporan di alamatnya, dan laporan itu baru jadi publik saat kamu mengirimnya di sana.",
+    "Votre navigateur ouvre GitHub avec le signalement dans l'adresse, et il ne devient public que lorsque vous le publiez là-bas.",
+    "Tu navegador abre GitHub con el informe en la dirección, y solo se hace público cuando lo publicas allí.",
+    "Dein Browser öffnet GitHub mit dem Bericht in der Adresse. Öffentlich wird er erst, wenn du ihn dort veröffentlichst.",
+    "Seu navegador abre o GitHub com o relato no endereço, e ele só se torna público quando você o publica lá.",
+    "浏览器会打开 GitHub，报告内容就在网址里，只有你在那里发布后才会公开。",
 ]);
 
 pub const SENDING: Word = Ours([
