@@ -33,7 +33,7 @@ use crate::drawer::{LG, Layer, is_below};
 use crate::preview;
 use crate::ui::{self, Look};
 use crate::word::Word;
-use crate::{faces, files, icons, import_box, theme, tile};
+use crate::{faces, files, icons, import_box, theme, tile, titlebar};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Start {
@@ -360,9 +360,12 @@ impl CreateSheet {
             .child(name)
     }
 
-    fn header(&self, cx: &mut Context<Self>) -> Div {
+    fn header(&self, window: &Window, cx: &mut Context<Self>) -> Div {
+        let room = f32::from(window.viewport_size().width);
+        let corner = titlebar::corner(window).0;
         h_flex()
             .p(px(16.0))
+            .pl(px(narrow::title_left(room, corner)))
             .flex_none()
             .border_b_1()
             .border_color(cx.theme().border)
@@ -571,7 +574,7 @@ impl Render for CreateSheet {
                     this.read(path, cx);
                 }
             }))
-            .child(self.header(cx))
+            .child(self.header(window, cx))
             .child(div().flex_1().min_h_0().w_full().child(body))
             .child(self.footer(cx))
             .children(zoom)
