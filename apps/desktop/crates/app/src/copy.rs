@@ -4,7 +4,7 @@
 
 use lanjut_core::words::{self, Piece, Value, fill, pieces};
 
-use crate::word::Word::{self, Key, Own};
+use crate::word::Word::{self, Key, Ours, Own};
 
 pub const APP: &str = "Lanjut";
 
@@ -192,7 +192,7 @@ pub mod preferences {
 }
 
 pub mod library {
-    use super::{Key, Own, Piece, Word, fill, pieces};
+    use super::{Key, Ours, Own, Piece, Word, fill, pieces};
 
     pub const SEARCH: Word = Key("platform.toolbar.searchResume");
     pub const NEW: Word = Key("platform.toolbar.newResume");
@@ -219,10 +219,34 @@ pub mod library {
     pub const THANKS: Word = Key("contributors.title");
     pub const THANKS_BODY: Word = Key("contributors.description");
     pub const CONTRIBUTE: Word = Key("contributors.contribute");
-    pub const BAD_FILES: Word = Own("Some files could not be opened");
-    pub const BAD_FILES_BODY: Word = Own("Lanjut left them as they are.");
+    pub const BAD_FILES: Word = Ours([
+        "Some files could not be opened",
+        "Beberapa berkas nggak bisa dibuka",
+        "Certains fichiers n'ont pas pu être ouverts",
+        "No se pudieron abrir algunos archivos",
+        "Einige Dateien konnten nicht geöffnet werden",
+        "Não foi possível abrir alguns arquivos",
+        "有些文件无法打开",
+    ]);
+    pub const BAD_FILES_BODY: Word = Ours([
+        "Lanjut left them as they are.",
+        "Lanjut membiarkannya apa adanya.",
+        "Lanjut les a laissés tels quels.",
+        "Lanjut los dejó como están.",
+        "Lanjut hat sie unverändert gelassen.",
+        "O Lanjut os deixou como estão.",
+        "Lanjut 没有改动它们。",
+    ]);
     pub const SHOW_FILE: Word = Own("Show in folder");
-    pub const MISSING: Word = Own("This résumé is not on this computer any more.");
+    pub const MISSING: Word = Ours([
+        "This résumé is not on this computer any more.",
+        "CV ini sudah nggak ada di perangkat ini.",
+        "Ce CV n'est plus sur cet appareil.",
+        "Este CV ya no está en este dispositivo.",
+        "Dieser Lebenslauf ist nicht mehr auf diesem Gerät.",
+        "Este currículo não está mais neste dispositivo.",
+        "这台设备上已经没有这份简历了。",
+    ]);
     pub const LOAD_FAILED: Word = Key("platform.grid.errorTitle");
     pub const TRY_AGAIN: Word = Own("Try again");
     pub const UNDO: Word = Key("forms.common.undo");
@@ -415,26 +439,55 @@ pub mod import {
 }
 
 pub mod save {
-    use super::{Key, Own, Word};
+    use super::{Key, Ours, Word};
 
     pub const FAILED: Word = Key("editor.saveStatus.failed");
-    pub const CONFLICT_BODY: Word = Own(
+    pub const CONFLICT_BODY: Word = Ours([
         "Another window or program changed or deleted the file, so Lanjut did not save over it. Which version do you want to keep?",
-    );
+        "Jendela atau program lain mengubah atau menghapus berkasnya, jadi Lanjut nggak menimpanya. Versi mana yang mau kamu pakai?",
+        "Une autre fenêtre ou un autre programme a modifié ou supprimé le fichier, donc Lanjut ne l'a pas remplacé. Quelle version voulez-vous garder ?",
+        "Otra ventana u otro programa cambió o eliminó el archivo, así que Lanjut no lo sobrescribió. ¿Qué versión quieres conservar?",
+        "Ein anderes Fenster oder Programm hat die Datei geändert oder gelöscht. Lanjut hat sie deshalb nicht überschrieben. Welche Version möchtest du behalten?",
+        "Outra janela ou outro programa alterou ou excluiu o arquivo, então o Lanjut não o substituiu. Qual versão você quer manter?",
+        "另一个窗口或程序修改或删除了这个文件，所以 Lanjut 没有覆盖它。你想保留哪个版本？",
+    ]);
 }
 
 pub mod problem {
-    use super::{Own, Word};
+    use super::{Ours, Word};
+
+    const DAMAGED: Word = Ours([
+        "The file is damaged: {reason}",
+        "Berkasnya rusak: {reason}",
+        "Le fichier est endommagé : {reason}",
+        "El archivo está dañado: {reason}",
+        "Die Datei ist beschädigt: {reason}",
+        "O arquivo está danificado: {reason}",
+        "文件已损坏：{reason}",
+    ]);
 
     pub fn unreadable(reason: &str) -> String {
-        format!("The file is damaged: {reason}")
+        DAMAGED.fill(&[("reason", &reason)])
     }
 
-    pub const NEWER: Word =
-        Own("A newer version of Lanjut saved this file. Update the app to open it.");
-    pub const OLDER: Word = Own(
+    pub const NEWER: Word = Ours([
+        "A newer version of Lanjut saved this file. Update the app to open it.",
+        "Berkas ini disimpan versi Lanjut yang lebih baru. Perbarui aplikasinya untuk membukanya.",
+        "Une version plus récente de Lanjut a enregistré ce fichier. Mettez l'app à jour pour l'ouvrir.",
+        "Una versión más reciente de Lanjut guardó este archivo. Actualiza la app para abrirlo.",
+        "Eine neuere Version von Lanjut hat diese Datei gespeichert. Aktualisiere die App, um sie zu öffnen.",
+        "Uma versão mais nova do Lanjut salvou este arquivo. Atualize o app para abri-lo.",
+        "这个文件由更新版本的 Lanjut 保存。请更新应用后再打开。",
+    ]);
+    pub const OLDER: Word = Ours([
         "An old version of Lanjut saved this file. Open it in the web app, then export it again.",
-    );
+        "Berkas ini disimpan versi Lanjut yang lama. Buka di aplikasi web, lalu ekspor lagi.",
+        "Une ancienne version de Lanjut a enregistré ce fichier. Ouvrez-le dans l'app web, puis exportez-le à nouveau.",
+        "Una versión antigua de Lanjut guardó este archivo. Ábrelo en la app web y vuelve a exportarlo.",
+        "Eine alte Version von Lanjut hat diese Datei gespeichert. Öffne sie in der Web-App und exportiere sie dann erneut.",
+        "Uma versão antiga do Lanjut salvou este arquivo. Abra-o no app da web e exporte de novo.",
+        "这个文件由旧版 Lanjut 保存。请在网页版中打开，再重新导出。",
+    ]);
 }
 
 pub mod theme {

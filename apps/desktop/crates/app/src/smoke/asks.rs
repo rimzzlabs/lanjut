@@ -15,28 +15,28 @@ use lanjut_core::words::{LANGUAGES, Value, set_language};
 use super::*;
 use crate::bar::{self, Says, Seen};
 use crate::conflict::{self, Choice, Kind};
-use crate::copy::conflict as versions;
+use crate::copy::{conflict as versions, leave};
 use crate::editor::code::Developer;
 use crate::editor::letter::{DocumentKind, LetterAct};
 use crate::leave::Leaving;
 use crate::profiles::{Mode, ask_delete};
-use crate::word::Word;
+use crate::word::Word::{self, Key};
 
 /// The usual window, and the smallest one with its frame.
 const SIZES: [(&str, i32, i32); 2] = [("wide", WIDTH, HEIGHT), ("small", 916, 608)];
 /// The room for a pixel that the text or the box rounds up to.
 const ROUND: f32 = 1.0;
 
-/// The id of a button and the key of its word.
-type Button = (&'static str, &'static str);
+/// The id of a button and its word.
+type Button = (&'static str, Word);
 
 const DELETE: [Button; 2] = [
-    ("cancel", "forms.common.cancel"),
-    ("delete", "platform.grid.delete"),
+    ("cancel", Key("forms.common.cancel")),
+    ("delete", Key("platform.grid.delete")),
 ];
 const NAME: [Button; 2] = [
-    ("cancel", "forms.common.cancel"),
-    ("confirm", "forms.common.save"),
+    ("cancel", Key("forms.common.cancel")),
+    ("confirm", Key("forms.common.save")),
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -90,10 +90,13 @@ impl Smoke {
             &format!("{name}: the foot is not in the window"),
         )?;
         let mut places: Vec<[f32; 4]> = Vec::new();
-        for &(id, key) in buttons {
+        for &(id, word) in buttons {
             let at = *seen.get(id).ok_or(format!("{name}: there is no {id}"))?;
             let values: [Value; 1] = [("count", &1)];
-            let says = Says::fill(key, &values);
+            let says = match word {
+                Key(key) => Says::fill(key, &values),
+                own => own.into(),
+            };
             let (says, beside) = match kind {
                 Foot::Question => (says.whole(), bar::PLAIN),
                 Foot::Form => (says, bar::LABELED),
@@ -152,8 +155,7 @@ impl Smoke {
                 conflict::ask(kind, "resume", choices, window, cx);
             })?;
             let buttons = words.map(|word| match word {
-                Word::Key(key) => (key, key),
-                Word::Own(text) | Word::Ours([text, ..]) => (text, text),
+                Key(id) | Word::Own(id) | Word::Ours([id, ..]) => (id, word),
             });
             self.in_all(name, Foot::Question, &buttons, cx).await?;
         }
@@ -172,8 +174,8 @@ impl Smoke {
         // Nothing waits any more, so the dialog only offers to go on.
         self.leaves(Leaving::Close, cx)?;
         let saved = [
-            ("stay", "editor.leave.close.stay"),
-            ("save", "editor.leave.close.leave"),
+            ("stay", Key("editor.leave.close.stay")),
+            ("save", Key("editor.leave.close.leave")),
         ];
         self.in_all("leave-saved", Foot::Question, &saved, cx)
             .await?;
@@ -183,18 +185,27 @@ impl Smoke {
         self.write_name("Unsaved", cx).await?;
         self.leaves(Leaving::Close, cx)?;
         let close = [
-            ("stay", "editor.leave.close.stay"),
-            ("drop", "editor.leave.close.drop"),
-            ("save", "editor.leave.close.save"),
+            ("stay", Key("editor.leave.close.stay")),
+            ("drop", Key("editor.leave.close.drop")),
+            ("save", Key("editor.leave.close.save")),
         ];
         self.in_all("leave", Foot::Question, &close, cx).await?;
         self.leaves(Leaving::Switch, cx)?;
         let switch = [
-            ("stay", "editor.leave.switch.stay"),
-            ("drop", "editor.leave.switch.drop"),
-            ("save", "editor.leave.switch.save"),
+            ("stay", Key("editor.leave.switch.stay")),
+            ("drop", Key("editor.leave.switch.drop")),
+            ("save", Key("editor.leave.switch.save")),
         ];
         self.in_all("leave-switch", Foot::Question, &switch, cx)
+            .await?;
+        self.leaves(Leaving::Window, cx)?;
+        let words = leave::words(Leaving::Window);
+        let window = [
+            ("stay", words.stay),
+            ("drop", words.drop),
+            ("save", words.save),
+        ];
+        self.in_all("leave-window", Foot::Question, &window, cx)
             .await?;
         drop(held);
         let saved = self.act(cx, |editor, _, cx| editor.save(cx))?;
@@ -220,14 +231,14 @@ impl Smoke {
             editor.ask_paste(window, cx);
         })?;
         let paste = [
-            ("replace", "editor.paste.replace"),
-            ("create", "editor.paste.createNew"),
+            ("replace", Key("editor.paste.replace")),
+            ("create", Key("editor.paste.createNew")),
         ];
         self.in_all("paste", Foot::Question, &paste, cx).await?;
         self.act(cx, |editor, window, cx| editor.show_leftovers(window, cx))?;
         let leftovers = [
-            ("close-leftovers", "editor.leftovers.close"),
-            ("dismiss-leftovers", "editor.leftovers.dismiss"),
+            ("close-leftovers", Key("editor.leftovers.close")),
+            ("dismiss-leftovers", Key("editor.leftovers.dismiss")),
         ];
         self.in_all("leftovers", Foot::Question, &leftovers, cx)
             .await
@@ -238,8 +249,8 @@ impl Smoke {
         let id = self.letter_now(cx)?.id;
         self.act(cx, |editor, window, cx| editor.download_letter(window, cx))?;
         let placeholders = [
-            ("back", "letter.placeholders.back"),
-            ("anyway", "letter.placeholders.download"),
+            ("back", Key("letter.placeholders.back")),
+            ("anyway", Key("letter.placeholders.download")),
         ];
         self.in_all("placeholders", Foot::Question, &placeholders, cx)
             .await?;
@@ -248,8 +259,8 @@ impl Smoke {
             .await?;
         self.ask_letter(LetterAct::Rename(id), cx).await?;
         let name = [
-            ("cancel", "forms.common.cancel"),
-            ("save-name", "forms.common.save"),
+            ("cancel", Key("forms.common.cancel")),
+            ("save-name", Key("forms.common.save")),
         ];
         self.in_all("rename-letter", Foot::Form, &name, cx).await?;
         self.ask_letter(LetterAct::Resume, cx).await
@@ -272,8 +283,8 @@ impl Smoke {
             ask_delete(&library, std::slice::from_ref(&zoe.id), window, cx)
         })?;
         let delete = [
-            ("cancel", "forms.common.cancel"),
-            ("delete", "profile.delete.action"),
+            ("cancel", Key("forms.common.cancel")),
+            ("delete", Key("profile.delete.action")),
         ];
         self.in_all("delete-profile", Foot::Question, &delete, cx)
             .await?;
@@ -290,8 +301,8 @@ impl Smoke {
             library.update(cx, |library, cx| library.import_text(&file, window, cx))
         })?;
         let restore = [
-            ("cancel", "forms.common.cancel"),
-            ("restore", "profile.restore.confirm"),
+            ("cancel", Key("forms.common.cancel")),
+            ("restore", Key("profile.restore.confirm")),
         ];
         self.in_all("restore", Foot::Question, &restore, cx).await?;
 
@@ -303,8 +314,8 @@ impl Smoke {
             form.update(cx, |form, cx| form.submit(window, cx));
         })?;
         let same = [
-            ("change-name", "profile.sameName.change"),
-            ("save-anyway", "profile.sameName.save"),
+            ("change-name", Key("profile.sameName.change")),
+            ("save-anyway", Key("profile.sameName.save")),
         ];
         self.in_all("same-name", Foot::Question, &same, cx).await?;
         self.close_all(cx)?;
@@ -322,8 +333,8 @@ impl Smoke {
         self.break_code(cx).await?;
         self.act(cx, |editor, window, cx| editor.show_form(window, cx))?;
         let discard = [
-            ("keep", "editor.code.discardCancel"),
-            ("discard", "editor.code.discardConfirm"),
+            ("keep", Key("editor.code.discardCancel")),
+            ("discard", Key("editor.code.discardConfirm")),
         ];
         self.in_all("discard", Foot::Question, &discard, cx).await
     }

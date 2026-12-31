@@ -39,10 +39,12 @@ pub fn widest(english: f32) -> f32 {
     (english + (english * MORE).max(LEAST)).ceil()
 }
 
-/// The buttons that always show the whole word of the web, by the start of their
-/// keys. Their dialogs are about work that can get lost, so they take the room
-/// that the word needs.
-const WHOLE: [&str; 11] = [
+/// The buttons that always show their whole word, by the start of their keys, or
+/// by the English of a word that the web does not have. Their dialogs are about
+/// work that can get lost, so they take the room that the word needs.
+const WHOLE: [&str; 13] = [
+    "Keep Lanjut open",
+    "Close Lanjut",
     "conflict.",
     "editor.leave.",
     "editor.code.discard",
@@ -203,7 +205,7 @@ impl From<Word> for Says {
                 shown: word.text().into(),
                 english: vec![words[0].into()],
                 more: 0.0,
-                is_whole: false,
+                is_whole: is_whole(words[0]),
             },
             Word::Own(text) => Self {
                 full: text.into(),

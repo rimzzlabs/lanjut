@@ -4,7 +4,7 @@ use lanjut_core::readiness::Check;
 use lanjut_core::registry::SectionKind;
 use lanjut_core::words::fill;
 
-use crate::word::Word::{self, Key, Own};
+use crate::word::Word::{self, Key, Ours, Own};
 
 /// The label of a field and its placeholder, which have one key.
 macro_rules! pair {
@@ -570,7 +570,7 @@ pub mod readiness {
 }
 
 pub mod leftovers {
-    use super::{Key, Own, Word, fill};
+    use super::{Key, Ours, Word, fill};
 
     pub fn button(count: usize) -> String {
         fill("editor.leftovers.button", &[("count", &count)])
@@ -582,5 +582,13 @@ pub mod leftovers {
     pub const COPIED: Word = Key("editor.document.copied");
     pub const CLOSE: Word = Key("editor.leftovers.close");
     pub const DISMISS: Word = Key("editor.leftovers.dismiss");
-    pub const NOT_KEPT: Word = Own("The unplaced text was not saved");
+    pub const NOT_KEPT: Word = Ours([
+        "The unplaced text was not saved",
+        "Teks yang nggak bisa ditempatkan gagal disimpan",
+        "Le texte non placé n'a pas été enregistré",
+        "No se guardó el texto sin ubicar",
+        "Der Text ohne Zuordnung wurde nicht gespeichert",
+        "O texto que não coube não foi salvo",
+        "未能归类的文字没有保存",
+    ]);
 }
