@@ -2,6 +2,8 @@
 //! first, and to the menu only when nothing in the window took it, so no key
 //! acts twice.
 
+pub mod last_save;
+
 use gpui::{
     AnyWindowHandle, App, Context, Global, KeyBinding, Menu, MenuItem, OsAction, SystemMenuType,
     WeakEntity, Window, actions,

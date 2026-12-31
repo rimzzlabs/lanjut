@@ -156,7 +156,10 @@ fn run() {
         .run(move |cx| {
             init(cx);
             #[cfg(target_os = "macos")]
-            menu_bar::install(cx);
+            {
+                menu_bar::install(cx);
+                menu_bar::last_save::watch(cx);
+            }
             rescue::install();
             feedback::outside::connect(cx);
             cx.on_window_closed(|cx, _| {
