@@ -38,7 +38,7 @@ impl Smoke {
         })
     }
 
-    fn click_at(&self, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
+    pub(super) fn click_at(&self, x: f32, y: f32, cx: &mut AsyncApp) -> Check {
         let at = gpui::point(px(x), px(y));
         self.update(cx, |_, window, cx| {
             window.dispatch_event(moved(at, false), cx);

@@ -286,41 +286,6 @@ pub fn avatar(name: &str, size: f32, cx: &App) -> Div {
         .child(letter)
 }
 
-/// How much of something is done, as a ring.
-pub fn progress_ring(percent: u32, size: f32, cx: &App) -> impl IntoElement {
-    use std::f32::consts::{FRAC_PI_2, TAU};
-    let (track, ink) = (cx.theme().muted, cx.theme().primary);
-    gpui::canvas(
-        |_, _, _| (),
-        move |bounds, (), window, _| {
-            let center = bounds.center();
-            let stroke = size / 8.0;
-            let radius = (size - stroke) / 2.0;
-            let mut arc = |share: f32, color: Hsla| {
-                let steps = (share * 48.0).ceil().max(1.0) as usize;
-                let at = |step: usize| {
-                    let angle = share * TAU * step as f32 / steps as f32 - FRAC_PI_2;
-                    center + point(px(angle.cos() * radius), px(angle.sin() * radius))
-                };
-                let mut path = gpui::PathBuilder::stroke(px(stroke));
-                path.move_to(at(0));
-                for step in 1..=steps {
-                    path.line_to(at(step));
-                }
-                if let Ok(path) = path.build() {
-                    window.paint_path(path, color);
-                }
-            };
-            arc(1.0, track);
-            if percent > 0 {
-                arc(percent as f32 / 100.0, ink);
-            }
-        },
-    )
-    .size(px(size))
-    .flex_none()
-}
-
 /// A row of choices of which one is on.
 pub fn segmented(
     id: &'static str,

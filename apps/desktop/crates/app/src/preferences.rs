@@ -6,6 +6,7 @@ use gpui::{
 };
 use gpui_component::{ActiveTheme as _, h_flex, switch::Switch, v_flex};
 
+use crate::chosen::chosen;
 use crate::copy::{language, preferences as text, size};
 use crate::editor::code::{Developer, words};
 use crate::motion;
@@ -28,7 +29,7 @@ fn theme_tile(
         .min_w_0()
         .gap(px(8.0))
         .items_center()
-        .child(
+        .child(chosen(
             ui::button(choice.id(), Look::Ghost, cx)
                 .w_full()
                 .h(px(126.2))
@@ -41,9 +42,6 @@ fn theme_tile(
                 } else {
                     cx.theme().border
                 })
-                .when(active, |this| {
-                    this.shadow(vec![ui::ring(cx.theme().primary)])
-                })
                 .accessibility_label(choice.label())
                 .toggled(active)
                 .steady()
@@ -53,7 +51,10 @@ fn theme_tile(
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.pick_theme(choice, window, cx);
                 })),
-        )
+            active,
+            13.6,
+            cx,
+        ))
         .child(
             div()
                 .text_size(px(14.0))

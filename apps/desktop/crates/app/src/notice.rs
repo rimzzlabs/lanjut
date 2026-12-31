@@ -8,6 +8,7 @@ use gpui::{
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 
+use crate::editor::code::MONO;
 use crate::{icons, theme, ui};
 
 #[derive(IntoElement)]
@@ -15,7 +16,17 @@ pub struct Notice {
     id: ElementId,
     title: Option<SharedString>,
     body: SharedString,
+    lines: Vec<Line>,
     is_error: bool,
+    /// It changes while the person types, so it is not an alert.
+    is_status: bool,
+}
+
+/// One of several problems: where it is, in the font of code, and what it is.
+pub struct Line {
+    pub place: Option<SharedString>,
+    pub says: SharedString,
+    pub is_code: bool,
 }
 
 impl Notice {
@@ -24,7 +35,9 @@ impl Notice {
             id: id.into(),
             title: None,
             body: body.into(),
+            lines: Vec::new(),
             is_error,
+            is_status: false,
         }
     }
 
@@ -34,6 +47,15 @@ impl Notice {
 
     pub fn error(id: impl Into<ElementId>, body: impl Into<SharedString>) -> Self {
         Self::new(id, body, true)
+    }
+
+    /// A list of problems that follows what the person types.
+    pub fn problems(id: impl Into<ElementId>, lines: Vec<Line>) -> Self {
+        let said: Vec<_> = lines.iter().map(|line| line.says.to_string()).collect();
+        let mut notice = Self::new(id, said.join(". "), true);
+        notice.lines = lines;
+        notice.is_status = true;
+        notice
     }
 
     pub fn title(mut self, title: impl Into<SharedString>) -> Self {
@@ -56,7 +78,11 @@ impl RenderOnce for Notice {
         };
         h_flex()
             .id(self.id)
-            .role(gpui::Role::Alert)
+            .role(if self.is_status {
+                gpui::Role::Status
+            } else {
+                gpui::Role::Alert
+            })
             .aria_label(label)
             .w_full()
             .items_start()
@@ -69,7 +95,15 @@ impl RenderOnce for Notice {
             .bg(theme::card(cx))
             .text_size(px(14.0))
             .line_height(px(20.0))
-            .child(icons::icon("warning").mt(px(2.0)).text_color(ink))
+            .child(
+                icons::icon(if self.is_status {
+                    "warning-circle"
+                } else {
+                    "warning"
+                })
+                .mt(px(2.0))
+                .text_color(ink),
+            )
             .child(
                 v_flex()
                     .flex_1()
@@ -83,7 +117,32 @@ impl RenderOnce for Notice {
                                 .child(title),
                         )
                     })
-                    .child(div().text_color(quiet).child(self.body)),
+                    .when(self.lines.is_empty(), |this| {
+                        this.child(div().text_color(quiet).child(self.body))
+                    })
+                    .children(self.lines.into_iter().map(|line| {
+                        let code = |text| {
+                            div()
+                                .font_family(MONO)
+                                .text_size(px(12.0))
+                                .line_height(px(20.0))
+                                .child(text)
+                        };
+                        h_flex()
+                            .w_full()
+                            .items_start()
+                            .text_color(quiet)
+                            .children(line.place.map(|place| code(place).flex_none()))
+                            .child(
+                                if line.is_code {
+                                    code(line.says)
+                                } else {
+                                    div().child(line.says)
+                                }
+                                .flex_1()
+                                .min_w_0(),
+                            )
+                    })),
             )
     }
 }

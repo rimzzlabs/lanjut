@@ -179,7 +179,7 @@ impl Smoke {
             has(&report.matched, "typescript") && has(&report.missing, "haberdashery"),
             "the match has other words",
         )?;
-        self.draw("tracker-match", cx).await?;
+        self.draw_both("tracker-match", cx).await?;
         self.update(cx, |_, _, cx| {
             form.update(cx, |form, cx| form.show_tab(SheetTab::Notes, cx));
         })?;
@@ -187,7 +187,7 @@ impl Smoke {
         self.update(cx, |_, _, cx| {
             form.update(cx, |form, cx| form.show_tab(SheetTab::Details, cx));
         })?;
-        self.draw("tracker-details", cx).await
+        self.draw_both("tracker-details", cx).await
     }
 
     /// A job that is still new writes its letter. The form stays while the first
@@ -315,7 +315,7 @@ impl Smoke {
             library.update(cx, LibraryView::reload);
         })?;
         ensure(self.listed(cx)?.len() == 4, "the list misses applications")?;
-        self.draw("tracker", cx).await?;
+        self.draw_both("tracker", cx).await?;
         self.update(cx, |workspace, _, cx| {
             if let Some(view) = &workspace.read(cx).tracker.clone() {
                 view.update(cx, |view, _| view.stage = Some(Stage::Interview));

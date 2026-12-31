@@ -13,6 +13,7 @@ use std::time::Duration;
 
 use gpui::{App, Context, FocusHandle, Task, Window};
 use gpui_component::WindowExt as _;
+use lanjut_core::store::Store;
 
 use crate::drawer::{XL, is_below};
 use crate::workspace::{Page, Workspace};
@@ -44,6 +45,8 @@ pub struct Tours {
     shown: Option<(Tour, usize)>,
     /// The tour that starts as soon as the page is quiet.
     waiting: Option<(Tour, Task<()>)>,
+    /// Writes the seen tours.
+    saving: Option<Task<()>>,
     pub(crate) focus: FocusHandle,
     primary: FocusHandle,
     before: Option<FocusHandle>,
@@ -59,6 +62,14 @@ fn stored(settings: &serde_json::Map<String, serde_json::Value>) -> Vec<String> 
         .collect()
 }
 
+fn add(seen: &mut Vec<String>, more: Vec<String>) {
+    for id in more {
+        if !seen.contains(&id) {
+            seen.push(id);
+        }
+    }
+}
+
 impl Tours {
     pub fn new(settings: &serde_json::Map<String, serde_json::Value>, cx: &App) -> Self {
         Self {
@@ -68,6 +79,7 @@ impl Tours {
             chosen: None,
             shown: None,
             waiting: None,
+            saving: None,
             focus: cx.focus_handle(),
             primary: cx.focus_handle(),
             before: None,
@@ -113,6 +125,7 @@ impl Workspace {
     /// Whether something is over the page.
     fn is_covered(&self, window: &mut Window, cx: &mut App) -> bool {
         self.sheet.is_some()
+            || self.feedback_sheet.open
             || self.settings_open
             || self.profile_open
             || self.asks_which
@@ -218,7 +231,7 @@ impl Workspace {
     /// The button of the sidebar: the tour of this page from its start. A page
     /// without one goes to the library, and that tour starts there.
     pub(crate) fn replay_tour(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if matches!(self.page, Page::Tracker | Page::Feedback) {
+        if self.page == Page::Tracker {
             self.close(window, cx);
         }
         let Some(tour) = self.tour_here(window, cx) else {
@@ -239,19 +252,37 @@ impl Workspace {
         self.start_tour(tour, window, cx);
     }
 
+    /// Saves which tours the person has seen, away from the thread of the
+    /// window: the first look at a file that was just written takes longer
+    /// than a frame has.
+    fn save_seen(&mut self, cx: &Context<Self>) {
+        let root = self.store.root().to_owned();
+        let mut seen = self.tours.seen.clone();
+        let before = self.tours.saving.take();
+        self.tours.saving = Some(cx.spawn(async move |this, cx| {
+            // One at a time, or an older list could come last.
+            if let Some(before) = before {
+                before.await;
+            }
+            let write = cx.background_executor().spawn(async move {
+                let store = Store::open(root).ok()?;
+                // Another window may have shown other tours since this one opened.
+                add(&mut seen, stored(&store.settings()));
+                // A failure only shows the tour once more.
+                store.save_setting(SEEN, seen.clone().into()).ok();
+                Some(seen)
+            });
+            if let Some(seen) = write.await {
+                this.update(cx, |this, _| add(&mut this.tours.seen, seen))
+                    .ok();
+            }
+        }));
+    }
+
     pub(crate) fn start_tour(&mut self, tour: Tour, window: &mut Window, cx: &mut Context<Self>) {
         if !self.tours.has_seen(tour) {
             self.tours.seen.push(tour.id().into());
-            // Another window may have shown other tours since this one opened.
-            for id in stored(&self.store.settings()) {
-                if !self.tours.seen.contains(&id) {
-                    self.tours.seen.push(id);
-                }
-            }
-            // A failure only shows the tour once more.
-            self.store
-                .save_setting(SEEN, self.tours.seen.clone().into())
-                .ok();
+            self.save_seen(cx);
         }
         self.tours.waiting = None;
         self.tours.before = window.focused(cx);

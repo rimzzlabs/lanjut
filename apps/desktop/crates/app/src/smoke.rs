@@ -43,6 +43,7 @@ mod page_rest;
 mod page_values;
 mod profiles;
 mod reach;
+mod report;
 mod row_press;
 mod rows;
 mod run;
@@ -98,7 +99,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 37] = [
+const PARTS: [&str; 38] = [
     "pages",
     "editor",
     "profiles",
@@ -107,6 +108,7 @@ const PARTS: [&str; 37] = [
     "unsaved",
     "writing",
     "reach",
+    "report",
     "imports",
     "code",
     "locks",
@@ -292,6 +294,7 @@ impl Smoke {
             "profiles" => self.people(cx).await,
             "tracker" => self.applications(cx).await,
             "reach" => self.reach(cx).await,
+            "report" => self.report_sheet(cx).await,
             "imports" => {
                 self.open_sample(cx).await?;
                 self.imports(cx).await
@@ -373,6 +376,17 @@ impl Smoke {
             workspace.update(cx, |workspace, cx| {
                 workspace.set_theme(Choice::Dark, window, cx);
             });
+        })
+    }
+
+    /// One picture in the light theme and one in the dark.
+    async fn draw_both(&self, name: &str, cx: &mut AsyncApp) -> Check {
+        self.draw(name, cx).await?;
+        let theme = self.update(cx, |workspace, _, cx| workspace.read(cx).theme)?;
+        self.set_dark(cx)?;
+        self.draw(&format!("{name}-dark"), cx).await?;
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.set_theme(theme, window, cx));
         })
     }
 
@@ -471,6 +485,7 @@ impl Smoke {
             workspace.show_sheet(Sheet::Preferences, window, cx);
         })
         .await?;
+        self.draw_both("sheet-preferences", cx).await?;
         let escape = Keystroke::parse("escape").map_err(text)?;
         self.update(cx, |_, window, cx| window.dispatch_keystroke(escape, cx))?;
         let closed = self.update(cx, |workspace, _, cx| workspace.read(cx).sheet.is_none())?;

@@ -12,7 +12,8 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        let covered = self.sheet.is_some() || window.has_active_dialog(cx);
+        let covered =
+            self.sheet.is_some() || self.feedback_sheet.open || window.has_active_dialog(cx);
         if let Some(editor) = self.editor.as_ref().filter(|_| self.page != Page::Editor) {
             editor.update(cx, |editor, _| editor.leave_forms());
         }

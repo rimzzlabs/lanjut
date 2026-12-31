@@ -4,6 +4,7 @@
 use gpui_component::input::AnyInputState;
 
 use super::*;
+use crate::library::LibraryView;
 use crate::theme::Choice;
 
 impl Smoke {
@@ -31,7 +32,43 @@ impl Smoke {
             })?;
             cx.background_executor().timer(ANIMATION).await;
         }
-        Ok(())
+        self.new_cards(cx).await
+    }
+
+    /// A card that comes into the library never holds the frame: its readiness
+    /// comes from another thread, and the shape of the line shows until then.
+    async fn new_cards(&self, cx: &mut AsyncApp) -> Check {
+        self.rest(cx).await?;
+        let resume = sample("fr", "Measured later");
+        let store = Store::open(&self.folder).map_err(text)?;
+        store
+            .save_resume(&resume, None)
+            .map_err(|_| "could not save")?;
+        let ready = |cx: &mut AsyncApp| -> Check<Option<u32>> {
+            let ready = self.update(cx, |workspace, _, cx| {
+                let library = workspace.read(cx).library.read(cx);
+                library.card_of(&resume.id).map(|card| card.ready)
+            })?;
+            ready.ok_or_else(|| "the new card was not drawn".into())
+        };
+        self.update(cx, |workspace, _, cx| {
+            let library = workspace.read(cx).library.clone();
+            library.update(cx, LibraryView::reload);
+        })?;
+        // One frame, with no time for the other thread to answer.
+        let first = self.update(cx, |workspace, window, cx| {
+            window.draw(cx).clear(cx);
+            let library = workspace.read(cx).library.read(cx);
+            library.card_of(&resume.id).map(|card| card.ready)
+        })?;
+        ensure(
+            first == Some(None),
+            "a new card was not drawn, or was measured on the thread of the window",
+        )?;
+        self.picture("look-card-first", cx)?;
+        self.draw("look-card-measured", cx).await?;
+        let percent = lanjut_core::readiness::measure(&resume).percent;
+        ensure(ready(cx)? == Some(percent), "a card shows no readiness")
     }
 
     /// A search with no match shows what was searched, and offers to make it.

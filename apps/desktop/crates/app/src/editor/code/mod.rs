@@ -55,6 +55,8 @@ impl View {
 
 pub const FORMATS: [CodeFormat; 3] = [CodeFormat::Markdown, CodeFormat::Yaml, CodeFormat::Json];
 
+/// The font of a text that is code.
+pub(crate) const MONO: &str = "Cascadia Mono";
 const fn format_id(format: CodeFormat) -> &'static str {
     match format {
         CodeFormat::Markdown => "markdown",

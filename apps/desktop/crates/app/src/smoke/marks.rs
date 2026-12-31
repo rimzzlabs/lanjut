@@ -7,12 +7,7 @@ use super::*;
 use crate::mark::Drawn;
 use crate::workspace::Page;
 
-const PAGES: [Page; 4] = [
-    Page::Library,
-    Page::Templates,
-    Page::Tracker,
-    Page::Feedback,
-];
+const PAGES: [Page; 3] = [Page::Library, Page::Templates, Page::Tracker];
 
 impl Smoke {
     fn walk_to(&self, page: Page, cx: &mut AsyncApp) -> Check {
@@ -20,7 +15,6 @@ impl Smoke {
             workspace.update(cx, |workspace, cx| match page {
                 Page::Templates => workspace.show_templates(window, cx),
                 Page::Tracker => workspace.show_tracker(window, cx),
-                Page::Feedback => workspace.show_feedback(window, cx),
                 _ => workspace.close(window, cx),
             });
         })

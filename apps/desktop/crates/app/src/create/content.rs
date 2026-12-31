@@ -1,6 +1,7 @@
 //! The step that asks what fills the new résumé.
 
 use super::*;
+use crate::chosen::chosen;
 use crate::swap::swap;
 use crate::word::Word;
 
@@ -28,7 +29,7 @@ impl CreateSheet {
                 theme.muted_foreground,
             )
         };
-        ui::button(label.text(), Look::Link, cx)
+        let button = ui::button(label.text(), Look::Link, cx)
             .h_auto()
             .w_full()
             .p(px(12.0))
@@ -41,8 +42,6 @@ impl CreateSheet {
             } else {
                 cx.theme().border
             })
-            .when(on, |this| this.shadow(vec![ui::ring(cx.theme().primary)]))
-            // The ground under it: the ring is a shadow, and would show through.
             .bg(theme::card(cx))
             .over(theme::card(cx))
             .text_color(cx.theme().foreground)
@@ -78,7 +77,8 @@ impl CreateSheet {
                         this.child(icons::icon("check-bold").text_color(cx.theme().link))
                     }),
             )
-            .on_click(cx.listener(move |this, _, _, cx| this.pick(start, cx)))
+            .on_click(cx.listener(move |this, _, _, cx| this.pick(start, cx)));
+        chosen(button, on, ui::RADIUS_XL, cx)
     }
 
     fn import_part(&self, cx: &mut Context<Self>) -> Div {

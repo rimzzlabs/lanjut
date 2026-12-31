@@ -18,6 +18,7 @@ use crate::icons;
 use crate::menu::{self, Menu, Row};
 use crate::ui::{self, Look};
 use crate::word::Word;
+use crate::wrong::Framed as _;
 
 fn name_of(platform: &str) -> Word {
     let label = platform_of(platform).map_or("", |platform| platform.label);
@@ -133,8 +134,8 @@ impl Editor {
             prefix.to_owned()
         };
         let wrong = self.left_links.contains(&link.id) && links::is_unusable(link);
-        let input = ui::prefixed(ui::field(&state, text::address(&name), cx), shown, cx)
-            .when(wrong, |this| this.border_color(cx.theme().danger));
+        let input =
+            ui::prefixed(ui::field(&state, text::address(&name), cx), shown, cx).framed(wrong, cx);
         let id = link.id.clone();
         let stays = inner.is_some();
         v_flex()

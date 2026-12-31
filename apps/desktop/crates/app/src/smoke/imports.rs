@@ -7,7 +7,6 @@ use lanjut_core::yaml::to_yaml;
 use super::*;
 use crate::create::CreateEvent;
 use crate::editor::EditorEvent;
-use crate::workspace::Page;
 
 const LINKS: [&str; 7] = [
     "https://one.example/a",
@@ -247,6 +246,7 @@ impl Smoke {
         })?;
         self.draw("feedback-import", cx).await?;
         self.about_import(cx)?;
+        self.key("escape", cx).await?;
         self.overlay("sheet-import", cx, |workspace, window, cx| {
             workspace.close(window, cx);
             workspace.create(Start::Import, None, None, window, cx);
@@ -258,14 +258,22 @@ impl Smoke {
         })?;
         self.still(cx).await?;
         self.about_import(cx)?;
-        // The way back leads to the sheet as it was.
-        self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
+        self.draw_both("feedback-over", cx).await?;
+        // Escape closes the report only, and the sheet under it stays.
+        self.key("escape", cx).await?;
+        self.settled(cx).await?;
+        let open = self.update(cx, |workspace, _, cx| {
+            workspace.read(cx).feedback_sheet.open
         })?;
-        self.still(cx).await?;
+        ensure(!open, "Escape did not close the report")?;
         ensure(
             self.create_sheet(cx)? == sheet,
-            "the create sheet did not come back after the report",
+            "the create sheet did not stay under the report",
+        )?;
+        self.key("escape", cx).await?;
+        ensure(
+            self.create_sheet(cx).is_err(),
+            "the create sheet did not get the keyboard back",
         )
     }
 
@@ -273,8 +281,7 @@ impl Smoke {
         self.update(cx, |workspace, _, cx| {
             let workspace = workspace.read(cx);
             let view = workspace.feedback.as_ref().map(|view| view.read(cx));
-            let right = workspace.page == Page::Feedback
-                && workspace.sheet.is_none()
+            let right = workspace.feedback_sheet.open
                 && view.is_some_and(|view| {
                     view.form.kind == Kind::Bug
                         && view.form.area == Area::Import
@@ -320,7 +327,7 @@ impl Smoke {
                     input.replace_all(words.to_string(), window, cx);
                 });
             })?;
-            self.draw(name, cx).await?;
+            self.draw_both(name, cx).await?;
             if name == "paste-schema" {
                 self.short_window("paste-short", cx).await?;
             }

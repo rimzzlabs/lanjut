@@ -3,12 +3,59 @@
 //! moves along and never jumps.
 
 use gpui::{
-    App, ElementId, IntoElement, ParentElement as _, RenderOnce, SharedString, Styled as _, Window,
+    App, Div, ElementId, IntoElement, ParentElement as _, RenderOnce, SharedString, Styled, Window,
     div, px,
 };
 
+use gpui_component::ActiveTheme as _;
+use gpui_component::input::{Input, Textarea};
+
 use crate::fold::fold;
-use crate::ui;
+use crate::{theme, ui};
+
+/// A text field with the red frame of the web while its value is wrong, with
+/// or without the focus.
+pub trait Framed: Styled + IntoElement {
+    /// Without the blue frame that the field draws for the focus.
+    fn plain(self) -> Self;
+
+    fn framed(self, is_wrong: bool, cx: &App) -> Div {
+        const RING: f32 = 3.0;
+        let place = div().relative().w_full();
+        if !is_wrong {
+            return place.child(self.border_color(cx.theme().input));
+        }
+        let (line, ring) = if theme::extra(cx).dark {
+            (0.5, 0.4)
+        } else {
+            (1.0, 0.2)
+        };
+        let danger = cx.theme().danger;
+        // Not a shadow, which would show through the ground of the field.
+        let ring = div()
+            .absolute()
+            .inset(px(-RING))
+            .rounded(px(ui::RADIUS_MD + RING))
+            .border_3()
+            .border_color(danger.opacity(ring));
+        place
+            .child(self.plain().border_color(danger.opacity(line)))
+            .child(ring)
+    }
+}
+
+impl Framed for Input {
+    fn plain(self) -> Self {
+        self.focus_bordered(false)
+    }
+}
+
+impl Framed for Textarea {
+    fn plain(self) -> Self {
+        // It has no switch for the frame alone.
+        self.bordered(false).border_1()
+    }
+}
 
 #[derive(IntoElement)]
 pub struct Wrong {

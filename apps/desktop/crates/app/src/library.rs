@@ -59,7 +59,8 @@ pub enum LibraryEvent {
 pub struct Card {
     edited: String,
     pub first: Option<Arc<Scene>>,
-    pub ready: u32,
+    /// Nothing until it is measured, away from the thread of the window.
+    pub ready: Option<u32>,
 }
 
 pub struct LibraryView {
@@ -212,9 +213,11 @@ impl LibraryView {
         self.unknown
     }
 
-    /// Whether the page of every card is laid out.
+    /// Whether every card has its page and its readiness.
     pub fn is_drawn(&self) -> bool {
-        self.cards.values().all(|card| card.first.is_some())
+        self.cards
+            .values()
+            .all(|card| card.first.is_some() && card.ready.is_some())
     }
 
     pub fn count_of(&self, profile: &Profile) -> usize {
@@ -270,12 +273,18 @@ impl LibraryView {
         self.cards.get(id)?.first.clone()
     }
 
+    /// What the card of a résumé shows now, when it was drawn once.
+    pub(crate) fn card_of(&self, id: &str) -> Option<&Card> {
+        self.cards.get(id)
+    }
+
     /// The card shows a page that the editor laid out, until its own is there.
     pub(crate) fn lend_page(&mut self, id: &str, page: Arc<Scene>) {
-        let known = self.cards.get(id).map(|card| card.edited.clone());
+        let old = self.cards.get(id);
+        let known = old.map(|card| card.edited.clone());
+        let ready = old.and_then(|card| card.ready);
         let resume = self.rows.iter().find(|resume| resume.id == id);
-        if let Some(resume) = resume.filter(|resume| known.as_ref() != Some(&resume.updated_at)) {
-            let ready = readiness::measure(resume).percent;
+        if resume.is_some_and(|resume| known.as_ref() != Some(&resume.updated_at)) {
             let card = Card {
                 edited: known.unwrap_or_default(),
                 first: Some(page),
@@ -285,8 +294,9 @@ impl LibraryView {
         }
     }
 
-    /// What a card shows. The page of a résumé that changed comes a moment
-    /// later, and the old one stays until then.
+    /// What a card shows. The page and the readiness of a résumé that changed
+    /// come a moment later, and the old ones stay until then. Both take
+    /// milliseconds, and a scroll brings a whole row of cards in one frame.
     pub(crate) fn card(&mut self, resume: &Arc<Resume>, cx: &mut Context<Self>) -> Card {
         let old = self.cards.get(&resume.id);
         if let Some(card) = old.filter(|card| card.edited == resume.updated_at) {
@@ -295,18 +305,22 @@ impl LibraryView {
         let card = Card {
             edited: resume.updated_at.clone(),
             first: old.and_then(|card| card.first.clone()),
-            ready: readiness::measure(resume).percent,
+            ready: old.and_then(|card| card.ready),
         };
         self.cards.insert(resume.id.clone(), card.clone());
-        let copy = Resume::clone(resume);
+        let copy = resume.clone();
         let (id, edited) = (resume.id.clone(), resume.updated_at.clone());
-        let drawn = cx.background_spawn(async move { thumbnail(&copy, Template::of(&copy)) });
+        let drawn = cx.background_spawn(async move {
+            let ready = readiness::measure(&copy).percent;
+            (thumbnail(&copy, Template::of(&copy)), ready)
+        });
         cx.spawn(async move |this, cx| {
-            let first = Arc::new(drawn.await);
+            let (first, ready) = drawn.await;
             this.update(cx, |this, cx| {
                 let card = this.cards.get_mut(&id);
                 if let Some(card) = card.filter(|card| card.edited == edited) {
-                    card.first = Some(first);
+                    card.first = Some(Arc::new(first));
+                    card.ready = Some(ready);
                     cx.notify();
                 }
             })

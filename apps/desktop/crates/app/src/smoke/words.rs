@@ -166,7 +166,10 @@ impl Smoke {
             }
         }
         self.update(cx, |workspace, window, cx| {
-            workspace.update(cx, |workspace, cx| workspace.close(window, cx));
+            workspace.update(cx, |workspace, cx| {
+                workspace.close_feedback(window, cx);
+                workspace.close(window, cx);
+            });
         })
     }
 
@@ -257,6 +260,13 @@ impl Smoke {
             for (at, level) in levels.iter().enumerate() {
                 let (x, y, _) = self.place(&menu, cx)?;
                 self.click(x, y, cx).await?;
+                let (now_x, now_y, open) = self.place(&menu, cx)?;
+                if !open {
+                    self.picture("words-no-menu", cx)?;
+                    return Err(format!(
+                        "a click at {x}, {y} did not open the levels, which are at {now_x}, {now_y}"
+                    ));
+                }
                 self.key("home", cx).await?;
                 self.press_all(&vec!["down"; at], cx).await?;
                 self.key("enter", cx).await?;

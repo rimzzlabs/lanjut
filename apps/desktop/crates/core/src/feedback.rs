@@ -439,12 +439,18 @@ pub struct Details(BTreeMap<Detail, String>);
 impl Details {
     /// The details of this app: its version, the system, and the page. In the
     /// editor, also the template, the font, and the language of the résumé.
-    pub fn of_app(version: &str, page: Page, resume: Option<&Resume>) -> Self {
+    /// `language` is the one of the app.
+    pub fn of_app(
+        version: &str,
+        language: WordingLanguage,
+        page: Page,
+        resume: Option<&Resume>,
+    ) -> Self {
         let mut details = Self::default();
         details.set(Detail::App, version);
         details.set(Detail::Platform, "Desktop");
         details.set(Detail::Os, system_name());
-        details.set(Detail::Language, WordingLanguage::English.english_name());
+        details.set(Detail::Language, language.english_name());
         details.set(Detail::Page, page.id());
         // A letter has the look of its résumé.
         let has_look = matches!(page, Page::Editor | Page::CoverLetter);

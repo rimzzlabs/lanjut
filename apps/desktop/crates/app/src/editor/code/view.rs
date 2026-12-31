@@ -29,7 +29,6 @@ use crate::{icons, theme};
 const SPLIT_FROM: f32 = 1280.0;
 /// The narrowest window with room for the words about the keys (`lg`).
 const KEYS_FROM: f32 = 1024.0;
-const MONO: &str = "Cascadia Mono";
 const NARROWEST: f32 = 280.0;
 
 /// The syntax colors of the web app (`--syntax-*`).
@@ -247,7 +246,7 @@ impl Editor {
                             .id("code-error")
                             .min_w_0()
                             .truncate()
-                            .font_family(MONO)
+                            .font_family(super::MONO)
                             .tooltip({
                                 let why = failure.why.clone();
                                 move |window, cx| Tooltip::new(why.clone()).build(window, cx)
@@ -322,7 +321,7 @@ impl Editor {
                             .h(relative(1.0))
                             .px(px(24.0))
                             .py(px(12.0))
-                            .font_family(MONO)
+                            .font_family(super::MONO)
                             .text_size(px(14.0))
                             .line_height(px(24.0)),
                     ),
