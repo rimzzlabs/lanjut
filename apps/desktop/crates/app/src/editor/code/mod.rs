@@ -27,7 +27,8 @@ use self::colors::Kind;
 use self::indent::{indent, outdent};
 use super::Editor;
 use crate::asks;
-use crate::ui::{self, Look};
+use crate::bar;
+use crate::ui::Look;
 use crate::workspace::Workspace;
 use crate::{copy, files, theme};
 
@@ -405,9 +406,9 @@ impl Editor {
         let go = std::rc::Rc::new(go);
         window.open_dialog(cx, move |dialog, window, cx| {
             let (editor, go) = (editor.clone(), go.clone());
-            let keep = ui::plain("keep", Look::Outline, words::KEEP, cx)
+            let keep = bar::plain("keep", Look::Outline, words::KEEP, cx)
                 .on_click(|_, window, cx| window.close_dialog(cx));
-            let discard = ui::plain("discard", Look::Danger, words::DISCARD, cx).on_click(
+            let discard = bar::plain("discard", Look::Danger, words::DISCARD, cx).on_click(
                 move |_, window, cx| {
                     window.close_dialog(cx);
                     editor.update(cx, |this, cx| {

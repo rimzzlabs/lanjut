@@ -26,6 +26,7 @@ use lanjut_core::presets::{Preset, field_sample};
 use lanjut_core::scene::Scene;
 use lanjut_core::templates::Template;
 
+use crate::bar;
 use crate::copy::{self, create as text};
 use crate::dashes::dashes;
 use crate::drawer::{LG, Layer, is_below};
@@ -511,26 +512,27 @@ impl CreateSheet {
     }
 
     fn footer(&self, cx: &mut Context<Self>) -> Div {
+        let next = bar::Text::new(text::NEXT, bar::ICON);
         let (back, next) = if self.on_content {
             (
-                ui::labeled("back", Look::Outline, "caret-left", text::BACK, cx)
+                bar::labeled("back", Look::Outline, "caret-left", text::BACK, cx)
                     .pl(px(10.0))
                     .on_click(cx.listener(|this, _, _, cx| this.go(false, cx))),
-                ui::labeled("submit", Look::Primary, "plus", text::CREATE, cx)
+                bar::labeled("submit", Look::Primary, "plus", text::CREATE, cx)
                     .pl(px(10.0))
                     .disabled(self.resume().is_none())
                     .on_click(cx.listener(|this, _, _, cx| this.submit(cx))),
             )
         } else {
             (
-                ui::labeled("back", Look::Outline, "x", text::CANCEL, cx)
+                bar::labeled("back", Look::Outline, "x", text::CANCEL, cx)
                     .pl(px(10.0))
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(CreateEvent::Cancelled))),
                 ui::button("submit", Look::Primary, cx)
-                    .accessibility_label(text::NEXT)
+                    .says(next.clone())
                     .child(
                         ui::content()
-                            .child(text::NEXT)
+                            .child(next)
                             .child(icons::icon("caret-right").text_color(gpui::white())),
                     )
                     .on_click(cx.listener(|this, _, _, cx| this.go(true, cx))),

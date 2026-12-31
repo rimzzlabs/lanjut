@@ -18,6 +18,7 @@ use super::super::Editor;
 use super::super::document::FORMATS;
 use super::super::panel::block_head;
 use crate::asks;
+use crate::bar;
 use crate::copy::download;
 use crate::copy::editor::document as text;
 use crate::copy::letter::{self as copy, panel};
@@ -63,11 +64,11 @@ fn ask(
         asks::question(dialog, copy::placeholders::title(count))
             .hint(copy::placeholders::BODY)
             .button(
-                ui::plain("back", Look::Outline, copy::placeholders::BACK, cx)
+                bar::plain("back", Look::Outline, copy::placeholders::BACK, cx)
                     .on_click(|_, window, cx| window.close_dialog(cx)),
             )
             .button(
-                ui::plain("anyway", Look::Primary, copy::placeholders::GO, cx).on_click(
+                bar::plain("anyway", Look::Primary, copy::placeholders::GO, cx).on_click(
                     move |_, window, cx| {
                         window.close_dialog(cx);
                         go(window, cx);

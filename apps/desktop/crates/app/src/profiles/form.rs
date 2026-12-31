@@ -18,6 +18,7 @@ use lanjut_core::text::join_present;
 use super::ask_delete;
 use crate::asks;
 use crate::avatar;
+use crate::bar;
 use crate::copy::editor::personal;
 use crate::copy::{conflict, profiles as text};
 use crate::edit_lock::{self, Hold};
@@ -313,11 +314,11 @@ impl ProfileForm {
             asks::question(dialog, text::same_title(&name))
                 .hint(text::SAME_CONFIRM)
                 .button(
-                    ui::plain("change-name", Look::Outline, text::SAME_CHANGE, cx)
+                    bar::plain("change-name", Look::Outline, text::SAME_CHANGE, cx)
                         .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
                 .button(
-                    ui::plain("save-anyway", Look::Primary, text::SAME_SAVE, cx).on_click(
+                    bar::plain("save-anyway", Look::Primary, text::SAME_SAVE, cx).on_click(
                         move |_, window, cx| {
                             window.close_dialog(cx);
                             view.update(cx, |this, cx| {
@@ -373,7 +374,7 @@ impl ProfileForm {
                     .child(ui::muted(text::DELETE_HINT, 14.0, cx)),
             )
             .child(
-                ui::labeled("delete-profile", Look::Danger, "trash", text::DELETE, cx)
+                bar::labeled("delete-profile", Look::Danger, "trash", text::DELETE, cx)
                     .flex_none()
                     .on_click(cx.listener(|this, _, window, cx| {
                         let ids = [this.profile.id.clone()];
@@ -427,7 +428,7 @@ impl Render for ProfileForm {
                         this.child(
                             h_flex().justify_end().child(
                                 ui::enabled(
-                                    ui::plain("add-profile", Look::Primary, text::CREATE, cx),
+                                    bar::plain("add-profile", Look::Primary, text::CREATE, cx),
                                     dirty,
                                 )
                                 .on_click(cx.listener(

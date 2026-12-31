@@ -9,13 +9,15 @@ use gpui::{
     AbsoluteLength, AnyElement, App, ClickEvent, Context, DefiniteLength, DispatchPhase, ElementId,
     Entity, FocusHandle, Hsla, InteractiveElement, Interactivity, IntoElement, MouseButton,
     MouseExitEvent, MouseMoveEvent, ParentElement, RenderOnce, ScrollEvent, SharedString,
-    StyleRefinement, Styled, Window, canvas, linear_color_stop, linear_gradient, px,
+    StyleRefinement, Styled, Window, canvas, linear_color_stop, linear_gradient,
+    prelude::FluentBuilder as _, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable, FocusableExt, Selectable as _,
     button::{Button, ButtonCustomVariant, ButtonVariants as _},
 };
 
+use crate::bar::{self, Text};
 use crate::ui::Look;
 use crate::{motion, theme};
 
@@ -33,6 +35,7 @@ pub struct Control {
     /// The color of its text under the pointer.
     inked: Option<Hsla>,
     is_quiet: bool,
+    says: Option<Text>,
     over: Option<Hsla>,
     edge: Option<Hsla>,
     is_row: bool,
@@ -52,6 +55,7 @@ impl Control {
             quiet: None,
             inked: None,
             is_quiet: false,
+            says: None,
             over: None,
             edge: None,
             is_row: false,
@@ -95,6 +99,14 @@ impl Control {
     pub fn track_focus(mut self, focus: &FocusHandle) -> Self {
         self.focus = Some(focus.clone());
         self
+    }
+
+    /// It stands in a bar and says this. When it does not show the whole word,
+    /// its tooltip has it.
+    pub fn says(mut self, text: Text) -> Self {
+        let full = text.says.full.clone();
+        self.says = Some(text);
+        self.accessibility_label(full)
     }
 
     /// Its text is muted, and only the pointer gives it its full color.
@@ -259,6 +271,8 @@ fn lined(mut button: Button, width: f32, color: Hsla) -> Button {
 
 impl RenderOnce for Control {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let hidden = self.says.as_ref().and_then(|text| text.hidden(window));
+        let id = self.id.clone();
         let focus = self.focus.unwrap_or_else(|| {
             let key = (self.id.clone(), "focus");
             let own = window.use_keyed_state(key, cx, |_, cx| cx.focus_handle());
@@ -277,6 +291,13 @@ impl RenderOnce for Control {
             ink = theme::mixed(quiet, self.inked.unwrap_or(ink), share);
         }
         let mut button = self.button.track_focus(&focus);
+        let padding = &button.style().padding;
+        let side = |side: &Option<DefiniteLength>| match side {
+            Some(DefiniteLength::Absolute(AbsoluteLength::Pixels(side))) => f32::from(*side),
+            _ => 0.0,
+        };
+        let sides = (side(&padding.left), side(&padding.right));
+        let noted = self.says.as_ref().and_then(|_| bar::note(&id, sides, cx));
         // The library draws the ring, and colors a border only if there is
         // one. On the web each button has a clear one, which turns blue.
         if is_marked && self.is_row {
@@ -338,5 +359,7 @@ impl RenderOnce for Control {
                 }
             })
             .child(away)
+            .children(noted)
+            .when_some(hidden, Button::tooltip)
     }
 }

@@ -19,6 +19,7 @@ use lanjut_core::search::ranked;
 use lanjut_core::store::BadFile;
 use lanjut_core::templates::Template;
 
+use crate::bar;
 use crate::copy::library as text;
 use crate::flight::{self, Place, Skin};
 use crate::glow::glow;
@@ -88,7 +89,7 @@ fn ready_line(percent: Option<u32>, cx: &App) -> Div {
 impl LibraryView {
     fn view_menu(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let view = cx.entity();
-        let button = ui::labeled("view", Look::Outline, "sliders-horizontal", text::VIEW, cx);
+        let button = bar::labeled("view", Look::Outline, "sliders-horizontal", text::VIEW, cx);
         let rows = move |cx: &App| {
             let (list, by_name) = (view.read(cx).list, view.read(cx).by_name);
             let sort = [(text::BY_EDIT, false), (text::BY_NAME, true)].map(|(label, name)| {
@@ -136,7 +137,7 @@ impl LibraryView {
             .child(self.view_menu(cx))
             .child(tours::marked(
                 Spot::Create,
-                ui::labeled("new", Look::Primary, "plus", text::NEW, cx)
+                bar::labeled("new", Look::Primary, "plus", text::NEW, cx)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Create(None)))),
             ))
     }

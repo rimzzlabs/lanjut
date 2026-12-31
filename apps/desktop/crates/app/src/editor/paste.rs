@@ -19,6 +19,7 @@ use super::Editor;
 use super::code::MONO;
 use super::document::is_blank;
 use crate::asks;
+use crate::bar;
 use crate::copy::editor::document as text;
 use crate::copy::export;
 use crate::icons;
@@ -174,7 +175,7 @@ impl Render for PasteForm {
         let waits = !matches!(self.read, Some(Ok(_)));
         let frozen = self.is_frozen(cx);
         let button = |id, look, label, replaces, cx: &mut Context<Self>| {
-            ui::plain(id, look, label, cx)
+            bar::plain(id, look, label, cx)
                 .disabled(waits || (replaces && frozen))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.import(replaces, window, cx);

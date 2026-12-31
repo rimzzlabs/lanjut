@@ -6,7 +6,7 @@ use super::*;
 use crate::templates::{TemplatesEvent, TemplatesView};
 
 impl Smoke {
-    fn templates(&self, cx: &mut AsyncApp) -> Check<Entity<TemplatesView>> {
+    pub(super) fn templates(&self, cx: &mut AsyncApp) -> Check<Entity<TemplatesView>> {
         self.update(cx, |workspace, _, cx| workspace.read(cx).templates.clone())?
             .ok_or_else(|| "the template page did not open".into())
     }

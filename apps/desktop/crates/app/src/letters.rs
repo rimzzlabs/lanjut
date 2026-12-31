@@ -7,6 +7,7 @@ use lanjut_core::letter::{Letter, today};
 use lanjut_core::store::SaveError;
 
 use crate::asks;
+use crate::bar;
 use crate::conflict::{Choice, Kind};
 use crate::copy::{self, conflict as versions, letter as text};
 use crate::editor::Tab;
@@ -232,11 +233,11 @@ impl Workspace {
                 ))
                 .on_ok(move |_, window, cx| confirm(window, cx))
                 .button(
-                    ui::labeled("cancel", Look::Outline, "x", copy::create::CANCEL, cx)
+                    bar::labeled("cancel", Look::Outline, "x", copy::create::CANCEL, cx)
                         .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
                 .button(
-                    ui::labeled(
+                    bar::labeled(
                         "save-name",
                         Look::Primary,
                         "floppy-disk",
@@ -290,11 +291,11 @@ impl Workspace {
             );
             asks::delete(dialog, title, body)
                 .button(
-                    ui::plain("cancel", Look::Outline, copy::create::CANCEL, cx)
+                    bar::plain("cancel", Look::Outline, copy::create::CANCEL, cx)
                         .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
                 .button(
-                    ui::plain("delete", Look::Danger, copy::library::DELETE, cx).on_click(
+                    bar::plain("delete", Look::Danger, copy::library::DELETE, cx).on_click(
                         move |_, window, cx| {
                             window.close_dialog(cx);
                             this.update(cx, |this, cx| {

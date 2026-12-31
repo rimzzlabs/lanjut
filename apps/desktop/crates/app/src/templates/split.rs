@@ -16,6 +16,7 @@ use gpui_component::{
 use lanjut_core::presets::{self, Field, Preset};
 
 use super::{TemplatesEvent, TemplatesView};
+use crate::bar;
 use crate::copy::templates as text;
 use crate::library::shown_title;
 use crate::menu::{self, Menu, Row};
@@ -151,7 +152,8 @@ impl TemplatesView {
     }
 
     fn actions(&self, open: Preset, worn: bool, cx: &mut Context<Self>) -> impl IntoElement {
-        let arrow = |label: String, ink| {
+        // The names in the words can be long, so they end somewhere.
+        let arrow = |label: bar::Text, ink| {
             ui::content()
                 .child(div().max_w(px(192.0)).truncate().child(label))
                 .child(icons::icon("arrow-right").text_color(ink))
@@ -161,9 +163,10 @@ impl TemplatesView {
             cx.emit(TemplatesEvent::Use(open));
         });
         let Some(target) = &self.source else {
+            let use_it = bar::Text::new(use_it, bar::ICON);
             return h_flex().child(
                 ui::button("use", Look::Primary, cx)
-                    .accessibility_label(use_it.clone())
+                    .says(use_it.clone())
                     .child(arrow(use_it, gpui::white()))
                     .on_click(start),
             );
@@ -174,12 +177,13 @@ impl TemplatesView {
         } else {
             text::apply_to(title)
         };
+        let label = bar::Text::new(label, bar::ICON);
         h_flex()
             .gap(px(8.0))
-            .child(ui::plain("use", Look::Outline, use_it, cx).on_click(start))
+            .child(bar::plain("use", Look::Outline, use_it, cx).on_click(start))
             .child(
                 ui::button("target", Look::Primary, cx)
-                    .accessibility_label(label.clone())
+                    .says(label.clone())
                     .child(arrow(label, gpui::white()))
                     .on_click(cx.listener(move |_, _, _, cx| {
                         cx.emit(if worn {
@@ -239,7 +243,7 @@ impl TemplatesView {
         window: &Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let back = ui::labeled("all", Look::Outline, "arrow-left", text::BACK, cx)
+        let back = bar::labeled("all", Look::Outline, "arrow-left", text::BACK, cx)
             .accessibility_label(text::ALL)
             .font_weight(FontWeight::MEDIUM)
             .on_click(cx.listener(|this, _, _, cx| this.pick(None, cx)));

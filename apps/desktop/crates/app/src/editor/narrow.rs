@@ -10,6 +10,7 @@ use gpui::{
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 
 use super::{CONTEXT, Editor, Redo, Save, Undo};
+use crate::bar;
 use crate::drawer::{self, Close, Drawer, XL};
 use crate::ui::{self, Look};
 use crate::word::Word::Key;
@@ -48,10 +49,10 @@ impl Editor {
     ) -> Option<AnyElement> {
         let shows = Self::is_narrow(window) && !self.is_coding(cx);
         shows.then(|| {
-            let label = Key("editor.chrome.edit");
+            let label = bar::Text::new(Key("editor.chrome.edit"), bar::ICON);
             ui::button("edit-forms", Look::Primary, cx)
                 .h(px(40.0))
-                .accessibility_label(label)
+                .says(label.clone())
                 .child(
                     ui::content()
                         .child(icons::icon("pencil-simple").text_color(gpui::white()))

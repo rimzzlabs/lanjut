@@ -152,10 +152,9 @@ pub fn labeled(
     id: impl Into<ElementId>,
     look: Look,
     icon: &str,
-    label: impl Into<SharedString>,
+    label: impl Into<SharedString> + IntoElement + Clone,
     cx: &App,
 ) -> Control {
-    let label = label.into();
     button(id, look, cx)
         .pl(px(8.0))
         .accessibility_label(label.clone())
@@ -170,10 +169,9 @@ pub fn labeled(
 pub fn plain(
     id: impl Into<ElementId>,
     look: Look,
-    label: impl Into<SharedString>,
+    label: impl Into<SharedString> + IntoElement + Clone,
     cx: &App,
 ) -> Control {
-    let label = label.into();
     button(id, look, cx)
         .accessibility_label(label.clone())
         .child(content().child(label))

@@ -9,6 +9,7 @@ use lanjut_core::edit;
 
 use super::{Editor, Part};
 use crate::asks;
+use crate::bar;
 use crate::copy::editor::custom as text;
 use crate::ui::{self, Look};
 use crate::{copy, limit};
@@ -107,11 +108,11 @@ impl Editor {
                 ))
                 .on_ok(move |_, window, cx| confirm(window, cx))
                 .button(
-                    ui::labeled("cancel", Look::Outline, "x", text::CANCEL, cx)
+                    bar::labeled("cancel", Look::Outline, "x", text::CANCEL, cx)
                         .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
                 .button(
-                    ui::labeled("confirm", Look::Primary, "floppy-disk", text::SAVE, cx)
+                    bar::labeled("confirm", Look::Primary, "floppy-disk", text::SAVE, cx)
                         .disabled(is_wrong)
                         .on_click(move |_, window, cx| {
                             if submit(window, cx) {

@@ -11,6 +11,7 @@ use gpui::{
 use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, switch::Switch, v_flex};
 use lanjut_core::backup::Profile;
 
+use crate::bar;
 use crate::control::Control;
 use crate::copy::{self, shell as text};
 use crate::grab::{self, End, Start};
@@ -532,12 +533,16 @@ impl Workspace {
 
     pub fn navbar(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let inner = self.page != Page::Library;
+        let star = bar::Text::new(text::STAR, bar::ICON);
+        let home = bar::Text::new(text::WORKSPACE, 0.0);
         let crumb = |label: SharedString| div().text_size(px(14.0)).child(label);
         let trail = h_flex()
             .gap(px(10.0))
             .when(inner, |this| {
                 this.child(titlebar::solid(
-                    ui::plain("crumb-workspace", Look::Bare, text::WORKSPACE, cx)
+                    ui::button("crumb-workspace", Look::Bare, cx)
+                        .says(home.clone())
+                        .child(ui::content().child(home))
                         .quiet()
                         .steady()
                         .h(px(28.0))
@@ -578,12 +583,8 @@ impl Workspace {
             .child(titlebar::solid(
                 ui::button("star", Look::Ghost, cx)
                     .quiet()
-                    .accessibility_label(text::STAR)
-                    .child(
-                        ui::content()
-                            .child(ui::InkIcon("github-mark"))
-                            .child(text::STAR),
-                    )
+                    .says(star.clone())
+                    .child(ui::content().child(ui::InkIcon("github-mark")).child(star))
                     .on_click(|_, _, cx| cx.open_url(links::REPOSITORY)),
             ))
             .child(titlebar::solid(self.profile(cx)))
