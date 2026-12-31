@@ -45,7 +45,9 @@ pub fn install(cx: &mut App) {
         KeyBinding::new("cmd-w", CloseTab, None),
         KeyBinding::new("cmd-shift-w", CloseWindow, None),
         KeyBinding::new("cmd-m", Minimize, None),
+        // The menu shows the first of the two. The other is the one of macOS.
         KeyBinding::new("ctrl-cmd-f", FullScreen, None),
+        KeyBinding::new("fn-f", FullScreen, None),
     ]);
     cx.on_action(|_: &Hide, cx| cx.hide());
     cx.on_action(|_: &HideOthers, cx| cx.hide_other_apps());
@@ -69,7 +71,11 @@ pub fn install(cx: &mut App) {
     });
     cx.on_action(|_: &Minimize, cx| in_front(cx, |window, _| window.minimize_window()));
     cx.on_action(|_: &Zoom, cx| in_front(cx, |window, _| window.zoom_window()));
-    cx.on_action(|_: &FullScreen, cx| in_front(cx, |window, _| window.toggle_fullscreen()));
+    cx.on_action(|_: &FullScreen, cx| {
+        if !crate::mac::repeats_key() {
+            in_front(cx, |window, _| window.toggle_fullscreen());
+        }
+    });
     show(false, cx);
 }
 

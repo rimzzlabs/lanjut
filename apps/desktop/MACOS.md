@@ -44,6 +44,8 @@ The menus are in `menu_bar.rs`, and only macOS has them.
 - GPUI knows the Window menu only by its English name, so `mac/window_menu.rs` tells macOS which one it is.
 - macOS adds a full screen item of its own, in the language of the Mac. `mac/window_menu.rs` turns it off for
   the running app, so only the item of the app shows. No setting of the Mac changes.
+- Globe+F (fn+F) is the key of that item of macOS, so `menu_bar.rs` binds it too. The menu shows Ctrl+Cmd+F,
+  because that binding comes first. A key that stays down changes full screen only once.
 
 ## The keys
 

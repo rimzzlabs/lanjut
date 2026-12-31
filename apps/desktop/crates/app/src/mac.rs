@@ -11,7 +11,7 @@ mod turns;
 mod window_menu;
 
 pub use turns::keep as keep_turns;
-pub use window_menu::{know as know_window_menu, own_full_screen};
+pub use window_menu::{know as know_window_menu, own_full_screen, repeats_key};
 
 thread_local! {
     static PIXELS: Cell<f32> = const { Cell::new(1.0) };

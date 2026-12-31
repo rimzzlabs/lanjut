@@ -106,6 +106,31 @@ fn full_screen_changes_the_name_of_its_item(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn the_globe_key_and_f_change_full_screen_and_type_nothing(cx: &mut TestAppContext) {
+    let (desk, cx) = desk(cx);
+    let is_full = |cx: &mut VisualTestContext| cx.update(|window, _| window.is_fullscreen());
+    let line = first_name(&desk, cx);
+    cx.simulate_keystrokes("end f shift-f");
+    let name = |cx: &mut VisualTestContext| line.read_with(cx, |line, _| line.value());
+    let typed = name(cx);
+    assert!(typed.ends_with("fF"), "{typed}");
+    for full in [true, false] {
+        cx.simulate_keystrokes("fn-f");
+        assert_eq!(is_full(cx), full);
+    }
+    cx.simulate_keystrokes("cmd-f");
+    assert!(!is_full(cx));
+    assert_eq!(name(cx), typed);
+
+    let code = code(&desk, cx);
+    let text = |cx: &mut VisualTestContext| code.read_with(cx, |code, _| code.value());
+    let before = text(cx);
+    cx.simulate_keystrokes("fn-f");
+    assert!(is_full(cx));
+    assert_eq!(text(cx), before);
+}
+
+#[gpui::test]
 fn close_tab_does_nothing_behind_the_feedback_form(cx: &mut TestAppContext) {
     let (desk, cx) = desk(cx);
     let is_open = |cx: &mut VisualTestContext| {
