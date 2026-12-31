@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use gpui::{App, Hsla, Window};
 use gpui_component::Root;
 
+mod objc;
 mod turns;
 mod window_menu;
 
