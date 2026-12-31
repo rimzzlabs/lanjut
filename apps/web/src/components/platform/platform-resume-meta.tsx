@@ -19,7 +19,8 @@ interface PlatformResumeMetaProps {
 /**
  * The template name, once the document loads, the letters, and the last edit.
  * It wraps like text, because a narrow card has no room for all three on one
- * line. The no-break space keeps each dot at the end of a line.
+ * line. The no-break space keeps each dot at the end of a line, and the edit
+ * moves to the next line as one block.
  */
 export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
   const t = useTranslations("platform.grid");
@@ -46,21 +47,23 @@ export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
           <MetaDot />
         </>
       )}
-      {t("edited")}{" "}
-      <Tooltip>
-        <TooltipTrigger render={<time dateTime={props.resume.updatedAt} />}>
-          {formatter.relativeTime(updatedAt, Date.now())}
-        </TooltipTrigger>
+      <span className="inline-block">
+        {t("edited")}{" "}
+        <Tooltip>
+          <TooltipTrigger render={<time dateTime={props.resume.updatedAt} />}>
+            {formatter.relativeTime(updatedAt, Date.now())}
+          </TooltipTrigger>
 
-        <TooltipContent>
-          {formatter.dateTime(updatedAt, {
-            weekday: "short",
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          })}
-        </TooltipContent>
-      </Tooltip>
+          <TooltipContent>
+            {formatter.dateTime(updatedAt, {
+              weekday: "short",
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })}
+          </TooltipContent>
+        </Tooltip>
+      </span>
     </p>
   );
 }
