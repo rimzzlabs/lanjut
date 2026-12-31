@@ -48,7 +48,7 @@
     "library": {
       "welcome": {
         "title": "Te damos la bienvenida a Lanjut",
-        "content": "Un creador de CV gratuito y local primero. Todo lo que escribes se queda en este navegador; nunca se envía nada a un servidor."
+        "content": "Un creador de CV gratuito y local primero. Tus CV se quedan en este navegador y nunca se envían a un servidor."
       },
       "create": {
         "title": "Crea un CV",
@@ -2108,7 +2108,7 @@
       },
       "storage": {
         "question": "¿Dónde se guarda mi CV?",
-        "answer": "Tu CV se guarda en este navegador, en este dispositivo. Lanjut guarda tus CV en el almacenamiento propio del navegador y no envía nada a un servidor. Si borras los datos del sitio o cambias de navegador, los CV se quedan atrás, así que haz una copia de seguridad de tu perfil en la página Perfiles. Un solo archivo contiene el perfil y todos sus CV, y se importa en otro dispositivo."
+        "answer": "Tu CV se guarda en este navegador, en este dispositivo. Lanjut guarda tus CV en el almacenamiento propio del navegador y nunca los envía a un servidor. Si borras los datos del sitio o cambias de navegador, los CV se quedan atrás, así que haz una copia de seguridad de tu perfil en la página Perfiles. Un solo archivo contiene el perfil y todos sus CV, y se importa en otro dispositivo."
       },
       "offline": {
         "question": "¿Lanjut funciona sin conexión?",
@@ -2226,7 +2226,7 @@
   },
   "privacy": {
     "metaTitle": "Privacidad",
-    "metaDescription": "Qué guarda Lanjut y qué envía. Tus CV se quedan en tu navegador, no se sube nada y no hay cuenta, ni analítica, ni anuncios.",
+    "metaDescription": "Qué guarda Lanjut y qué envía. Tus CV se quedan en tu navegador y nunca se envían a un servidor. Sin cuenta, sin analítica y sin anuncios.",
     "heading": "Privacidad",
     "lead": "No necesitas cuenta para usar Lanjut, y no tiene analítica ni anuncios. Tus CV se quedan en tu dispositivo. Abajo está cada vez que el sitio se comunica con un servidor, para que puedas comprobarlas una por una.",
     "storedTitle": "Lo que se queda en tu dispositivo",
