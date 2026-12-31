@@ -64,11 +64,14 @@ character.
 
 ## What does not work yet
 
+- GPUI 0.3.0 can leave its tasks, the autosave too, without a turn while the window draws
+  (zed-industries/gpui#233). `mac/turns.rs` gives them one after 0.1 seconds. Remove it when GPUI has the fix
+  (zed-industries/gpui#728) and a measurement shows no late save.
 - The UI size is not offered: GPUI cannot change the scale of a window on macOS. A saved size stays in the
   settings. `CAN_RESIZE` in `scale/native_mac.rs` turns the setting, its keys, and Cmd with the wheel on again.
 - The animation setting "System" does not read "Reduce motion" of macOS.
 - Text from another program comes in without its bold, italic, lists, and links.
 - `--smoke-test` and `--measure` stop with an error.
 
-The macOS code is in `mac.rs`, `menu_bar.rs`, `menu_bar/`, `editor/last_save.rs`, `rich/menu_bar.rs`, `keys.rs`, `scale/native_mac.rs`, and
+The macOS code is in `mac.rs`, `mac/`, `menu_bar.rs`, `menu_bar/`, `editor/last_save.rs`, `rich/menu_bar.rs`, `keys.rs`, `scale/native_mac.rs`, and
 `smoke_mac.rs`, in `crates/app/src`.
