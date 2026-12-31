@@ -4,7 +4,7 @@ use lanjut_core::backup_plan::ImportPlan;
 use lanjut_core::words::fill;
 
 use crate::bar::Says;
-use crate::word::Word::{self, Key, Own};
+use crate::word::Word::{self, Key, Ours};
 
 pub const NEW: Word = Key("profile.newTitle");
 pub const NEW_HINT: Word = Key("profile.newDescription");
@@ -34,7 +34,15 @@ pub const BACKUP_FAILED: Word = Key("profile.backupFailed");
 pub const RESTORE_HINT: Word = Key("profile.restore.description");
 pub const NOTHING_NEW: Word = Key("profile.restore.nothingNew");
 pub const UP_TO_DATE: Word = Key("profile.restore.statusSame");
-pub const RESTORE_FAILED: Word = Own("Couldn't save the import. Try again.");
+pub const RESTORE_FAILED: Word = Ours([
+    "Couldn't save the import. Try again.",
+    "Nggak bisa menyimpan impor. Coba lagi.",
+    "Impossible d'enregistrer l'import. Réessayez.",
+    "No se pudo guardar la importación. Inténtalo de nuevo.",
+    "Der Import konnte nicht gespeichert werden. Versuche es noch einmal.",
+    "Não foi possível salvar a importação. Tente de novo.",
+    "无法保存导入的内容。请重试。",
+]);
 pub const NOT_BACKUP: Word = Key("profile.importErrorInvalid");
 pub const ONE_RESUME: Word = Key("profile.importErrorResume");
 pub const NEWER: Word = Key("profile.importErrorNewer");
@@ -53,10 +61,6 @@ pub const SAME_CHANGE: Word = Key("profile.sameName.change");
 pub const SAME_SAVE: Word = Key("profile.sameName.save");
 
 /// For the texts that only this app has.
-pub fn plural(count: usize, one: &str, many: &str) -> String {
-    format!("{count} {}", if count == 1 { one } else { many })
-}
-
 pub fn same_title(name: &str) -> String {
     fill("profile.sameName.title", &[("name", &name)])
 }
@@ -111,11 +115,18 @@ pub fn restored(names: &[String]) -> String {
     }
 }
 
+const REFUSED: Word = Ours([
+    "{count, plural, one {# résumé was not restored, because its file on this computer cannot be replaced.} other {# résumés were not restored, because their files on this computer cannot be replaced.}}",
+    "{count} CV nggak dipulihkan, karena berkasnya di perangkat ini nggak bisa diganti.",
+    "{count, plural, one {# CV n'a pas été restauré, car son fichier sur cet appareil ne peut pas être remplacé.} other {# CV n'ont pas été restaurés, car leurs fichiers sur cet appareil ne peuvent pas être remplacés.}}",
+    "{count, plural, one {# CV no se restauró, porque su archivo en este dispositivo no se puede reemplazar.} other {# CV no se restauraron, porque sus archivos en este dispositivo no se pueden reemplazar.}}",
+    "{count, plural, one {# Lebenslauf wurde nicht wiederhergestellt, weil sich seine Datei auf diesem Gerät nicht ersetzen lässt.} other {# Lebensläufe wurden nicht wiederhergestellt, weil sich ihre Dateien auf diesem Gerät nicht ersetzen lassen.}}",
+    "{count, plural, one {# currículo não foi restaurado, porque o arquivo dele neste dispositivo não pode ser substituído.} other {# currículos não foram restaurados, porque os arquivos deles neste dispositivo não podem ser substituídos.}}",
+    "{count} 份简历没有恢复，因为这台设备上的文件无法替换。",
+]);
+
 pub fn refused(count: usize) -> String {
-    format!(
-        "{} not restored, because the file on this computer cannot be replaced.",
-        plural(count, "resume was", "resumes were")
-    )
+    REFUSED.fill(&[("count", &count)])
 }
 
 /// What restoring a profile changes.

@@ -232,7 +232,7 @@ impl Ask {
             .when(has_close, |this| {
                 this.child(
                     div().absolute().top(px(16.0)).right(px(16.0)).child(
-                        ui::icon_button("close-dialog", "x", copy::window::CLOSE, 32.0, cx)
+                        ui::icon_button("close-dialog", "x", copy::window::CLOSE_DIALOG, 32.0, cx)
                             .on_click(|_, window, cx| window.close_dialog(cx)),
                     ),
                 )

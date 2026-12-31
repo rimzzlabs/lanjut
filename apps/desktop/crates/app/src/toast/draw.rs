@@ -28,7 +28,15 @@ const STROKE: f32 = 2.0;
 /// One turn of the mark of something that goes on.
 const TURN: f32 = 1.0;
 const CLOSE: f32 = 20.0;
-const LABEL: Word = Word::Own("Notifications");
+const LABEL: Word = Word::Ours([
+    "Notifications",
+    "Notifikasi",
+    "Notifications",
+    "Notificaciones",
+    "Benachrichtigungen",
+    "Notificações",
+    "通知",
+]);
 const CLOSE_LABEL: Word = Word::Key("ui.close");
 
 /// The seconds that the ring of a toast still has. As on the web, the ring

@@ -9,7 +9,7 @@ use lanjut_core::backup_plan::{ImportPlan, ProfileAction};
 
 use super::pick::{self, Pick};
 use crate::asks;
-use crate::bar::{self, Says};
+use crate::bar;
 use crate::copy::profiles as text;
 use crate::library::LibraryView;
 use crate::ui::{self, Look};
@@ -105,13 +105,8 @@ impl Render for RestoreForm {
         let body = v_flex()
             .gap(px(24.0))
             .child(pick::boxed("restore-list", rows, cx));
-        let cancel = bar::plain(
-            "cancel",
-            Look::Outline,
-            Says::from(text::CANCEL).whole(),
-            cx,
-        )
-        .on_click(|_, window, cx| window.close_dialog(cx));
+        let cancel = bar::plain("cancel", Look::Outline, text::CANCEL, cx)
+            .on_click(|_, window, cx| window.close_dialog(cx));
         let go = ui::enabled(
             bar::plain("restore", Look::Primary, text::restore_action(count), cx),
             count > 0,
