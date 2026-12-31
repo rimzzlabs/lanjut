@@ -36,6 +36,7 @@ mod morph_more;
 mod names;
 mod narrow;
 mod narrow_focus;
+mod own_words;
 mod page;
 mod page_contacts;
 mod page_gone;
@@ -100,7 +101,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 40] = [
+const PARTS: [&str; 41] = [
     "pages",
     "editor",
     "profiles",
@@ -141,6 +142,7 @@ const PARTS: [&str; 40] = [
     "bars",
     "asks",
     "asks-more",
+    "own-words",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -347,6 +349,7 @@ impl Smoke {
             "bars" => self.bar_widths(cx).await,
             "asks" => self.whole_asks(cx).await,
             "asks-more" => self.more_asks(cx).await,
+            "own-words" => self.own_words(cx).await,
             "code" => {
                 self.open_sample(cx).await?;
                 self.code_mode(cx).await

@@ -29,7 +29,6 @@ use lanjut_core::feedback::{
 
 use crate::bar::Says;
 use crate::ui::{self, Look};
-use crate::word::Word::Own;
 use crate::{bar, copy, icons, limit};
 pub use sheet::FeedbackSheet;
 pub use words::Trouble;
@@ -424,7 +423,7 @@ impl FeedbackView {
             (Step::Review, Account::Github) => {
                 (Says::report("feedback.openGitHub"), "arrow-square-out")
             }
-            (Step::Review, Account::None) if sending => (Own(words::SENDING).into(), ""),
+            (Step::Review, Account::None) if sending => (words::SENDING.into(), ""),
             (Step::Review, Account::None) => (Says::report("feedback.send"), "paper-plane-tilt"),
         };
         let icon = if icon.is_empty() {

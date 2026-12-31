@@ -38,8 +38,9 @@ never with the text of a résumé. It is not released yet: there is no signed bu
 - Guided tours of the library, the templates, and the editor.
 - The seven languages of the web app, for the interface and for each résumé on its own. The first
   start takes the first language of Windows that the app has. The words come from
-  `packages/i18n/messages` at build time. Texts that only this app has are in English, such as the
-  answers after a feedback report was sent.
+  `packages/i18n/messages` at build time. Texts that only this app has are in
+  `src/copy` and `src/feedback/words.rs` in all seven languages (`Word::Ours`), and
+  `--smoke-test=own-words` draws them. The reason of a system error stays as the system gives it.
 
 ## Build and run
 
