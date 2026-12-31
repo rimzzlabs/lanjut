@@ -25,7 +25,7 @@ export function TourCard(props: CardComponentProps) {
       role="dialog"
       aria-labelledby={titleId}
       aria-describedby={contentId}
-      className="w-80 rounded-2xl border bg-popover p-4 text-popover-foreground shadow-lg"
+      className="w-84 rounded-2xl border bg-popover p-4 text-popover-foreground shadow-lg"
     >
       <h2 id={titleId} className="text-sm font-semibold tracking-tight">
         {props.step.title}
@@ -35,8 +35,8 @@ export function TourCard(props: CardComponentProps) {
       </div>
 
       {props.step.showControls && (
-        <div className="flex items-center gap-2 pt-4">
-          <span className="text-xs tabular-nums text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 pt-4">
+          <span className="text-xs whitespace-nowrap tabular-nums text-muted-foreground">
             {props.currentStep + 1} / {props.totalSteps}
           </span>
 
