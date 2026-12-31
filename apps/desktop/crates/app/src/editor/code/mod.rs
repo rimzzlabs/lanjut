@@ -229,6 +229,12 @@ impl Code {
     pub const fn is_read(&self) -> bool {
         self.reading.is_none()
     }
+
+    /// The field, for the tests of the menu bar.
+    #[cfg(all(test, target_os = "macos"))]
+    pub fn input(&self) -> Option<Entity<TextareaState>> {
+        self.field.as_ref().map(|field| field.state.clone())
+    }
 }
 
 fn paint(state: &mut TextareaState, format: CodeFormat, cx: &mut Context<TextareaState>) {
