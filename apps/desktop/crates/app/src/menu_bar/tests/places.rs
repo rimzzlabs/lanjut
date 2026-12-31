@@ -103,6 +103,31 @@ fn full_screen_changes_the_name_of_its_item(cx: &mut TestAppContext) {
     }
 }
 
+#[gpui::test]
+fn close_tab_does_nothing_behind_the_feedback_form(cx: &mut TestAppContext) {
+    let (desk, cx) = desk(cx);
+    let is_open = |cx: &mut VisualTestContext| {
+        desk.workspace
+            .read_with(cx, |this, _| this.feedback_sheet.open)
+    };
+    desk.workspace
+        .update_in(cx, |this, window, cx| this.show_feedback(window, cx));
+    cx.run_until_parked();
+    assert!(is_open(cx));
+    cx.simulate_keystrokes("cmd-w");
+    cx.dispatch_action(CloseTab);
+    assert!(is_open(cx));
+    assert!(desk.page(cx) == Page::Editor);
+    assert_eq!(windows(cx), 1);
+
+    desk.workspace
+        .update_in(cx, |this, window, cx| this.close_feedback(window, cx));
+    cx.run_until_parked();
+    cx.simulate_keystrokes("cmd-w");
+    assert!(desk.page(cx) == Page::Library);
+    assert_eq!(windows(cx), 1);
+}
+
 /// The language is one value for the whole program, and other tests read it.
 /// So this test starts itself again, alone in a program of its own.
 #[gpui::test]

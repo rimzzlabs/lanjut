@@ -165,7 +165,8 @@ impl Workspace {
     /// Closes the tab on screen, or the window when none shows. What covers
     /// the page has the keyboard, so the tab behind it stays.
     fn close_front(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.sheet.is_some() || self.tours.shown().is_some() {
+        let covered = self.sheet.is_some() || self.feedback_sheet.open;
+        if covered || self.tours.shown().is_some() {
             return;
         }
         let shown = self.shown(cx).filter(|_| self.page == Page::Editor);
