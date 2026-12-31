@@ -75,6 +75,13 @@ character.
 Code shows in Geist Mono, as on the web, because a Mac has no Cascadia Mono. The app already carries the font for
 the templates. `mac/code_font.rs` loads it before the first window.
 
+## The clipboard
+
+GPUI reads and writes the plain text and the document of the app itself. `mac/clipboard.rs` reads the
+`public.html` of other programs, so a paste keeps bold, italic, lists, and links. HTML over 4 MiB, or in an
+encoding other than UTF-8 and marked UTF-16, comes in as plain text. `add_clipboard_html` puts HTML beside the
+text that GPUI wrote and clears nothing. The tests use a clipboard of their own, never the one of the person.
+
 ## What does not work yet
 
 - GPUI 0.3.0 can leave its tasks, the autosave too, without a turn while the window draws
@@ -83,7 +90,7 @@ the templates. `mac/code_font.rs` loads it before the first window.
 - The UI size is not offered: GPUI cannot change the scale of a window on macOS. A saved size stays in the
   settings. `CAN_RESIZE` in `scale/native_mac.rs` turns the setting, its keys, and Cmd with the wheel on again.
 - The animation setting "System" does not read "Reduce motion" of macOS.
-- Text from another program comes in without its bold, italic, lists, and links.
+- A program that copies only RTF, and no HTML, gives its words without the format.
 - `--smoke-test` and `--measure` stop with an error.
 
 The macOS code is in `mac.rs`, `mac/`, `menu_bar.rs`, `menu_bar/`, `editor/last_save.rs`, `rich/menu_bar.rs`, `keys.rs`, `scale/native_mac.rs`, and

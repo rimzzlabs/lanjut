@@ -7,10 +7,13 @@ use std::path::PathBuf;
 use gpui::{App, Hsla, Window};
 use gpui_component::Root;
 
+mod clipboard;
 mod code_font;
+mod objc;
 mod turns;
 mod window_menu;
 
+pub use clipboard::clipboard_html;
 pub use code_font::load as load_code_font;
 pub use turns::keep as keep_turns;
 pub use window_menu::{know as know_window_menu, own_full_screen, repeats_key};
@@ -51,10 +54,10 @@ pub fn windows_moves() -> bool {
     true
 }
 
-/// Not read from macOS yet, so text of another program comes in without its
-/// format.
-pub fn clipboard_html() -> Option<String> {
-    None
+/// Adds HTML to the text that GPUI just wrote, for other programs.
+#[allow(dead_code, reason = "`rich/clipboard.rs` calls it after the next join")]
+pub fn add_clipboard_html(html: &str) {
+    clipboard::add_html(html);
 }
 
 /// macOS has no cloak, and `placement::number` gives no number here.

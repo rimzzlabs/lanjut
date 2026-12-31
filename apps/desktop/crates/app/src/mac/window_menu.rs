@@ -3,38 +3,15 @@
 //! learns here that the app has a full screen item of its own, and says whether
 //! the key of that item repeats.
 
-use std::ffi::{CStr, c_char, c_void};
 use std::ptr;
 
-type Object = *mut c_void;
+use super::objc::{Object, Pair, Set, class, get, objc_msgSend, sel_registerName, text};
 
 #[allow(unsafe_code)]
 #[link(name = "AppKit", kind = "framework")]
 unsafe extern "C" {
     /// The running app, and nothing in a test. A call to nothing gives nothing.
     static NSApp: Object;
-}
-
-#[allow(unsafe_code)]
-#[link(name = "objc")]
-unsafe extern "C" {
-    fn sel_registerName(name: *const c_char) -> *const c_void;
-    fn objc_getClass(name: *const c_char) -> Object;
-    fn objc_msgSend();
-}
-
-type Get = unsafe extern "C" fn(Object, *const c_void) -> Object;
-type Set = unsafe extern "C" fn(Object, *const c_void, Object);
-type Text = unsafe extern "C" fn(Object, *const c_void, *const c_char) -> Object;
-type Pair = unsafe extern "C" fn(Object, *const c_void, Object, Object) -> Object;
-
-#[allow(unsafe_code)]
-fn get(from: Object, name: &CStr) -> Object {
-    // SAFETY: each name here takes nothing and gives an object that lives on.
-    unsafe {
-        let call = std::mem::transmute::<unsafe extern "C" fn(), Get>(objc_msgSend);
-        call(from, sel_registerName(name.as_ptr()))
-    }
 }
 
 /// The last menu of the bar. Call it after each change of the menus.
@@ -63,23 +40,20 @@ pub fn own_full_screen() {
     // SAFETY: Foundation has these classes, each call has the types of its
     // method, and the settings hold on to what they get.
     unsafe {
-        let class = |name: &CStr| objc_getClass(name.as_ptr());
-        let name = |name: &CStr| sel_registerName(name.as_ptr());
-        let text = std::mem::transmute::<unsafe extern "C" fn(), Text>(objc_msgSend);
         let pair = std::mem::transmute::<unsafe extern "C" fn(), Pair>(objc_msgSend);
         let set = std::mem::transmute::<unsafe extern "C" fn(), Set>(objc_msgSend);
-        let text = |value: &CStr| {
-            let make = name(c"stringWithUTF8String:");
-            text(class(c"NSString"), make, value.as_ptr())
-        };
         let usual = pair(
             class(c"NSDictionary"),
-            name(c"dictionaryWithObject:forKey:"),
+            sel_registerName(c"dictionaryWithObject:forKey:".as_ptr()),
             text(c"NO"),
             text(c"NSFullScreenMenuItemEverywhere"),
         );
         let settings = get(class(c"NSUserDefaults"), c"standardUserDefaults");
-        set(settings, name(c"registerDefaults:"), usual);
+        set(
+            settings,
+            sel_registerName(c"registerDefaults:".as_ptr()),
+            usual,
+        );
     }
 }
 
