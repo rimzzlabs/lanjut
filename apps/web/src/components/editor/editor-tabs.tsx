@@ -69,12 +69,14 @@ export function EditorTabs(props: EditorTabsProps) {
     // left under the tabs and the import notice, whatever the window or the
     // sheet leave it. A panel taller than the window gets scrolled into view by
     // the tour, which drags the tabs out of sight. The tabs are the first row,
-    // so they line up with the résumé tabs with and without the notice.
+    // so they line up with the résumé tabs with and without the notice. The
+    // column never grows with its content, so a wide row cannot push the tabs
+    // out of the panel.
     <Tabs
       value={activeTab}
       onValueChange={onTabChange}
       className={cn(
-        "grid h-full grid-rows-[auto_auto_minmax(0,1fr)] gap-0",
+        "grid h-full grid-cols-1 grid-rows-[auto_auto_minmax(0,1fr)] gap-0",
         props.className,
       )}
     >
