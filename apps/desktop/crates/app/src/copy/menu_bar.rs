@@ -1,8 +1,7 @@
-//! The names in the menu bar of macOS. The web app has a few of these words.
-//! The others are the ones that macOS itself shows in each language.
+//! The names in the menu bar of macOS. They are the ones that macOS itself
+//! shows in each language, so a few differ from the words inside the app.
 
-use crate::copy::language;
-use crate::word::Word::{self, Key, Ours, Own};
+use crate::word::Word::{self, Ours};
 
 pub const SERVICES: Word = Ours([
     "Services",
@@ -119,25 +118,60 @@ pub const NOT_FULL: Word = Ours([
     "退出全屏幕",
 ]);
 
-pub const SAVE: Word = Key("forms.common.save");
-pub const EDIT: Word = Key("editor.chrome.edit");
-pub const UNDO: Word = Key("editor.chrome.undo");
-pub const REDO: Word = Key("editor.chrome.redo");
-pub const COPY: Word = Key("editor.leftovers.copy");
-
-/// Apple writes each word of an English name with a capital.
-fn named(english: &'static str, word: Word) -> Word {
-    if language() == "en" {
-        Own(english)
-    } else {
-        word
-    }
-}
-
-pub fn close_tab() -> Word {
-    named("Close Tab", Key("editor.leave.close.leave"))
-}
-
-pub fn select_all() -> Word {
-    named("Select All", Key("profile.export.all"))
-}
+pub const SAVE: Word = Ours([
+    "Save",
+    "Simpan",
+    "Enregistrer",
+    "Guardar",
+    "Sichern",
+    "Salvar",
+    "存储",
+]);
+pub const CLOSE_TAB: Word = Ours([
+    "Close Tab",
+    "Tutup Tab",
+    "Fermer l’onglet",
+    "Cerrar pestaña",
+    "Tab schließen",
+    "Fechar Aba",
+    "关闭标签页",
+]);
+pub const EDIT: Word = Ours([
+    "Edit",
+    "Edit",
+    "Édition",
+    "Edición",
+    "Bearbeiten",
+    "Editar",
+    "编辑",
+]);
+pub const UNDO: Word = Ours([
+    "Undo",
+    "Urung",
+    "Annuler",
+    "Deshacer",
+    "Widerrufen",
+    "Desfazer",
+    "撤销",
+]);
+pub const REDO: Word = Ours([
+    "Redo",
+    "Ulang",
+    "Rétablir",
+    "Rehacer",
+    "Wiederholen",
+    "Refazer",
+    "重做",
+]);
+pub const COPY: Word = Ours([
+    "Copy", "Salin", "Copier", "Copiar", "Kopieren", "Copiar", "拷贝",
+]);
+pub const SELECT_ALL: Word = Ours([
+    "Select All",
+    "Pilih Semua",
+    "Tout sélectionner",
+    "Seleccionar todo",
+    "Alles auswählen",
+    "Selecionar Tudo",
+    "全选",
+]);

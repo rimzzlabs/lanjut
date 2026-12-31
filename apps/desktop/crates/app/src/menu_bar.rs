@@ -88,7 +88,7 @@ pub fn show(is_full: bool, cx: &App) {
         Menu::new(text::FILE).items([
             MenuItem::action(text::SAVE, Save),
             MenuItem::separator(),
-            MenuItem::action(text::close_tab(), CloseTab),
+            MenuItem::action(text::CLOSE_TAB, CloseTab),
             MenuItem::action(text::CLOSE_WINDOW, CloseWindow),
         ]),
         Menu::new(text::EDIT).items([
@@ -98,7 +98,7 @@ pub fn show(is_full: bool, cx: &App) {
             MenuItem::os_action(text::CUT, input::Cut, OsAction::Cut),
             MenuItem::os_action(text::COPY, input::Copy, OsAction::Copy),
             MenuItem::os_action(text::PASTE, input::Paste, OsAction::Paste),
-            MenuItem::os_action(text::select_all(), input::SelectAll, OsAction::SelectAll),
+            MenuItem::os_action(text::SELECT_ALL, input::SelectAll, OsAction::SelectAll),
         ]),
         Menu::new(text::WINDOW).items([
             MenuItem::action(text::MINIMIZE, Minimize),

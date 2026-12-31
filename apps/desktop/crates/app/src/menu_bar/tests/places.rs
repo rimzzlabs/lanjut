@@ -155,11 +155,41 @@ fn the_menus_follow_the_language(cx: &mut TestAppContext) {
         cx.run_until_parked();
         names(cx)
     };
-    let changed = pick("id", cx);
-    assert_eq!(changed.len(), english.len());
-    for (item, name) in [("Undo", "Urungkan"), ("Redo", "Ulangi")] {
-        let at = english.iter().position(|name| name == item).unwrap();
-        assert_eq!(changed[at], name);
+    // The words inside the app differ from these: "Speichern", "Fechar aba".
+    let apple = [
+        (
+            "id",
+            ["Simpan", "Tutup Tab", "Urung", "Ulang", "Pilih Semua"],
+        ),
+        (
+            "de",
+            [
+                "Sichern",
+                "Tab schließen",
+                "Widerrufen",
+                "Wiederholen",
+                "Alles auswählen",
+            ],
+        ),
+        (
+            "pt",
+            [
+                "Salvar",
+                "Fechar Aba",
+                "Desfazer",
+                "Refazer",
+                "Selecionar Tudo",
+            ],
+        ),
+        ("zh", ["存储", "关闭标签页", "撤销", "重做", "全选"]),
+    ];
+    for (id, words) in apple {
+        let now = pick(id, cx);
+        let items = ["Save", "Close Tab", "Undo", "Redo", "Select All"];
+        for (item, word) in items.iter().zip(words) {
+            let at = english.iter().position(|name| name == item).unwrap();
+            assert_eq!(now[at], word, "{id}");
+        }
     }
     // Only these read the same as in English, and no other name can.
     let same: [(&str, &[&str]); 6] = [
