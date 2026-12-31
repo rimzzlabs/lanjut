@@ -104,7 +104,7 @@ true: change the row in the commit that changes the behavior.
 | Title and language of an imported résumé                      | same       |                                                                                                                                                                                                                  |
 | Lists follow another window                                   | same       | The app looks at the disk every 200 ms. A rename from a frozen window shows at once in the window that edits, without a question if nothing waits there.                                                         |
 | Styling: font, spacing, colors, labels, photo                 | same       | A photo of a phone turns as its file says.                                                                                                                                                                       |
-| Styling: the document language beside a long label            | different  | The codes get narrower, so the word stays whole. In German the web's row runs out of the panel and cuts its right edge.                                                                                          |
+| Styling: the document language beside a long label            | same       | The word stays whole, and the codes get narrower, from 36 to 24 px. The web has this rule since #331.                                                                                                            |
 
 ## Templates
 
