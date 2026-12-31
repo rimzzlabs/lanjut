@@ -99,6 +99,8 @@ pub struct Says {
     pub full: SharedString,
     pub shown: SharedString,
     english: Vec<SharedString>,
+    /// What this one button can be wider than the limit of the others.
+    more: f32,
 }
 
 impl Says {
@@ -114,6 +116,7 @@ impl Says {
             full: full.into(),
             shown: shown.into(),
             english: vec![web(LANGUAGES[0], key, values).into()],
+            more: 0.0,
         }
     }
 
@@ -136,12 +139,18 @@ impl Says {
         self
     }
 
+    /// The button can be this much wider than the limit of the others.
+    pub const fn wider(mut self, more: f32) -> Self {
+        self.more = more;
+        self
+    }
+
     /// The most room of the text in a button with this much beside it, and
     /// whether the text needs more.
     pub fn room(&self, beside: f32, size: f32, window: &Window) -> (f32, bool) {
         let width = |text: &SharedString| width(text, size, window);
         let english = self.english.iter().map(width).fold(0.0, f32::max);
-        let room = widest(english + beside) - beside;
+        let room = widest(english + beside) + self.more - beside;
         (room, width(&self.shown) > room)
     }
 }
@@ -154,11 +163,13 @@ impl From<Word> for Says {
                 full: word.text().into(),
                 shown: word.text().into(),
                 english: vec![words[0].into()],
+                more: 0.0,
             },
             Word::Own(text) => Self {
                 full: text.into(),
                 shown: text.into(),
                 english: vec![text.into()],
+                more: 0.0,
             },
         }
     }
