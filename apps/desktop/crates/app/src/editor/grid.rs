@@ -70,13 +70,8 @@ impl Editor {
         };
         let editor = cx.entity();
         let (section, id) = (place.section.to_owned(), entry.id.clone());
-        let button = ui::select(
-            SharedString::from(format!("level-{id}")),
-            text::PROFICIENCY,
-            shown,
-            cx,
-        )
-        .w_full();
+        let ground = ui::ground::raised(SharedString::from(format!("level-{id}")), cx);
+        let button = ui::ground::select_on(ground, text::PROFICIENCY, shown, cx).w_full();
         let menu = SharedString::from(format!("levels-{id}"));
         let menu = Menu::new(menu, button, move |_| {
             let choices = levels.iter().map(|level| {

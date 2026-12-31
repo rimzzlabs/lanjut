@@ -521,10 +521,17 @@ impl Editor {
             .track_scroll(&self.tabs.scroll)
             .children(tabs)
             .child(places.top());
+        // The tour shows the tabs alone, and a mark in the list would scroll.
+        let mark = div().absolute().left_0().right_0().bottom_0().h(px(36.0));
+        let list = h_flex()
+            .relative()
+            .min_w_0()
+            .h_full()
+            .child(list)
+            .child(mark.child(tours::mark(Spot::Tabs)));
         h_flex()
             .w_full()
             .relative()
-            .child(tours::mark(Spot::Tabs))
             .child(ends.frame(false))
             .h(px(40.0))
             .flex_none()

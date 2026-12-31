@@ -147,7 +147,7 @@ impl Smoke {
     /// The x, Cancel, and a click beside the sheet.
     async fn ways_out(&self, cx: &mut AsyncApp) -> Check {
         for (way, x, y) in [
-            ("The x", 1408.0, 60.0),
+            ("The x", 1376.0, 60.0),
             ("Cancel", 858.0, 886.0),
             ("A click beside it", 500.0, 400.0),
         ] {

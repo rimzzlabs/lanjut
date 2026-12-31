@@ -14,12 +14,15 @@ use crate::moving::Moving;
 /// The card.
 pub const WIDTH: f32 = 320.0;
 /// The room between the hole and the card, which the arrow fills.
-const GAP: f32 = 12.0;
+const GAP: f32 = 19.0;
+/// How far a card in a corner stands inside the edge of the hole.
+const INSET: f32 = 6.0;
 /// What the card keeps from the edge of the window.
-const MARGIN: f32 = 16.0;
+const MARGIN: f32 = 8.0;
 pub const RADIUS: f32 = 16.0;
-/// What the arrow keeps from the corners of the card.
-const CORNER: f32 = 24.0;
+/// Where the arrow is on a card in a corner, and what it always keeps from the
+/// ends of a side.
+const CORNER: f32 = 22.0;
 /// So many frames a new page may need to say where its parts are.
 const PATIENCE: u8 = 20;
 
@@ -28,7 +31,8 @@ pub struct Goal {
     pub tour: Tour,
     pub index: usize,
     pub step: Step,
-    /// Where the part is that the step is about, if it is on screen.
+    /// Where the part is that the step is about, if it is on screen. It can
+    /// reach out of the window, and the card stands beside the whole of it.
     pub hole: Option<Bounds<Pixels>>,
 }
 
@@ -116,31 +120,38 @@ fn card_at(
     let middle = ((left + right - WIDTH) / 2.0, (top + bottom - height) / 2.0);
     let (above, below) = (top - GAP - height, bottom + GAP);
     let (x, y) = match side {
+        Side::Middle => middle,
         Side::Left => (left - GAP - WIDTH, middle.1),
         Side::Right => (right + GAP, middle.1),
         Side::Top => (middle.0, above),
-        Side::TopRight => (right - WIDTH, above),
+        Side::TopRight => (right - INSET - WIDTH, above),
         Side::Bottom => (middle.0, below),
-        Side::BottomLeft => (left, below),
-        Side::BottomRight => (right - WIDTH, below),
+        Side::BottomLeft => (left + INSET, below),
+        Side::BottomRight => (right - INSET - WIDTH, below),
     };
     let inside = |at: f32, length: f32, room: f32| at.min(room - MARGIN - length).max(MARGIN);
     [inside(x, WIDTH, width), inside(y, height, room)]
 }
 
-/// Where the arrow leaves the card, and its direction. It points at the middle
-/// of the hole, as far as the side of the card reaches.
+/// Where the arrow leaves the card, and its direction. It is at the middle of
+/// the hole, or near the corner that the card shares with it. A card that the
+/// window pushes aside leaves the arrow where it was, as far as it reaches.
 fn arrow_at(hole: Bounds<Pixels>, side: Side, card: [f32; 2], height: f32) -> [f32; 4] {
-    let along = |at: Pixels, card: f32, length: f32| {
-        (f32::from(at) - card).clamp(CORNER, (length - CORNER).max(CORNER))
+    let [left, _, right, _] = sides_of(hole);
+    let x = match side {
+        Side::BottomLeft => left + INSET + CORNER,
+        Side::TopRight | Side::BottomRight => right - INSET - CORNER,
+        _ => hole.center().x.into(),
     };
-    let x = along(hole.center().x, card[0], WIDTH);
-    let y = along(hole.center().y, card[1], height);
+    let along =
+        |at: f32, card: f32, length: f32| (at - card).clamp(CORNER, (length - CORNER).max(CORNER));
+    let x = along(x, card[0], WIDTH);
+    let y = along(hole.center().y.into(), card[1], height);
     match side {
         Side::Left => [WIDTH, y, 1.0, 0.0],
         Side::Right => [0.0, y, -1.0, 0.0],
         Side::Top | Side::TopRight => [x, height, 0.0, 1.0],
-        Side::Bottom | Side::BottomLeft | Side::BottomRight => [x, 0.0, 0.0, -1.0],
+        Side::Middle | Side::Bottom | Side::BottomLeft | Side::BottomRight => [x, 0.0, 0.0, -1.0],
     }
 }
 
@@ -211,7 +222,8 @@ impl Light {
         let hole = goal
             .hole
             .unwrap_or(Bounds::new(middle, size(px(0.0), px(0.0))));
-        aim(&mut self.sides, sides_of(hole), at_once);
+        let whole = Bounds::new(Point::default(), self.window);
+        aim(&mut self.sides, sides_of(hole.intersect(&whole)), at_once);
         self.aimed = true;
         self.radius.to(RADIUS);
         let Some(height) = self.measured.get() else {
@@ -226,7 +238,9 @@ impl Light {
             self.height.finish();
         }
         let area = Bounds::new(point(px(card[0]), px(card[1])), size(px(WIDTH), px(height)));
-        let points = goal.hole.filter(|hole| !hole.intersects(&area));
+        let points = goal
+            .hole
+            .filter(|hole| goal.step.side != Side::Middle && !hole.intersects(&area));
         self.arrow_shown
             .to(if points.is_some() { 1.0 } else { 0.0 });
         if let Some(hole) = points {
@@ -387,13 +401,18 @@ mod tests {
     fn the_card_stays_in_the_window_and_the_arrow_points_at_the_part() {
         let at = hole(1330.0, 850.0);
         let card = card_at(Some(at), Side::BottomRight, 150.0, WINDOW);
-        assert_eq!(card, [1104.0, 734.0]);
-        let [x, y, to_x, to_y] = arrow_at(
-            hole(1300.0, 100.0),
-            Side::BottomRight,
-            [1080.0, 152.0],
-            150.0,
-        );
-        assert_eq!((x, y, to_x, to_y), (270.0, 0.0, 0.0, -1.0));
+        assert_eq!(card, [1104.0, 742.0]);
+        let at = hole(1000.0, 100.0);
+        let card = card_at(Some(at), Side::BottomRight, 150.0, WINDOW);
+        assert_eq!(card, [774.0, 159.0]);
+        let arrow = arrow_at(at, Side::BottomRight, card, 150.0);
+        assert_eq!(arrow, [298.0, 0.0, 0.0, -1.0]);
+        // At the edge the card gives way, and the arrow stays at the part.
+        let at = hole(1340.0, 100.0);
+        let card = card_at(Some(at), Side::Bottom, 150.0, WINDOW);
+        assert_eq!(card, [1112.0, 159.0]);
+        assert_eq!(arrow_at(at, Side::Bottom, card, 150.0)[0], 278.0);
+        let card = card_at(Some(at), Side::Middle, 20.0, WINDOW);
+        assert_eq!(card[1], 110.0);
     }
 }

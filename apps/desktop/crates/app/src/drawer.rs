@@ -13,6 +13,7 @@ use gpui::{
 use gpui_component::{ActiveTheme as _, FocusTrapElement as _, h_flex, v_flex};
 
 use crate::slide::{Slide, ghost};
+use crate::titlebar::STRIP;
 use crate::word::Word::Key;
 use crate::{motion, theme, ui};
 
@@ -21,7 +22,7 @@ pub const LG: f32 = 1024.0;
 /// `xl` of the web app.
 pub const XL: f32 = 1280.0;
 /// What stays free over a drawer.
-const ABOVE: f32 = crate::titlebar::STRIP + crate::shell::BAR + 4.0;
+const ABOVE: f32 = STRIP + crate::shell::BAR + 4.0;
 
 pub fn is_below(edge: f32, window: &Window) -> bool {
     f32::from(window.viewport_size().width) < edge
@@ -108,6 +109,14 @@ impl Layer {
 
 pub fn backdrop(cx: &App) -> gpui::Hsla {
     gpui::black().opacity(if theme::extra(cx).dark { 0.4 } else { 0.12 })
+}
+
+/// How far the close button of a sheet stands from the right. Under the strip
+/// with the buttons of the window it stands beside the column of their x, so
+/// that a click for one never meets the other. With no strip it keeps the
+/// corner that the web gives it.
+pub const fn aside(corner: f32) -> f32 {
+    if STRIP > 0.0 { 48.0 } else { corner }
 }
 
 /// The button with an x in the corner.

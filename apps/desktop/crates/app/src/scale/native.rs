@@ -101,6 +101,11 @@ pub fn factor() -> f32 {
     state().dpi as f32 / state().of_windows as f32
 }
 
+/// The pixels that the window draws for each point.
+pub fn pixels() -> f32 {
+    state().dpi as f32 / PLAIN as f32
+}
+
 /// Whether the window draws with the size that it should have.
 pub fn is_settled() -> bool {
     let state = state();

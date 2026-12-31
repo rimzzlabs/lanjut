@@ -2,11 +2,11 @@
 //! step is about, and the card beside it.
 
 use gpui::{
-    AnyElement, Bounds, Context, InteractiveElement as _, IntoElement, KeyDownEvent,
-    ParentElement as _, PathBuilder, Pixels, Point, StatefulInteractiveElement as _, Styled as _,
-    Window, canvas, div, point, prelude::FluentBuilder as _, px,
+    AnyElement, Bounds, Context, FontWeight, InteractiveElement as _, IntoElement, KeyDownEvent,
+    ParentElement as _, PathBuilder, Pixels, StatefulInteractiveElement as _, Styled as _, Window,
+    canvas, div, point, prelude::FluentBuilder as _, px,
 };
-use gpui_component::{FocusTrapElement as _, h_flex, v_flex};
+use gpui_component::{ActiveTheme as _, FocusTrapElement as _, h_flex, v_flex};
 
 use super::light::{Goal, Look as LightLook, WIDTH};
 use super::marks::Marks;
@@ -21,6 +21,9 @@ use crate::workspace::Workspace;
 const PADDING: f32 = 12.0;
 /// The arrow: how far it comes out of the card, and half of its foot.
 const ARROW: (f32, f32) = (11.0, 12.0);
+/// `rounded-2xl` of the web, with the border on the inside.
+const CORNERS: f32 = 28.8;
+const BORDER: f32 = 1.0;
 /// The window without the hole.
 fn shade(hole: Bounds<Pixels>, radius: f32, color: gpui::Hsla) -> impl IntoElement {
     canvas(
@@ -61,7 +64,7 @@ fn shade(hole: Bounds<Pixels>, radius: f32, color: gpui::Hsla) -> impl IntoEleme
     .size_full()
 }
 
-/// The arrow of the card, under it.
+/// The arrow of the card.
 fn arrow(look: &LightLook, color: gpui::Hsla) -> impl IntoElement + use<> {
     let (from, (x, y)) = (look.card + look.arrow, look.arrow_to);
     canvas(
@@ -98,9 +101,8 @@ impl Workspace {
     ) -> Option<AnyElement> {
         let size = window.viewport_size();
         let goal = self.tours.step().map(|(tour, index, step)| {
-            let whole = Bounds::new(Point::default(), size);
             let hole = step.spot.and_then(|spot| Marks::place(spot, cx));
-            let hole = hole.map(|place| place.dilate(px(PADDING)).intersect(&whole));
+            let hole = hole.map(|place| place.dilate(px(PADDING)));
             Goal {
                 tour,
                 index,
@@ -129,12 +131,12 @@ impl Workspace {
         let measured = self.tours.light.measured.clone();
         let content = div()
             .relative()
-            .w(px(WIDTH))
+            .w(px(WIDTH - 2.0 * BORDER))
             .p(px(16.0))
             .child(
                 canvas(
                     move |bounds, window, cx| {
-                        let height = f32::from(bounds.size.height);
+                        let height = f32::from(bounds.size.height) + 2.0 * BORDER;
                         if measured.replace(Some(height)) != Some(height) {
                             window.defer(cx, |window, _| window.refresh());
                         }
@@ -150,19 +152,26 @@ impl Workspace {
                 v_flex()
                     .opacity(words)
                     .gap(px(6.0))
-                    .child(ui::label(words::title(tour, step.id)))
+                    .child(
+                        ui::label(words::title(tour, step.id))
+                            .line_height(px(20.0))
+                            .min_h(px(20.0))
+                            .font_weight(FontWeight::SEMIBOLD),
+                    )
                     .child(ui::muted(words::content(tour, step.id), 14.0, cx).whitespace_normal()),
             )
             .child(
                 h_flex()
                     .pt(px(16.0))
                     .gap(px(6.0))
-                    .child(div().opacity(words).child(ui::muted(
-                        format!("{} / {}", index + 1, tour.steps().len()),
-                        12.0,
-                        cx,
-                    )))
-                    .child(div().flex_1())
+                    // Long words on the buttons leave it no room for one line.
+                    .child(
+                        ui::muted(format!("{} / {}", index + 1, tour.steps().len()), 12.0, cx)
+                            .opacity(words)
+                            .flex_1()
+                            .min_w_0()
+                            .whitespace_normal(),
+                    )
                     .when(!last, |this| {
                         this.child(
                             ui::small(ui::plain(
@@ -207,7 +216,16 @@ impl Workspace {
                     ),
             );
         // Its height follows the words, which lie in it as they are.
-        let card = ui::popover(cx)
+        let card = div()
+            .bg(theme::card(cx))
+            .border_1()
+            .border_color(cx.theme().border)
+            .rounded(px(CORNERS))
+            .overflow_hidden()
+            .shadow(vec![
+                ui::shadow(10.0, 15.0, -3.0, 0.1),
+                ui::shadow(4.0, 6.0, -4.0, 0.1),
+            ])
             .id("tour-card")
             .role(gpui::Role::Dialog)
             .aria_label(words::title(tour, step.id))
@@ -224,11 +242,12 @@ impl Workspace {
             .left_0()
             .size_full()
             .opacity(look.card_shown * if still { words } else { 1.0 })
+            .child(card)
+            // Over the border, so the two are one shape.
             .when(look.arrow_shown > 0.0, |this| {
                 let color = theme::card(cx).opacity(look.arrow_shown);
                 this.child(arrow(&look, color))
-            })
-            .child(card);
+            });
         let whole = div().absolute().top_0().left_0().size_full();
         let shade = shade(look.hole, look.radius, color);
         if !shows {

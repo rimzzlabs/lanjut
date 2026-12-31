@@ -84,19 +84,7 @@ impl Editor {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let (editor, id, chosen) = (cx.entity(), link.id.clone(), link.platform);
-        // On the gray of an open section the light border needs a white ground.
-        let colors = crate::theme::extra(cx);
-        let look = if colors.dark {
-            Look::Ghost
-        } else {
-            Look::Outline
-        };
-        let button = ui::button(SharedString::from(format!("platform-{id}")), look, cx)
-            .when(colors.dark, |this| {
-                this.border_1()
-                    .border_color(colors.outline_border)
-                    .bg(colors.field)
-            })
+        let button = ui::ground::raised(SharedString::from(format!("platform-{id}")), cx)
             .w(px(58.0))
             .flex_none()
             .accessibility_label(format!("{}: {}", text::PLATFORM, name_of(chosen)))

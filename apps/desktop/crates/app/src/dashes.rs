@@ -15,6 +15,9 @@ pub fn dashes(radius: f32, width: f32, color: Hsla) -> impl IntoElement {
     canvas(
         |_, _, _| {},
         move |bounds, (), window, _| {
+            // Whole pixels, or one side gets one and the other two.
+            let pixel = 1.0 / window.scale_factor();
+            let width = f32::from(window.pixel_snap(px(width))).max(pixel);
             sides(bounds, radius, width, color, window);
             corners(bounds, radius, width, color, window);
         },

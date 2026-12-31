@@ -20,6 +20,18 @@ use crate::workspace::Workspace;
 use crate::{toast, ui};
 pub use native::{CAN_RESIZE, choice, choose, factor, is_settled, of_first_screen, percent};
 
+/// How far a ring reaches out of its box, for one that looks like a line of
+/// `points`. GPUI moves the edge of a shadow out to the next whole pixel, so a
+/// ring of 1.25 pixels would get two. Half a pixel less gives a whole number of
+/// them, rounded as GPUI rounds a border.
+pub fn ring(points: f32) -> f32 {
+    ring_at(points, native::pixels())
+}
+
+fn ring_at(points: f32, pixels: f32) -> f32 {
+    ((points * pixels - 0.5).ceil().max(1.0) - 0.5) / pixels
+}
+
 pub const SETTING: &str = "uiSize";
 /// The sizes that the menu and the keys give, in percent.
 pub const STEPS: [u32; 8] = [80, 90, 100, 110, 125, 150, 175, 200];
@@ -278,6 +290,28 @@ mod tests {
         assert_eq!(on(3840.0, 2160.0, 1.25), 125);
         assert_eq!(on(3840.0, 2160.0, 1.5), 100);
         assert_eq!(on(3840.0, 2160.0, 2.0), 100);
+    }
+
+    #[test]
+    fn a_ring_takes_whole_pixels_at_each_scale() {
+        for (points, pixels, wanted) in [
+            (1.0, 1.0, 1.0),
+            (1.0, 0.8, 1.0),
+            (1.0, 1.25, 1.0),
+            (1.0, 1.28, 1.0),
+            (1.0, 1.5, 1.0),
+            (1.0, 1.75, 2.0),
+            (1.0, 2.0, 2.0),
+            (3.0, 1.0, 3.0),
+            (3.0, 1.25, 4.0),
+            (3.0, 1.5, 4.0),
+        ] {
+            // The box is on whole pixels, and GPUI rounds its shadow out.
+            for side in [0.0_f32, 37.0, 1919.0] {
+                let out = (side / pixels + ring_at(points, pixels)) * pixels;
+                assert_eq!(out.ceil() - side, wanted, "{points} at {pixels}");
+            }
+        }
     }
 
     #[test]

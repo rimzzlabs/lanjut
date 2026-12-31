@@ -147,7 +147,7 @@ impl Workspace {
                 div()
                     .absolute()
                     .top(px(16.0))
-                    .right(px(16.0))
+                    .right(px(drawer::aside(16.0)))
                     .child(drawer::close_button(&close, cx)),
             )
         });
