@@ -311,6 +311,10 @@ impl Smoke {
                 row.language, row.id, row.width, row.english
             );
             println!("{line}");
+            let key = row.id.strip_prefix("dialogs: ");
+            if key.is_some_and(bar::is_whole) {
+                continue;
+            }
             if row.width > limit + ROUND {
                 wide.push(line);
             }
@@ -323,7 +327,11 @@ impl Smoke {
     /// a native speaker.
     fn whole_words(&self, cx: &mut AsyncApp) -> Check {
         let board = WORDS.iter().map(|&(key, icon)| {
-            let beside = if icon.is_empty() { 20.0 } else { 40.0 };
+            let beside = if icon.is_empty() {
+                bar::PLAIN
+            } else {
+                bar::LABELED
+            };
             (key, beside, 14.0)
         });
         let others = [
