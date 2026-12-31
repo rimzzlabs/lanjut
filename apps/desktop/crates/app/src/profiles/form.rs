@@ -21,6 +21,7 @@ use crate::avatar;
 use crate::bar;
 use crate::copy::editor::personal;
 use crate::copy::{conflict, profiles as text};
+use crate::drawer::{LG, is_below};
 use crate::edit_lock::{self, Hold};
 use crate::editor::{Editor, EditorEvent};
 use crate::library::LibraryView;
@@ -401,14 +402,15 @@ impl Render for ProfileForm {
             Mode::Active => (text::PROFILE, text::PROFILE_HINT),
             Mode::New => (text::NEW, text::NEW_HINT),
         };
+        let low = is_below(LG, window);
         let form = div()
             .id("profile-form")
             .size_full()
             .overflow_y_scroll()
             .child(
                 v_flex()
-                    .px(px(47.5))
-                    .pt(px(48.0))
+                    .px(px(if low { 16.0 } else { 47.5 }))
+                    .pt(px(if low { 16.0 } else { 48.0 }))
                     .pb(px(32.0))
                     .gap(px(32.0))
                     .child(ui::heading(title, ui::muted(hint, 14.0, cx)))
@@ -460,7 +462,7 @@ impl Render for ProfileForm {
             .size_full()
             .child(form)
             .children(notice)
-            .child(
+            .children((!low).then(|| {
                 div().absolute().top(px(17.0)).right(px(17.0)).child(
                     ui::icon_button(
                         "close-sheet",
@@ -470,8 +472,8 @@ impl Render for ProfileForm {
                         cx,
                     )
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(Closing))),
-                ),
-            )
+                )
+            }))
     }
 }
 

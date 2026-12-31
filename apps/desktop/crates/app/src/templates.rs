@@ -346,7 +346,7 @@ impl TemplatesView {
                     .overflow_y_scroll()
                     .track_scroll(&self.gallery_scroll)
                     .child(
-                        div().p(px(32.0)).child(
+                        div().p(px(if self.narrow { 24.0 } else { 32.0 })).child(
                             v_flex()
                                 .w_full()
                                 .max_w(px(1280.0))
