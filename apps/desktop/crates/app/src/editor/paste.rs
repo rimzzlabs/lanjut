@@ -3,13 +3,14 @@
 
 use gpui::{
     AppContext as _, Context, Entity, IntoElement, ParentElement as _, Render, SharedString,
-    Styled as _, Subscription, WeakEntity, Window, px,
+    Styled as _, Subscription, Task, WeakEntity, Window, px,
 };
 use gpui_component::{
     ActiveTheme as _, Disableable as _, WindowExt as _, h_flex,
     input::{InputEvent, Textarea, TextareaState},
     v_flex,
 };
+use lanjut_core::code_edit::CodeFormat;
 use lanjut_core::import::Imported;
 use lanjut_core::interchange::ReadError;
 use lanjut_core::model::Resume;
@@ -17,6 +18,7 @@ use lanjut_core::yaml::{from_text, is_json};
 
 use super::Editor;
 use super::code::MONO;
+use super::code::paint;
 use super::document::is_blank;
 use crate::asks;
 use crate::bar;
@@ -36,6 +38,10 @@ pub struct PasteForm {
     input: Entity<TextareaState>,
     /// What the text holds, or nothing for no text.
     read: Option<Result<Resume, ReadError>>,
+    /// The read of the latest text. A newer text takes its place.
+    reading: Option<Task<()>>,
+    /// Whether the colors in the field are the ones of the dark theme.
+    dark: bool,
     /// The open résumé has nothing to lose, so the paste fills it.
     blank: bool,
     _typing: Subscription,
@@ -58,6 +64,8 @@ impl PasteForm {
             editor,
             blank,
             read: None,
+            reading: None,
+            dark: theme::extra(cx).dark,
             _typing: cx.subscribe(&input, |this, _, event: &InputEvent, cx| {
                 if matches!(event, InputEvent::Change) {
                     this.check(cx);
@@ -73,9 +81,41 @@ impl PasteForm {
     }
 
     fn check(&mut self, cx: &mut Context<Self>) {
+        self.color(cx);
         let value = self.input.read(cx).value();
-        self.read = (!value.trim().is_empty()).then(|| from_text(&value, &text::PASTED));
+        if value.trim().is_empty() {
+            self.reading = None;
+            self.read = None;
+            return cx.notify();
+        }
+        // A long text takes longer than a frame, so a key never waits for it.
+        let title = text::PASTED.to_string();
+        let work = cx
+            .background_executor()
+            .spawn(async move { from_text(&value, &title) });
+        self.reading = Some(cx.spawn(async move |this, cx| {
+            let read = work.await;
+            this.update(cx, |this, cx| {
+                this.reading = None;
+                this.read = Some(read);
+                cx.notify();
+            })
+            .ok();
+        }));
         cx.notify();
+    }
+
+    /// The colors of the code mode, for the format that the text is in.
+    fn color(&mut self, cx: &mut Context<Self>) {
+        self.dark = theme::extra(cx).dark;
+        self.input.update(cx, |input, cx| {
+            let format = if is_json(&input.value()) {
+                CodeFormat::Json
+            } else {
+                CodeFormat::Yaml
+            };
+            paint(input, format, cx);
+        });
     }
 
     fn import(&mut self, replaces: bool, window: &mut Window, cx: &mut Context<Self>) {
@@ -83,8 +123,16 @@ impl PasteForm {
         if replaces && self.is_frozen(cx) {
             return;
         }
-        let Some(Ok(resume)) = self.read.take() else {
-            return;
+        // The line under the text can be about an older text, so this one is
+        // read here and now.
+        self.reading = None;
+        let value = self.input.read(cx).value();
+        let resume = match from_text(&value, &text::PASTED) {
+            Ok(resume) => resume,
+            Err(error) => {
+                self.read = Some(Err(error));
+                return cx.notify();
+            }
         };
         let imported = Imported {
             resume,
@@ -171,6 +219,9 @@ impl PasteForm {
 
 impl Render for PasteForm {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.dark != theme::extra(cx).dark {
+            self.color(cx);
+        }
         let wrong = matches!(self.read, Some(Err(_)));
         let waits = !matches!(self.read, Some(Ok(_)));
         let frozen = self.is_frozen(cx);

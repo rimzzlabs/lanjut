@@ -1,6 +1,7 @@
 //! The import of a file and of pasted text: what the busy state shows, where
 //! the text goes, and what found no place.
 
+use gpui_component::{ActiveTheme as _, input::TextareaState};
 use lanjut_core::feedback::{Area, Kind};
 use lanjut_core::yaml::to_yaml;
 
@@ -353,11 +354,13 @@ impl Smoke {
                 });
             })?;
             self.draw_both(name, cx).await?;
+            self.paste_colors(name, &input, cx)?;
             if name == "paste-schema" {
                 self.short_window("paste-short", cx).await?;
             }
         }
         ensure(self.asks(cx)?, "the paste dialog closed")?;
+        self.paste_fast(&input, &to_yaml(&other), cx).await?;
         // The first button after the text: replace.
         self.update(cx, |_, window, cx| {
             input.focus_handle(cx).focus(window, cx);
@@ -374,5 +377,45 @@ impl Smoke {
             !self.asks(cx)? && name == "Imported" && after == title,
             "the pasted résumé did not replace the words only",
         )
+    }
+
+    /// The text has its syntax colors, in the theme that shows.
+    fn paste_colors(&self, name: &str, input: &Entity<TextareaState>, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |_, _, cx| {
+            let input = input.read(cx);
+            let words = input.value();
+            let first = input.decorations().first();
+            let (range, color) = first
+                .map(|first| (first.range.clone(), first.style.color))
+                .ok_or(format!("{name}: no colors"))?;
+            let quiet = Some(cx.theme().muted_foreground);
+            // A brace opens JSON, and a key opens YAML.
+            let fits = if words.starts_with('{') {
+                range == (0..1) && color == quiet
+            } else {
+                words[range.end..].starts_with(':') && color != quiet
+            };
+            ensure(fits, &format!("{name}: the wrong color at {range:?}"))
+        })?
+    }
+
+    /// Keys that come faster than the text is read: the last one counts, and
+    /// the import takes what the field holds.
+    async fn paste_fast(
+        &self,
+        input: &Entity<TextareaState>,
+        words: &str,
+        cx: &mut AsyncApp,
+    ) -> Check {
+        self.update(cx, |_, window, cx| {
+            input.update(cx, |input, cx| {
+                for part in ["{", "a: 1", words, &format!("{words}\nx: [")] {
+                    input.replace_all(part.to_owned(), window, cx);
+                }
+                input.replace_all(words.to_owned(), window, cx);
+            });
+        })?;
+        self.still(cx).await?;
+        self.paste_colors("paste-fast", input, cx)
     }
 }
