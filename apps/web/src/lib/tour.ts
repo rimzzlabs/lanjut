@@ -186,7 +186,12 @@ export const TOUR_STEPS: AppTourMeta[] = [
         id: "preview",
         sidebar: "closed",
         selector: "#tour-template-try",
-        side: "bottom-left",
+        side: "right",
+        phone: {
+          id: "preview",
+          selector: "#tour-template-try",
+          side: "bottom-left",
+        },
       },
     ],
   },

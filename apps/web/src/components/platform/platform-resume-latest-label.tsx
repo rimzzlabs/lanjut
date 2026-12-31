@@ -5,9 +5,9 @@ export function PlatformResumeLatestLabel() {
   const t = useTranslations("platform.library");
 
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-primary-ink">
-      <span aria-hidden className="size-1.5 rounded-full bg-primary" />
-      {t("lastEdited")}
+    <span className="inline-flex max-w-full shrink-0 items-center gap-1.5 text-xs font-medium text-primary-ink">
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />
+      <span>{t("lastEdited")}</span>
     </span>
   );
 }
