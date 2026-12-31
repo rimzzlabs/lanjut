@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Un aspecto totalmente nuevo",
-            "description": "Lanjut estrena color azul, logotipo y una página de inicio que carga más rápido y se desplaza con fluidez, incluso en el móvil. Las páginas se mueven con más suavidad mientras trabajas. La página de inicio también muestra cómo se compara Lanjut con los creadores de pago típicos. Sus listas de idiomas son más cortas: muestran algunos, y el resto está a un toque. Los cuadros de diálogo tienen títulos más claros y, en los largos, los botones siguen a la vista mientras te desplazas."
+            "description": "Lanjut estrena color azul, logotipo y una página de inicio que carga más rápido y se desplaza con fluidez, incluso en el móvil. Las páginas se mueven con más suavidad mientras trabajas. La página de inicio también muestra cómo se compara Lanjut con los creadores de pago típicos. Sus listas de idiomas son más cortas: muestran algunos, y el resto está a un toque. Los cuadros de diálogo tienen títulos más claros y, en los largos, los botones siguen a la vista mientras te desplazas. Las listas y los botones agrupados tienen un borde más claro."
           },
           {
             "title": "Plantillas para tu sector",
@@ -257,7 +257,7 @@
           },
           {
             "title": "Corrección de errores",
-            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. Si editas tu currículum como texto en el Modo desarrollador, las palabras en negrita o cursiva justo antes de un carácter chino ahora se quedan en negrita o cursiva. Si ves tu biblioteca como lista, ahora se abre directamente como lista, sin mostrar antes la cuadrícula. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio. Si tus últimos cambios no se pueden guardar, Lanjut ahora te pregunta antes de ir a otra página y te avisa antes de cerrar la ventana."
+            "description": "Los botones y las etiquetas de los menús en francés son más cortos y ya no se parten en dos líneas. Si editas tu currículum como texto en el Modo desarrollador, las palabras en negrita o cursiva justo antes de un carácter chino ahora se quedan en negrita o cursiva. Si ves tu biblioteca como lista, ahora se abre directamente como lista, sin mostrar antes la cuadrícula. La importación de PDF lee bien más currículums: las secciones personalizadas, como publicaciones o premios, conservan sus entradas, y los enlaces, los lugares y los títulos largos vuelven a su sitio. Si tus últimos cambios no se pueden guardar, Lanjut ahora te pregunta antes de ir a otra página y te avisa antes de cerrar la ventana. En la biblioteca, un CV con carta de presentación ahora siempre muestra el nombre de su plantilla."
           }
         ],
         "1_8_4": [

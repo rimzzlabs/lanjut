@@ -62,7 +62,7 @@ export function RichTextBubbleMenu(props: RichTextBubbleMenuProps) {
           view.dom.isConnected && editor.isEditable && hasSelectedText(state)
         );
       }}
-      className="z-40 flex items-center gap-0.5 rounded-md border border-input bg-popover p-0.5 shadow-md"
+      className="z-40 flex items-center gap-0.5 rounded-md border border-border bg-popover p-0.5 shadow-md dark:border-input"
     >
       {has("bold") && (
         <Toggle

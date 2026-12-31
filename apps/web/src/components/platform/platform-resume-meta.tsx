@@ -16,7 +16,12 @@ interface PlatformResumeMetaProps {
   className?: string;
 }
 
-/** The template name, once the document loads, the letters, and the last edit. */
+/**
+ * The template name, once the document loads, the letters, and the last edit.
+ * It wraps like text, because a narrow card has no room for all three on one
+ * line. The no-break space keeps each dot at the end of a line, and the edit
+ * moves to the next line as one block.
+ */
 export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
   const t = useTranslations("platform.grid");
   const formatter = useFormatter();
@@ -26,25 +31,23 @@ export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
   return (
     <p
       className={cn(
-        "flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground",
+        "min-w-0 text-xs wrap-break-word text-muted-foreground",
         props.className,
       )}
     >
       {props.document && (
         <>
-          <span className="truncate">
-            {templateNameOf(props.document.templateId)}
-          </span>
-          <span aria-hidden>·</span>
+          {templateNameOf(props.document.templateId)}
+          <MetaDot />
         </>
       )}
       {letters > 0 && (
         <>
-          <span className="shrink-0">{t("letters", { count: letters })}</span>
-          <span aria-hidden>·</span>
+          {t("letters", { count: letters })}
+          <MetaDot />
         </>
       )}
-      <span className="shrink-0">
+      <span className="inline-block">
         {t("edited")}{" "}
         <Tooltip>
           <TooltipTrigger render={<time dateTime={props.resume.updatedAt} />}>
@@ -63,4 +66,8 @@ export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
       </span>
     </p>
   );
+}
+
+function MetaDot() {
+  return <span aria-hidden>{"\u00a0· "}</span>;
 }

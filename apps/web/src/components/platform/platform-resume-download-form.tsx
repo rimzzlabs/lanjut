@@ -25,6 +25,7 @@ import {
   EXPORT_FORMATS,
   type ExportFormat,
 } from "@/components/editor/export-format";
+import { EmailText } from "@/components/shared/email-text";
 import { useValidationTranslator } from "@/hooks/use-validation-translator";
 import {
   createDownloadFileSchema,
@@ -104,7 +105,9 @@ export function PlatformResumeDownloadForm(
             );
           }}
         />
-        <FieldDescription>{t(`formatHint.${format}`)}</FieldDescription>
+        <FieldDescription>
+          <EmailText text={t(`formatHint.${format}`)} />
+        </FieldDescription>
       </Field>
 
       {props.fileNames && (

@@ -12,10 +12,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@lanjut/ui/components/select";
+import { cn } from "@lanjut/ui/lib/utils";
 import { A } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
 import { useLinkPlatformName } from "@/hooks/use-link-platform-name";
 import { LINK_PLATFORM_ICONS } from "./link-platform-icons";
+import { SELECT_ON_GREY } from "./select-ground";
 
 const GROUPS: ReadonlyArray<LinkPlatformGroup> = [
   "general",
@@ -52,7 +54,7 @@ export function LinkPlatformSelect(props: LinkPlatformSelectProps) {
     >
       <SelectTrigger
         aria-label={`${props["aria-label"]}: ${platformName(props.value)}`}
-        className="shrink-0"
+        className={cn("shrink-0", SELECT_ON_GREY)}
       >
         <SelectValue>
           {(value: LinkPlatform) => <LinkPlatformIcon platform={value} />}

@@ -2,6 +2,7 @@
 import { type Locale, localeStaticPaths } from "@lanjut/i18n/routing";
 import { getTranslator } from "@lanjut/i18n/translator";
 import LandingProsePage from "@/components/landing/landing-prose-page.astro";
+import { EmailText } from "@/components/shared/email-text";
 import { longDate } from "@/lib/long-date";
 import { REPO_URL } from "@/lib/site";
 
@@ -57,7 +58,7 @@ const ITEMS = [
           <strong class="font-semibold text-foreground">
             {t(`items.${item}.title`)}
           </strong>{" "}
-          {t(`items.${item}.body`)}
+          <EmailText text={t(`items.${item}.body`)} />
         </li>
       ))}
     </ul>

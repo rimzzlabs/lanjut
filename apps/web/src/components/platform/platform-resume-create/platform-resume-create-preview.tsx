@@ -48,7 +48,7 @@ function PreviewCaption(props: { template: TemplateId; name: string }) {
     <div className="px-8 pt-6 pb-4">
       <div className="mx-auto flex max-w-198.5 items-baseline gap-2">
         <p className="shrink-0 text-sm font-medium">{props.name}</p>
-        <p className="truncate text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t(`descriptions.${props.template}`)}
         </p>
       </div>

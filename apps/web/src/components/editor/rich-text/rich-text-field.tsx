@@ -25,7 +25,7 @@ export function RichTextField(props: ComponentProps<typeof RichTextEditor>) {
 function RichTextFieldFallback() {
   return (
     <div aria-hidden className="flex flex-col gap-1.5">
-      <div className="h-7.5 rounded-md border border-input" />
+      <div className="h-7.5 rounded-md border border-border dark:border-input" />
       <div className="min-h-24 rounded-md border border-input" />
     </div>
   );
