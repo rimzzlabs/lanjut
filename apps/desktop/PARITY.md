@@ -192,10 +192,12 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 
 `MOTION.md` lists each page change and interaction with its motion.
 
-- In German, the label "Dokumentsprache" of the Styling tab breaks in the middle
-  of the word.
 - Dialogs: the page behind is not blurred, because the window cannot do it. It is 38 percent
   darker instead of 32. In the dark theme the thin light line at the top of the card is missing.
+  Behind a sheet or a drawer it is 12 percent darker instead of 10.
+- A list of choices opens under its button. The web opens it over the button.
+- In the smallest window, the calendar of a letter covers the lower edge of its field. The web
+  opens it beside the form there.
 - The focus ring can stay on Workspace after a move to Browse Template.
 - Focus by keyboard: a red button has the blue ring, where the web has a red one. A
   card that is a choice has the ring of a button, which is a little stronger.
