@@ -280,7 +280,8 @@ impl Editor {
                         .gap(px(4.0))
                         .children(key("tab"))
                         .child("indents.")
-                        .children(key("escape"))
+                        // On macOS its own sign is one that few people know.
+                        .child(Kbd::label("Esc"))
                         .child("then")
                         .children(key("tab"))
                         .child("leaves."),

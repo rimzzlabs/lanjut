@@ -53,6 +53,18 @@ fn save_writes_once_from_the_menu_and_the_key(cx: &mut TestAppContext) {
     assert_eq!((desk.on_disk(), desk.revision()), ("Key".into(), Some(3)));
 }
 
+#[gpui::test]
+fn the_code_names_the_escape_key_with_a_word(cx: &mut TestAppContext) {
+    let (desk, cx) = desk(cx);
+    code(&desk, cx);
+    cx.simulate_resize(gpui::size(gpui::px(1024.0), gpui::px(768.0)));
+    cx.run_until_parked();
+    let tab = cx.debug_bounds("kbd:tab").expect("the keys show");
+    let word = cx.debug_bounds("kbd:Esc").expect("the word shows");
+    assert_eq!(word.size.height, tab.size.height);
+    assert!(word.right() < tab.left() && tab.right() <= gpui::px(1024.0));
+}
+
 /// Chooses an item while no window of the app is in front.
 fn choose_from_the_dock(action: &dyn Action, cx: &mut VisualTestContext) {
     cx.deactivate_window();
