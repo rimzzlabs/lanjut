@@ -75,7 +75,7 @@ impl Editor {
             cx,
         )
         .border_1()
-        .border_color(cx.theme().input)
+        .border_color(crate::theme::extra(cx).outline_border)
         .bg(crate::theme::extra(cx).field)
         .w(px(58.0))
         .flex_none()
