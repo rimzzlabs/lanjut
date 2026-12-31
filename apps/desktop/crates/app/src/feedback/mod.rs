@@ -510,8 +510,7 @@ impl Render for FeedbackView {
                 .gap(px(16.0))
                 .child(ui::heading(
                     words.text("title"),
-                    words.text("description"),
-                    cx,
+                    ui::balanced(words.text("description"), 14.0, cx),
                 ))
                 .child(h_flex().ml(px(-4.0)).my(px(-6.0)).child(self.stepper(cx))),
         );

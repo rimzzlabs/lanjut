@@ -411,7 +411,7 @@ impl Render for ProfileForm {
                     .pt(px(48.0))
                     .pb(px(32.0))
                     .gap(px(32.0))
-                    .child(ui::heading(title, hint, cx))
+                    .child(ui::heading(title, ui::muted(hint, 14.0, cx)))
                     .child(
                         v_flex()
                             .gap(px(12.0))
