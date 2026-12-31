@@ -313,9 +313,10 @@ impl Smoke {
             println!("{line}");
             let key = match row.id.as_str() {
                 "report-kind: cancel" => Some("feedback.cancel"),
+                "narrow: edit-forms" => Some("editor.chrome.edit"),
                 id => id.strip_prefix("dialogs: "),
             };
-            if key.is_some_and(bar::is_whole) {
+            if key.is_some_and(|key| bar::is_whole(key, row.language)) {
                 continue;
             }
             if row.width > limit + ROUND {

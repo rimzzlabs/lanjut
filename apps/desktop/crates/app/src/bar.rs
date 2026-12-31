@@ -60,8 +60,12 @@ const WHOLE: [&str; 15] = [
     "feedback.cancel",
 ];
 
-pub fn is_whole(key: &str) -> bool {
-    WHOLE.iter().any(|start| key.starts_with(start))
+/// The same in one language. The German button that opens the forms has room
+/// beside it, and no shorter word of that language fits.
+const WHOLE_IN: [(&str, &str); 1] = [("editor.chrome.edit", "de")];
+
+pub fn is_whole(key: &str, language: &str) -> bool {
+    WHOLE.iter().any(|start| key.starts_with(start)) || WHOLE_IN.contains(&(key, language))
 }
 
 /// The words of the feedback form are not with the others.
@@ -144,7 +148,7 @@ impl Says {
             shown: shown.into(),
             english: vec![web(LANGUAGES[0], key, values).into()],
             more: 0.0,
-            is_whole: is_whole(key),
+            is_whole: is_whole(key, language),
         }
     }
 
@@ -200,7 +204,7 @@ impl From<Word> for Says {
                 shown: word.text().into(),
                 english: vec![words[0].into()],
                 more: 0.0,
-                is_whole: is_whole(words[0]),
+                is_whole: is_whole(words[0], words::language()),
             },
             Word::Own(text) => Self {
                 full: text.into(),
@@ -291,9 +295,9 @@ mod tests {
 
     #[test]
     fn a_word_that_shows_whole_has_no_shorter_one() {
-        assert!(is_whole("profile.deleteTitle") && !is_whole("forms.common.back"));
+        assert!(is_whole("profile.deleteTitle", "en") && !is_whole("forms.common.back", "en"));
         for (key, language, word) in short::all() {
-            assert!(!is_whole(key), "{language} {key}: {word}");
+            assert!(!is_whole(key, language), "{language} {key}: {word}");
         }
     }
 
