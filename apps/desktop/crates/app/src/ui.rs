@@ -1,6 +1,7 @@
 //! The controls of the web app (`packages/ui`), with its sizes, corners, and
 //! shades. The views use these, so a control looks the same everywhere.
 
+pub mod email;
 pub mod ground;
 
 use std::rc::Rc;

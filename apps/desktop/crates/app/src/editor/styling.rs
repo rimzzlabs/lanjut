@@ -256,7 +256,9 @@ impl Editor {
             (link.id, name, link.url.trim().to_owned())
         }));
         if rows.is_empty() {
-            return vec![ui::muted(text::LABELS_EMPTY, 14.0, cx).into_any_element()];
+            return vec![
+                ui::muted(ui::email::whole(text::LABELS_EMPTY), 14.0, cx).into_any_element(),
+            ];
         }
         let used = usable_labels(self.resume().contact_labels.as_ref(), header);
         let mut fields: Vec<_> = rows
@@ -284,7 +286,7 @@ impl Editor {
                 text::LABELS_WARNING_BODY.into()
             };
             fields.push(
-                Notice::warning("contact-labels", body)
+                Notice::warning("contact-labels", ui::email::whole(body))
                     .title(text::LABELS_WARNING)
                     .into_any_element(),
             );
