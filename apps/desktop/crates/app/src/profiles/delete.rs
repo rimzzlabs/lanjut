@@ -89,7 +89,7 @@ impl DeleteForm {
         ui::form_field(
             text::MOVE_TO,
             v_flex()
-                .gap(px(8.0))
+                .gap(px(12.0))
                 .child(
                     Menu::new("move-to-menu", button, move |_| {
                         options
