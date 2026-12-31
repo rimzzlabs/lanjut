@@ -23,7 +23,7 @@ impl Smoke {
         })
     }
 
-    async fn profile_form(
+    pub(super) async fn profile_form(
         &self,
         mode: Mode,
         name: &str,
@@ -40,7 +40,7 @@ impl Smoke {
         .ok_or_else(|| "the form of a profile did not open".into())
     }
 
-    fn close_all(&self, cx: &mut AsyncApp) -> Check {
+    pub(super) fn close_all(&self, cx: &mut AsyncApp) -> Check {
         self.update(cx, |workspace, window, cx| {
             window.close_all_dialogs(cx);
             workspace.update(cx, |workspace, cx| workspace.close_sheet(window, cx));

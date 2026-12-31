@@ -77,7 +77,7 @@ impl Smoke {
         })
     }
 
-    async fn show_format(&self, format: CodeFormat, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn show_format(&self, format: CodeFormat, cx: &mut AsyncApp) -> Check {
         self.act(cx, |editor, window, cx| {
             editor.set_code_format(format, window, cx);
         })?;
@@ -85,7 +85,7 @@ impl Smoke {
     }
 
     /// Breaks the YAML after its first line, so that it cannot be read.
-    async fn break_code(&self, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn break_code(&self, cx: &mut AsyncApp) -> Check {
         let first = self.code_value(cx)?.lines().next().map(str::to_owned);
         self.caret_after(&first.ok_or("the code is empty")?, cx)?;
         self.type_fast(": [", cx)?;
