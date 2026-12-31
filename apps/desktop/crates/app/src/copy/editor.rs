@@ -28,14 +28,15 @@ pub const ADD_SECTION: Word = Key("editor.chrome.addSection");
 pub const PROFICIENCY: Word = Key("editor.skills.proficiency");
 pub const SHOW_PROFICIENCY: Word = Key("editor.skills.proficiencyLabel");
 pub const COLUMNS: Word = Key("editor.skills.columnsLabel");
-pub const UNKNOWN_SECTION: Word =
-    Own("This version of Lanjut cannot edit this section. It stays in the résumé.");
-
-pub fn other_template(id: &str) -> String {
-    format!(
-        "This résumé uses the template “{id}”, which the desktop app cannot draw yet. The preview and the PDF use Awal. The résumé keeps “{id}” until you pick another template."
-    )
-}
+pub const UNKNOWN_SECTION: Word = Ours([
+    "This version of Lanjut cannot edit this section. It stays in the résumé.",
+    "Versi Lanjut ini nggak bisa mengedit bagian ini. Bagiannya tetap ada di CV.",
+    "Cette version de Lanjut ne peut pas modifier cette section. Elle reste dans le CV.",
+    "Esta versión de Lanjut no puede editar esta sección. Se queda en el CV.",
+    "Diese Version von Lanjut kann diesen Abschnitt nicht bearbeiten. Er bleibt im Lebenslauf.",
+    "Esta versão do Lanjut não consegue editar esta seção. Ela continua no currículo.",
+    "这个版本的 Lanjut 无法编辑这个部分。它会保留在简历中。",
+]);
 
 pub mod rich {
     use super::{Key, Word};

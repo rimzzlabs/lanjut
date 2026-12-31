@@ -464,7 +464,7 @@ impl Render for Preview {
         let notice = self
             .other_template
             .as_ref()
-            .map(|id| Notice::warning("other-template", copy::editor::other_template(id)));
+            .map(|id| Notice::warning("other-template", copy::templates::other_template(id)));
         let column = v_flex()
             .w_full()
             .gap(px(23.0))

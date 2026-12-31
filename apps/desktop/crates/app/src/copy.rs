@@ -192,7 +192,7 @@ pub mod preferences {
 }
 
 pub mod library {
-    use super::{Key, Ours, Own, Piece, Word, fill, pieces};
+    use super::{Key, Ours, Piece, Word, fill, pieces};
 
     pub const SEARCH: Word = Key("platform.toolbar.searchResume");
     pub const NEW: Word = Key("platform.toolbar.newResume");
@@ -237,7 +237,15 @@ pub mod library {
         "O Lanjut os deixou como estão.",
         "Lanjut 没有改动它们。",
     ]);
-    pub const SHOW_FILE: Word = Own("Show in folder");
+    pub const SHOW_FILE: Word = Ours([
+        "Show in folder",
+        "Tampilkan di folder",
+        "Afficher dans le dossier",
+        "Mostrar en la carpeta",
+        "Im Ordner anzeigen",
+        "Mostrar na pasta",
+        "在文件夹中显示",
+    ]);
     pub const MISSING: Word = Ours([
         "This résumé is not on this computer any more.",
         "CV ini sudah nggak ada di perangkat ini.",
@@ -248,7 +256,15 @@ pub mod library {
         "这台设备上已经没有这份简历了。",
     ]);
     pub const LOAD_FAILED: Word = Key("platform.grid.errorTitle");
-    pub const TRY_AGAIN: Word = Own("Try again");
+    pub const TRY_AGAIN: Word = Ours([
+        "Try again",
+        "Coba lagi",
+        "Réessayer",
+        "Reintentar",
+        "Erneut versuchen",
+        "Tentar de novo",
+        "重试",
+    ]);
     pub const UNDO: Word = Key("forms.common.undo");
 
     pub fn empty_title(profile: Option<&str>) -> String {
@@ -400,7 +416,7 @@ pub mod tracker;
 pub mod window;
 
 pub mod export {
-    use super::{Key, Own, Word};
+    use super::{Key, Ours, Own, Word};
 
     pub const PDF: Word = Own("PDF");
     pub const DOCX: Word = Own("DOCX");
@@ -412,11 +428,29 @@ pub mod export {
     pub const YAML_HINT: Word = Key("forms.download.formatHint.yaml");
     pub const TEXT_HINT: Word = Key("forms.download.formatHint.txt");
     pub const JSON_HINT: Word = Key("forms.download.formatHint.json");
-    pub const FAILED: Word = Own("The export did not finish");
-    pub const SHOW: Word = Own("Show in folder");
+    pub const FAILED: Word = Ours([
+        "The export did not finish",
+        "Ekspornya gagal",
+        "L'export n'a pas abouti",
+        "La exportación no se completó",
+        "Der Export wurde nicht abgeschlossen",
+        "A exportação não foi concluída",
+        "导出没有完成",
+    ]);
+    pub const SHOW: Word = super::library::SHOW_FILE;
+
+    const DONE: Word = Ours([
+        "Downloaded {name}",
+        "{name} sudah diunduh",
+        "{name} téléchargé",
+        "Se descargó {name}",
+        "{name} heruntergeladen",
+        "{name} baixado",
+        "已下载 {name}",
+    ]);
 
     pub fn done(name: &str) -> String {
-        format!("Downloaded {name}")
+        DONE.fill(&[("name", &name)])
     }
 }
 
