@@ -75,6 +75,12 @@ fn desk(cx: &mut TestAppContext) -> (Desk, &mut VisualTestContext) {
     cx.update(|window, _| window.activate_window());
     workspace.update_in(cx, |this, window, cx| this.open(&id, window, cx));
     cx.run_until_parked();
+    // Two more frames: the forms come after the first one, and this clock stands still.
+    for _ in 0..2 {
+        cx.executor().advance_clock(Duration::from_secs(1));
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+    }
     let desk = Desk {
         folder,
         workspace,
