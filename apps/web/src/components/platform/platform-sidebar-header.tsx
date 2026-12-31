@@ -10,7 +10,7 @@ export function PlatformSidebarHeader() {
   // it. The free right side keeps the German tagline on one line. The padding
   // is the same on both sides of lg, so only a fold moves the logo.
   return (
-    <SidebarHeader className="pr-0 pl-4 group-data-[collapsible=icon]:pl-2 lg:transition-[padding] lg:duration-200 lg:ease-linear">
+    <SidebarHeader className="pr-0 pl-4 group-data-[collapsible=icon]:pl-2.5 lg:transition-[padding] lg:duration-200 lg:ease-linear">
       <div className="flex items-center gap-2 max-lg:pr-2">
         <SidebarTrigger className="-ml-2 lg:hidden group-data-[collapsible=icon]:hidden" />
 
@@ -21,7 +21,7 @@ export function PlatformSidebarHeader() {
 
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:p-0.5"
+          className="flex items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring group-data-[collapsible=icon]:-ml-0.5 group-data-[collapsible=icon]:p-0.5"
         >
           <img
             src="/favicon.svg"
