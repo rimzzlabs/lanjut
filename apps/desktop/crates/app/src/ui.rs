@@ -466,7 +466,7 @@ pub fn select(
 ) -> Control {
     button(id, Look::Ghost, cx)
         .border_1()
-        .border_color(cx.theme().input)
+        .border_color(theme::extra(cx).outline_border)
         .bg(theme::extra(cx).field)
         .accessibility_label(label)
         .child(

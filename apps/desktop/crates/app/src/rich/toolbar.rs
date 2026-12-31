@@ -163,7 +163,7 @@ impl RichField {
             .gap(px(2.0))
             .rounded(px(ui::RADIUS_MD))
             .border_1()
-            .border_color(cx.theme().input)
+            .border_color(theme::extra(cx).outline_border)
             .child(
                 history(
                     "undo",
@@ -229,7 +229,7 @@ impl RichField {
             .gap(px(2.0))
             .rounded(px(ui::RADIUS_MD))
             .border_1()
-            .border_color(cx.theme().input)
+            .border_color(theme::extra(cx).outline_border)
             .bg(theme::card(cx))
             .shadow(vec![ui::shadow(4.0, 6.0, -1.0, 0.1)])
             .occlude()

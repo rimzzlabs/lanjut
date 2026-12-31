@@ -5,6 +5,7 @@ use std::rc::Rc;
 use gpui::{App, Div, ParentElement as _, Styled as _, Window, prelude::FluentBuilder as _, px};
 use gpui_component::{ActiveTheme as _, h_flex};
 
+use crate::theme;
 use crate::ui::{self, Look};
 use crate::word::Word;
 
@@ -18,7 +19,7 @@ pub fn joined(
 ) -> Div {
     let pick = Rc::new(pick);
     let count = labels.len();
-    let line = cx.theme().input;
+    let line = theme::extra(cx).outline_border;
     h_flex()
         .w_full()
         .h(px(36.0))

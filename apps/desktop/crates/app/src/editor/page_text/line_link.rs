@@ -5,7 +5,7 @@ use gpui::{
     Anchor, AnyElement, Context, Div, Focusable as _, InteractiveElement as _, IntoElement,
     ParentElement as _, Styled as _, Window, anchored, deferred, div, point, px,
 };
-use gpui_component::{ActiveTheme as _, input::Enter};
+use gpui_component::input::Enter;
 use lanjut_core::page_text::{Address, kind_of, link_behind, read_line};
 
 use super::{Editor, words};
@@ -123,7 +123,7 @@ impl Editor {
             .p(px(2.0))
             .rounded(px(ui::RADIUS_MD))
             .border_1()
-            .border_color(cx.theme().input)
+            .border_color(crate::theme::extra(cx).outline_border)
             .bg(crate::theme::card(cx))
             .shadow(vec![ui::shadow(4.0, 6.0, -1.0, 0.1)])
             .occlude()
