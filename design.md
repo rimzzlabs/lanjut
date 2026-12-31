@@ -504,7 +504,7 @@ editorial
     `Alert` says that most applicant tracking systems read only the visible text. Language is content, so no reset touches it.
     In the language row, the label keeps the width of its longest word. The seven
     buttons get narrower together, from 36px to 24px each, and in a narrower sheet
-    they go under the label.
+    they go under the label. The Density buttons go under theirs in the same way.
     Each slider row shows its value beside its label: a percent for sizes, a
     signed px offset or "Default" for spacing, and the line height to two
     decimals.

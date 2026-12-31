@@ -26,7 +26,7 @@ export function EditorStylingLanguage() {
     // The label keeps the width of its longest word, and wraps first. Then the
     // buttons get narrower together, from 36px to 24px each.
     <div className="flex flex-wrap items-center gap-2">
-      <span className="grow basis-[min-content] text-sm text-muted-foreground">
+      <span className="grow basis-[min-content] break-keep text-sm text-muted-foreground">
         {t("documentLanguage")}
       </span>
       <SegmentedControl
