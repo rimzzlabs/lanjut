@@ -38,7 +38,7 @@ The menus are in `menu_bar.rs`, and only macOS has them.
   at a time.
 - Quit in the menu of the Dock icon, a log out, a restart, and a shutdown do not ask. GPUI tells the app
   only when it already ends. The app then saves one last time, for 2 seconds at most
-  (`menu_bar/last_save.rs`). Work that cannot be saved then is lost, and the last good file stays.
+  (`last_save.rs`, the same as on Windows). Work that cannot be saved then is lost, and the last good file stays.
 - The names follow the language of the app. They are the words of macOS (the `.loctable` files of AppKit, and
   the menus of its apps), so a few differ from the words inside the app.
 - GPUI knows the Window menu only by its English name, so `mac/window_menu.rs` tells macOS which one it is.
@@ -78,5 +78,5 @@ character.
 - Text from another program comes in without its bold, italic, lists, and links.
 - `--smoke-test` and `--measure` stop with an error.
 
-The macOS code is in `mac.rs`, `mac/`, `menu_bar.rs`, `menu_bar/`, `editor/last_save.rs`, `rich/menu_bar.rs`, `keys.rs`, `scale/native_mac.rs`, and
+The macOS code is in `mac.rs`, `mac/`, `menu_bar.rs`, `menu_bar/`, `last_save.rs`, `editor/last_save.rs`, `rich/menu_bar.rs`, `keys.rs`, `scale/native_mac.rs`, and
 `smoke_mac.rs`, in `crates/app/src`.

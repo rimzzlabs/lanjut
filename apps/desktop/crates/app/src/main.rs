@@ -37,6 +37,7 @@ mod joined;
 mod kept;
 mod keys;
 mod language;
+mod last_save;
 mod leave;
 mod leaving;
 mod letters;
@@ -173,10 +174,8 @@ fn run() {
         .run(move |cx| {
             init(cx);
             #[cfg(target_os = "macos")]
-            {
-                menu_bar::install(cx);
-                menu_bar::last_save::watch(cx);
-            }
+            menu_bar::install(cx);
+            last_save::watch(cx);
             rescue::install();
             feedback::outside::connect(cx);
             cx.on_window_closed(|cx, _| {
