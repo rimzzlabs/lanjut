@@ -11,7 +11,7 @@ mod page;
 use lanjut_core::application::Stage;
 
 pub use form::{ApplicationSheet, Closing, OpenLetter, Tab as SheetTab};
-pub use page::{TrackerEvent, TrackerView};
+pub use page::{TrackerEvent, TrackerView, WIDER, filter_says};
 
 const fn stage_icon(stage: Stage) -> &'static str {
     match stage {

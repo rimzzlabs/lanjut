@@ -79,7 +79,9 @@ Each résumé is a JSON file in `%APPDATA%\Lanjut\resumes`. It is the web app's 
   `src/copy/`.
   A button that stands in a bar, or at the foot of a dialog, goes through `src/bar.rs`: in each
   language it is at most 10 percent wider than in English, or 14 px for a short word. The
-  shorter words are in `src/bar/short.rs`, and `--smoke-test=bars` measures them all.
+  shorter words are in `src/bar/short.rs`, and `--smoke-test=bars` measures them all. "Save" and
+  the dialogs about work that can get lost show the whole word of the web (`WHOLE`), and
+  `--smoke-test=asks` and `asks-more` check that each word is whole and inside its dialog.
 
 The layout gives a list of marks for each page (`scene.rs`). The preview and the PDF draw the same
 marks, so they cannot differ. For the edits on the page, the layout also tells the place in the

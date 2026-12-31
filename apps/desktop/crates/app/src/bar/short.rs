@@ -91,129 +91,18 @@ const SHORT: &[(&str, &[(&str, &str)])] = &[
         "platform.templates.applyTo",
         &[("fr", "Pour {title}"), ("de", "Für {title}")],
     ),
-    ("tracker.stages.interview", &[("id", "Interviu")]),
     (
         "tracker.newApplication",
         &[("fr", "Candidature"), ("es", "Candidatura")],
     ),
     // The feet of the dialogs and sheets.
     ("forms.common.cancel", &[("de", "Abbruch")]),
-    (
-        "forms.common.save",
-        &[("id", "Oke"), ("fr", "OK"), ("es", "OK"), ("de", "OK")],
-    ),
     ("forms.common.back", &[("id", "Balik")]),
     (
         "forms.common.next",
         &[("fr", "Suite"), ("es", "Seguir"), ("pt", "Seguir")],
     ),
     ("forms.create.submit", &[("de", "Erstellen")]),
-    ("platform.grid.delete", &[("fr", "Effacer")]),
-    // The rest is in the question above the buttons.
-    (
-        "conflict.saveCopy",
-        &[
-            ("id", "Simpan salinan"),
-            ("es", "Guardar una copia"),
-            ("de", "Als Kopie speichern"),
-            ("pt", "Salvar uma cópia"),
-        ],
-    ),
-    // The other button brings the document back.
-    ("conflict.close", &[("de", "OK")]),
-    (
-        "conflict.restore",
-        &[("fr", "Restaurer"), ("de", "Behalten")],
-    ),
-    (
-        "editor.leave.close.drop",
-        &[
-            ("id", "Tutup tanpa simpan"),
-            ("fr", "Ne pas enregistrer"),
-            ("de", "Nicht speichern"),
-        ],
-    ),
-    (
-        "editor.leave.close.save",
-        &[
-            ("id", "Simpan & tutup"),
-            ("fr", "Enregistrer"),
-            ("de", "Speichern"),
-        ],
-    ),
-    (
-        "editor.leave.close.leave",
-        &[("fr", "Fermer"), ("es", "Cerrar"), ("de", "Schließen")],
-    ),
-    (
-        "editor.leave.switch.stay",
-        &[
-            ("id", "Tetap di sini"),
-            ("fr", "Rester ici"),
-            ("es", "Seguir aquí"),
-            ("de", "Hierbleiben"),
-            ("pt", "Ficar aqui"),
-        ],
-    ),
-    (
-        "editor.leave.switch.drop",
-        &[
-            ("id", "Pindah tanpa simpan"),
-            ("fr", "Ne pas enregistrer"),
-            ("de", "Nicht speichern"),
-        ],
-    ),
-    (
-        "editor.leave.switch.save",
-        &[("fr", "Enregistrer"), ("de", "Speichern")],
-    ),
-    (
-        "editor.code.discardCancel",
-        &[
-            ("fr", "Corriger"),
-            ("es", "Corregir"),
-            ("de", "Korrigieren"),
-            ("pt", "Corrigir"),
-        ],
-    ),
-    (
-        "editor.code.discardConfirm",
-        &[("fr", "Effacer"), ("de", "Löschen")],
-    ),
-    ("editor.paste.import", &[("de", "Import")]),
-    (
-        "editor.paste.replace",
-        &[("de", "Diesen ersetzen"), ("pt", "Substituir este")],
-    ),
-    ("editor.paste.createNew", &[("de", "Neu erstellen")]),
-    ("editor.leftovers.close", &[("de", "Fertig")]),
-    (
-        "editor.leftovers.dismiss",
-        &[
-            ("id", "Buang"),
-            ("es", "Descartar"),
-            ("de", "Verwerfen"),
-            ("pt", "Dispensar"),
-        ],
-    ),
-    (
-        "letter.placeholders.download",
-        &[
-            ("fr", "Télécharger"),
-            ("es", "Descargar"),
-            ("de", "Trotzdem laden"),
-        ],
-    ),
-    ("profile.sameName.change", &[("es", "Cambiar")]),
-    (
-        "profile.sameName.save",
-        &[
-            ("fr", "Garder ainsi"),
-            ("es", "Guardar así"),
-            ("de", "So speichern"),
-            ("pt", "Salvar assim"),
-        ],
-    ),
     (
         "profile.create",
         &[
@@ -223,26 +112,11 @@ const SHORT: &[(&str, &[(&str, &str)])] = &[
             ("pt", "Criar perfil"),
         ],
     ),
-    ("profile.deleteTitle", &[("fr", "Supprimer")]),
-    (
-        "profile.delete.action",
-        &[(
-            "fr",
-            "{count, plural, one {Supprimer} other {Supprimer (#)}}",
-        )],
-    ),
     (
         "profile.export.download",
         &[(
             "de",
             "{count, plural, =0 {Download} one {# Profil sichern} other {# Profile sichern}}",
-        )],
-    ),
-    (
-        "profile.restore.confirm",
-        &[(
-            "de",
-            "{count, plural, =0 {Laden} one {# Profil laden} other {# Profile laden}}",
         )],
     ),
 ];

@@ -1,7 +1,8 @@
 //! The words of the buttons that stand in a bar. In each language such a button
 //! is about as wide as in English, so nothing beside it moves. A word that is
 //! too wide has a shorter one here, and the last way out is an ellipsis. The
-//! whole word of the web stays the name of the button and its tooltip.
+//! whole word of the web stays the name of the button and its tooltip. The
+//! dialogs about work that can get lost always show it, see `WHOLE`.
 
 pub mod short;
 
@@ -29,13 +30,34 @@ const LEAST: f32 = 14.0;
 /// What a button holds beside its text: its sides, its icon, and the gap.
 pub const ICON: f32 = 42.0;
 /// The same with the icon first, where the sides are smaller.
-const LABELED: f32 = 40.0;
-const PLAIN: f32 = 20.0;
+pub const LABELED: f32 = 40.0;
+pub const PLAIN: f32 = 20.0;
 
 /// The widest that a button can be which is this wide in English, in whole
 /// pixels.
 pub fn widest(english: f32) -> f32 {
     (english + (english * MORE).max(LEAST)).ceil()
+}
+
+/// The buttons that always show the whole word of the web, by the start of their
+/// keys. Their dialogs are about work that can get lost, so they take the room
+/// that the word needs.
+const WHOLE: [&str; 11] = [
+    "conflict.",
+    "editor.leave.",
+    "editor.code.discard",
+    "editor.paste.",
+    "editor.leftovers.",
+    "letter.placeholders.",
+    "profile.sameName.",
+    "profile.delete",
+    "profile.restore.",
+    "platform.grid.delete",
+    "forms.common.save",
+];
+
+pub fn is_whole(key: &str) -> bool {
+    WHOLE.iter().any(|start| key.starts_with(start))
 }
 
 /// The words of the feedback form are not with the others.
@@ -99,6 +121,9 @@ pub struct Says {
     pub full: SharedString,
     pub shown: SharedString,
     english: Vec<SharedString>,
+    /// What this one button can be wider than the limit of the others.
+    more: f32,
+    is_whole: bool,
 }
 
 impl Says {
@@ -114,6 +139,8 @@ impl Says {
             full: full.into(),
             shown: shown.into(),
             english: vec![web(LANGUAGES[0], key, values).into()],
+            more: 0.0,
+            is_whole: is_whole(key),
         }
     }
 
@@ -136,12 +163,33 @@ impl Says {
         self
     }
 
+    /// The button can be this much wider than the limit of the others.
+    pub const fn wider(mut self, more: f32) -> Self {
+        self.more = more;
+        self
+    }
+
+    /// The whole word of the web, for a button beside one of `WHOLE`.
+    pub fn whole(mut self) -> Self {
+        self.shown = self.full.clone();
+        self.is_whole = true;
+        self
+    }
+
+    /// The width of the word that shows.
+    pub fn width(&self, size: f32, window: &Window) -> f32 {
+        width(&self.shown, size, window)
+    }
+
     /// The most room of the text in a button with this much beside it, and
     /// whether the text needs more.
     pub fn room(&self, beside: f32, size: f32, window: &Window) -> (f32, bool) {
+        if self.is_whole {
+            return (f32::INFINITY, false);
+        }
         let width = |text: &SharedString| width(text, size, window);
         let english = self.english.iter().map(width).fold(0.0, f32::max);
-        let room = widest(english + beside) - beside;
+        let room = widest(english + beside) + self.more - beside;
         (room, width(&self.shown) > room)
     }
 }
@@ -154,11 +202,15 @@ impl From<Word> for Says {
                 full: word.text().into(),
                 shown: word.text().into(),
                 english: vec![words[0].into()],
+                more: 0.0,
+                is_whole: false,
             },
             Word::Own(text) => Self {
                 full: text.into(),
                 shown: text.into(),
                 english: vec![text.into()],
+                more: 0.0,
+                is_whole: false,
             },
         }
     }
@@ -238,6 +290,14 @@ mod tests {
     fn a_button_is_wider_by_a_tenth_or_by_the_least() {
         assert_eq!(widest(200.0), 220.0);
         assert_eq!(widest(60.0), 74.0);
+    }
+
+    #[test]
+    fn a_word_that_shows_whole_has_no_shorter_one() {
+        assert!(is_whole("profile.deleteTitle") && !is_whole("forms.common.cancel"));
+        for (key, language, word) in short::all() {
+            assert!(!is_whole(key), "{language} {key}: {word}");
+        }
     }
 
     #[test]

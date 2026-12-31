@@ -84,22 +84,27 @@ impl Editor {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let (editor, id, chosen) = (cx.entity(), link.id.clone(), link.platform);
-        let button = ui::button(
-            SharedString::from(format!("platform-{id}")),
-            Look::Ghost,
-            cx,
-        )
-        .border_1()
-        .border_color(cx.theme().input)
-        .bg(crate::theme::extra(cx).field)
-        .w(px(58.0))
-        .flex_none()
-        .accessibility_label(format!("{}: {}", text::PLATFORM, name_of(chosen)))
-        .child(
-            ui::content()
-                .child(icons::platform(chosen).text_color(cx.theme().foreground))
-                .child(ui::quiet_icon("caret-down", cx)),
-        );
+        // On the gray of an open section the light border needs a white ground.
+        let colors = crate::theme::extra(cx);
+        let look = if colors.dark {
+            Look::Ghost
+        } else {
+            Look::Outline
+        };
+        let button = ui::button(SharedString::from(format!("platform-{id}")), look, cx)
+            .when(colors.dark, |this| {
+                this.border_1()
+                    .border_color(colors.outline_border)
+                    .bg(colors.field)
+            })
+            .w(px(58.0))
+            .flex_none()
+            .accessibility_label(format!("{}: {}", text::PLATFORM, name_of(chosen)))
+            .child(
+                ui::content()
+                    .child(icons::platform(chosen).text_color(cx.theme().foreground))
+                    .child(ui::quiet_icon("caret-down", cx)),
+            );
         let menu = SharedString::from(format!("platforms-{id}"));
         Menu::new(menu, button, move |_| {
             let rows = text::GROUPS.iter().flat_map(|(group, ids)| {
