@@ -103,9 +103,7 @@ pub mod language {
 /// of its own, so these words are the desktop's. A native speaker still has to
 /// check all but the English and the Indonesian ones.
 pub mod size {
-    use lanjut_core::words;
-
-    use super::Word;
+    use super::{Word, number};
     use crate::scale::Choice;
     use crate::word::Word::Ours;
 
@@ -155,19 +153,18 @@ pub mod size {
         "自动",
     ]);
 
-    fn number(percent: u32) -> String {
-        // French, Spanish, and German put a space before the sign.
-        let space = match words::language() {
-            "fr" | "es" | "de" => "\u{a0}",
-            _ => "",
-        };
-        format!("{percent}{space}%")
-    }
-
     pub fn value(choice: Choice, percent: u32) -> String {
         match choice {
-            Choice::Automatic => format!("{AUTOMATIC} ({})", number(percent)),
-            Choice::Percent(percent) => number(percent),
+            Choice::Automatic => format!("{AUTOMATIC} ({})", number::percent(percent.into())),
+            Choice::Percent(percent) => number::percent(percent.into()),
+        }
+    }
+
+    /// Without the percent of Automatic, for the narrow menu of the settings.
+    pub fn short(choice: Choice) -> String {
+        match choice {
+            Choice::Automatic => AUTOMATIC.into(),
+            Choice::Percent(percent) => number::percent(percent.into()),
         }
     }
 
@@ -371,6 +368,7 @@ pub mod download {
 pub mod editor;
 pub mod leave;
 pub mod letter;
+pub mod number;
 pub mod profiles;
 pub mod tracker;
 pub mod window;

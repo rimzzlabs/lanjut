@@ -21,6 +21,7 @@ use lanjut_core::templates::Template;
 use super::Editor;
 use super::panel::block_head;
 use crate::copy::editor::{personal, styling as text};
+use crate::copy::number;
 use crate::field::Field;
 use crate::menu::{self, Menu, Row};
 use crate::notice::Notice;
@@ -35,11 +36,11 @@ pub(super) const LABELS: &str = "contact-labels-block";
 
 fn shown_value(measure: Measure, value: f64) -> String {
     match measure {
-        Measure::Name | Measure::Title | Measure::Body => format!("{:.0}%", value * 100.0),
-        Measure::Lines => format!("{value:.2}"),
+        Measure::Name | Measure::Title | Measure::Body => number::percent(value * 100.0),
+        Measure::Lines => number::decimal(&format!("{value:.2}")),
         _ if value.abs() < 0.001 => text::DEFAULT.into(),
         Measure::Sections => format!("{value:+.0} px"),
-        Measure::Letters => format!("{value:+.2} px"),
+        Measure::Letters => number::decimal(&format!("{value:+.2} px")),
     }
 }
 
@@ -162,6 +163,8 @@ impl Editor {
             ),
             cx,
         )
+        // The languages leave little room for a long label.
+        .gap(px(4.0))
         .into_any_element()
     }
 
@@ -311,7 +314,7 @@ impl Editor {
             Look::Ghost,
             cx,
         ))
-        .size(px(32.0))
+        .w(px(36.0))
         .px(px(0.0))
         .accessibility_label(label)
         .tooltip(label)
