@@ -33,7 +33,7 @@ const SHORT: &[(&str, &[(&str, &str)])] = &[
         &[
             ("id", "Gagal"),
             ("fr", "Non sauvé"),
-            ("es", "Sin guardar"),
+            ("es", "No guardó"),
             ("de", "Ungesichert"),
         ],
     ),
@@ -257,7 +257,6 @@ pub fn of(key: &str, language: &str) -> Option<&'static str> {
 }
 
 /// Each shorter word: the key, the language, and the word.
-#[cfg(any(test, feature = "screenshots"))]
 pub fn all() -> impl Iterator<Item = (&'static str, &'static str, &'static str)> {
     let rows = SHORT.iter();
     rows.flat_map(|(key, words)| {

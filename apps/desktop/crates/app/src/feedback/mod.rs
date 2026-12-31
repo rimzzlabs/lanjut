@@ -27,8 +27,9 @@ use lanjut_core::feedback::{
     self, Account, Area, Details, Field, Form, Input, Kind, Outgoing, WordingLanguage, Words,
 };
 
+use crate::bar::Says;
 use crate::ui::{self, Look};
-use crate::word::Word::{Key, Own};
+use crate::word::Word::Own;
 use crate::{bar, copy, icons, limit};
 pub use sheet::FeedbackSheet;
 pub use words::Trouble;
@@ -419,10 +420,12 @@ impl FeedbackView {
     fn footer(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let sending = self.is_sending();
         let (label, icon) = match (self.step, self.account) {
-            (Step::Kind | Step::Details, _) => (Key("feedback.next"), "caret-right"),
-            (Step::Review, Account::Github) => (Key("feedback.openGitHub"), "arrow-square-out"),
-            (Step::Review, Account::None) if sending => (Own(words::SENDING), ""),
-            (Step::Review, Account::None) => (Key("feedback.send"), "paper-plane-tilt"),
+            (Step::Kind | Step::Details, _) => (Says::report("feedback.next"), "caret-right"),
+            (Step::Review, Account::Github) => {
+                (Says::report("feedback.openGitHub"), "arrow-square-out")
+            }
+            (Step::Review, Account::None) if sending => (Own(words::SENDING).into(), ""),
+            (Step::Review, Account::None) => (Says::report("feedback.send"), "paper-plane-tilt"),
         };
         let icon = if icon.is_empty() {
             Spinner::new().color(gpui::white()).into_any_element()
@@ -445,14 +448,14 @@ impl FeedbackView {
             .w_full()
             .justify_between()
             .child(if self.step == Step::Kind {
-                bar::plain("cancel", Look::Outline, Key("feedback.cancel"), cx)
+                bar::plain("cancel", Look::Outline, Says::report("feedback.cancel"), cx)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(Closing)))
             } else {
                 bar::labeled(
                     "back",
                     Look::Outline,
                     "caret-left",
-                    Key("feedback.back"),
+                    Says::report("feedback.back"),
                     cx,
                 )
                 .disabled(sending)

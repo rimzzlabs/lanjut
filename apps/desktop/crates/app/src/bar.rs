@@ -44,7 +44,11 @@ const FEEDBACK: &str = "feedback.";
 /// A message of the web by its whole key, with its values.
 fn web(language: &str, key: &'static str, values: &[Value]) -> String {
     match key.strip_prefix(FEEDBACK) {
-        Some(key) => feedback::words(language).text(key).to_owned(),
+        Some(name) => {
+            let text = feedback::words(language).text(name);
+            debug_assert!(!text.is_empty(), "no {key}");
+            text.to_owned()
+        }
         None => words::fill_in(language, key, values),
     }
 }
@@ -113,8 +117,13 @@ impl Says {
         }
     }
 
+    /// A word of the feedback form by its whole key.
+    pub fn report(key: &'static str) -> Self {
+        debug_assert!(key.starts_with(FEEDBACK), "{key}");
+        Self::fill(key, &[])
+    }
+
     /// The width of the widest English word.
-    #[cfg(feature = "screenshots")]
     pub fn english(&self, size: f32, window: &Window) -> f32 {
         let widths = self.english.iter().map(|text| width(text, size, window));
         widths.fold(0.0, f32::max)
@@ -218,5 +227,31 @@ impl RenderOnce for Text {
             text
         };
         text.child(self.says.shown).into_any_element()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_button_is_wider_by_a_tenth_or_by_the_least() {
+        assert_eq!(widest(200.0), 220.0);
+        assert_eq!(widest(60.0), 74.0);
+    }
+
+    #[test]
+    fn every_word_of_a_report_is_one_of_the_web() {
+        let form = include_str!("feedback/mod.rs");
+        let keys = form.split("Says::report(\"").skip(1);
+        let keys: Vec<_> = keys.filter_map(|rest| rest.split('"').next()).collect();
+        assert_eq!(keys.len(), 5);
+        for key in keys {
+            for language in LANGUAGES {
+                let name = key.strip_prefix(FEEDBACK).unwrap();
+                let text = feedback::words(language).text(name);
+                assert!(!text.is_empty(), "{language}: no {key}");
+            }
+        }
     }
 }
