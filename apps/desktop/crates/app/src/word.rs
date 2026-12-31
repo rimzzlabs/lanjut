@@ -35,6 +35,13 @@ impl Word {
     }
 }
 
+impl Word {
+    /// The text of `Ours` with its values, which it names as a message does.
+    pub fn fill(self, values: &[words::Value]) -> String {
+        words::fill_message(words::language(), self.text(), values)
+    }
+}
+
 impl Deref for Word {
     type Target = str;
 
@@ -162,6 +169,57 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// The seven texts of each `Ours` in a file.
+    fn own(text: &str) -> Vec<Vec<String>> {
+        let lists = text.split("Ours([").skip(1);
+        let lists = lists.filter_map(|rest| rest.split_once("])").map(|(list, _)| list));
+        let lists = lists.map(|list| {
+            // Every second part stands between quotation marks.
+            let hidden = list.replace("\\\"", "'");
+            hidden
+                .split('"')
+                .skip(1)
+                .step_by(2)
+                .map(String::from)
+                .collect()
+        });
+        lists.filter(|list: &Vec<_>| list.len() == 7).collect()
+    }
+
+    fn check_own(folder: &Path, count: &mut usize) {
+        for entry in fs::read_dir(folder).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                check_own(&path, count);
+                continue;
+            }
+            for texts in own(&fs::read_to_string(&path).unwrap()) {
+                let names = |text| {
+                    let mut names = asked(text);
+                    names.sort_unstable();
+                    names.dedup();
+                    names
+                };
+                let english = names(&texts[0]);
+                for text in &texts {
+                    assert!(!text.trim().is_empty(), "{}", texts[0]);
+                    assert_eq!(names(text), english, "{text}");
+                }
+                *count += 1;
+            }
+        }
+    }
+
+    #[test]
+    fn every_language_of_our_own_texts_names_the_same_values() {
+        let mut count = 0;
+        check_own(
+            &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+            &mut count,
+        );
+        assert!(count > 20, "{count}");
     }
 
     #[test]

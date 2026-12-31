@@ -30,7 +30,6 @@ use lanjut_core::feedback::{
 use crate::bar::Says;
 use crate::drawer::aside;
 use crate::ui::{self, Look};
-use crate::word::Word::Own;
 use crate::{bar, copy, icons, limit};
 pub use sheet::FeedbackSheet;
 pub use words::Trouble;
@@ -425,7 +424,7 @@ impl FeedbackView {
             (Step::Review, Account::Github) => {
                 (Says::report("feedback.openGitHub"), "arrow-square-out")
             }
-            (Step::Review, Account::None) if sending => (Own(words::SENDING).into(), ""),
+            (Step::Review, Account::None) if sending => (words::SENDING.into(), ""),
             (Step::Review, Account::None) => (Says::report("feedback.send"), "paper-plane-tilt"),
         };
         let icon = if icon.is_empty() {
@@ -446,8 +445,10 @@ impl FeedbackView {
             .child(ui::content().child(says).child(icon))
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
         h_flex()
+            .relative()
             .w_full()
             .justify_between()
+            .children(bar::note(&"foot".into(), (0.0, 0.0), cx))
             .child(if self.step == Step::Kind {
                 bar::plain("cancel", Look::Outline, Says::report("feedback.cancel"), cx)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(Closing)))

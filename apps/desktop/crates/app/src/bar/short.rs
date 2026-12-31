@@ -57,7 +57,6 @@ const SHORT: &[(&str, &[(&str, &str)])] = &[
         ],
     ),
     // At the foot of the feedback form.
-    ("feedback.cancel", &[("de", "Abbruch")]),
     ("feedback.back", &[("id", "Balik")]),
     (
         "feedback.next",
@@ -66,7 +65,7 @@ const SHORT: &[(&str, &[(&str, &str)])] = &[
     ("feedback.send", &[("fr", "Envoi"), ("de", "Sende")]),
     // On the narrowest panel a tab has 88 px.
     ("editor.chrome.tabLayout", &[("fr", "Disposition")]),
-    ("editor.chrome.edit", &[("fr", "Éditer"), ("de", "Edit")]),
+    ("editor.chrome.edit", &[("fr", "Éditer")]),
     // The library, the templates, and the tracker.
     (
         "platform.library.view",
@@ -96,7 +95,6 @@ const SHORT: &[(&str, &[(&str, &str)])] = &[
         &[("fr", "Candidature"), ("es", "Candidatura")],
     ),
     // The feet of the dialogs and sheets.
-    ("forms.common.cancel", &[("de", "Abbruch")]),
     ("forms.common.back", &[("id", "Balik")]),
     (
         "forms.common.next",

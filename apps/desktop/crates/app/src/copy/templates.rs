@@ -5,7 +5,21 @@ use lanjut_core::presets::{Field, Preset};
 use lanjut_core::words::{self, fill, message};
 
 use crate::bar::Says;
-use crate::word::Word::{self, Key};
+use crate::word::Word::{self, Key, Ours};
+
+const OTHER_TEMPLATE: Word = Ours([
+    "This résumé uses the template “{id}”, which the desktop app cannot draw yet. The preview and the PDF use Awal. The résumé keeps “{id}” until you pick another template.",
+    "CV ini memakai template “{id}”, yang belum bisa ditampilkan aplikasi desktop. Pratinjau dan PDF memakai Awal. CV ini tetap memakai “{id}” sampai kamu memilih template lain.",
+    "Ce CV utilise le modèle « {id} », que l'app de bureau ne sait pas encore afficher. L'aperçu et le PDF utilisent Awal. Le CV garde « {id} » jusqu'à ce que vous choisissiez un autre modèle.",
+    "Este CV usa la plantilla «{id}», que la app de escritorio aún no puede mostrar. La vista previa y el PDF usan Awal. El CV conserva «{id}» hasta que elijas otra plantilla.",
+    "Dieser Lebenslauf nutzt die Vorlage „{id}“, die die Desktop-App noch nicht darstellen kann. Vorschau und PDF nutzen Awal. Der Lebenslauf behält „{id}“, bis du eine andere Vorlage wählst.",
+    "Este currículo usa o modelo “{id}”, que o app para computador ainda não consegue mostrar. A prévia e o PDF usam o Awal. O currículo mantém “{id}” até você escolher outro modelo.",
+    "这份简历使用模板“{id}”，桌面应用暂时无法显示它。预览和 PDF 使用 Awal。在你选择其他模板之前，简历会保留“{id}”。",
+]);
+
+pub fn other_template(id: &str) -> String {
+    OTHER_TEMPLATE.fill(&[("id", &id)])
+}
 
 pub const FIELD: Word = Key("platform.templates.fieldLabel");
 pub const LIST: Word = Key("platform.templates.listLabel");

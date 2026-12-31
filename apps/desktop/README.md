@@ -38,8 +38,9 @@ never with the text of a résumé. It is not released yet: there is no signed bu
 - Guided tours of the library, the templates, and the editor.
 - The seven languages of the web app, for the interface and for each résumé on its own. The first
   start takes the first language of Windows that the app has. The words come from
-  `packages/i18n/messages` at build time. Texts that only this app has are in English, such as the
-  answers after a feedback report was sent.
+  `packages/i18n/messages` at build time. Texts that only this app has are in
+  `src/copy` and `src/feedback/words.rs` in all seven languages (`Word::Ours`), and
+  `--smoke-test=own-words` draws them. The reason of a system error stays as the system gives it.
 
 ## Build and run
 
@@ -79,8 +80,8 @@ Each résumé is a JSON file in `%APPDATA%\Lanjut\resumes`. It is the web app's 
   `src/copy/`.
   A button that stands in a bar, or at the foot of a dialog, goes through `src/bar.rs`: in each
   language it is at most 10 percent wider than in English, or 14 px for a short word. The
-  shorter words are in `src/bar/short.rs`, and `--smoke-test=bars` measures them all. "Save" and
-  the dialogs about work that can get lost show the whole word of the web (`WHOLE`), and
+  shorter words are in `src/bar/short.rs`, and `--smoke-test=bars` measures them all. "Save",
+  "Cancel" and the dialogs about work that can get lost show the whole word of the web (`WHOLE`), and
   `--smoke-test=asks` and `asks-more` check that each word is whole and inside its dialog.
 
 The layout gives a list of marks for each page (`scene.rs`). The preview and the PDF draw the same

@@ -182,7 +182,9 @@ pub struct Preview {
     next: Option<Request>,
     drawing: Option<Task<()>>,
     /// The pages in another look that come next.
-    warming: Option<Arc<Warming>>,
+    warming: Option<Rc<Warming>>,
+    /// The letters of the page that `lend_page` gave.
+    lent: Option<Rc<Warming>>,
     /// The résumé of the last frame.
     faded: Option<String>,
 }
@@ -211,6 +213,7 @@ impl Preview {
             next: None,
             drawing: None,
             warming: None,
+            lent: None,
             faded: None,
         };
         let first = Request {
@@ -260,7 +263,7 @@ impl Preview {
                 let LaidOut { texts, printed, .. } = laid_out;
                 let loaded = this.update(cx, |this, cx| {
                     faces::load(pages.iter().map(|page| &**page), cx);
-                    this.warming = warming.map(Arc::new);
+                    this.warming = warming.map(Rc::new);
                     if this.warming.is_some() {
                         cx.notify();
                     }
@@ -304,6 +307,7 @@ impl Preview {
     /// opens are laid out.
     pub fn lend_page(&mut self, page: Arc<Scene>, cx: &mut Context<Self>) {
         if !self.is_drawn() {
+            self.lent = Some(Rc::new(Warming::alone(page.clone())));
             self.drawn.pages = vec![page];
             self.blocks = Blocks::default();
             self.drawn.texts = Rc::default();
@@ -372,7 +376,7 @@ fn sheets_under(
     printed: f32,
     place: fn(usize) -> Place,
     layers: Vec<Option<AnyElement>>,
-    warming: Option<&Arc<Warming>>,
+    warming: Option<&Rc<Warming>>,
     cx: &App,
 ) -> Div {
     let mut layers = layers.into_iter();
@@ -390,6 +394,8 @@ fn sheets_under(
             shadows: shadows.clone(),
         };
         let away = flight::is_away(&place(index), cx);
+        let alone = warming.filter(|warming| away && warming.stands_for(index));
+        let warming = warming.filter(|warming| !warming.is_alone()).or(alone);
         let paper = div()
             .relative()
             .w_full()
@@ -400,8 +406,9 @@ fn sheets_under(
             .shadow(shadows)
             .when(away, |this| this.opacity(0.0))
             .child(
-                blocks
-                    .and_then(|blocks| blocks.page(index, scene, cx))
+                alone
+                    .map(|_| page::blank(cx))
+                    .or_else(|| blocks.and_then(|blocks| blocks.page(index, scene, cx)))
                     .unwrap_or_else(|| page::page(scene.clone(), cx))
                     .rounded(px(3.0)),
             )
@@ -479,7 +486,7 @@ impl Render for Preview {
         let notice = self
             .other_template
             .as_ref()
-            .map(|id| Notice::warning("other-template", copy::editor::other_template(id)));
+            .map(|id| Notice::warning("other-template", copy::templates::other_template(id)));
         let column = v_flex()
             .w_full()
             .gap(px(23.0))
@@ -491,7 +498,7 @@ impl Render for Preview {
                 printed,
                 Place::Desk,
                 layers.unwrap_or_default(),
-                self.warming.as_ref(),
+                self.warming.as_ref().or(self.lent.as_ref()),
                 cx,
             ))
             .children(self.blocks.leaving(width, cx));
