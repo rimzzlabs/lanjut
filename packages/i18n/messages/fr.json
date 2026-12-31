@@ -257,7 +257,7 @@
           },
           {
             "title": "Corrections de bugs",
-            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Si vous modifiez votre CV sous forme de texte en mode développeur, les mots en gras ou en italique juste avant un caractère chinois restent maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre. Dans la bibliothèque, un CV avec une lettre de motivation affiche maintenant toujours le nom de son modèle. Dans l'éditeur, les réglages de l'onglet Style restent maintenant dans le panneau latéral, dans toutes les langues."
+            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Si vous modifiez votre CV sous forme de texte en mode développeur, les mots en gras ou en italique juste avant un caractère chinois restent maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre. Dans la bibliothèque, un CV avec une lettre de motivation affiche maintenant toujours le nom de son modèle. Dans l'éditeur, les réglages de l'onglet Style restent maintenant dans le panneau latéral, dans toutes les langues. La page Confidentialité précise maintenant que Lanjut envoie les mots du titre d'un retour à GitHub pendant que vous le saisissez, pour trouver des issues similaires."
           }
         ],
         "1_8_4": [
@@ -2247,7 +2247,7 @@
       },
       "feedback": {
         "title": "Retours.",
-        "body": "Quand vous envoyez un retour, ce que vous écrivez devient une issue publique sur GitHub. Avant l'envoi, vous voyez les informations techniques qui l'accompagnent, comme votre navigateur et la page, et vous pouvez les retirer. Le texte de votre CV n'en fait jamais partie. Une vérification Cloudflare (Turnstile) confirme qu'une personne l'a envoyé. Le créateur reçoit aussi une copie de l'issue par e-mail, via Resend, un service d'envoi d'e-mails."
+        "body": "Pendant que vous saisissez un titre, Lanjut en envoie les mots à GitHub pour trouver des issues similaires. Quand vous envoyez un retour, ce que vous écrivez devient une issue publique sur GitHub. Avant l'envoi, vous voyez les informations techniques qui l'accompagnent, comme votre navigateur et la page, et vous pouvez les retirer. Le texte de votre CV n'en fait jamais partie. Une vérification Cloudflare (Turnstile) confirme qu'une personne l'a envoyé. Le créateur reçoit aussi une copie de l'issue par e-mail, via Resend, un service d'envoi d'e-mails."
       },
       "contributors": {
         "title": "Contributeurs.",
