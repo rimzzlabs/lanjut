@@ -303,7 +303,7 @@ pub fn block_head(
             v_flex()
                 .flex_1()
                 .min_w_0()
-                .child(ui::label(title))
+                .child(ui::label(title).line_height(px(20.0)))
                 .child(ui::balanced(hint, 12.0, cx)),
         )
         .children(reset)

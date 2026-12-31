@@ -116,6 +116,8 @@ pub fn slider(
     let number = motion::fade(key("number"), is_focused, motion::TOUCH, window, cx);
     let share = scale.share(value);
     let blue = cx.theme().primary;
+    let is_off = change.is_none();
+    let strength = if is_off { 0.5 } else { 1.0 };
     div()
         .id(id)
         .aria_label(label)
@@ -123,7 +125,6 @@ pub fn slider(
         .w(px(WIDTH))
         .h(px(16.0))
         .flex_none()
-        .when(change.is_none(), |this| this.opacity(0.5))
         .when_some(change, |this, change| {
             hold(
                 this.track_focus(&focus),
@@ -149,6 +150,7 @@ pub fn slider(
                 .h(px(6.0))
                 .rounded_full()
                 .bg(cx.theme().muted)
+                .opacity(strength)
                 .child(
                     div()
                         .h_full()
@@ -172,6 +174,11 @@ pub fn slider(
                         .left(relative(share))
                         .size(px(THUMB))
                         .when(ring > 0.0, |this| this.child(halo(ring, cx)))
+                        // The track must not show through a half clear thumb.
+                        .when(is_off, |this| {
+                            let ground = cx.theme().background;
+                            this.child(div().absolute().inset_0().rounded_full().bg(ground))
+                        })
                         .child(
                             div()
                                 .size_full()
@@ -179,6 +186,7 @@ pub fn slider(
                                 .border_1()
                                 .border_color(blue)
                                 .bg(gpui::white())
+                                .opacity(strength)
                                 .shadow(ui::shadow_xs()),
                         )
                         .when(number > 0.0, |this| {

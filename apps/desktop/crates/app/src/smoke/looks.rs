@@ -116,15 +116,23 @@ impl Smoke {
                 },
             )
             .await?;
-            if name == "download" {
-                let selected = self.update(cx, |_, window, cx| match window.focused_input(cx) {
+            if name != "delete" {
+                // As a browser does: the name of a file is selected, and the
+                // caret goes behind the name of a résumé.
+                let from_end = name == "rename";
+                let is_right = self.update(cx, |_, window, cx| match window.focused_input(cx) {
                     Some(AnyInputState::Input(input)) => {
                         let input = input.read(cx);
-                        input.selected_range() == (0..input.value().len())
+                        let end = input.value().len();
+                        let start = if from_end { end } else { 0 };
+                        end > 0 && input.selected_range() == (start..end)
                     }
                     _ => false,
                 })?;
-                ensure(selected, "the name of the file is not selected")?;
+                ensure(
+                    is_right,
+                    &format!("{name} selects the wrong part of a name"),
+                )?;
             }
             if name == "delete" {
                 // The first button has the focus. After a key it shows it.

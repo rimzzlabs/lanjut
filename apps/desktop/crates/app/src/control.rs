@@ -283,7 +283,7 @@ impl RenderOnce for Control {
             button = FocusableExt::focus_ring(button, false);
             button = lined(button, 2.0, cx.theme().ring);
         } else if is_marked && self.look != Look::Primary {
-            button = lined(button, 1.0, cx.theme().ring);
+            button = lined(button, 1.0, cx.theme().ring).border_color(cx.theme().ring);
         }
         // The ground that the caller chose, if there is one.
         let own = button.style().background.as_ref();
@@ -300,7 +300,7 @@ impl RenderOnce for Control {
         if self.is_off {
             button = button.text_color(ink).opacity(0.5);
         }
-        if let Some(edge) = self.edge {
+        if let Some(edge) = self.edge.filter(|_| !is_marked) {
             let rest = button.style().border_color.unwrap_or(edge);
             button = button.border_color(theme::mixed(rest, edge, share));
         }

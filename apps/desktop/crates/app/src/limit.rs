@@ -250,6 +250,20 @@ pub fn paste<M: InputModeKind>(
     true
 }
 
+/// Gives a field the focus with the caret behind its text, as a browser does
+/// for the first field of a dialog.
+pub fn focus_end(
+    input: &Entity<gpui_component::input::InputState>,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    input.update(cx, |input, cx| {
+        input.focus(window, cx);
+        let end = input.value().len();
+        input.set_selected_range(end..end, cx);
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

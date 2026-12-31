@@ -204,14 +204,14 @@ impl Smoke {
             self.asks(cx)? && self.letter_now(cx)?.id == open,
             "F2 on a letter did not ask for its name",
         )?;
-        self.type_fast("Named", cx)?;
+        self.type_fast(" Named", cx)?;
         self.key("enter", cx).await?;
         self.still(cx).await?;
         self.draw("cover-named", cx).await?;
         let named = self.letters_now()?;
         ensure(
-            named.iter().any(|letter| letter.title.contains("Named")),
-            "the name of the letter did not land",
+            named.iter().any(|letter| letter.title.ends_with(" Named")),
+            "the new letters did not go behind the name of the letter",
         )
     }
 

@@ -197,7 +197,7 @@ impl Workspace {
                 .default_value(was.clone())
         });
         limit::set(&input, files::TITLE_MAX, window, cx);
-        input.update(cx, |input, cx| input.focus(window, cx));
+        limit::focus_end(&input, window, cx);
         let (this, id) = (cx.entity(), id.to_owned());
         let tried = std::rc::Rc::new(std::cell::Cell::new(false));
         window.open_dialog(cx, move |dialog, window, cx| {
