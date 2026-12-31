@@ -241,7 +241,12 @@ impl Code {
     }
 }
 
-fn paint(state: &mut TextareaState, format: CodeFormat, cx: &mut Context<TextareaState>) {
+/// Gives the text of a field its syntax colors.
+pub(super) fn paint(
+    state: &mut TextareaState,
+    format: CodeFormat,
+    cx: &mut Context<TextareaState>,
+) {
     let text = state.value();
     let color = |kind| match kind {
         Kind::Quiet => gpui_component::ActiveTheme::theme(&**cx).muted_foreground,

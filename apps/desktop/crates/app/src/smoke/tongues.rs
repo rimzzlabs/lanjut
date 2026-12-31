@@ -5,6 +5,7 @@
 
 mod cards;
 mod rest;
+mod typed;
 
 use lanjut_core::feedback::Account;
 use lanjut_core::presets::{self, Field};
@@ -32,6 +33,9 @@ impl Smoke {
         }
         if part.starts_with(rest::PICTURES) {
             return self.rest_looks(part, cx).await;
+        }
+        if part.starts_with(typed::PICTURES) {
+            return self.typed_looks(part, cx).await;
         }
         let part = part.trim_start_matches(PICTURES);
         let (part, end) = part

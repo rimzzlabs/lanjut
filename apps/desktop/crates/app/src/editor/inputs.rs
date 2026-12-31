@@ -10,6 +10,7 @@ use lanjut_core::model::Resume;
 
 use super::{Editor, EditorEvent, Input};
 use crate::field::Field;
+use crate::field::phone::typing;
 use crate::limit;
 use crate::rich::{RichEvent, RichField};
 use crate::word::Word;
@@ -34,7 +35,10 @@ pub fn follow(inputs: &mut Inputs, resume: &Resume, window: &mut Window, cx: &mu
                     && !field.agrees(resume, &state.read(cx).value())
                     && let Some(text) = field.read(resume)
                 {
-                    state.update(cx, |state, cx| state.set_value(text, window, cx));
+                    state.update(cx, |state, cx| match field {
+                        Field::Header("phone") => typing::show(state, text, window, cx),
+                        _ => state.set_value(text, window, cx),
+                    });
                 }
             }
             Input::Rich(state) => {
@@ -81,6 +85,7 @@ impl Editor {
         match &field {
             Field::ContactLabel(_) => limit::set(&state, lanjut_core::links::LABEL_MAX, window, cx),
             Field::Color(_) => limit::set(&state, "#rrggbb".len(), window, cx),
+            Field::Header("phone") => typing::follow(&state, cx),
             _ => limit::follow(&state, cx),
         }
         let target = field.clone();
@@ -92,15 +97,19 @@ impl Editor {
                         let text = state.read(cx).value().to_string();
                         let write = |resume: &mut Resume| target.write(resume, &text);
                         let edited = this.session.edit(Instant::now(), write);
-                        // Only the digits of a number stay, and a pasted address
-                        // can move a link to its platform.
-                        if matches!(target, Field::Header("phone") | Field::LinkUrl(_))
-                            && !target.agrees(this.resume(), &text)
-                            && let Some(shown) = target.read(this.resume())
-                        {
-                            state.update(cx, |state, cx| {
-                                limit::correct(state, &shown, window, cx);
-                            });
+                        // A number gets its spaces, and a pasted address can move
+                        // a link to its platform.
+                        let shown = target.read(this.resume()).unwrap_or_default();
+                        match target {
+                            Field::Header("phone") => state.update(cx, |state, cx| {
+                                typing::changed(state, &shown, window, cx);
+                            }),
+                            Field::LinkUrl(_) if !target.agrees(this.resume(), &text) => {
+                                state.update(cx, |state, cx| {
+                                    limit::correct(state, &shown, window, cx);
+                                });
+                            }
+                            _ => {}
                         }
                         if edited {
                             this.changed(cx);

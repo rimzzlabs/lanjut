@@ -21,6 +21,7 @@ use lanjut_core::templates::Template;
 use super::Editor;
 use super::code::MONO;
 use super::panel::block_head;
+use crate::bar::widest_word;
 use crate::copy::editor::{personal, styling as text};
 use crate::copy::number;
 use crate::field::Field;
@@ -34,6 +35,9 @@ use crate::wrong::Framed as _;
 
 /// The block that a check of the readiness scrolls to.
 pub(super) const LABELS: &str = "contact-labels-block";
+
+/// Between the label of the document language and the codes.
+const LANGUAGE_GAP: f32 = 8.0;
 
 fn shown_value(measure: Measure, value: f64) -> String {
     match measure {
@@ -137,19 +141,25 @@ impl Editor {
         .into_any_element()
     }
 
-    fn language(&self, cx: &mut Context<Self>) -> AnyElement {
+    fn language(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let editor = cx.entity();
         let codes = ["EN", "ID", "FR", "ES", "DE", "PT", "ZH"];
         let place = |id: &str| {
             let is = |code: &&str| code.eq_ignore_ascii_case(id);
             codes.iter().position(is).unwrap_or(0)
         };
+        // A long word stays whole, and the codes get narrower for it. On the web
+        // the row then runs out of the panel.
+        let word = widest_word(text::LANGUAGE.text(), 14.0, window);
+        let room = self.panel_width(window) - 33.0 - word - LANGUAGE_GAP - 6.0;
+        let least = (room / 7.0).floor().clamp(24.0, ui::SEGMENT);
         ui::setting(
             text::LANGUAGE,
-            ui::segmented(
+            ui::segments(
                 "language",
                 &codes,
                 place(&self.resume().language),
+                least,
                 move |index, window, cx| {
                     editor.update(cx, |this, cx| {
                         this.change(window, cx, |resume| {
@@ -164,8 +174,7 @@ impl Editor {
             ),
             cx,
         )
-        // The languages leave little room for a long label.
-        .gap(px(4.0))
+        .gap(px(LANGUAGE_GAP))
         .into_any_element()
     }
 
@@ -391,7 +400,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let general = vec![self.language(cx), self.contact_icons(cx)];
+        let general = vec![self.language(window, cx), self.contact_icons(cx)];
         let typography = vec![
             self.font(cx),
             self.measure("name-size", text::NAME_SIZE, Measure::Name, window, cx),

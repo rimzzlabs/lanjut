@@ -248,8 +248,8 @@ impl Smoke {
                 editor.line(Field::Header("phone"), "", window, cx)
             });
             state.update(cx, |state, cx| {
-                state.replace_all("+812345", window, cx);
-                state.set_selected_range(3..3, cx);
+                state.replace_all("+81 234 5", window, cx);
+                state.set_selected_range(5..5, cx);
                 state.replace_text_in_range(None, "x", window, cx);
             });
             state
@@ -257,7 +257,7 @@ impl Smoke {
         .and_then(|state| {
             self.update(cx, |_, _, cx| {
                 let state = state.read(cx);
-                if state.value() == "+812345" && state.cursor() == 3 {
+                if state.value() == "+81 234 5" && state.cursor() == 5 {
                     return Ok(());
                 }
                 Err(format!(

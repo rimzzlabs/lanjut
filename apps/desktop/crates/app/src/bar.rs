@@ -218,10 +218,24 @@ impl From<Word> for Says {
 }
 
 fn width(text: &SharedString, size: f32, window: &Window) -> f32 {
+    width_in(text, size, FontWeight::MEDIUM, window)
+}
+
+/// The room that a label needs so that none of its words breaks.
+pub fn widest_word(label: &str, size: f32, window: &Window) -> f32 {
+    let words = label.split_whitespace();
+    let widths = words.map(|word| {
+        let word = SharedString::from(word.to_owned());
+        width_in(&word, size, FontWeight::NORMAL, window)
+    });
+    widths.fold(0.0, f32::max).ceil()
+}
+
+fn width_in(text: &SharedString, size: f32, weight: FontWeight, window: &Window) -> f32 {
     let run = TextRun {
         len: text.len(),
         font: gpui::Font {
-            weight: FontWeight::MEDIUM,
+            weight,
             ..theme::window_font()
         },
         color: gpui::black(),

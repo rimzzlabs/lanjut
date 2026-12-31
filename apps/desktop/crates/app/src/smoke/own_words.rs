@@ -13,6 +13,8 @@ use crate::toast::check::{clear, count};
 use crate::toast::{self, Toast};
 use crate::ui;
 
+mod codes;
+
 fn troubles() -> [(&'static str, Trouble); 6] {
     let wait = Some(Duration::from_secs(600));
     [
@@ -54,6 +56,7 @@ impl Smoke {
         self.whole_emails(cx)?;
         self.damaged_words(cx).await?;
         self.open_sample(cx).await?;
+        self.language_codes(cx).await?;
         self.failed_words(cx).await?;
         self.note_words(cx).await?;
         self.trouble_words(cx).await?;

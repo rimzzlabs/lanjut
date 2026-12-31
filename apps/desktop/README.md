@@ -88,6 +88,9 @@ The layout gives a list of marks for each page (`scene.rs`). The preview and the
 marks, so they cannot differ. For the edits on the page, the layout also tells the place in the
 document of each printed line (`spot.rs`). That adds no mark.
 
+No test copies to the clipboard of the person. `scripts/own-clipboard.ps1` runs the one test that
+copies for real, in a window station with a clipboard of its own.
+
 ## Keep it in step with the web app
 
 `crates/core` mirrors `packages/resume/src`. After a change there, write the fixtures again from the
@@ -101,8 +104,12 @@ bun apps/desktop/scripts/generate-letter-fixtures.ts
 bun apps/desktop/scripts/generate-letter-page-fixtures.ts
 bun apps/desktop/scripts/generate-interface.ts
 bun apps/desktop/scripts/generate-moments.ts
+bun apps/desktop/scripts/generate-phone-fixtures.ts
 npx biome check --write apps/desktop
 ```
+
+The phone data (`crates/app/assets/phone`) comes from libphonenumber-js, and its licenses stand beside
+it.
 
 The fixtures are the web code's own output, so a test fails where the two differ. A higher
 `CURRENT_SCHEMA_VERSION` needs the same step in `crates/core`, which has no migration ladder yet: it

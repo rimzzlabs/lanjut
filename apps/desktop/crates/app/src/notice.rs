@@ -145,7 +145,8 @@ impl RenderOnce for Notice {
                             .children(line.place.map(|place| code(place).flex_none()))
                             .child(
                                 if line.is_code {
-                                    code(line.says)
+                                    // The web's small text, with no other text beside it.
+                                    code(line.says).line_height(px(16.0))
                                 } else {
                                     div().child(line.says)
                                 }

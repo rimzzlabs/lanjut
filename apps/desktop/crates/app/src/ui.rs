@@ -293,11 +293,26 @@ pub fn avatar(name: &str, size: f32, cx: &App) -> Div {
         .child(letter)
 }
 
+/// The least width of a choice in a row of them.
+pub const SEGMENT: f32 = 36.0;
+
 /// A row of choices of which one is on.
 pub fn segmented(
     id: &'static str,
     labels: &[impl Copy + Into<SharedString>],
     selected: usize,
+    pick: impl Fn(usize, &mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Div {
+    segments(id, labels, selected, SEGMENT, pick, cx)
+}
+
+/// As `segmented`, with another least width for each choice.
+pub fn segments(
+    id: &'static str,
+    labels: &[impl Copy + Into<SharedString>],
+    selected: usize,
+    least: f32,
     pick: impl Fn(usize, &mut Window, &mut App) + 'static,
     cx: &App,
 ) -> Div {
@@ -340,7 +355,7 @@ pub fn segmented(
                         .child(label),
                 )
                 .w_full()
-                .min_w(px(36.0))
+                .min_w(px(least))
                 // A short code such as "EN" fits in the least width.
                 .when(is_code, |this| this.px(px(0.0)))
                 .h(px(30.0))
