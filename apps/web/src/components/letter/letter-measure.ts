@@ -2,7 +2,11 @@ import { A } from "@mobily/ts-belt";
 import type { LetterUnit } from "@/lib/letter-flow";
 
 /** The parts of the body that a page break goes around. */
-const BODY_UNITS = ":scope .letter-body > p, :scope .letter-body > * > li";
+const BODY_UNITS = [
+  ":scope .letter-body > p",
+  ":scope .letter-body li",
+  ":scope .letter-body li > :is(ul, ol) ~ p",
+].join(", ");
 
 /** The place of a paragraph or a list item among the children of the body. */
 export type BodyPath = ReadonlyArray<number>;
@@ -17,10 +21,24 @@ function childIndex(element: Element): number {
 }
 
 function bodyPath(element: Element): BodyPath {
-  if (element.tagName !== "LI" || !element.parentElement) {
-    return [childIndex(element)];
-  }
-  return [childIndex(element.parentElement), childIndex(element)];
+  const parent = element.parentElement;
+  if (!parent || parent.matches(".letter-body")) return [childIndex(element)];
+  return A.append(bodyPath(parent), childIndex(element));
+}
+
+/** The end of an item without its sub-list. */
+function ownBottom(element: Element): number {
+  const subList = element.querySelector(":scope > ul, :scope > ol");
+  const { top, height } = (
+    subList?.previousElementSibling ?? element
+  ).getBoundingClientRect();
+  return top + height;
+}
+
+/** The end of the first sub-point of the deepest level that starts here. */
+function keepBottom(element: Element): number {
+  const first = element.querySelector(":scope > :is(ul, ol) > li");
+  return first ? keepBottom(first) : ownBottom(element);
 }
 
 function lineHeightOf(element: Element): number {
@@ -34,11 +52,13 @@ export function measureLetter(layer: HTMLElement): ReadonlyArray<MeasuredUnit> {
     element: Element,
     target: MeasuredUnit["target"],
   ): MeasuredUnit => {
-    const { top, height } = element.getBoundingClientRect();
+    const { top } = element.getBoundingClientRect();
+    const height = ownBottom(element) - top;
     return {
       target,
       top: top - origin,
       height,
+      keep: keepBottom(element) - top,
       lineHeight: lineHeightOf(element),
     };
   };
