@@ -9,7 +9,7 @@ use gpui::{
     ParentElement as _, PathPromptOptions, Styled as _, StyledImage as _, Window, img,
     prelude::FluentBuilder as _, px,
 };
-use gpui_component::{ActiveTheme as _, h_flex, v_flex};
+use gpui_component::{ActiveTheme as _, h_flex, input, v_flex};
 use lanjut_core::photo;
 use serde_json::Number;
 
@@ -114,6 +114,24 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if !self.takes_photo(window, cx) {
+            cx.propagate();
+        }
+    }
+
+    /// The Edit menu of macOS pastes a photo first, as the key does.
+    pub(super) fn on_menu_paste(
+        &mut self,
+        _: &input::Paste,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !crate::keys::in_input(window) && self.takes_photo(window, cx) {
+            cx.stop_propagation();
+        }
+    }
+
+    fn takes_photo(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let open = self.tab == Tab::Content && self.part == Some(Part::Personal);
         let image = cx.read_from_clipboard().filter(|_| open).and_then(|item| {
             item.into_entries().find_map(|entry| match entry {
@@ -122,11 +140,12 @@ impl Editor {
             })
         });
         let Some(image) = image else {
-            return cx.propagate();
+            return false;
         };
         if self.set_photo(image.bytes(), window, cx) {
             toast::show(toast::success(text::PHOTO_PASTED), window, cx);
         }
+        true
     }
 
     fn photo_image(&mut self) -> Option<Arc<Image>> {

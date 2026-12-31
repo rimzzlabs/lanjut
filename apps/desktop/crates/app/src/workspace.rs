@@ -22,7 +22,6 @@ use crate::create::{CreateEvent, CreateSheet, Start};
 use crate::editor::Editor;
 use crate::feedback::{FeedbackSheet, FeedbackView};
 use crate::flight;
-use crate::leave::Leaving;
 use crate::library::{LibraryEvent, LibraryView};
 use crate::moving::Moving;
 use crate::passage::Passage;
@@ -119,7 +118,7 @@ pub struct Workspace {
     pub(crate) held: Vec<(EditKind, String)>,
     pub(crate) changes: Changes,
     pub(crate) tours: crate::tours::Tours,
-    place_timer: Option<gpui::Task<()>>,
+    pub(crate) place_timer: Option<gpui::Task<()>>,
     pub(crate) passage: Passage<Page>,
     /// The résumé that the create sheet has just made, and its first page.
     pub(crate) newborn: Option<(String, Arc<Scene>)>,
@@ -157,17 +156,7 @@ impl Workspace {
             let Some(this) = this.upgrade() else {
                 return true;
             };
-            this.update(cx, |this, cx| {
-                this.save_tabs();
-                if this.place_timer.take().is_some() {
-                    this.save_place(window);
-                }
-                // What waits in a sheet is saved as the sheet closes.
-                this.close_sheet(window, cx);
-                this.leave_editor(Leaving::Window, window, cx, |_, window, _| {
-                    window.remove_window();
-                });
-            });
+            this.update(cx, |this, cx| this.ask_to_close(window, cx));
             false
         });
         let folded = settings.get(FOLDED).and_then(serde_json::Value::as_bool);
@@ -236,7 +225,7 @@ impl Workspace {
     }
 
     /// A place that cannot be saved is no reason to disturb the person.
-    fn save_place(&self, window: &Window) {
+    pub(crate) fn save_place(&self, window: &Window) {
         let place = placement::Place::of(window);
         self.store
             .save_setting(placement::SETTING, place.write())
@@ -546,6 +535,7 @@ impl Render for Workspace {
                             .child(self.sidebar(window, cx)),
                     )
                     .child(Self::sidebar_edge(cx))
+                    .children(self.bar_over_sidebar(window, cx))
                     .child(
                         v_flex()
                             .flex_1()
@@ -571,7 +561,11 @@ impl Render for Workspace {
             .children(self.feedback_layer(window, cx))
             .children(self.tour_layer(window, cx))
             .children(crate::asks::backdrop(window, cx))
-            .child(titlebar::layer(window, cx))
+            .child(titlebar::layer(
+                Some(self.sidebar_space(window)),
+                window,
+                cx,
+            ))
             .children(crate::grab::layer(window, cx))
             .child(toast::layer(covered, window, cx))
             .child(crate::wheel::catcher())

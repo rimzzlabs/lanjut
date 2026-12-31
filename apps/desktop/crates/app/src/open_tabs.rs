@@ -337,7 +337,7 @@ impl Workspace {
         cx.notify();
     }
 
-    fn close_tab(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn close_tab(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
         if self.shown(cx).as_deref() != Some(id) {
             self.drop_tab(id);
             return self.show_tabs(cx);

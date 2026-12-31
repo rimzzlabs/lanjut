@@ -221,6 +221,8 @@ impl Splash {
             Workspace::watch_windows(window, cx);
             workspace.remember_place(window, cx);
             Workspace::listen_for_size(window, cx);
+            #[cfg(target_os = "macos")]
+            Workspace::follow_menu_bar(window, cx);
         });
         self.phase = Phase::Leaving(workspace);
         cx.notify();
@@ -333,13 +335,13 @@ impl Render for Splash {
         if let Phase::Failed(reason) = &self.phase {
             return whole
                 .child(self.failure(reason, cx))
-                .child(titlebar::layer(window, cx));
+                .child(titlebar::layer(None, window, cx));
         }
         let homes = cx.default_global::<Home>().homes;
         let stage = stage::draw(&self.parts, self.time, homes, window, cx);
         let whole = whole.capture_any_mouse_down(cx.listener(|this, _, _, cx| this.hurry(cx)));
         let Phase::Leaving(workspace) = &self.phase else {
-            return whole.child(stage).child(titlebar::layer(window, cx));
+            return whole.child(stage).child(titlebar::layer(None, window, cx));
         };
         // The page is there before the mark, and answers at once.
         let veil = (1.0 - self.time.go() * 1.6).clamp(0.0, 1.0);

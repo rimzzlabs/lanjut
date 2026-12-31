@@ -2,6 +2,7 @@
 //! gets another number of pixels for each point, so every part grows alike and
 //! all the letters are drawn at their real size. The layout keeps its points.
 
+#[cfg_attr(target_os = "macos", path = "scale/native_mac.rs")]
 mod native;
 
 use std::time::Duration;

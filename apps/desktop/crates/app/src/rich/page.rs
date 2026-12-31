@@ -343,20 +343,21 @@ impl RichField {
     /// The keys of a text on the page. The page draws the text itself.
     pub(super) fn bare(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let bubble = (!self.is_one_line()).then(|| self.bubble(window, cx));
+        let field = div()
+            .id("page-text")
+            .role(gpui::Role::TextInput)
+            .aria_label(self.label.clone())
+            .key_context(FIELD)
+            .track_focus(&self.focus)
+            .on_action(cx.listener(|_, _: &Nest, _, cx| cx.emit(RichEvent::Next(true))))
+            .on_action(cx.listener(|_, _: &Unnest, _, cx| cx.emit(RichEvent::Next(false))))
+            .on_key_down(cx.listener(Self::on_key));
+        #[cfg(target_os = "macos")]
+        let field = self.hears_menu(field, cx);
         div()
             .absolute()
             .size_0()
-            .child(
-                div()
-                    .id("page-text")
-                    .role(gpui::Role::TextInput)
-                    .aria_label(self.label.clone())
-                    .key_context(FIELD)
-                    .track_focus(&self.focus)
-                    .on_action(cx.listener(|_, _: &Nest, _, cx| cx.emit(RichEvent::Next(true))))
-                    .on_action(cx.listener(|_, _: &Unnest, _, cx| cx.emit(RichEvent::Next(false))))
-                    .on_key_down(cx.listener(Self::on_key)),
-            )
+            .child(field)
             .children(bubble.flatten())
     }
 }

@@ -10,6 +10,10 @@ use gpui::{
 use serde_json::{Map, Value, json};
 
 use crate::copy;
+#[cfg(target_os = "macos")]
+use crate::mac::cloak;
+#[cfg(target_os = "macos")]
+pub use crate::mac::tint;
 
 pub const SETTING: &str = "window";
 const WIDTH: f32 = 1440.0;
@@ -117,8 +121,10 @@ pub fn options(saved: Option<Place>, cx: &App) -> WindowOptions {
         titlebar: Some(TitlebarOptions {
             title: Some(copy::APP.into()),
             appears_transparent: true,
-            traffic_light_position: None,
+            traffic_light_position: crate::titlebar::lights(),
         }),
+        // Only macOS reads it. Else it takes the clicks on the bar of the page.
+        app_owns_titlebar_drag: true,
         focus: false,
         show: false,
         display_id: display.map(|display| display.id()),
@@ -136,6 +142,7 @@ pub fn number(window: &Window) -> Option<isize> {
 }
 
 /// A cloaked window is open and draws, but nobody sees it.
+#[cfg(windows)]
 #[allow(unsafe_code)] // A call to Windows, with the handle of an open window.
 fn cloak(number: isize, on: bool) {
     use windows::Win32::Foundation::HWND;
@@ -150,6 +157,7 @@ fn cloak(number: isize, on: bool) {
 }
 
 /// The color that Windows fills new room with while the window grows.
+#[cfg(windows)]
 #[allow(unsafe_code)] // Calls to Windows, with the handle of an open window.
 pub fn tint(window: &Window, color: Hsla) {
     use windows::Win32::Foundation::{COLORREF, HWND};
@@ -175,6 +183,8 @@ pub fn tint(window: &Window, color: Hsla) {
 /// frames are drawn in the final size.
 pub fn reveal(maximized: bool, window: &mut Window, cx: &App) {
     let Some(number) = number(window) else {
+        #[cfg(target_os = "macos")]
+        crate::mac::come_to_front(maximized, window, cx);
         window.activate_window();
         return;
     };
@@ -226,7 +236,10 @@ mod tests {
             at(1920.0, 0.0, 1920.0, 1040.0),
         ];
         let place = place(None, &screens, 1.0);
-        assert_eq!(place.bounds, at(240.0, 56.0, 1440.0, 928.0));
+        assert_eq!(
+            place.bounds,
+            at(240.0, (1040.0 - HEIGHT) / 2.0, 1440.0, HEIGHT)
+        );
         assert!(!place.maximized);
     }
 
@@ -239,7 +252,10 @@ mod tests {
     #[test]
     fn a_first_window_has_the_same_room_at_another_size() {
         let place = place(None, &[at(0.0, 0.0, 2560.0, 1400.0)], 1.25);
-        assert_eq!(place.bounds, at(380.0, 120.0, 1800.0, 1160.0));
+        assert_eq!(
+            place.bounds,
+            at(380.0, (1400.0 - 1.25 * HEIGHT) / 2.0, 1800.0, 1.25 * HEIGHT)
+        );
     }
 
     #[test]

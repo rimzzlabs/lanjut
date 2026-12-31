@@ -6,7 +6,11 @@ mod clipboard;
 mod element;
 mod history;
 mod input;
+#[cfg(all(test, target_os = "macos"))]
+mod keys_test;
 pub mod lines;
+#[cfg(target_os = "macos")]
+mod menu_bar;
 pub mod page;
 mod toolbar;
 
@@ -29,6 +33,7 @@ use self::element::{LINE, Layout};
 use self::history::{History, Step};
 use self::page::{Lines, PageMode};
 use crate::copy::editor::rich as text;
+use crate::keys::press;
 use crate::word::Word;
 
 actions!(lanjut, [Nest, Unnest]);
@@ -44,7 +49,7 @@ pub enum RichEvent {
     Done,
     /// Tab on the page goes on to the next text, or back.
     Next(bool),
-    /// Ctrl+K in a plain text asks for the address behind it.
+    /// Ctrl+K, or Cmd+K on macOS, in a plain text asks for the address behind it.
     Link,
 }
 
@@ -425,12 +430,11 @@ impl RichField {
 
     fn on_key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let keys = &event.keystroke;
-        let (ctrl, shift) = (keys.modifiers.control, keys.modifiers.shift);
-        if keys.modifiers.alt || self.marked.is_some() {
+        let Some(press) = press(keys).filter(|_| self.marked.is_none()) else {
             return;
-        }
+        };
+        let (key, ctrl, shift) = (press.key, press.ctrl, press.shift);
         let head = self.head();
-        let key = keys.key.as_str();
         if self.page.is_some() && self.page_key(key, ctrl, window, cx) {
             return cx.stop_propagation();
         }
@@ -468,6 +472,16 @@ impl RichField {
                 self.go(to, shift, window, cx);
                 self.ends_line = !ctrl;
             }
+            "backspace" if press.whole_line => {
+                self.rule = None;
+                let start = self.line_end(false).min(head);
+                let to = if start == head {
+                    self.before(head, false)
+                } else {
+                    start
+                };
+                self.erase(to, window, cx);
+            }
             "backspace" if self.undo_rule(window, cx) => {}
             "backspace" => {
                 if self.selection.is_empty() && self.text.back(head) {
@@ -487,18 +501,13 @@ impl RichField {
                 self.changed(window, cx);
             }
             "a" if ctrl => {
-                self.selection = 0..self.text.len();
-                self.reversed = false;
-                self.moved(window, cx);
+                self.select_all(window, cx);
             }
             "b" if ctrl => self.toggle(Mark::Bold, window, cx),
             "i" if ctrl => self.toggle(Mark::Italic, window, cx),
             "c" if ctrl => self.copy(cx),
             "x" if ctrl => {
-                self.copy(cx);
-                if !self.selection.is_empty() {
-                    self.erase(head, window, cx);
-                }
+                self.cut(window, cx);
             }
             "v" if ctrl => {
                 self.paste(shift, window, cx);

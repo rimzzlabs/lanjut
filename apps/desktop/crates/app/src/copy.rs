@@ -371,6 +371,8 @@ pub mod download {
 pub mod editor;
 pub mod leave;
 pub mod letter;
+#[cfg(target_os = "macos")]
+pub mod menu_bar;
 pub mod profiles;
 pub mod tracker;
 pub mod window;
