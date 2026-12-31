@@ -10,10 +10,10 @@ use lanjut_core::words::{LANGUAGES, Value, set_language};
 
 use super::*;
 use crate::bar::{self, Says, Seen, short, widest};
-use crate::copy::tracker;
 use crate::editor::code::Developer;
 use crate::editor::letter::LetterAct;
 use crate::feedback::Step;
+use crate::tracker::{WIDER, filter_says};
 use crate::ui::Look;
 
 /// The room for a pixel that the text or the box rounds up to.
@@ -21,8 +21,14 @@ const ROUND: f32 = 1.0;
 /// Between `NARROWEST` and the width that shows the forms beside the page.
 const NARROW: i32 = 1016;
 
-/// The filter of the tracker goes by its widest choice.
-const STAGES: &str = "tracker.stages.";
+/// The filter of the tracker at each stage, in the order of `Stage::ALL`.
+const STAGE_SCREENS: [&str; Stage::ALL.len()] = [
+    "stage-saved",
+    "stage-applied",
+    "stage-interview",
+    "stage-offer",
+    "stage-rejected",
+];
 
 /// Each word of a button that is not on a screen below, with its icon.
 const WORDS: [(&str, &str); 45] = [
@@ -149,6 +155,11 @@ impl Smoke {
         self.look(("library", language), &mut all, cx).await?;
         self.page(Workspace::show_tracker, cx)?;
         self.look(("tracker", language), &mut all, cx).await?;
+        for (stage, screen) in Stage::ALL.into_iter().zip(STAGE_SCREENS) {
+            self.filter(Some(stage), cx)?;
+            self.look((screen, language), &mut all, cx).await?;
+        }
+        self.filter(None, cx)?;
         self.page(Workspace::show_templates, cx)?;
         let view = self.templates(cx)?;
         let preset = presets::of_field(Field::Software).next();
@@ -186,6 +197,18 @@ impl Smoke {
         Ok(all)
     }
 
+    fn filter(&self, stage: Option<Stage>, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |workspace, _, cx| {
+            let view = workspace.read(cx).tracker.clone()?;
+            view.update(cx, |view, cx| {
+                view.stage = stage;
+                cx.notify();
+            });
+            Some(())
+        })?
+        .ok_or_else(|| "there is no tracker".into())
+    }
+
     /// The foot of the feedback form at each step.
     async fn reports_foot(&self, language: &str, all: &mut Widths, cx: &mut AsyncApp) -> Check {
         self.update(cx, |workspace, window, cx| {
@@ -218,7 +241,7 @@ impl Smoke {
     pub(super) async fn bar_widths(&self, cx: &mut AsyncApp) -> Check {
         for (key, ..) in short::all() {
             let on_board = WORDS.iter().any(|(known, _)| *known == key);
-            let on_screen = ["platform.sidebar.", STAGES, "editor.code.mode", "feedback."];
+            let on_screen = ["platform.sidebar.", "editor.code.mode", "feedback."];
             let on_screen = on_screen.iter().any(|start| key.starts_with(start));
             let on_screen = on_screen
                 || [
@@ -272,19 +295,17 @@ impl Smoke {
             english.len() > WORDS.len() + 12,
             "too few buttons were seen",
         )?;
-        // This one goes by its widest choice.
-        let more = self.update(cx, |_, window, _| {
-            let all = Says::from(tracker::ALL);
-            let choices = Stage::ALL.map(tracker::stage);
-            let one = all.english(14.0, window);
-            all.among(choices).english(14.0, window) - one
+        // The filter goes by its widest choice, and has a little more room.
+        let filter = self.update(cx, |_, window, _| {
+            filter_says(None).english(14.0, window) + 40.0
         })?;
         let mut wide = Vec::new();
         for row in &mut rows {
-            if row.id == "tracker: stage" {
-                row.english += more;
+            let mut limit = widest(row.english);
+            if row.id.ends_with(": stage") {
+                row.english = filter;
+                limit = widest(filter) + WIDER;
             }
-            let limit = widest(row.english);
             let line = format!(
                 "{} {}: {:.0} px, in English {:.0}, at most {limit:.0}",
                 row.language, row.id, row.width, row.english
@@ -314,11 +335,6 @@ impl Smoke {
             ("feedback.next", bar::ICON, 14.0),
             ("feedback.send", bar::ICON, 14.0),
             ("feedback.openGitHub", bar::ICON, 14.0),
-            ("tracker.stages.saved", 40.0, 14.0),
-            ("tracker.stages.applied", 40.0, 14.0),
-            ("tracker.stages.interview", 40.0, 14.0),
-            ("tracker.stages.offer", 40.0, 14.0),
-            ("tracker.stages.rejected", 40.0, 14.0),
         ];
         let words: Vec<_> = board.chain(others).collect();
         let mut cut = Vec::new();
@@ -326,16 +342,19 @@ impl Smoke {
             set_language(language);
             for &(key, beside, size) in &words {
                 let values: [Value; 3] = [("name", &"Ketat"), ("title", &"Mine"), ("count", &2)];
-                let mut says = Says::fill(key, &values);
-                if key.starts_with(STAGES) {
-                    says = says.among(Stage::ALL.map(tracker::stage));
-                }
+                let says = Says::fill(key, &values);
                 let is_cut = self.update(cx, |_, window, _| says.room(beside, size, window).1)?;
                 if is_cut {
                     cut.push(format!("{language} {key}: {}", says.shown));
                 }
                 if says.shown != says.full {
                     println!("SHORT {language} {key}: {} -> {}", says.full, says.shown);
+                }
+            }
+            for stage in std::iter::once(None).chain(Stage::ALL.map(Some)) {
+                let says = filter_says(stage);
+                if self.update(cx, |_, window, _| says.room(40.0, 14.0, window).1)? {
+                    cut.push(format!("{language} filter: {}", says.shown));
                 }
             }
         }

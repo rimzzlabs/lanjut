@@ -91,7 +91,6 @@ const SHORT: &[(&str, &[(&str, &str)])] = &[
         "platform.templates.applyTo",
         &[("fr", "Pour {title}"), ("de", "Für {title}")],
     ),
-    ("tracker.stages.interview", &[("id", "Interviu")]),
     (
         "tracker.newApplication",
         &[("fr", "Candidature"), ("es", "Candidatura")],

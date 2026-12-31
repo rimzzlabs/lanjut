@@ -29,6 +29,18 @@ const GAP: f32 = 12.0;
 /// The least width of a card.
 const CARD: f32 = 416.0;
 
+/// The person chose the Indonesian "Wawancara" of the web for an interview. The
+/// filter needs this much more room than the other buttons have to show it.
+pub const WIDER: f32 = 3.0;
+
+/// What the filter says. It is as wide as its choice, also in English, and its
+/// limit goes by the widest one.
+pub fn filter_says(stage: Option<Stage>) -> bar::Says {
+    let name = stage.map_or(text::ALL, text::stage);
+    let choices = std::iter::once(text::ALL).chain(Stage::ALL.map(text::stage));
+    bar::Says::from(name).among(choices).wider(WIDER)
+}
+
 pub enum TrackerEvent {
     /// Opens an application, or a new one.
     Open(Option<String>),
@@ -86,10 +98,7 @@ impl TrackerView {
     }
 
     fn stage_menu(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let name = self.stage.map_or(text::ALL, text::stage);
-        // It is as wide as its choice, also in English.
-        let choices = std::iter::once(text::ALL).chain(Stage::ALL.map(text::stage));
-        let says = bar::Says::from(name).among(choices);
+        let says = filter_says(self.stage);
         let button = bar::labeled("stage", Look::Outline, "funnel-simple", says, cx);
         let view = cx.entity();
         let rows = move |cx: &App| {
