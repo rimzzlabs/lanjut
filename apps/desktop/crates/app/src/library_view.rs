@@ -68,10 +68,20 @@ fn latest_mark(cx: &App) -> Div {
         .child(text::BY_EDIT)
 }
 
-fn ready_line(percent: u32, cx: &App) -> Div {
-    h_flex()
-        .gap(px(6.0))
-        .child(crate::ring::progress_ring(percent, 16.0, cx))
+/// The shape of the line shows until the number is measured, as on the web.
+fn ready_line(percent: Option<u32>, cx: &App) -> Div {
+    let line = h_flex().h(px(16.0)).gap(px(6.0));
+    let Some(percent) = percent else {
+        let block = div().flex_none().bg(cx.theme().muted);
+        return line.child(block.size(px(16.0)).rounded_full()).child(
+            div()
+                .h(px(12.0))
+                .w(px(64.0))
+                .rounded(px(ui::RADIUS_MD))
+                .bg(cx.theme().muted),
+        );
+    };
+    line.child(crate::ring::progress_ring(percent, 16.0, cx))
         .child(ui::muted(text::ready(percent), 12.0, cx))
 }
 

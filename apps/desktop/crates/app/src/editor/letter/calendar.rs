@@ -16,6 +16,7 @@ use lanjut_core::letter::today;
 use lanjut_core::letter_words::letter_date;
 
 use crate::copy::{self, letter as text};
+use crate::glow::glow;
 use crate::over::Over;
 use crate::ui::{self, Look};
 use crate::{moving, theme};
@@ -191,6 +192,7 @@ impl DayCalendar {
             .role(gpui::Role::Button)
             .aria_label(letter_date(copy::language(), &day.to_string()))
             .aria_selected(is_chosen)
+            .relative()
             .size(px(CELL))
             .flex()
             .items_center()
@@ -207,7 +209,7 @@ impl DayCalendar {
                 } else {
                     this
                 };
-                this.hover(|this| this.bg(hover))
+                this.child(glow("day-glow", hover).radius(ui::RADIUS_MD))
             })
             .when(focused && self.at == day, |this| {
                 this.shadow(ui::focus_ring(cx))

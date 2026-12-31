@@ -2,6 +2,9 @@
 
 use gpui::{Div, Stateful};
 
+use crate::over::Over;
+use crate::theme;
+
 use super::*;
 
 fn line(item: &Item, on: bool, more: bool, cx: &App) -> gpui::Div {
@@ -235,7 +238,7 @@ fn tool(
     };
     let (tool, off) = (&item.tools[which], item.tools_off);
     let theme = cx.theme();
-    let (quiet, group) = (theme.muted_foreground, SharedString::from(tool.icon));
+    let (quiet, icon) = (theme.muted_foreground, tool.icon);
     let (ink, ground) = if tool.danger {
         (theme.danger, theme.danger.opacity(0.1))
     } else {
@@ -244,7 +247,6 @@ fn tool(
     let (state, all, tip) = (state.clone(), rows.clone(), tool.tip.clone());
     div()
         .id((tool.icon, index))
-        .group(group.clone())
         .role(gpui::Role::MenuItem)
         .aria_label(tool.name.clone())
         .size(px(24.0))
@@ -252,17 +254,19 @@ fn tool(
         .items_center()
         .justify_center()
         .rounded(px(8.0))
-        .when(!off, |this| this.hover(|this| this.bg(ground)))
         .tooltip(move |window, cx| {
             gpui_component::tooltip::Tooltip::new(tip.clone()).build(window, cx)
         })
-        .child(
-            crate::icons::icon(tool.icon)
-                .text_color(if off { quiet.opacity(0.5) } else { quiet })
-                .when(!off, |this| {
-                    this.group_hover(group, |this| this.text_color(ink))
-                }),
-        )
+        .child(Over::new(move |share, _| {
+            let icon = crate::icons::icon(icon);
+            let ground_box = h_flex().size(px(24.0)).justify_center().rounded(px(8.0));
+            if off {
+                return ground_box.child(icon.text_color(quiet.opacity(0.5)));
+            }
+            ground_box
+                .bg(ground.opacity(share))
+                .child(icon.text_color(theme::mixed(quiet, ink, share)))
+        }))
         // It takes the press also while it is off. The press else opens the row.
         .on_click(move |_, window, cx| {
             cx.stop_propagation();
