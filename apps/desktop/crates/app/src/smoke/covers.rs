@@ -83,6 +83,7 @@ impl Smoke {
         self.cover_leaves(&first.id, cx).await?;
         self.cover_conflicts(&first.id, cx).await?;
         self.cover_menu(cx).await?;
+        self.cover_widths(cx).await?;
         self.cover_deletes(cx).await?;
         self.set_dark(cx)?;
         self.draw("cover-dark", cx).await
@@ -213,6 +214,43 @@ impl Smoke {
             named.iter().any(|letter| letter.title.ends_with(" Named")),
             "the new letters did not go behind the name of the letter",
         )
+    }
+
+    /// The menu is as wide as its longest name needs, between two bounds.
+    async fn cover_widths(&self, cx: &mut AsyncApp) -> Check {
+        let before = self.act(cx, |editor, _, _| editor.letters.rows.clone())?;
+        let long = "Gesellschaft für angewandte Forschung und Entwicklung";
+        for (name, least, most) in [
+            ("Acme", 256.0, 256.0),
+            ("Institut für angewandte Kunst", 257.0, 319.0),
+            (long, 320.0, 320.0),
+        ] {
+            self.act(cx, |editor, _, cx| {
+                let id = editor.letter().map(|letter| letter.id.clone());
+                let rows = editor.letters.rows.iter_mut();
+                for row in rows.filter(|row| Some(&row.id) != id.as_ref()) {
+                    row.name = name.into();
+                }
+                cx.notify();
+            })?;
+            self.still(cx).await?;
+            let (x, y, _) = self.place("document-menu", cx)?;
+            self.click(x, y, cx).await?;
+            self.still(cx).await?;
+            self.draw(&format!("cover-menu-{most}"), cx).await?;
+            let width = self.update(cx, |_, _, cx| {
+                let places = &cx.global::<Places>().0;
+                places.get("menu-surface").map(|(at, _)| at.size.width)
+            })?;
+            let width = f32::from(width.ok_or("the menu has no place")?);
+            ensure(
+                (least - 0.5..=most + 0.5).contains(&width),
+                &format!("the menu is {width} wide for {name:?}"),
+            )?;
+            self.key("escape", cx).await?;
+            self.still(cx).await?;
+        }
+        self.act(cx, |editor, _, _| editor.letters.rows = before)
     }
 
     async fn cover_deletes(&self, cx: &mut AsyncApp) -> Check {

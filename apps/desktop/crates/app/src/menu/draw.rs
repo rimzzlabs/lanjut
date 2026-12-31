@@ -3,6 +3,7 @@
 use gpui::{Div, Stateful};
 
 use crate::over::Over;
+use crate::popup::noted;
 use crate::theme;
 
 use super::*;
@@ -68,6 +69,7 @@ pub(super) fn surface(
         .rounded(px(ui::RADIUS_MD))
         .id("surface")
         .role(gpui::Role::Menu)
+        .children(noted("menu-surface".into(), true, cx))
         .child(
             v_flex()
                 .id("rows")

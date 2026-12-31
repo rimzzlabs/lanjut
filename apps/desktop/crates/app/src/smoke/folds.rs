@@ -146,6 +146,74 @@ impl Smoke {
         Ok(())
     }
 
+    /// The keys of the edge of the sidebar. They change it only while it has
+    /// the focus, and each one is saved.
+    async fn edge_keys(&self, cx: &mut AsyncApp) -> Check {
+        let state = |cx: &mut AsyncApp| {
+            self.update(cx, |workspace, window, cx| {
+                let workspace = workspace.read(cx);
+                (workspace.folded, workspace.sidebar_space(window))
+            })
+        };
+        self.go(cx, |workspace, window, cx| {
+            (workspace.folded, workspace.sidebar) = (false, None);
+            workspace.settings_focus.focus(window, cx);
+            cx.notify();
+        })?;
+        self.rest(cx).await?;
+        let start = state(cx)?;
+        self.key("right", cx).await?;
+        ensure(state(cx)? == start, "an arrow moves an edge with no focus")?;
+        // The next stops after the settings, up to the edge.
+        for _ in 0..4 {
+            self.key("tab", cx).await?;
+            self.key("right", cx).await?;
+            if state(cx)? != start {
+                break;
+            }
+        }
+        self.rest(cx).await?;
+        ensure(
+            state(cx)? == (false, 297.0),
+            &format!("no Tab comes to the edge: {:?}", state(cx)?),
+        )?;
+        self.draw("edge-focus", cx).await?;
+        for (key, folded, space, saved) in [
+            ("ctrl-left", false, 297.0, 297.0),
+            ("alt-left", false, 297.0, 297.0),
+            ("end", false, 360.0, 360.0),
+            ("left", false, 288.0, 288.0),
+            ("enter", true, 48.0, 288.0),
+            ("left", true, 48.0, 288.0),
+            ("right", false, 288.0, 288.0),
+            ("left", false, 225.0, 225.0),
+            ("left", true, 48.0, 225.0),
+            ("end", false, 225.0, 225.0),
+            ("right", false, 297.0, 297.0),
+            ("home", true, 48.0, 297.0),
+            ("enter", false, 297.0, 297.0),
+        ] {
+            self.key(key, cx).await?;
+            self.rest(cx).await?;
+            let now = state(cx)?;
+            let store = Store::open(&self.folder).map_err(text)?;
+            let settings = store.settings();
+            let kept = (
+                settings.get("sidebarFolded").cloned(),
+                settings.get("sidebarWidth").cloned(),
+            );
+            ensure(
+                now == (folded, space) && kept == (Some(folded.into()), Some(saved.into())),
+                &format!("{key} on the edge: {now:?}, saved {kept:?}"),
+            )?;
+        }
+        self.go(cx, |workspace, _, cx| {
+            workspace.sidebar = None;
+            cx.notify();
+        })?;
+        self.rest(cx).await
+    }
+
     /// A click on the grip of a section opens it, as one on its head does.
     async fn grips(&self, cx: &mut AsyncApp) -> Check {
         let left = self.act(cx, |editor, window, _| {
@@ -252,6 +320,7 @@ impl Smoke {
         self.rest(cx).await?;
         self.drag_panel(cx).await?;
         self.edges(cx).await?;
+        self.edge_keys(cx).await?;
         self.act(cx, |editor, _, cx| {
             editor.show_tab(crate::editor::Tab::Content, cx);
         })?;
