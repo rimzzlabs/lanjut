@@ -8,8 +8,10 @@ use gpui::{App, Hsla, Window};
 use gpui_component::Root;
 
 mod turns;
+mod window_menu;
 
 pub use turns::keep as keep_turns;
+pub use window_menu::know as know_window_menu;
 
 thread_local! {
     static PIXELS: Cell<f32> = const { Cell::new(1.0) };

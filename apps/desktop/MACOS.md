@@ -39,8 +39,10 @@ The menus are in `menu_bar.rs`, and only macOS has them.
 - Quit in the menu of the Dock icon, a log out, a restart, and a shutdown do not ask. GPUI tells the app
   only when it already ends. The app then saves one last time, for 2 seconds at most
   (`menu_bar/last_save.rs`). Work that cannot be saved then is lost, and the last good file stays.
-- Undo, Redo, Save, Copy, Edit, Close Tab, and Select All follow the language of the app. The other names
-  are in English.
+- The names follow the language of the app. Undo, Redo, Save, Copy, Edit, Close Tab, and Select All are the
+  words of the web app. The others are the words of macOS (`MenuCommands.loctable` of AppKit, and the menus of
+  its apps).
+- GPUI knows the Window menu only by its English name, so `mac/window_menu.rs` tells macOS which one it is.
 
 ## The keys
 

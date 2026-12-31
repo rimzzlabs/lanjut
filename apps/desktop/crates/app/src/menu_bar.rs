@@ -107,6 +107,7 @@ pub fn show(is_full: bool, cx: &App) {
             MenuItem::action(full, FullScreen),
         ]),
     ]);
+    crate::mac::know_window_menu();
 }
 
 fn in_front(cx: &mut App, act: impl FnOnce(&mut Window, &mut App) + 'static) {

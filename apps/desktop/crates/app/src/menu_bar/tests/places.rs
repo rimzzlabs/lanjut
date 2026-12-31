@@ -85,8 +85,10 @@ fn names(cx: &mut VisualTestContext) -> Vec<String> {
     for menu in menus {
         names.push(menu.name.to_string());
         for item in menu.items {
-            if let OwnedMenuItem::Action { name, .. } = item {
-                names.push(name);
+            match item {
+                OwnedMenuItem::Action { name, .. } => names.push(name),
+                OwnedMenuItem::SystemMenu(menu) => names.push(menu.name.to_string()),
+                _ => {}
             }
         }
     }
@@ -159,9 +161,27 @@ fn the_menus_follow_the_language(cx: &mut TestAppContext) {
         let at = english.iter().position(|name| name == item).unwrap();
         assert_eq!(changed[at], name);
     }
-    // These have no word in the web app.
-    for name in ["File", "Window", "Cut", "Quit Lanjut"] {
-        assert!(changed.iter().any(|item| item == name), "{name}");
+    // Only these read the same as in English, and no other name can.
+    let same: [(&str, &[&str]); 6] = [
+        ("id", &["Lanjut", "File", "Edit", "Zoom"]),
+        ("fr", &["Lanjut", "Services"]),
+        ("es", &["Lanjut", "Zoom"]),
+        ("de", &["Lanjut"]),
+        ("pt", &["Lanjut", "Zoom"]),
+        ("zh", &["Lanjut"]),
+    ];
+    for (id, same) in same {
+        let now = pick(id, cx);
+        assert_eq!(now.len(), english.len());
+        let mut kept = english.clone();
+        let mut at = now.iter();
+        kept.retain(|name| at.next() == Some(name));
+        assert_eq!(kept, same, "{id}");
+        cx.simulate_keystrokes("ctrl-cmd-f");
+        let full = names(cx).pop();
+        assert_ne!(full, now.last().cloned(), "{id}");
+        assert_ne!(full.as_deref(), Some("Exit Full Screen"), "{id}");
+        cx.simulate_keystrokes("ctrl-cmd-f");
     }
     assert_eq!(pick("en", cx), english);
 }
