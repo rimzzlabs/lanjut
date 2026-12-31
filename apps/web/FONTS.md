@@ -105,4 +105,4 @@ If the family uses a license other than the OFL, put its license text in a separ
 
 `apps/desktop` holds the résumé fonts of `public/fonts/` in its exe. It has four more files, in `apps/desktop/crates/app/assets/fonts/`, all cut to Latin by `apps/desktop/scripts/build-interface-fonts.py`: Inter Medium, Plus Jakarta Sans Bold, and Lanjut Title in Bold and ExtraBold. Lanjut Title is Plus Jakarta Sans with the letter spacing of the titles in the width of each letter, because GPUI has no letter spacing. Neither family has a Reserved Font Name. The Chinese interface uses Microsoft YaHei UI, which is part of Windows and does not ship with the app.
 
-A release of the desktop app must carry `public/fonts/OFL.txt` beside the exe. No release exists yet.
+A release of the desktop app must carry `public/fonts/OFL.txt` beside the exe. The installer does (`apps/desktop/installer/lanjut.iss`). No release exists yet.

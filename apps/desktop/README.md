@@ -61,8 +61,30 @@ reads the pinned version from `rust-toolchain.toml`. Run these in `apps/desktop`
 | `lanjut.exe --measure`                                                  | Print the frame times of the main flows                                                                        |
 | `lanjut.exe --smoke-test --screenshots=<dir> --compare`                 | In a build with the `screenshots` feature: also save each picture where a kept part differs from a new drawing |
 | `scripts/install.ps1`                                                   | Install the release build for the current user, unsigned                                                       |
+| `bun apps/desktop/scripts/installer.ts`                                 | From the repo root: build the app and `target/installer/Lanjut-<version>-x64-setup.exe`                        |
+| `scripts/test-installer.ps1`                                            | Test the installer with names and folders of its own, after `installer.ts`                                     |
 
 moon does not run these tasks, and CI does not build this app yet.
+
+## The installer
+
+One file installs Lanjut for the person who opens it, with no administrator, in the seven languages.
+`installer/lanjut.iss` describes it, and [Inno Setup 7](https://jrsoftware.org/isinfo.php) builds it.
+
+- The app goes to `%LOCALAPPDATA%\Programs\Lanjut`, with an entry in the Start menu and in the
+  installed apps of Windows. An update and an uninstall touch only that folder, so the résumés stay.
+- The app holds the mutex `org.lanjut.desktop` while it runs (`src/running.rs`). An update and an
+  uninstall ask the person to close every Lanjut window first, so Lanjut can save and ask.
+- The exe holds the Visual C++ runtime (`.cargo/config.toml`), because a clean PC does not have it.
+  `installer.ts` stops if the exe still needs it. A `RUSTFLAGS` variable replaces that setting.
+- `scripts/licenses.ts` writes `THIRD-PARTY-LICENSES.txt`: the crates, the Rust library, the icons, and
+  the data of other projects. It lies beside the exe, with `LICENSE.txt` and `OFL.txt`.
+- Nothing is signed yet, so Windows warns before the installer opens. `--sign=<tool>` signs the app, the
+  installer, and the uninstaller with a sign tool of Inno Setup.
+- The tests set `LANJUT_MUTEX` and `LANJUT_DATA_DIR`, so they never meet a real Lanjut.
+
+When Windows ends the session, or an installer ends the app, Lanjut saves one last time, for 2 seconds at
+most (`src/last_save.rs`). `--smoke-test=ending` sends the messages of Windows to a second hidden copy.
 
 ## Where the data is
 

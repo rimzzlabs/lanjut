@@ -71,6 +71,8 @@ mod profiles;
 mod rescue;
 mod rich;
 mod ring;
+#[cfg(windows)]
+mod running;
 mod scale;
 mod settle;
 mod sheet;
@@ -162,6 +164,8 @@ fn bind_sizes(cx: &mut App) {
 }
 
 fn run() {
+    #[cfg(windows)]
+    running::tell();
     let folder = data_dir();
     // A start that fails says why in the window.
     let opened = splash::open(folder.as_ref());
