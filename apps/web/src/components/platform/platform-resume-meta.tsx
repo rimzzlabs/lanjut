@@ -16,7 +16,11 @@ interface PlatformResumeMetaProps {
   className?: string;
 }
 
-/** The template name, once the document loads, the letters, and the last edit. */
+/**
+ * The template name, once the document loads, the letters, and the last edit.
+ * It wraps like text, because a narrow card has no room for all three on one
+ * line. The no-break space keeps each dot at the end of a line.
+ */
 export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
   const t = useTranslations("platform.grid");
   const formatter = useFormatter();
@@ -26,41 +30,41 @@ export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
   return (
     <p
       className={cn(
-        "flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground",
+        "min-w-0 text-xs wrap-break-word text-muted-foreground",
         props.className,
       )}
     >
       {props.document && (
         <>
-          <span className="truncate">
-            {templateNameOf(props.document.templateId)}
-          </span>
-          <span aria-hidden>·</span>
+          {templateNameOf(props.document.templateId)}
+          <MetaDot />
         </>
       )}
       {letters > 0 && (
         <>
-          <span className="shrink-0">{t("letters", { count: letters })}</span>
-          <span aria-hidden>·</span>
+          {t("letters", { count: letters })}
+          <MetaDot />
         </>
       )}
-      <span className="shrink-0">
-        {t("edited")}{" "}
-        <Tooltip>
-          <TooltipTrigger render={<time dateTime={props.resume.updatedAt} />}>
-            {formatter.relativeTime(updatedAt, Date.now())}
-          </TooltipTrigger>
+      {t("edited")}{" "}
+      <Tooltip>
+        <TooltipTrigger render={<time dateTime={props.resume.updatedAt} />}>
+          {formatter.relativeTime(updatedAt, Date.now())}
+        </TooltipTrigger>
 
-          <TooltipContent>
-            {formatter.dateTime(updatedAt, {
-              weekday: "short",
-              day: "2-digit",
-              month: "short",
-              year: "numeric",
-            })}
-          </TooltipContent>
-        </Tooltip>
-      </span>
+        <TooltipContent>
+          {formatter.dateTime(updatedAt, {
+            weekday: "short",
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })}
+        </TooltipContent>
+      </Tooltip>
     </p>
   );
+}
+
+function MetaDot() {
+  return <span aria-hidden>{"\u00a0· "}</span>;
 }
