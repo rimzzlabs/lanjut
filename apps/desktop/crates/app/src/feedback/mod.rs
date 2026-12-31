@@ -28,7 +28,8 @@ use lanjut_core::feedback::{
 };
 
 use crate::ui::{self, Look};
-use crate::{copy, icons, limit};
+use crate::word::Word::{Key, Own};
+use crate::{bar, copy, icons, limit};
 pub use sheet::FeedbackSheet;
 pub use words::Trouble;
 
@@ -416,12 +417,12 @@ impl FeedbackView {
     }
 
     fn footer(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let (words, sending) = (words(), self.is_sending());
+        let sending = self.is_sending();
         let (label, icon) = match (self.step, self.account) {
-            (Step::Kind | Step::Details, _) => (words.text("next"), "caret-right"),
-            (Step::Review, Account::Github) => (words.text("openGitHub"), "arrow-square-out"),
-            (Step::Review, Account::None) if sending => (words::SENDING, ""),
-            (Step::Review, Account::None) => (words.text("send"), "paper-plane-tilt"),
+            (Step::Kind | Step::Details, _) => (Key("feedback.next"), "caret-right"),
+            (Step::Review, Account::Github) => (Key("feedback.openGitHub"), "arrow-square-out"),
+            (Step::Review, Account::None) if sending => (Own(words::SENDING), ""),
+            (Step::Review, Account::None) => (Key("feedback.send"), "paper-plane-tilt"),
         };
         let icon = if icon.is_empty() {
             Spinner::new().color(gpui::white()).into_any_element()
@@ -435,20 +436,27 @@ impl FeedbackView {
                 .trouble
                 .as_ref()
                 .is_some_and(|trouble| !trouble.can_send_again());
+        let says = bar::Text::new(label, bar::ICON);
         let next = ui::button("next", Look::Primary, cx)
-            .accessibility_label(label)
-            .child(ui::content().child(label).child(icon))
+            .says(says.clone())
+            .child(ui::content().child(says).child(icon))
             .on_click(cx.listener(|this, _, window, cx| this.go_on(window, cx)));
         h_flex()
             .w_full()
             .justify_between()
             .child(if self.step == Step::Kind {
-                ui::plain("cancel", Look::Outline, words.text("cancel"), cx)
+                bar::plain("cancel", Look::Outline, Key("feedback.cancel"), cx)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(Closing)))
             } else {
-                ui::labeled("back", Look::Outline, "caret-left", words.text("back"), cx)
-                    .disabled(sending)
-                    .on_click(cx.listener(|this, _, window, cx| this.go_back(window, cx)))
+                bar::labeled(
+                    "back",
+                    Look::Outline,
+                    "caret-left",
+                    Key("feedback.back"),
+                    cx,
+                )
+                .disabled(sending)
+                .on_click(cx.listener(|this, _, window, cx| this.go_back(window, cx)))
             })
             .child(ui::enabled(next, !sending && !stopped))
     }

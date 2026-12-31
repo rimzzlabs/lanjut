@@ -11,6 +11,7 @@ use gpui::{
     App, Bounds, ElementId, FontWeight, Global, IntoElement, ParentElement as _, Pixels,
     RenderOnce, SharedString, Styled as _, TextRun, Window, canvas, div, px,
 };
+use lanjut_core::feedback;
 use lanjut_core::words::{self, LANGUAGES, Value};
 
 use crate::control::Control;
@@ -35,6 +36,17 @@ const PLAIN: f32 = 20.0;
 /// pixels.
 pub fn widest(english: f32) -> f32 {
     (english + (english * MORE).max(LEAST)).ceil()
+}
+
+/// The words of the feedback form are not with the others.
+const FEEDBACK: &str = "feedback.";
+
+/// A message of the web by its whole key, with its values.
+fn web(language: &str, key: &'static str, values: &[Value]) -> String {
+    match key.strip_prefix(FEEDBACK) {
+        Some(key) => feedback::words(language).text(key).to_owned(),
+        None => words::fill_in(language, key, values),
+    }
 }
 
 /// Where each button of a bar is, by its id. Only the smoke test keeps this, to
@@ -89,7 +101,7 @@ impl Says {
     /// A message with values in it.
     pub fn fill(key: &'static str, values: &[Value]) -> Self {
         let language = words::language();
-        let full = words::fill(key, values);
+        let full = web(language, key, values);
         let shown = short::of(key, language).map_or_else(
             || full.clone(),
             |message| words::fill_message(language, message, values),
@@ -97,7 +109,7 @@ impl Says {
         Self {
             full: full.into(),
             shown: shown.into(),
-            english: vec![words::fill_in(LANGUAGES[0], key, values).into()],
+            english: vec![web(LANGUAGES[0], key, values).into()],
         }
     }
 

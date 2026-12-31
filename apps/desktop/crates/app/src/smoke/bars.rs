@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use gpui::{IntoElement as _, ParentElement as _, Styled as _, div};
 use lanjut_core::application::Stage;
+use lanjut_core::feedback::Account;
 use lanjut_core::presets::{self, Field};
 use lanjut_core::words::{LANGUAGES, Value, set_language};
 
@@ -12,6 +13,7 @@ use crate::bar::{self, Says, Seen, short, widest};
 use crate::copy::tracker;
 use crate::editor::code::Developer;
 use crate::editor::letter::LetterAct;
+use crate::feedback::Step;
 use crate::ui::Look;
 
 /// The room for a pixel that the text or the box rounds up to.
@@ -155,6 +157,7 @@ impl Smoke {
             view.update(cx, |view, cx| view.pick(None, cx));
         })?;
         self.page(Workspace::close, cx)?;
+        self.reports_foot(language, &mut all, cx).await?;
         self.board(cx)?;
         cx.background_executor().timer(ANIMATION).await;
         self.look(("dialogs", language), &mut all, cx).await?;
@@ -180,10 +183,44 @@ impl Smoke {
         Ok(all)
     }
 
+    /// The foot of the feedback form at each step.
+    async fn reports_foot(&self, language: &str, all: &mut Widths, cx: &mut AsyncApp) -> Check {
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.show_feedback(window, cx));
+        })?;
+        let steps = [
+            ("report-kind", Step::Kind, Account::None),
+            ("report-details", Step::Details, Account::None),
+            ("report-send", Step::Review, Account::None),
+            ("report-github", Step::Review, Account::Github),
+        ];
+        for (screen, step, account) in steps {
+            self.update(cx, |workspace, _, cx| {
+                let view = workspace.read(cx).feedback.clone()?;
+                view.update(cx, |view, cx| {
+                    view.step = step;
+                    view.pick_account(account, cx);
+                });
+                Some(())
+            })?
+            .ok_or("no form is open")?;
+            self.look((screen, language), all, cx).await?;
+        }
+        self.update(cx, |workspace, window, cx| {
+            workspace.update(cx, |workspace, cx| workspace.close_feedback(window, cx));
+        })?;
+        self.still(cx).await
+    }
+
     pub(super) async fn bar_widths(&self, cx: &mut AsyncApp) -> Check {
         for (key, ..) in short::all() {
             let on_board = WORDS.iter().any(|(known, _)| *known == key);
-            let on_screen = ["platform.sidebar.", "tracker.stages.", "editor.code.mode"];
+            let on_screen = [
+                "platform.sidebar.",
+                "tracker.stages.",
+                "editor.code.mode",
+                "feedback.",
+            ];
             let on_screen = on_screen.iter().any(|start| key.starts_with(start));
             let on_screen = on_screen
                 || [
@@ -274,6 +311,11 @@ impl Smoke {
             ("platform.sidebar.workspace", 0.0, 14.0),
             ("editor.code.modeForm", 20.0, 12.0),
             ("editor.code.modeCode", 20.0, 12.0),
+            ("feedback.cancel", 20.0, 14.0),
+            ("feedback.back", 40.0, 14.0),
+            ("feedback.next", bar::ICON, 14.0),
+            ("feedback.send", bar::ICON, 14.0),
+            ("feedback.openGitHub", bar::ICON, 14.0),
         ];
         let words: Vec<_> = board.chain(others).collect();
         let mut cut = Vec::new();

@@ -56,6 +56,14 @@ const SHORT: &[(&str, &[(&str, &str)])] = &[
             ("pt", "Dados"),
         ],
     ),
+    // At the foot of the feedback form.
+    ("feedback.cancel", &[("de", "Abbruch")]),
+    ("feedback.back", &[("id", "Balik")]),
+    (
+        "feedback.next",
+        &[("fr", "Suite"), ("es", "Seguir"), ("pt", "Seguir")],
+    ),
+    ("feedback.send", &[("fr", "Envoi"), ("de", "Sende")]),
     // On the narrowest panel a tab has 88 px.
     ("editor.chrome.tabLayout", &[("fr", "Disposition")]),
     ("editor.chrome.edit", &[("fr", "Éditer"), ("de", "Edit")]),
@@ -263,7 +271,7 @@ pub fn all() -> impl Iterator<Item = (&'static str, &'static str, &'static str)>
 mod tests {
     use std::collections::HashSet;
 
-    use lanjut_core::words::{LANGUAGES, exists, word_in};
+    use lanjut_core::words::LANGUAGES;
 
     use super::*;
 
@@ -272,9 +280,9 @@ mod tests {
         let mut seen = HashSet::new();
         for (key, language, word) in all() {
             assert!(seen.insert((key, language)), "{key} is there twice");
-            assert!(exists(key), "no {key}");
             assert!(LANGUAGES[1..].contains(&language), "{language}");
-            let web = word_in(language, key);
+            let web = super::super::web(language, key, &[("count", &2)]);
+            assert!(!web.is_empty() && web != key, "no {key}");
             assert!(word.chars().count() < web.chars().count(), "{word}: {web}");
         }
     }
