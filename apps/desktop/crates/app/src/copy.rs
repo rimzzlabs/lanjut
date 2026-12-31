@@ -189,6 +189,8 @@ pub mod preferences {
 }
 
 pub mod library {
+    use lanjut_core::words::{self, Value};
+
     use super::{Key, Ours, Piece, Word, fill, pieces};
 
     pub const SEARCH: Word = Key("platform.toolbar.searchResume");
@@ -290,14 +292,24 @@ pub mod library {
     }
 
     /// The template, how many letters it has, and the last edit. No letter is
-    /// not worth a word.
-    pub fn facts(template: &str, letters: usize, when: &str) -> Vec<String> {
-        let letters = (letters > 0).then(|| fill("platform.grid.letters", &[("count", &letters)]));
-        let edited = Key("platform.grid.edited");
+    /// not worth a word. The line can break at each space, but a dot never
+    /// starts one.
+    pub fn facts(template: &str, letters: usize, when: &str) -> String {
+        facts_in(words::language(), template, letters, when)
+    }
+
+    pub fn facts_in(language: &str, template: &str, letters: usize, when: &str) -> String {
+        let count: [Value; 1] = [("count", &letters)];
+        let letters =
+            (letters > 0).then(|| words::fill_in(language, "platform.grid.letters", &count));
+        let edited = words::word_in(language, "platform.grid.edited");
+        // The last edit goes to the next line in one piece.
+        let edited = format!("{edited} {when}").replace(' ', "\u{a0}");
         std::iter::once(template.to_owned())
             .chain(letters)
-            .chain([format!("{edited} {when}")])
-            .collect()
+            .chain([edited])
+            .collect::<Vec<_>>()
+            .join("\u{a0}· ")
     }
 
     pub fn delete_title(title: &str) -> Vec<Piece> {

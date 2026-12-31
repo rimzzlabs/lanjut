@@ -1,7 +1,7 @@
 //! The résumés of the active profile, with what a person does to a whole one.
 //! How it looks is in `library_view.rs`.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -29,6 +29,7 @@ use crate::asks;
 use crate::bar;
 use crate::copy::{self, library as text};
 use crate::leaving::Leaving;
+use crate::library_view::card_facts::CardFacts;
 use crate::toast;
 use crate::ui::{self, Look};
 use crate::{avatar, download, files, limit, problems};
@@ -68,6 +69,8 @@ pub struct LibraryView {
     library: Library,
     pub(crate) error: Option<String>,
     cards: HashMap<String, Card>,
+    /// The lines under the names, as the grid or the list breaks them.
+    pub(crate) facts: RefCell<CardFacts>,
     /// The one that was deleted a moment ago, while its card still goes.
     pub(crate) leaving: Option<Leaving<Arc<Resume>>>,
     /// The same for an application of the job tracker.
@@ -126,6 +129,7 @@ impl LibraryView {
             library: Library::default(),
             error: None,
             cards: HashMap::new(),
+            facts: RefCell::default(),
             rows: Vec::new(),
             applications: Rc::default(),
             unknown: 0,

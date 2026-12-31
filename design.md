@@ -107,6 +107,8 @@ editorial
   it, and it leads back to the library, on the icon rail and in the phone sheet too.
   Its `aria-current` is `true` there, not `page`: the tab of the résumé is the page. The
   sidebar lists no résumés. The tabs hold the open ones, and the library holds all.
+- The open sidebar has one left line at 16px: the wordmark, the group labels, the icons, and
+  the settings tile. Below `lg` the icon of the menu button is on it, and the wordmark follows.
 - The sidebar footer holds Settings on every page (`PlatformSidebarSettings`): a
   large `SidebarMenuButton` with a primary gear tile, "Settings", the version under
   it, and a vertical dots icon. It opens a popover to its right (above it in the
@@ -121,7 +123,8 @@ editorial
   profiles, or the editor. Each tour also starts by itself the first time its page
   opens. A tour only points. The spotlight blocks clicks on its target, and the page
   under the card is inert, sheets included, so no step can open a sheet or a menu.
-  Focus moves to the card's primary button on each step. The editor tour walks the
+  Focus moves to the card's primary button on each step. A card always stays in the
+  window, 8px from its edge (`useTourCardShift`). The editor tour walks the
   preview, the résumé tabs, the floating bar with the readiness, then the four tabs of the side panel; below `xl` it shows the Edit
   button before the tabs. Below `md`, where the
   sidebar is a sheet, the library tour's two sidebar steps point at the menu
@@ -578,7 +581,9 @@ editorial
   handle between two prefixed platforms and the address between Website and
   Other link. It clears a value that means nothing on the new platform, such as
   a handle as a website, and the row brings back what it held on a platform when
-  the person switches back. A Website or Other link that holds a bare word shows
+  the person switches back. The platform select has the ground of the "Add link"
+  button (`SELECT_ON_GREY`), because its light edge is weak on the grey of an open
+  section. The level selects of the skills and the languages have it too. A Website or Other link that holds a bare word shows
   "Enter a full address" after the field loses focus. An outline
   "Add link" button adds a row with LinkedIn, then Website, then Other link, and
   at five links it reads "5 links added" and is disabled. A row on Website or
@@ -654,7 +659,8 @@ Light:
 - `--background` oklch(0.975 0 0), `--card` / `--popover` oklch(1 0 0), so a white card stands off the page
 - `--foreground` oklch(0.2 0 0), `--muted-foreground` oklch(0.48 0 0), 5.4:1 or more on every grey surface
 - `--muted` oklch(0.95 0 0), `--accent` / `--secondary` oklch(0.935 0 0): grey washes that read on the page and on a card
-- `--border` oklch(0.89 0 0): hairlines. `--input` oklch(0.64 0 0): the edge of a field, a switch, or a checkbox, 3:1 on the page (WCAG 1.4.11)
+- `--border` oklch(0.89 0 0): hairlines, and the edge of a control that you press (a button, a select, a joined toggle), because its text or icon already shows it
+- `--input` oklch(0.64 0 0): the edge of a control that you type in or check (a text field, a checkbox, a radio, a switch). Empty or off, it has no other mark, so its edge keeps 3:1 on the page (WCAG 1.4.11). In dark mode both kinds take `--input` (`border-border dark:border-input`)
 - `--primary` oklch(0.52 0.2 262): cobalt (#1f5ed9), white text on it at 5.7:1. The default button's 8% lighter top keeps white text at 4.8:1. The logo and favicon keep the brand cobalt #2867e4, which is artwork, not a fill under text
 - `--primary-ink` — the same cobalt, for blue text
 

@@ -10,6 +10,7 @@ import { Button } from "@lanjut/ui/components/button";
 import { cn } from "@lanjut/ui/lib/utils";
 import { CheckCircleIcon, CircleDashedIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
+import { EmailText } from "@/components/shared/email-text";
 
 const MINIMUMS: Partial<Record<ReadinessCheckId, number>> = {
   summary: SUMMARY_MIN_WORDS,
@@ -38,7 +39,9 @@ export function EditorReadinessItem(props: EditorReadinessItemProps) {
         <CircleDashedIcon className="text-muted-foreground" />
       )}
       <span className={cn(check.done && "text-muted-foreground")}>
-        {t(`checks.${check.id}`, { min: MINIMUMS[check.id] ?? 0 })}
+        <EmailText
+          text={t(`checks.${check.id}`, { min: MINIMUMS[check.id] ?? 0 })}
+        />
       </span>
       <span className="sr-only">{check.done ? t("done") : t("todo")}</span>
     </Button>

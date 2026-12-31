@@ -114,7 +114,7 @@ export function DocumentMenuList(props: DocumentMenuListProps) {
       </DocumentControl>
       <DropdownMenuContent
         align="end"
-        className="w-64 max-w-[calc(100vw-1rem)] pointer-coarse:**:[[data-slot$=-item]]:min-h-11"
+        className="w-max max-w-[min(20rem,calc(100vw-1rem))] min-w-64 pointer-coarse:**:[[data-slot$=-item]]:min-h-11"
       >
         <DropdownMenuRadioGroup
           aria-label={t("menu.label")}

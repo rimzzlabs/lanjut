@@ -13,6 +13,7 @@ use crate::bar::{self, Says, Seen, short, widest};
 use crate::editor::code::Developer;
 use crate::editor::letter::LetterAct;
 use crate::feedback::Step;
+use crate::library_view::card_facts::{CardFacts, width_of};
 use crate::tracker::{WIDER, filter_says};
 use crate::ui::Look;
 
@@ -324,7 +325,38 @@ impl Smoke {
             }
         }
         self.whole_words(cx)?;
+        self.card_lines(cx)?;
         ensure(wide.is_empty(), &format!("too wide:\n{}", wide.join("\n")))
+    }
+
+    /// The line under a card at the widths of the German pictures, in the font
+    /// of the app: it stays inside its card, and says everything.
+    fn card_lines(&self, cx: &mut AsyncApp) -> Check {
+        let whens = [600.0, 86_400.0 * 45.0];
+        for language in LANGUAGES {
+            set_language(language);
+            for (room, when) in [240.0, 190.0]
+                .into_iter()
+                .flat_map(|room| whens.map(|seconds| (room, lanjut_core::moments::ago(seconds))))
+            {
+                let whole = crate::copy::library::facts("Klasik", 1, &when);
+                let (lines, widest) = self.update(cx, |_, window, _| {
+                    let lines = CardFacts::default().lines("a", whole.clone(), room, window);
+                    let widths = lines.iter().map(|line| width_of(line, window));
+                    (lines.clone(), widths.fold(0.0, f32::max))
+                })?;
+                println!("card {language} {room}: {}", lines.join(" | "));
+                ensure(
+                    lines.join(" ").replace('\u{a0}', " ") == whole.replace('\u{a0}', " ")
+                        && widest <= room,
+                    &format!("{language}: the line of a card is {widest} wide in {room}"),
+                )?;
+                let is_long = language == "de" && lines.len() < 2;
+                ensure(!is_long, "the German line has to wrap")?;
+            }
+        }
+        set_language(LANGUAGES[0]);
+        Ok(())
     }
 
     /// Every button shows a whole word. Prints the shorter ones for a check by

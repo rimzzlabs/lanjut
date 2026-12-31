@@ -95,7 +95,7 @@ const LIBRARY: [Step; 4] = [
 
 const TEMPLATE: [Step; 2] = [
     at("browse", Spot::TemplateList, Side::BottomLeft),
-    at("preview", Spot::TemplateTry, Side::BottomLeft),
+    at("preview", Spot::TemplateTry, Side::Right),
 ];
 
 const EDITOR: [Step; 7] = [

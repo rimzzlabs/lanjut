@@ -32,7 +32,7 @@ const EDITOR: [Spot; 8] = [
 ];
 
 impl Smoke {
-    fn hover_at(&self, (_, x, y): Spot, cx: &mut AsyncApp) -> Check {
+    pub(super) fn hover_at(&self, (_, x, y): Spot, cx: &mut AsyncApp) -> Check {
         self.update(cx, |_, window, cx| {
             window.dispatch_event(moved(gpui::point(px(x), px(y)), false), cx);
         })

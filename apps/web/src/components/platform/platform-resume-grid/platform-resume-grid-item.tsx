@@ -34,9 +34,9 @@ export function PlatformResumeGridItem(props: PlatformResumeGridItemProps) {
       </PlatformResumePaper>
 
       <div className="flex items-start gap-1">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex min-w-0 items-center gap-2">
-            <h3 className="min-w-0 text-sm font-medium">
+        <div className="@container/facts flex min-w-0 flex-1 flex-col gap-1">
+          <div className="flex min-w-0 flex-col items-start gap-x-2 gap-y-0.5 @min-[14rem]/facts:flex-row @min-[14rem]/facts:items-center">
+            <h3 className="max-w-full min-w-0 text-sm font-medium">
               <Link
                 href={editorHref(resume.id)}
                 className="block min-w-0 outline-none after:absolute after:inset-0"

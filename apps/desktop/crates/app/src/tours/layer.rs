@@ -11,6 +11,7 @@ use gpui_component::{ActiveTheme as _, FocusTrapElement as _, h_flex, v_flex};
 use super::light::{Goal, Look as LightLook, WIDTH};
 use super::marks::Marks;
 use super::words;
+use crate::bar;
 use crate::moving::{self, ask_frame};
 use crate::theme;
 use crate::ui::{self, Look};
@@ -94,6 +95,52 @@ fn arrow(look: &LightLook, color: gpui::Hsla) -> impl IntoElement + use<> {
 }
 
 impl Workspace {
+    /// The buttons of a step. They stay together at the right.
+    fn tour_buttons(&self, index: usize, last: bool, cx: &mut Context<Self>) -> gpui::Div {
+        h_flex()
+            .flex_none()
+            .ml_auto()
+            .gap(px(6.0))
+            .relative()
+            .children(bar::note(&"tour-buttons".into(), (0.0, 0.0), cx))
+            .when(!last, |this| {
+                this.child(
+                    ui::small(ui::plain(
+                        "tour-skip",
+                        Look::Ghost,
+                        Key("tour.controls.skip"),
+                        cx,
+                    ))
+                    .on_click(cx.listener(|this, _, window, cx| this.end_tour(window, cx))),
+                )
+            })
+            .when(index > 0, |this| {
+                this.child(
+                    ui::small(ui::plain(
+                        "tour-back",
+                        Look::Outline,
+                        Key("tour.controls.back"),
+                        cx,
+                    ))
+                    .on_click(cx.listener(|this, _, window, cx| this.move_tour(false, window, cx))),
+                )
+            })
+            .child(
+                ui::small(ui::plain(
+                    "tour-next",
+                    Look::Primary,
+                    if last {
+                        Key("tour.controls.done")
+                    } else {
+                        Key("tour.controls.next")
+                    },
+                    cx,
+                ))
+                .track_focus(&self.tours.primary)
+                .on_click(cx.listener(|this, _, window, cx| this.move_tour(true, window, cx))),
+            )
+    }
+
     pub(crate) fn tour_layer(
         &mut self,
         window: &mut Window,
@@ -161,59 +208,20 @@ impl Workspace {
                     .child(ui::muted(words::content(tour, step.id), 14.0, cx).whitespace_normal()),
             )
             .child(
+                // Buttons that leave the counter no room go to a row of their own.
                 h_flex()
                     .pt(px(16.0))
-                    .gap(px(6.0))
-                    // Long words on the buttons leave it no room for one line.
+                    .flex_wrap()
+                    .gap(px(8.0))
                     .child(
                         ui::muted(format!("{} / {}", index + 1, tour.steps().len()), 12.0, cx)
                             .opacity(words)
-                            .flex_1()
-                            .min_w_0()
-                            .whitespace_normal(),
+                            .flex_none()
+                            .whitespace_nowrap()
+                            .relative()
+                            .children(bar::note(&"tour-counter".into(), (0.0, 0.0), cx)),
                     )
-                    .when(!last, |this| {
-                        this.child(
-                            ui::small(ui::plain(
-                                "tour-skip",
-                                Look::Ghost,
-                                Key("tour.controls.skip"),
-                                cx,
-                            ))
-                            .on_click(cx.listener(|this, _, window, cx| this.end_tour(window, cx))),
-                        )
-                    })
-                    .when(index > 0, |this| {
-                        this.child(
-                            ui::small(ui::plain(
-                                "tour-back",
-                                Look::Outline,
-                                Key("tour.controls.back"),
-                                cx,
-                            ))
-                            .on_click(
-                                cx.listener(|this, _, window, cx| {
-                                    this.move_tour(false, window, cx)
-                                }),
-                            ),
-                        )
-                    })
-                    .child(
-                        ui::small(ui::plain(
-                            "tour-next",
-                            Look::Primary,
-                            if last {
-                                Key("tour.controls.done")
-                            } else {
-                                Key("tour.controls.next")
-                            },
-                            cx,
-                        ))
-                        .track_focus(&self.tours.primary)
-                        .on_click(
-                            cx.listener(|this, _, window, cx| this.move_tour(true, window, cx)),
-                        ),
-                    ),
+                    .child(self.tour_buttons(index, last, cx)),
             );
         // Its height follows the words, which lie in it as they are.
         let card = div()

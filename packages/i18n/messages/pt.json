@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Um visual todo novo",
-            "description": "O Lanjut tem uma nova cor azul, um novo logotipo e uma nova página inicial, que carrega mais rápido e rola com fluidez, até no celular. As páginas se movem com mais suavidade enquanto você trabalha. A página inicial também mostra como o Lanjut se compara aos criadores pagos típicos. As listas de idiomas ficaram mais curtas: mostram alguns, e os outros estão a um toque. As caixas de diálogo têm títulos mais claros e, nas longas, os botões continuam à vista enquanto você rola."
+            "description": "O Lanjut tem uma nova cor azul, um novo logotipo e uma nova página inicial, que carrega mais rápido e rola com fluidez, até no celular. As páginas se movem com mais suavidade enquanto você trabalha. A página inicial também mostra como o Lanjut se compara aos criadores pagos típicos. As listas de idiomas ficaram mais curtas: mostram alguns, e os outros estão a um toque. As caixas de diálogo têm títulos mais claros e, nas longas, os botões continuam à vista enquanto você rola. As listas e os botões agrupados têm um contorno mais claro."
           },
           {
             "title": "Modelos para a sua área",
@@ -257,7 +257,7 @@
           },
           {
             "title": "Correções",
-            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. Se você edita o currículo como texto no Modo desenvolvedor, as palavras em negrito ou itálico logo antes de um caractere chinês agora continuam em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela."
+            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. Se você edita o currículo como texto no Modo desenvolvedor, as palavras em negrito ou itálico logo antes de um caractere chinês agora continuam em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela. Na biblioteca, um currículo com carta de apresentação agora sempre mostra o nome do modelo."
           }
         ],
         "1_8_4": [

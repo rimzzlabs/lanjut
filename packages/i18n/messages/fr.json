@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Un nouveau look",
-            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil, plus rapide à charger et fluide au défilement, même sur téléphone. Les pages changent plus en douceur pendant que vous travaillez. La page d’accueil montre aussi comment Lanjut se compare aux outils payants typiques. Ses listes de langues sont plus courtes : quelques langues s’affichent, et les autres sont à un clic. Les boîtes de dialogue ont des titres plus clairs, et dans les plus longues, les boutons restent visibles quand vous faites défiler."
+            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil, plus rapide à charger et fluide au défilement, même sur téléphone. Les pages changent plus en douceur pendant que vous travaillez. La page d’accueil montre aussi comment Lanjut se compare aux outils payants typiques. Ses listes de langues sont plus courtes : quelques langues s’affichent, et les autres sont à un clic. Les boîtes de dialogue ont des titres plus clairs, et dans les plus longues, les boutons restent visibles quand vous faites défiler. Les listes et les boutons groupés ont un contour plus clair."
           },
           {
             "title": "Des modèles pour votre métier",
@@ -257,7 +257,7 @@
           },
           {
             "title": "Corrections de bugs",
-            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Si vous modifiez votre CV sous forme de texte en mode développeur, les mots en gras ou en italique juste avant un caractère chinois restent maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre."
+            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Si vous modifiez votre CV sous forme de texte en mode développeur, les mots en gras ou en italique juste avant un caractère chinois restent maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre. Dans la bibliothèque, un CV avec une lettre de motivation affiche maintenant toujours le nom de son modèle."
           }
         ],
         "1_8_4": [

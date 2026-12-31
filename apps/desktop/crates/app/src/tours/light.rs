@@ -12,7 +12,7 @@ use crate::motion;
 use crate::moving::Moving;
 
 /// The card.
-pub const WIDTH: f32 = 320.0;
+pub const WIDTH: f32 = 336.0;
 /// The room between the hole and the card, which the arrow fills.
 const GAP: f32 = 19.0;
 /// How far a card in a corner stands inside the edge of the hole.
@@ -401,17 +401,17 @@ mod tests {
     fn the_card_stays_in_the_window_and_the_arrow_points_at_the_part() {
         let at = hole(1330.0, 850.0);
         let card = card_at(Some(at), Side::BottomRight, 150.0, WINDOW);
-        assert_eq!(card, [1104.0, 742.0]);
+        assert_eq!(card, [1088.0, 742.0]);
         let at = hole(1000.0, 100.0);
         let card = card_at(Some(at), Side::BottomRight, 150.0, WINDOW);
-        assert_eq!(card, [774.0, 159.0]);
+        assert_eq!(card, [758.0, 159.0]);
         let arrow = arrow_at(at, Side::BottomRight, card, 150.0);
-        assert_eq!(arrow, [298.0, 0.0, 0.0, -1.0]);
+        assert_eq!(arrow, [314.0, 0.0, 0.0, -1.0]);
         // At the edge the card gives way, and the arrow stays at the part.
         let at = hole(1340.0, 100.0);
         let card = card_at(Some(at), Side::Bottom, 150.0, WINDOW);
-        assert_eq!(card, [1112.0, 159.0]);
-        assert_eq!(arrow_at(at, Side::Bottom, card, 150.0)[0], 278.0);
+        assert_eq!(card, [1096.0, 159.0]);
+        assert_eq!(arrow_at(at, Side::Bottom, card, 150.0)[0], 294.0);
         let card = card_at(Some(at), Side::Middle, 20.0, WINDOW);
         assert_eq!(card[1], 110.0);
     }

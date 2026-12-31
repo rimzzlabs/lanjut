@@ -30,7 +30,7 @@ fn way(view: (Pixels, Pixels), place: (Pixels, Pixels), to_top: bool) -> Pixels 
 }
 
 impl Editor {
-    pub(super) fn scroll_to(&self, id: &str, to_top: bool, cx: &mut Context<Self>) {
+    pub(crate) fn scroll_to(&self, id: &str, to_top: bool, cx: &mut Context<Self>) {
         let id = id.to_owned();
         *self.aim.borrow_mut() = Some(Goal { id, to_top });
         cx.notify();
