@@ -24,6 +24,10 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use super::{Choice, Screen};
 use crate::placement::LEAST;
 
+/// Whether the window can draw with another size. Where it cannot, nothing
+/// offers one, and a saved size stays as it is.
+pub const CAN_RESIZE: bool = true;
+
 const ID: usize = 0x4c61;
 /// The window looks again at the size that it should have.
 const LOOK: u32 = WM_APP + 0x51;

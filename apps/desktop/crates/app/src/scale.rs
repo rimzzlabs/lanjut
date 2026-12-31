@@ -18,7 +18,7 @@ use crate::copy::size as text;
 use crate::menu::{self, Menu};
 use crate::workspace::Workspace;
 use crate::{toast, ui};
-pub use native::{choice, choose, factor, is_settled, of_first_screen, percent};
+pub use native::{CAN_RESIZE, choice, choose, factor, is_settled, of_first_screen, percent};
 
 pub const SETTING: &str = "uiSize";
 /// The sizes that the menu and the keys give, in percent.
@@ -139,6 +139,9 @@ struct Note;
 impl Workspace {
     /// Hears the keys of the size wherever the focus is, also in a dialog.
     pub fn listen_for_size(window: &Window, cx: &mut Context<Self>) {
+        if !CAN_RESIZE {
+            return;
+        }
         let (window, this) = (window.window_handle(), cx.entity().downgrade());
         let run = move |cx: &mut App, to: fn(u32) -> Choice| {
             let this = this.clone();

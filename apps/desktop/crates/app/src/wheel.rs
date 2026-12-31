@@ -87,7 +87,8 @@ pub fn catcher() -> impl IntoElement {
         |_, _, _| (),
         |_, (), window, _| {
             window.on_mouse_event(|event: &ScrollEvent, phase, window, cx| {
-                if phase == DispatchPhase::Capture && crate::keys::commands(event.modifiers) {
+                let sizes = crate::scale::CAN_RESIZE && crate::keys::commands(event.modifiers);
+                if phase == DispatchPhase::Capture && sizes {
                     cx.stop_propagation();
                     let mut left = cx.default_global::<Wheel>().sizes;
                     crate::scale::turn(event.delta, &mut left, window, cx);

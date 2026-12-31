@@ -20,6 +20,7 @@ use crate::mark::{At, Mark, Shape};
 use crate::motion::Side;
 use crate::popup::Popup;
 use crate::profiles::Mode;
+use crate::scale;
 use crate::splash;
 use crate::theme::{self, Choice};
 use crate::titlebar;
@@ -429,7 +430,8 @@ impl Workspace {
             28.0,
             cx,
         );
-        let size = self.size_select("settings-size", Some(self.size_open.clone()), 28.0, cx);
+        let size = scale::CAN_RESIZE
+            .then(|| self.size_select("settings-size", Some(self.size_open.clone()), 28.0, cx));
         let row = |icon: &str, label: Word| {
             h_flex()
                 .h(px(36.0))
@@ -462,7 +464,11 @@ impl Workspace {
                         ),
                     )
                     .child(row("translate", crate::copy::language::LABEL).child(language))
-                    .child(row("text-aa", crate::copy::size::LABEL).child(size))
+                    .children(size.map(|size| {
+                        row("text-aa", crate::copy::size::LABEL)
+                            .debug_selector(|| "settings-size-row".into())
+                            .child(size)
+                    }))
                     .child(
                         ui::menu_row(
                             "more-settings",

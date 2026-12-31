@@ -142,6 +142,14 @@ fn init(cx: &mut App) {
         KeyBinding::new("ctrl-shift-z", input::Redo, Some("Input")),
         KeyBinding::new("tab", Nest, Some(FIELD)),
         KeyBinding::new("shift-tab", Unnest, Some(FIELD)),
+    ]);
+    if scale::CAN_RESIZE {
+        bind_sizes(cx);
+    }
+}
+
+fn bind_sizes(cx: &mut App) {
+    cx.bind_keys([
         // On some keyboards the plus needs Shift, and on others it does not.
         KeyBinding::new(command!("="), scale::Larger, None),
         KeyBinding::new(command!("+"), scale::Larger, None),
@@ -228,10 +236,15 @@ mod tests {
         assert_eq!(keys(&Redo), ["cmd-y", "cmd-shift-z"]);
         assert_eq!(keys(&Save), ["cmd-s"]);
         assert_eq!(keys(&PastePhoto), ["cmd-v"]);
+        assert_eq!(keys(&gpui_component::input::Redo), ["cmd-shift-z"]);
+        let sizes: [&dyn Action; 3] = [&scale::Smaller, &scale::UsualSize, &scale::Larger];
+        if !scale::CAN_RESIZE {
+            assert!(sizes.iter().all(|size| keys(*size).is_empty()));
+            cx.update(bind_sizes);
+        }
         assert_eq!(keys(&scale::Smaller), ["cmd--"]);
         assert_eq!(keys(&scale::UsualSize), ["cmd-0"]);
         let larger = ["cmd-=", "cmd-+", "cmd-shift-=", "cmd-shift-+"];
         assert_eq!(keys(&scale::Larger), larger);
-        assert_eq!(keys(&gpui_component::input::Redo), ["cmd-shift-z"]);
     }
 }

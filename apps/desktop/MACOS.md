@@ -46,26 +46,26 @@ The menus are in `menu_bar.rs`, and only macOS has them.
 
 Cmd does what Ctrl does on Windows. The keys are in `keys.rs`, and the bindings are in `main.rs`.
 
-| Keys                            | What they do                                       |
-| ------------------------------- | -------------------------------------------------- |
-| Cmd+Z, Cmd+Shift+Z or Cmd+Y     | Undo, redo                                         |
-| Cmd+S                           | Save                                               |
-| Cmd+C, Cmd+X, Cmd+V, Cmd+A      | Copy, cut, paste, select all                       |
-| Cmd+Shift+V                     | Paste without the format, in a long text           |
-| Cmd+B, Cmd+I, Cmd+K             | Bold, italic, link                                 |
-| Option+Left or Right            | Go one word                                        |
-| Cmd+Left or Right               | Go to the start or the end of the line             |
-| Cmd+Up or Down                  | Go to the start or the end of the text             |
-| Option+Backspace, Cmd+Backspace | Delete the word, delete to the start of the line   |
-| Cmd+plus, Cmd+minus, Cmd+0      | Larger, smaller, and usual UI size (no effect yet) |
-| Option+Shift+Left or Right      | Move a résumé tab that has the focus               |
+| Keys                            | What they do                                     |
+| ------------------------------- | ------------------------------------------------ |
+| Cmd+Z, Cmd+Shift+Z or Cmd+Y     | Undo, redo                                       |
+| Cmd+S                           | Save                                             |
+| Cmd+C, Cmd+X, Cmd+V, Cmd+A      | Copy, cut, paste, select all                     |
+| Cmd+Shift+V                     | Paste without the format, in a long text         |
+| Cmd+B, Cmd+I, Cmd+K             | Bold, italic, link                               |
+| Option+Left or Right            | Go one word                                      |
+| Cmd+Left or Right               | Go to the start or the end of the line           |
+| Cmd+Up or Down                  | Go to the start or the end of the text           |
+| Option+Backspace, Cmd+Backspace | Delete the word, delete to the start of the line |
+| Option+Shift+Left or Right      | Move a résumé tab that has the focus             |
 
 Shift with a key that moves the caret extends the selection. Option with a letter types a special
 character.
 
 ## What does not work yet
 
-- The UI size is saved, but the window does not change.
+- The UI size is not offered: GPUI cannot change the scale of a window on macOS. A saved size stays in the
+  settings. `CAN_RESIZE` in `scale/native_mac.rs` turns the setting, its keys, and Cmd with the wheel on again.
 - The animation setting "System" does not read "Reduce motion" of macOS.
 - Text from another program comes in without its bold, italic, lists, and links.
 - `--smoke-test` and `--measure` stop with an error.
