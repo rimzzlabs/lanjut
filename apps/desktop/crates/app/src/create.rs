@@ -456,6 +456,7 @@ impl CreateSheet {
                     h_flex()
                         .max_w(px(PAGE_WIDTH))
                         .mx_auto()
+                        .items_start()
                         .gap(px(8.0))
                         .child(
                             div()
@@ -467,8 +468,10 @@ impl CreateSheet {
                         )
                         .child(
                             ui::muted(copy::templates::description(self.template.id()), 14.0, cx)
+                                .flex_1()
                                 .min_w_0()
-                                .truncate(),
+                                .line_height(px(20.0))
+                                .whitespace_normal(),
                         ),
                 ),
             )
