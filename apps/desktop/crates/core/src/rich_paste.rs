@@ -4,8 +4,11 @@
 use std::ops::Range;
 use std::sync::Arc;
 
+use serde_json::Value;
+
 use crate::links::safe_href;
 use crate::rich_edit::{Kind, Line, Mark, RichText, Style};
+use crate::rich_word::{self, Marker, Word};
 
 impl RichText {
     /// Plain text with one paragraph for each line. Empty lines go.
@@ -107,7 +110,9 @@ struct Reader {
     /// The style around each element that is open.
     around: Vec<(String, Style)>,
     style: Style,
-    lists: Vec<Kind>,
+    /// The lists that are open, with the attributes that wait for the first item.
+    lists: Vec<(Kind, Option<Arc<Value>>)>,
+    word: Word,
     /// The words of this element are no text.
     skips: Option<String>,
 }
@@ -304,21 +309,36 @@ impl Reader {
     }
 
     fn start(&mut self, name: &str, tag: &str) {
+        let css = attribute(tag, "style").unwrap_or("");
+        let list = property(css, "mso-list");
+        if BLOCKS.contains(&name) {
+            self.word.marker = None;
+            self.word.is_sign = false;
+            self.word.level = list.as_deref().and_then(rich_word::level_of);
+        }
         match name {
             // The web's editor has no line break, so one is a space there too.
             "br" | "td" | "th" => self.words(" "),
             "ul" => {
                 self.end_line();
-                self.lists.push(Kind::Bullet);
+                self.lists.push((Kind::Bullet, None));
             }
             "ol" => {
                 self.end_line();
-                self.lists.push(Kind::Number);
+                let first = attribute(tag, "start").and_then(|start| start.trim().parse().ok());
+                let opens = first.and_then(rich_word::starts_at);
+                self.lists.push((Kind::Number, opens));
             }
             "li" => {
                 self.end_line();
-                let kind = self.lists.last().copied().unwrap_or(Kind::Bullet);
-                self.begin(Line::new(kind, self.lists.len().max(1)));
+                let level = self.lists.len().max(1);
+                let list = self.lists.last_mut();
+                let (kind, opens) =
+                    list.map_or((Kind::Bullet, None), |(kind, opens)| (*kind, opens.take()));
+                self.begin(Line {
+                    opens,
+                    ..Line::new(kind, level)
+                });
             }
             // The first paragraph of an item is the item itself.
             "p" => {
@@ -336,7 +356,16 @@ impl Reader {
             return;
         }
         self.around.push((name.into(), self.style.clone()));
-        let css = attribute(tag, "style").unwrap_or("");
+        if let Some(family) = property(css, "font-family") {
+            self.word.is_sign = rich_word::is_sign_font(&family);
+        }
+        if list.as_deref() == Some("ignore") && self.word.marker.is_none() {
+            self.word.marker = Some(Marker {
+                text: String::new(),
+                is_sign: self.word.is_sign,
+                depth: self.around.len(),
+            });
+        }
         let weight = property(css, "font-weight");
         let heavy = |weight: &str| {
             weight.starts_with("bold") || weight.parse::<u32>().is_ok_and(|weight| weight >= 500)
@@ -366,11 +395,35 @@ impl Reader {
             self.style = self.around[at].1.clone();
             self.around.truncate(at);
         }
+        let depth = self.around.len();
+        if let Some(marker) = self.word.marker.take_if(|marker| depth < marker.depth) {
+            self.word_item(&marker);
+        }
         if BLOCKS.contains(&name) || name == "tr" {
             self.end_line();
         }
         if matches!(name, "ul" | "ol") {
             self.lists.pop();
+        }
+    }
+
+    /// Makes the line an item, as the dot or the number of Word says.
+    fn word_item(&mut self, marker: &Marker) {
+        // An item of a real list has its own dot.
+        if !self.lists.is_empty() {
+            return;
+        }
+        if !self.open {
+            self.begin(Line::new(Kind::Paragraph, 0));
+        }
+        if self.lines.len() != self.word.after + 1 {
+            self.word.lists.clear();
+        }
+        self.word.after = self.lines.len();
+        let level = self.word.level.unwrap_or(1);
+        let (kind, level, opens) = self.word.lists.next(level, marker);
+        if let Some((line, ..)) = self.lines.last_mut() {
+            *line = Line { kind, level, opens };
         }
     }
 
@@ -404,6 +457,10 @@ impl Reader {
         // First the letters, so that a line break that is written as an entity
         // is white space too.
         let raw = decoded(raw);
+        if let Some(marker) = &mut self.word.marker {
+            marker.text.push_str(&raw);
+            return;
+        }
         let is_space = |c: char| c.is_ascii_whitespace();
         if !self.open {
             if raw.chars().all(is_space) {

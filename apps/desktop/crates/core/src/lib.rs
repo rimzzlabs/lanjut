@@ -48,6 +48,7 @@ mod rich_fuzz;
 mod rich_lists;
 mod rich_paste;
 mod rich_typing;
+mod rich_word;
 pub mod scene;
 pub mod search;
 pub mod sections;

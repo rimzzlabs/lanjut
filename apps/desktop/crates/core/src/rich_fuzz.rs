@@ -40,7 +40,12 @@ impl Dice {
     }
 }
 
-const HTML: [&str; 48] = [
+const HTML: [&str; 53] = [
+    "<p style='mso-list:l0 level1 lfo1'>",
+    "<p style='mso-list:l0 level3 lfo1'>",
+    "<span style='mso-list:Ignore'>",
+    "3.",
+    "<ol start=7>",
     "<p>",
     "</p>",
     "<ul>",
