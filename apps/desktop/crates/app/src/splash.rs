@@ -1,6 +1,7 @@
 //! The first moment of the app. The mark, the name, and the tagline of Lanjut
-//! come in while the files are read, and then go to their places in the
-//! sidebar as the first page builds itself around them. When the app cannot start, this window says why.
+//! come in while the files are read. As soon as they are, the three go to their
+//! places in the sidebar from where they are then, and the first page builds
+//! itself around them. When the app cannot start, this window says why.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -15,7 +16,7 @@ use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::store::Store;
 
 use crate::copy::window as text;
-use crate::motion::{self, BEAT};
+use crate::motion;
 use crate::moving::{Clock, ask_frame};
 use crate::theme::{self, Choice};
 use crate::ui::{self, Look};
@@ -95,16 +96,24 @@ pub fn is_arriving(cx: &App) -> bool {
 
 /// How far a part of the first page rises as it comes in.
 const RISE: f32 = 12.0;
+/// Between two parts of the first page. Shorter than the beat of the mark,
+/// because the person waits for the last part.
+const STEP: Duration = Duration::from_millis(15);
 /// The parts after this one come in together with it.
 const LAST: u32 = 10;
+
+/// How much of a part of the first page is in, when the page has been building
+/// itself for `passed`.
+fn risen(passed: Duration, order: u32) -> f32 {
+    motion::at(motion::PAGE, passed.saturating_sub(STEP * order.min(LAST)))
+}
 
 /// A part of the first page, which comes in as the splash goes. `order` is its
 /// place in the row of those that do. After that it is only itself.
 pub fn rise<E: gpui::Styled>(part: E, order: usize, cx: &App) -> E {
     let arriving = cx.try_global::<Home>().and_then(|home| home.arriving);
     let Some(passed) = arriving else { return part };
-    let order = u32::try_from(order).unwrap_or(LAST).min(LAST);
-    let share = motion::at(motion::PAGE, passed.saturating_sub(BEAT * order));
+    let share = risen(passed, u32::try_from(order).unwrap_or(LAST));
     let off = motion::distance(RISE, share, cx).round();
     part.relative().top(px(off)).opacity(share)
 }
@@ -209,8 +218,8 @@ impl Splash {
         self.read(opened, window, cx);
     }
 
-    /// Builds the first page. The mark rests now, so nobody sees that this
-    /// frame takes longer.
+    /// Builds the first page. This frame takes longer. The clock leaves that
+    /// time out, so the mark waits for a moment and does not jump.
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Phase::Loading(store) = &mut self.phase else {
             return;
@@ -247,11 +256,11 @@ impl Splash {
         self.time.here = if self.hurry || cx.reduce_motion() {
             LONG
         } else {
-            self.come.tick(now)
+            self.time.arrived(self.come.tick(now))
         };
         match &self.phase {
             Phase::Loading(store) => {
-                if self.time.is_ready() && store.is_some() {
+                if store.is_some() {
                     cx.defer_in(window, Self::start);
                 }
             }
@@ -266,9 +275,7 @@ impl Splash {
                 };
                 self.time.leaving = Some(leaving);
                 let still = cx.reduce_motion();
-                let last = leaving.saturating_sub(BEAT * LAST);
-                let is_over =
-                    self.time.go() >= 1.0 && (still || motion::at(motion::PAGE, last) >= 1.0);
+                let is_over = self.time.is_over() && (still || risen(leaving, LAST) >= 1.0);
                 let home = cx.default_global::<Home>();
                 home.arriving = (!is_over && !still).then_some(leaving);
                 if is_over {
@@ -369,4 +376,45 @@ impl Render for Splash {
 /// Shows the window as soon as the splash is drawn.
 pub fn reveal(place: Option<placement::Place>, window: &mut Window, cx: &App) {
     placement::reveal(place.is_some_and(|place| place.maximized), window, cx);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FRAME: Duration = Duration::from_micros(16_667);
+
+    /// How long the splash leaves, when the files were read after `read`.
+    fn leaves_in(read: Duration) -> Duration {
+        let mut time = Time::default();
+        for frame in 0..200 {
+            let leaving = FRAME * frame;
+            time.here = time.arrived(read + leaving);
+            time.leaving = Some(leaving);
+            if time.is_over() && risen(leaving, LAST) >= 1.0 {
+                return leaving;
+            }
+        }
+        panic!("the splash never ends");
+    }
+
+    #[test]
+    fn a_library_that_is_ready_at_once_waits_half_a_second_at_most() {
+        for read in [0, 20, 100, 300, 800, 5000] {
+            let leaves = leaves_in(Duration::from_millis(read));
+            assert!(leaves < Duration::from_millis(540), "{read}: {leaves:?}");
+        }
+    }
+
+    #[test]
+    fn the_parts_of_the_page_come_in_their_order() {
+        let passed = Duration::from_millis(200);
+        let shares: Vec<_> = (0..=LAST).map(|order| risen(passed, order)).collect();
+        assert!(
+            shares.windows(2).all(|pair| pair[0] > pair[1]),
+            "{shares:?}"
+        );
+        // The cards far below do not wait for all that come before them.
+        assert!((risen(passed, LAST) - risen(passed, LAST + 50)).abs() < f32::EPSILON);
+    }
 }

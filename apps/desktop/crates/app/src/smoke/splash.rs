@@ -8,6 +8,10 @@ use super::*;
 use crate::scale;
 use crate::splash::{self, Splash};
 
+/// The frames of 16 ms in which a start is over, once the files are read. Two
+/// or three of them go by before that.
+const SHORT: usize = 38;
+
 /// Starts the app again in the window that is there.
 pub(super) fn start_in(folder: PathBuf, window: &mut Window, cx: &mut App) -> Entity<Splash> {
     let opened = splash::open(Some(&folder));
@@ -82,17 +86,36 @@ impl Smoke {
         self.resize_both(1440, 900, cx).await
     }
 
+    /// While the files are read, which ends only after this update, the whole
+    /// mark comes in and stays. Then it goes.
+    async fn slow_splash(&self, cx: &mut AsyncApp) -> Check {
+        let shown = self.show_splash(self.folder.clone(), cx)?;
+        self.update(cx, |_, window, cx| {
+            for _ in 0..70 {
+                window.refresh();
+                window.draw(cx).clear(cx);
+                std::thread::sleep(Duration::from_millis(16));
+            }
+        })?;
+        self.picture("splash-slow", cx)?;
+        let over = |cx: &mut AsyncApp| shown.read_with(cx, |splash, _| splash.is_over());
+        ensure(!over(cx), "the splash went before the files were read")?;
+        self.film("splash-slow", SHORT, cx).await?;
+        ensure(over(cx), "the splash of a slow start stays too long")
+    }
+
     fn show_splash(&self, folder: PathBuf, cx: &mut AsyncApp) -> Check<Entity<Splash>> {
         self.update(cx, |_, window, cx| start_in(folder, window, cx))
     }
 
     pub(super) async fn splash(&self, cx: &mut AsyncApp) -> Check {
         let shown = self.show_splash(self.folder.clone(), cx)?;
-        self.film("splash", 110, cx).await?;
+        self.film("splash", SHORT, cx).await?;
         let over = |cx: &mut AsyncApp| shown.read_with(cx, |splash, _| splash.is_over());
-        ensure(over(cx), "the splash never ends")?;
+        ensure(over(cx), "a library that is ready waits for the splash")?;
         self.rest(cx).await?;
         self.picture("film-splash-rest", cx)?;
+        self.slow_splash(cx).await?;
         self.other_splashes(cx).await?;
         self.large_splash(cx).await?;
         // A folder that cannot be, because a file has its place.
