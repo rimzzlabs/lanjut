@@ -141,9 +141,23 @@ fn every_line_is_on_the_page_where_the_web_prints_it() {
             let count = if page == end.0 { end.1 } else { own.len() };
             for at in 0..count {
                 let place = format!("{name}, page {page}, {}", web[at].2);
-                assert!((own[at].x - web[at].0).abs() < 3.1, "{place}: x");
+                // Its number stands further left here, as on the screen of the web.
+                let room = if web[at].2.starts_with("10.") {
+                    9.0
+                } else {
+                    3.1
+                };
+                assert!((own[at].x - web[at].0).abs() < room, "{place}: x");
                 let Some(before) = at.checked_sub(1) else {
-                    assert!((own[at].y - web[at].1).abs() < 1.5, "{place}: y");
+                    // The PDF of the web puts the rest of the space between two
+                    // blocks at the top of the next page. Its screen does not.
+                    let rest = if name.starts_with("points") {
+                        16.0
+                    } else {
+                        1.5
+                    };
+                    let more = web[at].1 - own[at].y;
+                    assert!(-1.5 < more && more < rest, "{place}: y");
                     continue;
                 };
                 // The PDF of the web app rounds the height of each text up.
@@ -152,7 +166,8 @@ fn every_line_is_on_the_page_where_the_web_prints_it() {
                 // A wide number or bullet has no room beside its list item in it,
                 // and the item takes the height of two lines.
                 let is_wide = look == "loose" || resume.language == "zh";
-                let after_marker = web[before].2.starts_with(['1', '2', '•']) && is_wide;
+                let after_marker = web[before].2.starts_with("10.")
+                    || (web[before].2.starts_with(['1', '2', '•']) && is_wide);
                 assert!(
                     more.abs() < 2.1 || (after_marker && more < 38.0),
                     "{place}: {more}"
@@ -163,7 +178,7 @@ fn every_line_is_on_the_page_where_the_web_prints_it() {
     println!("{same} same, {wider} with a wider line, others {others:?}");
     // The contacts of one header.
     assert_eq!(others, ["template zh segar "]);
-    assert_eq!(same + wider + others.len(), 246);
+    assert_eq!(same + wider + others.len(), 281);
     assert!(same >= 206, "{same}");
 }
 
@@ -198,11 +213,17 @@ fn the_text_and_the_docx_are_those_of_the_web() {
             matches_hash("letter-docx", &file_name, body, text(&case, "body")),
             "{name}"
         );
+        let lists = part(&file, "word/numbering.xml");
+        let file_name = format!("{name}.lists");
+        assert!(
+            matches_hash("letter-docx", &file_name, &lists, text(&case, "lists")),
+            "{name}"
+        );
         let rels = part(&file, "word/_rels/document.xml.rels");
         assert_eq!(hash_of(&rels), text(&case, "rels"), "{name}");
         count += 1;
     }
-    assert_eq!(count, 42);
+    assert_eq!(count, 84);
 }
 
 const FIELDS: [LetterField; 10] = [

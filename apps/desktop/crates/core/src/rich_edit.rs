@@ -10,7 +10,6 @@ use serde_json::{Value, json};
 use crate::links::safe_href;
 use crate::markdown::paragraph_node;
 use crate::rich::{Run, runs_of};
-use crate::text::js_trim;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Style {
@@ -156,24 +155,6 @@ fn read_blocks(nodes: &[Value], level: usize, lines: &mut Vec<(Line, Vec<Run>)>)
         }
         before = kind;
     }
-}
-
-/// The line and the byte that each run of a document starts at. Only the lines
-/// with text count.
-pub(crate) fn run_places(doc: Option<&Value>) -> Vec<(usize, usize)> {
-    let mut lines = Vec::new();
-    read_blocks(doc.map_or(&[][..], children), 0, &mut lines);
-    let mut row = 0;
-    let mut places = Vec::new();
-    for (_, runs) in lines {
-        let mut col = 0;
-        for run in &runs {
-            places.push((row, col));
-            col += run.text.len();
-        }
-        row += usize::from(runs.iter().any(|run| !js_trim(&run.text).is_empty()));
-    }
-    places
 }
 
 /// The nodes that a run of lines makes inside something at `level`.

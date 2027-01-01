@@ -459,18 +459,23 @@
                       "text": "indented"
                     }
                   ]
-                }
-              ]
-            },
-            {
-              "type": "listItem",
-              "content": [
+                },
                 {
-                  "type": "paragraph",
+                  "type": "bulletList",
                   "content": [
                     {
-                      "type": "text",
-                      "text": "tabbed"
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "tabbed"
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -480,7 +485,7 @@
         }
       ]
     },
-    "back": "- indented\n- tabbed"
+    "back": "- indented\n  - tabbed"
   },
   {
     "markdown": "-no space",

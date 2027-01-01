@@ -13,7 +13,7 @@ use crate::model::Resume;
 use crate::page_text::HOLD;
 use crate::paragraph::{Span, Style, lines};
 use crate::rich::{RichBlock, is_empty};
-use crate::rich_edit::run_places;
+use crate::rich_rows::run_places;
 use crate::scene::{Rgb, Scene};
 use crate::spot::{Part, Place, QUIET, Source};
 use crate::templates::{FOREGROUND, MUTED, Template, text};
@@ -27,7 +27,6 @@ const LINE_HEIGHT: f32 = 1.5;
 const AFTER_HEADER: f32 = 24.0;
 const BETWEEN: f32 = 16.0;
 const ABOVE_SIGNATURE: f32 = 24.0;
-const ITEM_GAP: f32 = 4.0;
 /// The space after each placeholder in the row of the recipient.
 const AFTER_WORDS: f32 = 20.0;
 
@@ -145,30 +144,7 @@ impl Writer<'_> {
             origin: self.body.as_ref(),
             ..self.text
         };
-        let mut units = Vec::new();
-        let mut run = 0;
-        for block in body {
-            let gap = if units.is_empty() { 0.0 } else { BETWEEN };
-            match block {
-                RichBlock::Paragraph(runs) => {
-                    let rows = painter.spans(&painter.run_spans(runs, &mut run));
-                    units.push(with_gap(rows, gap));
-                }
-                RichBlock::List { ordered, items } => {
-                    for (index, runs) in items.iter().enumerate() {
-                        let marker = if *ordered {
-                            format!("{}.", index + 1)
-                        } else {
-                            "•".into()
-                        };
-                        let spans = painter.run_spans(runs, &mut run);
-                        let gap = if index == 0 { gap } else { ITEM_GAP };
-                        units.push(with_gap(painter.list_item(marker, false, &spans), gap));
-                    }
-                }
-            }
-        }
-        units
+        painter.prose_units(body, BETWEEN)
     }
 
     /// The parts that a page break goes around, with the space above each one.

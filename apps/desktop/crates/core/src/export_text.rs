@@ -1,7 +1,7 @@
 //! The plain text export, the same text that the web app writes.
 
 use crate::model::Resume;
-use crate::rich::text_lines;
+use crate::rich_rows::text_lines;
 use crate::text::{join_present, js_trim};
 use crate::view::{Block, BlockKind, Item, page_of};
 

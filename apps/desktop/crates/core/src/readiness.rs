@@ -10,7 +10,8 @@ use crate::model::{Entry, Fields, Resume, Section};
 use crate::registry::SectionKind::{
     self, Education, Experience, Internship, Organizations, Projects, Skills, Summary,
 };
-use crate::rich::{blocks_of, plain_lines};
+use crate::rich::blocks_of;
+use crate::rich_rows::plain_lines;
 use crate::text::{is_js_space, js_trim};
 
 pub const SUMMARY_MIN_WORDS: usize = 15;

@@ -6,8 +6,9 @@
 use crate::letter_words::{LetterField, ResolvedLetter, letter_date};
 use crate::model::Resume;
 use crate::page_text::{HOLD, printed_text, with_held_lines};
-use crate::rich::{RichBlock, blocks_of, is_empty, text_lines};
+use crate::rich::{RichBlock, blocks_of, is_empty};
 use crate::rich_edit::RichText;
+use crate::rich_rows::text_lines;
 use crate::spot::{Part, Place};
 use crate::text::js_trim;
 use crate::view::{BlockKind, HeaderView, frame_of};

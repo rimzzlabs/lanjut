@@ -5,7 +5,8 @@ use lanjut_core::fonts::CATALOG;
 use lanjut_core::layout::{MARGIN, PAGE_HEIGHT, PAGE_WIDTH, pages};
 use lanjut_core::model::{Resume, sample};
 use lanjut_core::pdf::to_pdf;
-use lanjut_core::rich::{self, RichBlock};
+use lanjut_core::rich::RichBlock;
+use lanjut_core::rich_rows::text_lines;
 use lanjut_core::scene::Mark;
 use lanjut_core::store::parse_resume;
 use lanjut_core::templates::Template;
@@ -36,7 +37,7 @@ fn words(text: &str) -> Vec<String> {
 
 /// What each template prints, in its reading order.
 fn reading_order(resume: &Resume, template: Template) -> Vec<String> {
-    let rich = |body: &[RichBlock]| rich::text_lines(body).join("\n");
+    let rich = |body: &[RichBlock]| text_lines(body).join("\n");
     let mut parts: Vec<String> = Vec::new();
     for block in page_of(resume).blocks {
         match block.kind {

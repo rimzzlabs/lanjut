@@ -55,6 +55,16 @@ function letterOf(parts: Partial<CoverLetter>): CoverLetter {
   };
 }
 
+/** Items with sub-points, more paragraphs, and numbers that start later. */
+function pointsText(index: number): string {
+  const long = FILLER.repeat(2 + (index % 3));
+  return [
+    `- Item ${long}\n  - Sub ${long}\n    1. Deep ${long}\n       - Deepest ${long}\n  - Second sub`,
+    `9. Nine ${long}\n\n   More ${long}\n   - Dot\n\n   After ${long}\n10. Ten\n    1. One\n\n       Under one`,
+    "- First\n-\n  - Lone\n- Last",
+  ].join("\n\n");
+}
+
 const LETTERS: Record<string, CoverLetter> = {
   template: letterOf({}),
   list: letterOf({
@@ -76,6 +86,17 @@ const LETTERS: Record<string, CoverLetter> = {
       Array.from({ length: 1400 }, (_, index) => `w${index}`).join(" "),
     ),
   }),
+  // The sub-points come to the end of the page at another place in each one.
+  ...Object.fromEntries(
+    Array.from({ length: 6 }, (_, index) => [
+      `points${index}`,
+      letterOf({
+        body: markdownToTiptap(
+          `${FILLER.repeat(25 + index)}\n\n${pointsText(index)}`,
+        ),
+      }),
+    ]),
+  ),
   unsigned: letterOf({
     date: "",
     recipient: { name: "", role: "", company: " Acme ", address: "" },
@@ -122,7 +143,7 @@ const CASES: ReadonlyArray<Case> = [
       language,
       template,
     })),
-    ...["list", "long", "unsigned"].map((letter) => ({
+    ...["list", "long", "unsigned", "points1"].map((letter) => ({
       letter,
       language: "en" as const,
       template,
@@ -139,6 +160,13 @@ const CASES: ReadonlyArray<Case> = [
     language: "en" as const,
     template,
   })),
+  ...["awal", "klasik", "jurnal"].flatMap((template) =>
+    [0, 2, 3, 4, 5].map((index) => ({
+      letter: `points${index}`,
+      language: "en" as const,
+      template,
+    })),
+  ),
   { letter: "list", language: "zh", template: "awal" },
   { letter: "list", language: "zh", template: "jurnal", look: "dense" },
   { letter: "empty", language: "en", template: "awal" },
@@ -225,7 +253,8 @@ async function docxOf(letter: ReturnType<typeof resolveLetter>) {
       (all, id, index) => all.replaceAll(`"${id}"`, `"rIdLink${index + 1}"`),
       xml,
     );
-  return { body: plain(body), rels: plain(rels) };
+  const lists = await text("word/numbering.xml");
+  return { body: plain(body), rels: plain(rels), lists };
 }
 
 writeLines(
@@ -234,7 +263,7 @@ writeLines(
     LANGUAGES.flatMap((language) =>
       Object.entries(LETTERS).map(async ([name, stored]) => {
         const letter = resolveLetter(stored, SAMPLE_RESUMES[language]);
-        const { body, rels } = await docxOf(letter);
+        const { body, rels, lists } = await docxOf(letter);
         const file = `${name}.${language}`;
         return {
           letter: name,
@@ -242,6 +271,7 @@ writeLines(
           text: letterToText(letterToPreview(letter)),
           body: kept("letter-docx", `${file}.xml`, body),
           rels: hashOf(rels),
+          lists: kept("letter-docx", `${file}.lists`, lists),
         };
       }),
     ),
