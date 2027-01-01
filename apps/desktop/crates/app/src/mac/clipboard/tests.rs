@@ -219,3 +219,47 @@ fn a_copy_inside_the_app_wins_over_the_html(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("cmd-a cmd-v");
     assert_eq!(written(&field, cx), "**words**");
 }
+
+#[gpui::test]
+fn a_copy_of_a_long_text_takes_its_format_to_other_programs(cx: &mut TestAppContext) {
+    const SAMPLE: &str = "<p>Led <strong>two <em>big</em></strong> teams in München 简历 &amp; <a \
+                          href=\"https://a.example/?a=1&amp;b=2\">A</a></p><ul><li>One<ul><li>Two</li>\
+                          </ul></li></ul><ol><li>Three</li><li>Four</li></ol>";
+    let sample = RichText::from_html(SAMPLE).unwrap();
+    let (field, cx) = field(cx);
+    field.update(cx, |field, cx| {
+        field.show(Some(&sample.to_doc(None)), cx);
+    });
+    let now = |cx: &mut VisualTestContext| {
+        let doc = field.read_with(cx, |field, _| field.doc(None));
+        RichText::from_doc(Some(&doc))
+    };
+    let of_others = || RichText::from_html(&clipboard_html().unwrap()).unwrap();
+    assert_eq!(now(cx), sample);
+
+    // The window of a test has a clipboard of its own, so GPUI writes its part
+    // there. The same part goes to this one first, as in the real app.
+    cx.simulate_keystrokes("cmd-a cmd-c");
+    let item = cx.read_from_clipboard().unwrap();
+    let (words, own) = (item.text().unwrap(), item.metadata().unwrap().clone());
+    copied_by_gpui(&words, &own);
+    cx.simulate_keystrokes("cmd-c");
+    assert_eq!(cx.read_from_clipboard().unwrap(), item);
+    let has = |kind: &CStr| String::from_utf8(bytes(board(), kind).unwrap()).unwrap();
+    assert_eq!((has(PLAIN), has(c"zed-metadata")), (words.clone(), own));
+    assert!(has(HTML).starts_with(LETTERS) && has(HTML).contains("München 简历 &amp; <a"));
+    assert_eq!(of_others(), sample);
+
+    // Back into the app: by its own document, and then as from another program.
+    cx.simulate_keystrokes("cmd-a cmd-v");
+    assert_eq!(now(cx), sample);
+    cx.write_to_clipboard(gpui::ClipboardItem::new_string(words));
+    cx.simulate_keystrokes("cmd-a cmd-v");
+    assert_eq!(now(cx), sample);
+
+    // A cut writes the same.
+    get(board(), c"clearContents");
+    cx.simulate_keystrokes("cmd-a cmd-x");
+    assert_eq!(of_others(), sample);
+    assert_eq!(written(&field, cx), "");
+}
