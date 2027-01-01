@@ -16,6 +16,7 @@ impl Smoke {
         self.rename_open(cx).await?;
         self.tab_keys(cx).await?;
         self.long_text(cx).await?;
+        self.undo_carets(cx).await?;
         self.phone(cx).await?;
         self.restart(cx).await?;
         self.odd_words(cx).await
@@ -234,6 +235,39 @@ impl Smoke {
             Some(field)
         })?
         .ok_or_else(|| "the summary has no field".into())
+    }
+
+    /// The caret goes back to where each undone edit began.
+    async fn undo_carets(&self, cx: &mut AsyncApp) -> Check {
+        let field = self.summary_field(cx).await?;
+        let is = |text: &str, at: std::ops::Range<usize>, after: &str, cx: &mut AsyncApp| {
+            let now = self.update(cx, |_, _, cx| {
+                let field = field.read(cx);
+                (field.text.text().to_owned(), field.selection.clone())
+            })?;
+            let right = now.0 == text && now.1 == at;
+            ensure(right, &format!("{after} gave {now:?}, and not {at:?}"))
+        };
+        // What comes without a pause is one step.
+        let pause = Duration::from_millis(600);
+        self.write("one two", cx).await?;
+        cx.background_executor().timer(pause).await;
+        self.key("home", cx).await?;
+        self.key("right", cx).await?;
+        self.type_fast("x", cx)?;
+        cx.background_executor().timer(pause).await;
+        self.key("ctrl-end", cx).await?;
+        self.key("ctrl-shift-left", cx).await?;
+        self.type_fast("y", cx)?;
+        is("oxne y", 6..6, "a letter over a word", cx)?;
+        self.key("ctrl-z", cx).await?;
+        is("oxne two", 5..8, "Ctrl+Z over a word", cx)?;
+        self.key("ctrl-z", cx).await?;
+        is("one two", 1..1, "the next Ctrl+Z", cx)?;
+        self.key("ctrl-y", cx).await?;
+        is("oxne two", 5..8, "Ctrl+Y", cx)?;
+        self.key("ctrl-shift-z", cx).await?;
+        is("oxne y", 6..6, "Ctrl+Shift+Z", cx)
     }
 
     async fn long_text(&self, cx: &mut AsyncApp) -> Check {

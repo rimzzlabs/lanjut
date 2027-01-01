@@ -28,6 +28,13 @@ impl History {
         }
     }
 
+    /// Where the caret or the selection of the present text is. An undo puts it
+    /// back to where it was before the edit, and not where the edit before that
+    /// one ended.
+    pub const fn stand(&mut self, selection: &Range<usize>) {
+        self.now.1 = selection.start..selection.end;
+    }
+
     pub fn record(&mut self, next: Step, at: Instant) {
         if next.0 == self.now.0 {
             return;
@@ -93,5 +100,20 @@ mod tests {
         assert_eq!(history.redo().unwrap().0.text(), "ab");
         history.record(typed("x"), start + Duration::from_secs(9));
         assert!(!history.can_redo());
+    }
+
+    #[test]
+    fn a_step_goes_back_to_where_the_edit_began() {
+        let start = Instant::now();
+        let mut history = History::new(typed("one two").0);
+        history.stand(&(4..7));
+        history.record(typed("one x"), start);
+        history.stand(&(1..1));
+        history.record(typed("o!ne x"), start + Duration::from_secs(1));
+        history.stand(&(2..2));
+        assert_eq!(history.undo().unwrap().1, 1..1);
+        assert_eq!(history.undo().unwrap().1, 4..7);
+        assert_eq!(history.redo().unwrap().1, 1..1);
+        assert_eq!(history.redo().unwrap().1, 2..2);
     }
 }

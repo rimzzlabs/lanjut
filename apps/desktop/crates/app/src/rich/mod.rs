@@ -14,6 +14,9 @@ pub mod lines;
 mod menu_bar;
 pub mod page;
 mod toolbar;
+// A window of a test needs the test support of gpui.
+#[cfg(all(test, any(feature = "screenshots", target_os = "macos")))]
+mod undo_test;
 
 use std::ops::Range;
 use std::rc::Rc;
@@ -220,6 +223,7 @@ impl RichField {
         self.next_style = None;
         let end = self.floor(self.head().min(self.text.len()));
         self.selection = end..end;
+        self.history.stand(&self.selection);
         cx.notify();
     }
 
@@ -275,6 +279,7 @@ impl RichField {
     }
 
     fn moved(&mut self, window: &Window, cx: &mut Context<Self>) {
+        self.history.stand(&self.selection);
         self.next_style = None;
         self.ends_line = false;
         self.follow = true;
