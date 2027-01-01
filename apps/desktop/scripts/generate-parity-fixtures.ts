@@ -279,11 +279,17 @@ const MADE_AT = /\d{4}-\d\d-\d\dT[\d:.]+Z/g;
 const RELS = "word/_rels/document.xml.rels";
 const BODY = /(?<=<w:body>).*(?=<w:sectPr>)/s;
 
-/** What is the same in every file: only the body and its links differ. */
+const NUMBERING = "word/numbering.xml";
+/** What a file defines beside Word's own dots, which are number 1. */
+const MADE_LISTS =
+  /<w:(abstractNum|num) w:(?:abstractNumId|numId)="(?!1")\d+".*?<\/w:\1>/gs;
+
+/** What is the same in every file: the body, its links, and its lists differ. */
 function sharedParts(parts: Record<string, string>): ReadonlyArray<string[]> {
   const { [RELS]: _, ...rest } = parts;
   return Object.entries({
     ...rest,
+    [NUMBERING]: rest[NUMBERING].replace(MADE_LISTS, ""),
     "word/document.xml": rest["word/document.xml"].replace(BODY, "{body}"),
     "docProps/core.xml": rest["docProps/core.xml"].replaceAll(MADE_AT, "{now}"),
   });
@@ -318,6 +324,7 @@ writeLines(
       name: item.name,
       body: kept("docx", `${item.name}.xml`, body),
       rels: kept("docx", `${item.name}.rels`, rels),
+      lists: kept("docx", `${item.name}.lists`, item.parts[NUMBERING]),
     };
   }),
 );

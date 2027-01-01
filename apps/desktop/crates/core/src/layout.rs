@@ -4,6 +4,7 @@
 mod header;
 mod heading;
 mod letter;
+mod lists;
 mod paginate;
 mod rows;
 mod thumbnail;
@@ -12,7 +13,7 @@ use std::sync::Arc;
 
 use crate::model::Resume;
 use crate::paragraph::{Span, Style, lines};
-use crate::rich::{RichBlock, Run};
+use crate::rich::Run;
 use crate::scene::{Mark, Rgb, Scene};
 use crate::spot::{Part, Place, Source, Spot, cuts_of};
 use crate::templates::{Look, MUTED, Rule, Slot, Template, Type, text};
@@ -204,71 +205,6 @@ impl Painter<'_> {
             style: self.linked(style, run.href.as_deref()),
             from: Vec::new(),
         }
-    }
-
-    fn list_item(&self, marker: String, square: bool, spans: &[Span]) -> Vec<Row> {
-        const INDENT: f32 = 20.0;
-        let mut style = self.body(self.prose.color);
-        if square {
-            // A font whose "•" is a square, so the marker stays plain text.
-            style.family = crate::fonts::SQUARE_BULLET;
-        }
-        let marker = lines(
-            &[Span {
-                text: marker,
-                style,
-                from: Vec::new(),
-            }],
-            WIDTH,
-            self.line_height,
-        );
-        let mut marker = marker.into_iter().next();
-        lines(spans, self.width - INDENT, self.line_height)
-            .into_iter()
-            .map(|line| {
-                let mut row = Row {
-                    height: line.height,
-                    ..Row::default()
-                };
-                // The marker comes before its text, so a parser reads it first.
-                if let Some(marker) = marker.take() {
-                    let x = INDENT - 6.0 - marker.width;
-                    row.scene
-                        .place(marker.scene, x, line.baseline - marker.baseline);
-                }
-                row.scene.place(line.scene, INDENT, 0.0);
-                row
-            })
-            .collect()
-    }
-
-    fn rich(&self, blocks: &[RichBlock], square: bool) -> Vec<Row> {
-        const GAP: f32 = 4.0;
-        let mut rows: Vec<Row> = Vec::new();
-        let mut run = 0;
-        let mut push = |next: Vec<Row>| {
-            let gap = if rows.is_empty() { 0.0 } else { GAP };
-            rows.extend(with_gap(next, gap));
-        };
-        for block in blocks {
-            match block {
-                RichBlock::Paragraph(runs) => {
-                    push(self.spans(&self.run_spans(runs, &mut run)));
-                }
-                RichBlock::List { ordered, items } => {
-                    for (index, runs) in items.iter().enumerate() {
-                        let marker = if *ordered {
-                            format!("{}.", index + 1)
-                        } else {
-                            "•".into()
-                        };
-                        let spans = self.run_spans(runs, &mut run);
-                        push(self.list_item(marker, square && !ordered, &spans));
-                    }
-                }
-            }
-        }
-        rows
     }
 
     fn dates(&self, item: &Item) -> Vec<Span> {

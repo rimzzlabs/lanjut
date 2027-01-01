@@ -4,8 +4,8 @@
 {"name":"es","other":"de","score":29,"hash":"121655b8d378e40a"}
 {"name":"de","other":"pt","score":30,"hash":"29edd162a5c1a956"}
 {"name":"pt","other":"zh","score":29,"hash":"c9a7eb6e1ea1473e"}
-{"name":"zh","other":"hard","score":8,"hash":"8bb18ecf6023af7a"}
-{"name":"hard","other":"software.en","score":3,"hash":"151b1019afe56db6"}
+{"name":"zh","other":"hard","score":6,"hash":"5e90c5d2fcd03966"}
+{"name":"hard","other":"software.en","score":4,"hash":"8024b4854b5646d7"}
 {"name":"software.en","other":"software.id","score":39,"hash":"34614259eff3b790"}
 {"name":"software.id","other":"software.fr","score":30,"hash":"ba1f1e0d516b8403"}
 {"name":"software.fr","other":"software.es","score":27,"hash":"1d43bcb970a884b7"}

@@ -14,8 +14,8 @@ unsafe stays text
 
 AWARDS
 Best paper - ICML - Août 2024 - 
-- First
-- Second item
+1. First
+2. Second item
 
 COMPÉTENCES
 Rust
@@ -30,6 +30,19 @@ Old job - First - Févr 2010 - 2012
 
 HOBBIES
 Climbing 🧗 and 山登り
+- Paint
+  - Blue
+    - Dark blue
+- Ropes
+9. Open the gate
+  - Lift the latch
+10. Close the gate
+  - Drop the latch
+- Led the team
+  Ten people
+1. Plan
+2. Build
+- Wrote the book
 
 LANGUES
 Français - Langue maternelle

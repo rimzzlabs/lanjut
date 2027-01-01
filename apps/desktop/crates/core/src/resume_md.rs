@@ -11,6 +11,7 @@ use serde_json::{Map, Value};
 
 use crate::labels::{LANGUAGES, Labels, labels};
 use crate::links::{PLATFORMS, platform_of};
+use crate::list_lines::ListStyle;
 use crate::markdown::parse_blocks;
 use crate::registry::{
     CANONICAL_ORDER, CUSTOM_LIST_FIELDS, FieldKind, FieldSchema, HEADER_FIELDS, SectionKind,
@@ -339,38 +340,16 @@ fn inline_text(runs: &[Run]) -> String {
     guard_line_start(js_trim(&text).into())
 }
 
+const LISTS: ListStyle = ListStyle {
+    text: inline_text,
+    paragraph: inline_text,
+    alternates: true,
+};
+
 /// The blocks of a rich text field, one text each.
 fn rich_texts(blocks: &[RichBlock]) -> Vec<String> {
-    let mut before = None;
-    let mut alternate = false;
-    let write = |block: &RichBlock| {
-        let RichBlock::List { ordered, items } = block else {
-            before = None;
-            let RichBlock::Paragraph(runs) = block else {
-                return String::new();
-            };
-            return inline_text(runs);
-        };
-        // Two lists of one kind in a row would read back as one. A change of
-        // marker keeps them apart.
-        alternate = before == Some(*ordered) && !alternate;
-        before = Some(*ordered);
-        let lines: Vec<_> = items
-            .iter()
-            .enumerate()
-            .map(|(index, runs)| {
-                let text = inline_text(runs);
-                match (*ordered, alternate) {
-                    (true, false) => format!("{}. {text}", index + 1),
-                    (true, true) => format!("{}) {text}", index + 1),
-                    (false, false) => format!("- {text}"),
-                    (false, true) => format!("+ {text}"),
-                }
-            })
-            .collect();
-        lines.join("\n")
-    };
-    blocks.iter().map(write).collect()
+    let texts = LISTS.blocks(blocks).into_iter();
+    texts.map(|(_, lines)| lines.join("\n")).collect()
 }
 
 // --- The header and the sections --------------------------------------------

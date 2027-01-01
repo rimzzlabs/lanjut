@@ -49,7 +49,12 @@ fn every_file_holds_the_xml_of_the_web_app() {
         assert_eq!(text(case, "name"), name);
         let parts = parts(resume);
         let rels = part(&parts, "word/_rels/document.xml.rels");
-        for (ending, found, hash) in [("xml", body(&parts), "body"), ("rels", rels, "rels")] {
+        let lists = part(&parts, "word/numbering.xml");
+        for (ending, found, hash) in [
+            ("xml", body(&parts), "body"),
+            ("rels", rels, "rels"),
+            ("lists", lists, "lists"),
+        ] {
             let file = format!("{name}.{ending}");
             if !matches_hash("docx", &file, &found, text(case, hash)) {
                 wrong.push(file);

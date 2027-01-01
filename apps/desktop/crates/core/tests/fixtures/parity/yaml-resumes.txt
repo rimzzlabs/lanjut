@@ -5,7 +5,7 @@
 {"name":"de","hash":"e0ad94d25975d0f5"}
 {"name":"pt","hash":"5045aede6cef1d6d"}
 {"name":"zh","hash":"a6bcf654dbe4894d"}
-{"name":"hard","hash":"a87da3b1f5e7c4c0"}
+{"name":"hard","hash":"b675982dc33d3975"}
 {"name":"software.en","hash":"fb76f8db9beea7db"}
 {"name":"software.id","hash":"e3ff1b2392485f8e"}
 {"name":"software.fr","hash":"045dc34a3e908bed"}

@@ -10,6 +10,7 @@ use serde_json::Number;
 use zip::ZipWriter;
 use zip::write::SimpleFileOptions;
 
+use crate::docx_numbering::Numbering;
 use crate::letter_view::{LetterBlock, printed_blocks};
 use crate::letter_words::ResolvedLetter;
 use crate::model::{Resume, now_iso};
@@ -103,6 +104,7 @@ struct Writer {
     body: String,
     /// The type, the target, and the ending of each relationship.
     links: Vec<String>,
+    numbering: Numbering,
     photo: Option<(String, &'static str, Vec<u8>)>,
 }
 
@@ -194,10 +196,11 @@ impl Writer {
                     let content = self.runs(runs, prose);
                     self.paragraph(&prose.spacing(prose.after), &content);
                 }
-                RichBlock::List { items, .. } => {
-                    for item in items {
-                        let content = self.runs(item, prose);
-                        self.paragraph(&format!("{BULLET}{}", prose.spacing(40)), &content);
+                RichBlock::List(list) => {
+                    for (row, before, after) in self.numbering.rows(list) {
+                        let content = self.runs(row.runs, prose);
+                        let properties = format!("{before}{}{after}", prose.spacing(40));
+                        self.paragraph(&properties, &content);
                     }
                 }
             }
@@ -420,7 +423,6 @@ impl Writer {
     }
 }
 
-const BULLET: &str = "<w:pStyle w:val=\"ListParagraph\"/><w:numPr><w:ilvl w:val=\"0\"/><w:numId w:val=\"1\"/></w:numPr>";
 /// The right edge of an A4 page with margins of one inch.
 const DATE_TAB: &str = "<w:tabs><w:tab w:val=\"right\" w:pos=\"9026\"/></w:tabs>";
 const HEADING: &str = "<w:pBdr><w:bottom w:val=\"single\" w:color=\"A3A3A3\" w:sz=\"4\" w:space=\"2\"/></w:pBdr><w:spacing w:after=\"100\" w:before=\"220\"/>";
@@ -461,6 +463,7 @@ fn package(writer: &Writer) -> zip::result::ZipResult<Vec<u8>> {
         let text = match name.as_str() {
             "word/document.xml" => text.replace("{body}", &writer.body),
             "docProps/core.xml" => text.replace("{now}", &now),
+            "word/numbering.xml" => writer.numbering.part(&text),
             _ => text,
         };
         file.start_file(name, options)?;

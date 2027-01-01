@@ -18,7 +18,8 @@ use crate::model::{Entry, Fields, Resume};
 use crate::person_name::{PersonName, join_name};
 use crate::readiness::{has_sample_line, is_sample_entry, own_header_value, plain};
 use crate::registry::SectionKind;
-use crate::rich::{blocks_of, plain_lines};
+use crate::rich::blocks_of;
+use crate::rich_rows::plain_lines;
 use crate::text::{is_js_space, join_present, js_trim};
 
 /// The texts of one language. A name in braces is a slot.
