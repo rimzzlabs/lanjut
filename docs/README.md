@@ -17,6 +17,7 @@ Start here:
 - [Contributing](../CONTRIBUTING.md): branches, commits, pull requests, and releases.
 - [AGENTS.md](../AGENTS.md): the architecture rules and the code conventions.
 - [design.md](../design.md): the design system.
+- [Decisions](decisions.md): what was decided, why, and what was rejected.
 
 Then read the document for the part that you change:
 

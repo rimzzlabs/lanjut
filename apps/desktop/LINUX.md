@@ -1,9 +1,9 @@
 # Lanjut on Linux
 
-This page is for the person or the agent who goes on with the desktop app on Linux. Today the app
-only builds and starts there. Nothing is released, and nobody tested it on a real screen or a real
-graphics card: all that works here comes from containers on GitHub with a virtual screen and a
-software driver.
+This page is for the person or the agent who goes on with the desktop app on Linux. Nothing is
+released. What works comes from three places: containers on GitHub with a software driver, a first look
+by a person on a real Ubuntu, and a test of the window on a screen with no monitor. Each part below
+says which one.
 
 ## Build, test, and start on Ubuntu
 
@@ -30,7 +30,10 @@ cargo run -p lanjut-core --example invented -- /tmp/lanjut-try
 LANJUT_DATA_DIR=/tmp/lanjut-try ./target/debug/lanjut
 ```
 
-- The fifth command makes two invented résumés. Without `LANJUT_DATA_DIR`, the data is in
+- The fifth command makes two invented résumés. They come with the animations off, because the pictures
+  of the workflow need that. Put `on` after the folder to see the animations:
+  `cargo run -p lanjut-core --example invented -- /tmp/lanjut-move on`. Take a new folder for it, because
+  the command adds its résumés to what is there. Without `LANJUT_DATA_DIR`, the data is in
   `$XDG_DATA_HOME/Lanjut`, or else in `~/.local/share/Lanjut`.
 - Run the tests as a person and not as root. One test closes a folder for writes, and root can still
   write there.
@@ -60,23 +63,40 @@ library on the screen.
 
 The lint and all tests pass on Linux too.
 
+On a real Ubuntu 26.04 (GNOME, AMD RX 6600 with the RADV driver), a person saw the app open and draw
+correctly in Wayland and in X11. That was before the app had a frame of its own. In X11 it then showed
+two title bars.
+
+The frame of the app was tested on the same computer, in Wayland and in X11, in a second GNOME Shell 50
+with no monitor. A script moved the pointer there and took pictures. Nobody tried it by hand yet:
+
+| Part                | What the test showed                                                                                                                                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Title bar           | One strip with one set of buttons                                                                                                                                                                                     |
+| Drag                | The strip, the bar of the page, and the brand move the window. A press on a control does not. A drag to the top or to a side of the screen fills it or half of it, and a drag away from there gives the old size back |
+| Double-click, menu  | A double-click on the strip fills the screen, and a second one goes back. A right-click shows the menu of the window at the pointer                                                                                   |
+| Buttons             | Minimize, maximize, restore, and close. With an edit that the app cannot save, close asks first. A second close, by the button or by the system, is safe while the question is open                                   |
+| Resize              | At the right edge, at the lower edge, at the upper left corner, and at the free edge of a window on one half of the screen. The least size is 900 by 600 without the shadow                                           |
+| Saved place         | The size stays the same after many starts. On X11 the position comes back as the desktop wants it, and Wayland gives no position to an app. A window on one half of the screen keeps the place of before              |
+| Sheets and the rest | The create sheet, the feedback sheet, dialogs, menus, the settings, a toast, a tour, and the splash are in the right place. On one half of the screen, only the create sheet and the settings were looked at          |
+
 Written for Linux, and not tried in a real window: the message when a file dialog does not open.
 
 ## What does not work
 
 | Part                     | Today                                                                                                                                                                                        |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Window buttons           | The app draws its three buttons, and they do nothing. GPUI reads `window_control_area` on Windows only                                                                                       |
-| Drag of the window       | The strip at the top does not move the window, for the same reason                                                                                                                           |
-| Frame                    | sway and X11 draw a title bar over the strip, so two sets of buttons show. From the source, GNOME on Wayland draws none, and then no button works                                            |
+| Frame of the system      | Where the system keeps its own frame, as on X11 without a compositor, the strip stays there without buttons, and it is empty. Nobody saw this on a real desktop                              |
+| Resize inside the edge   | Over the strip and the sheets, only the outer 4 points of an edge resize the window. gpui-component puts its edge below them                                                                 |
 | Paste and copy of format | Plain text only. GPUI 0.3.0 has no `text/html` on Linux (`linux::clipboard_html` gives nothing)                                                                                              |
 | UI size                  | Hidden, as on macOS (`scale/native_linux.rs`)                                                                                                                                                |
 | Reduced motion           | The app does not read the setting of the desktop, so "System" shows every motion                                                                                                             |
 | Older résumés            | The note about the older Lanjut does not show: `old_lanjut.rs` knows only the folders of Windows and macOS. Lanjut 1.8 had a `.deb`, an `.rpm`, and an AppImage, so a Linux folder can exist |
 | No font on the system    | The app ends with a panic in `gpui_component::init`. A package needs a font as a dependency (seen on Arch without `ttf-dejavu`)                                                              |
 
-Nobody tested: a real graphics card, GNOME, KDE, fractional scaling, two screens, the file dialogs,
-an input method, copy and paste, the keys, Mint, and how fast the app is.
+Nobody tested: KDE, fractional scaling, two screens, the file dialogs, an input method, copy and paste,
+most of the keys, Mint, and how fast the app is. The frame has had no test on a real screen, on sway, or
+with the Ubuntu extensions of GNOME, such as its tiling assistant.
 
 ## Open faults
 
@@ -90,28 +110,21 @@ open (`placement.rs`).
 
 ## Next steps, in this order
 
-1. Look at the app on the real Ubuntu, in Wayland and in X11, and correct the table above.
-2. One title bar. Ask for the frame of the app: `window_decorations: Some(WindowDecorations::Client)` in
-   `placement.rs`, on Linux only. The root of gpui-component then draws a shadow and a border, and it
-   resizes at the edges. X11 without a compositor keeps the frame of the system.
-3. The drag, in `moves` of `titlebar.rs`, beside the branch of macOS: `start_window_move` on a press
-   that moves, `zoom_window` on a double-click, `show_window_menu` on a right-click.
-4. The buttons, in `button` of `titlebar.rs`: `minimize_window`, `zoom_window`, and
-   `Workspace::ask_to_close`, which saves and asks. `window_controls()` says what the system can do.
-   Draw no buttons while the system keeps its own frame.
-5. The shadow takes 20 points at each side of the window. Each file that uses `viewport_size()` takes
-   it for the visible window, so sheets, dialogs, toasts, and tours are then in the wrong place. The
-   saved size in `placement.rs` must not grow by the shadow at each start.
+Steps 1 to 5 are done: the look at the real Ubuntu, one title bar, the drag, the buttons, and the
+shadow. `docs/decisions.md` says why the app draws its own frame.
+
 6. The side and the order of the buttons that the desktop wants (`cx.button_layout()`).
 7. Copy and paste with format, in `linux.rs` and `linux/`.
 8. Packages, all from one build: `.deb`, then `.rpm`, then AUR. The program and the package are
    `lanjut-desktop`, because the older app has the package name `lanjut`. People see "Lanjut Desktop".
 
-The parts for Linux are in `crates/app/src/linux.rs`, `linux/`, and `scale/native_linux.rs`. The shared
+The parts for Linux are in `crates/app/src/linux.rs`, `linux/`, and `scale/native_linux.rs`. The frame is
+`linux/frame.rs`. A shared file never asks `viewport_size()` for the room of the page, because that
+counts the shadow too. It asks `visible.rs`. The shared
 files have only short `cfg(target_os = "linux")` lines. Keep it so, because the same files build on
 Windows and macOS.
 
-## Faults of GPUI to test first
+## Faults of GPUI to know
 
 [Issue 1075](https://github.com/zed-industries/gpui/issues/1075) is open. GPUI holds a lock while it
 calls the app, and a second call in that time is a panic:
@@ -119,9 +132,13 @@ calls the app, and a second call in that time is a panic:
 - A frame that sets a close handler, on Wayland. The app had this. `linux::on_close` now waits for the
   end of the frame.
 - A close handler that removes the window or sets a callback by itself. Ours only saves, asks, and sets
-  a flag. Nobody tested a close while a question is open.
+  a flag. A close while a question is open works, in Wayland and in X11.
 - An observer of the button layout that asks the app for something. Step 6 needs this: wait for the end
   of the update first.
+
+An X11 window can be on the screen before the desktop hears of its shadow. GNOME then makes the window
+larger by the shadow. `linux::frame` says the size of the shadow first, and puts the size back once if
+that came too late.
 
 ## Order of the distributions
 
