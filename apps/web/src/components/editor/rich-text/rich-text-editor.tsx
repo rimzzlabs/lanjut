@@ -5,6 +5,7 @@ import type { JSONContent } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { useEffect, useRef } from "react";
 import { PlaceholderMarks } from "@/components/letter/editor/placeholder-marks";
+import { useLeaveKey } from "@/hooks/use-leave-key";
 import { showStored } from "@/lib/page-text-document";
 import { RichTextBubbleMenu } from "./rich-text-bubble-menu";
 import { buildRichTextExtensions } from "./rich-text-extensions";
@@ -40,6 +41,7 @@ export function RichTextEditor(props: RichTextEditorProps) {
   onChangeRef.current = props.onChange;
   const onBlurRef = useRef(props.onBlur);
   onBlurRef.current = props.onBlur;
+  const leavesField = useLeaveKey();
 
   const editor = useEditor({
     immediatelyRender: false,
@@ -53,6 +55,11 @@ export function RichTextEditor(props: RichTextEditorProps) {
         ...idAttribute(props.id),
         class:
           "tiptap-content max-h-56 min-h-24 overflow-y-auto rounded-md border border-input bg-transparent px-3 py-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/30 group-data-[invalid=true]/field:border-destructive group-data-[invalid=true]/field:ring-3 group-data-[invalid=true]/field:ring-destructive/20",
+      },
+      // True keeps the key from the list, and the browser still moves the
+      // focus. `handleKeyDown` cannot do that: its true stops the browser too.
+      handleDOMEvents: {
+        keydown: (_, event) => leavesField(event),
       },
     },
     onUpdate: (context) => {

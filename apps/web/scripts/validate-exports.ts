@@ -25,6 +25,7 @@ import { runLetterPageChecks } from "./letter-page-checks";
 import { runListChecks } from "./list-checks";
 import { runMarkdownChecks } from "./markdown-checks";
 import { runMatchChecks } from "./match-checks";
+import { runNumberChecks } from "./number-checks";
 import { runTakumiChecks } from "./takumi-checks";
 
 /**
@@ -259,6 +260,7 @@ async function main(): Promise<void> {
   errors.push(...(await runHeadingChecks({ extractPdfText, extractDocxText })));
   errors.push(...(await runImportChecks()));
   errors.push(...(await runListChecks()));
+  errors.push(...(await runNumberChecks()));
   errors.push(...(await runMarkdownChecks()));
   errors.push(...runBackupChecks());
   errors.push(...runMatchChecks());
