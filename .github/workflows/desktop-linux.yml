@@ -111,25 +111,29 @@ jobs:
             install: >-
               apt-get update && apt-get install -y --no-install-recommends
               dbus imagemagick libfontconfig1 libvulkan1 libwayland-client0 libx11-xcb1 libxkbcommon-x11-0
-              mesa-vulkan-drivers openbox wmctrl xdotool xvfb grim sway
+              libegl1 libgl1-mesa-dri
+              mesa-vulkan-drivers vulkan-tools openbox procps wmctrl x11-utils xdotool xvfb grim sway
           - system: debian
             image: debian:stable
             install: >-
               apt-get update && apt-get install -y --no-install-recommends
               dbus imagemagick libfontconfig1 libvulkan1 libwayland-client0 libx11-xcb1 libxkbcommon-x11-0
-              mesa-vulkan-drivers openbox wmctrl xdotool xvfb grim sway
+              libegl1 libgl1-mesa-dri
+              mesa-vulkan-drivers vulkan-tools openbox procps wmctrl x11-utils xdotool xvfb grim sway
           - system: fedora
             image: fedora:latest
             install: >-
               dnf install -y --setopt=install_weak_deps=False
               dbus-daemon findutils fontconfig ImageMagick libX11-xcb libxkbcommon-x11 mesa-vulkan-drivers
-              openbox vulkan-loader wmctrl xdotool xorg-x11-server-Xvfb grim sway
+              mesa-dri-drivers mesa-libEGL procps-ng util-linux vulkan-tools
+              openbox vulkan-loader wmctrl xdotool xorg-x11-server-Xvfb xwininfo grim sway
           - system: arch
             image: archlinux:latest
             install: >-
               pacman -Syu --noconfirm --needed
               dbus fontconfig imagemagick libx11 libxkbcommon-x11 vulkan-icd-loader vulkan-swrast wayland
-              openbox wmctrl xdotool xorg-server-xvfb grim sway
+              mesa procps-ng ttf-dejavu vulkan-tools
+              openbox wmctrl xdotool xorg-server-xvfb xorg-xwininfo grim sway
     container: ${{ matrix.image }}
     steps:
       - name: Install what the app needs to run
@@ -142,18 +146,25 @@ jobs:
           name: lanjut-linux
           path: start
 
-      - name: Start on X11
+      - name: Make a person for the start
         run: |
+          useradd --create-home person
           chmod +x start/lanjut
-          cp -r start/data data-x11
-          apps/desktop/scripts/linux-start.sh x11 start/lanjut "$PWD/data-x11" shots
+          mkdir shots
+          for kind in x11 x11-gl wayland; do cp -r start/data "data-$kind"; done
+          chown -R person shots data-*
+          vulkaninfo --summary || true
+
+      - name: Start on X11
+        run: su person -c "apps/desktop/scripts/linux-start.sh x11 start/lanjut '$PWD/data-x11' shots"
+
+      - name: Start on X11 with OpenGL
+        if: ${{ !cancelled() }}
+        run: su person -c "apps/desktop/scripts/linux-start.sh x11-gl start/lanjut '$PWD/data-x11-gl' shots"
 
       - name: Start on Wayland
-        if: always()
-        run: |
-          chmod +x start/lanjut
-          cp -r start/data data-wayland
-          apps/desktop/scripts/linux-start.sh wayland start/lanjut "$PWD/data-wayland" shots
+        if: ${{ !cancelled() }}
+        run: su person -c "apps/desktop/scripts/linux-start.sh wayland start/lanjut '$PWD/data-wayland' shots"
 
       - uses: actions/upload-artifact@v7
         if: always()

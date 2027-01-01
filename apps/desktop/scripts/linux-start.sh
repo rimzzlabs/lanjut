@@ -2,7 +2,7 @@
 # Starts the app on a virtual screen with a software driver, takes a picture,
 # and closes the window as a desktop does. For the workflow of Linux only.
 #
-#   linux-start.sh <x11|wayland> <lanjut> <data folder> <folder for pictures>
+#   linux-start.sh <x11|x11-gl|wayland> <lanjut> <data folder> <folder for pictures>
 set -euo pipefail
 
 kind=$1
@@ -24,19 +24,29 @@ trap 'kill "${started[@]}" 2>/dev/null || true' EXIT
 fail() {
   echo "FAILED ($kind): $1"
   tail -n 60 "$log" || true
+  ps -o pid,stat,time,wchan:20,cmd -u "$(id -u)" || true
+  if [ -n "${DISPLAY:-}" ]; then
+    wmctrl -lG || true
+    xwininfo -root -tree || true
+  fi
+  picture fail || true
   exit 1
 }
 
 # Runs a command until it works, for some seconds.
 wait_for() {
-  for _ in $(seq 1 60); do
+  for _ in $(seq 1 120); do
     "$@" >/dev/null 2>&1 && return 0
     sleep 0.5
   done
   return 1
 }
 
-if [ "$kind" = x11 ]; then
+if [ "$kind" != wayland ]; then
+  # Without a Vulkan driver, the app takes OpenGL.
+  if [ "$kind" = x11-gl ]; then
+    export VK_DRIVER_FILES=/nowhere VK_ICD_FILENAMES=/nowhere
+  fi
   export DISPLAY=:77
   Xvfb :77 -screen 0 1440x928x24 >"$out/xvfb.log" 2>&1 &
   started+=($!)
@@ -50,7 +60,9 @@ if [ "$kind" = x11 ]; then
 else
   export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
   echo 'output HEADLESS-1 resolution 1440x928' >"$out/sway.conf"
-  sway --config "$out/sway.conf" >"$out/sway.log" 2>&1 &
+  # The copy has no rights of its own, which a container refuses.
+  cp "$(command -v sway)" "$XDG_RUNTIME_DIR/sway"
+  "$XDG_RUNTIME_DIR/sway" --config "$out/sway.conf" >"$out/sway.log" 2>&1 &
   started+=($!)
   find_sway() {
     SWAYSOCK=$(find "$XDG_RUNTIME_DIR" -name 'sway-ipc*' | head -n 1)
@@ -70,10 +82,20 @@ fi
 pid=$!
 started+=("$pid")
 wait_for has_window || fail "no window"
-# The splash, and a first picture from a slow software driver.
-sleep 10
-kill -0 "$pid" 2>/dev/null || fail "the app ended by itself"
-picture library
+echo "the window came after $SECONDS s"
+
+# The splash and a slow software driver need time.
+is_drawn() {
+  sleep 2
+  picture library
+  [ "$(identify -format %k "$out/$kind-library.png")" -gt 300 ]
+}
+for _ in $(seq 1 15); do
+  kill -0 "$pid" 2>/dev/null || fail "the app ended by itself"
+  is_drawn && break
+done
+is_drawn || fail "the window stays empty"
+echo "the page came after $SECONDS s"
 
 close_window
 for _ in $(seq 1 40); do
