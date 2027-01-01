@@ -2253,6 +2253,10 @@
         "title": "Retours.",
         "body": "Pendant que vous saisissez un titre, Lanjut en envoie les mots à GitHub pour trouver des issues similaires. Quand vous envoyez un retour, ce que vous écrivez devient une issue publique sur GitHub. Avant l'envoi, vous voyez les informations techniques qui l'accompagnent, comme votre navigateur et la page, et vous pouvez les retirer. Le texte de votre CV n'en fait jamais partie. Une vérification Cloudflare (Turnstile) confirme qu'une personne l'a envoyé. Le créateur reçoit aussi une copie de l'issue par e-mail, via Resend, un service d'envoi d'e-mails."
       },
+      "desktopFeedback": {
+        "title": "Retours depuis l'application de bureau.",
+        "body": "L'application de bureau envoie aussi les retours à lanjut.org, mais sans vérification Turnstile. Pour limiter les abus, le serveur transforme votre adresse IP en un code à l'aide d'une clé secrète, et compte vos signalements avec ce code. Sans notre clé, ce code ne permet pas de retrouver votre adresse. Le serveur le supprime au bout d'une heure environ. Pendant une journée, il se souvient que le signalement est arrivé, sans votre adresse. Cloudflare peut restaurer des données supprimées pendant 30 jours au maximum."
+      },
       "contributors": {
         "title": "Contributeurs.",
         "body": "La page d'accueil montre les personnes qui développent Lanjut. Votre navigateur charge leurs photos de profil depuis GitHub."

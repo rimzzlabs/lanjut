@@ -2253,6 +2253,10 @@
         "title": "Saat kirim masukan.",
         "body": "Saat kamu mengetik judul, Lanjut mengirim kata-katanya ke GitHub untuk mencari issue yang mirip. Masukan yang kamu kirim akan jadi issue publik di GitHub. Sebelum dikirim, kamu bisa lihat detail teknis yang ikut terkirim, seperti jenis browser dan halamannya, dan kamu bisa memilih untuk nggak menyertakannya. Isi CV kamu nggak pernah ikut terkirim. Pemeriksaan dari Cloudflare (Turnstile) dipakai untuk memastikan pengirimnya manusia, bukan bot. Pembuat Lanjut juga dapat salinan issue itu lewat email, yang dikirim melalui Resend, layanan pengiriman email."
       },
+      "desktopFeedback": {
+        "title": "Masukan dari aplikasi desktop.",
+        "body": "Aplikasi desktop juga mengirim masukan ke lanjut.org, tapi laporannya nggak lewat pemeriksaan Turnstile. Untuk mencegah penyalahgunaan, server mengubah alamat IP kamu jadi kode dengan kunci rahasia, lalu menghitung laporanmu lewat kode itu. Tanpa kunci kami, kode itu nggak bisa diubah kembali jadi alamatmu. Server menghapusnya setelah sekitar satu jam. Selama satu hari, server ingat bahwa laporan itu pernah masuk, tanpa alamatmu. Cloudflare bisa memulihkan data yang sudah dihapus sampai 30 hari."
+      },
       "contributors": {
         "title": "Foto kontributor.",
         "body": "Halaman utama menampilkan orang-orang yang ikut membangun Lanjut. Browser kamu memuat foto profil mereka langsung dari GitHub."
