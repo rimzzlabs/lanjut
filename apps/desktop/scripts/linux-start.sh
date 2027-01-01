@@ -26,7 +26,6 @@ fail() {
   tail -n 60 "$log" || true
   ps -o pid,stat,time,wchan:20,cmd -u "$(id -u)" || true
   if [ -n "${DISPLAY:-}" ]; then
-    wmctrl -lG || true
     xwininfo -root -tree || true
   fi
   picture fail || true
@@ -54,9 +53,11 @@ if [ "$kind" != wayland ]; then
   openbox >"$out/openbox.log" 2>&1 &
   started+=($!)
   wait_for wmctrl -m || fail "no window manager"
-  has_window() { wmctrl -l | grep -q Lanjut; }
+  # wmctrl of Debian crashes when it lists the windows, so xdotool finds them.
+  window_id() { xdotool search --onlyvisible --name '^Lanjut$' | tail -n 1; }
+  has_window() { [ -n "$(window_id)" ]; }
   picture() { import -window root "$out/$kind-$1.png"; }
-  close_window() { wmctrl -c Lanjut; }
+  close_window() { wmctrl -i -c "$(window_id)"; }
 else
   export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
   echo 'output HEADLESS-1 resolution 1440x928' >"$out/sway.conf"
@@ -84,11 +85,14 @@ started+=("$pid")
 wait_for has_window || fail "no window"
 echo "the window came after $SECONDS s"
 
-# The splash and a slow software driver need time.
+# The splash and a slow software driver need time. Only the middle of the page
+# counts, because the frame of the desktop has many colors by itself.
 is_drawn() {
   sleep 2
   picture library
-  [ "$(identify -format %k "$out/$kind-library.png")" -gt 300 ]
+  colors=$(convert "$out/$kind-library.png" -crop 1000x600+300+200 +repage -format %k info:)
+  echo "colors in the page after $SECONDS s: $colors"
+  [ "$colors" -gt 300 ]
 }
 for _ in $(seq 1 15); do
   kill -0 "$pid" 2>/dev/null || fail "the app ended by itself"

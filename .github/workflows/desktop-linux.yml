@@ -113,6 +113,13 @@ jobs:
               dbus imagemagick libfontconfig1 libvulkan1 libwayland-client0 libx11-xcb1 libxkbcommon-x11-0
               libegl1 libgl1-mesa-dri
               mesa-vulkan-drivers vulkan-tools openbox procps wmctrl x11-utils xdotool xvfb grim sway
+          - system: ubuntu-24
+            image: ubuntu:24.04
+            install: >-
+              apt-get update && apt-get install -y --no-install-recommends
+              dbus imagemagick libfontconfig1 libvulkan1 libwayland-client0 libx11-xcb1 libxkbcommon-x11-0
+              libegl1 libgl1-mesa-dri
+              mesa-vulkan-drivers vulkan-tools openbox procps wmctrl x11-utils xdotool xvfb grim sway
           - system: debian
             image: debian:stable
             install: >-
