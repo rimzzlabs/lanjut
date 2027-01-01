@@ -168,3 +168,10 @@ Decisions made to satisfy them:
 - **Company context is a separate plain-text line** immediately after the
   employer/location line and before achievements. Keeping it inside the atomic entry
   wrapper prevents it from being orphaned across pages; empty context adds no line.
+
+## The desktop app
+
+The desktop app writes its own PDF with krilla, from the marks that its preview draws
+(`apps/desktop/crates/core/src/pdf.rs`). `cargo test --workspace` in `apps/desktop` extracts the text
+of a PDF for each template that it ships and checks the reading order, the links, that no entry
+splits, and that no ligature is drawn. The `.txt` export must equal the web app's, byte for byte.

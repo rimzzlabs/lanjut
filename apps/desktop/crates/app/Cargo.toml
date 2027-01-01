@@ -1,0 +1,50 @@
+[package]
+name = "lanjut-desktop"
+description = "Lanjut for Windows: a local-first, ATS-safe résumé builder."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "lanjut"
+path = "src/main.rs"
+
+[features]
+# The smoke test and the measurement of the frames. The exe that people get has
+# neither.
+smoke = []
+# Lets the smoke test write what it drew to PNG files. For development only.
+screenshots = ["smoke", "gpui_platform/test-support"]
+
+[lints]
+workspace = true
+
+[dependencies]
+serde_json.workspace = true
+gpui.workspace = true
+gpui_platform.workspace = true
+gpui-base.workspace = true
+gpui-component.workspace = true
+gpui-kit-assets.workspace = true
+image.workspace = true
+lanjut-core.workspace = true
+raw-window-handle.workspace = true
+jiff.workspace = true
+sys-locale.workspace = true
+unicode-segmentation.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows.workspace = true
+
+# The shaders compile when the app starts, so a build needs no full Xcode.
+# Without `font-kit`, GPUI draws no text on macOS.
+[target.'cfg(target_os = "macos")'.dependencies]
+gpui_platform = { workspace = true, features = ["font-kit", "runtime_shaders"] }
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+
+[build-dependencies]
+winresource = "0.1"

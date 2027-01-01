@@ -1,0 +1,433 @@
+//! The first moment of the app. The mark, the name, and the tagline of Lanjut
+//! come in while the files are read. As soon as they are, the three go to their
+//! places in the sidebar from where they are then, and the first page builds
+//! itself around them. When the app cannot start, this window says why.
+
+use std::path::PathBuf;
+use std::sync::Arc;
+use std::time::Duration;
+
+use gpui::{
+    AnyElement, App, AppContext as _, Bounds, Context, Div, Entity, Global, Image, ImageFormat,
+    InteractiveElement as _, IntoElement, ParentElement as _, Pixels, Render, Styled as _,
+    Subscription, Window, canvas, deferred, div, img, prelude::FluentBuilder as _, px,
+};
+use gpui_component::{ActiveTheme as _, h_flex, v_flex};
+use lanjut_core::store::Store;
+use lanjut_core::store::changes::Changes;
+
+use crate::copy::window as text;
+use crate::motion;
+use crate::moving::{Clock, ask_frame};
+use crate::theme::{self, Choice};
+use crate::ui::{self, Look};
+use crate::workspace::Workspace;
+use crate::{placement, titlebar};
+
+mod stage;
+
+use self::stage::{Parts, Time};
+
+static LOGO: &[u8] = include_bytes!("../../../../web/public/favicon.svg");
+/// The mark over the reason why the app cannot start.
+const LARGE: f32 = 96.0;
+/// The splash is over the menus, and the tours, of the page behind it.
+const OVER_ALL: usize = titlebar::ON_TOP + 1;
+
+pub fn logo() -> Arc<Image> {
+    Arc::new(Image::from_bytes(ImageFormat::Svg, LOGO.to_vec()))
+}
+
+/// The parts of the splash that have a place in the sidebar.
+#[derive(Clone, Copy, Debug)]
+pub enum Part {
+    Mark,
+    Name,
+    Tagline,
+}
+
+/// Where the parts lie in the sidebar.
+#[derive(Clone, Copy, Debug, Default)]
+struct Homes {
+    mark: Option<Bounds<Pixels>>,
+    name: Option<Bounds<Pixels>>,
+    tagline: Option<Bounds<Pixels>>,
+}
+
+#[derive(Default)]
+struct Home {
+    homes: Homes,
+    /// The parts are still on their way, so their places stay empty.
+    away: bool,
+    /// How long the first page has been building itself.
+    arriving: Option<Duration>,
+}
+
+impl Global for Home {}
+
+/// A part in the sidebar. Its place stays empty until the splash is over.
+pub fn home(part: Part, content: impl IntoElement, cx: &App) -> Div {
+    let away = cx.try_global::<Home>().is_some_and(|home| home.away);
+    let place = canvas(
+        move |bounds, _, cx: &mut App| {
+            let homes = &mut cx.default_global::<Home>().homes;
+            let home = match part {
+                Part::Mark => &mut homes.mark,
+                Part::Name => &mut homes.name,
+                Part::Tagline => &mut homes.tagline,
+            };
+            *home = Some(bounds);
+        },
+        |_, (), _, _| {},
+    );
+    div()
+        .relative()
+        .when(away, |this| {
+            this.opacity(0.0)
+                .child(place.absolute().top_0().left_0().size_full())
+        })
+        .child(content)
+}
+
+/// Whether the first page still builds itself.
+pub fn is_arriving(cx: &App) -> bool {
+    cx.try_global::<Home>()
+        .is_some_and(|home| home.arriving.is_some())
+}
+
+/// How far a part of the first page rises as it comes in.
+const RISE: f32 = 12.0;
+/// Between two parts of the first page. Shorter than the beat of the mark,
+/// because the person waits for the last part.
+const STEP: Duration = Duration::from_millis(15);
+/// The parts after this one come in together with it.
+const LAST: u32 = 10;
+
+/// How much of a part of the first page is in, when the page has been building
+/// itself for `passed`.
+fn risen(passed: Duration, order: u32) -> f32 {
+    motion::at(motion::PAGE, passed.saturating_sub(STEP * order.min(LAST)))
+}
+
+/// A part of the first page, which comes in as the splash goes. `order` is its
+/// place in the row of those that do. After that it is only itself.
+pub fn rise<E: gpui::Styled>(part: E, order: usize, cx: &App) -> E {
+    let arriving = cx.try_global::<Home>().and_then(|home| home.arriving);
+    let Some(passed) = arriving else { return part };
+    let share = risen(passed, u32::try_from(order).unwrap_or(LAST));
+    let off = motion::distance(RISE, share, cx).round();
+    part.relative().top(px(off)).opacity(share)
+}
+
+enum Phase {
+    /// The files are being read. With a store they are, and the mark still
+    /// comes in.
+    Loading(Option<Box<(Store, Changes)>>),
+    Failed(String),
+    /// The mark goes to its place over the first page.
+    Leaving(Entity<Workspace>),
+    Over(Entity<Workspace>),
+}
+
+/// A time after which every part is where it belongs.
+const LONG: Duration = Duration::from_secs(60);
+
+pub struct Splash {
+    folder: Option<PathBuf>,
+    logo: Arc<Image>,
+    phase: Phase,
+    parts: Parts,
+    time: Time,
+    come: Clock,
+    go: Clock,
+    /// The person pressed a key or a button, and does not want to wait.
+    hurry: bool,
+    /// Nothing in the splash has the focus, so it hears the keys from here.
+    _keys: Subscription,
+}
+
+/// What a start needs, or why it cannot go on.
+pub fn open(folder: Option<&PathBuf>) -> Result<Store, String> {
+    let folder = folder.ok_or("Windows gave no folder for the data")?;
+    Store::open(folder).map_err(|error| format!("{}: {error}", folder.display()))
+}
+
+impl Splash {
+    pub fn new(
+        folder: Option<PathBuf>,
+        opened: Result<Store, String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let settings = opened.as_ref().map(Store::settings).unwrap_or_default();
+        let saved = |key: &str| settings.get(key).and_then(|value| value.as_str());
+        let choice = saved(theme::SETTING).map_or_else(Choice::default, Choice::parse);
+        let moves =
+            saved(motion::SETTING).map_or_else(motion::Choice::default, motion::Choice::parse);
+        theme::apply(choice, window, cx);
+        motion::apply(moves, cx);
+        let home = Home {
+            away: !cx.reduce_motion(),
+            ..Home::default()
+        };
+        cx.set_global(home);
+        let mut splash = Self {
+            folder,
+            logo: logo(),
+            phase: Phase::Loading(None),
+            parts: Parts::new(),
+            time: Time::default(),
+            come: Clock::default(),
+            go: Clock::default(),
+            hurry: false,
+            // GPUI presses and releases Alt itself on Windows, to bring the new
+            // window to the front. No lone modifier is a wish to go on.
+            _keys: cx.observe_keystrokes(|this, event, _, cx| {
+                if !event.keystroke.is_modifier_key() {
+                    this.hurry(cx);
+                }
+            }),
+        };
+        splash.read(opened, window, cx);
+        splash
+    }
+
+    /// Reads the files away from the window, so that the mark never stops.
+    fn read(&mut self, opened: Result<Store, String>, window: &Window, cx: &mut Context<Self>) {
+        let store = match opened {
+            Ok(store) => store,
+            Err(error) => {
+                self.phase = Phase::Failed(error);
+                return cx.notify();
+            }
+        };
+        self.phase = Phase::Loading(None);
+        let read = cx.background_executor().spawn(async move {
+            // The splash stays until both are done, so they go side by side.
+            // The library loads again after them, and then says what it could
+            // not read. So no change of another window falls between the two.
+            let changes = std::thread::scope(|scope| {
+                scope.spawn(|| store.load().ok());
+                Changes::new(&store)
+            });
+            (store, changes)
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let read = read.await;
+            this.update(cx, |this, cx| {
+                this.phase = Phase::Loading(Some(Box::new(read)));
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn try_again(&mut self, window: &Window, cx: &mut Context<Self>) {
+        let opened = open(self.folder.as_ref());
+        self.read(opened, window, cx);
+    }
+
+    /// Builds the first page. This frame takes longer. The clock leaves that
+    /// time out, so the mark waits for a moment and does not jump.
+    fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Phase::Loading(read) = &mut self.phase else {
+            return;
+        };
+        let Some((store, changes)) = read.take().map(|read| *read) else {
+            return;
+        };
+        let workspace = cx.new(|cx| Workspace::with_changes(store, changes, window, cx));
+        workspace.update(cx, |workspace, cx| {
+            Workspace::watch_windows(window, cx);
+            workspace.remember_place(window, cx);
+            Workspace::listen_for_size(window, cx);
+            #[cfg(target_os = "macos")]
+            Workspace::follow_menu_bar(window, cx);
+            #[cfg(not(target_os = "macos"))]
+            Workspace::remember_window(window, cx);
+        });
+        self.phase = Phase::Leaving(workspace);
+        cx.notify();
+    }
+
+    fn hurry(&mut self, cx: &mut Context<Self>) {
+        if !matches!(self.phase, Phase::Over(_)) {
+            self.hurry = true;
+            cx.notify();
+        }
+    }
+
+    pub const fn is_over(&self) -> bool {
+        matches!(self.phase, Phase::Over(_))
+    }
+
+    /// Moves the splash on by one frame.
+    fn step(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let now = cx.background_executor().now();
+        self.time.here = if self.hurry || cx.reduce_motion() {
+            LONG
+        } else {
+            self.time.arrived(self.come.tick(now))
+        };
+        match &self.phase {
+            Phase::Loading(read) => {
+                if read.is_some() {
+                    cx.defer_in(window, Self::start);
+                }
+            }
+            Phase::Leaving(workspace) => {
+                // The first frame of the page is behind the splash. Then the
+                // places of the parts are known.
+                let first = self.time.leaving.is_none();
+                let leaving = if self.hurry && !first {
+                    LONG
+                } else {
+                    self.go.tick(now)
+                };
+                self.time.leaving = Some(leaving);
+                let still = cx.reduce_motion();
+                let is_over = self.time.is_over() && (still || risen(leaving, LAST) >= 1.0);
+                let home = cx.default_global::<Home>();
+                home.arriving = (!is_over && !still).then_some(leaving);
+                if is_over {
+                    self.phase = Phase::Over(workspace.clone());
+                    cx.default_global::<Home>().away = false;
+                }
+            }
+            Phase::Failed(_) | Phase::Over(_) => return,
+        }
+        // The light goes on for as long as the start takes. The places in the
+        // sidebar are drawn once more when it is over.
+        ask_frame(window);
+    }
+
+    fn failure(&self, reason: &str, cx: &mut Context<Self>) -> AnyElement {
+        v_flex()
+            .size_full()
+            .items_center()
+            .justify_center()
+            .p(px(24.0))
+            .gap(px(16.0))
+            .child(img(self.logo.clone()).size(px(LARGE)))
+            .child(
+                v_flex()
+                    .max_w(px(480.0))
+                    .items_center()
+                    .text_center()
+                    .gap(px(8.0))
+                    .child(ui::title(text::FAILED, 20.0))
+                    .child(ui::muted(text::FAILED_HINT, 14.0, cx))
+                    .child(ui::muted(reason.to_owned(), 12.0, cx)),
+            )
+            .child(
+                h_flex()
+                    .gap(px(8.0))
+                    .child(
+                        ui::button("splash-close", Look::Outline, cx)
+                            .child(ui::content().child(text::CLOSE_APP))
+                            .on_click(|_, window, _| window.remove_window()),
+                    )
+                    .child(
+                        ui::button("splash-again", Look::Primary, cx)
+                            .child(ui::content().child(text::TRY_AGAIN))
+                            .on_click(cx.listener(|this, _, window, cx| {
+                                this.try_again(window, cx);
+                            })),
+                    ),
+            )
+            .into_any_element()
+    }
+}
+
+impl Render for Splash {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.step(window, cx);
+        if matches!(self.phase, Phase::Loading(_)) {
+            theme::step(window, cx);
+        }
+        let whole = div().relative().size_full();
+        if let Phase::Over(workspace) = &self.phase {
+            return whole.child(workspace.clone());
+        }
+        let whole = whole
+            .bg(cx.theme().background)
+            .text_color(cx.theme().foreground);
+        if let Phase::Failed(reason) = &self.phase {
+            return whole
+                .child(self.failure(reason, cx))
+                .child(titlebar::layer(None, window, cx));
+        }
+        let homes = cx.default_global::<Home>().homes;
+        let stage = stage::draw(&self.parts, self.time, homes, window, cx);
+        let whole = whole.capture_any_mouse_down(cx.listener(|this, _, _, cx| this.hurry(cx)));
+        let Phase::Leaving(workspace) = &self.phase else {
+            return whole.child(stage).child(titlebar::layer(None, window, cx));
+        };
+        // The page is there before the mark, and answers at once.
+        let veil = (1.0 - self.time.go() * 1.6).clamp(0.0, 1.0);
+        let splash = div()
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+            .child(
+                div()
+                    .absolute()
+                    .size_full()
+                    .bg(cx.theme().background)
+                    .opacity(veil),
+            )
+            .child(stage);
+        whole
+            .child(workspace.clone())
+            .child(deferred(splash).with_priority(OVER_ALL))
+    }
+}
+
+/// Shows the window as soon as the splash is drawn.
+pub fn reveal(place: Option<placement::Place>, window: &mut Window, cx: &App) {
+    placement::reveal(place.is_some_and(|place| place.maximized), window, cx);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const FRAME: Duration = Duration::from_micros(16_667);
+
+    /// How long the splash leaves, when the files were read after `read`.
+    fn leaves_in(read: Duration) -> Duration {
+        let mut time = Time::default();
+        for frame in 0..200 {
+            let leaving = FRAME * frame;
+            time.here = time.arrived(read + leaving);
+            time.leaving = Some(leaving);
+            if time.is_over() && risen(leaving, LAST) >= 1.0 {
+                return leaving;
+            }
+        }
+        panic!("the splash never ends");
+    }
+
+    #[test]
+    fn a_library_that_is_ready_at_once_waits_half_a_second_at_most() {
+        for read in [0, 20, 100, 300, 800, 5000] {
+            let leaves = leaves_in(Duration::from_millis(read));
+            assert!(leaves < Duration::from_millis(540), "{read}: {leaves:?}");
+        }
+    }
+
+    #[test]
+    fn the_parts_of_the_page_come_in_their_order() {
+        let passed = Duration::from_millis(200);
+        let shares: Vec<_> = (0..=LAST).map(|order| risen(passed, order)).collect();
+        assert!(
+            shares.windows(2).all(|pair| pair[0] > pair[1]),
+            "{shares:?}"
+        );
+        // The cards far below do not wait for all that come before them.
+        assert!((risen(passed, LAST) - risen(passed, LAST + 50)).abs() < f32::EPSILON);
+    }
+}

@@ -1,0 +1,1293 @@
+{
+  "id": "seed",
+  "schemaVersion": 28,
+  "title": "Untitled résumé",
+  "templateId": "awal",
+  "language": "de",
+  "showIcons": true,
+  "sectionSpacing": 0,
+  "letterSpacing": 0,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "header": {
+    "fields": {
+      "firstName": {
+        "kind": "plain",
+        "value": "Lena"
+      },
+      "lastName": {
+        "kind": "plain",
+        "value": "Schneider"
+      },
+      "jobTitle": {
+        "kind": "plain",
+        "value": "Softwareentwicklerin"
+      },
+      "email": {
+        "kind": "plain",
+        "value": "lena.schneider@example.com"
+      },
+      "phone": {
+        "kind": "plain",
+        "value": "+4915112345678"
+      },
+      "city": {
+        "kind": "plain",
+        "value": "Berlin"
+      },
+      "province": {
+        "kind": "plain",
+        "value": "Berlin"
+      },
+      "country": {
+        "kind": "plain",
+        "value": "Deutschland"
+      }
+    },
+    "links": [
+      {
+        "id": "seed-link-website",
+        "platform": "website",
+        "url": "lenaschneider.dev"
+      },
+      {
+        "id": "seed-link-linkedin",
+        "platform": "linkedin",
+        "url": "linkedin.com/in/lenaschneider"
+      },
+      {
+        "id": "seed-link-github",
+        "platform": "github",
+        "url": "github.com/lenaschneider"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "seed-summary",
+      "type": "summary",
+      "title": "Profil",
+      "entries": [
+        {
+          "id": "seed-summary-1",
+          "fields": {
+            "body": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Softwareentwicklerin mit "
+                      },
+                      {
+                        "type": "text",
+                        "text": "über 8 Jahren",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " Erfahrung in der Entwicklung zuverlässiger Webdienste und Anwendungen für Fintech und SaaS. Fundierte Kenntnisse in "
+                      },
+                      {
+                        "type": "text",
+                        "text": "TypeScript",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": ", "
+                      },
+                      {
+                        "type": "text",
+                        "text": "Go",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " und PostgreSQL, mit Fokus auf "
+                      },
+                      {
+                        "type": "text",
+                        "text": "Systemzuverlässigkeit",
+                        "marks": [
+                          {
+                            "type": "italic"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " und messbare Ergebnisse. Erfahren in der Leitung von Projekten von der Idee bis zum Betrieb und in der Begleitung von Teams."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-experience",
+      "type": "experience",
+      "title": "Berufserfahrung",
+      "entries": [
+        {
+          "id": "seed-experience-1",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "Senior-Softwareentwicklerin"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "Acme Corp"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "Berlin, Deutschland"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": "B2B-Zahlungsplattform für 2 Millionen Händler"
+            },
+            "website": {
+              "kind": "plain",
+              "value": "acme.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Mar 2022"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Present"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Leitung der Migration eines Monolithen mit 200.000 Codezeilen zu typisierten Diensten, mit einem Rückgang der Produktionsstörungen um "
+                              },
+                              {
+                                "type": "text",
+                                "text": "40 %",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Entwurf der Pipeline zum Zahlungsabgleich, mit einer Genauigkeit von "
+                              },
+                              {
+                                "type": "text",
+                                "text": "99,99 %",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " in jedem Abrechnungszyklus."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Senkung der p95-Latenz der API um "
+                              },
+                              {
+                                "type": "text",
+                                "text": "55 %",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " durch Abfrageoptimierung und Caching, von 480 ms auf "
+                              },
+                              {
+                                "type": "text",
+                                "text": "210 ms",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Entwicklung eines Echtzeit-Ereignisdienstes auf Basis von Kafka, der Dashboards für "
+                              },
+                              {
+                                "type": "text",
+                                "text": "12.000",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " wöchentlich aktive Nutzer speist."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Pflege von "
+                              },
+                              {
+                                "type": "text",
+                                "text": "pg-jobs",
+                                "marks": [
+                                  {
+                                    "type": "link",
+                                    "attrs": {
+                                      "href": "https://github.com/lenaschneider/pg-jobs"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": ", einer Open-Source-Job-Queue für PostgreSQL mit "
+                              },
+                              {
+                                "type": "text",
+                                "text": "über 2.000 Sternen",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Mentoring von vier Entwicklern und Festlegung der Teamstandards für Code-Reviews, Tests und Deployments."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-experience-2",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "Softwareentwicklerin"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "Globex"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "Remote"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": ""
+            },
+            "website": {
+              "kind": "plain",
+              "value": "globex.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Jul 2018"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Feb 2022"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Entwicklung der Reporting-API hinter dem Analyse-Dashboard für Kunden, genutzt von "
+                              },
+                              {
+                                "type": "text",
+                                "text": "12.000",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " wöchentlich aktiven Nutzern."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Einführung von CI-Pipelines und gemeinsamen Service-Vorlagen, mit rund "
+                              },
+                              {
+                                "type": "text",
+                                "text": "30 %",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " schnelleren Feature-Releases."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Einbindung von Feature-Flags und A/B-Tests (GrowthBook), sodass jede Änderung schrittweise und messbar ausgerollt wurde."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Steigerung der Verfügbarkeit kritischer Dienste auf "
+                              },
+                              {
+                                "type": "text",
+                                "text": "99,95 %",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " mit Health-Checks, Wiederholungsversuchen und Bereitschafts-Handbüchern."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-experience-3",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "Junior-Softwareentwicklerin"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "Initech"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "Hamburg, Deutschland"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": ""
+            },
+            "website": {
+              "kind": "plain",
+              "value": "initech.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Aug 2016"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Jun 2018"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Entwicklung interner Werkzeuge und REST-APIs in Node.js und PostgreSQL für Großkunden."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Automatisierung der Regressionstests, mit einer Verkürzung der manuellen Testzeit um "
+                              },
+                              {
+                                "type": "text",
+                                "text": "20 %",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Veröffentlichung einer Bibliothek zur Datenvalidierung, die weiterhin in drei internen Anwendungen im Einsatz ist."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-internship",
+      "type": "internship",
+      "title": "Praktika",
+      "entries": [
+        {
+          "id": "seed-internship-1",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "Praktikantin in der Softwareentwicklung"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "Hooli"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "Stuttgart, Deutschland"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": "Unternehmen für Unterhaltungselektronik mit vernetzten Produkten"
+            },
+            "website": {
+              "kind": "plain",
+              "value": "hooli.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Jun 2015"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Aug 2015"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Entwicklung einer API für Geräteeinstellungen in "
+                              },
+                              {
+                                "type": "text",
+                                "text": "Go",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": ", die zum Ende des Sommers die gesamte Beta-Gruppe nutzte."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Verfassen der ersten Integrationstests des Teams, mit einer Abdeckung des gemeinsamen API-Pakets von "
+                              },
+                              {
+                                "type": "text",
+                                "text": "70 %",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-projects",
+      "type": "projects",
+      "title": "Projekte",
+      "entries": [
+        {
+          "id": "seed-projects-1",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "pg-jobs"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "Gründerin und Maintainerin"
+            },
+            "website": {
+              "kind": "plain",
+              "value": "github.com/lenaschneider/pg-jobs"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2020"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Present"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Open-Source-Job-Queue für Node.js auf PostgreSQL mit "
+                              },
+                              {
+                                "type": "text",
+                                "text": "über 2.000 Sternen",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " und mehr als 40 Mitwirkenden."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Führt Hintergrundaufgaben produktiv in mehreren Zahlungs- und SaaS-Teams aus."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-organizations",
+      "type": "organizations",
+      "title": "Engagement",
+      "entries": [
+        {
+          "id": "seed-organizations-1",
+          "fields": {
+            "role": {
+              "kind": "plain",
+              "value": "Organisatorin"
+            },
+            "organization": {
+              "kind": "plain",
+              "value": "Berlin Backend Engineers Meetup"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Jan 2021"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Present"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Organisation monatlicher Vorträge für eine Community mit "
+                              },
+                              {
+                                "type": "text",
+                                "text": "1.800 Mitgliedern",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " und Koordination von Sprechern, Räumen und Sponsoren."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Aufbau eines Lightning-Talk-Formats, das mehr als 30 Erstrednern eine Bühne gab."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-organizations-2",
+          "fields": {
+            "role": {
+              "kind": "plain",
+              "value": "Vorsitzende"
+            },
+            "organization": {
+              "kind": "plain",
+              "value": "Programmierclub, TU Berlin"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2016"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "2018"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "Wachstum des Clubs von 30 auf "
+                              },
+                              {
+                                "type": "text",
+                                "text": "120 Mitglieder",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " und wöchentliche praktische Workshops."
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-education",
+      "type": "education",
+      "title": "Ausbildung",
+      "entries": [
+        {
+          "id": "seed-education-1",
+          "fields": {
+            "institution": {
+              "kind": "plain",
+              "value": "Technische Universität Berlin"
+            },
+            "degree": {
+              "kind": "plain",
+              "value": "B.Sc. Informatik"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "Berlin, Deutschland"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2014"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "2018"
+            },
+            "details": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Abschluss mit Auszeichnung (Note 1,3). Schwerpunkte: Mensch-Computer-Interaktion, verteilte Systeme und Algorithmen. Vorsitzende des Webentwicklungs-Clubs auf dem Campus."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-education-2",
+          "fields": {
+            "institution": {
+              "kind": "plain",
+              "value": "Recurse Center"
+            },
+            "degree": {
+              "kind": "plain",
+              "value": "Residency in Softwareentwicklung"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "New York, NY"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2019"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "2019"
+            },
+            "details": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Selbstgesteuerte Residency mit Schwerpunkt auf Systemprogrammierung, Compilern und Open-Source-Beiträgen."
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-certifications",
+      "type": "certifications",
+      "title": "Zertifikate",
+      "entries": [
+        {
+          "id": "seed-certifications-1",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "AWS Certified Solutions Architect – Associate"
+            },
+            "issuer": {
+              "kind": "plain",
+              "value": "Amazon Web Services"
+            },
+            "url": {
+              "kind": "plain",
+              "value": "aws.amazon.com/verification"
+            }
+          }
+        },
+        {
+          "id": "seed-certifications-2",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Certified Kubernetes Application Developer (CKAD)"
+            },
+            "issuer": {
+              "kind": "plain",
+              "value": "The Linux Foundation"
+            },
+            "url": {
+              "kind": "plain",
+              "value": "training.linuxfoundation.org/certification/verify"
+            }
+          }
+        },
+        {
+          "id": "seed-certifications-3",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "HashiCorp Certified: Terraform Associate"
+            },
+            "issuer": {
+              "kind": "plain",
+              "value": "HashiCorp"
+            },
+            "url": {
+              "kind": "plain",
+              "value": "hashicorp.com/certification"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-skills",
+      "type": "skills",
+      "title": "Kenntnisse",
+      "columns": 2,
+      "showProficiency": true,
+      "entries": [
+        {
+          "id": "seed-skills-1",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "TypeScript"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Expert"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-2",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Go"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Expert"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-3",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "PostgreSQL"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Expert"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-4",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Node.js"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-5",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "GraphQL- und REST-APIs"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-6",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "React"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-7",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Testen (Playwright, Vitest)"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-8",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Kafka und Event-Streaming"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-9",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "AWS (ECS, RDS, S3)"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-10",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "CI/CD und Docker"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Intermediate"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-languages",
+      "type": "languages",
+      "title": "Sprachen",
+      "columns": 2,
+      "showProficiency": true,
+      "entries": [
+        {
+          "id": "seed-languages-1",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Deutsch"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Native"
+            }
+          }
+        },
+        {
+          "id": "seed-languages-2",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Englisch"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Professional"
+            }
+          }
+        },
+        {
+          "id": "seed-languages-3",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Französisch"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Conversational"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

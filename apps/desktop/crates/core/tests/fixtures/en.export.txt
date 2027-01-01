@@ -1,0 +1,80 @@
+John Doe
+Software Engineer
++15550101234
+john.doe@example.com
+https://johndoe.dev
+https://linkedin.com/in/johndoe
+https://github.com/johndoe
+San Francisco, California, United States
+
+SUMMARY
+Software engineer with 8+ years building reliable web services and applications for fintech and SaaS. Deep experience with TypeScript, Go, and PostgreSQL, with a focus on system reliability and shipping measurable outcomes. Comfortable leading projects end to end and mentoring teams.
+
+EXPERIENCE
+Senior Software Engineer - Acme Corp, San Francisco, CA - Mar 2022 - Present
+B2B payments platform serving 2M merchants
+- Led migration of a 200k-line monolith to typed services, cutting production incidents by 40%.
+- Designed the payment reconciliation pipeline, reaching 99.99% match accuracy across every settlement run.
+- Cut p95 API latency 55% with query tuning and caching, bringing it from 480ms to 210ms.
+- Built a real-time event service on Kafka that powers dashboards for 12k weekly active users.
+- Maintain pg-jobs, an open-source job queue for PostgreSQL with 2k+ stars.
+- Mentored four engineers and set the team's code-review, testing, and release standards.
+
+Software Engineer - Globex, Remote - Jul 2018 - Feb 2022
+- Built the reporting API behind the customer analytics dashboard, used by 12k weekly active users.
+- Introduced CI pipelines and shared service templates, cutting feature delivery time by ~30%.
+- Added feature flags and A/B testing (GrowthBook) so every change shipped behind a measured rollout.
+- Raised core service uptime to 99.95% with health checks, retries, and on-call runbooks.
+
+Junior Software Developer - Initech, Austin, TX - Aug 2016 - Jun 2018
+- Built internal tools and REST APIs in Node.js and PostgreSQL for enterprise clients.
+- Automated regression test suites, reducing manual testing time by 20%.
+- Shipped a reusable data-validation library still used across three internal apps.
+
+INTERNSHIP
+Software Engineering Intern - Hooli, Palo Alto, CA - Jun 2015 - Aug 2015
+Consumer technology company building connected products
+- Shipped a device-settings API in Go, used by the full beta cohort by the end of the summer.
+- Wrote the team's first integration tests, lifting coverage on the shared API package to 70%.
+
+PROJECTS
+pg-jobs - Creator & maintainer - 2020 - Present
+- Open-source job queue for Node.js on PostgreSQL with 2k+ stars and 40+ contributors.
+- Runs background work in production at several payment and SaaS teams.
+
+ORGANIZATIONS
+Organizer - SF Backend Engineers Meetup - Jan 2021 - Present
+- Curate monthly talks for a 1,800-member community and coordinate speakers, venues, and sponsors.
+- Launched a lightning-talk track that has given 30+ first-time speakers a stage.
+
+President - Web Development Club, State University - 2016 - 2018
+- Grew the club from 30 to 120 members and ran weekly hands-on workshops.
+
+EDUCATION
+Software Residency - Recurse Center, New York, NY - 2019 - 2019
+A self-directed residency focused on systems programming, compilers, and open-source contribution.
+
+B.Sc. Computer Science - State University, Boston, MA - 2014 - 2018
+Graduated with honors (GPA 3.8). Coursework in HCI, distributed systems, and algorithms; led the campus Web Development Club.
+
+CERTIFICATES
+AWS Certified Solutions Architect – Associate - Amazon Web Services
+Certified Kubernetes Application Developer (CKAD) - The Linux Foundation
+HashiCorp Certified: Terraform Associate - HashiCorp
+
+SKILLS
+TypeScript - Expert
+Go - Expert
+PostgreSQL - Expert
+Node.js - Advanced
+GraphQL & REST APIs - Advanced
+React - Advanced
+Testing (Playwright, Vitest) - Advanced
+Kafka & event streaming - Advanced
+AWS (ECS, RDS, S3) - Advanced
+CI/CD & Docker - Intermediate
+
+LANGUAGES
+English - Native
+Spanish - Professional
+French - Conversational

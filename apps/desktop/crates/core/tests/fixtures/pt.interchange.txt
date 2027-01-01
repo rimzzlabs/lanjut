@@ -1,0 +1,247 @@
+{
+  "format": "lanjut-resume",
+  "version": 1,
+  "title": "Untitled résumé",
+  "template": "awal",
+  "language": "pt",
+  "showIcons": true,
+  "sectionSpacing": 0,
+  "letterSpacing": 0,
+  "header": {
+    "firstName": "Mariana",
+    "lastName": "Costa",
+    "jobTitle": "Engenheira de software",
+    "email": "mariana.costa@example.com",
+    "phone": "+5511912345678",
+    "city": "São Paulo",
+    "province": "SP",
+    "country": "Brasil",
+    "links": [
+      {
+        "platform": "website",
+        "url": "marianacosta.dev"
+      },
+      {
+        "platform": "linkedin",
+        "url": "linkedin.com/in/marianacosta"
+      },
+      {
+        "platform": "github",
+        "url": "github.com/marianacosta"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "type": "summary",
+      "title": "Resumo",
+      "hidden": false,
+      "body": "Engenheira de software com **mais de 8 anos** de experiência no desenvolvimento de serviços web e aplicações confiáveis para fintechs e SaaS. Sólida experiência em **TypeScript**, **Go** e PostgreSQL, com foco em *confiabilidade de sistemas* e em resultados mensuráveis. Habituada a conduzir projetos da ideia à operação e a orientar equipes."
+    },
+    {
+      "type": "experience",
+      "title": "Experiência",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Engenheira de software sênior",
+          "company": "Acme Corp",
+          "location": "São Paulo, SP",
+          "companyContext": "Plataforma de pagamentos B2B para 2 milhões de lojistas",
+          "website": "acme.example.com",
+          "startDate": "Mar 2022",
+          "endDate": "Present",
+          "description": "- Migração de um monólito de 200.000 linhas de código para serviços tipados, com redução de **40 %** nos incidentes em produção.\n- Desenho do pipeline de conciliação de pagamentos, com precisão de **99,99 %** em cada ciclo de liquidação.\n- Redução de **55 %** na latência p95 da API com ajuste de consultas e cache, de 480 ms para **210 ms**.\n- Criação de um serviço de eventos em tempo real com Kafka, que alimenta dashboards para **12.000** usuários ativos por semana.\n- Manutenção do [pg-jobs](https://github.com/marianacosta/pg-jobs), uma fila de jobs open source para PostgreSQL com **mais de 2.000 estrelas**.\n- Mentoria de quatro engenheiros e definição dos padrões da equipe para code review, testes e deploys."
+        },
+        {
+          "title": "Engenheira de software",
+          "company": "Globex",
+          "location": "Remoto",
+          "companyContext": "",
+          "website": "globex.example.com",
+          "startDate": "Jul 2018",
+          "endDate": "Feb 2022",
+          "description": "- Criação da API de relatórios por trás do dashboard de análises dos clientes, usada por **12.000** usuários ativos por semana.\n- Introdução de pipelines de CI e modelos de serviço compartilhados, com entregas de funcionalidades cerca de **30 %** mais rápidas.\n- Adoção de feature flags e testes A/B (GrowthBook), de modo que toda mudança fosse liberada de forma gradual e medida.\n- Aumento da disponibilidade dos serviços centrais para **99,95 %** com health checks, novas tentativas e manuais de plantão."
+        },
+        {
+          "title": "Desenvolvedora de software júnior",
+          "company": "Initech",
+          "location": "Curitiba, PR",
+          "companyContext": "",
+          "website": "initech.example.com",
+          "startDate": "Aug 2016",
+          "endDate": "Jun 2018",
+          "description": "- Criação de ferramentas internas e APIs REST em Node.js e PostgreSQL para grandes clientes.\n- Automação dos testes de regressão, com redução de **20 %** no tempo de testes manuais.\n- Publicação de uma biblioteca de validação de dados, ainda usada em três aplicações internas."
+        }
+      ]
+    },
+    {
+      "type": "internship",
+      "title": "Estágios",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "Estagiária de engenharia de software",
+          "company": "Hooli",
+          "location": "Campinas, SP",
+          "companyContext": "Empresa de tecnologia de consumo com produtos conectados",
+          "website": "hooli.example.com",
+          "startDate": "Jun 2015",
+          "endDate": "Aug 2015",
+          "description": "- Criação de uma API de configurações de dispositivos em **Go**, usada por todo o grupo beta até o fim do verão.\n- Escrita dos primeiros testes de integração da equipe, com cobertura de **70 %** no pacote de API compartilhado."
+        }
+      ]
+    },
+    {
+      "type": "projects",
+      "title": "Projetos",
+      "hidden": false,
+      "entries": [
+        {
+          "title": "pg-jobs",
+          "company": "Criadora e mantenedora",
+          "website": "github.com/marianacosta/pg-jobs",
+          "startDate": "2020",
+          "endDate": "Present",
+          "description": "- Fila de jobs open source para Node.js sobre PostgreSQL com **mais de 2.000 estrelas** e mais de 40 colaboradores.\n- Executa tarefas em segundo plano em produção em várias equipes de pagamentos e SaaS."
+        }
+      ]
+    },
+    {
+      "type": "organizations",
+      "title": "Organizações",
+      "hidden": false,
+      "entries": [
+        {
+          "role": "Organizadora",
+          "organization": "Meetup de Backend de São Paulo",
+          "startDate": "Jan 2021",
+          "endDate": "Present",
+          "description": "- Curadoria de palestras mensais para uma comunidade de **1.800 membros** e coordenação de palestrantes, locais e patrocinadores.\n- Criação de um formato de lightning talks que deu palco a mais de 30 palestrantes de primeira viagem."
+        },
+        {
+          "role": "Presidente",
+          "organization": "Clube de Programação, USP",
+          "startDate": "2016",
+          "endDate": "2018",
+          "description": "- Crescimento do clube de 30 para **120 membros** e oficinas práticas semanais."
+        }
+      ]
+    },
+    {
+      "type": "education",
+      "title": "Formação",
+      "hidden": false,
+      "entries": [
+        {
+          "institution": "Universidade de São Paulo",
+          "degree": "Bacharelado em Ciência da Computação",
+          "location": "São Paulo, SP",
+          "startDate": "2014",
+          "endDate": "2018",
+          "details": "Graduação com honras (média 8,8). Disciplinas em interação humano-computador, sistemas distribuídos e algoritmos. Presidente do clube de desenvolvimento web do campus."
+        },
+        {
+          "institution": "Recurse Center",
+          "degree": "Residência em engenharia de software",
+          "location": "New York, NY",
+          "startDate": "2019",
+          "endDate": "2019",
+          "details": "Residência autodirigida com foco em programação de sistemas, compiladores e contribuições open source."
+        }
+      ]
+    },
+    {
+      "type": "certifications",
+      "title": "Certificações",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "AWS Certified Solutions Architect – Associate",
+          "issuer": "Amazon Web Services",
+          "url": "aws.amazon.com/verification"
+        },
+        {
+          "name": "Certified Kubernetes Application Developer (CKAD)",
+          "issuer": "The Linux Foundation",
+          "url": "training.linuxfoundation.org/certification/verify"
+        },
+        {
+          "name": "HashiCorp Certified: Terraform Associate",
+          "issuer": "HashiCorp",
+          "url": "hashicorp.com/certification"
+        }
+      ]
+    },
+    {
+      "type": "skills",
+      "title": "Habilidades",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "TypeScript",
+          "level": "Expert"
+        },
+        {
+          "name": "Go",
+          "level": "Expert"
+        },
+        {
+          "name": "PostgreSQL",
+          "level": "Expert"
+        },
+        {
+          "name": "Node.js",
+          "level": "Advanced"
+        },
+        {
+          "name": "APIs GraphQL e REST",
+          "level": "Advanced"
+        },
+        {
+          "name": "React",
+          "level": "Advanced"
+        },
+        {
+          "name": "Testes (Playwright, Vitest)",
+          "level": "Advanced"
+        },
+        {
+          "name": "Kafka e streaming de eventos",
+          "level": "Advanced"
+        },
+        {
+          "name": "AWS (ECS, RDS, S3)",
+          "level": "Advanced"
+        },
+        {
+          "name": "CI/CD e Docker",
+          "level": "Intermediate"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    },
+    {
+      "type": "languages",
+      "title": "Idiomas",
+      "hidden": false,
+      "entries": [
+        {
+          "name": "Português",
+          "level": "Native"
+        },
+        {
+          "name": "Inglês",
+          "level": "Professional"
+        },
+        {
+          "name": "Espanhol",
+          "level": "Conversational"
+        }
+      ],
+      "columns": 2,
+      "showProficiency": true
+    }
+  ]
+}

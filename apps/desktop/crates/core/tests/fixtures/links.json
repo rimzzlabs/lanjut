@@ -1,0 +1,3249 @@
+{
+  "prefixes": {
+    "linkedin": "linkedin.com/in/",
+    "website": null,
+    "github": "github.com/",
+    "gitlab": "gitlab.com/",
+    "stackoverflow": "stackoverflow.com/users/",
+    "kaggle": "kaggle.com/",
+    "huggingface": "huggingface.co/",
+    "behance": "behance.net/",
+    "dribbble": "dribbble.com/",
+    "artstation": "artstation.com/",
+    "figma": "figma.com/@",
+    "vimeo": "vimeo.com/",
+    "soundcloud": "soundcloud.com/",
+    "medium": "medium.com/@",
+    "substack": null,
+    "youtube": "youtube.com/@",
+    "instagram": "instagram.com/",
+    "tiktok": "tiktok.com/@",
+    "x": "x.com/",
+    "scholar": "scholar.google.com/citations?user=",
+    "orcid": "orcid.org/",
+    "researchgate": "researchgate.net/profile/",
+    "other": null
+  },
+  "cases": [
+    {
+      "platform": "linkedin",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "linkedin",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "linkedin",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "linkedin.com/in/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "linkedin",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "linkedin.com/in/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "linkedin",
+      "url": "linkedin.com/in/jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "linkedin",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "linkedin.com/in/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "linkedin",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "linkedin.com/in/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "linkedin",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "linkedin.com/in/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "linkedin",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "linkedin.com/in/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "linkedin",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "linkedin.com/in/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "website",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "website",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "jane",
+      "unusable": true,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "website",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": false,
+      "fromHandle": "jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "jane.dev",
+        "github": "",
+        "medium": "",
+        "substack": "jane.dev"
+      }
+    },
+    {
+      "platform": "website",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": false,
+      "fromHandle": "https://www.github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "https://www.github.com/jane",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": "https://www.github.com/jane"
+      }
+    },
+    {
+      "platform": "website",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": false,
+      "fromHandle": "linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "linkedin.com/in/jane",
+        "github": "",
+        "medium": "",
+        "substack": "linkedin.com/in/jane"
+      }
+    },
+    {
+      "platform": "website",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": false,
+      "fromHandle": "https://linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "https://linkedin.com/company/acme",
+        "github": "",
+        "medium": "",
+        "substack": "https://linkedin.com/company/acme"
+      }
+    },
+    {
+      "platform": "website",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": false,
+      "fromHandle": "http://localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "http://localhost:3000",
+        "github": "",
+        "medium": "",
+        "substack": "http://localhost:3000"
+      }
+    },
+    {
+      "platform": "website",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": false,
+      "fromHandle": "youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "youtu.be/abc",
+        "github": "",
+        "medium": "",
+        "substack": "youtu.be/abc"
+      }
+    },
+    {
+      "platform": "website",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": false,
+      "fromHandle": "Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "Medium.com/@jane",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": "Medium.com/@jane"
+      }
+    },
+    {
+      "platform": "website",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "not an address",
+      "unusable": true,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "github",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "github",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "github",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "github.com/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "github",
+      "url": "https://www.github.com/jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "github",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "github.com/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "github",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "github.com/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "github",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "github.com/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "github",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "github.com/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "github",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "github.com/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "github",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "github.com/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "gitlab",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "gitlab",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "gitlab.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "gitlab",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "gitlab.com/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "gitlab",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "gitlab.com/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "gitlab",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "gitlab.com/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "gitlab",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "gitlab.com/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "gitlab",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "gitlab.com/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "gitlab",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "gitlab.com/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "gitlab",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "gitlab.com/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "gitlab",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "gitlab.com/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "stackoverflow.com/users/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "stackoverflow.com/users/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "stackoverflow.com/users/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "stackoverflow.com/users/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "stackoverflow.com/users/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "stackoverflow.com/users/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "stackoverflow.com/users/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "stackoverflow.com/users/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "stackoverflow",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "stackoverflow.com/users/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "kaggle",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "kaggle",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "kaggle.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "kaggle",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "kaggle.com/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "kaggle",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "kaggle.com/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "kaggle",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "kaggle.com/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "kaggle",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "kaggle.com/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "kaggle",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "kaggle.com/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "kaggle",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "kaggle.com/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "kaggle",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "kaggle.com/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "kaggle",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "kaggle.com/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "huggingface",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "huggingface",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "huggingface.co/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "huggingface",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "huggingface.co/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "huggingface",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "huggingface.co/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "huggingface",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "huggingface.co/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "huggingface",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "huggingface.co/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "huggingface",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "huggingface.co/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "huggingface",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "huggingface.co/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "huggingface",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "huggingface.co/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "huggingface",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "huggingface.co/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "behance",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "behance",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "behance.net/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "behance",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "behance.net/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "behance",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "behance.net/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "behance",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "behance.net/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "behance",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "behance.net/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "behance",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "behance.net/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "behance",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "behance.net/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "behance",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "behance.net/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "behance",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "behance.net/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "dribbble",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "dribbble",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "dribbble.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "dribbble",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "dribbble.com/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "dribbble",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "dribbble.com/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "dribbble",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "dribbble.com/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "dribbble",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "dribbble.com/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "dribbble",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "dribbble.com/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "dribbble",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "dribbble.com/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "dribbble",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "dribbble.com/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "dribbble",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "dribbble.com/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "artstation",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "artstation",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "artstation.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "artstation",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "artstation.com/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "artstation",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "artstation.com/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "artstation",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "artstation.com/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "artstation",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "artstation.com/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "artstation",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "artstation.com/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "artstation",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "artstation.com/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "artstation",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "artstation.com/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "artstation",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "artstation.com/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "figma",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "figma",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "figma.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "figma",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "figma.com/@jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "figma",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "figma.com/@github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "figma",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "figma.com/@linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "figma",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "figma.com/@linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "figma",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "figma.com/@localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "figma",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "figma.com/@youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "figma",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "figma.com/@Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "figma",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "figma.com/@not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "vimeo",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "vimeo",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "vimeo.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "vimeo",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "vimeo.com/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "vimeo",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "vimeo.com/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "vimeo",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "vimeo.com/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "vimeo",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "vimeo.com/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "vimeo",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "vimeo.com/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "vimeo",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "vimeo.com/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "vimeo",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "vimeo.com/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "vimeo",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "vimeo.com/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "soundcloud.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "soundcloud.com/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "soundcloud.com/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "soundcloud.com/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "soundcloud.com/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "soundcloud.com/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "soundcloud.com/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "soundcloud.com/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "soundcloud",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "soundcloud.com/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "medium",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "medium",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "medium",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "medium.com/@jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "medium",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "medium.com/@github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "medium",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "medium.com/@linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "medium",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "medium.com/@linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "medium",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "medium.com/@localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "medium",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "medium.com/@youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "medium",
+      "url": "Medium.com/@jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "medium",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "medium.com/@not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "substack",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "substack",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "jane",
+      "unusable": true,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "substack",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": false,
+      "fromHandle": "jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "jane.dev",
+        "github": "",
+        "medium": "",
+        "substack": "jane.dev"
+      }
+    },
+    {
+      "platform": "substack",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": false,
+      "fromHandle": "https://www.github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "https://www.github.com/jane",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": "https://www.github.com/jane"
+      }
+    },
+    {
+      "platform": "substack",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": false,
+      "fromHandle": "linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "linkedin.com/in/jane",
+        "github": "",
+        "medium": "",
+        "substack": "linkedin.com/in/jane"
+      }
+    },
+    {
+      "platform": "substack",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": false,
+      "fromHandle": "https://linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "https://linkedin.com/company/acme",
+        "github": "",
+        "medium": "",
+        "substack": "https://linkedin.com/company/acme"
+      }
+    },
+    {
+      "platform": "substack",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": false,
+      "fromHandle": "http://localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "http://localhost:3000",
+        "github": "",
+        "medium": "",
+        "substack": "http://localhost:3000"
+      }
+    },
+    {
+      "platform": "substack",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": false,
+      "fromHandle": "youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "youtu.be/abc",
+        "github": "",
+        "medium": "",
+        "substack": "youtu.be/abc"
+      }
+    },
+    {
+      "platform": "substack",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": false,
+      "fromHandle": "Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "Medium.com/@jane",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": "Medium.com/@jane"
+      }
+    },
+    {
+      "platform": "substack",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "not an address",
+      "unusable": true,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "youtube",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "youtube",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "youtube.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "youtube",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "youtube.com/@jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "youtube",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "youtube.com/@github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "youtube",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "youtube.com/@linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "youtube",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "youtube.com/@linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "youtube",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "youtube.com/@localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "youtube",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "youtube.com/@youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "youtube",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "youtube.com/@Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "youtube",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "youtube.com/@not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "instagram",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "instagram",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "instagram.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "instagram",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "instagram.com/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "instagram",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "instagram.com/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "instagram",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "instagram.com/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "instagram",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "instagram.com/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "instagram",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "instagram.com/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "instagram",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "instagram.com/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "instagram",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "instagram.com/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "instagram",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "instagram.com/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "tiktok",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "tiktok",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "tiktok.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "tiktok",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "tiktok.com/@jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "tiktok",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "tiktok.com/@github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "tiktok",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "tiktok.com/@linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "tiktok",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "tiktok.com/@linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "tiktok",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "tiktok.com/@localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "tiktok",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "tiktok.com/@youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "tiktok",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "tiktok.com/@Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "tiktok",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "tiktok.com/@not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "x",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "x",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "x.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "x",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "x.com/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "x",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "x.com/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "x",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "x.com/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "x",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "x.com/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "x",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "x.com/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "x",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "x.com/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "x",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "x.com/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "x",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "x.com/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "scholar",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "scholar",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "scholar.google.com/citations?user=jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "scholar",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "scholar.google.com/citations?user=jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "scholar",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "scholar.google.com/citations?user=github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "scholar",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "scholar.google.com/citations?user=linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "scholar",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "scholar.google.com/citations?user=linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "scholar",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "scholar.google.com/citations?user=localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "scholar",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "scholar.google.com/citations?user=youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "scholar",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "scholar.google.com/citations?user=Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "scholar",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "scholar.google.com/citations?user=not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "orcid",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "orcid",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "orcid.org/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "orcid",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "orcid.org/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "orcid",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "orcid.org/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "orcid",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "orcid.org/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "orcid",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "orcid.org/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "orcid",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "orcid.org/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "orcid",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "orcid.org/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "orcid",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "orcid.org/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "orcid",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "orcid.org/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "researchgate",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "researchgate",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "researchgate.net/profile/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "researchgate",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": true,
+      "fromHandle": "researchgate.net/profile/jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "researchgate",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": true,
+      "fromHandle": "researchgate.net/profile/github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "researchgate",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": true,
+      "fromHandle": "researchgate.net/profile/linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "researchgate",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": true,
+      "fromHandle": "researchgate.net/profile/linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "researchgate",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": true,
+      "fromHandle": "researchgate.net/profile/localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "researchgate",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": true,
+      "fromHandle": "researchgate.net/profile/youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "researchgate",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": true,
+      "fromHandle": "researchgate.net/profile/Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "researchgate",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "researchgate.net/profile/not an address",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "other",
+      "url": "",
+      "handle": "",
+      "offPrefix": false,
+      "fromHandle": "",
+      "unusable": false,
+      "switched": {
+        "website": "",
+        "github": "",
+        "medium": "",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "other",
+      "url": "jane",
+      "handle": "jane",
+      "offPrefix": false,
+      "fromHandle": "jane",
+      "unusable": true,
+      "switched": {
+        "website": "",
+        "github": "github.com/jane",
+        "medium": "medium.com/@jane",
+        "substack": ""
+      }
+    },
+    {
+      "platform": "other",
+      "url": "jane.dev",
+      "handle": "jane.dev",
+      "offPrefix": false,
+      "fromHandle": "jane.dev",
+      "unusable": false,
+      "switched": {
+        "website": "jane.dev",
+        "github": "",
+        "medium": "",
+        "substack": "jane.dev"
+      }
+    },
+    {
+      "platform": "other",
+      "url": "https://www.github.com/jane",
+      "handle": "github.com/jane",
+      "offPrefix": false,
+      "fromHandle": "https://www.github.com/jane",
+      "unusable": false,
+      "switched": {
+        "website": "https://www.github.com/jane",
+        "github": "github.com/jane",
+        "medium": "",
+        "substack": "https://www.github.com/jane"
+      }
+    },
+    {
+      "platform": "other",
+      "url": "linkedin.com/in/jane",
+      "handle": "linkedin.com/in/jane",
+      "offPrefix": false,
+      "fromHandle": "linkedin.com/in/jane",
+      "unusable": false,
+      "switched": {
+        "website": "linkedin.com/in/jane",
+        "github": "",
+        "medium": "",
+        "substack": "linkedin.com/in/jane"
+      }
+    },
+    {
+      "platform": "other",
+      "url": "https://linkedin.com/company/acme",
+      "handle": "linkedin.com/company/acme",
+      "offPrefix": false,
+      "fromHandle": "https://linkedin.com/company/acme",
+      "unusable": false,
+      "switched": {
+        "website": "https://linkedin.com/company/acme",
+        "github": "",
+        "medium": "",
+        "substack": "https://linkedin.com/company/acme"
+      }
+    },
+    {
+      "platform": "other",
+      "url": "http://localhost:3000",
+      "handle": "localhost:3000",
+      "offPrefix": false,
+      "fromHandle": "http://localhost:3000",
+      "unusable": false,
+      "switched": {
+        "website": "http://localhost:3000",
+        "github": "",
+        "medium": "",
+        "substack": "http://localhost:3000"
+      }
+    },
+    {
+      "platform": "other",
+      "url": "youtu.be/abc",
+      "handle": "youtu.be/abc",
+      "offPrefix": false,
+      "fromHandle": "youtu.be/abc",
+      "unusable": false,
+      "switched": {
+        "website": "youtu.be/abc",
+        "github": "",
+        "medium": "",
+        "substack": "youtu.be/abc"
+      }
+    },
+    {
+      "platform": "other",
+      "url": "Medium.com/@jane",
+      "handle": "Medium.com/@jane",
+      "offPrefix": false,
+      "fromHandle": "Medium.com/@jane",
+      "unusable": false,
+      "switched": {
+        "website": "Medium.com/@jane",
+        "github": "",
+        "medium": "medium.com/@jane",
+        "substack": "Medium.com/@jane"
+      }
+    },
+    {
+      "platform": "other",
+      "url": "not an address",
+      "handle": "not an address",
+      "offPrefix": false,
+      "fromHandle": "not an address",
+      "unusable": true,
+      "switched": {
+        "website": "",
+        "github": "github.com/not an address",
+        "medium": "medium.com/@not an address",
+        "substack": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,541 @@
+{
+  "en": {
+    "now": "now",
+    "past": {
+      "second": {
+        "one": "{count} second ago",
+        "other": "{count} seconds ago"
+      },
+      "minute": {
+        "one": "{count} minute ago",
+        "other": "{count} minutes ago"
+      },
+      "hour": {
+        "one": "{count} hour ago",
+        "other": "{count} hours ago"
+      },
+      "day": {
+        "one": "{count} day ago",
+        "other": "{count} days ago"
+      },
+      "week": {
+        "one": "{count} week ago",
+        "other": "{count} weeks ago"
+      },
+      "month": {
+        "one": "{count} month ago",
+        "other": "{count} months ago"
+      },
+      "year": {
+        "one": "{count} year ago",
+        "other": "{count} years ago"
+      }
+    },
+    "short": {
+      "second": {
+        "one": "{count}s ago",
+        "other": "{count}s ago"
+      },
+      "minute": {
+        "one": "{count}m ago",
+        "other": "{count}m ago"
+      },
+      "hour": {
+        "one": "{count}h ago",
+        "other": "{count}h ago"
+      },
+      "day": {
+        "one": "{count}d ago",
+        "other": "{count}d ago"
+      },
+      "week": {
+        "one": "{count}w ago",
+        "other": "{count}w ago"
+      },
+      "month": {
+        "one": "{count}mo ago",
+        "other": "{count}mo ago"
+      },
+      "year": {
+        "one": "{count}y ago",
+        "other": "{count}y ago"
+      }
+    },
+    "days": [
+      "January {day}, {year}",
+      "February {day}, {year}",
+      "March {day}, {year}",
+      "April {day}, {year}",
+      "May {day}, {year}",
+      "June {day}, {year}",
+      "July {day}, {year}",
+      "August {day}, {year}",
+      "September {day}, {year}",
+      "October {day}, {year}",
+      "November {day}, {year}",
+      "December {day}, {year}"
+    ]
+  },
+  "id": {
+    "now": "sekarang",
+    "past": {
+      "second": {
+        "one": "{count} detik yang lalu",
+        "other": "{count} detik yang lalu"
+      },
+      "minute": {
+        "one": "{count} menit yang lalu",
+        "other": "{count} menit yang lalu"
+      },
+      "hour": {
+        "one": "{count} jam yang lalu",
+        "other": "{count} jam yang lalu"
+      },
+      "day": {
+        "one": "{count} hari yang lalu",
+        "other": "{count} hari yang lalu"
+      },
+      "week": {
+        "one": "{count} minggu yang lalu",
+        "other": "{count} minggu yang lalu"
+      },
+      "month": {
+        "one": "{count} bulan yang lalu",
+        "other": "{count} bulan yang lalu"
+      },
+      "year": {
+        "one": "{count} tahun yang lalu",
+        "other": "{count} tahun yang lalu"
+      }
+    },
+    "short": {
+      "second": {
+        "one": "{count} dtk lalu",
+        "other": "{count} dtk lalu"
+      },
+      "minute": {
+        "one": "{count} mnt lalu",
+        "other": "{count} mnt lalu"
+      },
+      "hour": {
+        "one": "{count} jam lalu",
+        "other": "{count} jam lalu"
+      },
+      "day": {
+        "one": "{count} h lalu",
+        "other": "{count} h lalu"
+      },
+      "week": {
+        "one": "{count} mgg lalu",
+        "other": "{count} mgg lalu"
+      },
+      "month": {
+        "one": "{count} bln lalu",
+        "other": "{count} bln lalu"
+      },
+      "year": {
+        "one": "{count} thn lalu",
+        "other": "{count} thn lalu"
+      }
+    },
+    "days": [
+      "{day} Januari {year}",
+      "{day} Februari {year}",
+      "{day} Maret {year}",
+      "{day} April {year}",
+      "{day} Mei {year}",
+      "{day} Juni {year}",
+      "{day} Juli {year}",
+      "{day} Agustus {year}",
+      "{day} September {year}",
+      "{day} Oktober {year}",
+      "{day} November {year}",
+      "{day} Desember {year}"
+    ]
+  },
+  "fr": {
+    "now": "maintenant",
+    "past": {
+      "second": {
+        "one": "il y a {count} seconde",
+        "other": "il y a {count} secondes"
+      },
+      "minute": {
+        "one": "il y a {count} minute",
+        "other": "il y a {count} minutes"
+      },
+      "hour": {
+        "one": "il y a {count} heure",
+        "other": "il y a {count} heures"
+      },
+      "day": {
+        "one": "il y a {count} jour",
+        "other": "il y a {count} jours"
+      },
+      "week": {
+        "one": "il y a {count} semaine",
+        "other": "il y a {count} semaines"
+      },
+      "month": {
+        "one": "il y a {count} mois",
+        "other": "il y a {count} mois"
+      },
+      "year": {
+        "one": "il y a {count} an",
+        "other": "il y a {count} ans"
+      }
+    },
+    "short": {
+      "second": {
+        "one": "il y a {count} s",
+        "other": "il y a {count} s"
+      },
+      "minute": {
+        "one": "il y a {count} min",
+        "other": "il y a {count} min"
+      },
+      "hour": {
+        "one": "il y a {count} h",
+        "other": "il y a {count} h"
+      },
+      "day": {
+        "one": "il y a {count} j",
+        "other": "il y a {count} j"
+      },
+      "week": {
+        "one": "il y a {count} sem.",
+        "other": "il y a {count} sem."
+      },
+      "month": {
+        "one": "il y a {count} m.",
+        "other": "il y a {count} m."
+      },
+      "year": {
+        "one": "il y a {count} a",
+        "other": "il y a {count} a"
+      }
+    },
+    "days": [
+      "{day} janvier {year}",
+      "{day} février {year}",
+      "{day} mars {year}",
+      "{day} avril {year}",
+      "{day} mai {year}",
+      "{day} juin {year}",
+      "{day} juillet {year}",
+      "{day} août {year}",
+      "{day} septembre {year}",
+      "{day} octobre {year}",
+      "{day} novembre {year}",
+      "{day} décembre {year}"
+    ]
+  },
+  "es": {
+    "now": "ahora",
+    "past": {
+      "second": {
+        "one": "hace {count} segundo",
+        "other": "hace {count} segundos"
+      },
+      "minute": {
+        "one": "hace {count} minuto",
+        "other": "hace {count} minutos"
+      },
+      "hour": {
+        "one": "hace {count} hora",
+        "other": "hace {count} horas"
+      },
+      "day": {
+        "one": "hace {count} día",
+        "other": "hace {count} días"
+      },
+      "week": {
+        "one": "hace {count} semana",
+        "other": "hace {count} semanas"
+      },
+      "month": {
+        "one": "hace {count} mes",
+        "other": "hace {count} meses"
+      },
+      "year": {
+        "one": "hace {count} año",
+        "other": "hace {count} años"
+      }
+    },
+    "short": {
+      "second": {
+        "one": "hace {count} s",
+        "other": "hace {count} s"
+      },
+      "minute": {
+        "one": "hace {count} min",
+        "other": "hace {count} min"
+      },
+      "hour": {
+        "one": "hace {count} h",
+        "other": "hace {count} h"
+      },
+      "day": {
+        "one": "hace {count} d",
+        "other": "hace {count} d"
+      },
+      "week": {
+        "one": "hace {count} sem.",
+        "other": "hace {count} sem."
+      },
+      "month": {
+        "one": "hace {count} m",
+        "other": "hace {count} m"
+      },
+      "year": {
+        "one": "hace {count} a",
+        "other": "hace {count} a"
+      }
+    },
+    "days": [
+      "{day} de enero de {year}",
+      "{day} de febrero de {year}",
+      "{day} de marzo de {year}",
+      "{day} de abril de {year}",
+      "{day} de mayo de {year}",
+      "{day} de junio de {year}",
+      "{day} de julio de {year}",
+      "{day} de agosto de {year}",
+      "{day} de septiembre de {year}",
+      "{day} de octubre de {year}",
+      "{day} de noviembre de {year}",
+      "{day} de diciembre de {year}"
+    ]
+  },
+  "de": {
+    "now": "jetzt",
+    "past": {
+      "second": {
+        "one": "vor {count} Sekunde",
+        "other": "vor {count} Sekunden"
+      },
+      "minute": {
+        "one": "vor {count} Minute",
+        "other": "vor {count} Minuten"
+      },
+      "hour": {
+        "one": "vor {count} Stunde",
+        "other": "vor {count} Stunden"
+      },
+      "day": {
+        "one": "vor {count} Tag",
+        "other": "vor {count} Tagen"
+      },
+      "week": {
+        "one": "vor {count} Woche",
+        "other": "vor {count} Wochen"
+      },
+      "month": {
+        "one": "vor {count} Monat",
+        "other": "vor {count} Monaten"
+      },
+      "year": {
+        "one": "vor {count} Jahr",
+        "other": "vor {count} Jahren"
+      }
+    },
+    "short": {
+      "second": {
+        "one": "vor {count} s",
+        "other": "vor {count} s"
+      },
+      "minute": {
+        "one": "vor {count} m",
+        "other": "vor {count} m"
+      },
+      "hour": {
+        "one": "vor {count} Std.",
+        "other": "vor {count} Std."
+      },
+      "day": {
+        "one": "vor {count} Tag",
+        "other": "vor {count} Tagen"
+      },
+      "week": {
+        "one": "vor {count} Wo.",
+        "other": "vor {count} Wo."
+      },
+      "month": {
+        "one": "vor {count} Monat",
+        "other": "vor {count} Monaten"
+      },
+      "year": {
+        "one": "vor {count} Jahr",
+        "other": "vor {count} Jahren"
+      }
+    },
+    "days": [
+      "{day}. Januar {year}",
+      "{day}. Februar {year}",
+      "{day}. März {year}",
+      "{day}. April {year}",
+      "{day}. Mai {year}",
+      "{day}. Juni {year}",
+      "{day}. Juli {year}",
+      "{day}. August {year}",
+      "{day}. September {year}",
+      "{day}. Oktober {year}",
+      "{day}. November {year}",
+      "{day}. Dezember {year}"
+    ]
+  },
+  "pt": {
+    "now": "agora",
+    "past": {
+      "second": {
+        "one": "há {count} segundo",
+        "other": "há {count} segundos"
+      },
+      "minute": {
+        "one": "há {count} minuto",
+        "other": "há {count} minutos"
+      },
+      "hour": {
+        "one": "há {count} hora",
+        "other": "há {count} horas"
+      },
+      "day": {
+        "one": "há {count} dia",
+        "other": "há {count} dias"
+      },
+      "week": {
+        "one": "há {count} semana",
+        "other": "há {count} semanas"
+      },
+      "month": {
+        "one": "há {count} mês",
+        "other": "há {count} meses"
+      },
+      "year": {
+        "one": "há {count} ano",
+        "other": "há {count} anos"
+      }
+    },
+    "short": {
+      "second": {
+        "one": "há {count} seg.",
+        "other": "há {count} seg."
+      },
+      "minute": {
+        "one": "há {count} min.",
+        "other": "há {count} min."
+      },
+      "hour": {
+        "one": "há {count} h",
+        "other": "há {count} h"
+      },
+      "day": {
+        "one": "há {count} dia",
+        "other": "há {count} dias"
+      },
+      "week": {
+        "one": "há {count} sem.",
+        "other": "há {count} sem."
+      },
+      "month": {
+        "one": "há {count} mês",
+        "other": "há {count} meses"
+      },
+      "year": {
+        "one": "há {count} ano",
+        "other": "há {count} anos"
+      }
+    },
+    "days": [
+      "{day} de janeiro de {year}",
+      "{day} de fevereiro de {year}",
+      "{day} de março de {year}",
+      "{day} de abril de {year}",
+      "{day} de maio de {year}",
+      "{day} de junho de {year}",
+      "{day} de julho de {year}",
+      "{day} de agosto de {year}",
+      "{day} de setembro de {year}",
+      "{day} de outubro de {year}",
+      "{day} de novembro de {year}",
+      "{day} de dezembro de {year}"
+    ]
+  },
+  "zh": {
+    "now": "现在",
+    "past": {
+      "second": {
+        "one": "{count}秒钟前",
+        "other": "{count}秒钟前"
+      },
+      "minute": {
+        "one": "{count}分钟前",
+        "other": "{count}分钟前"
+      },
+      "hour": {
+        "one": "{count}小时前",
+        "other": "{count}小时前"
+      },
+      "day": {
+        "one": "{count}天前",
+        "other": "{count}天前"
+      },
+      "week": {
+        "one": "{count}周前",
+        "other": "{count}周前"
+      },
+      "month": {
+        "one": "{count}个月前",
+        "other": "{count}个月前"
+      },
+      "year": {
+        "one": "{count}年前",
+        "other": "{count}年前"
+      }
+    },
+    "short": {
+      "second": {
+        "one": "{count}秒前",
+        "other": "{count}秒前"
+      },
+      "minute": {
+        "one": "{count}分钟前",
+        "other": "{count}分钟前"
+      },
+      "hour": {
+        "one": "{count}小时前",
+        "other": "{count}小时前"
+      },
+      "day": {
+        "one": "{count}天前",
+        "other": "{count}天前"
+      },
+      "week": {
+        "one": "{count}周前",
+        "other": "{count}周前"
+      },
+      "month": {
+        "one": "{count}个月前",
+        "other": "{count}个月前"
+      },
+      "year": {
+        "one": "{count}年前",
+        "other": "{count}年前"
+      }
+    },
+    "days": [
+      "{year}年1月{day}日",
+      "{year}年2月{day}日",
+      "{year}年3月{day}日",
+      "{year}年4月{day}日",
+      "{year}年5月{day}日",
+      "{year}年6月{day}日",
+      "{year}年7月{day}日",
+      "{year}年8月{day}日",
+      "{year}年9月{day}日",
+      "{year}年10月{day}日",
+      "{year}年11月{day}日",
+      "{year}年12月{day}日"
+    ]
+  }
+}

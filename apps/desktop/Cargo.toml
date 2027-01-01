@@ -1,0 +1,70 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/app"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+authors = ["Rizki Citra"]
+publish = false
+
+[workspace.dependencies]
+gpui = { version = "=0.3.0", default-features = false, features = ["windows-manifest"] }
+gpui_platform = "=0.3.0"
+gpui-base = "=1.2.0"
+gpui-component = "=1.2.0"
+gpui-kit-assets = "=1.2.0"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+jiff = "1"
+unicode-segmentation = "1"
+krilla = { version = "0.8.2", default-features = false, features = ["raster-images"] }
+lanjut-core = { path = "crates/core" }
+nanoid = "0.5"
+raw-window-handle = "0.6"
+rustybuzz = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+sys-locale = "0.3"
+unicode-linebreak = "0.1"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+# The dependencies do the layout, shaping and drawing, so a debug build
+# without this is too slow to use.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+# The layout and the drawing of the pages run on each edit.
+[profile.dev.package.lanjut-core]
+opt-level = 2
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.release]
+strip = "symbols"
+lto = "thin"
+codegen-units = 4
+
+# The exe that people get (`scripts/installer.ts`). It is smaller, and it takes
+# far longer to build. A panic must unwind: the app saves the work after one.
+[profile.ship]
+inherits = "release"
+lto = "fat"
+codegen-units = 1

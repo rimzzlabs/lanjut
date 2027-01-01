@@ -1,0 +1,1293 @@
+{
+  "id": "seed",
+  "schemaVersion": 28,
+  "title": "Untitled résumé",
+  "templateId": "awal",
+  "language": "zh",
+  "showIcons": true,
+  "sectionSpacing": 0,
+  "letterSpacing": 0,
+  "createdAt": "2026-01-01T00:00:00.000Z",
+  "updatedAt": "2026-01-01T00:00:00.000Z",
+  "header": {
+    "fields": {
+      "firstName": {
+        "kind": "plain",
+        "value": "晓雯"
+      },
+      "lastName": {
+        "kind": "plain",
+        "value": "林"
+      },
+      "jobTitle": {
+        "kind": "plain",
+        "value": "软件工程师"
+      },
+      "email": {
+        "kind": "plain",
+        "value": "linxiaowen@example.com"
+      },
+      "phone": {
+        "kind": "plain",
+        "value": "+8613812345678"
+      },
+      "city": {
+        "kind": "plain",
+        "value": "北京"
+      },
+      "province": {
+        "kind": "plain",
+        "value": "北京"
+      },
+      "country": {
+        "kind": "plain",
+        "value": "中国"
+      }
+    },
+    "links": [
+      {
+        "id": "seed-link-website",
+        "platform": "website",
+        "url": "linxiaowen.dev"
+      },
+      {
+        "id": "seed-link-linkedin",
+        "platform": "linkedin",
+        "url": "linkedin.com/in/linxiaowen"
+      },
+      {
+        "id": "seed-link-github",
+        "platform": "github",
+        "url": "github.com/linxiaowen"
+      }
+    ]
+  },
+  "sections": [
+    {
+      "id": "seed-summary",
+      "type": "summary",
+      "title": "个人简介",
+      "entries": [
+        {
+          "id": "seed-summary-1",
+          "fields": {
+            "body": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "拥有 "
+                      },
+                      {
+                        "type": "text",
+                        "text": "8 年以上",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": "经验的软件工程师，长期为金融科技和 SaaS 产品构建可靠的 Web 服务与应用。精通 "
+                      },
+                      {
+                        "type": "text",
+                        "text": "TypeScript",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": "、"
+                      },
+                      {
+                        "type": "text",
+                        "text": "Go",
+                        "marks": [
+                          {
+                            "type": "bold"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": " 和 PostgreSQL，专注于"
+                      },
+                      {
+                        "type": "text",
+                        "text": "系统可靠性",
+                        "marks": [
+                          {
+                            "type": "italic"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "text",
+                        "text": "和可量化的业务成果。擅长带领项目从构想走到上线运维，并指导团队成员成长。"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-experience",
+      "type": "experience",
+      "title": "工作经历",
+      "entries": [
+        {
+          "id": "seed-experience-1",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "高级软件工程师"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "星河支付"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "北京"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": "服务 200 万商户的 B2B 支付平台"
+            },
+            "website": {
+              "kind": "plain",
+              "value": "acme.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Mar 2022"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Present"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "主导将 20 万行代码的单体应用迁移为带类型的服务，线上事故减少 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "40%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "设计支付对账流水线，每个结算周期的准确率达 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "99.99%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "通过查询调优和缓存，将 API 的 p95 延迟降低 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "55%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "，从 480 ms 降至 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "210 ms",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "使用 Kafka 搭建实时事件服务，为每周 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "1.2 万",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "活跃用户的数据看板提供数据。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "维护开源项目 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "pg-jobs",
+                                "marks": [
+                                  {
+                                    "type": "link",
+                                    "attrs": {
+                                      "href": "https://github.com/linxiaowen/pg-jobs"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "，一个基于 PostgreSQL 的任务队列，获得 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "2000 多",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "个 Star。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "指导 4 名工程师，并制定团队的代码评审、测试和发布规范。"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-experience-2",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "软件工程师"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "远景数据"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "远程"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": ""
+            },
+            "website": {
+              "kind": "plain",
+              "value": "globex.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Jul 2018"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Feb 2022"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "搭建客户分析看板背后的报表 API，每周服务 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "1.2 万",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "活跃用户。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "引入 CI 流水线和共享服务模板，功能交付速度提升约 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "30%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "推行功能开关和 A/B 测试（GrowthBook），让每次变更都能灰度发布并衡量效果。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "通过健康检查、重试机制和值班手册，将核心服务可用性提升至 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "99.95%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "。"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-experience-3",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "初级软件工程师"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "新锐软件"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "杭州"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": ""
+            },
+            "website": {
+              "kind": "plain",
+              "value": "initech.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Aug 2016"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Jun 2018"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "使用 Node.js 和 PostgreSQL 为大客户开发内部工具和 REST API。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "实现回归测试自动化，手工测试时间减少 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "20%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "发布一个数据校验库，至今仍被 3 个内部应用使用。"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-internship",
+      "type": "internship",
+      "title": "实习经历",
+      "entries": [
+        {
+          "id": "seed-internship-1",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "软件工程师（实习）"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "极光科技"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "深圳"
+            },
+            "companyContext": {
+              "kind": "plain",
+              "value": "生产互联消费设备的科技公司"
+            },
+            "website": {
+              "kind": "plain",
+              "value": "hooli.example.com"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Jun 2015"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Aug 2015"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "使用 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "Go",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": " 开发设备配置 API，到暑期结束时已被整个内测组使用。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "编写团队首批集成测试，使共享 API 包的覆盖率达到 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "70%",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "。"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-projects",
+      "type": "projects",
+      "title": "项目经历",
+      "entries": [
+        {
+          "id": "seed-projects-1",
+          "fields": {
+            "title": {
+              "kind": "plain",
+              "value": "pg-jobs"
+            },
+            "company": {
+              "kind": "plain",
+              "value": "创建者兼维护者"
+            },
+            "website": {
+              "kind": "plain",
+              "value": "github.com/linxiaowen/pg-jobs"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2020"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Present"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "基于 PostgreSQL 的 Node.js 开源任务队列，获得 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "2000 多",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "个 Star，超过 40 位贡献者。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "已在多个支付和 SaaS 团队的生产环境中运行后台任务。"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-organizations",
+      "type": "organizations",
+      "title": "社团经历",
+      "entries": [
+        {
+          "id": "seed-organizations-1",
+          "fields": {
+            "role": {
+              "kind": "plain",
+              "value": "组织者"
+            },
+            "organization": {
+              "kind": "plain",
+              "value": "北京后端技术沙龙"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "Jan 2021"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "Present"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "为拥有 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "1800 名成员",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "的社区策划每月分享，并协调讲者、场地和赞助商。"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "设计闪电演讲形式，让 30 多位首次演讲的新人登台。"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-organizations-2",
+          "fields": {
+            "role": {
+              "kind": "plain",
+              "value": "主席"
+            },
+            "organization": {
+              "kind": "plain",
+              "value": "清华大学编程俱乐部"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2016"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "2018"
+            },
+            "description": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "bulletList",
+                    "content": [
+                      {
+                        "type": "listItem",
+                        "content": [
+                          {
+                            "type": "paragraph",
+                            "content": [
+                              {
+                                "type": "text",
+                                "text": "将俱乐部成员从 30 人发展到 "
+                              },
+                              {
+                                "type": "text",
+                                "text": "120 人",
+                                "marks": [
+                                  {
+                                    "type": "bold"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "text",
+                                "text": "，并每周举办实践工作坊。"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-education",
+      "type": "education",
+      "title": "教育背景",
+      "entries": [
+        {
+          "id": "seed-education-1",
+          "fields": {
+            "institution": {
+              "kind": "plain",
+              "value": "清华大学"
+            },
+            "degree": {
+              "kind": "plain",
+              "value": "计算机科学学士"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "北京"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2014"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "2018"
+            },
+            "details": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "以优异成绩毕业（绩点 3.8/4.0）。修读人机交互、分布式系统和算法课程，担任校园 Web 开发社团负责人。"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "seed-education-2",
+          "fields": {
+            "institution": {
+              "kind": "plain",
+              "value": "Recurse Center"
+            },
+            "degree": {
+              "kind": "plain",
+              "value": "软件工程驻留计划"
+            },
+            "location": {
+              "kind": "plain",
+              "value": "纽约"
+            },
+            "startDate": {
+              "kind": "plain",
+              "value": "2019"
+            },
+            "endDate": {
+              "kind": "plain",
+              "value": "2019"
+            },
+            "details": {
+              "kind": "richtext",
+              "value": {
+                "type": "doc",
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "自主驱动的驻留计划，专注于系统编程、编译器和开源贡献。"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-certifications",
+      "type": "certifications",
+      "title": "证书",
+      "entries": [
+        {
+          "id": "seed-certifications-1",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "AWS Certified Solutions Architect – Associate"
+            },
+            "issuer": {
+              "kind": "plain",
+              "value": "Amazon Web Services"
+            },
+            "url": {
+              "kind": "plain",
+              "value": "aws.amazon.com/verification"
+            }
+          }
+        },
+        {
+          "id": "seed-certifications-2",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Certified Kubernetes Application Developer (CKAD)"
+            },
+            "issuer": {
+              "kind": "plain",
+              "value": "The Linux Foundation"
+            },
+            "url": {
+              "kind": "plain",
+              "value": "training.linuxfoundation.org/certification/verify"
+            }
+          }
+        },
+        {
+          "id": "seed-certifications-3",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "HashiCorp Certified: Terraform Associate"
+            },
+            "issuer": {
+              "kind": "plain",
+              "value": "HashiCorp"
+            },
+            "url": {
+              "kind": "plain",
+              "value": "hashicorp.com/certification"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-skills",
+      "type": "skills",
+      "title": "技能",
+      "columns": 2,
+      "showProficiency": true,
+      "entries": [
+        {
+          "id": "seed-skills-1",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "TypeScript"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Expert"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-2",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Go"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Expert"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-3",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "PostgreSQL"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Expert"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-4",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Node.js"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-5",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "GraphQL 与 REST API"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-6",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "React"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-7",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "测试（Playwright、Vitest）"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-8",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "Kafka 与事件流"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-9",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "AWS（ECS、RDS、S3）"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Advanced"
+            }
+          }
+        },
+        {
+          "id": "seed-skills-10",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "CI/CD 与 Docker"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Intermediate"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "seed-languages",
+      "type": "languages",
+      "title": "语言能力",
+      "columns": 2,
+      "showProficiency": true,
+      "entries": [
+        {
+          "id": "seed-languages-1",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "普通话"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Native"
+            }
+          }
+        },
+        {
+          "id": "seed-languages-2",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "英语"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Professional"
+            }
+          }
+        },
+        {
+          "id": "seed-languages-3",
+          "fields": {
+            "name": {
+              "kind": "plain",
+              "value": "日语"
+            },
+            "level": {
+              "kind": "plain",
+              "value": "Conversational"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

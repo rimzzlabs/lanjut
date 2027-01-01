@@ -1,0 +1,49 @@
+{"text":"","json":"null"}
+{"text":"# only a comment\n","json":"null"}
+{"text":"---\n","json":"null"}
+{"text":"a: 1\n...\n","json":"{\"a\":1}"}
+{"text":"---\na: 1\n---\nb: 2\n","json":null}
+{"text":"%YAML 1.2\n---\na: yes\n","json":"{\"a\":\"yes\"}"}
+{"text":"﻿a: 1\n","json":"{\"a\":1}"}
+{"text":"a: 1\r\nb: [x, 'y', \"z\\n\\x41\\u00e9\"]\r\n","json":"{\"a\":1,\"b\":[\"x\",\"y\",\"z\\nAé\"]}"}
+{"text":"a: 1\na: 2\n","json":null}
+{"text":"1: a\n'1': b\n~: c\ntrue: d\n1.50: e\n","json":"{\"1\":\"b\",\"\":\"c\",\"true\":\"d\",\"1.5\":\"e\"}"}
+{"text":"? a\n: b\n? c\n","json":"{\"a\":\"b\",\"c\":null}"}
+{"text":"a: &x {b: 1}\nc: *x\nd: *x\n","json":"{\"a\":{\"b\":1},\"c\":{\"b\":1},\"d\":{\"b\":1}}"}
+{"text":"a: *nope\n","json":null}
+{"text":"<<: {a: 1}\nb: 2\n","json":"{\"<<\":{\"a\":1},\"b\":2}"}
+{"text":"a: !!str 5\nb: !!int '5'\nc: !!float 5\nd: !foo bar\ne: !!bool x\nf: ! 7\n","json":"{\"a\":\"5\",\"b\":5,\"c\":\"5\",\"d\":\"bar\",\"e\":\"x\",\"f\":\"7\"}"}
+{"text":"a: 0o17\nb: 0x1f\nc: 012\nd: +15550101234\ne: 6281234567890123456\nf: 1e3\ng: -0\nh: .5\ni: 5.\nj: 1.50\nk: -.5e-3\n","json":"{\"a\":15,\"b\":31,\"c\":12,\"d\":15550101234,\"e\":6281234567890124000,\"f\":1000,\"g\":0,\"h\":0.5,\"i\":5,\"j\":1.5,\"k\":-0.0005}"}
+{"text":"a: yes\nb: No\nc: 2020-01-01\nd: 12:30\ne: 1_000\nf: 0b1\ng: NULL\nh: ~\ni:\nj: TRUE\n","json":"{\"a\":\"yes\",\"b\":\"No\",\"c\":\"2020-01-01\",\"d\":\"12:30\",\"e\":\"1_000\",\"f\":\"0b1\",\"g\":null,\"h\":null,\"i\":null,\"j\":true}"}
+{"text":"a: |\n  one\n   two\n\n  three\n\nb: >\n  one\n  two\n\n  three\n","json":"{\"a\":\"one\\n two\\n\\nthree\\n\",\"b\":\"one two\\nthree\\n\"}"}
+{"text":"a: |-\n  x\n\n\nb: |+\n  x\n\nc: >-\n  a\n   b\n  c\n","json":"{\"a\":\"x\",\"b\":\"x\\n\\n\",\"c\":\"a\\n b\\nc\"}"}
+{"text":"a: |2\n    x\n   y\n","json":"{\"a\":\"  x\\n y\\n\"}"}
+{"text":"a: one\n  two\n\n  three\n","json":"{\"a\":\"one two\\nthree\"}"}
+{"text":"a: 'it''s'\nb: \"a\n  b\"\n","json":"{\"a\":\"it's\",\"b\":\"a b\"}"}
+{"text":"a:\n- 1\n- - 2\n  - 3\n- b: 1\n  c: 2\n","json":"{\"a\":[1,[2,3],{\"b\":1,\"c\":2}]}"}
+{"text":"a: {b: 1, c, d: [e, {f: g}], 'h':1}\n","json":"{\"a\":{\"b\":1,\"c\":null,\"d\":[\"e\",{\"f\":\"g\"}],\"h\":1}}"}
+{"text":"a: b: c\n","json":null}
+{"text":"a:\n\t- b\n","json":null}
+{"text":"a: 'open\n","json":null}
+{"text":"a: [1, 2\n","json":null}
+{"text":"a: {b: 1\n","json":null}
+{"text":" a: 1\nb: 2\n","json":null}
+{"text":"a: 1\n  b: 2\n","json":null}
+{"text":"a: @x\n","json":null}
+{"text":"a: `x`\n","json":null}
+{"text":"a: %x\n","json":null}
+{"text":"- a\nb: 1\n","json":null}
+{"text":"just text\n","json":"\"just text\""}
+{"text":"[1, 2, 3]\n","json":"[1,2,3]"}
+{"text":"a: \"\\q\"\n","json":null}
+{"text":"a: 1 # note\nb: x#y\nc: 'x' # y\n","json":"{\"a\":1,\"b\":\"x#y\",\"c\":\"x\"}"}
+{"text":"a: x: y\n","json":null}
+{"text":"a:b\n","json":"\"a:b\""}
+{"text":"a: -\n","json":null}
+{"text":"a: - b\n","json":null}
+{"text":"a: ? b\n","json":null}
+{"text":"a: 1\n\n\n# end","json":"{\"a\":1}"}
+{"text":"{a: 1}\n{b: 2}\n","json":null}
+{"text":"a: \"x\" y\n","json":null}
+{"text":"\"a\": 1\n'b' : 2\n","json":"{\"a\":1,\"b\":2}"}
+{"text":"a: https://x.dev/a#b\nb: x, y\nc: [https://x.dev]\n","json":"{\"a\":\"https://x.dev/a#b\",\"b\":\"x, y\",\"c\":[\"https://x.dev\"]}"}

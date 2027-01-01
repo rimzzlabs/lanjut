@@ -1,0 +1,268 @@
+{
+  "en": {
+    "document": "Cover Letter",
+    "greeting": "Dear Hiring Manager,",
+    "closing": "Sincerely,",
+    "subject": "Application for {role}",
+    "hints": [
+      "Why this job: what interests you about the role and the company.",
+      "What proves you can do it: one or two results that fit the posting.",
+      "What comes next: when you can talk, and how to reach you."
+    ],
+    "months": [
+      "January {day}, {year}",
+      "February {day}, {year}",
+      "March {day}, {year}",
+      "April {day}, {year}",
+      "May {day}, {year}",
+      "June {day}, {year}",
+      "July {day}, {year}",
+      "August {day}, {year}",
+      "September {day}, {year}",
+      "October {day}, {year}",
+      "November {day}, {year}",
+      "December {day}, {year}"
+    ],
+    "placeholders": {
+      "role": "[role]",
+      "company": "[Company]",
+      "reason": "[what interests you about the job]",
+      "jobTitle": "[job title]",
+      "employer": "[employer]",
+      "result": "[a result with a number]"
+    },
+    "opening": "I am applying for the position of {role} at {company}. What interests me most about this job is {reason}. I have read the posting carefully, and the work it describes is the work I want to do next.",
+    "job": "My most recent position is {jobTitle} at {employer}.",
+    "headline": "My professional background: {headline}.",
+    "proof": "The result from my work that I value most is {result}. I mention it because your posting asks for the same kind of work. In a new job, I first learn how the team works and what it needs most. Then I agree on clear goals, share my progress early, and finish what I start.",
+    "close": "I would be glad to talk with you about the position and about what you expect from the first few months. My contact details are at the top of this letter, and my résumé describes my experience in more detail. Thank you for taking the time to read my application."
+  },
+  "id": {
+    "document": "Surat Lamaran",
+    "greeting": "Yth. Tim Rekrutmen,",
+    "closing": "Hormat saya,",
+    "subject": "Lamaran untuk posisi {role}",
+    "hints": [
+      "Kenapa pekerjaan ini: apa yang menarik dari posisi dan perusahaannya.",
+      "Apa buktinya kamu mampu: satu atau dua hasil kerja yang cocok dengan lowongan.",
+      "Langkah berikutnya: kapan kamu bisa dihubungi, dan lewat apa."
+    ],
+    "months": [
+      "{day} Januari {year}",
+      "{day} Februari {year}",
+      "{day} Maret {year}",
+      "{day} April {year}",
+      "{day} Mei {year}",
+      "{day} Juni {year}",
+      "{day} Juli {year}",
+      "{day} Agustus {year}",
+      "{day} September {year}",
+      "{day} Oktober {year}",
+      "{day} November {year}",
+      "{day} Desember {year}"
+    ],
+    "placeholders": {
+      "role": "[posisi]",
+      "company": "[Perusahaan]",
+      "reason": "[hal yang menarik dari pekerjaan ini]",
+      "jobTitle": "[jabatan]",
+      "employer": "[tempat bekerja]",
+      "result": "[hasil kerja dengan angka]"
+    },
+    "opening": "Saya ingin melamar posisi {role} di {company}. Yang paling menarik bagi saya dari pekerjaan ini adalah {reason}. Saya sudah membaca lowongannya dengan saksama, dan pekerjaan yang dijelaskan di sana adalah pekerjaan yang ingin saya lakukan selanjutnya. Saya ingin mengerjakannya bersama tim Bapak/Ibu.",
+    "job": "Posisi terbaru saya adalah {jobTitle} di {employer}.",
+    "headline": "Latar belakang profesional saya: {headline}.",
+    "proof": "Hasil kerja yang paling berarti bagi saya adalah {result}. Saya menyebutkannya karena lowongan ini membutuhkan jenis pekerjaan yang sama. Di tempat kerja baru, saya lebih dulu mempelajari cara kerja tim dan hal yang paling dibutuhkan. Setelah itu, saya menyepakati target yang jelas, melaporkan kemajuan sejak awal, dan menyelesaikan apa yang sudah saya mulai.",
+    "close": "Saya berharap dapat berbicara dengan Bapak/Ibu tentang posisi ini dan tentang harapan perusahaan untuk beberapa bulan pertama. Kontak saya ada di bagian atas surat ini, dan CV saya menjelaskan pengalaman saya dengan lebih lengkap. Terima kasih atas waktu Bapak/Ibu untuk membaca lamaran saya."
+  },
+  "fr": {
+    "document": "Lettre de motivation",
+    "greeting": "Madame, Monsieur,",
+    "closing": "Cordialement,",
+    "subject": "Candidature au poste de {role}",
+    "hints": [
+      "Pourquoi ce poste : ce qui vous intéresse dans le poste et l’entreprise.",
+      "Ce qui le prouve : un ou deux résultats en lien avec l’annonce.",
+      "La suite : vos disponibilités pour un échange et comment vous joindre."
+    ],
+    "months": [
+      "{day} janvier {year}",
+      "{day} février {year}",
+      "{day} mars {year}",
+      "{day} avril {year}",
+      "{day} mai {year}",
+      "{day} juin {year}",
+      "{day} juillet {year}",
+      "{day} août {year}",
+      "{day} septembre {year}",
+      "{day} octobre {year}",
+      "{day} novembre {year}",
+      "{day} décembre {year}"
+    ],
+    "placeholders": {
+      "role": "[intitulé du poste]",
+      "company": "[Entreprise]",
+      "reason": "[ce qui vous attire dans ce poste]",
+      "jobTitle": "[votre fonction]",
+      "employer": "[employeur]",
+      "result": "[un résultat chiffré]"
+    },
+    "opening": "Je vous adresse ma candidature au poste de {role} chez {company}. Ce qui m’intéresse le plus dans ce travail : {reason}. J’ai lu votre annonce avec attention, et les missions qu’elle décrit sont celles que je souhaite exercer aujourd’hui. J’aimerais les mener au sein de votre équipe.",
+    "job": "Mon expérience la plus récente : {jobTitle} chez {employer}.",
+    "headline": "Mon profil professionnel : {headline}.",
+    "proof": "Le résultat qui compte le plus pour moi est {result}. Je le cite parce que votre annonce demande le même type de travail. Quand j’arrive dans une équipe, je commence par comprendre son fonctionnement et ses priorités. Ensuite, je fixe avec elle des objectifs clairs, je partage mes avancées assez tôt et je termine ce que j’ai commencé.",
+    "close": "Un entretien me permettrait de mieux comprendre vos attentes pour les premiers mois et de répondre à vos questions. Mes coordonnées figurent en haut de cette lettre, et mon CV détaille mon parcours. Je vous remercie du temps que vous consacrez à ma candidature."
+  },
+  "es": {
+    "document": "Carta de presentación",
+    "greeting": "Estimado equipo de selección:",
+    "closing": "Atentamente,",
+    "subject": "Candidatura para el puesto de {role}",
+    "hints": [
+      "Por qué este trabajo: qué te interesa del puesto y de la empresa.",
+      "Qué lo demuestra: uno o dos resultados que encajen con la oferta.",
+      "Qué sigue: cuándo puedes hablar y cómo contactarte."
+    ],
+    "months": [
+      "{day} de enero de {year}",
+      "{day} de febrero de {year}",
+      "{day} de marzo de {year}",
+      "{day} de abril de {year}",
+      "{day} de mayo de {year}",
+      "{day} de junio de {year}",
+      "{day} de julio de {year}",
+      "{day} de agosto de {year}",
+      "{day} de septiembre de {year}",
+      "{day} de octubre de {year}",
+      "{day} de noviembre de {year}",
+      "{day} de diciembre de {year}"
+    ],
+    "placeholders": {
+      "role": "[puesto]",
+      "company": "[Empresa]",
+      "reason": "[lo que te atrae del trabajo]",
+      "jobTitle": "[tu cargo]",
+      "employer": "[empleador]",
+      "result": "[un resultado con una cifra]"
+    },
+    "opening": "Quiero presentar mi candidatura al puesto de {role} en {company}. Lo que más me interesa de este trabajo es {reason}. He leído la oferta con atención, y el trabajo que describe es el que quiero hacer ahora. Me gustaría hacerlo con su equipo.",
+    "job": "Mi puesto más reciente es {jobTitle} en {employer}.",
+    "headline": "Mi perfil profesional: {headline}.",
+    "proof": "El resultado de mi trabajo que más valoro es {result}. Lo menciono porque la oferta pide el mismo tipo de trabajo. Cuando llego a un equipo, primero aprendo cómo funciona y qué necesita con más urgencia. Después acuerdo objetivos claros, comparto mis avances pronto y termino lo que empiezo.",
+    "close": "Me gustaría hablar con ustedes sobre el puesto y sobre lo que esperan de los primeros meses. Mis datos de contacto están al principio de esta carta, y mi currículum explica mi experiencia con más detalle. Gracias por el tiempo que dedican a leer mi candidatura."
+  },
+  "de": {
+    "document": "Anschreiben",
+    "greeting": "Sehr geehrte Damen und Herren,",
+    "closing": "Mit freundlichen Grüßen",
+    "subject": "Bewerbung als {role}",
+    "hints": [
+      "Warum diese Stelle: was dich an der Aufgabe und am Unternehmen interessiert.",
+      "Was dafür spricht: ein oder zwei Ergebnisse, die zur Ausschreibung passen.",
+      "Wie es weitergeht: wann du Zeit für ein Gespräch hast und wie man dich erreicht."
+    ],
+    "months": [
+      "{day}. Januar {year}",
+      "{day}. Februar {year}",
+      "{day}. März {year}",
+      "{day}. April {year}",
+      "{day}. Mai {year}",
+      "{day}. Juni {year}",
+      "{day}. Juli {year}",
+      "{day}. August {year}",
+      "{day}. September {year}",
+      "{day}. Oktober {year}",
+      "{day}. November {year}",
+      "{day}. Dezember {year}"
+    ],
+    "placeholders": {
+      "role": "[Stelle]",
+      "company": "[Unternehmen]",
+      "reason": "[was dich an der Stelle reizt]",
+      "jobTitle": "[deine Position]",
+      "employer": "[Arbeitgeber]",
+      "result": "[ein Ergebnis mit einer Zahl]"
+    },
+    "opening": "ich bewerbe mich bei {company} als {role}. Das interessiert mich an dieser Stelle am meisten: {reason}. Ich habe Ihre Ausschreibung genau gelesen, und die Arbeit, die Sie dort beschreiben, möchte ich als Nächstes machen. Am liebsten mache ich sie in Ihrem Team.",
+    "job": "Meine jüngste berufliche Station: {jobTitle} bei {employer}.",
+    "headline": "Mein beruflicher Hintergrund: {headline}.",
+    "proof": "Dieses Ergebnis meiner Arbeit ist mir am wichtigsten: {result}. Ich nenne es, weil Ihre Ausschreibung die gleiche Art von Arbeit verlangt. In einem neuen Team lerne ich zuerst, wie es arbeitet und was es am dringendsten braucht. Danach vereinbare ich klare Ziele, zeige früh, wie weit ich bin, und bringe zu Ende, was ich angefangen habe.",
+    "close": "Gern spreche ich mit Ihnen über die Stelle und darüber, was Sie in den ersten Monaten erwarten. Meine Kontaktdaten stehen oben in diesem Brief, und mein Lebenslauf beschreibt meine Erfahrung genauer. Vielen Dank, dass Sie sich Zeit für meine Bewerbung nehmen."
+  },
+  "pt": {
+    "document": "Carta de apresentação",
+    "greeting": "Prezada equipe de recrutamento,",
+    "closing": "Atenciosamente,",
+    "subject": "Candidatura à vaga de {role}",
+    "hints": [
+      "Por que esta vaga: o que interessa você no cargo e na empresa.",
+      "O que comprova: um ou dois resultados que combinam com a vaga.",
+      "Próximo passo: quando você pode conversar e como falar com você."
+    ],
+    "months": [
+      "{day} de janeiro de {year}",
+      "{day} de fevereiro de {year}",
+      "{day} de março de {year}",
+      "{day} de abril de {year}",
+      "{day} de maio de {year}",
+      "{day} de junho de {year}",
+      "{day} de julho de {year}",
+      "{day} de agosto de {year}",
+      "{day} de setembro de {year}",
+      "{day} de outubro de {year}",
+      "{day} de novembro de {year}",
+      "{day} de dezembro de {year}"
+    ],
+    "placeholders": {
+      "role": "[cargo]",
+      "company": "[Empresa]",
+      "reason": "[o que atrai você na vaga]",
+      "jobTitle": "[seu cargo]",
+      "employer": "[empregador]",
+      "result": "[um resultado com um número]"
+    },
+    "opening": "Quero me candidatar à vaga de {role} na empresa {company}. O que mais me interessa neste trabalho é {reason}. Li a descrição da vaga com atenção, e o trabalho descrito nela é o que quero fazer agora. Gostaria de fazer isso com a equipe de vocês.",
+    "job": "Meu cargo mais recente é {jobTitle} na empresa {employer}.",
+    "headline": "Meu perfil profissional: {headline}.",
+    "proof": "O resultado do meu trabalho que mais valorizo é {result}. Cito esse exemplo porque a vaga pede o mesmo tipo de trabalho. Quando entro em uma equipe, primeiro entendo como ela funciona e do que mais precisa. Depois combino metas claras, mostro meu progresso desde cedo e termino o que começo.",
+    "close": "Gostaria de conversar com vocês sobre a vaga e sobre o que esperam dos primeiros meses. Meus dados de contato estão no início desta carta, e meu currículo traz mais detalhes da minha experiência. Agradeço o tempo dedicado à leitura da minha candidatura."
+  },
+  "zh": {
+    "document": "求职信",
+    "greeting": "尊敬的招聘负责人：",
+    "closing": "此致敬礼",
+    "subject": "应聘：{role}",
+    "hints": [
+      "为什么选择这份工作：这个职位和公司吸引你的地方。",
+      "你能胜任的依据：一两项与招聘要求相符的成果。",
+      "下一步：你方便沟通的时间和联系方式。"
+    ],
+    "months": [
+      "{year}年1月{day}日",
+      "{year}年2月{day}日",
+      "{year}年3月{day}日",
+      "{year}年4月{day}日",
+      "{year}年5月{day}日",
+      "{year}年6月{day}日",
+      "{year}年7月{day}日",
+      "{year}年8月{day}日",
+      "{year}年9月{day}日",
+      "{year}年10月{day}日",
+      "{year}年11月{day}日",
+      "{year}年12月{day}日"
+    ],
+    "placeholders": {
+      "role": "[职位]",
+      "company": "[公司]",
+      "reason": "[这份工作吸引你的地方]",
+      "jobTitle": "[你的职位]",
+      "employer": "[任职公司]",
+      "result": "[一项带数字的成果]"
+    },
+    "opening": "我希望应聘{company}的{role}一职。这份工作最吸引我的是{reason}。我仔细阅读了招聘信息，其中描述的工作正是我接下来想做的，也希望能与您的团队一起完成。",
+    "job": "我最近的职位是{employer}的{jobTitle}。",
+    "headline": "我的专业背景：{headline}。",
+    "proof": "在过去的工作中，我最看重的一项成果是{result}。之所以提到它，是因为贵公司的招聘信息对这类工作也有要求。加入新团队后，我会先了解团队的工作方式和最迫切的需求，再商定清晰的目标，及早同步进展，并把开始的事情做完。",
+    "close": "希望有机会与您进一步沟通，了解这个职位以及您对入职后头几个月的期待。我的联系方式在这封信的开头，简历中有更详细的工作经历。感谢您抽出时间阅读我的求职信。"
+  }
+}

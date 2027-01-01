@@ -1,0 +1,4 @@
+# The Visual C++ runtime goes into the exe, because a clean PC does not have it.
+# A `RUSTFLAGS` variable replaces this setting.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
