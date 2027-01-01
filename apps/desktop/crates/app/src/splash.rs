@@ -122,7 +122,7 @@ pub fn rise<E: gpui::Styled>(part: E, order: usize, cx: &App) -> E {
 enum Phase {
     /// The files are being read. With a store they are, and the mark still
     /// comes in.
-    Loading(Option<(Store, Changes)>),
+    Loading(Option<Box<(Store, Changes)>>),
     Failed(String),
     /// The mark goes to its place over the first page.
     Leaving(Entity<Workspace>),
@@ -209,7 +209,7 @@ impl Splash {
         cx.spawn_in(window, async move |this, cx| {
             let read = read.await;
             this.update(cx, |this, cx| {
-                this.phase = Phase::Loading(Some(read));
+                this.phase = Phase::Loading(Some(Box::new(read)));
                 cx.notify();
             })
             .ok();
@@ -229,7 +229,7 @@ impl Splash {
         let Phase::Loading(read) = &mut self.phase else {
             return;
         };
-        let Some((store, changes)) = read.take() else {
+        let Some((store, changes)) = read.take().map(|read| *read) else {
             return;
         };
         let workspace = cx.new(|cx| Workspace::with_changes(store, changes, window, cx));
