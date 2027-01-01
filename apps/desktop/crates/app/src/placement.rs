@@ -155,6 +155,9 @@ pub fn options(saved: Option<Place>, cx: &App) -> WindowOptions {
         focus: false,
         show: false,
         display_id: display.map(|display| display.id()),
+        #[cfg(target_os = "linux")]
+        app_id: Some(crate::linux::APP_ID.into()),
+        #[cfg(not(target_os = "linux"))]
         app_id: Some("Lanjut".into()),
         #[cfg(target_os = "linux")]
         window_decorations: Some(gpui::WindowDecorations::Client),

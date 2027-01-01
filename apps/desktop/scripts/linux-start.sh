@@ -84,9 +84,9 @@ else
   export SWAYSOCK
   WAYLAND_DISPLAY=$(basename "$display")
   export WAYLAND_DISPLAY
-  has_window() { swaymsg -t get_tree | grep -q '"app_id": "Lanjut"'; }
+  has_window() { swaymsg -t get_tree | grep -q '"app_id": "lanjut-desktop"'; }
   picture() { grim "$out/$kind-$1.png"; }
-  close_window() { swaymsg '[app_id="Lanjut"] kill'; }
+  close_window() { swaymsg '[app_id="lanjut-desktop"] kill'; }
   click() {
     swaymsg "seat - cursor set $1 $2" && swaymsg 'seat - cursor press button1' &&
       swaymsg 'seat - cursor release button1'
