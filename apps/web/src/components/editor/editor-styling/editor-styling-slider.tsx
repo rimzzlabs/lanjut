@@ -9,6 +9,7 @@ interface EditorStylingSliderProps {
   min: number;
   max: number;
   step: number;
+  disabled?: boolean;
   onValueChange: (value: number) => void;
 }
 
@@ -37,6 +38,7 @@ export function EditorStylingSlider(props: EditorStylingSliderProps) {
         min={props.min}
         max={props.max}
         step={props.step}
+        disabled={props.disabled}
       />
     </div>
   );

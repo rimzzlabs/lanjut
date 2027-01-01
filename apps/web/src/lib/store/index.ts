@@ -20,15 +20,13 @@ export {
   type OpenFeedbackOptions,
   useFeedbackStore,
 } from "./feedback-store";
+export { useLetterStore } from "./letter-store";
 export {
   type LibraryView,
   useLibraryViewStore,
 } from "./library-view-store";
 export { isMotionSetting, useMotionStore } from "./motion-store";
-export {
-  flushOpenResumePersist,
-  registerResumeFlushListeners,
-} from "./persistence";
+export { registerFlushListeners } from "./persistence";
 export {
   type ProfileSettingsSection,
   useProfileSettingsStore,

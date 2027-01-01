@@ -48,7 +48,7 @@
     "library": {
       "welcome": {
         "title": "Boas-vindas ao Lanjut",
-        "content": "Um criador de currículo grátis e local primeiro. Tudo o que você escreve fica neste navegador. Nada é enviado a um servidor."
+        "content": "Um criador de currículo grátis e local primeiro. Seus currículos ficam neste navegador e nunca são enviados a um servidor."
       },
       "create": {
         "title": "Crie um currículo",
@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Um visual todo novo",
-            "description": "O Lanjut tem uma nova cor azul, um novo logotipo e uma nova página inicial, que carrega mais rápido e rola com fluidez, até no celular. As páginas se movem com mais suavidade enquanto você trabalha. A página inicial também mostra como o Lanjut se compara aos criadores pagos típicos. As listas de idiomas ficaram mais curtas: mostram alguns, e os outros estão a um toque."
+            "description": "O Lanjut tem uma nova cor azul, um novo logotipo e uma nova página inicial, que carrega mais rápido e rola com fluidez, até no celular. As páginas se movem com mais suavidade enquanto você trabalha. A página inicial também mostra como o Lanjut se compara aos criadores pagos típicos. As listas de idiomas ficaram mais curtas: mostram alguns, e os outros estão a um toque. As caixas de diálogo têm títulos mais claros e, nas longas, os botões continuam à vista enquanto você rola. As listas e os botões agrupados têm um contorno mais claro."
           },
           {
             "title": "Modelos para a sua área",
@@ -244,8 +244,24 @@
             "description": "Em uma tela larga, clique em qualquer texto seu na página do currículo e escreva ali mesmo: nome, cargos, empresas e descrições. Um clique ao lado de um texto leva ao mais próximo. Clique em uma data, um nível ou um contato para mudar. Selecione texto em uma descrição para usar negrito, itálico, listas e links. O painel lateral acompanha, e desfazer vale para os dois."
           },
           {
+            "title": "Subitens nas suas listas",
+            "description": "Coloque itens abaixo de outro item. Pressione Tab em uma lista para criar um subitem e Shift+Tab para trazê-lo de volta. Os subitens e seus números agora aparecem com recuo na página e nos arquivos PDF, Word e de texto. Uma lista numerada mantém o número com que começa, e os arquivos Word e de texto agora mostram números de verdade."
+          },
+          {
+            "title": "Escreva uma carta de apresentação",
+            "description": "Cada currículo agora tem suas próprias cartas de apresentação, no mesmo editor. Um menu no fim das abas leva você de um para a outra. Uma carta sempre mostra os contatos, o modelo, a fonte e as cores do currículo dela, mesmo depois que você muda algo. Ela começa como uma carta completa no idioma do seu currículo, com destaque no que só você pode preencher. Edite na página ou no painel lateral, e o Lanjut avisa antes de baixar se ainda faltar algo. Vai se candidatar a outro lugar? Duplique a carta para outra empresa. Baixe a carta, o currículo ou ambos em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
+          },
+          {
+            "title": "Títulos de seção padrão",
+            "description": "Experiência, Formação, Habilidades e as outras seções padrão agora sempre mostram o título padrão, no idioma do seu currículo. Se alguma das suas tinha outro nome, só o título muda: todo o conteúdo continua lá. Para usar um título seu, adicione uma seção personalizada."
+          },
+          {
+            "title": "Arraste uma seção pela linha inteira",
+            "description": "No editor, agora você pode mover uma seção por qualquer parte da linha dela, não só por uma alça pequena. Com o mouse, clique e arraste. No celular, segure a linha por um instante e arraste. Um clique ou um toque continua abrindo a seção."
+          },
+          {
             "title": "Correções",
-            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. No modo código, o texto em negrito ou itálico logo antes de um caractere chinês agora é lido de volta em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo."
+            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. Se você edita o currículo como texto no Modo desenvolvedor, as palavras em negrito ou itálico logo antes de um caractere chinês agora continuam em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela. Na biblioteca, um currículo com carta de apresentação agora sempre mostra o nome do modelo. No editor, os controles da aba Estilo agora ficam dentro do painel lateral em todos os idiomas. Uma lista que você cola do Microsoft Word agora continua sendo uma lista, sem pontos nem números soltos no texto. Em um campo de texto longo, agora você pode sair de uma lista pelo teclado: pressione Esc e depois Tab. Em um PDF, os números de uma lista longa, como 10 ou 100, não invadem mais o texto. A página Privacidade agora informa que o Lanjut envia as palavras do título de um feedback ao GitHub enquanto você digita, para encontrar issues parecidas."
           }
         ],
         "1_8_4": [
@@ -275,7 +291,7 @@
         "1_8_0": [
           {
             "title": "Trabalhe com seu assistente de IA",
-            "description": "No app para desktop, abra Ajustes, depois Assistente de IA, e ative Trabalhar com um assistente de IA. Depois conecte o assistente que você já usa: Claude Code, Codex, Cursor, LM Studio, Claude Desktop ou outro. Peça a ele para encurtar seus tópicos, adaptar seu resumo a uma vaga, trocar o modelo ou criar um perfil novo, e seu currículo muda na tela. Cada mudança em um currículo é um passo de desfazer, e ele pergunta antes de excluir um currículo ou salvar um arquivo. Ele fica desligado até você ativar, e o Lanjut não envia nada para um servidor próprio."
+            "description": "No app para desktop, abra Ajustes, depois Assistente de IA, e ative Trabalhar com um assistente de IA. Depois conecte o assistente que você já usa: Claude Code, Codex, Cursor, LM Studio, Claude Desktop ou outro. Peça a ele para encurtar seus tópicos, adaptar seu resumo a uma vaga, trocar o modelo ou criar um perfil novo, e seu currículo muda na tela. Você desfaz cada mudança com um só passo, e o assistente pergunta antes de excluir um currículo ou salvar um arquivo. Ele fica desligado até você ativar, e o Lanjut não envia nada para um servidor próprio."
           },
           {
             "title": "Lanjut em francês",
@@ -395,7 +411,7 @@
         "0_26_0": [
           {
             "title": "Modo desenvolvedor: seu currículo como texto",
-            "description": "Ative o Modo desenvolvedor em Preferências, e o editor ganha um seletor Formulário e Código. Código mostra seu currículo em Markdown, YAML ou JSON, sozinho ou ao lado da página, e a página acompanha o texto enquanto você digita. O Lanjut não aplica um texto com erro, então seu currículo continua como estava. O Modo desenvolvedor fica desligado até você ativar."
+            "description": "O Modo desenvolvedor é para quem prefere editar o currículo como texto em vez de usar um formulário. Ative em Preferências, e o editor deixa você alternar entre Formulário e Código. Código mostra seu currículo em Markdown, YAML ou JSON, sozinho ou ao lado da página, e a página muda enquanto você digita. Se o texto tiver um erro, o Lanjut não o usa, então seu currículo continua como estava. O Modo desenvolvedor fica desligado até você ativar."
           }
         ],
         "0_25_0": [
@@ -547,15 +563,15 @@
           },
           {
             "title": "Uma aba Documento mais clara",
-            "description": "A aba Documento agora se divide em Baixar, Backup e Importar. Cada formato de download diz quando usá-lo, e um backup em JSON ou YAML pode ser copiado ou baixado em um só lugar."
+            "description": "A aba Documento agora se divide em Baixar, Backup e Importar. Cada formato de download diz quando usá-lo, e você pode copiar ou baixar um backup do currículo em um só lugar."
           },
           {
             "title": "Formulários que usam um painel mais largo",
             "description": "Arraste o painel de edição para alargá-lo e os campos de cada seção ficam lado a lado, em duas colunas."
           },
           {
-            "title": "Cole JSON ou YAML",
-            "description": "Cole na aba Documento um currículo que você copiou como JSON ou YAML. O texto aparece colorido, e qualquer erro surge antes de você importar."
+            "title": "Cole um backup",
+            "description": "Copiou um backup do seu currículo? Cole na aba Documento para trazer o currículo de volta. O texto aparece colorido, e qualquer erro surge antes de você importar."
           },
           {
             "title": "Faça backup de um perfil",
@@ -625,7 +641,7 @@
         "0_14_0": [
           {
             "title": "Adicione uma foto ao cabeçalho",
-            "description": "Agora você pode pôr uma foto no currículo. Ela é opcional e vem desligada. Adicione em Informações pessoais e escolha o tamanho, o arredondamento dos cantos e a posição. A foto vai junto nas exportações em PDF e Word, e o texto do currículo continua totalmente legível para os leitores automáticos."
+            "description": "Agora você pode pôr uma foto no currículo. Ela é opcional e vem desligada. Adicione em Informações pessoais e escolha o tamanho, o arredondamento dos cantos e a posição. A foto vai junto nas exportações em PDF e Word, e o texto do currículo continua totalmente legível para o software de recrutamento."
           },
           {
             "title": "Um visual novo",
@@ -677,11 +693,11 @@
         "0_10_0": [
           {
             "title": "Feedback sem conta no GitHub",
-            "description": "Relate um bug ou peça um recurso direto do app. Nós criamos a issue no GitHub para você, com o nome que você informar, protegida por uma verificação rápida."
+            "description": "Relate um bug ou peça um recurso direto do app. Nós publicamos no GitHub para você, com o nome que você informar, depois de uma verificação rápida de que você é uma pessoa."
           },
           {
-            "title": "Exportação e importação em JSON e YAML",
-            "description": "Copie ou baixe seu currículo em JSON ou YAML e importe qualquer um dos dois de volta, sem perdas. O texto formatado viaja como Markdown simples."
+            "title": "Faça backup do currículo e traga-o de volta",
+            "description": "Copie seu currículo ou baixe-o como arquivo de backup e importe-o de novo sem perder nada. Negrito, itálico, links e listas também voltam."
           },
           {
             "title": "Oculte seções",
@@ -697,11 +713,11 @@
           },
           {
             "title": "Escolha sua fonte",
-            "description": "Escolha entre quinze fontes seguras para currículos, agrupadas em sem serifa, com serifa e monoespaçadas, e o documento inteiro as segue na prévia e no PDF. Cada modelo mantém sua fonte padrão até você escolher, e a prévia agora usa exatamente os mesmos arquivos de fonte que o PDF incorpora."
+            "description": "Escolha entre quinze fontes seguras para currículos, agrupadas em sem serifa, com serifa e monoespaçadas, e o documento inteiro as segue na prévia e no PDF. Cada modelo mantém sua fonte padrão até você escolher, e a prévia agora usa exatamente as mesmas fontes que o PDF."
           },
           {
             "title": "Altura da linha e espaço entre letras",
-            "description": "Mais dois controles na aba Documento, que partem dos valores reais de cada modelo: aperte ou afrouxe a altura da linha e o espaço entre letras em qualquer direção, ambos limitados à faixa em que o texto do PDF ainda é extraído sem problemas, então seu estilo nunca prejudica a leitura pelo ATS."
+            "description": "Mais dois controles na aba Documento, que partem dos valores de cada modelo. Aperte ou afrouxe a altura da linha e o espaço entre letras. Os dois ficam na faixa em que o software de recrutamento ainda consegue ler o texto do seu PDF."
           },
           {
             "title": "Controles de tamanho da fonte",
@@ -795,7 +811,7 @@
           },
           {
             "title": "Idioma por currículo",
-            "description": "Escolha inglês ou indonésio para cada documento, e os títulos das seções e as datas das exportações em PDF, DOCX e TXT seguem essa escolha."
+            "description": "Escolha inglês ou indonésio para cada documento, e os títulos das seções e as datas das exportações em PDF, Word e texto simples seguem essa escolha."
           },
           {
             "title": "Reordene habilidades e idiomas",
@@ -837,7 +853,7 @@
           },
           {
             "title": "Atualizações do app mais seguras",
-            "description": "Uma cópia de backup fica no seu dispositivo antes de qualquer mudança no formato dos dados, e um currículo que o app ainda não consegue ler recebe um aviso em vez de sumir."
+            "description": "Uma cópia de backup fica no seu dispositivo antes que uma atualização mude a forma como seus currículos são salvos, e um currículo que o app ainda não consegue ler recebe um aviso em vez de sumir."
           },
           {
             "title": "Tour guiado",
@@ -849,7 +865,7 @@
           },
           {
             "title": "Relate bugs e pedidos",
-            "description": "Relate um bug ou peça um recurso pela barra lateral. Nós preenchemos a issue no GitHub para você."
+            "description": "Relate um bug ou peça um recurso pela barra lateral. Nós preenchemos o relato no GitHub para você, pronto para enviar."
           },
           {
             "title": "Gavetas no celular",
@@ -883,7 +899,7 @@
         "0_2_0": [
           {
             "title": "Exporte seu currículo",
-            "description": "Salve seu currículo em PDF, DOCX ou texto simples."
+            "description": "Salve seu currículo em PDF, Word ou texto simples."
           },
           {
             "title": "Texto formatado na prévia",
@@ -969,6 +985,7 @@
       "open": "Abrir {title}",
       "emptyDocument": "Currículo em branco, nada adicionado ainda",
       "edited": "Editado",
+      "letters": "{count, plural, one {# carta} other {# cartas}}",
       "menu": "Menu",
       "rename": "Renomear",
       "duplicate": "Duplicar",
@@ -1155,6 +1172,7 @@
       "countNew": "{count, plural, one {# currículo novo} other {# currículos novos}}",
       "countNewer": "{count} mais novos",
       "countSame": "{count} atualizados",
+      "countLetters": "{count, plural, one {# carta de apresentação} other {# cartas de apresentação}}",
       "countApplications": "{count, plural, one {# candidatura} other {# candidaturas}}"
     },
     "newCreated": "{name} foi salvo neste dispositivo.",
@@ -1213,14 +1231,14 @@
     },
     "rename": {
       "title": "Renomear",
-      "description": "Você pode dar a este currículo o rótulo que quiser. Se o rótulo for igual ao anterior, ele não será salvo.",
-      "label": "Rótulo do currículo",
-      "placeholder": "ex.: Engenheiro de Software",
+      "description": "{item, select, letter {O nome é só para você. Ele não aparece na carta.} other {Você pode dar a este currículo o rótulo que quiser. Se o rótulo for igual ao anterior, ele não será salvo.}}",
+      "label": "{item, select, letter {Nome da carta} other {Rótulo do currículo}}",
+      "placeholder": "{item, select, letter {Por exemplo, Frontend Engineer, Northwind} other {ex.: Engenheiro de Software}}",
       "fieldDescription": "No mínimo 3 caracteres. No máximo 100."
     },
     "delete": {
       "title": "Excluir <b>{title}</b>?",
-      "description": "Isto vai excluir <b>{title}</b>. Você terá alguns segundos para desfazer. Tem certeza?",
+      "description": "Isto vai excluir <b>{title}</b>{letters, plural, =0 {} one { e a carta de apresentação dele} other { e as # cartas de apresentação dele}}. Você terá alguns segundos para desfazer. Tem certeza?",
       "toast": "Excluindo \"{title}\"..."
     },
     "download": {
@@ -1239,6 +1257,7 @@
       },
       "fileName": "Nome do arquivo",
       "fileNamePlaceholder": "Engenheiro de Software",
+      "files": "Arquivos",
       "downloadAs": "Baixar {format}",
       "offlineTitle": "Esta exportação precisa de internet uma vez",
       "offlineDescription": "Alguns arquivos de que ela precisa, como as fontes deste modelo, ainda não estão neste dispositivo. Conecte-se à internet e exporte de novo. Depois disso, ela funciona offline."
@@ -1736,7 +1755,7 @@
       "addDate": "Adicionar data",
       "addStartDate": "Adicionar data de início",
       "addEndDate": "Adicionar data de término",
-      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar.",
+      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar. Em uma lista, pressione Tab para criar um subitem e Shift+Tab para subir um nível. Pressione Esc e depois Tab para sair do texto.",
       "fullName": "Nome completo"
     },
     "custom": {
@@ -1827,6 +1846,7 @@
       "statusPending": "Verificando",
       "moreIssues": "+{count} mais",
       "ignored": "{count, plural, one {Aplicado, mas # bloco não tem campo na seção e ficou de fora} other {Aplicado, mas # blocos não têm campo na seção e ficaram de fora}}",
+      "fixedHeading": "Aplicado, mas os títulos padrão são fixos: “{title}” aparece como “{heading}”",
       "discardTitle": "Descartar este texto?",
       "discardDescription": "O texto tem um erro, então o Lanjut não o aplicou. O currículo mantém a última versão válida.",
       "discardCancel": "Continuar editando",
@@ -1837,7 +1857,7 @@
       "failed": "Não salvo",
       "failedTitle": "Este navegador não salvou sua última alteração",
       "failedBody": "O armazenamento pode estar cheio ou bloqueado, por exemplo em uma janela privada. Suas alterações continuam na tela. Baixe uma cópia na aba Documento antes de fechar esta página.",
-      "outdatedTitle": "Uma versão mais nova do Lanjut alterou este currículo",
+      "outdatedTitle": "{item, select, letter {Uma versão mais nova do Lanjut alterou esta carta} other {Uma versão mais nova do Lanjut alterou este currículo}}",
       "outdatedBody": "Esta aba usa uma versão mais antiga, então não salvou sua última alteração. Isso protege as mudanças mais novas. Atualize a página para atualizar o app e continuar editando.",
       "outdatedBodyOffline": "Esta aba usa uma versão mais antiga, então não salvou sua última alteração. Isso protege as mudanças mais novas. Conecte-se à internet e atualize a página para atualizar o app.",
       "refresh": "Atualizar"
@@ -1877,13 +1897,13 @@
         "saving": "Suas últimas alterações ainda não foram salvas.",
         "failed": "Este navegador não salvou suas últimas alterações. O armazenamento pode estar cheio ou bloqueado.",
         "outdated": "Esta aba usa uma versão antiga do Lanjut e não consegue salvar suas últimas alterações.",
-        "changed": "Outra janela alterou este currículo, então esta não consegue salvar as últimas alterações.",
-        "deleted": "Outra janela excluiu este currículo, então esta não consegue salvar as últimas alterações.",
+        "changed": "{item, select, letter {Outra janela alterou esta carta, então esta não consegue salvar as últimas alterações.} other {Outra janela alterou este currículo, então esta não consegue salvar as últimas alterações.}}",
+        "deleted": "{item, select, letter {Outra janela excluiu esta carta, então esta não consegue salvar as últimas alterações.} other {Outra janela excluiu este currículo, então esta não consegue salvar as últimas alterações.}}",
         "code": "O código tem um texto que o Lanjut não aplicou porque contém um erro.",
         "saved": "Suas alterações já estão salvas."
       },
       "dropNote": "Se você seguir sem salvar, elas serão perdidas. O que já foi salvo continua salvo.",
-      "saveFailed": "Não foi possível salvar, então o currículo continua aberto."
+      "saveFailed": "{item, select, letter {Não foi possível salvar, então a carta continua aberta.} other {Não foi possível salvar, então o currículo continua aberto.}}"
     },
     "readiness": {
       "percent": "{percent}% pronto",
@@ -2092,7 +2112,7 @@
       },
       "storage": {
         "question": "Onde meu currículo fica salvo?",
-        "answer": "Seu currículo fica salvo neste navegador, neste dispositivo. O Lanjut guarda seus currículos no armazenamento do próprio navegador e não envia nada a um servidor. Se você limpar os dados do site ou trocar de navegador, os currículos ficam para trás, então faça o backup do seu perfil na página Perfis. Um arquivo guarda o perfil e todos os seus currículos, e ele pode ser importado em outro dispositivo."
+        "answer": "Seu currículo fica salvo neste navegador, neste dispositivo. O Lanjut guarda seus currículos no armazenamento do próprio navegador e nunca os envia a um servidor. Se você limpar os dados do site ou trocar de navegador, os currículos ficam para trás, então faça o backup do seu perfil na página Perfis. Um arquivo guarda o perfil e todos os seus currículos, e ele pode ser importado em outro dispositivo."
       },
       "offline": {
         "question": "O Lanjut funciona offline?",
@@ -2196,11 +2216,11 @@
     "more": "e mais {count}"
   },
   "conflict": {
-    "changedTitle": "Outra janela mudou {item, select, resume {este currículo} other {este perfil}}",
+    "changedTitle": "Outra janela mudou {item, select, resume {este currículo} letter {esta carta} other {este perfil}}",
     "changedDescription": "Suas últimas mudanças nesta janela não foram salvas. Mantenha a versão da outra janela ou salve a sua como cópia.",
     "keepOther": "Manter a outra versão",
     "saveCopy": "Salvar a minha como cópia",
-    "deletedTitle": "{item, select, resume {Este currículo foi excluído} other {Este perfil foi excluído}} em outra janela",
+    "deletedTitle": "{item, select, resume {Este currículo foi excluído} letter {Esta carta foi excluída} other {Este perfil foi excluído}} em outra janela",
     "deletedDescription": "Suas mudanças nesta janela não foram salvas. Restaure com as suas mudanças ou feche.",
     "restore": "Restaurar",
     "close": "Fechar",
@@ -2210,11 +2230,11 @@
   },
   "privacy": {
     "metaTitle": "Privacidade",
-    "metaDescription": "O que o Lanjut guarda e o que ele envia. Seus currículos ficam no seu navegador, nada é enviado, e não há conta, análise de uso nem anúncios.",
+    "metaDescription": "O que o Lanjut guarda e o que ele envia. Seus currículos ficam no seu navegador e nunca são enviados a um servidor. Sem conta, sem análise de uso e sem anúncios.",
     "heading": "Privacidade",
     "lead": "Você não precisa de conta para usar o Lanjut, e ele não tem análise de uso nem anúncios. Seus currículos ficam no seu dispositivo. Abaixo está cada vez que o site fala com um servidor, para você conferir uma por uma.",
     "storedTitle": "O que fica no seu dispositivo",
-    "storedBody": "Seus currículos, seus perfis, suas candidaturas e seus ajustes são salvos no armazenamento do seu navegador, neste dispositivo. Eles nunca são enviados a um servidor. Se você limpar os dados do site ou trocar de navegador, eles se perdem, então faça um backup na página Perfil. O backup ainda não inclui candidaturas.",
+    "storedBody": "Seus currículos, suas cartas de apresentação, seus perfis, suas candidaturas e seus ajustes são salvos no armazenamento do seu navegador, neste dispositivo. Eles nunca são enviados a um servidor. Se você limpar os dados do site ou trocar de navegador, eles se perdem, então faça um backup na página Perfil.",
     "networkTitle": "Quando o Lanjut fala com um servidor",
     "items": {
       "hosting": {
@@ -2231,7 +2251,7 @@
       },
       "feedback": {
         "title": "Feedback.",
-        "body": "Quando você envia feedback, o que você escreve vira uma issue pública no GitHub. Antes de enviar, você vê os detalhes técnicos que o acompanham, como seu navegador e a página, e pode deixá-los de fora. O texto do seu currículo nunca faz parte dele. Uma verificação da Cloudflare (Turnstile) confirma que uma pessoa o enviou. O mantenedor também recebe uma cópia da issue por e-mail, pelo Resend, um serviço de envio de e-mails."
+        "body": "Enquanto você digita um título, o Lanjut envia essas palavras ao GitHub para encontrar issues parecidas. Quando você envia feedback, o que você escreve vira uma issue pública no GitHub. Antes de enviar, você vê os detalhes técnicos que o acompanham, como seu navegador e a página, e pode deixá-los de fora. O texto do seu currículo nunca faz parte dele. Uma verificação da Cloudflare (Turnstile) confirma que uma pessoa o enviou. O mantenedor também recebe uma cópia da issue por e-mail, pelo Resend, um serviço de envio de e-mails."
       },
       "contributors": {
         "title": "Colaboradores.",
@@ -2239,7 +2259,7 @@
       },
       "companyIcons": {
         "title": "Ícones de empresas nas candidaturas.",
-        "body": "Quando você adiciona o site de uma empresa a uma candidatura, seu navegador carrega o ícone desse site a partir do endereço da própria empresa, então a empresa pode ver a requisição. O app para desktop não o carrega e mostra a primeira letra no lugar."
+        "body": "Quando você adiciona o site de uma empresa a uma candidatura, seu navegador carrega o ícone desse site a partir do endereço da própria empresa, então a empresa pode ver a requisição."
       },
       "donations": {
         "title": "Doações.",
@@ -2294,6 +2314,10 @@
       "stage": "Etapa",
       "resume": "Currículo enviado",
       "resumeNone": "Nenhum ainda",
+      "letter": "Carta de apresentação",
+      "letterNone": "Nenhuma",
+      "letterOpen": "Abrir",
+      "letterWrite": "Escrever",
       "postingUrl": "Anúncio da vaga",
       "postingText": "Descrição da vaga",
       "postingTextHint": "Cole o anúncio aqui para ver o quanto seu currículo combina com ele.",
@@ -2314,7 +2338,8 @@
       "companyUrlPlaceholder": "empresa.com",
       "autoSaving": "Salvando a candidatura…",
       "autoSaved": "Candidatura salva neste dispositivo",
-      "notSaved": "Não salva: adicione um cargo e uma empresa."
+      "notSaved": "Não salva: adicione um cargo e uma empresa.",
+      "letterNeedsResume": "Escolha primeiro o currículo. Uma carta pertence a um currículo."
     },
     "list": {
       "noneAtStage": "Nada nesta etapa ainda.",
@@ -2368,5 +2393,77 @@
       "restore": "Abra o menu do perfil, escolha Restaurar backup e selecione o arquivo. Nada neste dispositivo é apagado."
     },
     "cta": "Abrir o editor"
+  },
+  "letter": {
+    "saveFailed": "Não foi possível salvar a carta. O armazenamento pode estar cheio ou bloqueado.",
+    "title": "Carta de apresentação",
+    "numbered": "Carta de apresentação {number}",
+    "menu": {
+      "label": "Documento",
+      "resume": "Currículo",
+      "letters": "Cartas de apresentação",
+      "add": "Adicionar carta",
+      "new": "Nova carta",
+      "rename": "Renomear {name}",
+      "delete": "Excluir {name}",
+      "failed": "Não foi possível carregar suas cartas. Atualize a página para tentar de novo.",
+      "unreadable": "{count, plural, one {# carta continua} other {# cartas continuam}} neste dispositivo, mas esta versão do Lanjut não consegue {count, plural, one {abri-la} other {abri-las}}. Atualize a página para atualizar o app."
+    },
+    "duplicate": {
+      "action": "Duplicar para outra empresa",
+      "done": "Cópia pronta para outra empresa",
+      "check": "Leia seu texto: ele ainda pode citar {company}.",
+      "checkAny": "Leia seu texto: ele ainda pode citar a empresa anterior."
+    },
+    "fields": {
+      "date": "Data",
+      "recipientName": "Nome do destinatário",
+      "recipientRole": "Cargo do destinatário",
+      "recipientCompany": "Empresa",
+      "recipientAddress": "Endereço ou cidade",
+      "subject": "Assunto",
+      "greeting": "Saudação",
+      "body": "Texto da carta",
+      "closing": "Despedida",
+      "signature": "Nome no fim da carta"
+    },
+    "editor": {
+      "title": "Editor de cartas",
+      "description": "Edite o texto da sua carta e baixe o arquivo.",
+      "back": "Abrir o currículo",
+      "pages": "{count, plural, one {# página} other {# páginas}}",
+      "pagesHint": "Uma só página é mais fácil de ler.",
+      "notFound": "Esta carta não está neste dispositivo",
+      "notFoundHint": "Ela foi excluída ou está salva em outro navegador.",
+      "today": "Hoje",
+      "clearDate": "Remover data",
+      "quickDates": "Datas rápidas",
+      "noDate": "Sem data"
+    },
+    "panel": {
+      "to": "Destinatário",
+      "toHint": "Quem lê a carta. Deixe em branco o que você não souber.",
+      "letter": "Carta",
+      "letterHint": "Três ou quatro parágrafos curtos bastam.",
+      "from": "Seus dados e o visual",
+      "fromHint": "Os contatos, o modelo, a fonte e as cores vêm do seu currículo. Uma mudança em Layout ou Estilo aparece no currículo e em todas as cartas dele.",
+      "editResume": "Editar o currículo",
+      "optional": "Opcional",
+      "ideas": "O que cada parágrafo pode dizer",
+      "downloadHint": "O arquivo é criado neste dispositivo. Envie um PDF, a não ser que a empresa peça outro formato.",
+      "downloadFailed": "Não foi possível criar o arquivo. Tente de novo.",
+      "what": "O que baixar",
+      "download": {
+        "letter": "Carta",
+        "resume": "Currículo",
+        "both": "Ambos"
+      }
+    },
+    "placeholders": {
+      "title": "{count, plural, one {Ainda há # campo para preencher na sua carta} other {Ainda há # campos para preencher na sua carta}}",
+      "description": "O texto entre colchetes, como [Empresa], é impresso como está. Preencha ou apague antes de enviar a carta.",
+      "back": "Voltar",
+      "download": "Baixar mesmo assim"
+    }
   }
 }

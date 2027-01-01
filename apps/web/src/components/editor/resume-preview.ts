@@ -9,6 +9,7 @@
 
 import type { ResumeColors } from "@lanjut/resume/colors";
 import type { LinkPlatform } from "@lanjut/resume/header-links";
+import type { CoreSectionType } from "@lanjut/resume/labels";
 import type { RichBlock } from "@lanjut/resume/rich-content";
 import type { ReorderableSectionType } from "@lanjut/resume/schema-registry";
 import type {
@@ -124,14 +125,10 @@ export interface SectionRef {
 }
 
 /**
- * The effective heading per core section: the stored section title when the
- * user renamed it away from the registry default (only possible through the
- * Code tab), otherwise the document-language label.
+ * The heading per core section: the label of the document's language. A stored
+ * title never changes it.
  */
-export type SectionHeadings = Record<
-  "summary" | Exclude<ReorderableSectionType, "custom">,
-  string
->;
+export type SectionHeadings = Record<CoreSectionType, string>;
 
 export interface ResumePreview {
   /** Document language for fixed labels (headings, dates); drives localization. */
@@ -209,3 +206,16 @@ export interface ResumePreview {
   /** Presentation-only column count for the languages grid; defaults to two. */
   languagesColumns: SectionColumns;
 }
+
+/** What draws a document's typography: the résumé's and the cover letter's alike. */
+export type TypographySlice = Pick<
+  ResumePreview,
+  | "font"
+  | "letterSpacing"
+  | "lineHeight"
+  | "nameScale"
+  | "titleScale"
+  | "bodyScale"
+  | "colors"
+  | "language"
+>;

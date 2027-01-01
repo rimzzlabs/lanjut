@@ -24,6 +24,19 @@ describe("openList", () => {
     expect(list.items).toEqual([{ entry: named[0], open: true }]);
   });
 
+  it("finds a title with or without its accents", () => {
+    const named = [
+      entry("a", 1, "Untitled résumé"),
+      entry("b", 2, "My resume"),
+    ];
+    for (const query of ["resume", "Résumé"]) {
+      expect(ids(openList({ resumes: named, tabs: [], query }))).toEqual([
+        "b",
+        "a",
+      ]);
+    }
+  });
+
   it("says when no title matches the search", () => {
     expect(openList({ resumes, tabs: [], query: "zz" }).noMatch).toBe(true);
     expect(openList({ resumes, tabs: [], query: "old" }).noMatch).toBe(false);

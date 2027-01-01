@@ -1,15 +1,17 @@
 import { emptyRichTextValue } from "@lanjut/resume";
-import type { Resume } from "@lanjut/resume/types";
+import type { ResolvedLetter } from "@lanjut/resume/letter/resolve-letter";
+import { isListNode } from "@lanjut/resume/rich-content";
 import { A, O, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
+import type { PageDocument } from "./page-document";
 import {
   entryPlace,
-  entrySubject,
   type PageTextAddress,
   readPageLine,
   readPageText,
   withPageText,
 } from "./page-text";
+import { entrySubject } from "./page-text-names";
 
 function nodeText(node: JSONContent): string {
   if (node.type === "text") return node.text ?? "";
@@ -20,21 +22,17 @@ function hasText(node: JSONContent): boolean {
   return S.isNotEmpty(S.trim(nodeText(node)));
 }
 
-function isList(node: JSONContent): boolean {
-  return node.type === "bulletList" || node.type === "orderedList";
-}
-
 export function isTextEmpty(value: JSONContent): boolean {
   return !hasText(value);
 }
 
 /** Whether the page has a place for a text, and prints nothing there. */
 export function isPrintedEmpty(
-  resume: Resume,
+  document: PageDocument,
   address: PageTextAddress,
 ): boolean {
-  return O.match(readPageText(resume, address), isTextEmpty, () =>
-    O.mapWithDefault(readPageLine(resume, address), false, (line) =>
+  return O.match(readPageText(document, address), isTextEmpty, () =>
+    O.mapWithDefault(readPageLine(document, address), false, (line) =>
       S.isEmpty(S.trim(line)),
     ),
   );
@@ -45,12 +43,12 @@ export function isPrintedEmpty(
  * the whole entry out. Dates, a location, and a level do not keep it.
  */
 export function isEntryBlank(
-  resume: Resume,
+  document: PageDocument,
   address: PageTextAddress,
 ): boolean {
   // A summary or a custom text is no entry. When it is empty, it is gone.
   if (address.kind !== "entry" || address.field === "body") return false;
-  return O.mapWithDefault(entryPlace(resume, address), false, (found) => {
+  return O.mapWithDefault(entryPlace(document, address), false, (found) => {
     const { section, entry } = found;
     if (S.isNotEmpty(entrySubject(found))) return false;
     // The page asks an education entry for a title, not for its details.
@@ -72,19 +70,36 @@ export function singleLine(text: string): string {
   return S.trim(S.replaceByRe(text, /\s+/g, " "));
 }
 
+/** An item starts with a paragraph, so one over a lone sub-list stays. */
+function printedItem(item: JSONContent): JSONContent {
+  const content = printedNodes(item.content ?? []);
+  const isLone = O.mapWithDefault(A.head(content), false, isListNode);
+  return {
+    ...item,
+    content: isLone ? [{ type: "paragraph" }, ...content] : [...content],
+  };
+}
+
+function printedNodes(
+  nodes: ReadonlyArray<JSONContent>,
+): ReadonlyArray<JSONContent> {
+  return pipe(
+    nodes,
+    A.filter(hasText),
+    A.map((node) => {
+      if (!isListNode(node)) return node;
+      const items = A.filter(node.content ?? [], hasText);
+      return { ...node, content: [...A.map(items, printedItem)] };
+    }),
+  );
+}
+
 /**
  * What the page prints of a stored text. The page leaves out empty lines, so
  * the editor starts without them too, and no line moves when a text opens.
  */
 export function printedText(value: JSONContent): JSONContent {
-  const blocks = pipe(
-    value.content ?? [],
-    A.filter(hasText),
-    A.map((node) => {
-      if (!isList(node)) return node;
-      return { ...node, content: [...A.filter(node.content ?? [], hasText)] };
-    }),
-  );
+  const blocks = printedNodes(value.content ?? []);
   if (A.isEmpty(blocks)) return emptyRichTextValue();
   return { ...value, content: [...blocks] };
 }
@@ -104,39 +119,62 @@ function heldLine(): JSONContent {
   };
 }
 
+function isSameList(
+  nodes: ReadonlyArray<JSONContent>,
+  before: ReadonlyArray<JSONContent>,
+): boolean {
+  if (A.length(nodes) !== A.length(before)) return false;
+  return A.every(A.zip(nodes, before), ([node, old]) => node === old);
+}
+
+/** Gives each empty paragraph a height. The same node when none is empty. */
 function holdLines(node: JSONContent): JSONContent {
-  if (isList(node)) {
-    const items = A.map(node.content ?? [], (item) =>
-      hasText(item) ? item : { ...item, content: [heldLine()] },
-    );
-    return { ...node, content: [...items] };
+  if (!isListNode(node) && node.type !== "listItem") {
+    return hasText(node) ? node : heldLine();
   }
-  return hasText(node) ? node : heldLine();
+  const before = node.content ?? [];
+  const content = A.isEmpty(before) ? [heldLine()] : A.map(before, holdLines);
+  return isSameList(content, before)
+    ? node
+    : { ...node, content: [...content] };
 }
 
 /**
- * The résumé as the page draws it while this text is in use. An empty line
+ * The document as the page draws it while this text is in use. An empty line
  * keeps its height, so the page breaks count the line that the person just
  * started, and a text that becomes empty keeps its place. For the preview
  * only: never save it.
  */
-export function withHeldLines(
-  resume: Resume,
+export function withHeldLines<T extends PageDocument>(
+  document: T,
   address: PageTextAddress,
-): Resume {
-  if (address.kind !== "link" && O.isNone(readPageText(resume, address))) {
-    if (!isPrintedEmpty(resume, address)) return resume;
-    return withPageText(resume, address, ZERO_WIDTH_SPACE);
+): T {
+  if (address.kind !== "link" && O.isNone(readPageText(document, address))) {
+    if (!isPrintedEmpty(document, address)) return document;
+    return withPageText(document, address, ZERO_WIDTH_SPACE);
   }
-  return O.mapWithDefault(readPageText(resume, address), resume, (value) => {
-    const blocks = value.content ?? [];
-    const needsHold =
-      A.isEmpty(blocks) ||
-      A.some(blocks, (node) =>
-        isList(node) ? !A.every(node.content ?? [], hasText) : !hasText(node),
-      );
-    if (!needsHold) return resume;
-    const held = A.isEmpty(blocks) ? [heldLine()] : A.map(blocks, holdLines);
-    return withPageText(resume, address, { ...value, content: [...held] });
-  });
+  return O.mapWithDefault(
+    readPageText(document, address),
+    document,
+    (value) => {
+      const blocks = value.content ?? [];
+      const held = A.isEmpty(blocks) ? [heldLine()] : A.map(blocks, holdLines);
+      if (isSameList(held, blocks)) return document;
+      return withPageText(document, address, { ...value, content: [...held] });
+    },
+  );
+}
+
+/**
+ * `withHeldLines` for a letter. An empty body needs no held line: its
+ * placeholder keeps the room of what it says about each paragraph, also while
+ * the person has it open.
+ */
+export function withHeldLetter(
+  letter: ResolvedLetter,
+  address: PageTextAddress,
+): ResolvedLetter {
+  const isBody = address.kind === "letter" && address.field === "body";
+  if (isBody && isTextEmpty(letter.body)) return letter;
+  return withHeldLines(letter, address);
 }

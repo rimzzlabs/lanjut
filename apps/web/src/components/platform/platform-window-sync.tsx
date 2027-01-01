@@ -1,6 +1,10 @@
 import { useEffect } from "react";
 import { handOverEditLock } from "@/lib/edit-lock";
 import { syncApplicationsFromDisk } from "@/lib/store/application-store";
+import {
+  forgetDeletedLetter,
+  syncLetterFromDisk,
+} from "@/lib/store/letter-store-windows";
 import { syncProfilesFromDisk } from "@/lib/store/profile-store";
 import {
   forgetDeletedResume,
@@ -19,6 +23,11 @@ function handleMessage(message: WindowMessage): void {
   }
   if (message.kind === "profile") {
     void syncProfilesFromDisk();
+    return;
+  }
+  if (message.kind === "letter") {
+    if (message.type === "deleted") forgetDeletedLetter(message.id);
+    else void syncLetterFromDisk(message.id);
     return;
   }
   if (message.type === "deleted") forgetDeletedResume(message.id);

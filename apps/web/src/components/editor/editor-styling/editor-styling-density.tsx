@@ -22,7 +22,7 @@ export function EditorStylingDensity() {
   const items = A.map(DENSITIES, (value) => ({ value, label: t(value) }));
 
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <span className="text-sm text-muted-foreground">{t("density")}</span>
       <SegmentedControl
         aria-label={t("density")}

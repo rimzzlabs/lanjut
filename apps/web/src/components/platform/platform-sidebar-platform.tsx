@@ -27,8 +27,8 @@ export function PlatformSidebarPlatform() {
   const onWorkspace = S.startsWith(pathname, WORKSPACE_PATHNAME);
   const onTemplates = S.startsWith(pathname, TEMPLATE_PATHNAME);
   const onTracker = S.startsWith(pathname, TRACKER_PATHNAME);
-  // In the editor the link names the section, and the page is the résumé's tab.
-  const workspaceCurrent = view === "editor" ? "true" : "page";
+  // Everywhere but on its own page, the link names the section that is open.
+  const workspaceCurrent = view === "library" ? "page" : "true";
 
   return (
     <SidebarGroup id="tour-sidebar-nav">

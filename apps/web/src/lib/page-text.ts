@@ -13,6 +13,13 @@ import type {
 } from "@lanjut/resume/types";
 import { A, D, O, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
+import { isLetter, type PageDocument, sectionsOf } from "./page-document";
+import {
+  type LetterAddress,
+  letterTextAddress,
+  readLetterLine,
+  withLetterText,
+} from "./page-text-letter";
 
 /** What a text of the page is, whatever the section stores it under. */
 export type PagePart =
@@ -28,11 +35,28 @@ export type PagePart =
   | "startDate"
   | "endDate"
   | "itemName"
-  | "level";
+  | "level"
+  | LetterPart;
 
-/** The parts that open a list: a date and a level. */
+/** The texts of a cover letter, besides its header and its body. */
+export type LetterPart =
+  | "letterDate"
+  | "recipient"
+  | "subject"
+  | "greeting"
+  | "closing"
+  | "signature";
+
+const MENU_PARTS: ReadonlySet<PagePart> = new Set([
+  "startDate",
+  "endDate",
+  "level",
+  "letterDate",
+]);
+
+/** The parts that open a list or a calendar: a date and a level. */
 export function isMenuPart(part: PagePart): boolean {
-  return part === "startDate" || part === "endDate" || part === "level";
+  return MENU_PARTS.has(part);
 }
 
 const PLACEHOLDER_PARTS: ReadonlySet<PagePart> = new Set([
@@ -41,6 +65,11 @@ const PLACEHOLDER_PARTS: ReadonlySet<PagePart> = new Set([
   "heading",
   "title",
   "itemName",
+  "recipient",
+  "subject",
+  "greeting",
+  "closing",
+  "signature",
 ]);
 
 /**
@@ -66,23 +95,17 @@ export interface EntryAddress {
   field: FieldKey;
 }
 
-/** Where a text of the résumé page is stored. */
+/** Where a text of the page is stored. */
 export type PageTextAddress =
   | EntryAddress
   | { kind: "sectionTitle"; sectionId: string }
   | { kind: "name" }
   | { kind: "header"; field: FieldKey }
-  | { kind: "link"; linkId: string };
+  | { kind: "link"; linkId: string }
+  | LetterAddress;
 
 /** The link behind a contact is a whole `HeaderLink`, and the name is its two halves. */
 export type PageTextValue = JSONContent | string | HeaderLink | PersonName;
-
-/** What a screen reader calls a text: its kind, and what it belongs to. */
-export interface PageTextName {
-  kind: "summary" | "custom" | "description" | "details";
-  /** The entry or the custom section. Empty when the person named none. */
-  subject: string;
-}
 
 export const SUMMARY_BLOCK_ID = "summary-body";
 
@@ -119,7 +142,7 @@ const JOB_FIELDS: EntryFields = {
 };
 
 /** The stored field behind each part of an entry that is a block of its own. */
-const ENTRY_FIELDS: Partial<Record<SectionType, EntryFields>> = {
+export const ENTRY_FIELDS: Partial<Record<SectionType, EntryFields>> = {
   experience: JOB_FIELDS,
   internship: JOB_FIELDS,
   projects: {
@@ -166,7 +189,7 @@ const LINK_FIELDS: Partial<
   certifications: { title: "url" },
 };
 
-function isRichCustom(section: Section): boolean {
+export function isRichCustom(section: Section): boolean {
   return section.type === "custom" && (section.variant ?? "rich") === "rich";
 }
 
@@ -254,40 +277,45 @@ function headerAddress(place: PageTextPlace): O.Option<PageTextAddress> {
 export const HEADER_BLOCK_ID = "header";
 
 /**
- * The address of a text on the page. None for a text that the app writes. The
- * location prints several fields and gives the first.
+ * The address of a text on the page. None for a text that the app writes, and
+ * for the header of a letter, which belongs to its résumé. The location prints
+ * several fields and gives the first.
  */
 export function pageTextAddress(
-  resume: Resume,
+  document: PageDocument,
   place: PageTextPlace,
 ): O.Option<PageTextAddress> {
+  if (isLetter(document)) return letterTextAddress(place);
   if (place.blockId === HEADER_BLOCK_ID) return headerAddress(place);
   return pipe(
-    resume.sections,
+    document.sections,
     A.filterMap((section) => addressIn(section, place)),
     A.head,
   );
 }
 
-interface EntryPlace {
+export interface EntryPlace {
   section: Section;
   entry: Entry;
 }
 
-function shownSection(resume: Resume, sectionId: string): O.Option<Section> {
+function shownSection(
+  document: PageDocument,
+  sectionId: string,
+): O.Option<Section> {
   return pipe(
-    A.find(resume.sections, (section) => section.id === sectionId),
+    A.find(sectionsOf(document), (section) => section.id === sectionId),
     O.filter((section) => !section.hidden),
   );
 }
 
 export function entryPlace(
-  resume: Resume,
+  document: PageDocument,
   address: PageTextAddress,
 ): O.Option<EntryPlace> {
   if (address.kind !== "entry") return O.None;
   return pipe(
-    shownSection(resume, address.sectionId),
+    shownSection(document, address.sectionId),
     O.flatMap((section) =>
       pipe(
         A.find(section.entries, (entry) => entry.id === address.entryId),
@@ -299,12 +327,16 @@ export function entryPlace(
 
 /** The stored rich text. None when the page no longer has a place for it. */
 export function readPageText(
-  resume: Resume,
+  document: PageDocument,
   address: PageTextAddress,
 ): O.Option<JSONContent> {
+  if (address.kind === "letter") {
+    if (address.field !== "body" || !isLetter(document)) return O.None;
+    return O.Some(document.body);
+  }
   if (address.kind !== "entry") return O.None;
   return pipe(
-    entryPlace(resume, address),
+    entryPlace(document, address),
     O.flatMap((place) => {
       const field = place.entry.fields[address.field];
       if (field?.kind !== "richtext") return O.None;
@@ -322,55 +354,58 @@ export function plainText(field: Field | undefined): string {
 }
 
 /** The side panel edits the city and an older province as one value. */
-function headerValue(resume: Resume, field: FieldKey): string {
-  const { fields } = resume.header;
+function headerValue(document: PageDocument, field: FieldKey): string {
+  const { fields } = document.header;
   if (field !== "city") return plainValue(fields[field]);
   const province = plainText(fields.province);
   if (S.isEmpty(province)) return plainValue(fields.city);
   return joinPresent([plainText(fields.city), province], ", ");
 }
 
-export function readName(resume: Resume): PersonName {
+export function readName(resume: Pick<Resume, "header">): PersonName {
   const { firstName, lastName } = resume.header.fields;
   return { firstName: plainValue(firstName), lastName: plainValue(lastName) };
 }
 
-export function isFamilyNameFirst(resume: Resume): boolean {
+export function isFamilyNameFirst(resume: Pick<Resume, "language">): boolean {
   return RESUME_LABELS[resume.language].familyNameFirst === true;
 }
 
 /** The stored plain value, as the person typed it. None when its place is gone. */
 export function readPageLine(
-  resume: Resume,
+  document: PageDocument,
   address: PageTextAddress,
 ): O.Option<string> {
+  if (address.kind === "letter" || address.kind === "recipient") {
+    return isLetter(document) ? readLetterLine(document, address) : O.None;
+  }
   if (address.kind === "name") {
-    return O.Some(joinName(readName(resume), isFamilyNameFirst(resume)));
+    return O.Some(joinName(readName(document), isFamilyNameFirst(document)));
   }
   if (address.kind === "header") {
-    return O.Some(headerValue(resume, address.field));
+    return O.Some(headerValue(document, address.field));
   }
   if (address.kind === "sectionTitle") {
     return O.map(
-      shownSection(resume, address.sectionId),
+      shownSection(document, address.sectionId),
       (section) => section.title,
     );
   }
   if (address.kind === "link") {
-    return O.map(readPageLink(resume, address.linkId), (link) => link.url);
+    return O.map(readPageLink(document, address.linkId), (link) => link.url);
   }
   return pipe(
-    entryPlace(resume, address),
+    entryPlace(document, address),
     O.filter((place) => place.entry.fields[address.field]?.kind !== "richtext"),
     O.map((place) => plainValue(place.entry.fields[address.field])),
   );
 }
 
 export function readPageLink(
-  resume: Resume,
+  document: PageDocument,
   linkId: string,
 ): O.Option<HeaderLink> {
-  return A.find(resume.header.links ?? [], (link) => link.id === linkId);
+  return A.find(document.header.links ?? [], (link) => link.id === linkId);
 }
 
 function withEntryField(
@@ -425,8 +460,22 @@ function withLink(resume: Resume, linkId: string, link: HeaderLink): Resume {
   return { ...resume, header: { ...resume.header, links } };
 }
 
-/** The résumé with this one text replaced. The same object when it has none. */
-export function withPageText(
+/** The document with this one text replaced. The same object when it has none. */
+export function withPageText<T extends PageDocument>(
+  document: T,
+  address: PageTextAddress,
+  value: PageTextValue,
+): T {
+  if (!isLetter(document)) {
+    return withResumeText(document as Resume, address, value) as T;
+  }
+  if (address.kind !== "letter" && address.kind !== "recipient") {
+    return document;
+  }
+  return withLetterText(document, address, value as string) as T;
+}
+
+function withResumeText(
   resume: Resume,
   address: PageTextAddress,
   value: PageTextValue,
@@ -435,16 +484,28 @@ export function withPageText(
     return withLink(resume, address.linkId, value as HeaderLink);
   }
   if (address.kind === "name") {
-    if (typeof value !== "string") return withName(resume, value as PersonName);
-    return withName(resume, { firstName: value, lastName: "" });
+    const name =
+      typeof value === "string"
+        ? { firstName: value, lastName: "" }
+        : (value as PersonName);
+    return withName(resume, name);
   }
+  if (address.kind === "header") {
+    if (typeof value !== "string") return resume;
+    return withHeaderField(resume, address.field, value);
+  }
+  return withSectionText(resume, address, value);
+}
+
+function withSectionText(
+  resume: Resume,
+  address: PageTextAddress,
+  value: PageTextValue,
+): Resume {
   if (typeof value !== "string") {
     if (O.isNone(readPageText(resume, address))) return resume;
     const field: Field = { kind: "richtext", value: value as JSONContent };
     return withEntryField(resume, address as EntryAddress, field);
-  }
-  if (address.kind === "header") {
-    return withHeaderField(resume, address.field, value);
   }
   if (address.kind === "sectionTitle") {
     if (O.isNone(shownSection(resume, address.sectionId))) return resume;
@@ -456,17 +517,18 @@ export function withPageText(
       })),
     );
   }
+  if (address.kind !== "entry") return resume;
   return withEntryField(resume, address, { kind: "plain", value });
 }
 
 /** The address of the link that a title or a subtitle carries, if it can. */
 export function pageLinkAddress(
-  resume: Resume,
+  document: PageDocument,
   place: PageTextPlace,
 ): O.Option<EntryAddress> {
   return pipe(
-    pageTextAddress(resume, place),
-    O.flatMap((address) => entryPlace(resume, address)),
+    pageTextAddress(document, place),
+    O.flatMap((address) => entryPlace(document, address)),
     O.flatMap((found) => {
       const field = LINK_FIELDS[found.section.type]?.[place.part];
       if (!field) return O.None;
@@ -477,52 +539,6 @@ export function pageLinkAddress(
         field,
       } as const);
     }),
-  );
-}
-
-/** The fields that name an entry, without the one that the text itself shows. */
-export function entrySubject(place: EntryPlace, own?: FieldKey): string {
-  const fields = ENTRY_FIELDS[place.section.type];
-  const keys = fields ? [fields.title, fields.subtitle] : ["name"];
-  return pipe(
-    keys,
-    A.reject((key) => key === own),
-    A.map((key) => plainText(place.entry.fields[key])),
-    (texts) => joinPresent(texts, ", "),
-  );
-}
-
-/** What a plain text of an entry belongs to, such as the job of a company. */
-export function pageTextSubject(
-  resume: Resume,
-  address: PageTextAddress,
-): string {
-  if (address.kind !== "entry") return "";
-  return O.mapWithDefault(entryPlace(resume, address), "", (place) =>
-    entrySubject(place, address.field),
-  );
-}
-
-function nameIn(place: EntryPlace): PageTextName {
-  const { section } = place;
-  if (section.type === "summary") return { kind: "summary", subject: "" };
-  if (isRichCustom(section)) {
-    return { kind: "custom", subject: S.trim(section.title) };
-  }
-  return {
-    kind: section.type === "education" ? "details" : "description",
-    subject: entrySubject(place),
-  };
-}
-
-export function pageTextName(
-  resume: Resume,
-  address: PageTextAddress,
-): PageTextName {
-  return O.mapWithDefault(
-    entryPlace(resume, address),
-    { kind: "description", subject: "" },
-    nameIn,
   );
 }
 

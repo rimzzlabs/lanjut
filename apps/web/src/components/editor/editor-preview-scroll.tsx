@@ -1,42 +1,42 @@
-import { ScrollArea } from "@lanjut/ui/components/scroll-area";
-import { Fragment, type ReactNode } from "react";
-import { useResumeStore } from "@/lib/store";
-import { EditorDock, EditorFloatingBar } from "./editor-floating-bar";
+import { type ReactNode, useState } from "react";
+import { useOpenDocument, useOpenState } from "@/hooks/use-open-document";
+import { TourAutostartEditor } from "../tour/tour-autostart-editor";
+import { EditorBarStatus } from "./editor-bar-status";
+import { OpenLetterPaper, OpenResumePaper } from "./editor-open-paper";
 import { EditorPreviewActions } from "./editor-preview-actions";
-import { EditorReadiness } from "./editor-readiness/editor-readiness";
+import { PaperDesk } from "./paper-desk";
+import { PaperStage } from "./paper-stage";
 
 interface EditorPreviewScrollProps {
-  children: ReactNode;
   /** The button that opens the edit sheet, beside the floating bar. */
   edit?: ReactNode;
 }
 
 /**
- * The paper on its desk, under a floating bar that stays in place while the
- * pages scroll. The desk's bottom padding clears the bar. The band above the
- * scroll box keeps the desk's color under the active tab, so the paper never
- * scrolls up against it. The bar stays on a switch to another résumé, and its
- * popovers start closed.
+ * The desk of the résumé and of its letters. One desk serves both, so the
+ * scroll box, the paper, and the bar keep their places when the person goes
+ * from one to the other.
  */
 export function EditorPreviewScroll(props: EditorPreviewScrollProps) {
-  const openId = useResumeStore((state) => state.open?.id);
+  const { kind } = useOpenDocument();
+  const openId = useOpenState((state) => state.open?.id);
+  const [pages, setPages] = useState(1);
 
   return (
-    <div id="tour-editor-preview" className="relative h-full bg-muted pt-2">
-      <ScrollArea className="h-full">
-        <div data-paper-desk className="min-h-screen bg-muted px-6 pt-8 pb-24">
-          {props.children}
-        </div>
-      </ScrollArea>
-      <EditorDock>
-        <EditorFloatingBar>
-          <Fragment key={openId}>
-            <EditorReadiness />
-            <EditorPreviewActions />
-          </Fragment>
-        </EditorFloatingBar>
-        {props.edit}
-      </EditorDock>
-    </div>
+    <PaperDesk
+      edit={props.edit}
+      bar={
+        <>
+          <EditorBarStatus letterPages={pages} />
+          <EditorPreviewActions />
+        </>
+      }
+    >
+      <PaperStage id={openId}>
+        {kind === "letter" && <OpenLetterPaper onPages={setPages} />}
+        {kind === "resume" && <OpenResumePaper />}
+      </PaperStage>
+      {kind === "resume" && <TourAutostartEditor />}
+    </PaperDesk>
   );
 }

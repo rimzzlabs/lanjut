@@ -4,6 +4,10 @@ import { AllSelection, EditorState, TextSelection } from "@tiptap/pm/state";
 import { describe, expect, it } from "vitest";
 import { buildPageTextExtensions } from "@/components/editor/page-text/page-text-extensions";
 import {
+  PlaceholderMarks,
+  placeholderSelection,
+} from "@/components/letter/editor/placeholder-marks";
+import {
   caretInEmptyText,
   hasSelectedText,
   pointPosition,
@@ -172,5 +176,44 @@ describe("showStored", () => {
     const table = json({ type: "table" });
     expect(O.isNone(showStored({ state, value: table }))).toBe(true);
     expect(O.isNone(showStored({ state, value: json() }))).toBe(true);
+  });
+});
+
+describe("a placeholder of a letter in the editor", () => {
+  const doc = parse(
+    json(
+      paragraph(text("Hello")),
+      paragraph(text("At ["), text("Comp", "bold"), text("any] now")),
+    ),
+  );
+  const at = (offset: number) =>
+    TextSelection.create(doc, pointPosition(doc, { line: 1, offset }));
+  const picked = (selection: ReturnType<typeof at>) => {
+    const { from, to } = placeholderSelection(selection);
+    return doc.textBetween(from, to);
+  };
+
+  it("is selected whole by a caret in it, and by no caret beside it", () => {
+    expect(picked(at(6))).toBe("[Company]");
+    expect([3, 12, 14].map((offset) => picked(at(offset)))).toEqual([
+      "",
+      "",
+      "",
+    ]);
+  });
+
+  it("leaves a selection of the person as it is", () => {
+    const { from } = at(5);
+    expect(picked(TextSelection.create(doc, from, from + 2))).toBe("om");
+  });
+
+  it("adds no node and no mark to the text", () => {
+    const names = (extensions: Parameters<typeof getSchema>[0]) => {
+      const { nodes, marks } = getSchema(extensions);
+      return [Object.keys(nodes), Object.keys(marks)];
+    };
+    expect(names(buildPageTextExtensions([PlaceholderMarks]))).toEqual(
+      names(buildPageTextExtensions()),
+    );
   });
 });

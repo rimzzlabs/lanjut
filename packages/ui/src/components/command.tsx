@@ -48,10 +48,10 @@ function CommandDialog({
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <DialogContent
-        className={cn(
-          "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
-          className,
-        )}
+        // The top edge stays at a third of the window while the list filters.
+        viewportClassName="grid-rows-[1fr_2fr]"
+        bottomStickOnMobile={false}
+        className={cn("self-start overflow-hidden rounded-xl!", className)}
         showCloseButton={showCloseButton}
       >
         {children}

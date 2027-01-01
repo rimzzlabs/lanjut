@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseResumeText } from "../src/import/parse";
-import { richBlocksToText, tiptapToRichBlocks } from "../src/rich-content";
+import { tiptapToRichBlocks } from "../src/rich-content";
+import { richBlocksToText } from "../src/rich-rows";
 
 const OPTIONS = {
   title: "Import",

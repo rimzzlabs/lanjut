@@ -1,5 +1,8 @@
 # Export validation
 
+This page is for developers who change an export or a template. It describes the checks that each
+export must pass.
+
 The résumé exports (PDF, `.docx`, `.txt`) must stay **ATS-parseable**: real, selectable
 text in linear reading order, with every field mappable by a parser. Two layers of
 verification back this up.
@@ -30,6 +33,26 @@ Languages` appears in that order in every format.
 - **Contact labels**: with a label on every email and link, the `.txt` must still
   print every full address, and every link must keep its target.
 
+`apps/web/scripts/letter-checks.ts` checks the cover letters. The reading order is header,
+date, recipient, subject, greeting, body, closing, and name. It checks:
+
+- **Every template**: the PDF text of a letter in that order, at three letter spacings, and
+  a letter of about 300 words that must fit one page.
+- **Long letters**: a letter of two pages and a paragraph longer than a page keep all their text.
+- **Every language**: the PDF, the `.docx`, and the `.txt`, Chinese included.
+- **The template text**: a new letter in every language and every template keeps all its text in
+  order and fits one page. The `.docx` and the `.txt` hold the same text.
+- **An emptied letter**: no hint and no held line goes into a file.
+
+`apps/web/scripts/letter-page-checks.tsx` draws a letter as the editor does, in every template.
+Each text of the letter must have exactly one place to click, also in a letter with nothing
+in it. The header must have none, because it belongs to the résumé.
+
+`apps/web/scripts/heading-checks.ts` gives every core section an old title of its own
+and exports the samples as `.txt` and `.docx`, and one sample as a PDF from every
+template. Each export must print the standard headings and the title of a custom
+section, and never an old title.
+
 `apps/web/scripts/markdown-checks.ts` checks the Markdown of the code mode
 (`docs/markdown-dialect.md`). The Markdown of the sample and of a hard case must read
 back as the same résumé, with no text left out. It also fails when more than one
@@ -54,6 +77,15 @@ adds:
   hidden from the reader but not from a parser, and ATS checkers flag it.
 - **No split entries**: a long résumé whose entries open with `START-n` and close with
   `END-n` must keep each pair on one page.
+- **Lists with levels**: `richRows` (`packages/resume/src/rich-rows.ts`) gives the level
+  and the number of each item to every export, so they always agree. The `.docx` has
+  real Word levels, and its numbering part changes only for a numbered list or a
+  sub-point (`docx-numbering.ts`).
+- **Wide list numbers** (`scripts/number-checks.ts`): a number of up to three digits
+  stays on one line, clear of its text and inside the page, and its text is where a dot
+  puts it. A number ends where a dot ends and grows to the left, into the page margin
+  if necessary, as on the screen. takumi-pdf cuts off what goes into a page margin, so
+  `render-resume-pdf.ts` gives it no left margin and pads the flow instead.
 - **Parser-ready bullets**: in content order, a "•" comes before each list item's
   text, and an entry's first bullet sits within 1.4 line heights of the line above
   it. Parsers find bullets by a leading "•" and start a new entry at a larger gap,

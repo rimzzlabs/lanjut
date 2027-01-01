@@ -5,6 +5,7 @@
 import { A, O, R, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import { type Node, Slice } from "@tiptap/pm/model";
+import { liftListItem, sinkListItem } from "@tiptap/pm/schema-list";
 import {
   type EditorState,
   Selection,
@@ -12,7 +13,7 @@ import {
   type Transaction,
 } from "@tiptap/pm/state";
 
-/** A place in a printed text: the line (a paragraph or a list item) and the character. */
+/** A place in a printed text: the line (a paragraph, also one in a list) and the character. */
 export interface TextPoint {
   line: number;
   offset: number;
@@ -44,10 +45,9 @@ function placedChildren(node: Node, start: number): ReadonlyArray<PlacedNode> {
 function textLines(doc: Node): ReadonlyArray<PlacedNode> {
   // The document of a plain text is one line itself.
   if (doc.isTextblock) return [{ node: doc, pos: -1 }];
-  return A.flatMap(placedChildren(doc, 0), (block) =>
-    block.node.isTextblock
-      ? [block]
-      : placedChildren(block.node, block.pos + 1),
+  // The page prints no empty paragraph, such as the one over a lone sub-list.
+  return A.filter(textBlocks({ node: doc, pos: -1 }), (line) =>
+    S.isNotEmpty(S.trim(line.node.textContent)),
   );
 }
 
@@ -95,18 +95,58 @@ interface TextSpan {
  * it hides these to keep the line breaks of the page.
  */
 export function unprintedSpaces(doc: Node): ReadonlyArray<TextSpan> {
+  return textSpans(doc, (text) =>
+    A.map([...text.matchAll(/^ +| {2,}/g)], (match) => ({
+      from: match.index === 0 ? 0 : match.index + 1,
+      to: match.index + match[0].length,
+    })),
+  );
+}
+
+/** Places that `find` gives in the text of each line, as places in the document. */
+export function textSpans(
+  doc: Node,
+  find: (text: string) => ReadonlyArray<TextSpan>,
+): ReadonlyArray<TextSpan> {
   return A.flatMap(textBlocks({ node: doc, pos: -1 }), (block) =>
-    A.map([...block.node.textContent.matchAll(/^ +| {2,}/g)], (match) => {
-      const start = block.pos + 1 + match.index;
-      const to = start + match[0].length;
-      return { from: match.index === 0 ? start : start + 1, to };
-    }),
+    A.map(find(block.node.textContent), (span) => ({
+      from: block.pos + 1 + span.from,
+      to: block.pos + 1 + span.to,
+    })),
   );
 }
 
 function textBlocks(place: PlacedNode): ReadonlyArray<PlacedNode> {
   if (place.node.isTextblock) return [place];
   return A.flatMap(placedChildren(place.node, place.pos + 1), textBlocks);
+}
+
+const LIST_ITEM = "listItem";
+
+/** How many list items the caret is in. */
+function listLevel(state: EditorState): number {
+  const { $from } = state.selection;
+  const depths = A.makeWithIndex($from.depth + 1, (depth) => $from.node(depth));
+  return A.length(A.filter(depths, (node) => node.type.name === LIST_ITEM));
+}
+
+/**
+ * Moves the item in use one level in (1) or out (-1). None when it cannot go
+ * there: the first item of a list has no item above it to go into, and an item
+ * of the first level stays in its list.
+ */
+export function moveListLevel(
+  state: EditorState,
+  direction: 1 | -1,
+): O.Option<Transaction> {
+  const type = state.schema.nodes[LIST_ITEM];
+  if (!type || listLevel(state) < (direction === 1 ? 1 : 2)) return O.None;
+  const command = direction === 1 ? sinkListItem(type) : liftListItem(type);
+  let moved: O.Option<Transaction> = O.None;
+  command(state, (transaction) => {
+    moved = O.Some(transaction);
+  });
+  return moved;
 }
 
 /** Whether the person selected characters, not only a place or an empty text. */

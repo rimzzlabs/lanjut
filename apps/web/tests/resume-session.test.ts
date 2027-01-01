@@ -39,7 +39,10 @@ vi.mock("@lanjut/resume/db", async () => {
         expected,
       });
     },
-    deleteResume: async (id: string) => disk.resumes.delete(id),
+    deleteResume: async (id: string) => {
+      disk.resumes.delete(id);
+      return [];
+    },
     getActiveProfileId: async () => null,
     setLastOpenedResumeId: async () => undefined,
     putLeftovers: async () => undefined,
@@ -184,7 +187,7 @@ describe("switching between tabs", () => {
     retitle("a2");
     disk.failing = true;
     const proceed = vi.fn();
-    await guard.guardSwitch("b", proceed);
+    await guard.guardSwitch({ id: "b", letters: false }, proceed);
     expect(proceed).not.toHaveBeenCalled();
     expect(request()?.kind).toBe("switch");
     disk.failing = false;
@@ -390,6 +393,7 @@ describe("renaming from a tab", () => {
       resume: open,
       parsed: null,
       ignored: 0,
+      fixedHeading: null,
     } as const;
     code.useEditorCodeStore.getState().setDraft(draft);
     await changes.renameTab("a", "New a");
@@ -433,7 +437,7 @@ describe("deleting the open résumé", () => {
     await write;
     await flushOpenResumePersist();
     expect(disk.resumes.has("a")).toBe(false);
-    expect(removed?.title).toBe("a3");
+    expect(removed?.resume.title).toBe("a3");
     expect(status()).toBe("saved");
   });
 });
@@ -457,7 +461,7 @@ describe("waiting for a double click to open its résumé", () => {
     retitle("a2");
     disk.failing = true;
     const shows = changes.whenResumeShows("b");
-    await guard.guardSwitch("b", vi.fn());
+    await guard.guardSwitch({ id: "b", letters: false }, vi.fn());
     expect(await shows).toBe(false);
   });
 });

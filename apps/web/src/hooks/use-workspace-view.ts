@@ -1,11 +1,11 @@
-import { useEditorId } from "@/hooks/use-editor-id";
+import { useEditorAddress } from "./use-editor-id";
 
-export type WorkspaceView = "library" | "editor";
+/** The library, the editor of a résumé, or the cover letters of that résumé. */
+export type WorkspaceView = "library" | "editor" | "letter";
 
-/**
- * Which half of the workspace shows: the résumé library, or the editor when the
- * address names a résumé.
- */
+/** Which part of the workspace shows. Every other page counts as the library. */
 export function useWorkspaceView(): WorkspaceView {
-  return useEditorId() === undefined ? "library" : "editor";
+  const address = useEditorAddress();
+  if (!address) return "library";
+  return address.letters ? "letter" : "editor";
 }

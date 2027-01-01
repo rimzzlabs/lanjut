@@ -22,9 +22,10 @@ const RETIRED_GUIDE_PATH =
  */
 export const PRECACHE_HEADER = "x-lanjut-precache";
 
-// /workspace/<id>: no file exists per résumé, so the one workspace page answers.
-const WORKSPACE_DOCUMENT_PATH =
-  /^(\/(?:id|fr|es|de|pt|zh))?\/workspace\/[^/]+\/?$/;
+// /workspace/<id> and its letters: no file exists per document, so the
+// workspace page answers.
+const DOCUMENT_PATH =
+  /^((?:\/(?:id|fr|es|de|pt|zh))?\/workspace)\/[^/]+(?:\/letter(?:\/[^/]+)?)?\/?$/;
 
 function legacyId(pathId: string | undefined, url: URL) {
   return pathId === undefined
@@ -68,12 +69,10 @@ export function legacyTarget(url: URL): URL | null {
 }
 
 /**
- * The static page that answers a client-routed address: `/workspace/<id>` is
- * served by the workspace page, which reads the id from the path. Null when the
- * address has its own file.
+ * The static page that answers a client-routed address: `/workspace/<id>` and
+ * `/workspace/<id>/letter/<id>` are served by the workspace page, which reads
+ * the ids from the path. Null when the address has its own file.
  */
 export function appPageFor(pathname: string): string | null {
-  const document = WORKSPACE_DOCUMENT_PATH.exec(pathname);
-  if (!document) return null;
-  return `${document[1] ?? ""}${WORKSPACE_PATHNAME}`;
+  return DOCUMENT_PATH.exec(pathname)?.[1] ?? null;
 }

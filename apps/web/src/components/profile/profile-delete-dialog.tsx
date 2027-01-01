@@ -7,6 +7,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogPanel,
   AlertDialogTitle,
 } from "@lanjut/ui/components/alert-dialog";
 import { ScrollArea } from "@lanjut/ui/components/scroll-area";
@@ -83,24 +84,26 @@ export function ProfileDeleteDialog(props: ProfileDeleteDialogProps) {
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <ScrollArea
-          className={cn("rounded-lg border", count > VISIBLE_ROWS && "h-56")}
-        >
-          <ul className="flex flex-col divide-y">
-            {doomed.map((profile) => (
-              <ProfileDeleteDialogItem key={profile.id} profile={profile} />
-            ))}
-          </ul>
-        </ScrollArea>
+        <AlertDialogPanel className="flex flex-col gap-6">
+          <ScrollArea
+            className={cn("rounded-lg border", count > VISIBLE_ROWS && "h-56")}
+          >
+            <ul className="flex flex-col divide-y">
+              {doomed.map((profile) => (
+                <ProfileDeleteDialogItem key={profile.id} profile={profile} />
+              ))}
+            </ul>
+          </ScrollArea>
 
-        {resumeCount > 0 && (
-          <ProfileDeleteTarget
-            profiles={kept}
-            value={target}
-            resumeCount={resumeCount}
-            onChange={setChosen}
-          />
-        )}
+          {resumeCount > 0 && (
+            <ProfileDeleteTarget
+              profiles={kept}
+              value={target}
+              resumeCount={resumeCount}
+              onChange={setChosen}
+            />
+          )}
+        </AlertDialogPanel>
 
         <AlertDialogFooter>
           <AlertDialogCancel>{t("forms.common.cancel")}</AlertDialogCancel>

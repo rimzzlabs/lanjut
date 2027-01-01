@@ -1,4 +1,4 @@
-import type { ResumeLanguage } from "./types";
+import type { ResumeLanguage, Section, SectionType } from "./types";
 
 export const RESUME_LANGUAGES: ResumeLanguage[] = [
   "en",
@@ -224,3 +224,36 @@ export const RESUME_LABELS: Record<ResumeLanguage, DocumentLabels> = {
     familyNameFirst: true,
   },
 };
+
+export type CoreSectionType = Exclude<SectionType, "custom">;
+
+/** The headings of the core sections. The résumé's language alone sets them. */
+export function coreHeadings(
+  language: ResumeLanguage,
+): Record<CoreSectionType, string> {
+  const labels = RESUME_LABELS[language];
+  return {
+    summary: labels.summary,
+    experience: labels.experience,
+    internship: labels.internship,
+    projects: labels.projects,
+    organizations: labels.organizations,
+    education: labels.education,
+    certifications: labels.certificates,
+    skills: labels.skills,
+    languages: labels.languages,
+  };
+}
+
+/**
+ * The heading of a section, on the page and in every text. Only a custom
+ * section has a title of its own. The stored title of a core section can hold
+ * an old name, and nothing reads it.
+ */
+export function sectionHeading(
+  section: Pick<Section, "type" | "title">,
+  language: ResumeLanguage,
+): string {
+  if (section.type === "custom") return section.title;
+  return coreHeadings(language)[section.type];
+}

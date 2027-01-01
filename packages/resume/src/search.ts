@@ -1,5 +1,6 @@
 import { A, O, pipe, S } from "@mobily/ts-belt";
 import { levenshteinSubstring } from "./levenshtein";
+import { searchable } from "./text";
 import type { ResumeIndexEntry } from "./types";
 
 /** Share of the query length allowed as edit errors before a title is rejected. */
@@ -45,7 +46,7 @@ export function filterResumeIndex(
   index: readonly ResumeIndexEntry[],
   rawQuery: string,
 ): readonly ResumeIndexEntry[] {
-  const query = pipe(rawQuery, S.trim, S.toLowerCase);
+  const query = pipe(rawQuery, S.trim, searchable);
   if (S.isEmpty(query)) return index;
 
   const threshold = Math.floor(S.length(query) * ERROR_TOLERANCE);
@@ -54,7 +55,7 @@ export function filterResumeIndex(
     index,
     A.map((entry) => ({
       entry,
-      distance: levenshteinSubstring(query, S.toLowerCase(entry.title)),
+      distance: levenshteinSubstring(query, searchable(entry.title)),
     })),
     A.filter((scored) => scored.distance <= threshold),
     A.sortBy((scored) => scored.distance),

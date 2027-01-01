@@ -1,24 +1,26 @@
 # One editing window
 
-Two windows of one browser share one IndexedDB. Lanjut lets one window edit a résumé or a profile at a time, and checks each write against the copy that the window read. No server is involved.
+This page is for developers who change how Lanjut saves or locks a résumé, a letter, or a profile.
+
+Two windows of one browser share one IndexedDB. Lanjut lets one window edit a résumé, with its cover letters, or a profile at a time, and checks each write against the copy that the window read. No server is involved.
 
 RFC: [#230](https://github.com/rimzzlabs/lanjut/issues/230).
 
 ## Files
 
-| Part                               | Path                                                  |
-| ---------------------------------- | ----------------------------------------------------- |
-| Lock, handover, steal              | `apps/web/src/lib/edit-lock.ts`                       |
-| Messages between windows           | `apps/web/src/lib/window-channel.ts`                  |
-| Writes that tell the other windows | `apps/web/src/lib/store/announced-writes.ts`          |
-| Lock in a view                     | `useEditLock`, `EditLockFrame`                        |
-| Message handler                    | `PlatformWindowSync`                                  |
-| What a window does after a message | `resume-store-windows.ts`, `syncProfilesFromDisk`     |
-| Revision check                     | `packages/resume/src/db/revision.ts` (`writeRevised`) |
-| Dialog after a refused write       | `ConflictDialog`                                      |
-| Résumé tabs of a window            | `resume-tabs-store.ts`                                |
+| Part                               | Path                                                                         |
+| ---------------------------------- | ---------------------------------------------------------------------------- |
+| Lock, handover, steal              | `apps/web/src/lib/edit-lock.ts`                                              |
+| Messages between windows           | `apps/web/src/lib/window-channel.ts`                                         |
+| Writes that tell the other windows | `apps/web/src/lib/store/announced-writes.ts`                                 |
+| Lock in a view                     | `useEditLock`, `EditLockFrame`                                               |
+| Message handler                    | `PlatformWindowSync`                                                         |
+| What a window does after a message | `resume-store-windows.ts`, `letter-store-windows.ts`, `syncProfilesFromDisk` |
+| Revision check                     | `packages/resume/src/db/revision.ts` (`writeRevised`)                        |
+| Dialog after a refused write       | `ConflictDialog`                                                             |
+| Résumé tabs of a window            | `resume-tabs-store.ts`                                                       |
 
-The résumé editor and the profile form use the same parts. A view gives a kind (`resume` or `profile`), an id, and two optional hooks.
+The editor and the profile form use the same parts. A view gives a kind (`resume` or `profile`), an id, and two optional hooks. The lock of a résumé covers its cover letters, because a letter shows the header and the look of its résumé.
 
 ## Lock
 
@@ -35,7 +37,7 @@ The résumé editor and the profile form use the same parts. A view gives a kind
 1. "Edit here" sends `handover` and waits for the lock.
 2. The window that edits freezes, writes what is pending (`beforeRelease`), and releases the lock.
 3. If the lock does not come free in 2 seconds, the waiting window takes it with `steal`. The window that lost it freezes.
-4. The new editor reads the stored copy again (`afterTake`), then unlocks its forms.
+4. The new editor reads the stored copy again (`afterTake`), with the open letter of that résumé, then unlocks its forms.
 
 A window lets a lock go in two steps: it resolves its request, and the browser then frees the lock. A new request for the same item in the same window waits for the request before it, so a quick close and reopen does not freeze a window against itself.
 
@@ -54,13 +56,13 @@ The editor keeps one tab per open résumé. The tabs belong to one window.
 
 `window-channel.ts` opens one `BroadcastChannel`. It reaches the windows of the same origin on the same device, and no server. A message holds a type, a kind, and an id, never content.
 
-| Type       | Sent when                                             | The other windows                                                                                                          |
-| ---------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `saved`    | A résumé, a profile, or a job application was written | Read that résumé's library entry again, or reload the profile list or the application list                                 |
-| `deleted`  | A résumé, a profile, or a job application was deleted | Drop it from the list and close its tab, or reload the application list. A window that shows the résumé asks to restore it |
-| `handover` | A frozen window pressed "Edit here"                   | The window that edits the item gives it up                                                                                 |
+| Type       | Sent when                                                    | The other windows                                                                                                          |
+| ---------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `saved`    | A résumé, a letter, a profile, or an application was written | Read that item's list entry again, or reload the profile list or the application list                                      |
+| `deleted`  | A résumé, a letter, a profile, or an application was deleted | Drop it from the list and close its tab, or reload the application list. A window that shows the résumé asks to restore it |
+| `handover` | A frozen window pressed "Edit here"                          | The window that edits the item gives it up                                                                                 |
 
-A create sends `saved`. A job application has no edit lock and never takes `handover`: the revision check refuses the second of two saves, and that window reloads the list. The profile list keeps this window's copy of a profile that it edits, so a form does not change under the person.
+A create sends `saved`. The delete of a résumé sends `deleted` for the résumé and for each of its letters. When a window shows a letter of it, the question about the résumé comes first, and "Restore" also writes the open letter back. A job application has no edit lock and never takes `handover`: the revision check refuses the second of two saves, and that window reloads the list. The profile list keeps this window's copy of a profile that it edits, so a form does not change under the person.
 
 ## Revision check
 

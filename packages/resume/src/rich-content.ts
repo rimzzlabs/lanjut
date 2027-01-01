@@ -16,16 +16,29 @@ export interface InlineRun {
 }
 
 /**
- * A block in a rich field: a paragraph, or a bullet/ordered list whose items are
- * each a line of runs. The restricted TipTap schema has no nesting beyond this.
+ * A block in a rich field: a paragraph, or a bullet/ordered list. An item holds
+ * its own paragraphs and the lists inside it, in reading order.
  */
 export type RichBlock =
   | { type: "paragraph"; runs: ReadonlyArray<InlineRun> }
-  | {
-      type: "list";
-      ordered: boolean;
-      items: ReadonlyArray<ReadonlyArray<InlineRun>>;
-    };
+  | RichList;
+
+export interface RichList {
+  type: "list";
+  ordered: boolean;
+  /** The number of the first item. */
+  start: number;
+  items: ReadonlyArray<ReadonlyArray<RichBlock>>;
+}
+
+/**
+ * The deepest level that a list keeps. Items below it join the list of this
+ * level, with all their words. The Markdown parser drops text from level 50.
+ */
+export const DEEPEST_LEVEL = 40;
+
+/** CommonMark takes nine digits, so a long list has room to count on. */
+const HIGHEST_START = 99_999_999;
 
 function markOf(
   mark: NonNullable<JSONContent["marks"]>[number],
@@ -46,30 +59,95 @@ function runFromText(node: JSONContent): InlineRun {
   );
 }
 
-/** Depth-first collection of every text node under `node`, in document order. */
-function collectRuns(node: JSONContent): ReadonlyArray<InlineRun> {
-  if (node.type !== "text") return A.flatMap(node.content ?? [], collectRuns);
-  if (!node.text) return [];
-  return [runFromText(node)];
+type NodeStack = { node: JSONContent; next: NodeStack } | null;
+
+/** The nodes under `root` that `isLeaf` picks, in order. No depth is too deep. */
+function* leavesOf(
+  root: JSONContent,
+  isLeaf: (node: JSONContent) => boolean,
+): Generator<JSONContent> {
+  let stack: NodeStack = { node: root, next: null };
+  while (stack) {
+    const { node, next }: { node: JSONContent; next: NodeStack } = stack;
+    if (isLeaf(node)) {
+      yield node;
+      stack = next;
+      continue;
+    }
+    stack = A.reduceReverse(node.content ?? [], next, (rest, child) => ({
+      node: child,
+      next: rest,
+    }));
+  }
 }
 
-function nodeToRichBlock(node: JSONContent): O.Option<RichBlock> {
-  if (node.type === "bulletList" || node.type === "orderedList") {
-    const items = pipe(
-      node.content ?? [],
-      A.map(collectRuns),
-      A.filter(A.isNotEmpty),
-    );
-    if (A.isEmpty(items)) return O.None;
-    return {
-      type: "list",
-      ordered: node.type === "orderedList",
-      items,
-    };
-  }
+function collectRuns(node: JSONContent): ReadonlyArray<InlineRun> {
+  const texts = Array.from(leavesOf(node, (leaf) => leaf.type === "text"));
+  return pipe(
+    texts,
+    A.filter((text) => Boolean(text.text)),
+    A.map(runFromText),
+  );
+}
+
+export function isListNode(node: JSONContent): boolean {
+  return node.type === "bulletList" || node.type === "orderedList";
+}
+
+/** The first number of a list, as the editor shows it. 1 for a broken one. */
+export function listStart(value: unknown): number {
+  const start = Number(value ?? 1);
+  if (!Number.isInteger(start) || start < 0 || start > HIGHEST_START) return 1;
+  return start;
+}
+
+function paragraphBlock(node: JSONContent): O.Option<RichBlock> {
   const runs = collectRuns(node);
   if (A.isEmpty(runs)) return O.None;
   return { type: "paragraph", runs };
+}
+
+/** An empty paragraph beside other content of an item prints nothing. */
+function itemBlocks(
+  item: JSONContent,
+  level: number,
+): ReadonlyArray<RichBlock> {
+  const nodes = isListNode(item) ? [item] : (item.content ?? []);
+  const blocks = A.filterMap(nodes, (node) => richBlock(node, level + 1));
+  const filled = A.filter(blocks, blockHasText);
+  return A.isEmpty(filled) ? A.take(blocks, 1) : filled;
+}
+
+function deepestItems(
+  list: JSONContent,
+): ReadonlyArray<ReadonlyArray<RichBlock>> {
+  const isText = (node: JSONContent) =>
+    !isListNode(node) && node.type !== "listItem";
+  return pipe(
+    Array.from(leavesOf(list, isText)),
+    A.filterMap(paragraphBlock),
+    A.map((block) => [block]),
+  );
+}
+
+function richList(node: JSONContent, level: number): O.Option<RichBlock> {
+  const items =
+    level < DEEPEST_LEVEL
+      ? A.map(node.content ?? [], (item) => itemBlocks(item, level))
+      : deepestItems(node);
+  const present = A.filter(items, A.isNotEmpty);
+  if (A.isEmpty(present)) return O.None;
+  return {
+    type: "list",
+    ordered: node.type === "orderedList",
+    start: node.type === "orderedList" ? listStart(node.attrs?.start) : 1,
+    items: present,
+  };
+}
+
+function richBlock(node: JSONContent, level: number): O.Option<RichBlock> {
+  if (isListNode(node)) return richList(node, level);
+  return paragraphBlock(node);
 }
 
 /**
@@ -79,7 +157,7 @@ function nodeToRichBlock(node: JSONContent): O.Option<RichBlock> {
 export function tiptapToRichBlocks(
   doc: JSONContent | undefined,
 ): ReadonlyArray<RichBlock> {
-  return A.filterMap(doc?.content ?? [], nodeToRichBlock);
+  return A.filterMap(doc?.content ?? [], (node) => richBlock(node, 1));
 }
 
 function runsHaveText(runs: ReadonlyArray<InlineRun>): boolean {
@@ -88,77 +166,10 @@ function runsHaveText(runs: ReadonlyArray<InlineRun>): boolean {
 
 function blockHasText(block: RichBlock): boolean {
   if (block.type === "paragraph") return runsHaveText(block.runs);
-  return A.some(block.items, runsHaveText);
+  return A.some(block.items, (item) => A.some(item, blockHasText));
 }
 
 /** True when the blocks hold no non-whitespace text (used to gate empty fields). */
 export function isRichEmpty(blocks: ReadonlyArray<RichBlock>): boolean {
   return !A.some(blocks, blockHasText);
-}
-
-function runsText(runs: ReadonlyArray<InlineRun>): string {
-  return pipe(
-    runs,
-    A.map((run) => run.text),
-    A.join(""),
-    S.trim,
-  );
-}
-
-function runMarkdown(run: InlineRun): string {
-  // GFM emphasis markers must hug non-whitespace, so a run's edge whitespace
-  // is shifted outside the markers ("bold " -> "**bold** ").
-  const match = /^(\s*)([\s\S]*?)(\s*)$/.exec(run.text);
-  const [, lead = "", core = "", tail = ""] = match ?? [];
-  if (!core) return run.text;
-  let text = core;
-  if (run.italic) text = `*${text}*`;
-  if (run.bold) text = `**${text}**`;
-  if (run.href) text = `[${text}](${run.href})`;
-  return lead + text + tail;
-}
-
-function blockToMarkdown(block: RichBlock): string {
-  if (block.type === "paragraph") {
-    return pipe(block.runs, A.map(runMarkdown), A.join(""), S.trim);
-  }
-  const lines = A.mapWithIndex(block.items, (index, item) => {
-    const marker = block.ordered ? `${index + 1}.` : "-";
-    return `${marker} ${pipe(item, A.map(runMarkdown), A.join(""), S.trim)}`;
-  });
-  return A.join(lines, "\n");
-}
-
-/**
- * Serializes rich blocks to GitHub-flavored markdown (used to prefill issue
- * bodies, which GitHub renders as markdown). Paragraphs become blocks separated
- * by blank lines; lists keep their `-` / `1.` markers.
- */
-export function richBlocksToMarkdown(blocks: ReadonlyArray<RichBlock>): string {
-  return pipe(blocks, A.map(blockToMarkdown), A.join("\n\n"));
-}
-
-function blockToTextLines(block: RichBlock): ReadonlyArray<string> {
-  if (block.type === "paragraph") {
-    const text = runsText(block.runs);
-    if (S.isEmpty(text)) return [];
-    return [text];
-  }
-  return pipe(
-    block.items,
-    A.map(runsText),
-    A.filter(S.isNotEmpty),
-    A.map((text) => `- ${text}`),
-  );
-}
-
-/**
- * Flattens rich blocks to plain-text lines (one per paragraph, and each list
- * item prefixed with "- ") for the .txt export. Marks are dropped (plain text
- * carries no formatting); reading order is preserved.
- */
-export function richBlocksToText(
-  blocks: ReadonlyArray<RichBlock>,
-): ReadonlyArray<string> {
-  return A.flatMap(blocks, blockToTextLines);
 }

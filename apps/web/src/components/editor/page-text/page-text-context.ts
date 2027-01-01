@@ -1,5 +1,5 @@
-import type { Resume } from "@lanjut/resume";
 import { createContext, type RefObject } from "react";
+import type { PageDocument } from "@/lib/page-document";
 import type { PageTextAddress, PageTextPlace } from "@/lib/page-text";
 import type { TextRange } from "@/lib/page-text-document";
 
@@ -13,7 +13,7 @@ export interface PageTextTarget {
   place: PageTextPlace;
   address: PageTextAddress;
   label: string;
-  /** Shows on screen, never in the résumé, while the text is empty. */
+  /** Shows on screen, never in the document, while the text is empty. */
   placeholder?: string;
 }
 
@@ -52,7 +52,7 @@ export interface PageTextMove {
 }
 
 export interface PageTextPage {
-  resume: Resume;
+  document: PageDocument;
   /** Null until the editor of the text in use can take its place. */
   open: { id: string; view: PageTextView } | null;
   /** The text whose popover or menu is open. */

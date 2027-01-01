@@ -2,11 +2,11 @@ import type { ResumeLanguage } from "@lanjut/resume";
 import { pdfCreator } from "@lanjut/resume/pdf-source";
 import type { TemplateId } from "@lanjut/resume/templates";
 import { A, F } from "@mobily/ts-belt";
-import { createElement } from "react";
+import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { PdfRenderer } from "takumi-pdf";
 import { A4 } from "../resume-geometry";
-import type { ResumePreview } from "../resume-preview";
+import type { ResumePreview, TypographySlice } from "../resume-preview";
 import { resumePdfCss } from "./takumi-css";
 import {
   fetchFontFile,
@@ -36,14 +36,45 @@ interface RenderResumePdfParams {
 export function renderResumePdf(
   params: RenderResumePdfParams,
 ): Promise<Uint8Array> {
-  const { preview, template, readFile = fetchFontFile } = params;
-  const html = renderToStaticMarkup(
-    createElement(TakumiResumeFlow, { preview, template }),
-  );
-  return renderer().render(html, {
-    size: "a4",
-    margin: A4.marginPx,
+  const { preview, template } = params;
+  return renderFlow({
+    ...params,
+    flow: createElement(TakumiResumeFlow, { preview, template }),
     css: resumePdfCss(preview.colors.rule),
+  });
+}
+
+/**
+ * takumi-pdf cuts off what goes into a page margin, and a wide list number does.
+ * So the left margin is a padding of the flow.
+ */
+const PAGE_MARGIN = {
+  top: A4.marginPx,
+  right: A4.marginPx,
+  bottom: A4.marginPx,
+  left: 0,
+};
+
+function withLeftMargin(flow: ReactElement): ReactElement {
+  return createElement("div", { style: { paddingLeft: A4.marginPx } }, flow);
+}
+
+interface RenderFlowParams {
+  /** The document as React draws it, in one flow. */
+  flow: ReactElement;
+  css: ReadonlyArray<string>;
+  preview: TypographySlice;
+  template: TemplateId;
+  readFile?: ReadFontFile;
+}
+
+/** Renders one document, a résumé or a cover letter, to A4 pages. */
+export function renderFlow(params: RenderFlowParams): Promise<Uint8Array> {
+  const { preview, template, readFile = fetchFontFile } = params;
+  return renderer().render(renderToStaticMarkup(withLeftMargin(params.flow)), {
+    size: "a4",
+    margin: PAGE_MARGIN,
+    css: params.css,
     // takumi-pdf takes a mutable font list.
     fonts: F.toMutable(
       resumeFontLoaders({

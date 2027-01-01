@@ -234,6 +234,10 @@
 @utility resume-body-xs {
   font-size: calc(0.75rem * var(--resume-body-scale, 1));
 }
+/* The text of a cover letter: 11pt on paper. */
+@utility letter-text {
+  font-size: calc(0.9167rem * var(--resume-body-scale, 1));
+}
 
 /* Résumé colors. The root names each part the person colored
    (resumeColorAttributes), so a part without a color keeps the template's. */
@@ -371,17 +375,64 @@
   content: attr(data-placeholder);
   color: var(--color-neutral-500);
 }
+/* An empty rich text shows what each paragraph is for, one under the other, so
+   nothing after it moves up under the placeholder. */
+div.page-text-empty {
+  white-space: pre-line;
+}
+.ProseMirror.page-text[data-placeholder]:not(.inline):has(
+    > p:only-child > br.ProseMirror-trailingBreak:only-child
+  ) {
+  display: grid;
+}
+.ProseMirror.page-text[data-placeholder]:not(.inline):has(
+    > p:only-child > br.ProseMirror-trailingBreak:only-child
+  )::before {
+  content: attr(data-placeholder);
+  grid-area: 1 / 1;
+  white-space: pre-line;
+  color: var(--color-neutral-500);
+  pointer-events: none;
+}
+.ProseMirror.page-text[data-placeholder]:not(.inline)
+  > p:only-child:has(> br.ProseMirror-trailingBreak:only-child) {
+  grid-area: 1 / 1;
+}
+/* A line that a letter can do without. Its placeholder shows while the person
+   is at that part of the letter. */
+[data-letter-optional] .page-text-empty {
+  opacity: 0;
+}
+[data-letter-block]:is(:hover, :focus-within)
+  [data-letter-optional]
+  .page-text-empty {
+  opacity: 1;
+}
+@media (hover: none) {
+  [data-letter-optional] .page-text-empty {
+    opacity: 1;
+  }
+}
+/* A part of the letter template that the person still has to fill in. It is a
+   background only, so the lines break as they print. */
+.letter-placeholder {
+  border-radius: 3px;
+  background-color: color-mix(in oklch, var(--primary) 16%, transparent);
+  box-decoration-break: clone;
+}
 .page-text a {
   text-decoration-line: underline;
 }
 [data-link-color] .page-text a {
   color: var(--resume-link-color);
 }
-/* The page prints a list item with several paragraphs, or a list in it, as one run. */
-.page-text li > p:not(:only-child),
-.page-text li :is(ul, ol, li) {
-  display: inline;
-  padding: 0;
+/* As `RichItem` prints it: the parts of an item stand apart like items, and a
+   list has no more indent from the fourth level on. */
+.page-text li > :not(:last-child) {
+  margin-bottom: 0.25rem;
+}
+.page-text li li li > :is(ul, ol) {
+  padding-left: 0;
 }
 /* A value on the page that opens a popover. It shows that by its color only, so
    no text moves. */
@@ -492,13 +543,30 @@
   }
 }
 
-/* A toggle eases the width. A drag follows the pointer with no delay. */
-[data-sidebar-panel][data-animate] {
-  transition: flex-grow 200ms ease-linear;
+/* A section row is held or dragged (`holdGrabCursor`). The pointer can be over
+   anything then, so the cursor covers the whole page. */
+:root[data-grabbing],
+:root[data-grabbing] *,
+:root[data-grabbing] *::before,
+:root[data-grabbing] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: must win over the cursor of each element under the pointer. */
+  cursor: grabbing !important;
+}
+
+/* A toggle eases the width. A drag follows the pointer with no delay. The page
+   beside it eases too: the two share the width by their flex-grow, so the
+   sidebar jumps at the start if only its own value eases. */
+[data-sidebar-panel][data-animate],
+[data-sidebar-panel][data-animate] ~ [data-panel] {
+  transition: flex-grow 200ms linear;
 }
 
 :root[data-motion="reduce"] [data-sidebar-panel],
-[data-group]:has([data-separator="active"]) [data-sidebar-panel] {
+:root[data-motion="reduce"] [data-sidebar-panel] ~ [data-panel],
+[data-group]:has([data-separator="active"]) [data-sidebar-panel],
+[data-group]:has([data-separator="active"])
+  [data-sidebar-panel]
+  ~ [data-panel] {
   transition: none;
 }
 
@@ -541,11 +609,13 @@ html:not([data-developer-mode]) [data-static-shell] [data-editor-mode-switch] {
   display: none;
 }
 
-/* /workspace and /workspace/<id> are one file with a static shell for each route.
-   The head script names the route on <html>, and the other shell stays out.
-   With no script, the library shows. */
-html[data-workspace="editor"] [data-workspace-view="library"],
-html:not([data-workspace="editor"]) [data-workspace-view="editor"] {
+/* /workspace, /workspace/<id>, and the cover letters under it are one file with
+   a static shell for each route. The head script names the route on <html>, and
+   the other shells stay out. With no script, the library shows. */
+html:is([data-workspace="editor"], [data-workspace="letter"])
+[data-workspace-view="library"],
+html:not([data-workspace="editor"]) [data-workspace-view="editor"],
+html:not([data-workspace="letter"]) [data-workspace-view="letter"] {
   display: none;
 }
 

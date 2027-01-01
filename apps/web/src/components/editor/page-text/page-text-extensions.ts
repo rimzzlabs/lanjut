@@ -1,11 +1,6 @@
 import { PROSE_FEATURES } from "@lanjut/resume/schema-registry";
 import { A, D, O, pipe } from "@mobily/ts-belt";
-import {
-  type AnyExtension,
-  Extension,
-  type Extensions,
-  mergeAttributes,
-} from "@tiptap/core";
+import { type AnyExtension, Extension, type Extensions } from "@tiptap/core";
 import Bold from "@tiptap/extension-bold";
 import BulletList from "@tiptap/extension-bullet-list";
 import Document from "@tiptap/extension-document";
@@ -66,23 +61,11 @@ const PAGE_EXTENSIONS: Readonly<Record<string, AnyExtension>> = {
   bulletList: BulletList.configure({
     HTMLAttributes: { class: "space-y-1 pl-5 list-disc" },
   }),
-  // The page counts every list from 1, so a list that starts at another
-  // number shows as it prints.
-  orderedList: OrderedList.extend({
-    renderHTML(context) {
-      const attributes = D.deleteKeys(context.HTMLAttributes, [
-        "start",
-        "type",
-      ]);
-      return [
-        "ol",
-        mergeAttributes(this.options.HTMLAttributes, attributes),
-        0,
-      ];
-    },
-  }).configure({ HTMLAttributes: { class: "space-y-1 pl-5 list-decimal" } }),
-  // Without the Tab keys of the side panel: Tab goes to the next text, and the
-  // page prints no list inside a list.
+  orderedList: OrderedList.configure({
+    HTMLAttributes: { class: "space-y-1 pl-5 list-decimal" },
+  }),
+  // Without the Tab keys of the side panel. On the page, Tab goes to the next
+  // text when the item cannot move, so `PageTextEditor` holds both.
   listItem: ListItem.extend({
     addKeyboardShortcuts() {
       return { Enter: () => this.editor.commands.splitListItem(this.name) };
@@ -93,9 +76,11 @@ const PAGE_EXTENSIONS: Readonly<Record<string, AnyExtension>> = {
 /**
  * The formatting of the side panel, drawn as the page prints it. It has no
  * history of its own: undo steps through the résumé, like the floating buttons.
+ * `extra` is what one kind of document adds.
  */
-export function buildPageTextExtensions(): Extensions {
+export function buildPageTextExtensions(extra: Extensions = []): Extensions {
   return [
+    ...extra,
     UnprintedSpaces,
     CaretInEmptyText,
     ...pipe(

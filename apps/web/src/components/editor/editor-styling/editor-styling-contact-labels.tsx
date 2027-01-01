@@ -7,6 +7,7 @@ import type { Field, Header } from "@lanjut/resume/types";
 import { FieldDescription } from "@lanjut/ui/components/field";
 import { A, D, S } from "@mobily/ts-belt";
 import { useTranslations } from "use-intl";
+import { EmailText } from "@/components/shared/email-text";
 import { useLinkPlatformName } from "@/hooks/use-link-platform-name";
 import { useResumeStore } from "@/lib/store";
 import { EditorStylingContactLabel } from "./editor-styling-contact-label";
@@ -54,7 +55,11 @@ function EditorStylingContactLabelList(props: { header: Header }) {
   const rows = useLabelRows(props.header);
 
   if (A.isEmpty(rows)) {
-    return <FieldDescription>{t("contactLabelsEmpty")}</FieldDescription>;
+    return (
+      <FieldDescription>
+        <EmailText text={t("contactLabelsEmpty")} />
+      </FieldDescription>
+    );
   }
 
   const shown = usableContactLabels(labels, props.header);

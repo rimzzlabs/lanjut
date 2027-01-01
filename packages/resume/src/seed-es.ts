@@ -10,7 +10,7 @@ import { CURRENT_SCHEMA_VERSION } from "./types";
 export const SEED_RESUME_ES: Resume = {
   id: "seed",
   schemaVersion: CURRENT_SCHEMA_VERSION,
-  title: "Untitled resume",
+  title: "Untitled résumé",
   templateId: "awal",
   language: "es",
   showIcons: true,

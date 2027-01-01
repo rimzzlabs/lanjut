@@ -12,13 +12,12 @@ import {
   pageLinkAddress,
   pageTextAddress,
   pageTextId,
-  pageTextName,
-  pageTextSubject,
   readPageLine,
   readPageText,
   SUMMARY_BLOCK_ID,
   withPageText,
 } from "@/lib/page-text";
+import { pageTextName, pageTextSubject } from "@/lib/page-text-names";
 import {
   isPrintedEmpty,
   isTextEmpty,
@@ -220,6 +219,27 @@ describe("printedText", () => {
     );
   });
 
+  it("drops the empty lines at each level, and keeps the item of a sub-list", () => {
+    const sub = { type: "bulletList", content: [item(), item("a")] };
+    const lone = { type: "listItem", content: [paragraph(), sub] };
+    const full = {
+      type: "listItem",
+      content: [paragraph("One"), paragraph(), sub],
+    };
+    const printed = { type: "bulletList", content: [item("a")] };
+    expect(
+      printedText(doc({ type: "orderedList", content: [lone, full] })),
+    ).toEqual(
+      doc({
+        type: "orderedList",
+        content: [
+          { type: "listItem", content: [{ type: "paragraph" }, printed] },
+          { type: "listItem", content: [paragraph("One"), printed] },
+        ],
+      }),
+    );
+  });
+
   it("keeps one empty line for an empty text", () => {
     expect(printedText(doc()).content).toHaveLength(1);
     expect(isTextEmpty(printedText(doc(paragraph())))).toBe(true);
@@ -246,6 +266,15 @@ describe("withHeldLines", () => {
     expect(next.content?.[0]).toEqual(paragraph("One"));
     expect(next.content?.[1]).toEqual(paragraph("\u200b"));
     expect(next.content?.[2]?.content?.[1]).toEqual(item("\u200b"));
+  });
+
+  it("gives an empty sub-point a height", () => {
+    const sub = { type: "bulletList", content: [item()] };
+    const outer = { type: "listItem", content: [paragraph("One"), sub] };
+    const next = held(doc({ type: "bulletList", content: [outer] }));
+    expect(next.content?.[0]?.content?.[0]?.content?.[1]?.content).toEqual([
+      item("\u200b"),
+    ]);
   });
 
   it("keeps the place of a text that became empty", () => {

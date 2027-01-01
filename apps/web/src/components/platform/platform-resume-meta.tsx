@@ -10,32 +10,44 @@ import { useFormatter, useTranslations } from "use-intl";
 
 interface PlatformResumeMetaProps {
   resume: ResumeIndexEntry;
-  document: Resume | null;
+  document: Pick<Resume, "templateId"> | null;
+  /** How many cover letters it has. None is not worth a word. */
+  letters?: number;
   className?: string;
 }
 
-/** The template name, once the document loads, and when it was last edited. */
+/**
+ * The template name, once the document loads, the letters, and the last edit.
+ * It wraps like text, because a narrow card has no room for all three on one
+ * line. The no-break space keeps each dot at the end of a line, and the edit
+ * moves to the next line as one block.
+ */
 export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
   const t = useTranslations("platform.grid");
   const formatter = useFormatter();
+  const letters = props.letters ?? 0;
   const updatedAt = new Date(props.resume.updatedAt);
 
   return (
     <p
       className={cn(
-        "flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground",
+        "min-w-0 text-xs wrap-break-word text-muted-foreground",
         props.className,
       )}
     >
       {props.document && (
         <>
-          <span className="truncate">
-            {templateNameOf(props.document.templateId)}
-          </span>
-          <span aria-hidden>·</span>
+          {templateNameOf(props.document.templateId)}
+          <MetaDot />
         </>
       )}
-      <span className="shrink-0">
+      {letters > 0 && (
+        <>
+          {t("letters", { count: letters })}
+          <MetaDot />
+        </>
+      )}
+      <span className="inline-block">
         {t("edited")}{" "}
         <Tooltip>
           <TooltipTrigger render={<time dateTime={props.resume.updatedAt} />}>
@@ -54,4 +66,8 @@ export function PlatformResumeMeta(props: PlatformResumeMetaProps) {
       </span>
     </p>
   );
+}
+
+function MetaDot() {
+  return <span aria-hidden>{"\u00a0· "}</span>;
 }

@@ -7,14 +7,14 @@ import {
 } from "@lanjut/ui/components/tooltip";
 import { ArrowUUpLeftIcon, ArrowUUpRightIcon } from "@phosphor-icons/react";
 import { useTranslations } from "use-intl";
+import { useOpenState } from "@/hooks/use-open-document";
 import { shortcutKeys } from "@/lib/shortcut-keys";
-import { useResumeStore } from "@/lib/store";
 
 export function EditorUndoRedo() {
-  const canUndo = useResumeStore((state) => state.canUndo);
-  const canRedo = useResumeStore((state) => state.canRedo);
-  const undo = useResumeStore((state) => state.undo);
-  const redo = useResumeStore((state) => state.redo);
+  const canUndo = useOpenState((state) => state.canUndo);
+  const canRedo = useOpenState((state) => state.canRedo);
+  const undo = useOpenState((state) => state.undo);
+  const redo = useOpenState((state) => state.redo);
   const t = useTranslations("editor.chrome");
 
   return (

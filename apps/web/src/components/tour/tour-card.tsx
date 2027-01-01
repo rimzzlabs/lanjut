@@ -1,7 +1,9 @@
 import { Button } from "@lanjut/ui/components/button";
+import { motion } from "motion/react";
 import type { CardComponentProps } from "nextstepjs";
 import { useEffect, useId, useRef } from "react";
 import { useTranslations } from "use-intl";
+import { useTourCardShift } from "@/hooks/use-tour-card-shift";
 
 /**
  * One step of a tour, as a small dialog. The page under it is inert while the
@@ -12,6 +14,8 @@ export function TourCard(props: CardComponentProps) {
   const t = useTranslations("tour.controls");
   const titleId = useId();
   const contentId = useId();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const shift = useTourCardShift(cardRef);
   const primaryRef = useRef<HTMLButtonElement>(null);
   const isLastStep = props.currentStep === props.totalSteps - 1;
 
@@ -21,11 +25,13 @@ export function TourCard(props: CardComponentProps) {
   }, [props.currentStep]);
 
   return (
-    <div
+    <motion.div
+      ref={cardRef}
       role="dialog"
       aria-labelledby={titleId}
       aria-describedby={contentId}
-      className="w-80 rounded-2xl border bg-popover p-4 text-popover-foreground shadow-lg"
+      style={{ x: shift.x, y: shift.y }}
+      className="w-84 max-w-[calc(100vw-1rem)] rounded-2xl border bg-popover p-4 text-popover-foreground shadow-lg"
     >
       <h2 id={titleId} className="text-sm font-semibold tracking-tight">
         {props.step.title}
@@ -35,8 +41,8 @@ export function TourCard(props: CardComponentProps) {
       </div>
 
       {props.step.showControls && (
-        <div className="flex items-center gap-2 pt-4">
-          <span className="text-xs tabular-nums text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 pt-4">
+          <span className="text-xs whitespace-nowrap tabular-nums text-muted-foreground">
             {props.currentStep + 1} / {props.totalSteps}
           </span>
 
@@ -58,7 +64,12 @@ export function TourCard(props: CardComponentProps) {
         </div>
       )}
 
-      <span className="text-popover">{props.arrow}</span>
-    </div>
+      <motion.span
+        className="text-popover"
+        style={{ opacity: shift.arrowOpacity }}
+      >
+        {props.arrow}
+      </motion.span>
+    </motion.div>
   );
 }

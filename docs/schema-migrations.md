@@ -1,15 +1,18 @@
 # Schema versioning and migrations
 
-How résumé documents survive schema changes without losing user data. This is
+This page is for developers who change the shape of a saved document or the database.
+
+How résumés and cover letters survive schema changes without losing user data. This is
 the canonical reference for the two version numbers, the migration ladder, the
 pre-migration backup store, and what the UI does when a document can't be read.
 
 ## Two versions, two jobs
 
-| Version                                                                    | Lives in                | Governs                        | Bump when                           |
-| -------------------------------------------------------------------------- | ----------------------- | ------------------------------ | ----------------------------------- |
-| `DB_VERSION` (`packages/resume/src/db/schema.ts`)                          | The IndexedDB database  | Object stores and indexes only | Adding or changing a store or index |
-| `schemaVersion` (`packages/resume/src/types.ts`, `CURRENT_SCHEMA_VERSION`) | Each persisted document | The field shape of a résumé    | Any persisted field-shape change    |
+| Version                                                                    | Lives in                | Governs                        | Bump when                                    |
+| -------------------------------------------------------------------------- | ----------------------- | ------------------------------ | -------------------------------------------- |
+| `DB_VERSION` (`packages/resume/src/db/schema.ts`)                          | The IndexedDB database  | Object stores and indexes only | Adding or changing a store or index          |
+| `schemaVersion` (`packages/resume/src/types.ts`, `CURRENT_SCHEMA_VERSION`) | Each persisted document | The field shape of a résumé    | Any persisted field-shape change             |
+| `schemaVersion` of a letter (`packages/resume/src/letter/letter.ts`)       | Each cover letter       | The field shape of a letter    | Any persisted field-shape change of a letter |
 
 Never bump `DB_VERSION` for a field-shape change, and never reshape documents
 inside idb's `upgrade` callback. Version 4 adds the `profiles` store, which holds
@@ -17,7 +20,13 @@ the pre-fill profiles. A profile's `header` has the résumé header's shape and 
 not versioned, so a step that changes `HEADER_SCHEMA` must also carry the saved
 profiles across. Version 5 adds the `applications` store for the job
 tracker, with a `by-profileId` index. An application has no schema version
-either. The `upgrade` callback only creates stores
+either. Version 6 adds the `letters` store for cover letters. It has
+no index. A letter has its own `schemaVersion` and its own ladder
+(`packages/resume/src/letter/letter-migrations.ts`), so a change to the résumé
+shape never changes a letter by itself. A letter stores no header and no look: it takes
+them from its résumé when it shows, so a change to them needs no rung in the letter ladder.
+A letter with no `body` shows the template text of Lanjut, so a new wording needs no rung either.
+A delete of a résumé deletes its letters in the same transaction. The `upgrade` callback only creates stores
 guarded by `objectStoreNames.contains`, so opening the database can never drop
 existing data.
 

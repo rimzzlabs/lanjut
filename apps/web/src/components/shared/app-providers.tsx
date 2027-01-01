@@ -5,12 +5,12 @@ import { NuqsAdapter } from "nuqs/adapters/react";
 import { type PropsWithChildren, useEffect } from "react";
 import { Router } from "wouter";
 import { publicPath } from "@/lib/seo";
-import { registerResumeFlushListeners } from "@/lib/store";
+import { registerFlushListeners } from "@/lib/store";
 import { AppThemeProvider, CopyProviders, type IslandProps } from "./providers";
 
 /** Context for an application page: the platform, the editor, feedback. */
 export function AppProviders(props: PropsWithChildren<IslandProps>) {
-  useEffect(() => registerResumeFlushListeners(), []);
+  useEffect(() => registerFlushListeners(), []);
 
   return (
     <CopyProviders
