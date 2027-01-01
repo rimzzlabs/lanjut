@@ -223,8 +223,8 @@ fn a_copy_inside_the_app_wins_over_the_html(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_copy_of_a_long_text_takes_its_format_to_other_programs(cx: &mut TestAppContext) {
     const SAMPLE: &str = "<p>Led <strong>two <em>big</em></strong> teams in München 简历 &amp; <a \
-                          href=\"https://a.example/?a=1&amp;b=2\">A</a></p><ul><li>One<ul><li>Two</li>\
-                          </ul></li></ul><ol><li>Three</li><li>Four</li></ol>";
+                          href=\"https://a.example/?a=1&amp;b=2\">A</a></p><ul><li>One<ol><li>Two<ul>\
+                          <li>Deep <em>one</em></li></ul></li></ol></li></ul><ol><li>Three</li><li>Four</li></ol>";
     let sample = RichText::from_html(SAMPLE).unwrap();
     let (field, cx) = field(cx);
     field.update(cx, |field, cx| {
