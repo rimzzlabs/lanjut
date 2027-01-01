@@ -66,6 +66,7 @@ reads the pinned version from `rust-toolchain.toml`. Run these in `apps/desktop`
 | `lanjut.exe --smoke-test --screenshots=<dir> --compare`                  | In a build with `--features screenshots`, which holds `smoke` too: also save each picture where a kept part differs from a new drawing |
 | `bun apps/desktop/scripts/installer.ts`                                  | From the repo root: build the app and `target/installer/Lanjut-<version>-x64-setup.exe`                                                |
 | `scripts/test-installer.ps1`                                             | Test the installer with names and folders of its own, after `installer.ts`                                                             |
+| `bun apps/desktop/scripts/linux-package.ts`                              | From the repo root, on Linux: build the app and its `.deb`. See [LINUX.md](LINUX.md)                                                   |
 
 moon does not run these tasks, and CI does not build this app yet.
 

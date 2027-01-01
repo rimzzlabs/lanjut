@@ -43,6 +43,41 @@ LANJUT_DATA_DIR=/tmp/lanjut-try ./target/debug/lanjut
 then starts one program on five systems with `scripts/linux-start.sh`. It builds on Ubuntu 22.04,
 because a program needs the glibc of its build or a newer one (2.35 today).
 
+## The package
+
+Run this from the root of the repository. It needs Docker, Bun, rustup, and the packages of
+`pnpm install`, for the licenses:
+
+```bash
+bun apps/desktop/scripts/linux-package.ts
+```
+
+It makes `apps/desktop/target/package/lanjut-desktop_<version>_amd64.deb`, for Ubuntu 22.04 and newer and
+for Debian 13. The first build took about 7 minutes with 12 cores. `--no-build` takes the build that is there.
+
+| To      | Run                                                                   |
+| ------- | --------------------------------------------------------------------- |
+| Install | `sudo apt install ./lanjut-desktop_<version>_amd64.deb`               |
+| Start   | Open "Lanjut Desktop" from the list of apps, or run `lanjut-desktop`  |
+| Upgrade | Close the app, then install the `.deb` with the higher version number |
+| Remove  | `sudo apt remove lanjut-desktop`                                      |
+
+- The résumés are in `~/.local/share/Lanjut`. The package has no script, so an upgrade and a removal never
+  touch them. To take a build with the same version number again, use `sudo apt reinstall` with the file.
+- The older Lanjut app has the package `lanjut`, with its own program, entry, icon, and data. Both can be
+  installed at the same time.
+- The name of the desktop entry, the icon, and the app id of the window are all `lanjut-desktop`
+  (`linux::APP_ID`). The desktop finds the name and the icon of a window by it. A test compares them.
+- The build runs in a container of Ubuntu 22.04 (`linux/Dockerfile`), as the person and not as root. The
+  script stops if the program needs a glibc above 2.35, holds the smoke test, or is not stripped.
+- `dpkg-shlibdeps` names the libraries that the program links. `OPENS` in the script names those that it
+  opens when it runs: OpenGL, Vulkan, and Wayland. All the names are the same in Ubuntu 22.04, 24.04, and
+  26.04 and in Debian 13.
+- Nothing is signed or published.
+
+`scripts/test-deb.sh` tests the package in a new container. It installs, starts, upgrades, and removes the
+app, also beside the older one. Its first lines show how to run it.
+
 ## What works
 
 Checked in the containers, in X11, in X11 with OpenGL, and in Wayland (sway):
@@ -66,6 +101,12 @@ On a real Ubuntu 26.04 (GNOME, AMD RX 6600 with the RADV driver), a person saw t
 correctly in Wayland and in X11. In X11 it showed two title bars then. After the app got a frame of its
 own, the person tried the window on the same desktop again and said "good".
 
+The `.deb` was tested in clean containers of Ubuntu 22.04, 24.04, and 26.04 and of Debian 13. It installs
+with apt, starts in X11, in X11 with OpenGL, and in Wayland, upgrades, and leaves no file behind. It also
+installs beside the older Lanjut 0.26.2, in both orders. The one fault is the black window of the table
+above. In GNOME Shell 50, with no monitor, the window belongs to "Lanjut Desktop" in Wayland and in X11,
+also with the older app installed. Nobody installed the package on a real desktop yet.
+
 The frame of the app was tested on the same computer, in Wayland and in X11, in a second GNOME Shell 50
 with no monitor. A script moved the pointer there and took pictures. The person did not go through this
 list one by one:
@@ -80,8 +121,7 @@ list one by one:
 | Saved place         | The size stays the same after many starts. On X11 the position comes back as the desktop wants it, and Wayland gives no position to an app. A window on one half of the screen keeps the place of before              |
 | Sheets and the rest | The create sheet, the feedback sheet, dialogs, menus, the settings, a toast, a tour, and the splash are in the right place. On one half of the screen, only the create sheet and the settings were looked at          |
 
-Copy and paste with format was tested in the same way, with a clipboard of its own. Nobody tried it by
-hand yet:
+Copy and paste with format was tested in the same way, with a clipboard of its own. A person then tried paste, copy, cut, and a picture on the real desktop (Ubuntu 26.04, GNOME), with a browser, and all of it worked. What the test showed:
 
 | Part               | What the test showed                                                                                                                                                                                 |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -105,7 +145,7 @@ Written for Linux, and not tried in a real window: the message when a file dialo
 | UI size                         | Hidden, as on macOS (`scale/native_linux.rs`)                                                                                                                                                |
 | Reduced motion                  | The app does not read the setting of the desktop, so "System" shows every motion                                                                                                             |
 | Older résumés                   | The note about the older Lanjut does not show: `old_lanjut.rs` knows only the folders of Windows and macOS. Lanjut 1.8 had a `.deb`, an `.rpm`, and an AppImage, so a Linux folder can exist |
-| No font on the system           | The app ends with a panic in `gpui_component::init`. A package needs a font as a dependency (seen on Arch without `ttf-dejavu`)                                                              |
+| No font on the system           | The app ends with a panic in `gpui_component::init`. The `.deb` depends on one. The next packages need one too (seen on Arch without `ttf-dejavu`)                                           |
 
 Nobody tested: KDE, fractional scaling, two screens, the file dialogs, an input method, most of the
 keys, Mint, and how fast the app is. The frame has had no test on sway, or with the Ubuntu extensions of
@@ -124,13 +164,11 @@ open (`placement.rs`).
 
 ## Next steps, in this order
 
-These parts are done: the look at the real Ubuntu, one title bar, the drag, the buttons, the shadow, and
-copy and paste with format. `docs/decisions.md` says why the app draws its own frame, and how it gets to
+These parts are done: the look at the real Ubuntu, one title bar, the drag, the buttons, the shadow, copy and paste with format, and the `.deb`. `docs/decisions.md` says why the app draws its own frame, and how it gets to
 the clipboard.
 
 1. The side and the order of the buttons that the desktop wants (`cx.button_layout()`).
-2. Packages, all from one build: `.deb`, then `.rpm`, then AUR. The program and the package are
-   `lanjut-desktop`, because the older app has the package name `lanjut`. People see "Lanjut Desktop".
+2. The next packages: `.rpm`, then AUR. `scripts/linux-package.ts` builds once (`build`) and puts the files of a package in one folder (`stage`). Each format is then one more function beside `deb`.
 
 The parts for Linux are in `crates/app/src/linux.rs`, `linux/`, and `scale/native_linux.rs`. The frame
 is `linux/frame.rs`, and the clipboard is `linux/clipboard.rs` with one file for each system. A shared

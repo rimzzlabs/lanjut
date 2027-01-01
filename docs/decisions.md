@@ -2,6 +2,30 @@
 
 This document lists the decisions about Lanjut that the code cannot explain by itself, for developers. Each entry says what was decided, why, and what was rejected. The newest entry is first.
 
+## 2027-01-02: The desktop app on Linux is the package `lanjut-desktop`, built on Ubuntu 22.04
+
+**Decision.** `apps/desktop/scripts/linux-package.ts` builds the program in a container of Ubuntu 22.04 and makes a `.deb` for amd64. The package, the program, the desktop entry, the icon, and the app id of the window have one name: `lanjut-desktop`. Windows and macOS keep the app id `Lanjut`. The package has no maintainer script.
+
+**Why.**
+
+- The older Lanjut app has the package, the program, and the icon `lanjut`, and the entry `Lanjut.desktop`. GNOME finds the entry of a window by its app id. With the app id `Lanjut`, GNOME gave the new window the name and the icon of the older app.
+- A program needs the glibc of its build or a newer one. Ubuntu 22.04 has the oldest glibc of the systems that we support (2.35).
+- The triggers of dpkg update the list of apps and the icons. Without a script of our own, no upgrade or removal can touch the résumés.
+
+**What follows.**
+
+- The script puts the files in one folder first, and then makes the `.deb` from it. An `.rpm` and an AUR package can take the same folder.
+- The libraries that the program opens when it runs are a list in the script, because no tool finds them. A new one must be added by hand.
+- The package depends on a font, because the app ends with a panic without one.
+- The copyright file holds all the license texts in full. lintian wants a reference for some of them, but the other formats and systems do not have those files.
+
+**Rejected.**
+
+- The name `lanjut` with a higher version: apt would replace the older app, and the new app cannot read its résumés.
+- A build on the computer of the developer: the program then needs the glibc of that computer.
+- `debhelper` or `cargo-deb`: one more tool, for a package with no script and a few files.
+- An AppImage, a Flatpak, or a Snap: not needed for the first package.
+
 ## 2027-01-02: The desktop app reads and writes HTML on the Linux clipboard beside GPUI
 
 **Decision.** GPUI 0.3.0 has only plain text and pictures on the Linux clipboard. The desktop app adds `text/html` by itself, in `linux/clipboard/`:

@@ -192,8 +192,10 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
 
 - The desktop app (Tauri) is retired. Its successor is `apps/desktop`, which is
   not released yet: a person builds its installer with
-  `bun apps/desktop/scripts/installer.ts`, and nothing signs or publishes it. A part of
-  the exe that comes from another project needs its license in
+  `bun apps/desktop/scripts/installer.ts` on Windows, or its `.deb` with
+  `bun apps/desktop/scripts/linux-package.ts` on Linux (`apps/desktop/LINUX.md`),
+  and nothing signs or publishes them. A part of
+  the program that comes from another project needs its license in
   `apps/desktop/scripts/licenses.ts`. Until a release,
   `/download` stays as a `noindex` page that tells desktop users how to move their
   résumés to the web with a profile backup. Installed desktop apps find no
