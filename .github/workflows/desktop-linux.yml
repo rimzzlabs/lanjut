@@ -19,6 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     container: ubuntu:22.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [lint, test, app]
     defaults:
       run:
         shell: bash
@@ -45,23 +49,32 @@ jobs:
           echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
           "$HOME/.cargo/bin/rustup" toolchain install
 
-      - uses: actions/cache@v6
+      - uses: actions/cache/restore@v6
         with:
-          path: |
+          path: &kept |
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             apps/desktop/target
-          key: desktop-linux-${{ hashFiles('apps/desktop/Cargo.lock', 'apps/desktop/rust-toolchain.toml') }}-${{ github.sha }}
-          restore-keys: desktop-linux-${{ hashFiles('apps/desktop/Cargo.lock', 'apps/desktop/rust-toolchain.toml') }}-
+          key: &key desktop-linux-${{ matrix.part }}-${{ hashFiles('apps/desktop/Cargo.lock', 'apps/desktop/rust-toolchain.toml') }}-${{ github.sha }}
+          restore-keys: desktop-linux-${{ matrix.part }}-${{ hashFiles('apps/desktop/Cargo.lock', 'apps/desktop/rust-toolchain.toml') }}-
 
-      - run: cargo fmt --check
+      - if: matrix.part == 'lint'
+        run: cargo fmt --check
 
-      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+      - if: matrix.part == 'lint'
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
-      - run: cargo test --locked --workspace --no-fail-fast
+      # A test closes a folder for writes, and nothing is closed for root.
+      - name: Run the tests as a person
+        if: matrix.part == 'test'
+        run: |
+          useradd --uid 1001 tester
+          chown -R tester "$GITHUB_WORKSPACE" "$HOME"
+          su tester --preserve-environment -c "PATH='$PATH' cargo test --locked --workspace --no-fail-fast"
 
       - name: Build the app and the invented data
+        if: matrix.part == 'app'
         run: |
           cargo build --locked -p lanjut-desktop
           mkdir -p target/start
@@ -71,13 +84,22 @@ jobs:
           objdump -T target/start/lanjut | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -n 1
 
       - uses: actions/upload-artifact@v7
+        if: matrix.part == 'app'
         with:
           name: lanjut-linux
           path: apps/desktop/target/start
           retention-days: 3
 
+      # Also after a failed test, so that the next run is short.
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() }}
+        with:
+          path: *kept
+          key: *key
+
   start:
     needs: build
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
