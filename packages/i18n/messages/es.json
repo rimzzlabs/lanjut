@@ -2253,6 +2253,10 @@
         "title": "Comentarios.",
         "body": "Mientras escribes un título, Lanjut envía esas palabras a GitHub para encontrar incidencias similares. Cuando envías comentarios, lo que escribes se convierte en una incidencia pública en GitHub. Antes de enviarlo, ves los detalles técnicos que lo acompañan, como tu navegador y la página, y puedes omitirlos. El texto de tu CV nunca forma parte de ellos. Una comprobación de Cloudflare (Turnstile) confirma que lo envió una persona. El creador también recibe una copia de la incidencia por correo, a través de Resend, un servicio de envío de correo."
       },
+      "desktopFeedback": {
+        "title": "Comentarios desde la app de escritorio.",
+        "body": "La app de escritorio también envía los comentarios a lanjut.org, pero sin la comprobación de Turnstile. Para limitar los abusos, el servidor convierte tu dirección IP en un código con una clave secreta y cuenta tus informes con ese código. Sin nuestra clave, el código no se puede volver a convertir en tu dirección. El servidor lo borra al cabo de una hora aproximadamente. Durante un día recuerda que el informe llegó, sin tu dirección. Cloudflare puede restaurar datos borrados durante un máximo de 30 días."
+      },
       "contributors": {
         "title": "Colaboradores.",
         "body": "La página de inicio muestra a las personas que construyen Lanjut. Tu navegador carga sus fotos de perfil desde GitHub."

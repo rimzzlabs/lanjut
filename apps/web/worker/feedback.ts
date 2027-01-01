@@ -6,13 +6,12 @@ import {
   type FeedbackPayload,
   feedbackPayloadSchema,
 } from "../src/lib/feedback/feedback-schema";
-import { GITHUB_REPO } from "../src/lib/github-issue";
+import { postGithubIssue } from "./github-issue";
 import type { Env } from "./index";
 import { notifyFeedback } from "./notify";
 
 const TURNSTILE_VERIFY_URL =
   "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-const GITHUB_ISSUES_URL = `https://api.github.com/repos/${GITHUB_REPO}/issues`;
 
 /** A failure the client can act on. The Worker maps it to a JSON response. */
 export class FeedbackError extends Error {
@@ -78,17 +77,7 @@ export async function fileFeedback(
   if (!human) throw new FeedbackError("verification-failed", 403);
 
   const issue = buildFeedbackIssue(payload.report, payload.details);
-  const response = await fetch(GITHUB_ISSUES_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${githubToken}`,
-      Accept: "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-      "User-Agent": "lanjut-feedback",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(issue),
-  });
+  const response = await postGithubIssue(githubToken, issue);
   if (!response.ok) throw new FeedbackError("github-error", 502);
 
   const created = (await response.json()) as { html_url?: string };

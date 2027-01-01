@@ -2253,6 +2253,10 @@
         "title": "Feedback.",
         "body": "Während du einen Titel tippst, sendet Lanjut dessen Wörter an GitHub, um ähnliche Issues zu finden. Wenn du Feedback sendest, wird das, was du schreibst, ein öffentliches Issue auf GitHub. Vor dem Senden siehst du die technischen Details, die mitgehen, etwa deinen Browser und die Seite, und kannst sie weglassen. Der Text deines Lebenslaufs ist nie dabei. Eine Cloudflare-Prüfung (Turnstile) bestätigt, dass ein Mensch es gesendet hat. Der Entwickler erhält außerdem eine Kopie des Issues per E-Mail, über Resend, einen E-Mail-Zustelldienst."
       },
+      "desktopFeedback": {
+        "title": "Feedback aus der Desktop-App.",
+        "body": "Auch die Desktop-App sendet Feedback an lanjut.org, aber ohne Turnstile-Prüfung. Um Missbrauch zu begrenzen, macht der Server aus deiner IP-Adresse mit einem geheimen Schlüssel einen Code und zählt deine Berichte damit. Ohne unseren Schlüssel lässt sich der Code nicht in deine Adresse zurückverwandeln. Der Server löscht ihn nach etwa einer Stunde. Einen Tag lang merkt er sich, dass der Bericht angekommen ist, ohne deine Adresse. Cloudflare kann gelöschte Daten bis zu 30 Tage lang wiederherstellen."
+      },
       "contributors": {
         "title": "Mitwirkende.",
         "body": "Die Startseite zeigt die Menschen, die Lanjut bauen. Dein Browser lädt ihre Profilbilder von GitHub."

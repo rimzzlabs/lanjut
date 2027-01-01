@@ -2253,6 +2253,10 @@
         "title": "Feedback.",
         "body": "While you type a title, Lanjut sends its words to GitHub to find similar issues. When you send feedback, what you write becomes a public issue on GitHub. Before you send it, you see the technical details that go with it, such as your browser and the page, and you can leave them out. Your résumé text is never part of it. A Cloudflare check (Turnstile) confirms that a person sent it. The maker also gets a copy of the issue by email, through Resend, an email delivery service."
       },
+      "desktopFeedback": {
+        "title": "Feedback from the desktop app.",
+        "body": "The desktop app sends feedback to lanjut.org too, but that report has no Turnstile check. To limit abuse, the server turns your IP address into a code with a secret key, and counts your reports by that code. Without our key, the code cannot be turned back into your address. The server deletes it after about one hour. For one day, it remembers that the report came in, without your address. Cloudflare can restore deleted data for up to 30 days."
+      },
       "contributors": {
         "title": "Contributors.",
         "body": "The home page shows the people who build Lanjut. Your browser loads their profile pictures from GitHub."
