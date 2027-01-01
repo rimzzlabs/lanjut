@@ -70,4 +70,16 @@ describe("flowLetter", () => {
       pages: 1,
     });
   });
+
+  it("moves an item with its first sub-point", () => {
+    const item = { ...unit(80, 10), keep: 25 };
+    const flow = flowLetter({ ...PAGE, units: [item, unit(95, 10)] });
+    expect(A.map(flow.pushes, (push) => push.before)).toEqual([40, 0]);
+  });
+
+  it("does not keep a group that is longer than a page", () => {
+    const item = { ...unit(80, 10), keep: 120 };
+    const flow = flowLetter({ ...PAGE, units: [item, unit(95, 105)] });
+    expect(flow.pushes[0]?.before).toBe(0);
+  });
 });

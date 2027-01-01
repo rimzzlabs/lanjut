@@ -48,7 +48,7 @@
     "library": {
       "welcome": {
         "title": "Halo, selamat datang di Lanjut!",
-        "content": "Pembuat CV gratis dan local-first. Semua yang kamu tulis tetap di browser ini; nggak ada yang dikirim ke server."
+        "content": "Pembuat CV gratis dan local-first. CV kamu tetap di browser ini dan nggak pernah dikirim ke server."
       },
       "create": {
         "title": "Buat CV",
@@ -244,6 +244,10 @@
             "description": "Klik teks apa pun milikmu di halaman CV, lalu langsung ketik di situ, di layar lebar: nama, posisi, perusahaan, dan deskripsi. Klik di samping teks langsung menuju teks terdekat. Klik tanggal, tingkat, atau kontak untuk mengubahnya. Pilih teks di deskripsi untuk tebal, miring, daftar, dan tautan. Panel samping ikut berubah, dan urungkan berlaku untuk keduanya."
           },
           {
+            "title": "Subpoin di dalam daftar",
+            "description": "Taruh poin di bawah poin lain. Tekan Tab di dalam daftar untuk membuat subpoin, dan Shift+Tab untuk mengembalikannya. Subpoin dan nomornya kini tampil menjorok di halaman serta di file PDF, Word, dan teks biasa. Daftar bernomor tetap mulai dari nomor yang kamu pakai, dan file Word serta teks biasa kini menampilkan nomor asli."
+          },
+          {
             "title": "Tulis surat lamaran",
             "description": "Tiap CV sekarang punya surat lamarannya sendiri, di editor yang sama. Menu di ujung tab bikin kamu gampang pindah dari satu ke yang lain. Surat selalu memakai kontak, templat, font, dan warna CV-nya, juga setelah kamu mengubahnya. Suratnya langsung berisi teks lengkap dalam bahasa CV kamu, dan bagian yang cuma kamu yang tahu sudah ditandai. Edit di halaman atau di panel samping, dan Lanjut mengingatkan sebelum kamu mengunduh kalau masih ada yang belum diisi. Mau melamar ke tempat lain? Duplikat suratnya untuk perusahaan lain. Unduh suratnya, CV-nya, atau keduanya sebagai PDF, Word, atau teks biasa. Kamu juga bisa mulai dari lowongan di Pelacak lamaran, dan file cadanganmu ikut memuat surat-suratmu."
           },
@@ -257,7 +261,7 @@
           },
           {
             "title": "Perbaikan bug",
-            "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Kalau kamu mengedit CV sebagai teks di Mode developer, kata tebal atau miring tepat sebelum huruf Mandarin sekarang tetap tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya. Kalau perubahan terakhirmu gagal tersimpan, Lanjut sekarang bertanya dulu sebelum kamu pindah halaman dan memberi peringatan sebelum kamu menutup jendela. Di pustaka, CV yang punya surat lamaran sekarang selalu menampilkan nama templatenya. Di editor, semua pengaturan di tab Gaya sekarang tetap muat di panel samping, apa pun bahasanya."
+            "description": "Label tombol dan menu dalam bahasa Prancis sekarang lebih pendek, jadi nggak turun ke baris kedua lagi. Kalau kamu mengedit CV sebagai teks di Mode developer, kata tebal atau miring tepat sebelum huruf Mandarin sekarang tetap tebal atau miring. Pustaka yang kamu simpan dalam tampilan daftar sekarang langsung terbuka sebagai daftar, tanpa muncul sebagai grid dulu. Impor PDF sekarang membaca lebih banyak CV dengan benar: bagian kustom seperti publikasi atau penghargaan tetap punya entrinya, dan tautan, lokasi, serta judul panjang kembali ke tempatnya. Kalau perubahan terakhirmu gagal tersimpan, Lanjut sekarang bertanya dulu sebelum kamu pindah halaman dan memberi peringatan sebelum kamu menutup jendela. Di pustaka, CV yang punya surat lamaran sekarang selalu menampilkan nama templatenya. Di editor, semua pengaturan di tab Gaya sekarang tetap muat di panel samping, apa pun bahasanya. Daftar yang kamu tempel dari Microsoft Word sekarang tetap jadi daftar, tanpa titik atau nomor yang nyasar di teks. Halaman Privasi sekarang menjelaskan bahwa Lanjut mengirim kata-kata di judul masukan ke GitHub saat kamu mengetiknya, untuk mencari issue yang mirip."
           }
         ],
         "1_8_4": [
@@ -1751,7 +1755,7 @@
       "addDate": "Tambah tanggal",
       "addStartDate": "Tambah tanggal mulai",
       "addEndDate": "Tambah tanggal selesai",
-      "moveHint": "Pakai tombol panah untuk berpindah antar teks di bagian ini. Tekan Enter untuk mengedit.",
+      "moveHint": "Pakai tombol panah untuk berpindah antar teks di bagian ini. Tekan Enter untuk mengedit. Di dalam daftar, tekan Tab untuk membuat subpoin dan Shift+Tab untuk naik satu tingkat. Tekan Escape, lalu Tab, untuk keluar dari teks.",
       "fullName": "Nama lengkap"
     },
     "custom": {
@@ -2108,7 +2112,7 @@
       },
       "storage": {
         "question": "CV aku disimpan di mana?",
-        "answer": "CV kamu tersimpan di browser ini, di perangkat ini. Lanjut memakai penyimpanan bawaan browser dan nggak mengirim apa pun ke server. Kalau kamu menghapus data situs atau pindah browser, CV kamu tertinggal, jadi cadangkan profil kamu di halaman Profil. Satu berkas berisi profil beserta semua CV-nya, dan bisa diimpor di perangkat lain."
+        "answer": "CV kamu tersimpan di browser ini, di perangkat ini. Lanjut memakai penyimpanan bawaan browser dan nggak pernah mengirim CV kamu ke server. Kalau kamu menghapus data situs atau pindah browser, CV kamu tertinggal, jadi cadangkan profil kamu di halaman Profil. Satu berkas berisi profil beserta semua CV-nya, dan bisa diimpor di perangkat lain."
       },
       "offline": {
         "question": "Lanjut bisa dipakai offline?",
@@ -2226,7 +2230,7 @@
   },
   "privacy": {
     "metaTitle": "Privasi",
-    "metaDescription": "Apa saja yang disimpan dan dikirim Lanjut. CV kamu tetap di browser dan nggak ada yang diunggah. Tanpa akun, tanpa analitik, tanpa iklan.",
+    "metaDescription": "Apa saja yang disimpan dan dikirim Lanjut. CV kamu tetap di browser dan nggak pernah dikirim ke server. Tanpa akun, tanpa analitik, tanpa iklan.",
     "heading": "Privasi",
     "lead": "Di Lanjut, kamu nggak perlu bikin akun, dan nggak ada analitik atau iklan. CV kamu tetap ada di perangkatmu. Di bawah ini ada daftar semua momen saat Lanjut terhubung ke server, jadi kamu bisa cek sendiri satu per satu.",
     "storedTitle": "Yang tetap ada di perangkatmu",
@@ -2247,7 +2251,7 @@
       },
       "feedback": {
         "title": "Saat kirim masukan.",
-        "body": "Masukan yang kamu kirim akan jadi issue publik di GitHub. Sebelum dikirim, kamu bisa lihat detail teknis yang ikut terkirim, seperti jenis browser dan halamannya, dan kamu bisa memilih untuk nggak menyertakannya. Isi CV kamu nggak pernah ikut terkirim. Pemeriksaan dari Cloudflare (Turnstile) dipakai untuk memastikan pengirimnya manusia, bukan bot. Pembuat Lanjut juga dapat salinan issue itu lewat email, yang dikirim melalui Resend, layanan pengiriman email."
+        "body": "Saat kamu mengetik judul, Lanjut mengirim kata-katanya ke GitHub untuk mencari issue yang mirip. Masukan yang kamu kirim akan jadi issue publik di GitHub. Sebelum dikirim, kamu bisa lihat detail teknis yang ikut terkirim, seperti jenis browser dan halamannya, dan kamu bisa memilih untuk nggak menyertakannya. Isi CV kamu nggak pernah ikut terkirim. Pemeriksaan dari Cloudflare (Turnstile) dipakai untuk memastikan pengirimnya manusia, bukan bot. Pembuat Lanjut juga dapat salinan issue itu lewat email, yang dikirim melalui Resend, layanan pengiriman email."
       },
       "contributors": {
         "title": "Foto kontributor.",

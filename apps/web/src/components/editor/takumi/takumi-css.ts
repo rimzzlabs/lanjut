@@ -63,6 +63,7 @@ const PDF_CSS = `
   --muted-foreground: var(--color-neutral-600);
   font-variant-ligatures: none;
 }
+[data-kept-rows],
 [data-atomic="true"],
 [data-keep="true"] {
   break-inside: avoid;
@@ -97,7 +98,8 @@ const PDF_CSS = `
 [data-resume-flow] ol {
   list-style: none;
 }
-[data-resume-flow] [class*="list-[square]"] ul [data-list-marker] {
+[data-resume-flow] [class*="list-[square]"] ul [data-list-marker],
+[data-resume-flow] [class*="list-[square]"] [data-list-marker="dot"] {
   font-family: "${SQUARE_BULLET_FAMILY}";
   font-weight: 400;
   font-style: normal;

@@ -60,6 +60,11 @@ const HARD_CASE = {
         },
         { title: "Only end", endDate: "2020", description: "1. one\n2. two" },
         {
+          title: "Levels",
+          description:
+            "9. nine\n\n   - not an item\n\n   more\n10. ten\n    - a\n      3. three\n\n    - second list\n-\n  - no text above",
+        },
+        {
           title: "## hashes ##",
           companyContext: "ctx {type=skills}",
           startDate: "2019",

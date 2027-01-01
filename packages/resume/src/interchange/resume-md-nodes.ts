@@ -6,7 +6,7 @@ import {
   type Node as MdNode,
 } from "comark";
 import { safeHref } from "../link";
-import type { InlineRun, RichBlock } from "../rich-content";
+import { type InlineRun, listStart, type RichBlock } from "../rich-content";
 import { richBlocksToInterchangeMarkdown } from "./markdown";
 import { cjkFriendlyEmphasis, type InlineParserHost } from "./resume-md-cjk";
 
@@ -148,7 +148,7 @@ function spaced(node: MdNode): Nodes {
 
 type Items = ReadonlyArray<ReadonlyArray<InlineRun>>;
 
-/** A résumé list is flat, so a nested list gives its items to the outer one. */
+/** Skills and languages are flat, so a list in a list joins the outer one. */
 function itemRuns(item: ElementNode): Items {
   const children = childrenOf(item);
   const own = pipe(
@@ -176,14 +176,39 @@ function paragraphBlocks(nodes: Nodes): ReadonlyArray<RichBlock> {
   return [{ type: "paragraph", runs }];
 }
 
+/** The blocks of an item. Loose text between its blocks is one paragraph. */
+function itemBlocks(item: ElementNode): ReadonlyArray<RichBlock> {
+  const isBlock = (node: MdNode) =>
+    hasTag(node, LIST_TAGS) || hasTag(node, BLOCK_TAGS);
+  const start: ReadonlyArray<Nodes> = [];
+  const groups = A.reduce(childrenOf(item), start, (cut, node) => {
+    const last = O.getWithDefault(A.last(cut), []);
+    if (isBlock(node) || A.isEmpty(last) || A.some(last, isBlock)) {
+      return A.append(cut, [node]);
+    }
+    return A.append(A.initOrEmpty(cut), A.append(last, node));
+  });
+  return A.flatMap(groups, (nodes) =>
+    A.length(nodes) === 1 && A.every(nodes, isBlock)
+      ? A.flatMap(nodes, richBlocks)
+      : paragraphBlocks(nodes),
+  );
+}
+
 /** Any block that is not a list reads as a paragraph: a deep heading, for one. */
 function richBlocks(node: MdNode): ReadonlyArray<RichBlock> {
   if (G.isString(node)) return paragraphBlocks([node]);
   if (!isElement(node)) return [];
   if (!hasTag(node, LIST_TAGS)) return paragraphBlocks(childrenOf(node));
-  const items = listItems(node);
+  const items = pipe(
+    childrenOf(node),
+    A.filter(isElement),
+    A.map(itemBlocks),
+    A.filter(A.isNotEmpty),
+  );
   if (A.isEmpty(items)) return [];
-  return [{ type: "list", ordered: node[0] === "ol", items }];
+  const start = listStart(node[1].start);
+  return [{ type: "list", ordered: node[0] === "ol", start, items }];
 }
 
 export function countBlocks(nodes: Nodes): number {

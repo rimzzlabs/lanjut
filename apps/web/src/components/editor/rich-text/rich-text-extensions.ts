@@ -13,6 +13,7 @@ import Placeholder from "@tiptap/extension-placeholder";
 import Text from "@tiptap/extension-text";
 import Underline from "@tiptap/extension-underline";
 import { UndoRedo } from "@tiptap/extensions";
+import { WordPaste } from "./word-paste";
 
 /**
  * Builds the restricted TipTap schema for a richtext Field. Document/Paragraph/
@@ -55,6 +56,7 @@ export function buildRichTextExtensions(
     Paragraph,
     Text,
     UndoRedo,
+    WordPaste,
     ...pipe(
       optional,
       A.filter(([enabled]) => enabled),

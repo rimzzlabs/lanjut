@@ -5,6 +5,8 @@ export interface LetterUnit {
   /** Its place in the flow when no page ends. */
   top: number;
   height: number;
+  /** The height with the first sub-point, which must not start the next page. */
+  keep?: number;
   lineHeight: number;
 }
 
@@ -84,7 +86,9 @@ export function flowLetter(params: FlowParams): LetterFlow {
     const isPast = y >= end - SLACK;
     const isTall = unit.height > budget + SLACK;
     const hasNoLine = y + unit.lineHeight > end + SLACK;
-    const crosses = y + unit.height > end + SLACK;
+    const kept = Math.max(unit.height, unit.keep ?? 0);
+    const needed = kept > budget ? unit.height : kept;
+    const crosses = y + needed > end + SLACK;
     const moves = isPast || (crosses && (!isTall || hasNoLine));
     const before = moves ? end + jump - y : 0;
     const cuts = isTall

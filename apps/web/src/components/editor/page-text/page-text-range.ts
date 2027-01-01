@@ -6,8 +6,11 @@ import type { PagePoint } from "@/lib/page-text-nearest";
 function printedLines(box: Element): ReadonlyArray<Element> {
   // A plain text is one line itself, inside a heading or a paragraph.
   if (box instanceof HTMLSpanElement) return [box];
-  return A.filter(Array.from(box.querySelectorAll("p, li")), (line) =>
-    S.isNotEmpty(S.trim(line.textContent ?? "")),
+  return A.filter(
+    Array.from(box.querySelectorAll("p, li")),
+    (line) =>
+      line.querySelector("p, li") === null &&
+      S.isNotEmpty(S.trim(line.textContent ?? "")),
   );
 }
 
