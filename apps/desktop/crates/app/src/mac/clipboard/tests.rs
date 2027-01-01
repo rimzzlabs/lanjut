@@ -263,3 +263,49 @@ fn a_copy_of_a_long_text_takes_its_format_to_other_programs(cx: &mut TestAppCont
     assert_eq!(of_others(), sample);
     assert_eq!(written(&field, cx), "");
 }
+
+/// What TextEdit puts there.
+fn copied_as_rtf(rtf: &[u8], words: &str) {
+    get(board(), c"clearContents");
+    assert!(add(board(), RTF, rtf) && add(board(), PLAIN, words.as_bytes()));
+}
+
+#[test]
+fn html_comes_before_rtf_and_rtf_before_the_words() {
+    copied_as_rtf(br"{\rtf1 {\b rtf}}", "words");
+    assert_eq!(read(), "**rtf**");
+    assert!(add(board(), HTML, b"<i>html</i>"));
+    assert_eq!(read(), "*html*");
+    for broken in [&b"no rtf"[..], br"{\rtf1 {\b cut"] {
+        copied_as_rtf(broken, "words");
+        assert_eq!(clipboard_html(), None);
+    }
+}
+
+#[gpui::test]
+fn cmd_v_brings_the_format_of_an_rtf_into_a_long_text(cx: &mut TestAppContext) {
+    let (field, cx) = field(cx);
+    // Broken RTF leaves the words.
+    cx.write_to_clipboard(gpui::ClipboardItem::new_string("the plain words".into()));
+    copied_as_rtf(include_bytes!("rtf/samples/cut.rtf"), "the plain words");
+    cx.simulate_keystrokes("cmd-v");
+    assert_eq!(written(&field, cx), "the plain words");
+
+    let sample = include_bytes!("rtf/samples/list_goes_on.rtf");
+    copied_as_rtf(sample, "the plain words");
+    cx.simulate_keystrokes("cmd-a cmd-shift-v");
+    assert_eq!(written(&field, cx), "the plain words");
+    // A copy inside the app wins.
+    cx.simulate_keystrokes("cmd-a cmd-b cmd-c");
+    copied_as_rtf(br"{\rtf1 {\i rtf}}", "rtf");
+    cx.simulate_keystrokes("cmd-a cmd-v");
+    assert_eq!(written(&field, cx), "**the plain words**");
+
+    copied_as_rtf(sample, "the plain words");
+    cx.write_to_clipboard(gpui::ClipboardItem::new_string("the plain words".into()));
+    cx.simulate_keystrokes("cmd-a cmd-v");
+    assert_eq!(
+        written(&field, cx),
+        "3. three\n4. four\n\nbetween\n\n5. five"
+    );
+}
