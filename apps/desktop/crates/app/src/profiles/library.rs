@@ -196,6 +196,8 @@ impl LibraryView {
         self.importing = true;
         cx.spawn_in(window, async move |this, cx| {
             let answer = answer.await;
+            #[cfg(target_os = "linux")]
+            crate::linux::tell_if_refused(&answer, cx);
             this.update_in(cx, |this, window, cx| {
                 this.importing = false;
                 if let Ok(Ok(Some(paths))) = answer

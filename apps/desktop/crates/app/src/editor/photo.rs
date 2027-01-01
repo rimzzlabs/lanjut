@@ -92,7 +92,10 @@ impl Editor {
         });
         let id = self.resume().id.clone();
         cx.spawn_in(window, async move |this, cx| {
-            let Ok(Ok(Some(paths))) = answer.await else {
+            let answer = answer.await;
+            #[cfg(target_os = "linux")]
+            crate::linux::tell_if_refused(&answer, cx);
+            let Ok(Ok(Some(paths))) = answer else {
                 return;
             };
             this.update_in(cx, |this, window, cx| {

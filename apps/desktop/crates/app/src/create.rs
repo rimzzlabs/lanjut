@@ -274,7 +274,10 @@ impl CreateSheet {
             prompt: None,
         });
         cx.spawn_in(window, async move |this, cx| {
-            if let Ok(Ok(Some(paths))) = answer.await
+            let answer = answer.await;
+            #[cfg(target_os = "linux")]
+            crate::linux::tell_if_refused(&answer, cx);
+            if let Ok(Ok(Some(paths))) = answer
                 && let Some(path) = paths.first()
             {
                 this.update(cx, |this, cx| this.read(path, cx)).ok();
