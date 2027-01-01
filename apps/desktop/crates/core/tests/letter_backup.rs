@@ -10,7 +10,7 @@ use lanjut_core::backup_write::to_backup;
 use lanjut_core::store::{SaveError, Store};
 use serde_json::{Value, json};
 
-const LATER: &str = "2027-01-01T00:00:00.000Z";
+const LATER: &str = "2999-01-01T00:00:00.000Z";
 
 fn file(version: u64) -> String {
     read(&format!("tests/fixtures/backup-v{version}.json"))

@@ -14,7 +14,7 @@ use gpui::{
     VisualTestContext, px, size,
 };
 use gpui_component::{Root, input::InputState};
-use lanjut_core::model::sample;
+use lanjut_core::model::{Resume, sample};
 use lanjut_core::page_text::Address;
 use lanjut_core::registry::SectionKind;
 use lanjut_core::store::Store;
@@ -27,6 +27,7 @@ use crate::field::Field;
 mod code_keys;
 mod ending;
 mod places;
+mod points;
 
 struct Desk {
     folder: PathBuf,
@@ -50,10 +51,13 @@ fn block(folder: &Path, on: bool) {
 
 /// The app with one résumé in a tab.
 fn desk(cx: &mut TestAppContext) -> (Desk, &mut VisualTestContext) {
+    desk_of(sample("en", "Before"), cx)
+}
+
+fn desk_of(resume: Resume, cx: &mut TestAppContext) -> (Desk, &mut VisualTestContext) {
     let name = format!("lanjut-menu-{}", lanjut_core::model::new_id());
     let folder = std::env::temp_dir().join(name);
     let store = Store::open(&folder).unwrap();
-    let resume = sample("en", "Before");
     store.save_resume(&resume, None).unwrap();
     store
         .save_setting(crate::motion::SETTING, "off".into())

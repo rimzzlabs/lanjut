@@ -1,13 +1,18 @@
-//! One last save when macOS ends the app: Quit in the Dock, a log out, a
-//! restart, or a shutdown. gpui hears of it too late to ask a question.
+//! One last save when the system ends the app: a sign out, a restart, or a
+//! shutdown, Quit in the Dock of macOS, or an installer on Windows that needs
+//! the files. gpui hears of it too late to ask a question.
 
 use std::fs::File;
 
-use gpui::{App, Context, Window};
+use gpui::{AnyWindowHandle, App, Context, Global, WeakEntity, Window};
 
-use super::Open;
 use crate::rescue;
 use crate::workspace::{Sheet, Workspace};
+
+/// The window with the pages, from the end of the start on.
+pub struct Open(pub AnyWindowHandle, pub WeakEntity<Workspace>);
+
+impl Global for Open {}
 
 /// A quit from the menu and a closed window save first and take the window
 /// away, so nothing is left to do here then.
@@ -32,6 +37,12 @@ fn save(cx: &mut App) {
 }
 
 impl Workspace {
+    /// Lets the end of the app find this window.
+    pub fn remember_window(window: &Window, cx: &mut Context<Self>) {
+        let this = cx.weak_entity();
+        cx.set_global(Open(window.window_handle(), this));
+    }
+
     fn save_last(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let editor = self.editor.clone();
         let work = editor.map(|editor| editor.update(cx, |editor, cx| editor.unsaved_work(cx)));

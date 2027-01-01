@@ -15,6 +15,7 @@ mod cover_text;
 mod covers;
 mod edge_keys;
 mod editing;
+mod ending;
 mod first;
 mod folds;
 mod forms;
@@ -109,7 +110,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 46] = [
+const PARTS: [&str; 47] = [
     "pages",
     "editor",
     "profiles",
@@ -156,6 +157,7 @@ const PARTS: [&str; 46] = [
     "asks",
     "asks-more",
     "own-words",
+    "ending",
 ];
 
 fn text(error: impl std::fmt::Display) -> String {
@@ -282,6 +284,7 @@ impl Smoke {
             first::PART => return self.first_start(cx).await,
             cover_locks::SECOND => return self.cover_second(cx).await,
             page_locks::SECOND => return self.page_second(cx).await,
+            ending::SECOND => return self.to_be_ended(cx).await,
             _ => {}
         }
         self.draw("library-empty", cx).await?;
@@ -369,6 +372,7 @@ impl Smoke {
             "asks" => self.whole_asks(cx).await,
             "asks-more" => self.more_asks(cx).await,
             "own-words" => self.own_words(cx).await,
+            "ending" => self.ending(cx).await,
             "code" => {
                 self.open_sample(cx).await?;
                 self.code_mode(cx).await

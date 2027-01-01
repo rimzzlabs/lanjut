@@ -44,6 +44,21 @@ export function renderResumePdf(
   });
 }
 
+/**
+ * takumi-pdf cuts off what goes into a page margin, and a wide list number does.
+ * So the left margin is a padding of the flow.
+ */
+const PAGE_MARGIN = {
+  top: A4.marginPx,
+  right: A4.marginPx,
+  bottom: A4.marginPx,
+  left: 0,
+};
+
+function withLeftMargin(flow: ReactElement): ReactElement {
+  return createElement("div", { style: { paddingLeft: A4.marginPx } }, flow);
+}
+
 interface RenderFlowParams {
   /** The document as React draws it, in one flow. */
   flow: ReactElement;
@@ -56,9 +71,9 @@ interface RenderFlowParams {
 /** Renders one document, a résumé or a cover letter, to A4 pages. */
 export function renderFlow(params: RenderFlowParams): Promise<Uint8Array> {
   const { preview, template, readFile = fetchFontFile } = params;
-  return renderer().render(renderToStaticMarkup(params.flow), {
+  return renderer().render(renderToStaticMarkup(withLeftMargin(params.flow)), {
     size: "a4",
-    margin: A4.marginPx,
+    margin: PAGE_MARGIN,
     css: params.css,
     // takumi-pdf takes a mutable font list.
     fonts: F.toMutable(

@@ -1,9 +1,8 @@
-import { A, S } from "@mobily/ts-belt";
-import { type KeyboardEvent, useRef } from "react";
+import { S } from "@mobily/ts-belt";
+import type { KeyboardEvent } from "react";
+import { useLeaveKey } from "@/hooks/use-leave-key";
 import { editCode } from "./edit-code";
 import { indentEdit, outdentEdit, type TextEdit } from "./indent";
-
-const MODIFIER_KEYS = ["Shift", "Control", "Alt", "Meta"];
 
 function runCommand(insert: string): boolean {
   if (S.isEmpty(insert)) return document.execCommand("delete");
@@ -40,14 +39,12 @@ function changeIndent(field: HTMLTextAreaElement, outdent: boolean) {
  * back to the browser, so the keyboard can always leave the field.
  */
 export function useCodeKeys() {
-  const leaving = useRef(false);
+  const leavesField = useLeaveKey();
 
   return (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    const leaves = leavesField(event.nativeEvent);
     if (event.nativeEvent.isComposing) return;
-    if (A.includes(MODIFIER_KEYS, event.key)) return;
-    const leave = leaving.current;
-    leaving.current = event.key === "Escape";
-    if (event.key !== "Tab" || leave) return;
+    if (event.key !== "Tab" || leaves) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     changeIndent(event.currentTarget, event.shiftKey);

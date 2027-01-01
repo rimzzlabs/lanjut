@@ -65,9 +65,10 @@ fn the_words_about_the_keys_follow_the_language_and_are_never_cut(cx: &mut TestA
             cx.run_until_parked();
             pull(0.0, cx);
             let pane = f32::from(bounds("code-footer", cx).size.width);
-            // Only the words of Chinese are short enough for the narrowest code.
-            assert!(pane < 300.0 && (id == "zh" || !shows(cx)), "{id} {broken}");
-            shows(cx);
+            // The edge stops at 30 percent of what the code and the page share.
+            assert!((316.0..323.0).contains(&pane), "{id} {broken}: {pane}");
+            // Only the words of Chinese fit there, and not beside an error.
+            assert_eq!(shows(cx), id == "zh" && !broken, "{id} {broken}");
             pull(900.0, cx);
             widths.push(keys);
         }

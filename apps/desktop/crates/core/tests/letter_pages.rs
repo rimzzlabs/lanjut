@@ -141,13 +141,7 @@ fn every_line_is_on_the_page_where_the_web_prints_it() {
             let count = if page == end.0 { end.1 } else { own.len() };
             for at in 0..count {
                 let place = format!("{name}, page {page}, {}", web[at].2);
-                // Its number stands further left here, as on the screen of the web.
-                let room = if web[at].2.starts_with("10.") {
-                    9.0
-                } else {
-                    3.1
-                };
-                assert!((own[at].x - web[at].0).abs() < room, "{place}: x");
+                assert!((own[at].x - web[at].0).abs() < 3.1, "{place}: x");
                 let Some(before) = at.checked_sub(1) else {
                     // The PDF of the web puts the rest of the space between two
                     // blocks at the top of the next page. Its screen does not.
@@ -166,8 +160,7 @@ fn every_line_is_on_the_page_where_the_web_prints_it() {
                 // A wide number or bullet has no room beside its list item in it,
                 // and the item takes the height of two lines.
                 let is_wide = look == "loose" || resume.language == "zh";
-                let after_marker = web[before].2.starts_with("10.")
-                    || (web[before].2.starts_with(['1', '2', '•']) && is_wide);
+                let after_marker = web[before].2.starts_with(['1', '2', '•']) && is_wide;
                 assert!(
                     more.abs() < 2.1 || (after_marker && more < 38.0),
                     "{place}: {more}"
@@ -179,7 +172,7 @@ fn every_line_is_on_the_page_where_the_web_prints_it() {
     // The contacts of one header.
     assert_eq!(others, ["template zh segar "]);
     assert_eq!(same + wider + others.len(), 281);
-    assert!(same >= 206, "{same}");
+    assert!(same >= 227, "{same}");
 }
 
 fn part(file: &[u8], name: &str) -> String {

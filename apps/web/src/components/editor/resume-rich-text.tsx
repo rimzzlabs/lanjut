@@ -84,9 +84,29 @@ function RichRuns(props: { runs: ReadonlyArray<InlineRun> }) {
  */
 export const TextListMarkersContext = createContext(false);
 
+/**
+ * The room for a marker before a text. A number ends where a dot ends and grows
+ * to the left, as a browser draws it, so a wide one never breaks or moves the
+ * text. The negative margin sits here because takumi-pdf 0.15 misplaces an
+ * inline box that has one.
+ */
+function MarkerRoom(props: { isNumber: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "w-5 shrink-0 pr-1.5 text-right",
+        props.isNumber && "-ml-12 w-17 whitespace-nowrap",
+      )}
+    >
+      {props.children}
+    </span>
+  );
+}
+
 interface RichListItemProps {
   runs: ReadonlyArray<InlineRun>;
-  marker: string;
+  /** The number of the item. A dot has none. */
+  number?: number;
 }
 
 function RichListItem(props: RichListItemProps) {
@@ -102,11 +122,11 @@ function RichListItem(props: RichListItemProps) {
   // its item's text line.
   return (
     <li className="flex items-baseline">
-      <span className="w-5 shrink-0 pr-1.5 text-right">
+      <MarkerRoom isNumber={props.number !== undefined}>
         <span data-list-marker className="inline-block">
-          {props.marker}
+          {props.number === undefined ? "•" : `${props.number}.`}
         </span>
-      </span>
+      </MarkerRoom>
       <span className="min-w-0 flex-1">
         <RichRuns runs={props.runs} />
       </span>
@@ -203,9 +223,9 @@ function RowLine(props: { row: RichRow }) {
       className="flex items-baseline"
       style={{ paddingLeft: `${indent * 1.25}rem` }}
     >
-      <span className="w-5 shrink-0 pr-1.5 text-right">
+      <MarkerRoom isNumber={row.marker === "number"}>
         <RowMarker row={row} />
-      </span>
+      </MarkerRoom>
       <span className="min-w-0 flex-1">
         <RichRuns runs={row.runs} />
       </span>
@@ -253,7 +273,7 @@ function FlatList(props: { list: RichList }) {
           // biome-ignore lint/suspicious/noArrayIndexKey: see renderer note above
           key={index}
           runs={row.runs}
-          marker={list.ordered ? `${row.number}.` : "•"}
+          number={row.number}
         />
       ))}
     </ListTag>

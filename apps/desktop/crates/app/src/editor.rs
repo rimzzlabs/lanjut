@@ -11,7 +11,6 @@ pub(crate) mod drag;
 mod entries;
 mod grid;
 mod inputs;
-#[cfg(target_os = "macos")]
 mod last_save;
 mod layout;
 mod leftovers;

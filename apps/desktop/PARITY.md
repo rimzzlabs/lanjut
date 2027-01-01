@@ -105,6 +105,7 @@ true: change the row in the commit that changes the behavior.
 | Title and language of an imported résumé                      | same       |                                                                                                                                                                                                                                                                          |
 | Lists follow another window                                   | same       | The app looks at the disk every 200 ms. A rename from a frozen window shows at once in the window that edits, without a question if nothing waits there.                                                                                                                 |
 | Styling: font, spacing, colors, labels, photo                 | same       | A photo of a phone turns as its file says.                                                                                                                                                                                                                               |
+| Emoji in a résumé                                             | different  | On the page they are empty boxes, as in the PDF, because no bundled font has them. The web shows the emoji of the system on the page, and empty boxes in its PDF.                                                                                                        |
 | Styling: the document language beside a long label            | same       | The word stays whole, and the codes get narrower, from 36 to 24 px. The web has this rule since #331.                                                                                                                                                                    |
 
 ## Templates
@@ -170,6 +171,13 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 - What is lost then: the last 1.5 seconds in a profile or in an application, and a text with an error in
   the code mode.
 
+## The end of the Windows session
+
+A browser asks before it closes a page with unsaved work. GPUI hears of a sign out, a restart, or a
+shutdown only when Windows already ends the app, so the desktop app saves one last time and asks nothing.
+It waits 2 seconds at most. Work that cannot be saved then, such as code with an error, is lost, and the
+last good file stays.
+
 ## Cover letters
 
 | Web behavior                                                                         | State     | Note                                                                                                                                                                                                  |
@@ -182,7 +190,7 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 | Section spacing and title size are off on a letter                                   | same      |                                                                                                                                                                                                       |
 | Download of the letter, the résumé, or both, as PDF, .docx, or .txt                  | different | Both ask once for a folder. Two files go there and replace nothing.                                                                                                                                   |
 | The question about placeholders before a download                                    | same      |                                                                                                                                                                                                       |
-| PDF of a letter                                                                      | different | Of 246 letters, 39 break a line later than the PDF of the web, which is one pixel narrower than its own page. One Chinese header in Segar differs too. The text and the number of pages are the same. |
+| PDF of a letter                                                                      | different | Of 281 letters, 53 break a line later than the PDF of the web, which is one pixel narrower than its own page. One Chinese header in Segar differs too. The text and the number of pages are the same. |
 | The letter of a job in the tracker: link, open, write one                            | same      | If the application cannot be saved, the sheet stays open. The web opens the letter.                                                                                                                   |
 | The count of letters in the library                                                  | same      |                                                                                                                                                                                                       |
 | The notice of a résumé that another window edits                                     | same      | It says résumé over a letter too, as on the web.                                                                                                                                                      |
