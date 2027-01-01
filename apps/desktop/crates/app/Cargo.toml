@@ -49,6 +49,8 @@ gpui = { workspace = true, features = ["test-support"] }
 # Without these two, GPUI opens no window on Linux.
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui_platform = { workspace = true, features = ["wayland", "x11"] }
+wayland-client.workspace = true
+x11rb.workspace = true
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }

@@ -3817,8 +3817,10 @@ dependencies = [
  "serde_json",
  "sys-locale",
  "unicode-segmentation",
+ "wayland-client",
  "windows 0.62.2",
  "winresource",
+ "x11rb",
 ]
 
 [[package]]

@@ -9,9 +9,11 @@ use std::rc::Rc;
 use gpui::{App, Hsla, Window};
 use gpui_component::Root;
 
+mod clipboard;
 mod dialogs;
 mod frame;
 
+pub use clipboard::{clipboard_html, clipboard_item, copy, own_copy};
 pub use dialogs::tell_if_refused;
 pub use frame::{around, edges, has_button, least, moves, place_of, pulls, runs};
 
@@ -32,6 +34,7 @@ pub fn install(cx: &mut App) {
     cx.observe_new::<Root>(|_, window, cx| {
         if let Some(window) = window {
             see_pixels(window);
+            clipboard::open(window, cx);
             cx.observe_window_bounds(window, |_, window, cx| {
                 see_pixels(window);
                 frame::undo_growth(window, cx);
@@ -85,11 +88,6 @@ pub fn on_close(
 /// Not read from the desktop yet, so "System" shows every motion.
 pub fn windows_moves() -> bool {
     true
-}
-
-/// GPUI reads and writes plain text and pictures only on Linux.
-pub fn clipboard_html() -> Option<String> {
-    None
 }
 
 /// Linux has no cloak, and `placement::number` gives no number here.

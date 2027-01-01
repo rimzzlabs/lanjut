@@ -62,6 +62,9 @@ fn write(part: &RichText, cx: &App) {
     let doc = part.to_doc(None);
     let text = part.text().to_owned();
     let item = ClipboardItem::new_string_with_metadata(text, doc.to_string());
+    #[cfg(target_os = "linux")]
+    crate::linux::copy(item, &html::of_doc(&doc), cx);
+    #[cfg(not(target_os = "linux"))]
     cx.write_to_clipboard(item);
     // Without the HTML, the plain text is there.
     #[cfg(windows)]
@@ -93,10 +96,15 @@ impl RichField {
 
     /// Pastes with bold, italic, lists, and links, or only the words.
     pub(super) fn paste(&mut self, plain: bool, window: &Window, cx: &mut Context<Self>) {
+        #[cfg(target_os = "linux")]
+        let item = crate::linux::clipboard_item(cx);
+        #[cfg(not(target_os = "linux"))]
         let item = cx.read_from_clipboard();
         let words = item.as_ref().and_then(ClipboardItem::text);
-        let own = item.as_ref().and_then(ClipboardItem::metadata);
-        let own = own.and_then(|doc| serde_json::from_str::<Value>(doc).ok());
+        let own = item.as_ref().and_then(ClipboardItem::metadata).cloned();
+        #[cfg(target_os = "linux")]
+        let own = own.or_else(crate::linux::own_copy);
+        let own = own.and_then(|doc| serde_json::from_str::<Value>(&doc).ok());
         let own = own.filter(|doc| doc["type"] == "doc");
         let formatted = match own {
             _ if plain => None,

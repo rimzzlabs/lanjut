@@ -136,7 +136,14 @@ impl Editor {
 
     fn takes_photo(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let open = self.tab == Tab::Content && self.part == Some(Part::Personal);
-        let image = cx.read_from_clipboard().filter(|_| open).and_then(|item| {
+        if !open {
+            return false;
+        }
+        #[cfg(target_os = "linux")]
+        let item = crate::linux::clipboard_item(cx);
+        #[cfg(not(target_os = "linux"))]
+        let item = cx.read_from_clipboard();
+        let image = item.and_then(|item| {
             item.into_entries().find_map(|entry| match entry {
                 ClipboardEntry::Image(image) => Some(image),
                 _ => None,

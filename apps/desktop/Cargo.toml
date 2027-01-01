@@ -27,6 +27,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 sys-locale = "0.3"
 unicode-linebreak = "0.1"
+wayland-client = { version = "0.31.11", features = ["system"] }
 windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_Graphics_Dwm",
@@ -39,6 +40,7 @@ windows = { version = "0.62", features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
+x11rb = "0.13.1"
 
 [workspace.lints.rust]
 unsafe_code = "deny"
