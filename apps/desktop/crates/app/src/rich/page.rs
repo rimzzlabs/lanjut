@@ -316,6 +316,22 @@ impl RichField {
         true
     }
 
+    /// Tab moves the item in use a level in, and Shift+Tab a level out. Where
+    /// it cannot go there, they go to the next text or back. An item of the
+    /// first level stays in its list.
+    fn step(&mut self, forward: bool, window: &Window, cx: &mut Context<Self>) {
+        let moved = if forward {
+            self.text.sink(&self.selection)
+        } else {
+            self.text.level_at(self.selection.start) > 1 && self.text.lift(&self.selection)
+        };
+        if moved {
+            self.changed(window, cx);
+        } else {
+            cx.emit(RichEvent::Next(forward));
+        }
+    }
+
     /// The link or the word at the caret, for a shortcut that needs a text.
     pub(super) fn open_link(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.selection.is_empty() {
@@ -349,8 +365,8 @@ impl RichField {
             .aria_label(self.label.clone())
             .key_context(FIELD)
             .track_focus(&self.focus)
-            .on_action(cx.listener(|_, _: &Nest, _, cx| cx.emit(RichEvent::Next(true))))
-            .on_action(cx.listener(|_, _: &Unnest, _, cx| cx.emit(RichEvent::Next(false))))
+            .on_action(cx.listener(|this, _: &Nest, window, cx| this.step(true, window, cx)))
+            .on_action(cx.listener(|this, _: &Unnest, window, cx| this.step(false, window, cx)))
             .on_key_down(cx.listener(Self::on_key));
         #[cfg(target_os = "macos")]
         let field = self.hears_menu(field, cx);

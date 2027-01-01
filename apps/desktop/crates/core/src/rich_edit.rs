@@ -81,11 +81,10 @@ impl Line {
 
     /// The number of the first item of a list that starts here.
     pub fn start(&self) -> usize {
+        // A file can hold any number, and the page prints only these.
         let start = self.opens.as_ref().and_then(|list| list["start"].as_u64());
-        // A file can hold any number, and the items count on from it.
-        start.map_or(1, |start| {
-            usize::try_from(start.min(1_000_000)).unwrap_or(1)
-        })
+        let start = start.and_then(|start| usize::try_from(start).ok());
+        start.filter(|start| *start <= 99_999_999).unwrap_or(1)
     }
 }
 
@@ -389,10 +388,9 @@ impl RichText {
     pub fn replace(&mut self, range: Range<usize>, text: &str, style: &Style) {
         let text = text.replace("\r\n", "\n").replace('\r', "\n");
         let (first, last) = (self.line_at(range.start), self.line_at(range.end));
-        let line = Line {
-            opens: None,
-            ..self.row(first).clone()
-        };
+        self.join_lists(first, last);
+        let mut line = self.row(first).clone();
+        line.opens = None;
         let added = std::iter::repeat_n(line, text.matches('\n').count());
         self.rows.splice(first + 1..=last, added);
         self.styles.splice(

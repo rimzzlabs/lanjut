@@ -45,9 +45,12 @@ pub mod registry;
 pub mod resume_md;
 mod resume_md_read;
 pub mod rich;
+mod rich_delete;
 pub mod rich_edit;
 #[cfg(test)]
 mod rich_fuzz;
+#[cfg(test)]
+mod rich_keys;
 mod rich_lists;
 mod rich_paste;
 pub mod rich_rows;

@@ -104,6 +104,7 @@ bun apps/desktop/scripts/generate-parity-fixtures.ts
 bun apps/desktop/scripts/generate-search-fixtures.ts
 bun apps/desktop/scripts/generate-letter-fixtures.ts
 bun apps/desktop/scripts/generate-letter-page-fixtures.ts
+bun apps/desktop/scripts/generate-list-key-fixtures.ts
 bun apps/desktop/scripts/generate-interface.ts
 bun apps/desktop/scripts/generate-moments.ts
 bun apps/desktop/scripts/generate-phone-fixtures.ts

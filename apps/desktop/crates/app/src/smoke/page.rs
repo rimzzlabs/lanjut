@@ -97,7 +97,7 @@ impl Smoke {
         self.act(cx, |editor, _, _| editor.page_field())
     }
 
-    fn page_value(&self, cx: &mut AsyncApp) -> Check<(String, usize)> {
+    pub(super) fn page_value(&self, cx: &mut AsyncApp) -> Check<(String, usize)> {
         let field = self.field(cx)?.ok_or("no text of the page is open")?;
         self.update(cx, |_, _, cx| {
             let field = field.read(cx);
@@ -110,7 +110,7 @@ impl Smoke {
     }
 
     /// The drawn caret must stand where the new page prints its letter.
-    fn caret_fits(&self, address: &Address, cx: &mut AsyncApp) -> Check {
+    pub(super) fn caret_fits(&self, address: &Address, cx: &mut AsyncApp) -> Check {
         let (text, caret) = self.page_value(cx)?;
         let field = self.field(cx)?.ok_or("no text is open")?;
         let drawn = self.update(cx, |_, _, cx| field.read(cx).page_caret())?;

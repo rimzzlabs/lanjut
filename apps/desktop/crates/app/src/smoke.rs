@@ -44,8 +44,10 @@ mod page;
 mod page_contacts;
 mod page_gone;
 mod page_locks;
+mod page_points;
 mod page_rest;
 mod page_values;
+mod points;
 mod profiles;
 mod reach;
 mod report;
@@ -106,7 +108,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 44] = [
+const PARTS: [&str; 45] = [
     "pages",
     "editor",
     "profiles",
@@ -115,6 +117,7 @@ const PARTS: [&str; 44] = [
     "unsaved",
     "writing",
     "answers",
+    "points",
     "similar",
     "reach",
     "report",
@@ -306,6 +309,7 @@ impl Smoke {
             }
             "profiles" => self.people(cx).await,
             "tracker" => self.applications(cx).await,
+            "points" => self.sub_points(cx).await,
             "answers" => self.formatted_answers(cx).await,
             "similar" => self.similar(cx).await,
             "reach" => self.reach(cx).await,
