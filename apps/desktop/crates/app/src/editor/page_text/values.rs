@@ -129,7 +129,7 @@ impl Editor {
         let x = if is_menu { right } else { left };
         let top = page.origin + point(px(x * scale), px(text.spot.y * scale));
         let bottom = top + point(px(0.0), px(text.spot.height * scale));
-        let is_low = window.viewport_size().height - bottom.y < ROOM;
+        let is_low = crate::visible::area(window).bottom() - bottom.y < ROOM;
         let (at, anchor) = match (is_low, is_menu) {
             (true, true) => (top - point(px(0.0), px(4.0)), Anchor::BottomRight),
             (true, false) => (top - point(px(0.0), px(4.0)), Anchor::BottomLeft),
@@ -450,7 +450,7 @@ impl Editor {
     }
 
     /// The list, the form, or the link that is open beside its text.
-    pub(super) fn beside(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    pub(super) fn beside(&self, window: &Window, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let popup = self.value_popup(cx);
         // The pages stay where they are while it is open, and a click there
         // only closes it.
@@ -459,7 +459,7 @@ impl Editor {
         shield
             .into_iter()
             .chain(popup)
-            .chain(self.line_link(cx))
+            .chain(self.line_link(window, cx))
             .collect()
     }
 }

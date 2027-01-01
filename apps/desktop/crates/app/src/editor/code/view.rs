@@ -369,7 +369,7 @@ impl Editor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let room = f32::from(window.viewport_size().width);
+        let room = f32::from(crate::visible::room(window).width);
         let view = shown_view(Developer::of(cx).view, room);
         let body = match view {
             View::Code => self.code_pane(room, window, cx).into_any_element(),

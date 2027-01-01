@@ -250,7 +250,7 @@ impl Render for PasteForm {
             .child(
                 Textarea::new(&self.input)
                     .aria_label(text::PASTE_LABEL)
-                    .h((window.viewport_size().height * 0.5).min(px(384.0)))
+                    .h((crate::visible::room(window).height * 0.5).min(px(384.0)))
                     .rounded(px(ui::RADIUS_MD))
                     .bg(theme::extra(cx).field)
                     // The field adds 10 px of its own at the sides.

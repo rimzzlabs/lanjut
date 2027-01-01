@@ -481,7 +481,7 @@ impl Render for Preview {
         });
         let floating = editor
             .as_ref()
-            .and_then(|editor| editor.update(cx, |editor, cx| editor.page_floating(cx)));
+            .and_then(|editor| editor.update(cx, |editor, cx| editor.page_floating(window, cx)));
         let cursor = editor.as_ref().map(|editor| editor.read(cx).page_cursor());
         let notice = self
             .other_template

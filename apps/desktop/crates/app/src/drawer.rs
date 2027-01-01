@@ -25,7 +25,7 @@ pub const XL: f32 = 1280.0;
 const ABOVE: f32 = STRIP + crate::shell::BAR + 4.0;
 
 pub fn is_below(edge: f32, window: &Window) -> bool {
-    f32::from(window.viewport_size().width) < edge
+    f32::from(crate::visible::room(window).width) < edge
 }
 
 pub type Close = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -190,7 +190,9 @@ pub fn from_below(
     let Drawer {
         close, open, share, ..
     } = drawer;
-    let height = window.viewport_size().height - px(ABOVE);
+    let page = crate::visible::area(window);
+    let height = page.size.height - px(ABOVE);
+    let grip_ends = page.top() + px(ABOVE + GRIP);
     let (beside, escape) = (close.clone(), close.clone());
     let handle = h_flex()
         .flex_none()
@@ -221,7 +223,7 @@ pub fn from_below(
         })
         .on_mouse_down(MouseButton::Left, move |event, _, cx| {
             let y = event.position.y;
-            if y < px(ABOVE + GRIP) {
+            if y < grip_ends {
                 grip.take(y.into(), cx.background_executor().now());
             }
         })

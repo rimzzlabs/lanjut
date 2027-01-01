@@ -247,7 +247,7 @@ impl Ask {
             .child(card)
             .child(div().flex_grow(3.0).flex_basis(px(0.0)));
         let content = Rc::new(RefCell::new(Some(content.into_any_element())));
-        let height = window.viewport_size().height - px(2.0 * EDGE);
+        let height = crate::visible::room(window).height - px(2.0 * EDGE);
         self.dialog
             .w(px(self.width + 2.0 * ROOM))
             .h(height)
@@ -312,7 +312,8 @@ pub fn foot(buttons: impl IntoIterator<Item = AnyElement>, cx: &App) -> Div {
 fn beside(closes: bool) -> impl IntoElement {
     titlebar::moves(div().absolute().inset_0()).when(closes, |this| {
         this.on_mouse_down(MouseButton::Left, |event, window, cx| {
-            if event.position.y >= TITLE_BAR_HEIGHT {
+            let top = crate::visible::area(window).top();
+            if event.position.y >= top + TITLE_BAR_HEIGHT {
                 cx.stop_propagation();
                 window.close_dialog(cx);
             }

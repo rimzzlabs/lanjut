@@ -253,7 +253,7 @@ impl RichField {
                 anchored()
                     .anchor(Anchor::BottomCenter)
                     .position(point(bounds.origin.x + middle, top - px(6.0)))
-                    .snap_to_window_with_margin(px(8.0))
+                    .snap_to_window_with_margin(crate::visible::margin(8.0, window))
                     .child(v_flex().child(bar)),
             )
             .with_priority(1),

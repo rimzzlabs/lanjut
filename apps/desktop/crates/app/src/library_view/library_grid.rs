@@ -47,7 +47,7 @@ impl LibraryView {
     /// How many cards a row of the grid has, and where each row is.
     pub(crate) fn rows_of_grid(&self, found: &[Arc<Resume>], window: &Window) -> (usize, Vec<Row>) {
         let (count, card) = self.card_width();
-        let view = f32::from(window.viewport_size().height);
+        let view = f32::from(crate::visible::room(window).height);
         let top = -f32::from(self.scroll.offset().y);
         let grid = Grid {
             count,
@@ -85,7 +85,7 @@ impl LibraryView {
         };
         let start = self.start_of_cards() + top;
         let end = start + height;
-        let room = f32::from(window.viewport_size().height) - STRIP - BAR;
+        let room = f32::from(crate::visible::room(window).height) - STRIP - BAR;
         let offset = self.scroll.offset();
         let top = -f32::from(offset.y);
         let next = if start - GAP < top {

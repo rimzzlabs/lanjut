@@ -155,16 +155,16 @@ impl Fonts {
 
 /// The three places in the middle of the window.
 fn middle(name: f32, tagline: f32, side: f32, window: &Window) -> [Place; 3] {
-    let room = window.viewport_size();
-    let (wide, high) = (f32::from(room.width), f32::from(room.height));
+    let center = crate::visible::area(window).center();
+    let (x, y) = (f32::from(center.x), f32::from(center.y));
     let whole = MARK + GAP + name.max(tagline);
-    let left = mix((wide - MARK) / 2.0, (wide - whole) / 2.0, side);
+    let left = mix(x - MARK / 2.0, x - whole / 2.0, side);
     let text = left + MARK + GAP;
-    let top = (high - (NAME + TAGLINE) * LINE) / 2.0;
+    let top = y - (NAME + TAGLINE) * LINE / 2.0;
     [
         Place {
             left,
-            top: (high - MARK) / 2.0,
+            top: y - MARK / 2.0,
             size: MARK,
         },
         Place {
@@ -234,11 +234,23 @@ pub fn draw(
         fonts,
         time,
     };
+    // The letters and the light are painted on the window, and the pictures of
+    // the mark lie in the page.
+    let page = crate::visible::area(window).origin;
+    let in_page = Place {
+        left: mark.left - f32::from(page.x),
+        top: mark.top - f32::from(page.y),
+        ..mark
+    };
     let whole = || div().absolute().top_0().left_0().size_full();
     whole()
         .child(glow(mark, time, cx).absolute().size_full())
         .child(texts.draw(tagline, cx).absolute().size_full())
-        .child(whole().opacity(shown[0]).child(pieces(parts, mark, time)))
+        .child(
+            whole()
+                .opacity(shown[0])
+                .child(pieces(parts, in_page, time)),
+        )
 }
 
 /// The tile, and the two shapes that come into it from their corners.

@@ -197,7 +197,7 @@ fn row(
             // Over the list, which cuts off what leaves its edge.
             let menu = anchored()
                 .anchor(Anchor::TopRight)
-                .snap_to_window_with_margin(px(8.0))
+                .snap_to_window_with_margin(crate::visible::margin(8.0, window))
                 .child(motion::pop(menu, shown, Side::Right, cx));
             this.child(
                 div()

@@ -116,7 +116,7 @@ impl CreateSheet {
     }
 
     fn carousel(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Div {
-        let view = 2.0f32.mul_add(-PADDING, f32::from(window.viewport_size().width));
+        let view = 2.0f32.mul_add(-PADDING, f32::from(crate::visible::room(window).width));
         let slide = (view + GAP).mul_add(5.0 / 6.0, -GAP);
         let (at, count) = (self.at(), Template::ALL.len());
         let room = Room { view, slide, count };

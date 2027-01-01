@@ -71,7 +71,7 @@ pub fn bar_padding(window: f32) -> f32 {
 impl Workspace {
     /// The width that the sidebar takes in this frame, also while it folds.
     pub fn sidebar_space(&self, window: &Window) -> f32 {
-        let full = sidebar_width(self.sidebar, window.viewport_size().width.into());
+        let full = sidebar_width(self.sidebar, crate::visible::room(window).width.into());
         (full - RAIL).mul_add(self.unfolded.value(), RAIL).round()
     }
 
@@ -130,7 +130,7 @@ impl Workspace {
     }
 
     pub fn drag_sidebar(&mut self, x: f32, window: &Window, cx: &mut Context<Self>) {
-        let least = narrowest(window.viewport_size().width.into());
+        let least = narrowest(crate::visible::room(window).width.into());
         self.folded = x < least * 0.75;
         if !self.folded {
             self.sidebar = Some(x.max(least));
@@ -417,9 +417,10 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let (view, content) = (cx.entity(), cx.entity());
-        let foot = window.viewport_size().height - px(8.0);
+        let page = crate::visible::area(window);
+        let foot = point(px(self.sidebar_space(window)), page.size.height - px(8.0));
         Popup::new("settings-menu")
-            .at(point(px(self.sidebar_space(window)), foot))
+            .at(page.origin + foot)
             .anchor(Anchor::BottomLeft)
             .button_on(Side::Left)
             .back_to(&self.settings_focus)
@@ -565,7 +566,7 @@ impl Workspace {
             .pt(px(titlebar::STRIP))
             .flex_none()
             .pl(px(free.max(20.0)))
-            .pr(px(bar_padding(window.viewport_size().width.into())))
+            .pr(px(bar_padding(crate::visible::room(window).width.into())))
             .gap(px(10.0))
             .border_b_1()
             .border_color(cx.theme().border)

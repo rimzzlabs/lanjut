@@ -378,7 +378,7 @@ impl Editor {
     }
 
     /// The keys of the open text, and what floats beside it.
-    pub fn page_floating(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub fn page_floating(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         if !self.page.on {
             return None;
         }
@@ -393,7 +393,7 @@ impl Editor {
                 .absolute()
                 .inset_0()
                 .children(field)
-                .children(self.beside(cx))
+                .children(self.beside(window, cx))
                 .into_any_element(),
         )
     }

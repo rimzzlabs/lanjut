@@ -135,7 +135,7 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
-        let full = f32::from(window.viewport_size().width);
+        let full = f32::from(crate::visible::room(window).width);
         let share = |width: f32| f64::from(width / room(full) * 100.0).round();
         let now = if self.folded {
             RAIL
@@ -160,7 +160,7 @@ impl Workspace {
                     return;
                 };
                 cx.stop_propagation();
-                let full = window.viewport_size().width.into();
+                let full = crate::visible::room(window).width.into();
                 if let Some(after) = step.apply(this.folded, this.sidebar, full) {
                     (this.folded, this.sidebar) = after;
                     this.remember_sidebar(window, cx);

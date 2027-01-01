@@ -30,6 +30,7 @@ fn shade(hole: Bounds<Pixels>, radius: f32, color: gpui::Hsla) -> impl IntoEleme
     canvas(
         |_, _, _| (),
         move |whole, (), window, _| {
+            let hole = hole + whole.origin;
             // Two outlines: what is inside both stays clear.
             let mut path = PathBuilder::fill();
             path.move_to(whole.origin);
@@ -70,7 +71,8 @@ fn arrow(look: &LightLook, color: gpui::Hsla) -> impl IntoElement + use<> {
     let (from, (x, y)) = (look.card + look.arrow, look.arrow_to);
     canvas(
         |_, _, _| (),
-        move |_, (), window, _| {
+        move |page, (), window, _| {
+            let from = page.origin + from;
             let at = |ahead: f32, aside: f32| {
                 let off = point(
                     px(x.mul_add(ahead, -y * aside)),
@@ -146,10 +148,11 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
-        let size = window.viewport_size();
+        let page = crate::visible::area(window);
         let goal = self.tours.step().map(|(tour, index, step)| {
             let hole = step.spot.and_then(|spot| Marks::place(spot, cx));
-            let hole = hole.map(|place| place.dilate(px(PADDING)));
+            // The mark counts from the window, and the card from the page.
+            let hole = hole.map(|place| (place - page.origin).dilate(px(PADDING)));
             Goal {
                 tour,
                 index,
@@ -162,7 +165,7 @@ impl Workspace {
             return None;
         }
         let (now, still) = (cx.background_executor().now(), cx.reduce_motion());
-        let look = self.tours.light.step(goal, size, still, now);
+        let look = self.tours.light.step(goal, page.size, still, now);
         if look.moves {
             ask_frame(window);
         }

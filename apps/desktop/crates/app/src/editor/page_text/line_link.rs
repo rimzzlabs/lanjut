@@ -73,7 +73,7 @@ impl Editor {
     }
 
     /// The address behind the open text, under its first letter.
-    pub(super) fn line_link(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(super) fn line_link(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (link, key) = self.entry_behind()?;
         let kind = kind_of(self.resume(), &link)?;
         let label = copy::field(kind, key).0;
@@ -135,7 +135,7 @@ impl Editor {
                 anchored()
                     .anchor(Anchor::TopLeft)
                     .position(area.bottom_left() + point(px(0.0), px(6.0)))
-                    .snap_to_window_with_margin(px(8.0))
+                    .snap_to_window_with_margin(crate::visible::margin(8.0, window))
                     .child(bar),
             )
             .with_priority(1)

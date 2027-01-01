@@ -101,6 +101,7 @@ mod toast;
 mod tours;
 mod tracker;
 mod ui;
+mod visible;
 mod warm;
 mod wheel;
 mod when;

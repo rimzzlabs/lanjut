@@ -163,7 +163,7 @@ impl Workspace {
         Some(if low {
             drawer::from_below(drawer, &focus, slide, window, cx)
         } else {
-            let room = f32::from(window.viewport_size().width);
+            let room = f32::from(crate::visible::room(window).width);
             drawer::from_right(drawer, (WIDTH.min(room * 0.94), STRIP), &focus, cx)
         })
     }

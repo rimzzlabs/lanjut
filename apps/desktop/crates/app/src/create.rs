@@ -365,7 +365,7 @@ impl CreateSheet {
     }
 
     fn header(&self, window: &Window, cx: &mut Context<Self>) -> Div {
-        let room = f32::from(window.viewport_size().width);
+        let room = f32::from(crate::visible::room(window).width);
         let corner = titlebar::corner(window).0;
         h_flex()
             .p(px(16.0))

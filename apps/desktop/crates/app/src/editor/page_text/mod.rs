@@ -129,7 +129,7 @@ impl Editor {
             && self.conflict.is_none()
             && !self.is_frozen()
             && !self.is_coding(cx)
-            && window.viewport_size().width >= WIDE
+            && crate::visible::room(window).width >= WIDE
     }
 
     /// Turns the edits on the page on and off. Call it before a frame.

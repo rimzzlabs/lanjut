@@ -136,7 +136,7 @@ impl Editor {
         let month = month_and_year(&value).0;
         let chosen = MONTHS.iter().position(|name| Some(*name) == month);
         // Near the bottom of the window the menu opens over the button.
-        let room = window.viewport_size().height - window.mouse_position().y;
+        let room = crate::visible::area(window).bottom() - window.mouse_position().y;
         let by_key = window.last_input_was_keyboard();
         Open {
             order: self.form_order(section),

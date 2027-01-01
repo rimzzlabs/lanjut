@@ -60,7 +60,7 @@ impl Workspace {
                 .update(cx, |this, cx| this.close_sheet(window, cx))
                 .ok();
         });
-        let room = f32::from(window.viewport_size().width);
+        let room = f32::from(crate::visible::room(window).width);
         let label = sheet.label().into();
         let is_low = matches!(sheet, Sheet::Profile(_) | Sheet::Preferences);
         let (width, content) = match sheet {

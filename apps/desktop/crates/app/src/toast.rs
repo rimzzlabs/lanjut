@@ -265,10 +265,10 @@ pub fn layer(covered: bool, window: &Window, cx: &mut App) -> AnyElement {
     let kept = kept.before.clone();
     let toaster = toaster(cx);
     let is_empty = toaster.update(cx, |this, _| {
-        let room = window.viewport_size();
-        let left = room.width - px(EDGE + WIDTH);
+        let page = crate::visible::area(window);
+        let left = page.right() - px(EDGE + WIDTH);
         let over = kept.iter().filter(|part| !covered && part.right() > left);
-        let over = over.map(|part| f32::from(room.height - part.top()) + GAP);
+        let over = over.map(|part| f32::from(page.bottom() - part.top()) + GAP);
         this.floor.to(over.fold(EDGE, f32::max).round());
         if this.pile.cards.is_empty() {
             this.floor.finish();
@@ -329,10 +329,10 @@ impl Toaster {
 
     /// The part of the window where the pointer holds the time.
     fn region(&self, window: &Window) -> Bounds<Pixels> {
-        let room = window.viewport_size();
+        let page = crate::visible::area(window);
         let high = px(self.pile.room());
-        let foot = room.height - px(self.floor.target());
-        let left = room.width - px(EDGE + WIDTH);
+        let foot = page.bottom() - px(self.floor.target());
+        let left = page.right() - px(EDGE + WIDTH);
         Bounds::new(point(left, foot - high), size(px(WIDTH), high))
     }
 

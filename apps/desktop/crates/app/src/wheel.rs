@@ -112,7 +112,7 @@ pub fn catcher() -> impl IntoElement {
 
 fn turn(lines: Point<f32>, modifiers: Modifiers, window: &mut Window, cx: &mut App) {
     // "One screen at a time" in Windows comes as a very large number of lines.
-    let most = f32::from(window.viewport_size().height) * 0.85;
+    let most = f32::from(crate::visible::room(window).height) * 0.85;
     let far = |lines: f32| (lines * LINE).clamp(-most, most);
     let (x, y) = (far(lines.x), far(lines.y));
     if cx.reduce_motion() {

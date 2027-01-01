@@ -277,12 +277,13 @@ impl RenderOnce for Popup {
         });
 
         if let Some(at) = self.at {
+            let margin = crate::visible::margin(MARGIN, window);
             let content = content.map(|content| {
                 deferred(
                     anchored()
                         .anchor(self.anchor)
                         .position(at)
-                        .snap_to_window_with_margin(px(MARGIN))
+                        .snap_to_window_with_margin(margin)
                         .child(div().occlude().child(content)),
                 )
                 .with_priority(gpui_base::POPUP_PRIORITY)

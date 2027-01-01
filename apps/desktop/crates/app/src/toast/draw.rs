@@ -134,7 +134,7 @@ impl Toaster {
     /// The ground of a toast in this frame. Like a `scale` of the web, a size
     /// under 1 keeps the middle where it is.
     pub(super) fn place(&self, card: &Card<Note>, window: &Window) -> Bounds<Pixels> {
-        let room = window.viewport_size();
+        let room = crate::visible::room(window);
         let (share, tall) = (card.way.size.value(), card.way.tall.value());
         let (wide, high) = (WIDTH * share, tall * share);
         let x = (WIDTH - wide) / 2.0 + card.way.x.value();

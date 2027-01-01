@@ -57,7 +57,7 @@ impl Editor {
         if Self::is_narrow(window) && !self.of_profile {
             return super::narrow::SHEET;
         }
-        panel_width(self.width, window.viewport_size().width.into())
+        panel_width(self.width, crate::visible::room(window).width.into())
     }
 
     /// Whether a form has room for two fields beside each other.
@@ -72,7 +72,7 @@ impl Editor {
             return cx.notify();
         }
         let before = self.width;
-        let room = f32::from(window.viewport_size().width);
+        let room = f32::from(crate::visible::room(window).width);
         let off = f32::from(event.position.x) - (room - self.panel_width(window));
         let (moves, ends) = (cx.entity(), cx.entity());
         grab::start(
@@ -97,7 +97,7 @@ impl Editor {
     }
 
     fn resize(&mut self, x: f32, window: &Window, cx: &mut Context<Self>) {
-        let room = f32::from(window.viewport_size().width);
+        let room = f32::from(crate::visible::room(window).width);
         self.set_panel_width(room - x, cx);
     }
 

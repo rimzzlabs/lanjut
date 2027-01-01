@@ -328,7 +328,7 @@ impl TemplatesView {
     }
 
     fn gallery(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
-        let columns = if f32::from(window.viewport_size().width) < FOUR_COLUMNS {
+        let columns = if f32::from(crate::visible::room(window).width) < FOUR_COLUMNS {
             3
         } else {
             4

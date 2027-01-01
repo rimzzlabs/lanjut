@@ -341,7 +341,7 @@ impl Workspace {
     pub fn remember_sidebar(&self, window: &mut Window, cx: &mut Context<Self>) {
         self.remember(FOLDED, self.folded.into(), window, cx);
         if self.sidebar.is_some() {
-            let width = sidebar_width(self.sidebar, window.viewport_size().width.into());
+            let width = sidebar_width(self.sidebar, crate::visible::room(window).width.into());
             self.remember(SIDEBAR, f64::from(width.round()).into(), window, cx);
         }
     }
@@ -520,7 +520,7 @@ impl Render for Workspace {
         crate::file_drag::wake(window, cx);
         self.follow_tours(window, cx);
         self.step_sidebar(window, cx);
-        let room = f32::from(window.viewport_size().width) - self.sidebar_space(window) - 1.0;
+        let room = f32::from(crate::visible::room(window).width) - self.sidebar_space(window) - 1.0;
         theme::step(window, cx);
         let pages = self.pages(room, window, cx);
         let language = lanjut_core::words::language();
