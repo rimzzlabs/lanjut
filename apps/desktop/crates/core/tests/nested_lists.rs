@@ -3,11 +3,14 @@
 mod common;
 
 use lanjut_core::code_edit::{CodeFormat, apply_code, code_text};
+use lanjut_core::layout::pages;
 use lanjut_core::markdown::{from_markdown, to_markdown};
 use lanjut_core::model::Resume;
 use lanjut_core::registry::SectionKind;
 use lanjut_core::rich::{DEEPEST_LEVEL, RichBlock, blocks_of, is_empty};
 use lanjut_core::rich_rows::{plain_lines, printed_lists, text_lines};
+use lanjut_core::scene::Mark;
+use lanjut_core::templates::Template;
 use serde_json::{Value, json};
 
 fn p(text: &str) -> Value {
@@ -311,4 +314,28 @@ fn readiness_and_the_empty_check_see_the_sub_points() {
     let lone = |text: Value| doc(vec![ul(vec![li(vec![empty(), ul(vec![li(vec![text])])])])]);
     assert!(!is_empty(&blocks_of(Some(&lone(p("x"))))));
     assert!(is_empty(&blocks_of(Some(&lone(empty())))));
+}
+
+#[test]
+fn a_page_break_keeps_an_item_with_its_first_sub_point() {
+    let items: String = (0..90)
+        .map(|at| format!("- Item {at}\n  - Sub\n  - Last\n"))
+        .collect();
+    for template in Template::ALL {
+        for lines in 0..4 {
+            let filler = "- Filler\n".repeat(lines);
+            let resume = with_summary(from_markdown(&format!("{filler}{items}")));
+            let pages = pages(&resume, template);
+            assert!(pages.len() > 3);
+            // The summary fills the first pages. The second text is after a dot.
+            for page in &pages[1..3] {
+                let mut texts = page.marks.iter().filter_map(|mark| match mark {
+                    Mark::Text { text, .. } => Some(text.as_str()),
+                    _ => None,
+                });
+                let words = texts.nth(1).unwrap();
+                assert_ne!(words, "Sub", "{} with {lines}", template.id());
+            }
+        }
+    }
 }
