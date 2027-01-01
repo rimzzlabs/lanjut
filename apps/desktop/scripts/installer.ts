@@ -4,7 +4,7 @@
  *
  * Run from the root: bun apps/desktop/scripts/installer.ts
  *
- *   --no-build     take the release build that is there
+ *   --no-build     take the build that is there (cargo build --profile ship)
  *   --sign=<tool>  sign the app, the installer, and the uninstaller. The tool is
  *                  a command, with $f for the file and $q for a quote
  */
@@ -15,7 +15,8 @@ import { join, resolve } from "node:path";
 
 const TARGET = resolve("apps/desktop/target");
 const TRIPLE = "x86_64-pc-windows-msvc";
-const EXE = join(TARGET, "release/lanjut.exe");
+const PROFILE = "ship";
+const EXE = join(TARGET, PROFILE, "lanjut.exe");
 const LICENSES = join(TARGET, "licenses/THIRD-PARTY-LICENSES.txt");
 const OUTPUT = join(TARGET, "installer");
 const SCRIPT = resolve("apps/desktop/installer/lanjut.iss");
@@ -51,7 +52,7 @@ const args = process.argv.slice(2);
 const sign = args.find((one) => one.startsWith(SIGN))?.slice(SIGN.length);
 const iscc = compiler();
 if (!args.includes("--no-build")) {
-  run("cargo", ["build", "--release", "--locked"], "apps/desktop");
+  run("cargo", ["build", "--profile", PROFILE, "--locked"], "apps/desktop");
 }
 checkRuntime();
 run("bun", ["apps/desktop/scripts/licenses.ts", LICENSES, TRIPLE]);

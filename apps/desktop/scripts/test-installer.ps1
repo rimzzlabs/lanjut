@@ -4,11 +4,11 @@
 #
 #   powershell -ExecutionPolicy Bypass -File apps\desktop\scripts\test-installer.ps1
 #
-# It needs the release build, the license file, and Inno Setup 7, so run
+# It needs the build of the ship profile, the license file, and Inno Setup 7, so run
 # scripts/installer.ts first.
 
 param(
-    [string]$Exe = (Join-Path $PSScriptRoot "..\target\release\lanjut.exe"),
+    [string]$Exe = (Join-Path $PSScriptRoot "..\target\ship\lanjut.exe"),
     [string]$Licenses = (Join-Path $PSScriptRoot "..\target\licenses\THIRD-PARTY-LICENSES.txt"),
     [string]$Iscc = (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 7\ISCC.exe")
 )

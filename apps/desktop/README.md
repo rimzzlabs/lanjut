@@ -53,6 +53,7 @@ reads the pinned version from `rust-toolchain.toml`. Run these in `apps/desktop`
 | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `cargo run`                                                             | Build and open the app                                                                                         |
 | `cargo build --release`                                                 | Build `target/release/lanjut.exe`                                                                              |
+| `cargo build --profile ship`                                            | Build `target/ship/lanjut.exe`, the smallest one, for people. It takes far longer                              |
 | `cargo test --workspace`                                                | Run the tests                                                                                                  |
 | `cargo clippy --workspace --all-targets -- -D warnings`                 | Lint                                                                                                           |
 | `lanjut.exe --smoke-test`                                               | Check the main flows in hidden windows, then exit                                                              |
@@ -80,6 +81,7 @@ One file installs Lanjut for the person who opens it, with no administrator, in 
   `installer.ts` stops if the exe still needs it. A `RUSTFLAGS` variable replaces that setting.
 - `scripts/licenses.ts` writes `THIRD-PARTY-LICENSES.txt`: the crates, the Rust library, the icons, and
   the data of other projects. It lies beside the exe, with `LICENSE.txt` and `OFL.txt`.
+- `installer.ts` builds the `ship` profile. Its exe is smaller, and a daily build stays fast.
 - Nothing is signed yet, so Windows warns before the installer opens. `--sign=<tool>` signs the app, the
   installer, and the uninstaller with a sign tool of Inno Setup.
 - The tests set `LANJUT_MUTEX` and `LANJUT_DATA_DIR`, so they never meet a real Lanjut.
