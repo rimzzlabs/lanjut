@@ -110,6 +110,7 @@ impl Layout {
         for (range, line) in text.lines() {
             let (kind, level) = (line.kind, line.level);
             let mut number = 0;
+            let open_kind = open.get(level.saturating_sub(1)).map(|list| list.0);
             if line.is_item() {
                 let list = open.get(level.saturating_sub(1)).copied();
                 number = match list {
@@ -122,7 +123,9 @@ impl Layout {
             open.truncate(level);
             y += match rows.last() {
                 Some(row) if level > 0 && row.level == level => {
-                    if line.is_item() {
+                    if line.is_item() && (line.opens.is_some() || open_kind != Some(kind)) {
+                        AROUND_LIST
+                    } else if line.is_item() {
                         BETWEEN_ITEMS
                     } else {
                         px(0.0)

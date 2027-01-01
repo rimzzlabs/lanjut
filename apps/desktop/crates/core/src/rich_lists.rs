@@ -55,13 +55,13 @@ impl RichText {
     }
 
     /// Whether a line belongs to the item above it that is at `level`.
-    fn is_inside(&self, line: usize, level: usize) -> bool {
+    pub(crate) fn is_inside(&self, line: usize, level: usize) -> bool {
         let row = self.rows.get(line);
         row.is_some_and(|row| row.level > level || (row.level == level && !row.is_item()))
     }
 
     /// The item at `level` that holds a line.
-    fn item_of(&self, line: usize, level: usize) -> Option<usize> {
+    pub(crate) fn item_of(&self, line: usize, level: usize) -> Option<usize> {
         let at = (0..=line)
             .rev()
             .find(|at| !self.is_inside(*at, level) || *at == 0)?;
@@ -69,21 +69,26 @@ impl RichText {
         (row.is_item() && row.level == level).then_some(at)
     }
 
-    /// The items of one list that a selection touches.
+    /// The items of one list that a selection touches. In two lists of one
+    /// item, that is the item that holds both.
     fn items(&self, range: &Range<usize>) -> Option<Items> {
-        let (first, last) = (self.line_at(range.start), self.line_at(range.end));
-        let rows = self.rows.iter().take(last + 1).skip(first);
-        let level = rows.map(|row| row.level).min()?;
-        let first = self.item_of(first, level).filter(|_| level > 0)?;
-        let mut last = last;
-        while self.is_inside(last + 1, level) {
-            last += 1;
-        }
-        Some(Items { first, last, level })
+        let (from, to) = (self.line_at(range.start), self.line_at(range.end));
+        let rows = self.rows.iter().take(to + 1).skip(from);
+        let highest = rows.map(|row| row.level).min()?;
+        (1..=highest).rev().find_map(|level| {
+            let first = self.item_of(from, level)?;
+            let mut last = to;
+            while self.is_inside(last + 1, level) {
+                last += 1;
+            }
+            let mut rest = first + 1..=last;
+            let one_list = rest.all(|at| self.is_inside(at, level) || self.goes_on(at, level));
+            one_list.then_some(Items { first, last, level })
+        })
     }
 
     /// The item before one in the same list.
-    fn item_before(&self, line: usize) -> Option<usize> {
+    pub(crate) fn item_before(&self, line: usize) -> Option<usize> {
         let row = self.row(line);
         if row.opens.is_some() {
             return None;
@@ -117,7 +122,14 @@ impl RichText {
         let Some(items) = self.items(range) else {
             return false;
         };
-        let around = items.level - 1;
+        let (level, around) = (items.level, items.level - 1);
+        let after = items.last + 1;
+        // The items that stay keep the first number of their list.
+        let stays = self.goes_on(after, level).then(|| self.row(after).kind);
+        if stays.is_some() {
+            let opens = self.row(self.first_of(items.first)).opens.clone();
+            self.start_as(after, opens);
+        }
         let kind = self
             .item_of(items.first, around)
             .filter(|_| around > 0)
@@ -129,24 +141,82 @@ impl RichText {
             }
             line.level -= 1;
         }
+        // Under the item that went out, they go on with the list that it holds.
+        if stays.is_some() && around > 0 && self.list_above(after, level) == stays {
+            self.set_row(after, Line::new(self.row(after).kind, level));
+        }
+        let next = self.row(after);
+        if around == 0 && stays.is_none() && next.opens.is_none() && next.is_item() {
+            self.part(after);
+        }
+        if around > 0 {
+            self.end_list(after, level, kind);
+        }
         self.settle();
         true
+    }
+
+    /// What came after a list in its item is an item of its own, once an item
+    /// of that list went out.
+    fn end_list(&mut self, mut at: usize, level: usize, kind: Kind) {
+        while self.rows.get(at).is_some_and(|row| row.level >= level) {
+            at += 1;
+        }
+        if let Some(line) = self.rows.get_mut(at)
+            && line.level + 1 == level
+            && !line.is_item()
+        {
+            line.kind = kind;
+        }
+    }
+
+    /// The first item of the list that an item is in.
+    pub(crate) fn first_of(&self, item: usize) -> usize {
+        let mut first = item;
+        while let Some(before) = self.item_before(first) {
+            first = before;
+        }
+        first
     }
 
     /// Ends the line, and gives the place of the caret. An empty line at the
     /// end of an item leaves the list instead.
     pub fn enter(&mut self, range: Range<usize>, style: &Style) -> usize {
         let at = self.line_at(range.start);
+        if !range.is_empty() && range == (0..self.len()) {
+            // The web keeps the sign of the first item over a new text.
+            *self = Self {
+                text: "\n".into(),
+                styles: vec![Style::default()],
+                rows: vec![self.row(0).clone(), Line::new(Kind::Paragraph, 0)],
+            };
+            return 1;
+        }
         let level = self.row(at).level;
         let empty = range.is_empty() && self.line_range(range.start).is_empty();
         if empty && level > 0 && !self.is_inside(at + 1, level) {
             let ends_list = self.rows.get(at + 1).is_none_or(|next| next.level < level);
             let around = self.item_of(at, level - 1).filter(|_| level > 1);
             let kind = around.filter(|_| ends_list).map(|at| self.row(at).kind);
+            if self.goes_on(at + 1, level) {
+                let item = self
+                    .item_of(at, level)
+                    .map_or(at, |item| self.first_of(item));
+                let opens = self.row(item).opens.clone();
+                self.start_as(at + 1, opens);
+            }
+            if let Some(kind) = kind {
+                self.end_list(at + 1, level, kind);
+            }
             self.set_row(at, Line::new(kind.unwrap_or(Kind::Paragraph), level - 1));
             return range.start;
         }
+        let one_line = at == self.line_at(range.end);
         self.replace(range.clone(), "\n", style);
+        if !one_line {
+            self.set_row(at + 1, Line::new(Kind::Paragraph, level));
+            return range.start + 1;
+        }
         // A second paragraph of an item splits the item.
         if level > 0
             && !self.row(at).is_item()
@@ -160,32 +230,6 @@ impl RichText {
         range.start + 1
     }
 
-    /// What Backspace does at the start of a line, before it joins the text
-    /// with the line above. Gives whether it did something.
-    pub fn back(&mut self, offset: usize) -> bool {
-        let at = self.line_at(offset);
-        if self.line_range(offset).start != offset {
-            return false;
-        }
-        let level = self.row(at).level;
-        if self.row(at).is_item() {
-            // One more paragraph of the item above, or out of the list.
-            let level = level - usize::from(self.item_before(at).is_none());
-            self.set_row(at, Line::new(Kind::Paragraph, level));
-            self.settle();
-            return true;
-        }
-        // A paragraph under a list becomes its last item.
-        let above = at
-            .checked_sub(1)
-            .filter(|above| self.row(*above).level > level);
-        let Some(item) = above.and_then(|above| self.item_of(above, level + 1)) else {
-            return false;
-        };
-        self.set_row(at, Line::new(self.row(item).kind, level + 1));
-        true
-    }
-
     /// Whether every line of a selection is in a list of this kind.
     pub fn is_kind(&self, range: &Range<usize>, kind: Kind) -> bool {
         let lines = self.line_at(range.start)..=self.line_at(range.end);
@@ -196,44 +240,64 @@ impl RichText {
     /// Makes a list of the lines. Lines of that list leave it, and a list of
     /// the other kind changes as a whole.
     pub fn toggle_kind(&mut self, range: &Range<usize>, kind: Kind) {
-        if self.is_kind(range, kind) {
-            self.lift(range);
-            return;
-        }
         let (first, last) = (self.line_at(range.start), self.line_at(range.end));
-        if let Some(items) = self.items(range) {
-            let old = self.rows[items.first].kind;
-            let mut from = items.first;
-            while let Some(before) = self.item_before(from) {
-                from = before;
-            }
-            for at in from..self.rows.len() {
-                let Some(line) = self.rows.get_mut(at) else {
-                    break;
-                };
-                let is_item = line.is_item() && line.level == items.level;
-                let ends = line.level < items.level
-                    || (is_item && at > from && (line.kind != old || line.opens.is_some()));
-                if ends {
-                    break;
-                }
-                if is_item {
-                    line.kind = kind;
-                    line.opens = None;
-                }
+        let in_one_block = (first + 1..=last).all(|at| {
+            let row = self.row(at);
+            row.level > 1 || self.is_inside(at, 1) || self.goes_on(at, 1)
+        });
+        let item = self.item_of(first, self.row(first).level);
+        if let Some(item) = item.filter(|_| first == last || in_one_block) {
+            if self.row(item).kind == kind {
+                self.lift(range);
+            } else {
+                self.change_list(self.first_of(item), kind);
             }
             return;
         }
+        // Lists under a paragraph go into its item.
+        let deeper = usize::from(self.row(first).level == 0);
         for line in self.rows_in(first, last) {
-            *line = Line::new(kind, 1);
+            if line.level == 0 || deeper == 0 {
+                *line = Line::new(kind, 1);
+            } else {
+                line.level += deeper;
+            }
         }
-        // It joins the list under it.
-        if let Some(next) = self.rows.get_mut(last + 1)
+        let mut next = last + 1;
+        while deeper > 0
+            && self.rows.get(next).is_some_and(|row| row.level > 0)
+            && self.row(last).level > 1
+        {
+            self.rows_in(next, next)
+                .iter_mut()
+                .for_each(|line| line.level += 1);
+            next += 1;
+        }
+        self.go_on_under(last);
+        self.settle();
+    }
+
+    /// Gives a whole list another kind. Lists of that kind beside it become one
+    /// list with it.
+    pub(crate) fn change_list(&mut self, first: usize, kind: Kind) {
+        let level = self.row(first).level;
+        let mut items = vec![first];
+        let mut at = first + 1;
+        while self.is_inside(at, level) || self.goes_on(at, level) {
+            if !self.is_inside(at, level) {
+                items.push(at);
+            }
+            at += 1;
+        }
+        for item in items {
+            self.set_row(item, Line::new(kind, level));
+        }
+        if let Some(next) = self.rows.get_mut(at)
             && next.kind == kind
+            && next.level == level
         {
             next.opens = None;
         }
-        self.settle();
     }
 }
 
@@ -374,14 +438,14 @@ mod tests {
             paragraph("c"),
         ]);
         let mut rich = RichText::from_doc(Some(&old));
-        assert!(rich.back(4));
+        assert_eq!(rich.back(4), Some(4));
         assert_eq!(shape(&rich), "-1 a|-1 b|-1 c");
-        assert!(rich.back(2));
+        assert_eq!(rich.back(2), Some(2));
         assert_eq!(shape(&rich), "-1 a|.1 b|-1 c");
-        assert!(!rich.back(2));
-        assert!(rich.back(0));
-        assert_eq!(shape(&rich), ".0 a|.0 b|-1 c");
-        assert!(!rich.back(0));
+        assert_eq!(rich.back(2), Some(1));
+        assert_eq!(rich.back(0), Some(0));
+        assert_eq!(shape(&rich), ".0 ab|-1 c");
+        assert_eq!(rich.back(0), None);
     }
 
     #[test]

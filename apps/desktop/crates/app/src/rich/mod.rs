@@ -3,6 +3,7 @@
 
 mod body;
 mod clipboard;
+mod edges;
 mod element;
 mod history;
 mod input;
@@ -77,6 +78,8 @@ pub struct RichField {
     pub(super) underlines: bool,
     /// What the text says is refused, so its edge is red.
     wrong: bool,
+    /// The last key was Escape, so the next Tab leaves the field.
+    leaving: bool,
     /// The press of now had no Shift, so a click takes a whole placeholder.
     takes_whole: bool,
     pub(super) caret_shows: bool,
@@ -117,6 +120,7 @@ impl RichField {
             cx.on_blur(&focus, window, |this, _, cx| {
                 this.blink = None;
                 this.marked = None;
+                this.leaving = false;
                 cx.emit(RichEvent::Left);
                 cx.notify();
             }),
@@ -141,6 +145,7 @@ impl RichField {
             placeholders: false,
             underlines: false,
             wrong: false,
+            leaving: false,
             takes_whole: false,
             caret_shows: true,
             blink: None,
@@ -331,8 +336,11 @@ impl RichField {
     }
 
     /// Puts the items of the selection one list deeper, or one out. Where that
-    /// does nothing, Tab goes on to the next field.
+    /// does nothing, and after Escape, Tab goes on to the next field.
     fn nest(&mut self, deeper: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if std::mem::take(&mut self.leaving) {
+            return cx.propagate();
+        }
         let done = if deeper {
             self.text.sink(&self.selection)
         } else {
@@ -366,8 +374,12 @@ impl RichField {
         let style = self.typing_style();
         let before = self.text.len();
         let text = &self.fitting(&range, text);
-        self.text.replace(range.clone(), text, &style);
-        let end = self.text.len() + range.end - before;
+        let end = if text.is_empty() {
+            self.text.delete(range)
+        } else {
+            self.text.replace(range.clone(), text, &style);
+            self.text.len() + range.end - before
+        };
         self.selection = end..end;
         self.reversed = false;
         self.changed(window, cx);
@@ -455,6 +467,7 @@ impl RichField {
 
     fn on_key(&mut self, event: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let keys = &event.keystroke;
+        self.leaving = keys.key == "escape";
         let Some(press) = press(keys).filter(|_| self.marked.is_none()) else {
             return;
         };
@@ -499,6 +512,9 @@ impl RichField {
             }
             "backspace" if press.whole_line => {
                 self.rule = None;
+                if self.erase_edge(true, window, cx) {
+                    return cx.stop_propagation();
+                }
                 let start = self.line_end(false).min(head);
                 let to = if start == head {
                     self.before(head, false)
@@ -508,13 +524,9 @@ impl RichField {
                 self.erase(to, window, cx);
             }
             "backspace" if self.undo_rule(window, cx) => {}
-            "backspace" => {
-                if self.selection.is_empty() && self.text.back(head) {
-                    self.changed(window, cx);
-                } else {
-                    self.erase(self.before(head, ctrl), window, cx);
-                }
-            }
+            "backspace" if self.erase_edge(true, window, cx) => {}
+            "backspace" => self.erase(self.before(head, ctrl), window, cx),
+            "delete" if self.erase_edge(false, window, cx) => {}
             "delete" => self.erase(self.after(head, ctrl), window, cx),
             "enter" if !ctrl => {
                 let style = self.typing_style();
@@ -590,6 +602,7 @@ impl RichField {
         cx: &mut Context<Self>,
     ) {
         self.focus.focus(window, cx);
+        self.leaving = false;
         self.marked = None;
         self.rule = None;
         self.column = None;
