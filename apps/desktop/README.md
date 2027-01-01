@@ -60,7 +60,6 @@ reads the pinned version from `rust-toolchain.toml`. Run these in `apps/desktop`
 | `lanjut.exe --smoke-test=tongue-tour-de-900x600 --screenshots=<folder>` | Draw each step of the guided tours in the same way                                                             |
 | `lanjut.exe --measure`                                                  | Print the frame times of the main flows                                                                        |
 | `lanjut.exe --smoke-test --screenshots=<dir> --compare`                 | In a build with the `screenshots` feature: also save each picture where a kept part differs from a new drawing |
-| `scripts/install.ps1`                                                   | Install the release build for the current user, unsigned                                                       |
 | `bun apps/desktop/scripts/installer.ts`                                 | From the repo root: build the app and `target/installer/Lanjut-<version>-x64-setup.exe`                        |
 | `scripts/test-installer.ps1`                                            | Test the installer with names and folders of its own, after `installer.ts`                                     |
 
