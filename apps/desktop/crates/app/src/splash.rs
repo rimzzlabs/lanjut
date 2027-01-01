@@ -13,6 +13,7 @@ use gpui::{
 };
 use gpui_component::{ActiveTheme as _, h_flex, v_flex};
 use lanjut_core::store::Store;
+use lanjut_core::store::changes::Changes;
 
 use crate::copy::window as text;
 use crate::motion::{self, BEAT};
@@ -112,7 +113,7 @@ pub fn rise<E: gpui::Styled>(part: E, order: usize, cx: &App) -> E {
 enum Phase {
     /// The files are being read. With a store they are, and the mark still
     /// comes in.
-    Loading(Option<Store>),
+    Loading(Option<(Store, Changes)>),
     Failed(String),
     /// The mark goes to its place over the first page.
     Leaving(Entity<Workspace>),
@@ -187,15 +188,18 @@ impl Splash {
         };
         self.phase = Phase::Loading(None);
         let read = cx.background_executor().spawn(async move {
+            // Before the load, so that no change of another window falls
+            // between the two.
+            let changes = Changes::new(&store);
             // The library asks for them again in a moment, and then says what
             // it could not read.
             store.load().ok();
-            store
+            (store, changes)
         });
         cx.spawn_in(window, async move |this, cx| {
-            let store = read.await;
+            let read = read.await;
             this.update(cx, |this, cx| {
-                this.phase = Phase::Loading(Some(store));
+                this.phase = Phase::Loading(Some(read));
                 cx.notify();
             })
             .ok();
@@ -212,11 +216,13 @@ impl Splash {
     /// Builds the first page. The mark rests now, so nobody sees that this
     /// frame takes longer.
     fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let Phase::Loading(store) = &mut self.phase else {
+        let Phase::Loading(read) = &mut self.phase else {
             return;
         };
-        let Some(store) = store.take() else { return };
-        let workspace = cx.new(|cx| Workspace::new(store, window, cx));
+        let Some((store, changes)) = read.take() else {
+            return;
+        };
+        let workspace = cx.new(|cx| Workspace::with_changes(store, changes, window, cx));
         workspace.update(cx, |workspace, cx| {
             Workspace::watch_windows(window, cx);
             workspace.remember_place(window, cx);
@@ -250,8 +256,8 @@ impl Splash {
             self.come.tick(now)
         };
         match &self.phase {
-            Phase::Loading(store) => {
-                if self.time.is_ready() && store.is_some() {
+            Phase::Loading(read) => {
+                if self.time.is_ready() && read.is_some() {
                     cx.defer_in(window, Self::start);
                 }
             }
