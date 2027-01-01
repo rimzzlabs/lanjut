@@ -1,7 +1,7 @@
 # Lanjut on macOS
 
 This page is for people who build the desktop app on a Mac. The app is made for Windows first, and on
-macOS it is a debug build only.
+macOS nothing is released yet.
 
 ## Build and run
 
@@ -14,6 +14,23 @@ LANJUT_DATA_DIR="$(mktemp -d)" ./target/debug/lanjut
 ```
 
 Without `LANJUT_DATA_DIR`, the data is in `~/Library/Application Support/Lanjut`.
+
+## The package
+
+Run this from the root of the repository on a Mac with Apple silicon. It needs the packages of `pnpm install`, for the licenses:
+
+```bash
+bun apps/desktop/scripts/mac-package.ts
+```
+
+It makes `apps/desktop/target/package/Lanjut-<version>-arm64.dmg`, with Lanjut.app and a link to Applications.
+`--no-build` takes the release build that is there.
+
+- The image has the format ULMO (lzma). Lanjut needs macOS 11 or newer: GPUI compiles its shaders when the app starts, and older versions refuse them.
+- `macos/Info.plist` holds the name and the identifier, `org.lanjut.desktop`. The version comes from `Cargo.toml`, and the icon from `favicon.svg` of the web app.
+- The older Lanjut app (`com.rimzzlabs.lanjut`) has the same file name, `Lanjut.app`, and its own data folder. In Applications, the new app takes its place. Save a profile backup in the older app first.
+- The signature is ad hoc, so macOS refuses the first start of a downloaded copy. The person can allow it in System Settings, Privacy & Security, with "Open Anyway".
+- A release without this question needs a membership of the Apple Developer Program, a "Developer ID Application" certificate, a signature with a time stamp, and a notarization of the image with `xcrun notarytool` and `xcrun stapler`.
 
 ## The window
 
