@@ -30,6 +30,8 @@ export interface Application {
   role: string;
   stage: ApplicationStage;
   resumeId?: string;
+  /** The cover letter for this job. Like `resumeId`, it can point at nothing. */
+  letterId?: string;
   postingUrl?: string;
   /** Where the person checks the status: a careers site or a job board. */
   portalUrl?: string;

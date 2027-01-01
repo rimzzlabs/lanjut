@@ -43,7 +43,7 @@ export function RichTextToolbar(props: RichTextToolbarProps) {
   const has = (feature: RichTextFeature) => A.includes(props.features, feature);
 
   return (
-    <div className="flex items-center gap-0.5 rounded-md border border-input p-0.5">
+    <div className="flex items-center gap-0.5 rounded-md border border-border p-0.5 dark:border-input">
       <Button
         type="button"
         variant="ghost"

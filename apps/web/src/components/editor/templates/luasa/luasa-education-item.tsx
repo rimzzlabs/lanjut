@@ -1,5 +1,7 @@
-import { withLocation } from "../../resume-entry-location";
+import { ResumeDates } from "../../resume-dates";
+import { ResumeField } from "../../resume-field";
 import { ResumeArticle, ResumeHeading } from "../../resume-heading";
+import { ResumeLocation } from "../../resume-location";
 
 import type { EducationItemView } from "../../resume-preview";
 import { ResumeRichText } from "../../resume-rich-text";
@@ -12,14 +14,15 @@ export function LuasaEducationItem(props: EducationItemView) {
           level={3}
           className="resume-body-xs uppercase tracking-wide"
         >
-          {props.degree}
+          <ResumeField part="title">{props.degree}</ResumeField>
         </ResumeHeading>
         <span className="shrink-0 resume-body-xs text-muted-foreground">
-          {props.startDate} – {props.endDate}
+          <ResumeDates startDate={props.startDate} endDate={props.endDate} />
         </span>
       </div>
       <p className="resume-body-xs italic text-muted-foreground">
-        {withLocation(props.institution, props.location)}
+        <ResumeField part="subtitle">{props.institution}</ResumeField>
+        <ResumeLocation subject={props.institution} location={props.location} />
       </p>
       <ResumeRichText blocks={props.details} className="mt-1" />
     </ResumeArticle>

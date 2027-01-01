@@ -5,6 +5,7 @@ import {
   parseInterchangeText,
 } from "@lanjut/resume/interchange/paste";
 import { CodeTextarea } from "@lanjut/ui/components/code-textarea";
+import { DialogPanel } from "@lanjut/ui/components/dialog";
 import { S } from "@mobily/ts-belt";
 import { useDeferredValue, useId, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -71,28 +72,30 @@ export function EditorPasteForm(props: { onDone: () => void }) {
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <CodeTextarea
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-        highlighted={highlighted}
-        placeholder={t("placeholder")}
-        aria-label={t("label")}
-        aria-describedby={statusId}
-        aria-invalid={checked?.ok === false}
-        className={PASTE_BOX_HEIGHT}
-      />
-      <EditorPasteStatus
-        id={statusId}
-        format={detectInterchangeFormat(checkedText)}
-        parsed={checked}
-      />
+    <>
+      <DialogPanel className="flex min-w-0 flex-col gap-3">
+        <CodeTextarea
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          highlighted={highlighted}
+          placeholder={t("placeholder")}
+          aria-label={t("label")}
+          aria-describedby={statusId}
+          aria-invalid={checked?.ok === false}
+          className={PASTE_BOX_HEIGHT}
+        />
+        <EditorPasteStatus
+          id={statusId}
+          format={detectInterchangeFormat(checkedText)}
+          parsed={checked}
+        />
+      </DialogPanel>
       <EditorPasteActions
         isBlank={importer.isBlank}
         ready={checked?.ok === true}
         onReplace={onReplace}
         onCreate={() => void onCreate()}
       />
-    </div>
+    </>
   );
 }

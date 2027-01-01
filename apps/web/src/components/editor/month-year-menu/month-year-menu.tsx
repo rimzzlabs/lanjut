@@ -6,13 +6,7 @@ import {
 } from "@lanjut/ui/components/dropdown-menu";
 import { cn } from "@lanjut/ui/lib/utils";
 import { CaretDownIcon } from "@phosphor-icons/react";
-import { MonthYearMenuColumn } from "./month-year-menu-column";
-import {
-  formatMonthYear,
-  MONTHS,
-  parseMonthYear,
-  YEARS,
-} from "./month-year-menu-data";
+import { MonthYearMenuColumns } from "./month-year-menu-columns";
 
 interface MonthYearMenuProps {
   value: string | undefined;
@@ -23,16 +17,6 @@ interface MonthYearMenuProps {
 }
 
 export function MonthYearMenu(props: MonthYearMenuProps) {
-  const selected = parseMonthYear(props.value);
-
-  const onMonth = (month: string) => {
-    props.onChange(formatMonthYear(month, selected.year));
-  };
-
-  const onYear = (year: string) => {
-    props.onChange(formatMonthYear(selected.month, year));
-  };
-
   return (
     <DropdownMenu
       onOpenChange={(open) => {
@@ -57,20 +41,8 @@ export function MonthYearMenu(props: MonthYearMenuProps) {
       />
       {/* Two fixed-width columns side by side; the popup sizes to their sum
           (w-auto overrides the default anchor-width) so they never overlap. */}
-      <DropdownMenuContent className="flex w-auto overflow-hidden p-0">
-        <MonthYearMenuColumn
-          className="w-36"
-          options={MONTHS}
-          value={selected.month}
-          onSelect={onMonth}
-        />
-        <div className="w-px shrink-0 bg-border" />
-        <MonthYearMenuColumn
-          className="w-24"
-          options={YEARS}
-          value={selected.year}
-          onSelect={onYear}
-        />
+      <DropdownMenuContent className="w-auto overflow-hidden p-0">
+        <MonthYearMenuColumns value={props.value} onChange={props.onChange} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface AnggunSectionHeadingProps {
@@ -11,7 +12,7 @@ export function AnggunSectionHeading(props: AnggunSectionHeadingProps) {
         level={2}
         className="text-center font-serif resume-title-base italic [font-kerning:none]"
       >
-        {props.title}
+        <ResumeField part="heading">{props.title}</ResumeField>
       </ResumeHeading>
       <span className="resume-rule w-8 border-t border-muted-foreground/60" />
     </div>

@@ -2,6 +2,7 @@ import { A, D, O, pipe } from "@mobily/ts-belt";
 import type { Application } from "../application";
 import { headerToInterchange } from "../interchange/codec";
 import { tiptapToMarkdown } from "../interchange/markdown";
+import type { CoverLetter } from "../letter/letter";
 import { isProfileEmpty, type Profile } from "../profile";
 import type { Resume } from "../types";
 import type { ProfileBackup } from "./profile-backup";
@@ -11,6 +12,8 @@ export interface LocalLibrary {
   profiles: ReadonlyArray<Profile>;
   /** Every résumé on the device, from any profile. */
   resumes: ReadonlyArray<Stamp>;
+  /** Every cover letter on the device, from any profile. */
+  letters: ReadonlyArray<Stamp>;
   /** Every job application on the device, from any profile. */
   applications: ReadonlyArray<Stamp>;
 }
@@ -38,6 +41,8 @@ export interface ProfileImportPlan {
   update: ReadonlyArray<Resume>;
   /** Résumés this device already has, as new as the file's or newer. */
   keep: number;
+  /** Letters this device does not have, or whose file copy is newer. */
+  letters: ReadonlyArray<CoverLetter>;
   /** Applications this device does not have, or whose file copy is newer. */
   applications: ReadonlyArray<Application>;
 }
@@ -101,14 +106,15 @@ function mergeByStamp<T extends Stamp>(
 
 /**
  * How a backup merges into this device. Nothing here is ever deleted: a
- * résumé or application the file lacks stays, and where both have one, the
- * newer edit wins.
+ * résumé, letter, or application the file lacks stays, and where both have one,
+ * the newer edit wins.
  */
 export function planProfileImport(
   backup: ProfileBackup,
   local: LocalLibrary,
 ): ProfileImportPlan {
   const resumes = mergeByStamp<Resume>(backup.resumes, local.resumes);
+  const letters = mergeByStamp<CoverLetter>(backup.letters, local.letters);
   const applications = mergeByStamp(backup.applications, local.applications);
   return {
     profile: backup.profile,
@@ -119,6 +125,7 @@ export function planProfileImport(
       A.length(backup.resumes) -
       A.length(resumes.add) -
       A.length(resumes.update),
+    letters: A.concat(letters.add, letters.update),
     applications: A.concat(applications.add, applications.update),
   };
 }
@@ -138,6 +145,7 @@ export function planChangesDevice(plan: ProfileImportPlan): boolean {
     plan.profileAction === "update" ||
     !A.isEmpty(plan.add) ||
     !A.isEmpty(plan.update) ||
+    !A.isEmpty(plan.letters) ||
     !A.isEmpty(plan.applications)
   );
 }

@@ -3,10 +3,11 @@ import { Button } from "@lanjut/ui/components/button";
 import { FieldGroup } from "@lanjut/ui/components/field";
 import { A, O } from "@mobily/ts-belt";
 import { ListBulletsIcon, PlusIcon } from "@phosphor-icons/react";
-import { useEffect } from "react";
+import { nanoid } from "nanoid";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import { AnimatedEntryList } from "../animated-entry-list";
 import {
@@ -15,10 +16,12 @@ import {
   type CustomListItemValues,
   toCustomListValues,
 } from "../resume-form-adapter-custom";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionCustomListItem } from "./ed-section-custom-list-item";
 
 function emptyEntry(): CustomListItemValues {
   return {
+    entryId: nanoid(),
     title: "",
     subtitle: "",
     startDate: "",
@@ -38,6 +41,10 @@ function initialValues(sectionId: string): CustomListFormValues {
   return toCustomListValues(section);
 }
 
+function textPath(address: PageTextAddress, values: CustomListFormValues) {
+  return entryPath<CustomListFormValues>("entries", values.entries, address);
+}
+
 interface EditorSectionCustomListFormProps {
   sectionId: string;
 }
@@ -45,7 +52,6 @@ interface EditorSectionCustomListFormProps {
 export function EditorSectionCustomListForm(
   props: EditorSectionCustomListFormProps,
 ) {
-  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.custom");
 
   const form = useForm<CustomListFormValues>({
@@ -56,12 +62,12 @@ export function EditorSectionCustomListForm(
     name: "entries",
   });
 
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen(applyCustomListValues(props.sectionId, form.getValues()));
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen, props.sectionId]);
+  useSectionFormSync({
+    form,
+    write: (resume, values) =>
+      applyCustomListValues(props.sectionId, values)(resume),
+    pathOf: textPath,
+  });
 
   return (
     <form>

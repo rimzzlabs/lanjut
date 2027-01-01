@@ -12,6 +12,14 @@ export {
   putLeftovers,
 } from "./leftovers";
 export {
+  deleteLetter,
+  getLetter,
+  type LetterIndexResult,
+  listLetterIndex,
+  type PutLetterError,
+  putLetter,
+} from "./letters";
+export {
   deleteProfile,
   getActiveProfileId,
   listProfiles,

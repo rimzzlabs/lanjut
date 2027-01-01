@@ -6,7 +6,7 @@ import { CURRENT_SCHEMA_VERSION } from "../types";
 export const PERSONA_BUSINESS_ID: Resume = {
   id: "persona-business-id",
   schemaVersion: CURRENT_SCHEMA_VERSION,
-  title: "Untitled resume",
+  title: "Untitled résumé",
   templateId: "awal",
   language: "id",
   showIcons: true,

@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface PolosSectionHeadingProps {
@@ -10,7 +11,7 @@ export function PolosSectionHeading(props: PolosSectionHeadingProps) {
       level={2}
       className="resume-rule border-b border-foreground pb-0.5 resume-title-sm font-bold uppercase"
     >
-      {props.title}
+      <ResumeField part="heading">{props.title}</ResumeField>
     </ResumeHeading>
   );
 }

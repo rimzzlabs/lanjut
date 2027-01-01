@@ -19,6 +19,7 @@ export function EditorSectionVisibilityToggle(
       variant="ghost"
       size="icon-sm"
       type="button"
+      className="cursor-pointer"
       onClick={onToggle}
       aria-pressed={hidden}
       aria-label={hidden ? t("showSection") : t("hideSection")}

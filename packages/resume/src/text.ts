@@ -12,3 +12,15 @@ export function joinPresent(
     A.join(separator),
   );
 }
+
+/**
+ * A text as a search compares it: no case and no accents, so "resume" finds
+ * "Résumé". Use it on the query and on the text.
+ */
+export function searchable(text: string): string {
+  return pipe(
+    text.normalize("NFD"),
+    S.replaceByRe(/\p{Diacritic}/gu, ""),
+    S.toLowerCase,
+  );
+}

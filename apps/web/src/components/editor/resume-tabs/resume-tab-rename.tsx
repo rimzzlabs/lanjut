@@ -109,7 +109,7 @@ export function ResumeTabRename(props: ResumeTabRenameProps) {
           ref={field}
           value={text}
           maxLength={RESUME_TITLE_MAX_LENGTH}
-          aria-label={tr("label")}
+          aria-label={tr("label", { item: "resume" })}
           aria-invalid={invalid}
           autoComplete="off"
           enterKeyHint="done"

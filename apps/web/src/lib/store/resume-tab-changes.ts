@@ -67,7 +67,7 @@ export function whenResumeShows(id: string): Promise<boolean> {
     if (openStatus !== "missing") leftMissing = true;
     else if (leftMissing) return false;
     if (open && open.id !== from) return false;
-    if (leaveStep(readOpenWork()) === "conflict") return false;
+    if (leaveStep(readOpenWork("resume")) === "conflict") return false;
     return undefined;
   }
 

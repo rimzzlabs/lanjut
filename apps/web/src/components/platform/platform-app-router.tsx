@@ -16,7 +16,7 @@ import {
 } from "@/i18n/navigation";
 import { scrollPageToTop } from "@/lib/page-scroll";
 import {
-  editorIdOf,
+  documentOf,
   isPageMove,
   PROFILE_PATHNAME,
   TEMPLATE_PATHNAME,
@@ -25,7 +25,7 @@ import {
 } from "@/lib/routes";
 import { guardSwitch } from "@/lib/store/leave-guard-store";
 
-/** Fired after each move inside the app, one to another résumé included. */
+/** Fired after each move inside the app, one to another document included. */
 export const APP_NAVIGATE_EVENT = "lanjut:navigate";
 
 /** Fired after a move that puts another page in the panel. */
@@ -53,11 +53,12 @@ function createAppRouter(locale: Locale, navigate: Navigate): AppRouter {
         isAppPathname(stripLocale(url.pathname))
       );
     },
-    // A move to another résumé waits until the open one is saved.
+    leave: (proceed) => guardSwitch(undefined, proceed),
+    // A move away from an open document waits until it is saved.
     go(href, replace) {
       const url = new URL(href, window.location.href);
       const pathname = stripLocale(url.pathname);
-      return guardSwitch(editorIdOf(pathname), () => {
+      return guardSwitch(documentOf(pathname), () => {
         const from = stripLocale(window.location.pathname);
         navigate(`${pathname}${url.search}`, { replace });
         if (!replace) scrollPageToTop();

@@ -6,6 +6,8 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 interface ResumeAnimatedBlockProps {
   layoutDependency: string;
+  /** Enters and leaves a page at once: its caret must never fade out. */
+  still?: boolean;
   style?: CSSProperties;
   children: ReactNode;
 }
@@ -20,17 +22,18 @@ const ENTER_FROM = { opacity: 0, y: 8 };
  */
 export function ResumeAnimatedBlock(props: ResumeAnimatedBlockProps) {
   const reduce = useReducedMotionPreference();
+  const cut = reduce || props.still;
 
   return (
     <motion.div
       layout={reduce ? false : "position"}
       layoutDependency={props.layoutDependency}
-      initial={reduce ? false : ENTER_FROM}
+      initial={cut ? false : ENTER_FROM}
       animate={{ opacity: 1, y: 0 }}
       exit={{
         y: 8,
         opacity: 0,
-        transition: { duration: reduce ? 0 : 0.18, ease: "easeIn" },
+        transition: { duration: cut ? 0 : 0.18, ease: "easeIn" },
       }}
       transition={{ duration: reduce ? 0 : 0.32, ease: EASE }}
       style={props.style}

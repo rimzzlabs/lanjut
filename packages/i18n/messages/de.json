@@ -48,7 +48,7 @@
     "library": {
       "welcome": {
         "title": "Willkommen bei Lanjut",
-        "content": "Ein kostenloser Lebenslauf-Generator, der lokal arbeitet. Alles, was du schreibst, bleibt in diesem Browser. Nichts wird an einen Server gesendet."
+        "content": "Ein kostenloser Lebenslauf-Generator, der lokal arbeitet. Deine Lebensläufe bleiben in diesem Browser und werden nie an einen Server gesendet."
       },
       "create": {
         "title": "Lebenslauf erstellen",
@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Ein frischer neuer Look",
-            "description": "Lanjut hat ein neues Blau, ein neues Logo und eine neue Startseite, die schneller lädt und auch auf dem Handy flüssig scrollt. Auch beim Arbeiten bewegen sich die Seiten geschmeidiger. Die Startseite zeigt außerdem, wie sich Lanjut von typischen Bezahl-Tools unterscheidet. Die Sprachlisten sind dort kürzer: Du siehst ein paar Sprachen, der Rest ist einen Fingertipp entfernt."
+            "description": "Lanjut hat ein neues Blau, ein neues Logo und eine neue Startseite, die schneller lädt und auch auf dem Handy flüssig scrollt. Auch beim Arbeiten bewegen sich die Seiten geschmeidiger. Die Startseite zeigt außerdem, wie sich Lanjut von typischen Bezahl-Tools unterscheidet. Die Sprachlisten sind dort kürzer: Du siehst ein paar Sprachen, der Rest ist einen Fingertipp entfernt. Dialoge haben klarere Titel, und in langen Dialogen bleiben die Buttons beim Scrollen sichtbar. Listen und gruppierte Buttons haben einen helleren Rand."
           },
           {
             "title": "Vorlagen für dein Fachgebiet",
@@ -240,8 +240,28 @@
             "description": "Lanjut gibt es jetzt auch auf vereinfachtem Chinesisch. Wähle 中文 im Sprachmenü oder stelle die Sprache eines Lebenslaufs auf Chinesisch: Abschnittsüberschriften und Datumsangaben ändern sich mit, das PDF bringt eine chinesische Schrift mit, und jedes Fachgebiet hat einen chinesischen Beispiel-Lebenslauf."
           },
           {
+            "title": "Text direkt auf der Seite bearbeiten",
+            "description": "Klicke auf einem breiten Bildschirm auf einen beliebigen Text von dir im Lebenslauf und schreib direkt dort: Name, Positionen, Unternehmen und Beschreibungen. Ein Klick neben einen Text führt zum nächstgelegenen. Klicke auf ein Datum, ein Niveau oder einen Kontakt, um es zu ändern. Markiere Text in einer Beschreibung für Fett, Kursiv, Listen und Links. Das Seitenpanel zieht mit, und Rückgängig gilt für beides."
+          },
+          {
+            "title": "Unterpunkte in deinen Listen",
+            "description": "Setze Punkte unter einen Punkt. Drücke in einer Liste Tab für einen Unterpunkt und Umschalt+Tab, um ihn zurückzuholen. Unterpunkte und ihre Nummern erscheinen jetzt eingerückt auf der Seite und in den PDF-, Word- und Textdateien. Eine nummerierte Liste behält ihre erste Nummer, und Word- und Textdateien zeigen jetzt echte Nummern."
+          },
+          {
+            "title": "Schreib ein Anschreiben",
+            "description": "Jeder Lebenslauf hat jetzt seine eigenen Anschreiben, im selben Editor. Über ein Menü am Ende der Tabs wechselst du zwischen ihnen. Ein Anschreiben zeigt immer Kontaktdaten, Vorlage, Schrift und Farben seines Lebenslaufs, auch wenn du sie später änderst. Es beginnt als vollständiger Text in der Sprache deines Lebenslaufs, und was nur du ergänzen kannst, ist markiert. Bearbeite es direkt auf der Seite oder im Seitenbereich. Vor dem Download erinnert dich Lanjut, falls noch etwas offen ist. Du bewirbst dich noch woanders? Kopiere das Anschreiben für ein anderes Unternehmen. Lade das Anschreiben, den Lebenslauf oder beides als PDF, Word oder reinen Text herunter. Du kannst auch mit einer deiner Bewerbungen beginnen, und dein Backup enthält auch deine Anschreiben."
+          },
+          {
+            "title": "Einheitliche Abschnittsüberschriften",
+            "description": "Berufserfahrung, Ausbildung, Kenntnisse und die anderen Standardabschnitte zeigen jetzt immer ihre Standardüberschrift, in der Sprache deines Lebenslaufs. Wenn einer deiner Abschnitte anders hieß, ändert sich nur die Überschrift: Der gesamte Inhalt bleibt. Für eine eigene Überschrift fügst du einen eigenen Abschnitt hinzu."
+          },
+          {
+            "title": "Abschnitte an der ganzen Zeile ziehen",
+            "description": "Im Editor kannst du einen Abschnitt jetzt an jeder Stelle seiner Zeile verschieben, nicht nur an einem kleinen Griff. Mit der Maus drückst und ziehst du. Auf dem Handy hältst du die Zeile kurz gedrückt und ziehst dann. Ein Klick oder Tippen öffnet den Abschnitt weiterhin."
+          },
+          {
             "title": "Fehlerbehebungen",
-            "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Im Code-Modus wird fetter oder kursiver Text direkt vor einem chinesischen Zeichen jetzt wieder fett oder kursiv gelesen. Wenn du deine Bibliothek als Liste anzeigst, öffnet sie sich jetzt sofort als Liste, ohne vorher das Raster zu zeigen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz."
+            "description": "Französische Schaltflächen und Menüpunkte sind kürzer und brechen nicht mehr in eine zweite Zeile um. Wenn du deinen Lebenslauf im Entwicklermodus als Text bearbeitest, bleiben fette oder kursive Wörter direkt vor einem chinesischen Zeichen jetzt fett oder kursiv. Wenn du deine Bibliothek als Liste anzeigst, öffnet sie sich jetzt sofort als Liste, ohne vorher das Raster zu zeigen. Der PDF-Import liest mehr Lebensläufe richtig: Eigene Abschnitte wie Publikationen oder Auszeichnungen behalten ihre Einträge, und Links, Orte und lange Titel landen wieder an ihrem Platz. Wenn sich deine letzten Änderungen nicht speichern lassen, fragt Lanjut jetzt nach, bevor du die Seite wechselst, und warnt dich, bevor du das Fenster schließt. In der Bibliothek zeigt ein Lebenslauf mit Anschreiben jetzt immer den Namen seiner Vorlage. Im Editor bleiben die Einstellungen im Tab Stil jetzt in jeder Sprache innerhalb des Seitenpanels. Eine Liste, die du aus Microsoft Word einfügst, bleibt jetzt eine Liste, ohne lose Punkte oder Nummern im Text. In einem langen Textfeld kannst du eine Liste jetzt mit der Tastatur verlassen: Drücke Escape und dann Tab. In einem PDF laufen die Nummern einer langen Liste, etwa 10 oder 100, nicht mehr in den Text. Die Seite Datenschutz nennt jetzt auch, dass Lanjut die Wörter eines Feedback-Titels an GitHub sendet, während du ihn tippst, um ähnliche Issues zu finden."
           }
         ],
         "1_8_4": [
@@ -271,7 +291,7 @@
         "1_8_0": [
           {
             "title": "Arbeite mit deinem KI-Assistenten",
-            "description": "Öffne in der Desktop-App die Einstellungen, dann KI-Assistent, und schalte „Mit einem KI-Assistenten arbeiten“ ein. Verbinde dann den Assistenten, den du schon nutzt: Claude Code, Codex, Cursor, LM Studio, Claude Desktop oder einen anderen. Bitte ihn, deine Stichpunkte zu kürzen, deine Zusammenfassung an eine Stellenanzeige anzupassen, die Vorlage zu wechseln oder ein neues Profil einzurichten, und dein Lebenslauf ändert sich auf dem Bildschirm. Jede Änderung an einem Lebenslauf ist ein Schritt zum Rückgängigmachen, und er fragt dich, bevor er einen Lebenslauf löscht oder eine Datei speichert. Er bleibt aus, bis du ihn einschaltest, und Lanjut sendet nichts an einen eigenen Server."
+            "description": "Öffne in der Desktop-App die Einstellungen, dann KI-Assistent, und schalte „Mit einem KI-Assistenten arbeiten“ ein. Verbinde dann den Assistenten, den du schon nutzt: Claude Code, Codex, Cursor, LM Studio, Claude Desktop oder einen anderen. Bitte ihn, deine Stichpunkte zu kürzen, deine Zusammenfassung an eine Stellenanzeige anzupassen, die Vorlage zu wechseln oder ein neues Profil einzurichten, und dein Lebenslauf ändert sich auf dem Bildschirm. Jede Änderung machst du mit einem Schritt rückgängig, und der Assistent fragt dich, bevor er einen Lebenslauf löscht oder eine Datei speichert. Er bleibt aus, bis du ihn einschaltest, und Lanjut sendet nichts an einen eigenen Server."
           },
           {
             "title": "Lanjut auf Französisch",
@@ -391,7 +411,7 @@
         "0_26_0": [
           {
             "title": "Entwicklermodus: dein Lebenslauf als Text",
-            "description": "Schalte den Entwicklermodus in den Einstellungen ein, und der Editor bekommt einen Schalter zwischen Formular und Code. Code zeigt deinen Lebenslauf als Markdown, YAML oder JSON, allein oder neben der Seite, und die Seite folgt dem Text, während du tippst. Lanjut übernimmt keinen Text mit einem Fehler, sodass dein Lebenslauf bleibt, wie er war. Der Entwicklermodus ist aus, bis du ihn einschaltest."
+            "description": "Der Entwicklermodus ist für alle, die ihren Lebenslauf lieber als Text bearbeiten als in einem Formular. Schalte ihn in den Einstellungen ein, und du kannst im Editor zwischen Formular und Code wechseln. Code zeigt deinen Lebenslauf in Markdown, YAML oder JSON, allein oder neben der Seite, und die Seite ändert sich, während du tippst. Wenn der Text einen Fehler hat, übernimmt Lanjut ihn nicht, und dein Lebenslauf bleibt, wie er war. Der Entwicklermodus ist aus, bis du ihn einschaltest."
           }
         ],
         "0_25_0": [
@@ -543,15 +563,15 @@
           },
           {
             "title": "Ein klarerer Tab Dokument",
-            "description": "Der Tab Dokument ist jetzt in Download, Backup und Import gegliedert. Jedes Download-Format sagt, wann du es nutzt, und ein JSON- oder YAML-Backup lässt sich an einer Stelle kopieren oder herunterladen."
+            "description": "Der Tab Dokument ist jetzt in Download, Backup und Import gegliedert. Jedes Download-Format sagt, wann du es nutzt, und du kannst ein Backup deines Lebenslaufs an einer Stelle kopieren oder herunterladen."
           },
           {
             "title": "Formulare, die ein breiteres Panel nutzen",
             "description": "Ziehe das Bearbeitungspanel breiter, und die Felder in jedem Abschnitt stehen in zwei Spalten nebeneinander."
           },
           {
-            "title": "JSON oder YAML einfügen",
-            "description": "Füge einen als JSON oder YAML kopierten Lebenslauf in den Tab Dokument ein. Der Text erscheint farbig, und jeder Fehler zeigt sich vor dem Import."
+            "title": "Ein Backup einfügen",
+            "description": "Du hast ein Backup deines Lebenslaufs kopiert? Füge es in den Tab Dokument ein, um den Lebenslauf zurückzuholen. Der Text erscheint farbig, und jeder Fehler zeigt sich vor dem Import."
           },
           {
             "title": "Ein Profil sichern",
@@ -621,7 +641,7 @@
         "0_14_0": [
           {
             "title": "Ein Foto in deinem Kopfbereich",
-            "description": "Du kannst jetzt ein Foto auf deinen Lebenslauf setzen. Es ist optional und standardmäßig aus. Füge es unter Persönliche Daten hinzu und wähle dann Größe, Eckenrundung und Position. Es kommt in PDF- und Word-Exporten mit, und der Text deines Lebenslaufs bleibt für Parser voll lesbar."
+            "description": "Du kannst jetzt ein Foto auf deinen Lebenslauf setzen. Es ist optional und standardmäßig aus. Füge es unter Persönliche Daten hinzu und wähle dann Größe, Eckenrundung und Position. Es kommt in PDF- und Word-Exporten mit, und der Text deines Lebenslaufs bleibt für Bewerbersoftware voll lesbar."
           },
           {
             "title": "Ein frischer neuer Look",
@@ -673,11 +693,11 @@
         "0_10_0": [
           {
             "title": "Feedback ohne GitHub-Konto",
-            "description": "Melde einen Fehler oder wünsche dir eine Funktion direkt in der App. Wir legen das GitHub-Ticket unter dem Namen an, den du angibst, geschützt durch eine kurze Überprüfung."
+            "description": "Melde einen Fehler oder wünsche dir eine Funktion direkt in der App. Wir veröffentlichen deine Meldung für dich auf GitHub, unter dem Namen, den du angibst, nach einer kurzen Prüfung, dass du ein Mensch bist."
           },
           {
-            "title": "JSON- und YAML-Export und -Import",
-            "description": "Kopiere oder lade deinen Lebenslauf als JSON oder YAML herunter und importiere beides verlustfrei zurück. Formatierter Text wird als einfaches Markdown übertragen."
+            "title": "Lebenslauf sichern und zurückholen",
+            "description": "Kopiere deinen Lebenslauf oder lade ihn als Backup-Datei herunter und importiere ihn wieder, ohne etwas zu verlieren. Auch Fettes, Kursives, Links und Listen kommen zurück."
           },
           {
             "title": "Abschnitte ausblenden",
@@ -693,11 +713,11 @@
           },
           {
             "title": "Wähle deine Schrift",
-            "description": "Wähle aus fünfzehn lebenslauftauglichen Schriften, gegliedert in Sans, Serif und Mono, und das ganze Dokument folgt in Vorschau und PDF. Jede Vorlage behält ihren eigenen Standard, bis du wählst, und die Vorschau zeigt jetzt genau die Schriftdateien, die das PDF einbettet."
+            "description": "Wähle aus fünfzehn lebenslauftauglichen Schriften, gegliedert in Sans, Serif und Mono, und das ganze Dokument folgt in Vorschau und PDF. Jede Vorlage behält ihren eigenen Standard, bis du wählst, und die Vorschau nutzt jetzt genau dieselben Schriften wie das PDF."
           },
           {
             "title": "Zeilenhöhe und Buchstabenabstand",
-            "description": "Zwei weitere Regler im Tab Dokument, die auf den echten Werten jeder Vorlage stehen: Verringere oder erhöhe Zeilenhöhe und Buchstabenabstand in beide Richtungen. Beide bleiben in einem Bereich, in dem sich PDF-Text noch sauber auslesen lässt, sodass dein Stil dich nie das ATS-Parsing kostet."
+            "description": "Zwei weitere Regler im Tab Dokument, die mit den Werten jeder Vorlage beginnen. Verringere oder erhöhe Zeilenhöhe und Buchstabenabstand. Beide bleiben in dem Bereich, in dem Bewerbersoftware den Text deines PDFs noch lesen kann."
           },
           {
             "title": "Schriftgrößen einstellen",
@@ -791,7 +811,7 @@
           },
           {
             "title": "Sprache pro Lebenslauf",
-            "description": "Wähle Englisch oder Indonesisch pro Dokument, und die Abschnittsüberschriften und Daten in deinen PDF-, DOCX- und TXT-Exporten folgen dieser Wahl."
+            "description": "Wähle Englisch oder Indonesisch pro Dokument, und die Abschnittsüberschriften und Daten in deinen Exporten als PDF, Word und reiner Text folgen dieser Wahl."
           },
           {
             "title": "Kenntnisse und Sprachen neu ordnen",
@@ -802,7 +822,7 @@
             "description": "Statt einer einzelnen Schaltfläche zeigt jeder Abschnitt ohne Einträge einen kurzen Hinweis, was du hinzufügen kannst."
           },
           {
-            "title": "Neuer Farbverlauf im Hero-Bereich",
+            "title": "Neuer Farbverlauf für den Titel der Startseite",
             "description": "Die Hauptüberschrift der Startseite hat einen neuen Farbverlauf, abgestimmt auf den hellen und den dunklen Modus."
           }
         ],
@@ -833,7 +853,7 @@
           },
           {
             "title": "Sicherere App-Updates",
-            "description": "Vor jedem Upgrade des Datenformats bleibt eine Sicherungskopie auf deinem Gerät, und ein Lebenslauf, den die App noch nicht lesen kann, wird mit einem Hinweis markiert, statt zu verschwinden."
+            "description": "Bevor ein Update ändert, wie deine Lebensläufe gespeichert werden, legt Lanjut eine Sicherungskopie auf deinem Gerät an, und ein Lebenslauf, den die App noch nicht lesen kann, wird mit einem Hinweis markiert, statt zu verschwinden."
           },
           {
             "title": "Geführte Tour",
@@ -845,7 +865,7 @@
           },
           {
             "title": "Fehler und Wünsche melden",
-            "description": "Melde einen Fehler oder Funktionswunsch aus der Seitenleiste. Wir füllen das GitHub-Ticket für dich vor."
+            "description": "Melde einen Fehler oder Funktionswunsch aus der Seitenleiste. Wir füllen die Meldung auf GitHub für dich aus, du musst sie nur noch absenden."
           },
           {
             "title": "Fenster von unten auf dem Handy",
@@ -879,7 +899,7 @@
         "0_2_0": [
           {
             "title": "Lebenslauf exportieren",
-            "description": "Speichere deinen Lebenslauf als PDF, DOCX oder reinen Text."
+            "description": "Speichere deinen Lebenslauf als PDF, Word oder reinen Text."
           },
           {
             "title": "Formatierter Text in der Vorschau",
@@ -965,6 +985,7 @@
       "open": "{title} öffnen",
       "emptyDocument": "Leerer Lebenslauf, noch nichts hinzugefügt",
       "edited": "Bearbeitet",
+      "letters": "{count, plural, one {# Anschreiben} other {# Anschreiben}}",
       "menu": "Menü",
       "rename": "Umbenennen",
       "duplicate": "Duplizieren",
@@ -1151,6 +1172,7 @@
       "countNew": "{count, plural, one {# neuer Lebenslauf} other {# neue Lebensläufe}}",
       "countNewer": "{count} neuer",
       "countSame": "{count} aktuell",
+      "countLetters": "{count, plural, other {# Anschreiben}}",
       "countApplications": "{count, plural, one {# Bewerbung} other {# Bewerbungen}}"
     },
     "newCreated": "{name} ist auf diesem Gerät gespeichert.",
@@ -1209,14 +1231,14 @@
     },
     "rename": {
       "title": "Umbenennen",
-      "description": "Du kannst die Bezeichnung dieses Lebenslaufs beliebig ändern. Ist sie gleich wie vorher, wird sie nicht gespeichert.",
-      "label": "Bezeichnung",
-      "placeholder": "z. B. Softwareentwickler",
+      "description": "{item, select, letter {Der Name ist nur für dich. Er steht nicht im Anschreiben.} other {Du kannst die Bezeichnung dieses Lebenslaufs beliebig ändern. Ist sie gleich wie vorher, wird sie nicht gespeichert.}}",
+      "label": "{item, select, letter {Name des Anschreibens} other {Bezeichnung}}",
+      "placeholder": "{item, select, letter {Zum Beispiel Frontend Engineer, Northwind} other {z. B. Softwareentwickler}}",
       "fieldDescription": "Mindestens 3 Zeichen. Höchstens 100 Zeichen."
     },
     "delete": {
       "title": "<b>{title}</b> löschen?",
-      "description": "Dadurch wird <b>{title}</b> gelöscht. Du hast ein paar Sekunden Zeit, es rückgängig zu machen. Bist du sicher?",
+      "description": "Dadurch wird <b>{title}</b>{letters, plural, =0 {} one { mit seinem Anschreiben} other { mit seinen # Anschreiben}} gelöscht. Du hast ein paar Sekunden Zeit, es rückgängig zu machen. Bist du sicher?",
       "toast": "\"{title}\" wird gelöscht..."
     },
     "download": {
@@ -1235,6 +1257,7 @@
       },
       "fileName": "Dateiname",
       "fileNamePlaceholder": "Softwareentwickler",
+      "files": "Dateien",
       "downloadAs": "{format}-Download",
       "offlineTitle": "Dieser Export braucht einmal Internet",
       "offlineDescription": "Einige benötigte Dateien, etwa die Schriften dieser Vorlage, sind noch nicht auf diesem Gerät. Verbinde dich mit dem Internet und exportiere dann erneut. Danach funktioniert es offline."
@@ -1479,7 +1502,9 @@
       "startPlaceholder": "Beginn",
       "endDate": "Ende",
       "endPlaceholder": "Ende",
-      "present": "heute"
+      "present": "heute",
+      "month": "Monat",
+      "year": "Jahr"
     },
     "personal": {
       "accordionTitle": "Persönliche Angaben",
@@ -1714,6 +1739,25 @@
       "apply": "Übernehmen",
       "removeLink": "Link entfernen"
     },
+    "pageText": {
+      "summary": "Profil",
+      "custom": "Eigener Abschnitt",
+      "description": "Beschreibung",
+      "descriptionOf": "Beschreibung, {subject}",
+      "details": "Details",
+      "detailsOf": "Details, {subject}",
+      "sectionTitle": "Titel des eigenen Abschnitts",
+      "of": "{label}, {subject}",
+      "value": "{label}: {value}",
+      "shownText": "Text auf der Seite",
+      "addLink": "Link hinzufügen",
+      "addLevel": "Niveau hinzufügen",
+      "addDate": "Datum hinzufügen",
+      "addStartDate": "Startdatum hinzufügen",
+      "addEndDate": "Enddatum hinzufügen",
+      "moveHint": "Wechsle mit den Pfeiltasten zwischen den Texten in diesem Teil. Drücke die Eingabetaste, um zu bearbeiten. Drücke in einer Liste Tab für einen Unterpunkt und Umschalt+Tab, um eine Ebene höher zu gehen. Drücke Escape und dann Tab, um den Text zu verlassen.",
+      "fullName": "Vollständiger Name"
+    },
     "custom": {
       "defaultTitle": "Eigener Abschnitt",
       "variantLabel": "Layout",
@@ -1802,6 +1846,7 @@
       "statusPending": "Prüfe",
       "moreIssues": "+{count} weitere",
       "ignored": "{count, plural, one {Übernommen, aber # Block hat kein Feld in seinem Abschnitt und bleibt außen vor} other {Übernommen, aber # Blöcke haben kein Feld in ihrem Abschnitt und bleiben außen vor}}",
+      "fixedHeading": "Übernommen, aber Standardüberschriften sind fest: „{title}“ erscheint als „{heading}“",
       "discardTitle": "Diesen Text verwerfen?",
       "discardDescription": "Der Text hat einen Fehler, deshalb hat Lanjut ihn nicht übernommen. Der Lebenslauf behält seine letzte gültige Version.",
       "discardCancel": "Weiter bearbeiten",
@@ -1812,7 +1857,7 @@
       "failed": "Nicht gespeichert",
       "failedTitle": "Dieser Browser hat deine letzte Änderung nicht gespeichert",
       "failedBody": "Der Speicher kann voll oder gesperrt sein, zum Beispiel in einem privaten Fenster. Deine Änderungen sind noch auf dem Bildschirm. Lade vor dem Schließen dieser Seite eine Kopie im Tab Dokument herunter.",
-      "outdatedTitle": "Eine neuere Version von Lanjut hat diesen Lebenslauf geändert",
+      "outdatedTitle": "{item, select, letter {Eine neuere Version von Lanjut hat dieses Anschreiben geändert} other {Eine neuere Version von Lanjut hat diesen Lebenslauf geändert}}",
       "outdatedBody": "Dieser Tab läuft mit einer älteren Version und hat deine letzte Änderung deshalb nicht gespeichert. So bleiben die neueren Änderungen sicher. Lade die Seite neu, um die App zu aktualisieren und weiterzubearbeiten.",
       "outdatedBodyOffline": "Dieser Tab läuft mit einer älteren Version und hat deine letzte Änderung deshalb nicht gespeichert. So bleiben die neueren Änderungen sicher. Verbinde dich mit dem Internet und lade die Seite neu, um die App zu aktualisieren.",
       "refresh": "Neu laden"
@@ -1852,13 +1897,13 @@
         "saving": "Deine letzten Änderungen sind noch nicht gespeichert.",
         "failed": "Dieser Browser hat deine letzten Änderungen nicht gespeichert. Der Speicher ist vielleicht voll oder gesperrt.",
         "outdated": "In diesem Tab läuft eine ältere Version von Lanjut, die deine letzten Änderungen nicht speichern kann.",
-        "changed": "Ein anderes Fenster hat diesen Lebenslauf geändert. Dieses hier kann seine letzten Änderungen deshalb nicht speichern.",
-        "deleted": "Ein anderes Fenster hat diesen Lebenslauf gelöscht. Dieses hier kann seine letzten Änderungen deshalb nicht speichern.",
+        "changed": "{item, select, letter {Ein anderes Fenster hat dieses Anschreiben geändert. Dieses hier kann seine letzten Änderungen deshalb nicht speichern.} other {Ein anderes Fenster hat diesen Lebenslauf geändert. Dieses hier kann seine letzten Änderungen deshalb nicht speichern.}}",
+        "deleted": "{item, select, letter {Ein anderes Fenster hat dieses Anschreiben gelöscht. Dieses hier kann seine letzten Änderungen deshalb nicht speichern.} other {Ein anderes Fenster hat diesen Lebenslauf gelöscht. Dieses hier kann seine letzten Änderungen deshalb nicht speichern.}}",
         "code": "Im Code steht ein Text, den Lanjut wegen eines Fehlers nicht übernommen hat.",
         "saved": "Deine Änderungen sind jetzt gespeichert."
       },
       "dropNote": "Wenn du ohne Speichern weitermachst, gehen sie verloren. Was schon gespeichert ist, bleibt.",
-      "saveFailed": "Das Speichern hat nicht geklappt, der Lebenslauf bleibt also offen."
+      "saveFailed": "{item, select, letter {Das Speichern hat nicht geklappt, das Anschreiben bleibt also offen.} other {Das Speichern hat nicht geklappt, der Lebenslauf bleibt also offen.}}"
     },
     "readiness": {
       "percent": "{percent} % bereit",
@@ -2067,7 +2112,7 @@
       },
       "storage": {
         "question": "Wo wird mein Lebenslauf gespeichert?",
-        "answer": "Dein Lebenslauf wird in diesem Browser auf diesem Gerät gespeichert. Lanjut legt deine Lebensläufe im eigenen Speicher des Browsers ab und sendet nichts an einen Server. Wenn du die Seitendaten löschst oder den Browser wechselst, bleiben die Lebensläufe zurück. Sichere dein Profil deshalb auf der Profil-Seite. Eine Datei enthält das Profil und alle seine Lebensläufe, und du kannst sie auf einem anderen Gerät importieren."
+        "answer": "Dein Lebenslauf wird in diesem Browser auf diesem Gerät gespeichert. Lanjut legt deine Lebensläufe im eigenen Speicher des Browsers ab und sendet sie nie an einen Server. Wenn du die Seitendaten löschst oder den Browser wechselst, bleiben die Lebensläufe zurück. Sichere dein Profil deshalb auf der Profil-Seite. Eine Datei enthält das Profil und alle seine Lebensläufe, und du kannst sie auf einem anderen Gerät importieren."
       },
       "offline": {
         "question": "Funktioniert Lanjut offline?",
@@ -2171,11 +2216,11 @@
     "more": "und {count} weitere"
   },
   "conflict": {
-    "changedTitle": "{item, select, resume {Ein anderes Fenster hat diesen Lebenslauf geändert} other {Ein anderes Fenster hat dieses Profil geändert}}",
+    "changedTitle": "{item, select, resume {Ein anderes Fenster hat diesen Lebenslauf geändert} letter {Ein anderes Fenster hat dieses Anschreiben geändert} other {Ein anderes Fenster hat dieses Profil geändert}}",
     "changedDescription": "Deine letzten Änderungen in diesem Fenster sind nicht gespeichert. Behalte die Version aus dem anderen Fenster oder speichere deine als Kopie.",
     "keepOther": "Andere Version behalten",
     "saveCopy": "Meine als Kopie speichern",
-    "deletedTitle": "{item, select, resume {Dieser Lebenslauf wurde in einem anderen Fenster gelöscht} other {Dieses Profil wurde in einem anderen Fenster gelöscht}}",
+    "deletedTitle": "{item, select, resume {Dieser Lebenslauf wurde in einem anderen Fenster gelöscht} letter {Dieses Anschreiben wurde in einem anderen Fenster gelöscht} other {Dieses Profil wurde in einem anderen Fenster gelöscht}}",
     "deletedDescription": "Deine Änderungen in diesem Fenster sind nicht gespeichert. Stelle es mit deinen Änderungen wieder her oder schließe es.",
     "restore": "Wiederherstellen",
     "close": "Schließen",
@@ -2185,11 +2230,11 @@
   },
   "privacy": {
     "metaTitle": "Datenschutz",
-    "metaDescription": "Was Lanjut speichert und was es sendet. Deine Lebensläufe bleiben in deinem Browser, nichts wird hochgeladen, und es gibt kein Konto, keine Analyse und keine Werbung.",
+    "metaDescription": "Was Lanjut speichert und was es sendet. Deine Lebensläufe bleiben in deinem Browser und werden nie an einen Server gesendet. Kein Konto, keine Analyse, keine Werbung.",
     "heading": "Datenschutz",
     "lead": "Du brauchst kein Konto, um Lanjut zu nutzen, und es hat weder Analyse noch Werbung. Deine Lebensläufe bleiben auf deinem Gerät. Unten steht jedes Mal, wenn die Seite einen Server kontaktiert, damit du jedes prüfen kannst.",
     "storedTitle": "Was auf deinem Gerät bleibt",
-    "storedBody": "Deine Lebensläufe, deine Profile, deine Bewerbungen und deine Einstellungen werden im eigenen Speicher deines Browsers auf diesem Gerät gesichert. Sie werden nie an einen Server gesendet. Wenn du die Daten der Seite löschst oder den Browser wechselst, sind sie weg. Sichere sie deshalb auf der Profil-Seite. Das Backup enthält noch keine Bewerbungen.",
+    "storedBody": "Deine Lebensläufe, deine Anschreiben, deine Profile, deine Bewerbungen und deine Einstellungen werden im eigenen Speicher deines Browsers auf diesem Gerät gesichert. Sie werden nie an einen Server gesendet. Wenn du die Daten der Seite löschst oder den Browser wechselst, sind sie weg. Sichere sie deshalb auf der Profil-Seite.",
     "networkTitle": "Wann Lanjut einen Server kontaktiert",
     "items": {
       "hosting": {
@@ -2206,7 +2251,7 @@
       },
       "feedback": {
         "title": "Feedback.",
-        "body": "Wenn du Feedback sendest, wird das, was du schreibst, ein öffentliches Issue auf GitHub. Vor dem Senden siehst du die technischen Details, die mitgehen, etwa deinen Browser und die Seite, und kannst sie weglassen. Der Text deines Lebenslaufs ist nie dabei. Eine Cloudflare-Prüfung (Turnstile) bestätigt, dass ein Mensch es gesendet hat. Der Entwickler erhält außerdem eine Kopie des Issues per E-Mail, über Resend, einen E-Mail-Zustelldienst."
+        "body": "Während du einen Titel tippst, sendet Lanjut dessen Wörter an GitHub, um ähnliche Issues zu finden. Wenn du Feedback sendest, wird das, was du schreibst, ein öffentliches Issue auf GitHub. Vor dem Senden siehst du die technischen Details, die mitgehen, etwa deinen Browser und die Seite, und kannst sie weglassen. Der Text deines Lebenslaufs ist nie dabei. Eine Cloudflare-Prüfung (Turnstile) bestätigt, dass ein Mensch es gesendet hat. Der Entwickler erhält außerdem eine Kopie des Issues per E-Mail, über Resend, einen E-Mail-Zustelldienst."
       },
       "contributors": {
         "title": "Mitwirkende.",
@@ -2214,7 +2259,7 @@
       },
       "companyIcons": {
         "title": "Firmensymbole in den Bewerbungen.",
-        "body": "Wenn du einer Bewerbung eine Firmenwebsite hinzufügst, lädt dein Browser das Symbol dieser Seite von der Adresse der Firma, sodass die Firma die Anfrage sehen kann. Die Desktop-App lädt es nicht und zeigt stattdessen den ersten Buchstaben."
+        "body": "Wenn du einer Bewerbung eine Firmenwebsite hinzufügst, lädt dein Browser das Symbol dieser Seite von der Adresse der Firma, sodass die Firma die Anfrage sehen kann."
       },
       "donations": {
         "title": "Spenden.",
@@ -2269,6 +2314,10 @@
       "stage": "Phase",
       "resume": "Lebenslauf",
       "resumeNone": "Noch keiner",
+      "letter": "Anschreiben",
+      "letterNone": "Keins",
+      "letterOpen": "Öffnen",
+      "letterWrite": "Verfassen",
       "postingUrl": "Stellenanzeige",
       "postingText": "Stellenbeschreibung",
       "postingTextHint": "Füge die Anzeige hier ein, um zu sehen, wie gut dein Lebenslauf passt.",
@@ -2289,7 +2338,8 @@
       "companyUrlPlaceholder": "firma.de",
       "autoSaving": "Bewerbung wird gespeichert…",
       "autoSaved": "Bewerbung auf diesem Gerät gespeichert",
-      "notSaved": "Nicht gespeichert: Gib eine Stelle und eine Firma an."
+      "notSaved": "Nicht gespeichert: Gib eine Stelle und eine Firma an.",
+      "letterNeedsResume": "Wähle zuerst den Lebenslauf. Ein Anschreiben gehört zu einem Lebenslauf."
     },
     "list": {
       "noneAtStage": "In dieser Phase noch nichts.",
@@ -2343,5 +2393,77 @@
       "restore": "Öffne das Profilmenü, wähle Aus Backup wiederherstellen und wähle die Datei. Auf diesem Gerät wird nichts gelöscht."
     },
     "cta": "Editor öffnen"
+  },
+  "letter": {
+    "saveFailed": "Das Anschreiben konnte nicht gespeichert werden. Der Speicher ist vielleicht voll oder gesperrt.",
+    "title": "Anschreiben",
+    "numbered": "Anschreiben {number}",
+    "menu": {
+      "label": "Dokument",
+      "resume": "Lebenslauf",
+      "letters": "Anschreiben",
+      "add": "Anschreiben hinzufügen",
+      "new": "Neues Anschreiben",
+      "rename": "{name} umbenennen",
+      "delete": "{name} löschen",
+      "failed": "Deine Anschreiben konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
+      "unreadable": "{count, plural, one {# Anschreiben ist} other {# Anschreiben sind}} noch auf diesem Gerät, aber diese Version von Lanjut kann {count, plural, one {es} other {sie}} nicht öffnen. Lade die Seite neu, um die App zu aktualisieren."
+    },
+    "duplicate": {
+      "action": "Für ein anderes Unternehmen kopieren",
+      "done": "Kopie für ein anderes Unternehmen ist bereit",
+      "check": "Lies deinen Text: Er kann noch {company} nennen.",
+      "checkAny": "Lies deinen Text: Er kann noch das alte Unternehmen nennen."
+    },
+    "fields": {
+      "date": "Datum",
+      "recipientName": "Name der Empfängerin oder des Empfängers",
+      "recipientRole": "Position",
+      "recipientCompany": "Unternehmen",
+      "recipientAddress": "Adresse oder Ort",
+      "subject": "Betreff",
+      "greeting": "Anrede",
+      "body": "Brieftext",
+      "closing": "Grußformel",
+      "signature": "Name unter dem Brief"
+    },
+    "editor": {
+      "title": "Anschreiben bearbeiten",
+      "description": "Bearbeite den Text deines Anschreibens und lade es herunter.",
+      "back": "Lebenslauf öffnen",
+      "pages": "{count, plural, one {# Seite} other {# Seiten}}",
+      "pagesHint": "Eine Seite liest sich leichter.",
+      "notFound": "Dieses Anschreiben ist nicht auf diesem Gerät",
+      "notFoundHint": "Es wurde gelöscht oder ist in einem anderen Browser gespeichert.",
+      "today": "Heute",
+      "clearDate": "Datum entfernen",
+      "quickDates": "Schnellauswahl",
+      "noDate": "Kein Datum"
+    },
+    "panel": {
+      "to": "Empfänger",
+      "toHint": "Wer das Anschreiben liest. Lass weg, was du nicht weißt.",
+      "letter": "Anschreiben",
+      "letterHint": "Drei oder vier kurze Absätze genügen.",
+      "from": "Deine Angaben und das Aussehen",
+      "fromHint": "Kontaktdaten, Vorlage, Schrift und Farben kommen aus deinem Lebenslauf. Eine Änderung unter „Layout“ oder „Stil“ zeigt sich im Lebenslauf und in allen seinen Anschreiben.",
+      "editResume": "Lebenslauf bearbeiten",
+      "optional": "Optional",
+      "ideas": "Was jeder Absatz sagen kann",
+      "downloadHint": "Die Datei entsteht auf diesem Gerät. Schick ein PDF, außer der Arbeitgeber will ein anderes Format.",
+      "downloadFailed": "Die Datei konnte nicht erstellt werden. Versuch es noch einmal.",
+      "what": "Was du herunterlädst",
+      "download": {
+        "letter": "Anschreiben",
+        "resume": "Lebenslauf",
+        "both": "Beides"
+      }
+    },
+    "placeholders": {
+      "title": "{count, plural, one {In deinem Anschreiben ist noch # Platzhalter} other {In deinem Anschreiben sind noch # Platzhalter}}",
+      "description": "Text in eckigen Klammern, etwa [Unternehmen], wird so gedruckt, wie er dasteht. Fülle ihn aus oder lösche ihn, bevor du das Anschreiben verschickst.",
+      "back": "Zurück",
+      "download": "Trotzdem herunterladen"
+    }
   }
 }

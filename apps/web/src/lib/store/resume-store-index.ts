@@ -21,16 +21,24 @@ export function withProfileId<T extends { id: string; profileId?: string }>(
   };
 }
 
+/** Puts an entry into an index in place of its old one, newest first. */
+export function upsertIndexEntry<T extends { id: string; updatedAt: string }>(
+  index: ReadonlyArray<T>,
+  entry: T,
+): ReadonlyArray<T> {
+  return pipe(
+    index,
+    A.reject((item) => item.id === entry.id),
+    A.prepend(entry),
+    A.sortBy((item) => item.updatedAt),
+    A.reverse,
+  );
+}
+
 /** Upsert the given Resume's projection into the index, keeping newest-first order. */
 export function syncIndexEntry(
   index: readonly ResumeIndexEntry[],
   resume: Resume,
 ): readonly ResumeIndexEntry[] {
-  return pipe(
-    index,
-    A.reject((item) => item.id === resume.id),
-    A.prepend(toIndexEntry(resume)),
-    A.sortBy((entry) => entry.updatedAt),
-    A.reverse,
-  );
+  return upsertIndexEntry(index, toIndexEntry(resume));
 }

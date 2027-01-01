@@ -48,7 +48,7 @@
     "library": {
       "welcome": {
         "title": "Bienvenue sur Lanjut",
-        "content": "Un créateur de CV gratuit et local. Tout ce que vous écrivez reste dans ce navigateur. Rien n'est jamais envoyé à un serveur."
+        "content": "Un créateur de CV gratuit et local. Vos CV restent dans ce navigateur et ne sont jamais envoyés à un serveur."
       },
       "create": {
         "title": "Créer un CV",
@@ -193,7 +193,7 @@
         "2_0_0": [
           {
             "title": "Un nouveau look",
-            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil, plus rapide à charger et fluide au défilement, même sur téléphone. Les pages changent plus en douceur pendant que vous travaillez. La page d’accueil montre aussi comment Lanjut se compare aux outils payants typiques. Ses listes de langues sont plus courtes : quelques langues s’affichent, et les autres sont à un clic."
+            "description": "Lanjut a une nouvelle couleur bleue, un nouveau logo et une nouvelle page d’accueil, plus rapide à charger et fluide au défilement, même sur téléphone. Les pages changent plus en douceur pendant que vous travaillez. La page d’accueil montre aussi comment Lanjut se compare aux outils payants typiques. Ses listes de langues sont plus courtes : quelques langues s’affichent, et les autres sont à un clic. Les boîtes de dialogue ont des titres plus clairs, et dans les plus longues, les boutons restent visibles quand vous faites défiler. Les listes et les boutons groupés ont un contour plus clair."
           },
           {
             "title": "Des modèles pour votre métier",
@@ -240,8 +240,28 @@
             "description": "Lanjut existe maintenant en chinois simplifié. Choisissez 中文 dans le menu des langues, ou passez la langue d'un CV en chinois : ses titres de section et ses dates changent avec elle, le PDF embarque une police chinoise, et chaque domaine a son exemple de CV en chinois."
           },
           {
+            "title": "Modifiez le texte sur la page",
+            "description": "Sur un grand écran, cliquez sur n’importe lequel de vos textes dans la page du CV et écrivez directement dessus : nom, postes, entreprises et descriptions. Un clic à côté d’un texte mène au plus proche. Cliquez sur une date, un niveau ou un contact pour le modifier. Sélectionnez du texte dans une description pour le gras, l’italique, les listes et les liens. Le panneau latéral suit, et l’annulation couvre les deux."
+          },
+          {
+            "title": "Des sous-points dans vos listes",
+            "description": "Placez des points sous un point. Appuyez sur Tab dans une liste pour créer un sous-point, et sur Maj+Tab pour le ramener. Les sous-points et leurs numéros s'affichent maintenant avec leur retrait sur la page et dans les fichiers PDF, Word et texte brut. Une liste numérotée garde son premier numéro, et les fichiers Word et texte brut affichent maintenant de vrais numéros."
+          },
+          {
+            "title": "Écrivez une lettre de motivation",
+            "description": "Chaque CV a maintenant ses propres lettres de motivation, dans le même éditeur. Un menu à la fin des onglets vous mène de l’un à l’autre. Une lettre affiche toujours les coordonnées, le modèle, la police et les couleurs de son CV, même quand vous les modifiez. Elle commence avec un texte complet dans la langue de votre CV, où les passages à compléter sont surlignés. Modifiez-la sur la page ou dans le panneau latéral, et Lanjut vous prévient avant un téléchargement s’il en reste. Vous postulez ailleurs ? Dupliquez la lettre pour une autre entreprise. Téléchargez la lettre, le CV ou les deux en PDF, Word ou texte brut. Vous pouvez aussi partir d’une de vos candidatures, et votre sauvegarde contient aussi vos lettres."
+          },
+          {
+            "title": "Des titres de section standard",
+            "description": "Expérience, Formation, Compétences et les autres sections standard affichent maintenant toujours leur titre standard, dans la langue de votre CV. Si l’une des vôtres portait un autre nom, seul le titre change : tout son contenu reste. Pour utiliser votre propre titre, ajoutez une section personnalisée."
+          },
+          {
+            "title": "Déplacez une section par toute sa ligne",
+            "description": "Dans l’éditeur, vous pouvez maintenant déplacer une section depuis n’importe quel endroit de sa ligne, et plus seulement par une petite poignée. À la souris, appuyez et faites glisser. Sur un téléphone, maintenez le doigt un instant sur la ligne, puis faites glisser. Un clic ou un appui ouvre toujours la section."
+          },
+          {
             "title": "Corrections de bugs",
-            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Dans le mode code, le texte en gras ou en italique juste avant un caractère chinois se relit maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place."
+            "description": "Les boutons et les libellés des menus en français sont plus courts et ne passent plus à la ligne. Si vous modifiez votre CV sous forme de texte en mode développeur, les mots en gras ou en italique juste avant un caractère chinois restent maintenant en gras ou en italique. Une bibliothèque affichée en liste s’ouvre maintenant directement en liste, sans passer par la grille. L’import PDF lit correctement plus de CV : les sections personnalisées comme les publications ou les prix gardent leurs entrées, et les liens, les lieux et les titres longs reviennent à leur place. Si vos dernières modifications ne peuvent pas être enregistrées, Lanjut vous demande maintenant quoi faire avant de changer de page et vous avertit avant la fermeture de la fenêtre. Dans la bibliothèque, un CV avec une lettre de motivation affiche maintenant toujours le nom de son modèle. Dans l'éditeur, les réglages de l'onglet Style restent maintenant dans le panneau latéral, dans toutes les langues. Une liste que vous collez depuis Microsoft Word reste maintenant une liste, sans puce ni numéro perdu dans le texte. Dans un long champ de texte, vous pouvez maintenant quitter une liste au clavier : appuyez sur Échap, puis sur Tab. Dans un PDF, les numéros d'une longue liste, comme 10 ou 100, ne débordent plus sur le texte. La page Confidentialité précise maintenant que Lanjut envoie les mots du titre d'un retour à GitHub pendant que vous le saisissez, pour trouver des issues similaires."
           }
         ],
         "1_8_4": [
@@ -391,7 +411,7 @@
         "0_26_0": [
           {
             "title": "Mode développeur : votre CV en texte",
-            "description": "Activez le mode développeur dans Préférences, et l'éditeur reçoit un sélecteur Formulaire et Code. Code affiche votre CV en Markdown, YAML ou JSON, seul ou à côté de la page, et la page suit le texte pendant la saisie. Lanjut n'applique pas un texte qui contient une erreur, donc votre CV reste tel qu'il était. Le mode développeur reste désactivé tant que vous ne l'activez pas."
+            "description": "Le mode développeur s'adresse à ceux qui préfèrent modifier leur CV sous forme de texte plutôt que dans un formulaire. Activez-le dans Préférences, et l'éditeur vous laisse passer de Formulaire à Code. Code affiche votre CV en Markdown, YAML ou JSON, seul ou à côté de la page, et la page change pendant que vous écrivez. Si le texte contient une erreur, Lanjut ne l'utilise pas, donc votre CV reste tel qu'il était. Le mode développeur reste désactivé tant que vous ne l'activez pas."
           }
         ],
         "0_25_0": [
@@ -543,15 +563,15 @@
           },
           {
             "title": "Un onglet Document plus clair",
-            "description": "L'onglet Document est maintenant groupé en Téléchargement, Sauvegarde et Import. Chaque format de téléchargement indique quand l'utiliser, et une sauvegarde JSON ou YAML se copie ou se télécharge au même endroit."
+            "description": "L'onglet Document est maintenant groupé en Téléchargement, Sauvegarde et Import. Chaque format de téléchargement indique quand l'utiliser, et vous pouvez copier ou télécharger une sauvegarde de votre CV au même endroit."
           },
           {
             "title": "Des formulaires qui profitent d'un panneau plus large",
             "description": "Élargissez le panneau d'édition, et les champs de chaque section se placent côte à côte sur deux colonnes."
           },
           {
-            "title": "Collez du JSON ou du YAML",
-            "description": "Collez dans l'onglet Document un CV copié en JSON ou en YAML. Le texte s'affiche en couleur, et toute erreur s'affiche avant l'import."
+            "title": "Collez une sauvegarde",
+            "description": "Vous avez copié une sauvegarde de votre CV ? Collez-la dans l'onglet Document pour retrouver ce CV. Le texte s'affiche en couleur, et toute erreur s'affiche avant l'import."
           },
           {
             "title": "Sauvegardez un profil",
@@ -621,7 +641,7 @@
         "0_14_0": [
           {
             "title": "Ajoutez une photo à votre en-tête",
-            "description": "Vous pouvez maintenant mettre une photo sur votre CV. Elle est facultative et désactivée par défaut. Ajoutez-la dans Informations personnelles, puis choisissez la taille, l'arrondi des coins et la position. Elle figure dans les exports PDF et Word, et le texte de votre CV reste entièrement lisible par les logiciels d'analyse."
+            "description": "Vous pouvez maintenant mettre une photo sur votre CV. Elle est facultative et désactivée par défaut. Ajoutez-la dans Informations personnelles, puis choisissez la taille, l'arrondi des coins et la position. Elle figure dans les exports PDF et Word, et le texte de votre CV reste entièrement lisible par les logiciels de recrutement."
           },
           {
             "title": "Un nouveau look",
@@ -673,11 +693,11 @@
         "0_10_0": [
           {
             "title": "Des retours sans compte GitHub",
-            "description": "Signalez un bug ou demandez une fonctionnalité directement depuis l'application : nous créons le ticket GitHub pour vous sous le nom que vous donnez, protégé par une vérification rapide."
+            "description": "Signalez un bug ou demandez une fonctionnalité directement depuis l'application. Nous publions votre message sur GitHub pour vous, sous le nom que vous donnez, après une vérification rapide que vous êtes bien une personne."
           },
           {
-            "title": "Export et import JSON et YAML",
-            "description": "Copiez ou téléchargez votre CV en JSON ou en YAML, et réimportez l'un ou l'autre sans aucune perte. Le texte enrichi passe en Markdown simple."
+            "title": "Sauvegardez un CV et retrouvez-le",
+            "description": "Copiez votre CV ou téléchargez-le comme fichier de sauvegarde, puis réimportez-le sans rien perdre. Le gras, l'italique, les liens et les listes reviennent aussi."
           },
           {
             "title": "Masquer des sections",
@@ -693,11 +713,11 @@
           },
           {
             "title": "Choisissez votre police",
-            "description": "Choisissez parmi quinze polices adaptées aux CV, groupées en sans serif, serif et mono, et tout le document suit dans l'aperçu et le PDF. Chaque modèle garde sa police par défaut tant que vous n'en choisissez pas, et l'aperçu utilise maintenant exactement les mêmes fichiers de police que le PDF."
+            "description": "Choisissez parmi quinze polices adaptées aux CV, groupées en sans serif, serif et mono, et tout le document suit dans l'aperçu et le PDF. Chaque modèle garde sa police par défaut tant que vous n'en choisissez pas, et l'aperçu utilise maintenant exactement les mêmes polices que le PDF."
           },
           {
             "title": "Interligne et espacement des lettres",
-            "description": "Deux curseurs de plus dans l'onglet Document, réglés sur les vraies valeurs de chaque modèle : resserrez ou desserrez l'interligne et l'espacement des lettres, dans les deux sens, toujours dans la plage où le texte du PDF s'extrait correctement, pour que votre style ne nuise jamais à la lecture ATS."
+            "description": "Deux curseurs de plus dans l'onglet Document, réglés au départ sur les valeurs de chaque modèle. Resserrez ou desserrez l'interligne et l'espacement des lettres. Les deux restent dans la plage où les logiciels de recrutement peuvent encore lire le texte de votre PDF."
           },
           {
             "title": "Réglage des tailles de police",
@@ -791,7 +811,7 @@
           },
           {
             "title": "Langue par CV",
-            "description": "Choisissez l'anglais ou l'indonésien pour chaque document, et les titres de section et les dates de vos exports PDF, DOCX et TXT suivent ce choix."
+            "description": "Choisissez l'anglais ou l'indonésien pour chaque document, et les titres de section et les dates de vos exports PDF, Word et texte brut suivent ce choix."
           },
           {
             "title": "Réorganiser compétences et langues",
@@ -833,7 +853,7 @@
           },
           {
             "title": "Des mises à jour plus sûres",
-            "description": "Une copie de sauvegarde est gardée sur votre appareil avant toute mise à niveau du format des données, et un CV que l'application ne sait pas encore lire est signalé par un avis au lieu de disparaître."
+            "description": "Une copie de sauvegarde est gardée sur votre appareil avant qu'une mise à jour change la façon dont vos CV sont enregistrés, et un CV que l'application ne sait pas encore lire est signalé par un avis au lieu de disparaître."
           },
           {
             "title": "Visite guidée",
@@ -845,7 +865,7 @@
           },
           {
             "title": "Signaler bugs et demandes",
-            "description": "Signalez un bug ou demandez une fonctionnalité depuis la barre latérale : nous préremplissons le ticket GitHub pour vous."
+            "description": "Signalez un bug ou demandez une fonctionnalité depuis la barre latérale. Nous remplissons le message sur GitHub pour vous, il ne reste qu'à l'envoyer."
           },
           {
             "title": "Panneaux sur mobile",
@@ -879,7 +899,7 @@
         "0_2_0": [
           {
             "title": "Exportez votre CV",
-            "description": "Enregistrez votre CV en PDF, en DOCX ou en texte brut."
+            "description": "Enregistrez votre CV en PDF, en Word ou en texte brut."
           },
           {
             "title": "Texte enrichi dans l'aperçu",
@@ -965,6 +985,7 @@
       "open": "Ouvrir {title}",
       "emptyDocument": "CV vierge, rien d'ajouté pour l'instant",
       "edited": "Modifié",
+      "letters": "{count, plural, one {# lettre} other {# lettres}}",
       "menu": "Menu",
       "rename": "Renommer",
       "duplicate": "Dupliquer",
@@ -1151,6 +1172,7 @@
       "countNew": "{count, plural, one {# nouveau CV} other {# nouveaux CV}}",
       "countNewer": "{count} plus récent(s)",
       "countSame": "{count} à jour",
+      "countLetters": "{count, plural, one {# lettre de motivation} other {# lettres de motivation}}",
       "countApplications": "{count, plural, one {# candidature} other {# candidatures}}"
     },
     "newCreated": "{name} est enregistré sur cet appareil.",
@@ -1209,14 +1231,14 @@
     },
     "rename": {
       "title": "Renommer",
-      "description": "Vous pouvez renommer ce CV comme vous le souhaitez. Si le nom est identique, il ne sera pas enregistré.",
-      "label": "Nom du CV",
-      "placeholder": "ex. : Ingénieur logiciel",
+      "description": "{item, select, letter {Ce nom est pour vous seulement. Il n’apparaît pas sur la lettre.} other {Vous pouvez renommer ce CV comme vous le souhaitez. Si le nom est identique, il ne sera pas enregistré.}}",
+      "label": "{item, select, letter {Nom de la lettre} other {Nom du CV}}",
+      "placeholder": "{item, select, letter {Par exemple, Frontend Engineer, Northwind} other {ex. : Ingénieur logiciel}}",
       "fieldDescription": "Au moins 3 caractères. 100 caractères maximum."
     },
     "delete": {
       "title": "Supprimer <b>{title}</b> ?",
-      "description": "<b>{title}</b> sera supprimé. Vous aurez quelques secondes pour annuler. Voulez-vous continuer ?",
+      "description": "<b>{title}</b>{letters, plural, =0 { sera supprimé} one { et sa lettre de motivation seront supprimés} other { et ses # lettres de motivation seront supprimés}}. Vous aurez quelques secondes pour annuler. Voulez-vous continuer ?",
       "toast": "Suppression de \"{title}\"..."
     },
     "download": {
@@ -1235,6 +1257,7 @@
       },
       "fileName": "Nom du fichier",
       "fileNamePlaceholder": "Ingénieur logiciel",
+      "files": "Fichiers",
       "downloadAs": "Télécharger en {format}",
       "offlineTitle": "Cet export a besoin d'Internet une fois",
       "offlineDescription": "Certains fichiers nécessaires, comme les polices de ce modèle, ne sont pas encore sur cet appareil. Connectez-vous à Internet, puis relancez l'export. Ensuite, il fonctionnera hors ligne."
@@ -1479,7 +1502,9 @@
       "startPlaceholder": "Date de début",
       "endDate": "Date de fin",
       "endPlaceholder": "Date de fin",
-      "present": "Aujourd'hui"
+      "present": "Aujourd'hui",
+      "month": "Mois",
+      "year": "Année"
     },
     "personal": {
       "accordionTitle": "Informations personnelles",
@@ -1714,6 +1739,25 @@
       "apply": "Appliquer",
       "removeLink": "Retirer le lien"
     },
+    "pageText": {
+      "summary": "Résumé professionnel",
+      "custom": "Section personnalisée",
+      "description": "Description",
+      "descriptionOf": "Description, {subject}",
+      "details": "Détails",
+      "detailsOf": "Détails, {subject}",
+      "sectionTitle": "Titre de la section personnalisée",
+      "of": "{label}, {subject}",
+      "value": "{label} : {value}",
+      "shownText": "Texte sur la page",
+      "addLink": "Ajouter un lien",
+      "addLevel": "Ajouter un niveau",
+      "addDate": "Ajouter une date",
+      "addStartDate": "Ajouter une date de début",
+      "addEndDate": "Ajouter une date de fin",
+      "moveHint": "Utilisez les flèches pour passer d'un texte à l'autre dans cette partie. Appuyez sur Entrée pour modifier. Dans une liste, appuyez sur Tab pour créer un sous-point et sur Maj+Tab pour remonter d'un niveau. Appuyez sur Échap, puis sur Tab, pour quitter le texte.",
+      "fullName": "Nom complet"
+    },
     "custom": {
       "defaultTitle": "Section personnalisée",
       "variantLabel": "Mise en page",
@@ -1802,6 +1846,7 @@
       "statusPending": "Vérification",
       "moreIssues": "+{count} de plus",
       "ignored": "{count, plural, one {Appliqué, mais # bloc n'a pas de champ dans sa section et il est ignoré} other {Appliqué, mais # blocs n'ont pas de champ dans leur section et ils sont ignorés}}",
+      "fixedHeading": "Appliqué, mais les titres standard sont fixes : « {title} » s’affiche comme « {heading} »",
       "discardTitle": "Abandonner ce texte ?",
       "discardDescription": "Le texte contient une erreur, donc Lanjut ne l'a pas appliqué. Le CV garde sa dernière version valide.",
       "discardCancel": "Continuer à modifier",
@@ -1812,7 +1857,7 @@
       "failed": "Non enregistré",
       "failedTitle": "Ce navigateur n'a pas enregistré votre dernière modification",
       "failedBody": "Le stockage est peut-être plein ou bloqué, par exemple en navigation privée. Vos modifications sont toujours à l'écran. Téléchargez une copie depuis l'onglet Document avant de fermer cette page.",
-      "outdatedTitle": "Une version plus récente de Lanjut a modifié ce CV",
+      "outdatedTitle": "{item, select, letter {Une version plus récente de Lanjut a modifié cette lettre} other {Une version plus récente de Lanjut a modifié ce CV}}",
       "outdatedBody": "Cet onglet utilise une ancienne version, donc il n'a pas enregistré votre dernière modification. Cela protège les modifications plus récentes. Actualisez la page pour mettre l'app à jour et continuer.",
       "outdatedBodyOffline": "Cet onglet utilise une ancienne version, donc il n'a pas enregistré votre dernière modification. Cela protège les modifications plus récentes. Connectez-vous à Internet, puis actualisez la page pour mettre l'app à jour.",
       "refresh": "Actualiser"
@@ -1852,13 +1897,13 @@
         "saving": "Vos dernières modifications ne sont pas encore enregistrées.",
         "failed": "Ce navigateur n'a pas enregistré vos dernières modifications. Le stockage est peut-être plein ou bloqué.",
         "outdated": "Cet onglet utilise une ancienne version de Lanjut et ne peut pas enregistrer vos dernières modifications.",
-        "changed": "Une autre fenêtre a modifié ce CV. Celle-ci ne peut donc pas enregistrer ses dernières modifications.",
-        "deleted": "Une autre fenêtre a supprimé ce CV. Celle-ci ne peut donc pas enregistrer ses dernières modifications.",
+        "changed": "{item, select, letter {Une autre fenêtre a modifié cette lettre. Celle-ci ne peut donc pas enregistrer ses dernières modifications.} other {Une autre fenêtre a modifié ce CV. Celle-ci ne peut donc pas enregistrer ses dernières modifications.}}",
+        "deleted": "{item, select, letter {Une autre fenêtre a supprimé cette lettre. Celle-ci ne peut donc pas enregistrer ses dernières modifications.} other {Une autre fenêtre a supprimé ce CV. Celle-ci ne peut donc pas enregistrer ses dernières modifications.}}",
         "code": "Le code contient un texte que Lanjut n'a pas appliqué, car il comporte une erreur.",
         "saved": "Vos modifications sont maintenant enregistrées."
       },
       "dropNote": "Si vous poursuivez sans enregistrer, vous les perdez. Ce qui est déjà enregistré reste.",
-      "saveFailed": "L'enregistrement a échoué. Le CV reste donc ouvert."
+      "saveFailed": "{item, select, letter {L’enregistrement a échoué. La lettre reste donc ouverte.} other {L'enregistrement a échoué. Le CV reste donc ouvert.}}"
     },
     "readiness": {
       "percent": "Prêt à {percent} %",
@@ -2067,7 +2112,7 @@
       },
       "storage": {
         "question": "Où mon CV est-il enregistré ?",
-        "answer": "Votre CV est enregistré dans ce navigateur, sur cet appareil. Lanjut garde vos CV dans le stockage propre au navigateur et n'envoie rien à un serveur. Si vous effacez les données du site ou changez de navigateur, les CV restent derrière, alors sauvegardez votre profil sur la page Profils. Un seul fichier contient le profil et tous ses CV, et il s'importe sur un autre appareil."
+        "answer": "Votre CV est enregistré dans ce navigateur, sur cet appareil. Lanjut garde vos CV dans le stockage propre au navigateur et ne les envoie jamais à un serveur. Si vous effacez les données du site ou changez de navigateur, les CV restent derrière, alors sauvegardez votre profil sur la page Profils. Un seul fichier contient le profil et tous ses CV, et il s'importe sur un autre appareil."
       },
       "offline": {
         "question": "Lanjut fonctionne-t-il hors ligne ?",
@@ -2171,11 +2216,11 @@
     "more": "et {count} de plus"
   },
   "conflict": {
-    "changedTitle": "Une autre fenêtre a modifié {item, select, resume {ce CV} other {ce profil}}",
+    "changedTitle": "Une autre fenêtre a modifié {item, select, resume {ce CV} letter {cette lettre} other {ce profil}}",
     "changedDescription": "Vos dernières modifications dans cette fenêtre ne sont pas enregistrées. Gardez la version de l'autre fenêtre, ou enregistrez la vôtre comme copie.",
     "keepOther": "Garder l'autre version",
     "saveCopy": "Enregistrer en copie",
-    "deletedTitle": "{item, select, resume {Ce CV a été supprimé} other {Ce profil a été supprimé}} dans une autre fenêtre",
+    "deletedTitle": "{item, select, resume {Ce CV a été supprimé} letter {Cette lettre a été supprimée} other {Ce profil a été supprimé}} dans une autre fenêtre",
     "deletedDescription": "Vos modifications dans cette fenêtre ne sont pas enregistrées. Restaurez-le avec vos modifications, ou fermez-le.",
     "restore": "Le restaurer",
     "close": "Fermer",
@@ -2185,11 +2230,11 @@
   },
   "privacy": {
     "metaTitle": "Confidentialité",
-    "metaDescription": "Ce que Lanjut garde et ce qu'il envoie. Vos CV restent dans votre navigateur, rien n'est envoyé, et il n'y a ni compte, ni statistiques d'audience, ni publicité.",
+    "metaDescription": "Ce que Lanjut garde et ce qu'il envoie. Vos CV restent dans votre navigateur et ne vont jamais sur un serveur. Ni compte, ni statistiques d'audience, ni publicité.",
     "heading": "Confidentialité",
     "lead": "Vous n'avez besoin d'aucun compte pour utiliser Lanjut, et il n'a ni statistiques d'audience ni publicité. Vos CV restent sur votre appareil. Voici chaque fois que le site échange avec un serveur, pour que vous puissiez vérifier chacun de ces échanges.",
     "storedTitle": "Ce qui reste sur votre appareil",
-    "storedBody": "Vos CV, vos profils, vos candidatures et vos réglages sont enregistrés dans le stockage propre à votre navigateur, sur cet appareil. Ils ne sont jamais envoyés à un serveur. Si vous effacez les données du site ou changez de navigateur, ils disparaissent, alors gardez une sauvegarde depuis la page Profil. La sauvegarde ne contient pas encore les candidatures.",
+    "storedBody": "Vos CV, vos lettres de motivation, vos profils, vos candidatures et vos réglages sont enregistrés dans le stockage propre à votre navigateur, sur cet appareil. Ils ne sont jamais envoyés à un serveur. Si vous effacez les données du site ou changez de navigateur, ils disparaissent, alors gardez une sauvegarde depuis la page Profil.",
     "networkTitle": "Quand Lanjut échange avec un serveur",
     "items": {
       "hosting": {
@@ -2206,7 +2251,7 @@
       },
       "feedback": {
         "title": "Retours.",
-        "body": "Quand vous envoyez un retour, ce que vous écrivez devient une issue publique sur GitHub. Avant l'envoi, vous voyez les informations techniques qui l'accompagnent, comme votre navigateur et la page, et vous pouvez les retirer. Le texte de votre CV n'en fait jamais partie. Une vérification Cloudflare (Turnstile) confirme qu'une personne l'a envoyé. Le créateur reçoit aussi une copie de l'issue par e-mail, via Resend, un service d'envoi d'e-mails."
+        "body": "Pendant que vous saisissez un titre, Lanjut en envoie les mots à GitHub pour trouver des issues similaires. Quand vous envoyez un retour, ce que vous écrivez devient une issue publique sur GitHub. Avant l'envoi, vous voyez les informations techniques qui l'accompagnent, comme votre navigateur et la page, et vous pouvez les retirer. Le texte de votre CV n'en fait jamais partie. Une vérification Cloudflare (Turnstile) confirme qu'une personne l'a envoyé. Le créateur reçoit aussi une copie de l'issue par e-mail, via Resend, un service d'envoi d'e-mails."
       },
       "contributors": {
         "title": "Contributeurs.",
@@ -2214,7 +2259,7 @@
       },
       "companyIcons": {
         "title": "Icônes des entreprises dans Candidatures.",
-        "body": "Quand vous ajoutez le site d’une entreprise à une candidature, votre navigateur charge l’icône de ce site depuis l’adresse de l’entreprise, qui peut donc voir la requête. L’application de bureau ne la charge pas et affiche la première lettre à la place."
+        "body": "Quand vous ajoutez le site d’une entreprise à une candidature, votre navigateur charge l’icône de ce site depuis l’adresse de l’entreprise, qui peut donc voir la requête."
       },
       "donations": {
         "title": "Dons.",
@@ -2269,6 +2314,10 @@
       "stage": "Étape",
       "resume": "CV envoyé",
       "resumeNone": "Aucun pour l’instant",
+      "letter": "Lettre de motivation",
+      "letterNone": "Aucune",
+      "letterOpen": "Ouvrir",
+      "letterWrite": "Écrire",
       "postingUrl": "Annonce",
       "postingText": "Description du poste",
       "postingTextHint": "Collez l’annonce ici pour voir à quel point votre CV y correspond.",
@@ -2289,7 +2338,8 @@
       "companyUrlPlaceholder": "entreprise.fr",
       "autoSaving": "Enregistrement de la candidature…",
       "autoSaved": "Candidature enregistrée sur cet appareil",
-      "notSaved": "Non enregistrée : ajoutez un poste et une entreprise."
+      "notSaved": "Non enregistrée : ajoutez un poste et une entreprise.",
+      "letterNeedsResume": "Choisissez d’abord le CV. Une lettre appartient à un CV."
     },
     "list": {
       "noneAtStage": "Rien à cette étape pour l’instant.",
@@ -2343,5 +2393,77 @@
       "restore": "Ouvrez le menu du profil, choisissez Restaurer une sauvegarde et choisissez le fichier. Rien n'est supprimé sur cet appareil."
     },
     "cta": "Ouvrir l'éditeur"
+  },
+  "letter": {
+    "saveFailed": "La lettre n’a pas pu être enregistrée. Le stockage est peut-être plein ou bloqué.",
+    "title": "Lettre de motivation",
+    "numbered": "Lettre de motivation {number}",
+    "menu": {
+      "label": "Document",
+      "resume": "CV",
+      "letters": "Lettres de motivation",
+      "add": "Ajouter une lettre",
+      "new": "Nouvelle lettre",
+      "rename": "Renommer {name}",
+      "delete": "Supprimer {name}",
+      "failed": "Vos lettres n’ont pas pu être chargées. Actualisez la page pour réessayer.",
+      "unreadable": "{count, plural, one {# lettre est toujours} other {# lettres sont toujours}} sur cet appareil, mais cette version de Lanjut ne peut pas {count, plural, one {l’ouvrir} other {les ouvrir}}. Actualisez la page pour mettre l’app à jour."
+    },
+    "duplicate": {
+      "action": "Dupliquer pour une autre entreprise",
+      "done": "Copie prête pour une autre entreprise",
+      "check": "Relisez votre texte : il peut encore citer {company}.",
+      "checkAny": "Relisez votre texte : il peut encore citer l’ancienne entreprise."
+    },
+    "fields": {
+      "date": "Date",
+      "recipientName": "Nom du destinataire",
+      "recipientRole": "Fonction du destinataire",
+      "recipientCompany": "Entreprise",
+      "recipientAddress": "Adresse ou ville",
+      "subject": "Objet",
+      "greeting": "Formule d’appel",
+      "body": "Texte de la lettre",
+      "closing": "Formule de politesse",
+      "signature": "Nom sous la lettre"
+    },
+    "editor": {
+      "title": "Éditeur de lettre",
+      "description": "Modifiez le texte de votre lettre, puis téléchargez-la.",
+      "back": "Ouvrir le CV",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "pagesHint": "Une seule page se lit mieux.",
+      "notFound": "Cette lettre n’est pas sur cet appareil",
+      "notFoundHint": "Elle a été supprimée, ou elle est enregistrée dans un autre navigateur.",
+      "today": "Aujourd’hui",
+      "clearDate": "Retirer la date",
+      "quickDates": "Dates rapides",
+      "noDate": "Aucune date"
+    },
+    "panel": {
+      "to": "Destinataire",
+      "toHint": "Qui lit la lettre. Laissez vide ce que vous ignorez.",
+      "letter": "Lettre",
+      "letterHint": "Trois ou quatre courts paragraphes suffisent.",
+      "from": "Vos coordonnées et l’apparence",
+      "fromHint": "Les coordonnées, le modèle, la police et les couleurs viennent de votre CV. Une modification dans Mise en page ou Style apparaît dans le CV et dans toutes ses lettres.",
+      "editResume": "Modifier le CV",
+      "optional": "Facultatif",
+      "ideas": "Ce que chaque paragraphe peut dire",
+      "downloadHint": "Le fichier est créé sur cet appareil. Envoyez un PDF, sauf si l’employeur demande un autre format.",
+      "downloadFailed": "Le fichier n’a pas pu être créé. Réessayez.",
+      "what": "À télécharger",
+      "download": {
+        "letter": "Lettre",
+        "resume": "CV",
+        "both": "Les deux"
+      }
+    },
+    "placeholders": {
+      "title": "{count, plural, one {Il reste # champ à compléter dans votre lettre} other {Il reste # champs à compléter dans votre lettre}}",
+      "description": "Le texte entre crochets, comme [Entreprise], s’imprime tel quel. Complétez-le ou supprimez-le avant d’envoyer la lettre.",
+      "back": "Revenir",
+      "download": "Télécharger quand même"
+    }
   }
 }

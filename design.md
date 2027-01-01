@@ -57,8 +57,9 @@ editorial
 - App pages (`/workspace`, `/template`, `/profile`, `/tracker`): **Workbench-minimal**. They load
   client-only, and their first paint is the app's shell as static HTML, around the
   skeleton of the page, so the page reads the same before and after the script runs.
-  `/workspace` and
-  `/workspace/<id>` are one file with a static shell for each, and the head script shows
+  `/workspace`,
+  `/workspace/<id>`, and the cover letters under it are one file with a static shell for
+  each of the three, and the head script shows
   the one for the address. A saved collapsed sidebar is the icon rail from the first
   paint.
   The library loads on the block it had on the last visit, the résumé collection or
@@ -74,7 +75,7 @@ editorial
   block. The avatar is a grey circle until the profiles load. Creating a résumé
   opens a wide Sheet in two steps (Template, Content). The look comes first, so
   the person sees the résumé before choosing a sample, a blank start, or an
-  import. The résumé takes the default name "Untitled resume" (or the imported
+  import. The résumé takes the default name "Untitled résumé" (or the imported
   file's name), so no text field stands before the editor. From `lg` small
   template pages on a muted desk sit beside a preview of every page of the
   résumé being created, so the person browses and reads the detail at once,
@@ -106,6 +107,8 @@ editorial
   it, and it leads back to the library, on the icon rail and in the phone sheet too.
   Its `aria-current` is `true` there, not `page`: the tab of the résumé is the page. The
   sidebar lists no résumés. The tabs hold the open ones, and the library holds all.
+- The open sidebar has one left line at 16px: the wordmark, the group labels, the icons, and
+  the settings tile. Below `lg` the icon of the menu button is on it, and the wordmark follows.
 - The sidebar footer holds Settings on every page (`PlatformSidebarSettings`): a
   large `SidebarMenuButton` with a primary gear tile, "Settings", the version under
   it, and a vertical dots icon. It opens a popover to its right (above it in the
@@ -120,7 +123,8 @@ editorial
   profiles, or the editor. Each tour also starts by itself the first time its page
   opens. A tour only points. The spotlight blocks clicks on its target, and the page
   under the card is inert, sheets included, so no step can open a sheet or a menu.
-  Focus moves to the card's primary button on each step. The editor tour walks the
+  Focus moves to the card's primary button on each step. A card always stays in the
+  window, 8px from its edge (`useTourCardShift`). The editor tour walks the
   preview, the résumé tabs, the floating bar with the readiness, then the four tabs of the side panel; below `xl` it shows the Edit
   button before the tabs. Below `md`, where the
   sidebar is a sheet, the library tour's two sidebar steps point at the menu
@@ -187,6 +191,62 @@ editorial
   tokens of each theme, System split diagonally), Language, Animation, and Developer
   mode. The Settings popover of the
   sidebar repeats Dark theme and Language as shortcuts.
+- The cover letters of a résumé live in its editor, and the frame is the same for all of them:
+  the tab strip, the desk, the floating bar, and the side panel keep their places and their
+  sizes. Only the paper and the content of the panel change. No page lists the letters.
+- At the end of the tab strip, one control chooses the document of the open résumé
+  (`DocumentMenu`). A 16px high rule at 12% of the foreground sets it apart from the tabs and
+  the "+". The rule is not the border token, because the light strip has that color.
+  - The button is an icon, the name, and a small caret. The name has the foreground color and
+    the size and weight of a tab title. The icon and the caret are muted. It has no border and
+    no fill at rest, and the hover of the "+". It sits on the center line of the tabs.
+  - A résumé has the document icon of its tab, and a letter has the envelope
+    (`DOCUMENT_ICONS`). Nothing else in this control has these two icons.
+  - With no letter, the same button has the envelope and "Add cover letter", with no caret.
+    The "+" beside the tabs is the only plus of the strip. One click opens a new letter with
+    the focus in the first field of the recipient.
+  - The control keeps the room of its longest name, up to 13.5rem (8rem below `sm`), at the
+    end of the strip. A longer name is cut, and the icon stays. For a finger its target is
+    44px tall.
+  - The menu lists Resume, then "Cover letters" over the letters with the newest first. After
+    a rule: New cover letter, and on a letter also Duplicate for another company, Rename, and
+    Delete. Every row has its icon in one column, and the group label starts at the text
+    column. The check of the current document is at the end of its row.
+  - Each letter that is not on screen shows Rename and Delete at the end of its row
+    (`DocumentMenuLetter`), while the pointer is on the row or the arrow keys are at it. They
+    are 24px buttons with muted icons and a tooltip. Each has its own hover fill, and Delete
+    turns to the destructive color. Their room is always there, so the name does not move,
+    and the last one is in line with the check. A press closes the menu and opens the dialog,
+    and the document on screen stays. On a row, F2 renames and Delete deletes. A screen with
+    no hover does not show them.
+  - A letter with no name and no company shows as "Cover letter". When a résumé has more of
+    them, they are numbered from the oldest one (`letterNumber`). This name is on the screen
+    only, in the menu, the tracker, and the dialogs.
+- A letter (`/workspace/<id>/letter/<letterId>`) has the four tabs of the résumé in the same
+  order. Content holds its text, and Document its downloads. Layout and Styling are the ones
+  of the résumé, and a change there shows in both. Two sliders that a letter does not print
+  (between sections, section titles) are disabled, and so is the section order.
+  - The floating bar has the width that it has on the résumé. In the place of the readiness
+    it says how many pages the letter has. Past one page, that is a button with a short note.
+  - The tab of the résumé shows the save state of the letter too.
+  - The header of the page cannot be edited here. The Content tab says that it comes from the
+    résumé, with a button that opens the résumé.
+  - The Document tab downloads the letter, the résumé, or both. Both makes two files of one
+    format and lists their names.
+  - Letter text is 11pt at a line height of 1.5 in full ink (`letter-text`), in all templates.
+    The header block comes from the template. The date is muted, and the subject is semibold.
+  - The date opens a `Calendar` in an end-aligned popover, over Today and Remove date. A
+    missing date shows as "Add date".
+  - The empty lines of the recipient share one row of placeholders. That row, and the
+    placeholder of an empty subject, show while the pointer or the focus is at that part, and
+    always on a touch screen. With no recipient at all, the row always shows.
+  - A new letter starts with a template of three short paragraphs. Each fact that the person
+    must fill in stands in square brackets, on a background of 16% of `--primary`
+    (`letter-placeholder`), on the page and in the side panel. The mark never prints. A click
+    in a placeholder selects all of it, and an arrow key puts a caret in it.
+  - A download with placeholders left asks first. The dialog says how many there are, and
+    offers "Go back" and "Download anyway".
+  - An emptied body shows what each paragraph is for, in neutral-500, in the room that it takes.
 - The job tracker (`/tracker`) has no visible page header, as the library has none:
   its `h1` is for screen readers. One toolbar row heads it: search (role or
   company, the `q` param) on the left, then a Stage dropdown (one group, each
@@ -204,7 +264,7 @@ editorial
   slim row of five steps on a muted track: the raised mark slides to the chosen
   step (a shared `layoutId`), and one line under it says what the stage means.
   Then three `line` tabs, one concern at a time: Details (role, company, the
-  résumé, and the three links, each opening its page once valid), Match (the job
+  résumé, a cover letter of that résumé with a button that opens it or writes one, and the three links, each opening its page once valid), Match (the job
   description, then a `ProgressRing` score that counts up, Missing terms as
   outline badges, Found terms as secondary badges; the tab label carries the
   score), and Notes. The sheet has no Save button: like the profile page, it
@@ -336,6 +396,7 @@ editorial
   It keeps its width when the window resizes. The tabs are Content, Layout,
   Styling, and Document. They share the panel's width equally, each with its label in the
   middle, and only a label longer than its share takes more.
+  A wide row in a tab never makes the panel wider.
 - The résumé tabs (`ResumeTabStrip`) are a 40px strip above the document, with 36px tabs at its bottom. In the forms
   from `xl` it is as wide as the preview, and the side panel stands beside it at full
   height. In the code mode it spans the editor. The strip is the darker surface
@@ -401,7 +462,8 @@ editorial
   Delete. It does not open the résumé. A copy opens in a tab beside its original.
   Delete uses the library's dialog and Undo toast, and the next tab takes over.
 - Unsaved work opens an `AlertDialog` (`EditorLeaveDialog`): when its tab closes, or
-  when another résumé would replace it and the save failed. The first button keeps
+  when the person goes to another document or page and the save failed. A reload or a
+  close of the window then gets the browser's own warning. The first button keeps
   the work and has the focus, then a destructive one drops the edits, then the
   primary one saves and goes on. The save button stays out where a save cannot work.
   One line says why the work is not saved, and a failed save says so in the dialog.
@@ -419,7 +481,8 @@ editorial
   then Tab, leaves the code: from `lg` the right end of the line says so in `Kbd`
   keys. One
   line of fixed height under it says "Applied", or "Not applied" with the first
-  error, so the code does not move as the person types. The page follows a valid
+  error, or a note when a part of the text does not reach the page (a block with
+  no field, or another title on a standard section), so the code does not move as the person types. The page follows a valid
   text at once and keeps the last valid version while the text has an error. A
   format change or the switch back to Form asks first when it drops a text with an
   error. Layout, Styling, and Document stay in Form.
@@ -439,6 +502,9 @@ editorial
     label. A color below AA on white (4.5:1 for text, 3:1 for lines) stays in the
     field with an error and never reaches the résumé. While a label is set, an
     `Alert` says that most applicant tracking systems read only the visible text. Language is content, so no reset touches it.
+    In the language row, the label keeps the width of its longest word. The seven
+    buttons get narrower together, from 36px to 24px each, and in a narrower sheet
+    they go under the label. The Density buttons go under theirs in the same way.
     Each slider row shows its value beside its label: a percent for sizes, a
     signed px offset or "Default" for spacing, and the line height to two
     decimals.
@@ -451,13 +517,49 @@ editorial
   edge and a soft lift replace the page border, in light and dark. The border
   stays transparent, so the page keeps its measured width. While the résumé
   loads, the preview shows `PlatformPaperSkeleton` in the same sheet.
+- From `xl`, every text of the person on the preview is editable in place. The
+  headings of the core sections are not: they stay plain headings.
+  - Texts (names, titles, companies, locations, descriptions) show the text cursor,
+    and a click puts the caret at that place. The text cursor covers the whole page,
+    and a click beside the texts goes to the nearest one. A text in use shows the caret only: no
+    border, no ring, no background, and no change of its line breaks or height.
+  - The caret is drawn: 2.5px wide at every page scale, 1.2 times the letter size, in
+    `--primary`. It blinks, and stays solid with reduced motion.
+  - Dates and levels print as before. Under the pointer or the keyboard focus they
+    take a quiet fill and a small chevron, outside the line, so no text moves. The
+    chevron of a start date stands before it and leaves the dash free. Their lists are
+    end-aligned and hold the paper still.
+  - Contacts show the hand and the quiet fill, and open a popover with the fields of the
+    side panel. A company, project, or certificate name shows a small link button
+    under it while it is open.
+  - Placeholders (`neutral-500`) stand in for an empty name, job title, or title. "Add
+    date" and "Add level" show while the person is at the entry.
+  - Selecting rich text opens the bubble menu of the side panel, on `body`, so the
+    scale and the clip of the page do not reach it.
+  - Each block is one Tab stop, and the arrow keys move inside it. Enter opens a text,
+    and Escape closes it and keeps the focus on it. The focus ring shows for keyboard
+    users only.
+  - Each text is a named text box, such as "Company, Senior Software Engineer", and
+    each value is a button that names its value, such as "Proficiency, English:
+    Native". A text that the page does not print is edited in the panel.
 - The Content tab lists the sections as accordion rows (`SECTION_ROW`): an icon,
   the title, the readiness mark, the eye toggle, and one caret that turns 180°
   as the row opens. A row does not underline on hover. The open section's icon
   takes `primary-ink`. A section hidden from the résumé greys its title. A
   dragged row lifts on a shadow and a hairline ring and folds to its header.
-  The section icons and the Custom Section button share one 1rem inset. The drag grip sits inside that inset. It shows on hover and on keyboard focus,
-  and always on a touch screen.
+  The section icons and the Custom Section button share one 1rem inset. A row
+  drags by its whole header, open or closed. The form, the eye toggle, and the
+  section menu never start a drag. The grip takes the exact place of the section
+  icon on hover of the header, on keyboard focus of the grip, and in a drag, with
+  a short fade, or at once under reduced motion. The mouse drags after 8px. A
+  finger drags after a hold of 250ms, so a swipe scrolls and a tap opens, and at
+  rest a touch screen shows the section icon. The grip is a button of its own for
+  the keyboard and screen readers, and the pointer goes through it to the header.
+  Personal Information and Summary are pinned: they do not drag and show no grip.
+  The header of a row that drags shows the grab cursor. The caret, the eye toggle,
+  the section menu, and the header of a pinned row show the pointer. From the
+  press to the release or Escape, the whole page shows the grabbing cursor,
+  whatever is under the pointer.
 - The Content tab's forms follow the panel's width, not the window's. When a
   form is 28rem wide or more (the panel at about 30rem), paired fields sit side
   by side: company and location, context and website, and issuer and
@@ -483,7 +585,9 @@ editorial
   handle between two prefixed platforms and the address between Website and
   Other link. It clears a value that means nothing on the new platform, such as
   a handle as a website, and the row brings back what it held on a platform when
-  the person switches back. A Website or Other link that holds a bare word shows
+  the person switches back. The platform select has the ground of the "Add link"
+  button (`SELECT_ON_GREY`), because its light edge is weak on the grey of an open
+  section. The level selects of the skills and the languages have it too. A Website or Other link that holds a bare word shows
   "Enter a full address" after the field loses focus. An outline
   "Add link" button adds a row with LinkedIn, then Website, then Other link, and
   at five links it reads "5 links added" and is disabled. A row on Website or
@@ -559,7 +663,8 @@ Light:
 - `--background` oklch(0.975 0 0), `--card` / `--popover` oklch(1 0 0), so a white card stands off the page
 - `--foreground` oklch(0.2 0 0), `--muted-foreground` oklch(0.48 0 0), 5.4:1 or more on every grey surface
 - `--muted` oklch(0.95 0 0), `--accent` / `--secondary` oklch(0.935 0 0): grey washes that read on the page and on a card
-- `--border` oklch(0.89 0 0): hairlines. `--input` oklch(0.64 0 0): the edge of a field, a switch, or a checkbox, 3:1 on the page (WCAG 1.4.11)
+- `--border` oklch(0.89 0 0): hairlines, and the edge of a control that you press (a button, a select, a joined toggle), because its text or icon already shows it
+- `--input` oklch(0.64 0 0): the edge of a control that you type in or check (a text field, a checkbox, a radio, a switch). Empty or off, it has no other mark, so its edge keeps 3:1 on the page (WCAG 1.4.11). In dark mode both kinds take `--input` (`border-border dark:border-input`)
 - `--primary` oklch(0.52 0.2 262): cobalt (#1f5ed9), white text on it at 5.7:1. The default button's 8% lighter top keeps white text at 4.8:1. The logo and favicon keep the brand cobalt #2867e4, which is artwork, not a fill under text
 - `--primary-ink` — the same cobalt, for blue text
 
@@ -591,6 +696,29 @@ shadow. Hover moves the gradient top to the shine, faded through the registered
 link, and destructive stay flat. The `--primary-*` mixes are declared on `:root`,
 `.light`, and `.dark`, so a `.light` preview inside a dark page mixes its own
 primary.
+
+### Dialogs
+
+`Dialog` and `AlertDialog` share one look, taken from coss UI (`dialog.tsx` and
+`alert-dialog.tsx` in `packages/ui`).
+
+- The overlay is 32% black with a small blur, and fades over 200ms.
+- The popup sits a little above the center of the window: a quarter of the free height
+  is above it. It has `rounded-xl`, a 1px border, and a faint shadow. A dialog is
+  `max-w-md` and an alert dialog is `max-w-lg`, unless the caller sets a width.
+- The header has 24px of padding. The title is `text-xl` bold. The footer is a bar with
+  a top border on `muted` at 72%, and it holds the buttons.
+- Content between the two goes in `DialogPanel` or `AlertDialogPanel`, which sets the
+  padding. The popup is never taller than the window: the panel scrolls, and the header
+  and the footer stay in view. With no panel, the header scrolls. A form around the
+  panel and the footer takes `className="contents"`, or the panel cannot scroll.
+- It opens and closes over 200ms with a fade and a 2% scale. A dialog that opens another
+  one shrinks by 10% and fades out behind it. Reduced motion keeps the fade only.
+- Below `sm` it is a full-width panel at the bottom edge, with square corners, a top
+  border only, and a 16px slide. `ResponsiveDialog` never shows this panel, because it
+  is a drawer below `md`.
+- The command palette opts out of the bottom panel, and its top edge stays at a third of
+  the window.
 
 ### Logo
 
@@ -670,7 +798,7 @@ column is `w-11/12 max-w-5xl` centered.
   open résumé carries the state in its icon (`ResumeTabIcon`): the document icon at rest, a
   spinner from an edit until its write lands, then a check for 2 seconds. A write that does
   not land gives a destructive warning. Only then does the navbar show a destructive
-  "Not saved" button, before the GitHub link, whose popover names the recovery.
+  "Not saved" button on every page, before the GitHub link, whose popover names the recovery.
 - Focus is a first-class state: visible ring, shown instantly, never animated.
 - Hover tooltips delay ~800ms; focus tooltips 0ms.
 
@@ -682,6 +810,17 @@ column is `w-11/12 max-w-5xl` centered.
   `bg-primary/80`: it lowers the contrast of the white text on it.
 - Secondary CTA: `Button variant="outline"`, leading `MagnifyingGlassIcon`.
 - Copy is verb-led and drawn from `packages/i18n/messages/*.json` (i18n); never hard-code English.
+
+## Spelling: résumé
+
+- The English text of the app writes résumé, résumés, Résumé, and Résumés, with the accents.
+  This covers the workspace, the editor, the letters, the tracker, the profiles, the tour, the
+  feedback, and the downloads.
+- The text that search engines read keeps "resume": the meta titles and descriptions, the
+  landing page, and the guides. People search without accents.
+- Released changelog entries, message keys, select values, and code keep "resume".
+- Each other language keeps its own word (CV, Lebenslauf, currículo, 简历).
+- A search ignores accents and case (`searchable`), so "resume" also finds "Résumé".
 
 ## Per-page allowances
 

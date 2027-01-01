@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface TegasSectionHeadingProps {
@@ -10,7 +11,7 @@ export function TegasSectionHeading(props: TegasSectionHeadingProps) {
       level={2}
       className="resume-rule border-l-4 border-foreground pl-2 font-serif resume-title-sm font-bold"
     >
-      {props.title}
+      <ResumeField part="heading">{props.title}</ResumeField>
     </ResumeHeading>
   );
 }

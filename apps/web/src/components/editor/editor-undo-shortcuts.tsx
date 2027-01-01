@@ -1,10 +1,11 @@
-import { S } from "@mobily/ts-belt";
 import { useEffect } from "react";
-import { useResumeStore } from "@/lib/store";
+import { useOpenDocument } from "@/hooks/use-open-document";
+import { undoKey } from "@/lib/undo-keys";
 
 /**
  * Text inputs and the rich-text editors keep their own native or TipTap
- * history; the document-level shortcut only fires when neither has focus.
+ * history, and a text on the page takes the keys itself. The
+ * document-level shortcut only fires when none of them has focus.
  */
 function isEditableTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -12,22 +13,18 @@ function isEditableTarget(target: EventTarget | null): boolean {
 }
 
 export function EditorUndoShortcuts() {
+  const { store } = useOpenDocument();
+
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if (!(event.metaKey || event.ctrlKey) || event.altKey) return;
-      const key = S.toLowerCase(event.key);
-      const isUndo = key === "z" && !event.shiftKey;
-      const isRedo = (key === "z" && event.shiftKey) || key === "y";
-      if (!isUndo && !isRedo) return;
-      if (isEditableTarget(event.target)) return;
+      const step = undoKey(event);
+      if (!step || isEditableTarget(event.target)) return;
       event.preventDefault();
-      const store = useResumeStore.getState();
-      if (isUndo) store.undo();
-      else store.redo();
+      store.getState()[step]();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [store]);
 
   return null;
 }

@@ -4,6 +4,8 @@ import type {
   ResumeIndexEntry,
   SectionOrderPreset,
 } from "@lanjut/resume";
+import type { CoverLetter } from "@lanjut/resume/letter/letter";
+import type { UndoHistory } from "../undo-history";
 import type { CreateResumeOptions } from "./new-resume";
 
 type IndexStatus = "idle" | "loading" | "ready" | "error";
@@ -18,6 +20,12 @@ export type OpenStatus = "idle" | "loading" | "ready" | "missing";
  * `superseded`: another résumé was asked for while this one loaded.
  */
 export type OpenResult = "ready" | "missing" | "blocked" | "superseded";
+
+/** What a delete took away, so that an undo can put it all back. */
+export interface RemovedResume {
+  resume: Resume;
+  letters: ReadonlyArray<CoverLetter>;
+}
 
 export interface ResumeStoreState {
   /** The lightweight Library list, newest first. Not the full document bodies. */
@@ -54,10 +62,10 @@ export interface ResumeStoreState {
   /** False when the new name was not saved. The old one then stays. */
   renameResume: (id: string, title: string) => Promise<boolean>;
   duplicateResume: (id: string, title: string) => Promise<Resume | undefined>;
-  /** Delete a résumé from disk and index; returns the removed document for undo. */
-  removeResume: (id: string) => Promise<Resume | undefined>;
-  /** Re-insert a removed document (undo), writing it back to disk. */
-  restoreResume: (resume: Resume) => Promise<void>;
+  /** Delete a résumé and its cover letters; returns them all for an undo. */
+  removeResume: (id: string) => Promise<RemovedResume | undefined>;
+  /** Write a removed résumé back, and then its letters (undo). */
+  restoreResume: (removed: RemovedResume) => Promise<void>;
   /**
    * Write imported documents as they are (ids and edit times included) and
    * add them to the index. A pending save of the open document lands first,
@@ -81,6 +89,11 @@ export interface ResumeStoreState {
   /** Apply an edit to the open document; schedules a debounced persist. */
   updateOpen: (update: (resume: Resume) => Resume) => void;
   /** Rewind the open document one undo step; no-op when the history is empty. */
+  /**
+   * Takes an edit back: applies `update` with no step of its own, and forgets
+   * the steps since `mark` (`markUndoHistory`).
+   */
+  takeBackOpen: (update: (resume: Resume) => Resume, mark: UndoHistory) => void;
   undo: () => void;
   /** Reapply the last undone step; no-op when nothing was undone. */
   redo: () => void;

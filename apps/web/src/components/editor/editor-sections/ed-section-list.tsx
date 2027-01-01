@@ -108,6 +108,7 @@ export function EditorSectionList() {
           items={reorderable.map((section) => section.id)}
           onReorder={reorderSections}
           remeasureWhileDragging
+          grabRow
         >
           {reorderable.map((section) => {
             const content = sectionEditor(section);

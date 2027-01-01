@@ -22,6 +22,7 @@ import { create } from "zustand";
 import { isEditFrozen } from "../edit-lock";
 import { keepTabs } from "../resume-tabs";
 import {
+  dropStepsSince,
   EMPTY_HISTORY,
   followBackgroundMove,
   forgetHistory,
@@ -36,6 +37,7 @@ import {
   undoStep,
 } from "../undo-history";
 import { deleteResumeAnnounced, putResumeAnnounced } from "./announced-writes";
+import { useLetterStore } from "./letter-store";
 import { buildNewResume } from "./new-resume";
 import {
   cancelOpenResumePersist,
@@ -55,6 +57,11 @@ import { useSaveStatusStore } from "./save-status-store";
 // `canUndo` and `canRedo` mirror the open one into reactive state.
 let undoHistory: UndoHistory = EMPTY_HISTORY;
 let parkedHistories: ParkedHistories = {};
+
+/** The undo steps now, to come back to with `takeBackOpen`. */
+export function markUndoHistory(): UndoHistory {
+  return undoHistory;
+}
 
 export function resetUndoHistory(): void {
   undoHistory = EMPTY_HISTORY;
@@ -166,7 +173,8 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
 
   async removeResume(id) {
     const current = get().open;
-    const removed = editableOpen(id) ?? (await getResume(id));
+    const resume = editableOpen(id) ?? (await getResume(id));
+    const letter = await useLetterStore.getState().releaseLettersOf(id);
     if (current?.id === id) resetUndoHistory();
     forgetParkedHistory(id);
     useResumeTabsStore.getState().close(id);
@@ -184,14 +192,21 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
       cancelOpenResumePersist();
       useSaveStatusStore.getState().setStatus("saved");
     }
-    await deleteResumeAnnounced(id);
-    return removed;
+    const stored = await deleteResumeAnnounced(id);
+    if (!resume) return undefined;
+    // The open letter can hold an edit that was not saved.
+    const letters = A.map(stored, (item) =>
+      letter?.id === item.id ? letter : item,
+    );
+    return { resume, letters };
   },
 
-  async restoreResume(resume) {
+  async restoreResume(removed) {
+    const { resume, letters } = removed;
     const saved = await putResumeAnnounced(resume, "new");
     if (R.isError(saved)) return;
     set((state) => ({ index: syncIndexEntry(state.index, resume) }));
+    await useLetterStore.getState().restoreLetters(letters);
   },
 
   async importResumes(resumes) {
@@ -312,6 +327,24 @@ export const useResumeStore = create<ResumeStoreState>()((set, get) => ({
     if (updated === current) return;
     const next = { ...updated, updatedAt: new Date().toISOString() };
     undoHistory = recordEdit(undoHistory, current, Date.now());
+    set((state) => ({
+      open: next,
+      index: syncIndexEntry(state.index, next),
+      ...undoFlags(undoHistory),
+    }));
+    scheduleOpenResumePersist();
+  },
+
+  takeBackOpen(update, mark) {
+    const current = get().open;
+    if (!current || isEditFrozen("resume", current.id)) return;
+    const updated = update(current);
+    undoHistory = dropStepsSince(undoHistory, mark);
+    if (updated === current) {
+      set(undoFlags(undoHistory));
+      return;
+    }
+    const next = { ...updated, updatedAt: new Date().toISOString() };
     set((state) => ({
       open: next,
       index: syncIndexEntry(state.index, next),
@@ -513,13 +546,13 @@ function parkOpenHistory(): void {
 }
 
 /** Moves the open document one step along its history. */
-function rewindOpen(step: typeof undoStep): void {
+function rewindOpen(step: typeof undoStep<Resume>): void {
   const current = useResumeStore.getState().open;
   if (!current || isEditFrozen("resume", current.id)) return;
   const taken = step(undoHistory, current);
   if (O.isNone(taken)) return;
   undoHistory = taken.history;
-  const restored = { ...taken.resume, updatedAt: new Date().toISOString() };
+  const restored = { ...taken.document, updatedAt: new Date().toISOString() };
   useResumeStore.setState((state) => ({
     open: restored,
     index: syncIndexEntry(state.index, restored),
@@ -532,7 +565,7 @@ function rewindOpen(step: typeof undoStep): void {
 function readOpenCopy() {
   const state = useResumeStore.getState();
   if (!state.open) return null;
-  return { resume: state.open, revision: state.openRevision };
+  return { document: state.open, revision: state.openRevision };
 }
 
 function recordWrite(written: Resume): void {

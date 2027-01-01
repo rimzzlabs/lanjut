@@ -8,12 +8,19 @@ import {
   SheetTrigger,
 } from "@lanjut/ui/components/sheet";
 import { PencilSimpleLineIcon } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import { useEditorChromeStore } from "@/lib/store";
 import { takeJumpField } from "./editor-readiness/check-target";
-import { EditorSidebarContent } from "./editor-sidebar-content";
 
-export function EditorSheet() {
+interface EditorSheetProps {
+  title: string;
+  description: string;
+  children: ReactNode;
+}
+
+/** The side panel below xl: a sheet behind the Edit button. */
+export function EditorSheet(props: EditorSheetProps) {
   const t = useTranslations("editor.chrome");
   const open = useEditorChromeStore((state) => state.sheetOpen);
   const setSheetOpen = useEditorChromeStore((state) => state.setSheetOpen);
@@ -39,14 +46,10 @@ export function EditorSheet() {
         className="data-[side=right]:w-11/12 md:data-[side=right]:w-3/4 gap-0 sm:max-w-lg"
       >
         <SheetHeader className="sr-only">
-          <SheetTitle>{t("editorTitle")}</SheetTitle>
-          <SheetDescription>{t("editorDescription")}</SheetDescription>
+          <SheetTitle>{props.title}</SheetTitle>
+          <SheetDescription>{props.description}</SheetDescription>
         </SheetHeader>
-        {/* The tabs start 8px below the close button: beside it, a narrow
-            phone has no room for all four. */}
-        <div className="min-h-0 flex-1">
-          <EditorSidebarContent className="pt-14" />
-        </div>
+        <div className="min-h-0 flex-1">{props.children}</div>
       </SheetContent>
     </Sheet>
   );

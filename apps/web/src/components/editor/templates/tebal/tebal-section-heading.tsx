@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface TebalSectionHeadingProps {
@@ -11,7 +12,7 @@ export function TebalSectionHeading(props: TebalSectionHeadingProps) {
         level={2}
         className="resume-title-sm font-extrabold uppercase tracking-wide"
       >
-        {props.title}
+        <ResumeField part="heading">{props.title}</ResumeField>
       </ResumeHeading>
     </div>
   );

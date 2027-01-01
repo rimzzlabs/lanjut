@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface MesinSectionHeadingProps {
@@ -10,7 +11,7 @@ export function MesinSectionHeading(props: MesinSectionHeadingProps) {
       level={2}
       className="font-mono resume-title-sm font-bold uppercase underline"
     >
-      {props.title}
+      <ResumeField part="heading">{props.title}</ResumeField>
     </ResumeHeading>
   );
 }

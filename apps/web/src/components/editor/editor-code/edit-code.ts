@@ -37,6 +37,7 @@ function commit(pending: Pending, resume: Resume, edit: CodeEdit) {
     resume: useResumeStore.getState().open ?? resume,
     parsed: edit.parsed,
     ignored: edit.ignored,
+    fixedHeading: edit.fixedHeading,
   });
 }
 
@@ -56,6 +57,7 @@ export function editCode(text: string) {
     resume,
     parsed: previous?.parsed ?? null,
     ignored: previous?.ignored ?? 0,
+    fixedHeading: previous?.fixedHeading ?? null,
   });
   trackCodeRead(
     applyCodeText({ resume, text, format }).then((edit) =>

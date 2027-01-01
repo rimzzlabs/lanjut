@@ -23,6 +23,7 @@ import {
   ResponsiveDialogDescription,
   ResponsiveDialogFooter,
   ResponsiveDialogHeader,
+  ResponsiveDialogPanel,
   ResponsiveDialogTitle,
 } from "@/components/shared/responsive-dialog";
 import { useValidationTranslator } from "@/hooks/use-validation-translator";
@@ -36,6 +37,10 @@ import { useResumeStore } from "@/lib/store";
 interface PlatformResumeActionRenameProps {
   open: boolean;
   onOpenChange: (next: boolean) => void;
+  /** What the dialog names. The default is a résumé. */
+  item?: "resume" | "letter";
+  /** Saves the new name. The default renames a résumé. */
+  onRename?: (id: string, title: string) => Promise<boolean>;
   resume: { id: string; title: string };
 }
 
@@ -43,6 +48,8 @@ export function PlatformResumeActionRename(
   props: PlatformResumeActionRenameProps,
 ) {
   const renameResume = useResumeStore((state) => state.renameResume);
+  const rename = props.onRename ?? renameResume;
+  const item = props.item ?? "resume";
   const t = useTranslations("forms.rename");
   const tc = useTranslations("forms.common");
   const tv = useValidationTranslator();
@@ -55,7 +62,7 @@ export function PlatformResumeActionRename(
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (values.title !== props.resume.title) {
-      await renameResume(props.resume.id, values.title);
+      await rename(props.resume.id, values.title);
     }
     props.onOpenChange(false);
   });
@@ -66,45 +73,49 @@ export function PlatformResumeActionRename(
         <ResponsiveDialogHeader>
           <ResponsiveDialogTitle>{t("title")}</ResponsiveDialogTitle>
           <ResponsiveDialogDescription>
-            {t("description")}
+            {t("description", { item })}
           </ResponsiveDialogDescription>
         </ResponsiveDialogHeader>
 
-        <form onSubmit={onSubmit}>
-          <FieldGroup>
-            <Controller
-              control={form.control}
-              name="title"
-              render={(controller) => {
-                const { field, fieldState } = controller;
-                return (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="rename-resume-title">
-                      {t("label")}
-                    </FieldLabel>
-                    <InputGroup>
-                      <InputGroupAddon>
-                        <TextTIcon />
-                      </InputGroupAddon>
-                      <InputGroupInput
-                        id="rename-resume-title"
-                        maxLength={RESUME_TITLE_MAX_LENGTH}
-                        placeholder={t("placeholder")}
-                        aria-invalid={fieldState.invalid}
-                        {...field}
-                      />
-                    </InputGroup>
+        <form onSubmit={onSubmit} className="contents">
+          <ResponsiveDialogPanel>
+            <FieldGroup>
+              <Controller
+                control={form.control}
+                name="title"
+                render={(controller) => {
+                  const { field, fieldState } = controller;
+                  return (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="rename-resume-title">
+                        {t("label", { item })}
+                      </FieldLabel>
+                      <InputGroup>
+                        <InputGroupAddon>
+                          <TextTIcon />
+                        </InputGroupAddon>
+                        <InputGroupInput
+                          id="rename-resume-title"
+                          maxLength={RESUME_TITLE_MAX_LENGTH}
+                          placeholder={t("placeholder", { item })}
+                          aria-invalid={fieldState.invalid}
+                          {...field}
+                        />
+                      </InputGroup>
 
-                    <FieldDescription>{t("fieldDescription")}</FieldDescription>
+                      <FieldDescription>
+                        {t("fieldDescription")}
+                      </FieldDescription>
 
-                    <FieldError errors={[fieldState.error]} />
-                  </Field>
-                );
-              }}
-            />
-          </FieldGroup>
+                      <FieldError errors={[fieldState.error]} />
+                    </Field>
+                  );
+                }}
+              />
+            </FieldGroup>
+          </ResponsiveDialogPanel>
 
-          <ResponsiveDialogFooter className="mt-6">
+          <ResponsiveDialogFooter className="max-md:mt-6">
             <ResponsiveDialogClose type="button" variant="outline">
               <XIcon /> {tc("cancel")}
             </ResponsiveDialogClose>

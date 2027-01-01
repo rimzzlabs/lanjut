@@ -7,10 +7,12 @@ import {
   FieldSet,
 } from "@lanjut/ui/components/field";
 import { GraduationCapIcon, PlusIcon } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { nanoid } from "nanoid";
+import { useRef } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import {
   AnimatedEntryList,
@@ -23,10 +25,12 @@ import {
   type EducationItemValues,
   toEducationValues,
 } from "../resume-form-adapter-jobs";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionEducationFormItem } from "./ed-section-education-form-item";
 
 function emptyEducation(): EducationItemValues {
   return {
+    entryId: nanoid(),
     institution: "",
     degree: "",
     location: "",
@@ -41,9 +45,16 @@ function initialValues(open: Resume | null): EducationFormValues {
   return toEducationValues(open);
 }
 
+function textPath(address: PageTextAddress, values: EducationFormValues) {
+  return entryPath<EducationFormValues>(
+    "educations",
+    values.educations,
+    address,
+  );
+}
+
 export function EditorSectionEducationForm() {
   const open = useResumeStore((state) => state.open);
-  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.education");
   const tc = useTranslations("editor.common");
 
@@ -56,12 +67,7 @@ export function EditorSectionEducationForm() {
   });
   const listRef = useRef<AnimatedEntryListHandle>(null);
 
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen((resume) => applyEducationValues(resume, form.getValues()));
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen]);
+  useSectionFormSync({ form, write: applyEducationValues, pathOf: textPath });
 
   const handleDatesCommit = (index: number) => {
     requestAnimationFrame(() => {

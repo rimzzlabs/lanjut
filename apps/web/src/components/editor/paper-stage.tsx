@@ -1,36 +1,32 @@
-import { resolveTemplateId } from "@lanjut/resume/templates";
 import { AnimatePresence, motion } from "motion/react";
 import {
   type PropsWithChildren,
   type ReactNode,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
 import { useDocumentStage } from "@/hooks/use-document-stage";
 import { useReducedMotionPreference } from "@/hooks/use-reduced-motion-preference";
-import { useResumeStore } from "@/lib/store";
 import { EditorPreviewSkeleton } from "./editor-preview-skeleton";
-import { ResumeDocument } from "./resume-document";
-import { resumeToPreview } from "./resume-to-preview";
 
 const FADE_FROM = { opacity: 0 };
 const ENTER_FROM = { opacity: 0, y: 32 };
 
+interface PaperStageProps {
+  /** The document on the desk. */
+  id: string | undefined;
+  children: ReactNode;
+}
+
 /**
- * The paper preview, driven by the open résumé in the store. `EditorPanels`
- * owns loading the document (`useEditorResume`), so this only reads `open` and
- * projects it through the `resumeToPreview` adapter into the résumé's template.
- *
- * The first résumé enters with a rise. After that the paper stays on the desk:
- * another résumé takes its place in one frame, and in-place edits never
- * remount it.
+ * The desk of one open document. The first one enters with a rise. After that
+ * the paper stays on the desk: another document takes its place in one frame,
+ * and in-place edits never remount it.
  */
-export function EditorResumePreview() {
-  const open = useResumeStore((state) => state.open);
+export function PaperStage(props: PaperStageProps) {
+  const { id } = props;
   const loading = useDocumentStage() === "loading";
-  const preview = useMemo(() => (open ? resumeToPreview(open) : null), [open]);
   const [entered, setEntered] = useState(false);
 
   return (
@@ -46,15 +42,8 @@ export function EditorResumePreview() {
           first={!entered}
           onEntered={() => setEntered(true)}
         >
-          {open && preview && (
-            <PreviewPaper key={open.id}>
-              <div data-template={resolveTemplateId(open.templateId)}>
-                <ResumeDocument
-                  resume={preview}
-                  template={resolveTemplateId(open.templateId)}
-                />
-              </div>
-            </PreviewPaper>
+          {id !== undefined && (
+            <PreviewPaper key={id}>{props.children}</PreviewPaper>
           )}
         </PreviewEnter>
       )}
@@ -63,16 +52,16 @@ export function EditorResumePreview() {
 }
 
 interface PreviewEnterProps {
-  /** The first résumé of this visit. A later one, after a slow load, only fades. */
+  /** The first document of this visit. A later one, after a slow load, only fades. */
   first: boolean;
   onEntered: () => void;
   children: ReactNode;
 }
 
 /**
- * The first résumé rises as a blank sheet (`ResumePage`'s paper style), and its
+ * The first document rises as a blank sheet (`ResumePage`'s paper style), and its
  * text fades in once the sheet has settled. The blank sheet stays under the
- * pages, so the desk is never empty between two résumés.
+ * pages, so the desk is never empty between two documents.
  */
 function PreviewEnter(props: PreviewEnterProps) {
   const reduceMotion = useReducedMotionPreference();
@@ -110,7 +99,7 @@ function PreviewEnter(props: PreviewEnterProps) {
   );
 }
 
-/** The pages of one résumé. Each one starts at its top. */
+/** The pages of one document. Each one starts at its top. */
 function PreviewPaper(props: PropsWithChildren) {
   const ref = useRef<HTMLDivElement>(null);
 

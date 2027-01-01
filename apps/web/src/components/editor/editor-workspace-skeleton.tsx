@@ -1,8 +1,10 @@
 import { Separator } from "@lanjut/ui/components/separator";
 import { Skeleton } from "@lanjut/ui/components/skeleton";
+import type { ReactNode } from "react";
 import { EditorDock, EditorFloatingBar } from "./editor-floating-bar";
 import { EditorPreviewSkeleton } from "./editor-preview-skeleton";
 import { EditorReadinessSkeleton } from "./editor-readiness/editor-readiness-skeleton";
+import { EditorSectionListSkeleton } from "./editor-sections/ed-section-list-skeleton";
 import {
   EditorIconButtonSkeleton,
   EditorSidebarSkeleton,
@@ -12,11 +14,15 @@ import { ResumeTabStrip } from "./resume-tabs/resume-tab-strip";
 /**
  * The editor while its code loads. `EditorPanels` shows the same strip, blank
  * sheet, floating bar, and section rows while it reads the résumé, so the two
- * hand over without a jump. The side panel shows from the `xl` breakpoint, as
+ * hand over without a jump. A cover letter has the same frame, over its own
+ * fields. The side panel shows from the `xl` breakpoint, as
  * `MEDIA_XL` sets it, at the width `EditorSidebar` opens with; below it, the
  * Edit button that opens the sheet.
  */
-export function EditorWorkspaceSkeleton() {
+export function EditorWorkspaceSkeleton(props: {
+  /** What the Content tab shows. The default is the section rows of a résumé. */
+  content?: ReactNode;
+}) {
   return (
     <div className="flex h-full min-h-0 overflow-clip">
       <div className="flex min-w-0 flex-1 flex-col">
@@ -44,7 +50,9 @@ export function EditorWorkspaceSkeleton() {
       </div>
 
       <div className="hidden w-[clamp(22rem,29vw,28rem)] shrink-0 xl:block">
-        <EditorSidebarSkeleton />
+        <EditorSidebarSkeleton>
+          {props.content ?? <EditorSectionListSkeleton />}
+        </EditorSidebarSkeleton>
       </div>
     </div>
   );

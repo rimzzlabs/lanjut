@@ -1,6 +1,6 @@
 import { Skeleton } from "@lanjut/ui/components/skeleton";
 import { cn } from "@lanjut/ui/lib/utils";
-import { EditorSectionListSkeleton } from "./editor-sections/ed-section-list-skeleton";
+import type { ReactNode } from "react";
 
 const TAB_LABELS = [
   { id: "content", width: "w-14" },
@@ -9,8 +9,8 @@ const TAB_LABELS = [
   { id: "document", width: "w-17" },
 ];
 
-/** The side panel's tabs and section rows, as `EditorSidebarContent` lays them out. */
-export function EditorSidebarSkeleton() {
+/** The side panel's tabs, over what the first one holds. */
+export function EditorSidebarSkeleton(props: { children: ReactNode }) {
   return (
     <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
       <div className="flex h-10 items-center border-b">
@@ -21,9 +21,7 @@ export function EditorSidebarSkeleton() {
         ))}
       </div>
 
-      <div className="min-h-0 overflow-clip">
-        <EditorSectionListSkeleton />
-      </div>
+      <div className="min-h-0 overflow-clip">{props.children}</div>
     </div>
   );
 }

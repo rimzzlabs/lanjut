@@ -6,6 +6,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogPanel,
   AlertDialogTitle,
 } from "@lanjut/ui/components/alert-dialog";
 import { Button } from "@lanjut/ui/components/button";
@@ -108,7 +109,7 @@ function ProfileExportDialogContent(props: {
         </AlertDialogDescription>
       </AlertDialogHeader>
 
-      <div className="flex flex-col gap-2">
+      <AlertDialogPanel className="flex flex-col gap-2">
         {A.length(profiles) > 1 && (
           <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground" aria-live="polite">
@@ -137,7 +138,7 @@ function ProfileExportDialogContent(props: {
             />
           ))}
         </ProfilePickList>
-      </div>
+      </AlertDialogPanel>
 
       <AlertDialogFooter>
         <AlertDialogCancel>{t("export.cancel")}</AlertDialogCancel>

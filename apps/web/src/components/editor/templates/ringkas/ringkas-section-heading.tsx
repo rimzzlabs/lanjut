@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface RingkasSectionHeadingProps {
@@ -10,7 +11,7 @@ export function RingkasSectionHeading(props: RingkasSectionHeadingProps) {
       level={2}
       className="resume-title-xs font-bold uppercase tracking-wide text-muted-foreground"
     >
-      {props.title}
+      <ResumeField part="heading">{props.title}</ResumeField>
     </ResumeHeading>
   );
 }

@@ -8,10 +8,10 @@ import {
   type ResumeDoc,
   sectionsOf,
   splitLocation,
-  splitName,
   withFirstColumnsDefault,
   withSection,
 } from "./migrations-shared";
+import { splitName } from "./person-name";
 
 /**
  * v1→v2: the persisted shape now mirrors the granular editor forms. Header

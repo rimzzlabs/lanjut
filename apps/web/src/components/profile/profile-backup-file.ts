@@ -2,6 +2,7 @@ import { type Profile, resolveResumeProfileId } from "@lanjut/resume";
 import type { ProfileBackupError } from "@lanjut/resume/backup/profile-backup";
 import type { ProfileImportPlan } from "@lanjut/resume/backup/profile-import-plan";
 import {
+  getLetter,
   getResume,
   listApplicationStamps,
   listApplications,
@@ -9,7 +10,7 @@ import {
 import { A, G, pipe, R } from "@mobily/ts-belt";
 import { format } from "date-fns";
 import { safeFileName } from "@/components/editor/download-file";
-import { useProfileStore, useResumeStore } from "@/lib/store";
+import { useLetterStore, useProfileStore, useResumeStore } from "@/lib/store";
 import { putApplicationAnnounced } from "@/lib/store/announced-writes";
 import { syncApplicationsFromDisk } from "@/lib/store/application-store";
 
@@ -24,17 +25,21 @@ export type ProfileImportError = ProfileBackupError | "unreadable" | "tooLarge";
 
 async function readyLibrary() {
   const resumes = useResumeStore.getState();
-  await resumes.flush();
-  if (resumes.indexStatus !== "ready") await resumes.hydrateIndex();
+  const letters = useLetterStore.getState();
+  await Promise.all([resumes.flush(), letters.flush()]);
+  await Promise.all([
+    resumes.indexStatus === "ready" ? undefined : resumes.hydrateIndex(),
+    letters.indexStatus === "ready" ? undefined : letters.hydrateIndex(),
+  ]);
   return {
     profiles: useProfileStore.getState().profiles,
-    index: useResumeStore.getState().index,
+    resumes: useResumeStore.getState().index,
+    letters: useLetterStore.getState().index,
   };
 }
 
 /**
- * Profiles with their résumés and applications as saved, after any pending
- * edit lands, as one file named `<baseName>.lanjut.json`.
+ * Profiles with all that they own as saved, after any pending edit lands, as one file named `<baseName>.lanjut.json`.
  */
 export async function buildProfilesBackup(
   profiles: ReadonlyArray<Profile>,
@@ -46,8 +51,8 @@ export async function buildProfilesBackup(
   const library = await readyLibrary();
   const backups = await Promise.all(
     A.map(profiles, async (profile) => {
-      const ids = pipe(
-        library.index,
+      const resumeIds = pipe(
+        library.resumes,
         A.filter(
           (entry) =>
             resolveResumeProfileId(entry.profileId, library.profiles) ===
@@ -55,14 +60,25 @@ export async function buildProfilesBackup(
         ),
         A.map((entry) => entry.id),
       );
-      // An unreadable résumé is left out rather than failing the whole backup.
-      const [documents, applications] = await Promise.all([
-        Promise.all(A.map(ids, (id) => getResume(id).catch(() => undefined))),
+      const letterIds = pipe(
+        library.letters,
+        A.filter((entry) => A.includes(resumeIds, entry.resumeId)),
+        A.map((entry) => entry.id),
+      );
+      // An unreadable document is left out rather than failing the whole backup.
+      const [resumes, letters, applications] = await Promise.all([
+        Promise.all(
+          A.map(resumeIds, (id) => getResume(id).catch(() => undefined)),
+        ),
+        Promise.all(
+          A.map(letterIds, (id) => getLetter(id).catch(() => undefined)),
+        ),
         listApplications(profile.id),
       ]);
       return {
         profile,
-        resumes: A.filter(documents, G.isNotNullable),
+        resumes: A.filter(resumes, G.isNotNullable),
+        letters: A.filter(letters, G.isNotNullable),
         applications,
       };
     }),
@@ -118,15 +134,16 @@ export async function planBackupImport(
   return R.map(backupModule.parseProfileBackup(text), (backups) =>
     planModule.planBackupImport(backups, {
       profiles: library.profiles,
-      resumes: library.index,
+      resumes: library.resumes,
+      letters: library.letters,
       applications,
     }),
   );
 }
 
 /**
- * Writes the profiles, résumés, and applications that the plans add and
- * update, then makes `activeId` the active profile.
+ * Writes the profiles, résumés, letters, and applications that the plans add
+ * and update, then makes `activeId` the active profile.
  */
 export async function applyBackupImport(
   plans: ReadonlyArray<ProfileImportPlan>,
@@ -142,6 +159,10 @@ export async function applyBackupImport(
   await useResumeStore
     .getState()
     .importResumes(A.flatMap(plans, (plan) => A.concat(plan.add, plan.update)));
+  // A letter needs its résumé on the device first.
+  await useLetterStore
+    .getState()
+    .importLetters(A.flatMap(plans, (plan) => plan.letters));
   await Promise.all(
     A.map(
       A.flatMap(plans, (plan) => plan.applications),

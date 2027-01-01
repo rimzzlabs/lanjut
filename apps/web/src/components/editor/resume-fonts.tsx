@@ -8,19 +8,7 @@ import type { CSSProperties } from "react";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { FONTS, resolveFont, SCRIPT_FONTS, scriptFamilies } from "@/lib/fonts";
 import { resumeColorVariables } from "./resume-colors";
-import type { ResumePreview } from "./resume-preview";
-
-type TypographySlice = Pick<
-  ResumePreview,
-  | "font"
-  | "letterSpacing"
-  | "lineHeight"
-  | "nameScale"
-  | "titleScale"
-  | "bodyScale"
-  | "colors"
-  | "language"
->;
+import type { TypographySlice } from "./resume-preview";
 
 // takumi-pdf places glyphs badly when one line switches fonts, so a language
 // with its own script font draws every letter in it, Latin included. The
@@ -82,7 +70,7 @@ export function resumeTypographyStyle(
  * italic, and takumi-pdf slants such glyphs itself and spaces them badly, so
  * `globals.css` sets italic text upright there.
  */
-export function resumeScriptAttributes(language: ResumePreview["language"]): {
+export function resumeScriptAttributes(language: TypographySlice["language"]): {
   "data-upright"?: "";
 } {
   return SCRIPT_FONTS[language] ? { "data-upright": "" } : {};

@@ -71,10 +71,15 @@
     root.dataset.developerMode = "";
   }
 
-  // One file answers /workspace and /workspace/<id> and holds a static shell for
-  // each. globals.css shows the one for this address.
-  const inEditor = /\/workspace\/[^/]+\/?$/.test(window.location.pathname);
-  root.dataset.workspace = inEditor ? "editor" : "library";
+  // One file answers /workspace, /workspace/<id>, and the cover letters under
+  // it. It holds a static shell for each, and globals.css shows the one for this
+  // address. /workspace/<id>/letter leads to a letter, so it shows that shell.
+  const address =
+    /\/workspace(\/[^/]+)?(\/letter)?(\/[^/]+)?\/?$/.exec(
+      window.location.pathname,
+    ) ?? [];
+  const views = ["library", "editor", "letter", "letter"];
+  root.dataset.workspace = views[address.slice(1).filter(Boolean).length];
 
   // The template page opens on the gallery, and on a preview once a preset is
   // in the address. globals.css shows the static shell for that view.

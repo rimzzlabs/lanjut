@@ -1,6 +1,9 @@
 import type { Resume } from "@lanjut/resume";
 import type { ParseInterchangeResult } from "@lanjut/resume/interchange";
-import type { CodeFormat } from "@lanjut/resume/interchange/code-edit";
+import type {
+  CodeFormat,
+  FixedHeading,
+} from "@lanjut/resume/interchange/code-edit";
 import { create } from "zustand";
 import { useDeveloperModeStore } from "./developer-mode-store";
 import { useEditorChromeStore } from "./editor-chrome-store";
@@ -15,6 +18,8 @@ export interface CodeDraft {
   parsed: ParseInterchangeResult | null;
   /** Blocks of Markdown with no field in their section. They are left out. */
   ignored: number;
+  /** The first title in the text that a fixed heading replaces. */
+  fixedHeading: FixedHeading | null;
 }
 
 interface EditorCodeState {

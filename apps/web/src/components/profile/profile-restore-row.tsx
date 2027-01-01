@@ -31,6 +31,7 @@ export function ProfileRestoreRow(props: ProfileRestoreRowProps) {
       ["restore.countNew", A.length(props.plan.add)],
       ["restore.countNewer", A.length(props.plan.update)],
       ["restore.countSame", props.plan.keep],
+      ["restore.countLetters", A.length(props.plan.letters)],
       ["restore.countApplications", A.length(props.plan.applications)],
     ] as const,
     A.filter((entry) => entry[1] > 0),

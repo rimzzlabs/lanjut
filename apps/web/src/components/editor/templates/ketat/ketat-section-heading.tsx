@@ -1,3 +1,4 @@
+import { ResumeField } from "../../resume-field";
 import { ResumeHeading } from "../../resume-heading";
 
 interface KetatSectionHeadingProps {
@@ -11,7 +12,7 @@ export function KetatSectionHeading(props: KetatSectionHeadingProps) {
         level={2}
         className="text-center font-serif resume-title-base tracking-wide"
       >
-        {props.title}
+        <ResumeField part="heading">{props.title}</ResumeField>
       </ResumeHeading>
     </div>
   );

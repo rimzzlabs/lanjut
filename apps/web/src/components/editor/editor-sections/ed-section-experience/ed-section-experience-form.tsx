@@ -7,10 +7,12 @@ import {
   FieldSet,
 } from "@lanjut/ui/components/field";
 import { BriefcaseIcon, PlusIcon } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { nanoid } from "nanoid";
+import { useRef } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import {
   AnimatedEntryList,
@@ -23,10 +25,12 @@ import {
   type ExperienceItemValues,
   toExperienceValues,
 } from "../resume-form-adapter-jobs";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionExperienceFormItem } from "./ed-section-experience-form-item";
 
 function emptyExperience(): ExperienceItemValues {
   return {
+    entryId: nanoid(),
     title: "",
     company: "",
     location: "",
@@ -43,9 +47,16 @@ function initialValues(open: Resume | null): ExperienceFormValues {
   return toExperienceValues(open);
 }
 
+function textPath(address: PageTextAddress, values: ExperienceFormValues) {
+  return entryPath<ExperienceFormValues>(
+    "experiences",
+    values.experiences,
+    address,
+  );
+}
+
 export function EditorSectionExperienceForm() {
   const open = useResumeStore((state) => state.open);
-  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.experience");
   const tc = useTranslations("editor.common");
 
@@ -58,16 +69,7 @@ export function EditorSectionExperienceForm() {
   });
   const listRef = useRef<AnimatedEntryListHandle>(null);
 
-  // The field array owns the list; every form change (including add/remove)
-  // rebuilds the store entries. Subscribing to the form and writing to the
-  // store is a valid external-system sync; the store debounces the IndexedDB
-  // write. Reading getValues() inside the callback avoids stale-value timing.
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen((resume) => applyExperienceValues(resume, form.getValues()));
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen]);
+  useSectionFormSync({ form, write: applyExperienceValues, pathOf: textPath });
 
   const handleDatesCommit = (index: number) => {
     requestAnimationFrame(() => {

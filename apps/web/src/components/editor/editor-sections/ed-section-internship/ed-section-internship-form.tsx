@@ -7,10 +7,12 @@ import {
   FieldSet,
 } from "@lanjut/ui/components/field";
 import { BackpackIcon, PlusIcon } from "@phosphor-icons/react";
-import { useEffect, useRef } from "react";
+import { nanoid } from "nanoid";
+import { useRef } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import {
   AnimatedEntryList,
@@ -23,10 +25,12 @@ import {
   type InternshipItemValues,
   toInternshipValues,
 } from "../resume-form-adapter-jobs";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionInternshipFormItem } from "./ed-section-internship-form-item";
 
 function emptyInternship(): InternshipItemValues {
   return {
+    entryId: nanoid(),
     title: "",
     company: "",
     location: "",
@@ -43,9 +47,16 @@ function initialValues(open: Resume | null): InternshipFormValues {
   return toInternshipValues(open);
 }
 
+function textPath(address: PageTextAddress, values: InternshipFormValues) {
+  return entryPath<InternshipFormValues>(
+    "internships",
+    values.internships,
+    address,
+  );
+}
+
 export function EditorSectionInternshipForm() {
   const open = useResumeStore((state) => state.open);
-  const updateOpen = useResumeStore((state) => state.updateOpen);
   const t = useTranslations("editor.internship");
   const tc = useTranslations("editor.common");
 
@@ -58,16 +69,7 @@ export function EditorSectionInternshipForm() {
   });
   const listRef = useRef<AnimatedEntryListHandle>(null);
 
-  // The field array owns the list; every form change (including add/remove)
-  // rebuilds the store entries. Subscribing to the form and writing to the
-  // store is a valid external-system sync; the store debounces the IndexedDB
-  // write. Reading getValues() inside the callback avoids stale-value timing.
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen((resume) => applyInternshipValues(resume, form.getValues()));
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen]);
+  useSectionFormSync({ form, write: applyInternshipValues, pathOf: textPath });
 
   const handleDatesCommit = (index: number) => {
     requestAnimationFrame(() => {

@@ -16,9 +16,16 @@ import type { ApplicationForm } from "@/lib/forms/application";
 /** The select value of "no résumé linked". */
 export const NO_RESUME = "none";
 
-export function TrackerResumeField(props: {
+/** The trigger of the select, for the letter field, which needs a résumé first. */
+export const TRACKER_RESUME_ID = "tracker-resume";
+
+interface TrackerResumeFieldProps {
   control: Control<ApplicationForm>;
-}) {
+  /** The job goes to another résumé. */
+  onResumeChange: (resumeId: string) => void;
+}
+
+export function TrackerResumeField(props: TrackerResumeFieldProps) {
   const t = useTranslations("tracker.form");
   const resumes = useProfileResumes();
   const items = A.prepend(
@@ -34,13 +41,16 @@ export function TrackerResumeField(props: {
         const { field } = controller;
         return (
           <Field>
-            <FieldLabel htmlFor="tracker-resume">{t("resume")}</FieldLabel>
+            <FieldLabel htmlFor={TRACKER_RESUME_ID}>{t("resume")}</FieldLabel>
             <Select
               items={items}
               value={field.value}
-              onValueChange={field.onChange}
+              onValueChange={(value) => {
+                field.onChange(value);
+                props.onResumeChange(value ?? NO_RESUME);
+              }}
             >
-              <SelectTrigger id="tracker-resume" className="w-full">
+              <SelectTrigger id={TRACKER_RESUME_ID} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

@@ -1,6 +1,7 @@
 # Markdown dialect
 
-The code mode shows a résumé as Markdown. This page gives the rules of that text. The
+The code mode shows a résumé as Markdown. This page gives the rules of that text, for
+developers who change it and for people who write it. The
 writer is `packages/resume/src/interchange/resume-md-write.ts`, the reader is
 `resume-md-read.ts`, and the rules that the two share are in `resume-md-schema.ts`.
 The reader parses with [comark](https://github.com/comarkdown/comark), which
@@ -72,9 +73,17 @@ order:
    résumé language: `Experience`, `Pengalaman`, and `Expérience` are all the experience section.
 3. If the two steps above find nothing, the section is a custom section.
 
-The title stays as written. `## Work History {type=experience}` is the experience
-section with the title "Work History". The writer adds the attribute only when the
-title does not name the type.
+The heading of a core section is fixed: it is the label in the résumé's language, as
+on the page. The writer always writes that label, so a core section needs no
+attribute. The reader ignores any other title. `## Work History {type=experience}` is
+the experience section, its entries stay, and it prints as "Experience". The typed
+text does not change, and the line under the code says which heading prints.
+
+Only a custom section keeps its title as written. `## Work History` with no attribute
+is a custom section with that title. If the title of a custom section is a core
+heading, the writer adds `{type=custom}`.
+
+YAML and JSON follow the same rule: the `title` of a core section does not count.
 
 A custom section with `###` entries is a list. Without entries it is text. An empty
 list writes `{variant=list}`, because nothing else shows its kind.
@@ -137,17 +146,49 @@ A body holds paragraphs, bullet lists, numbered lists, `**bold**`, `*italic*`, a
 
 Other Markdown is not available, and its text stays as the person typed it:
 
-| Input                                      | Result                              |
-| ------------------------------------------ | ----------------------------------- |
-| A table, a quote, a code block, a rule     | Text                                |
-| HTML, an image, inline code                | Text                                |
-| `####` and deeper headings                 | A paragraph                         |
-| A list in a list                           | The inner items join the outer list |
-| A line break in a paragraph                | A space                             |
-| A link with a scheme such as `javascript:` | Text                                |
-| A bare address such as `acme.com`          | A link to `https://acme.com`        |
+| Input                                      | Result                       |
+| ------------------------------------------ | ---------------------------- |
+| A table, a quote, a code block, a rule     | Text                         |
+| HTML, an image, inline code                | Text                         |
+| `####` and deeper headings                 | A paragraph                  |
+| A line break in a paragraph                | A space                      |
+| A link with a scheme such as `javascript:` | Text                         |
+| A bare address such as `acme.com`          | A link to `https://acme.com` |
 
 Next to a Chinese, Japanese, or Korean letter, `**` and `*` open and close as in the CJK-friendly emphasis rule (`resume-md-cjk.ts`). Plain CommonMark does not close the bold in `**85%**的`, because the stars come after "%" and before a letter, and those scripts put no space between words. Here the letter counts as the boundary, so the text reads back as bold "85%". Emphasis with no such letter next to it follows CommonMark.
+
+### Lists in a list
+
+A sub-list starts where the text of its item starts: two characters in under `- `,
+three under `1. `, and four under `10. `. A second paragraph of an item has an empty
+line above it and the same indent. An item with no text of its own is its sign alone:
+
+```md
+9. Open the gate
+   - Lift the latch
+10. Close the gate
+
+    Two people do this.
+
+- - A sub-point with no text above it
+```
+
+- A numbered list keeps its first number, from 0 to 99999999.
+- A list keeps 40 levels. Deeper items join level 40, because comark drops the text
+  below level 49.
+- Skills and Languages are flat. There, the inner items join the outer list.
+
+The rich text fields of YAML, JSON, and the backups have a reader of their own
+(`list-read.ts`). It has the same layout, with these differences:
+
+- Each line is a paragraph or an item. An empty line between two items starts a new
+  list.
+- Two columns of indent or more put a line inside the item above it, and a tab goes to
+  the next multiple of four. Lists of other programs read too.
+- `- - text` is an item with the text "- text", as in older files.
+
+`list-lines.ts` writes the lists for both. `tests/fixtures/nested-examples.json` holds
+examples that the desktop app shares.
 
 ## Text with no field
 

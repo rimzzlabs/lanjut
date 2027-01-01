@@ -8,11 +8,12 @@ import {
 } from "@lanjut/ui/components/field";
 import { A, O } from "@mobily/ts-belt";
 import { PlusIcon, TranslateIcon } from "@phosphor-icons/react";
-import { useEffect } from "react";
+import { nanoid } from "nanoid";
 import { useFieldArray, useForm } from "react-hook-form";
 import { useTranslations } from "use-intl";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SortableList } from "@/components/shared/sortable-list";
+import type { PageTextAddress } from "@/lib/page-text";
 import { useResumeStore } from "@/lib/store";
 import {
   applyLanguagesValues,
@@ -20,17 +21,22 @@ import {
   type LanguagesFormValues,
   toLanguagesValues,
 } from "../resume-form-adapter-lists";
+import { entryPath, useSectionFormSync } from "../use-section-form-sync";
 import { EditorSectionLanguagesFormItem } from "./ed-section-languages-form-item";
 import { LanguagesColumnsToggle } from "./languages-columns-toggle";
 import { LanguagesProficiencyToggle } from "./languages-proficiency-toggle";
 
 function emptyLanguage(): LanguageItemValues {
-  return { name: "", level: "" };
+  return { entryId: nanoid(), name: "", level: "" };
 }
 
 function initialValues(open: Resume | null): LanguagesFormValues {
   if (!open) return { languages: [] };
   return toLanguagesValues(open);
+}
+
+function textPath(address: PageTextAddress, values: LanguagesFormValues) {
+  return entryPath<LanguagesFormValues>("languages", values.languages, address);
 }
 
 export function EditorSectionLanguagesForm() {
@@ -52,12 +58,7 @@ export function EditorSectionLanguagesForm() {
     name: "languages",
   });
 
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      updateOpen((resume) => applyLanguagesValues(resume, form.getValues()));
-    });
-    return () => subscription.unsubscribe();
-  }, [form, updateOpen]);
+  useSectionFormSync({ form, write: applyLanguagesValues, pathOf: textPath });
 
   function handleReorder(from: number, to: number) {
     move(from, to);

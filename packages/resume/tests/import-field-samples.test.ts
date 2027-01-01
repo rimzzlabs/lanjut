@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { headerLinks } from "../src/header-links";
 import { parseResumeText } from "../src/import/parse";
-import { richBlocksToText, tiptapToRichBlocks } from "../src/rich-content";
+import { tiptapToRichBlocks } from "../src/rich-content";
+import { richBlocksToText } from "../src/rich-rows";
 import type { Entry, Field, Resume, Section } from "../src/types";
 
 const OPTIONS = {
