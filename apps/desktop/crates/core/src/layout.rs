@@ -122,6 +122,7 @@ impl Painter<'_> {
             let mut out = Row {
                 gap: row.gap,
                 height: row.height,
+                keep: row.keep,
                 ..Row::default()
             };
             out.scene.marks.push(Mark::Rect {
