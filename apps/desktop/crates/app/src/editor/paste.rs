@@ -59,7 +59,6 @@ impl PasteForm {
                 .rows(12)
                 .placeholder(text::PASTE_HERE)
         });
-        input.update(cx, |input, cx| input.focus(window, cx));
         Self {
             editor,
             blank,
@@ -291,6 +290,9 @@ impl Editor {
                 .whole(form.clone())
                 .show(window, cx)
         });
+        // Not before it opens, or the dialog would give the focus back to this
+        // field, which goes with it.
+        input.update(cx, |input, cx| input.focus(window, cx));
         input
     }
 }

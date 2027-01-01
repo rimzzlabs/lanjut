@@ -380,7 +380,7 @@ impl LibraryView {
                 .default_value(title)
         });
         limit::set(&input, files::TITLE_MAX, window, cx);
-        limit::focus_end(&input, window, cx);
+        let field = input.clone();
         let (view, id) = (cx.entity(), resume.id.clone());
         let (tried, was) = (Rc::new(Cell::new(false)), resume.title.clone());
         window.open_dialog(cx, move |dialog, window, cx| {
@@ -434,6 +434,9 @@ impl LibraryView {
                 )
                 .show(window, cx)
         });
+        // Not before it opens, or the dialog would give the focus back to this
+        // field, which goes with it.
+        limit::focus_end(&field, window, cx);
     }
 
     /// Gives a résumé another name. The window does it, because the résumé can

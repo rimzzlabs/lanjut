@@ -76,7 +76,9 @@ impl Control {
 
     /// A press gives it the focus, as on the web. The button of the library
     /// leaves the focus where it was, so without this the next key goes on
-    /// from there.
+    /// from there. Each button that opens a dialog, a sheet, or a drawer needs
+    /// it, because that gives the focus back to what had it before. A button
+    /// for the text in use must not have it.
     pub const fn takes_focus(mut self) -> Self {
         self.takes_focus = true;
         self
@@ -308,6 +310,7 @@ impl RenderOnce for Control {
             _ => 0.0,
         };
         let sides = (side(&padding.left), side(&padding.right));
+        let placed = bar::place(&id, cx);
         let noted = self.says.as_ref().and_then(|_| bar::note(&id, sides, cx));
         // The library draws the ring, and colors a border only if there is
         // one. On the web each button has a clear one, which turns blue.
@@ -376,6 +379,7 @@ impl RenderOnce for Control {
             })
             .child(away)
             .children(noted)
+            .children(placed)
             .when_some(hidden, Button::tooltip)
     }
 }

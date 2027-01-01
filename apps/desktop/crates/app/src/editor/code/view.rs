@@ -92,6 +92,7 @@ fn switch<T: Copy + PartialEq + 'static>(
             // Only the text answers to the pointer.
             ui::button((id, index), Look::Bare, cx)
                 .says(says)
+                .takes_focus()
                 .when(choice.icon.is_some(), |this| this.tooltip(choice.label))
                 .child(ui::content().text_size(px(12.0)).child(shown))
                 .min_w(px(36.0))

@@ -90,6 +90,13 @@ pub struct Seen(pub HashMap<String, Bounds<Pixels>>);
 
 impl Global for Seen {}
 
+/// Where each button stands in this frame, also one with no word of a bar. Only
+/// the smoke test sets it.
+#[derive(Default)]
+pub struct Buttons(pub HashMap<String, Bounds<Pixels>>);
+
+impl Global for Buttons {}
+
 /// Tells `Seen` where the element around it is, which has this much at each of
 /// its sides.
 pub fn note(id: &ElementId, sides: (f32, f32), cx: &App) -> Option<impl IntoElement + use<>> {
@@ -102,6 +109,18 @@ pub fn note(id: &ElementId, sides: (f32, f32), cx: &App) -> Option<impl IntoElem
     );
     let place = place.absolute().top_0().bottom_0();
     Some(place.left(px(-sides.0)).right(px(-sides.1)))
+}
+
+/// Tells `Buttons` where a button is.
+pub fn place(id: &ElementId, cx: &App) -> Option<impl IntoElement + use<>> {
+    let id = cx.has_global::<Buttons>().then(|| id.to_string())?;
+    let place = canvas(
+        move |bounds, _, cx| {
+            cx.global_mut::<Buttons>().0.insert(id, bounds);
+        },
+        |_, (), _, _| {},
+    );
+    Some(place.absolute().inset_0())
 }
 
 /// `ui::labeled` for a bar.

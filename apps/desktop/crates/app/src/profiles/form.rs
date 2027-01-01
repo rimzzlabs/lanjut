@@ -376,6 +376,7 @@ impl ProfileForm {
             )
             .child(
                 bar::labeled("delete-profile", Look::Danger, "trash", text::DELETE, cx)
+                    .takes_focus()
                     .flex_none()
                     .on_click(cx.listener(|this, _, window, cx| {
                         let ids = [this.profile.id.clone()];
@@ -430,7 +431,8 @@ impl Render for ProfileForm {
                         this.child(
                             h_flex().justify_end().child(
                                 ui::enabled(
-                                    bar::plain("add-profile", Look::Primary, text::CREATE, cx),
+                                    bar::plain("add-profile", Look::Primary, text::CREATE, cx)
+                                        .takes_focus(),
                                     dirty,
                                 )
                                 .on_click(cx.listener(

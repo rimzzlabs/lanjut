@@ -398,6 +398,7 @@ impl Editor {
             .child(or)
             .child(
                 ui::labeled("paste", Look::Outline, "clipboard-text", text::PASTE, cx)
+                    .takes_focus()
                     .w_full()
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.ask_paste(window, cx);

@@ -144,6 +144,7 @@ impl TrackerView {
             .child(self.stage_menu(cx))
             .child(
                 bar::labeled("new-application", Look::Primary, "plus", text::NEW, cx)
+                    .takes_focus()
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(TrackerEvent::Open(None)))),
             )
     }

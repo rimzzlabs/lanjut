@@ -220,6 +220,7 @@ impl Editor {
                 download::submit(&chosen.label()),
                 cx,
             )
+            .takes_focus()
             .w_full()
             .disabled(empty)
             .on_click(cx.listener(|this, _, window, cx| this.download_letter(window, cx))),

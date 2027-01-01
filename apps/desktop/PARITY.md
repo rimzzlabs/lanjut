@@ -208,7 +208,6 @@ last good file stays.
 - A list of choices opens under its button. The web opens it over the button.
 - In the smallest window, the calendar of a letter covers the lower edge of its field. The web
   opens it beside the form there.
-- The focus ring can stay on Workspace after a move to Browse Template.
 - Focus by keyboard: a red button has the blue ring, where the web has a red one. A
   card that is a choice has the ring of a button, which is a little stronger.
 - Tooltips have no arrow. Fields and selects have no shadow.

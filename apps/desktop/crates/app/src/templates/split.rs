@@ -166,6 +166,7 @@ impl TemplatesView {
             let use_it = bar::Text::new(use_it, bar::ICON);
             return h_flex().child(
                 ui::button("use", Look::Primary, cx)
+                    .takes_focus()
                     .says(use_it.clone())
                     .child(arrow(use_it, gpui::white()))
                     .on_click(start),
@@ -180,9 +181,14 @@ impl TemplatesView {
         let label = bar::Text::new(label, bar::ICON);
         h_flex()
             .gap(px(8.0))
-            .child(bar::plain("use", Look::Outline, use_it, cx).on_click(start))
+            .child(
+                bar::plain("use", Look::Outline, use_it, cx)
+                    .takes_focus()
+                    .on_click(start),
+            )
             .child(
                 ui::button("target", Look::Primary, cx)
+                    .takes_focus()
                     .says(label.clone())
                     .child(arrow(label, gpui::white()))
                     .on_click(cx.listener(move |_, _, _, cx| {

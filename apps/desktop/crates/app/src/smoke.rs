@@ -52,6 +52,7 @@ mod points;
 mod profiles;
 mod reach;
 mod report;
+mod returns;
 mod row_press;
 mod rows;
 mod run;
@@ -109,7 +110,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 46] = [
+const PARTS: [&str; 47] = [
     "pages",
     "editor",
     "profiles",
@@ -147,6 +148,7 @@ const PARTS: [&str; 46] = [
     "looks",
     "names",
     "nav",
+    "returns",
     "sizes",
     "drags",
     "glides",
@@ -358,6 +360,7 @@ impl Smoke {
             "looks" => self.looks(cx).await,
             "names" => self.names(cx).await,
             "nav" => self.nav(cx).await,
+            "returns" => self.returns(cx).await,
             "sizes" => self.sizes(cx).await,
             sizes::PICTURES => self.size_pictures(cx).await,
             _ if part.starts_with(tongues::PICTURES) => self.tongue(part, cx).await,

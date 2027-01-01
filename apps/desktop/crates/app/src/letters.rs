@@ -198,7 +198,7 @@ impl Workspace {
                 .default_value(was.clone())
         });
         limit::set(&input, files::TITLE_MAX, window, cx);
-        limit::focus_end(&input, window, cx);
+        let field = input.clone();
         let (this, id) = (cx.entity(), id.to_owned());
         let tried = std::rc::Rc::new(std::cell::Cell::new(false));
         window.open_dialog(cx, move |dialog, window, cx| {
@@ -252,6 +252,9 @@ impl Workspace {
                 )
                 .show(window, cx)
         });
+        // Not before it opens, or the dialog would give the focus back to this
+        // field, which goes with it.
+        limit::focus_end(&field, window, cx);
     }
 
     /// Gives a letter another name. A name that was not saved goes away again.
