@@ -8,6 +8,7 @@ import {
 } from "..";
 import { linkPlatformInfo } from "../header-links";
 import type { InlineRun, RichBlock } from "../rich-content";
+import { type ListMarkers, type ListStyle, listLines } from "./list-lines";
 import { markdownToRichBlocks } from "./markdown";
 import {
   canJoinDates,
@@ -124,11 +125,6 @@ function sameListKind(a: RichBlock, b: RichBlock): boolean {
   return a.type === "list" && b.type === "list" && a.ordered === b.ordered;
 }
 
-interface ListMarkers {
-  bullet: string;
-  delimiter: string;
-}
-
 /**
  * Two lists of one kind in a row read back as one list. A change of marker
  * starts a new list, so every second list in such a row takes the other one.
@@ -150,24 +146,23 @@ function listMarkers(
   return { bullet: "-", delimiter: "." };
 }
 
-function listText(
-  block: Extract<RichBlock, { type: "list" }>,
-  markers: ListMarkers,
-): string {
-  const lines = A.mapWithIndex(block.items, (index, runs) => {
-    const number = `${index + 1}${markers.delimiter}`;
-    const marker = block.ordered ? number : markers.bullet;
-    return `${marker} ${guardLineStart(inlineText(runs))}`;
-  });
-  return A.join(lines, "\n");
+function lineText(runs: ReadonlyArray<InlineRun>): string {
+  return guardLineStart(inlineText(runs));
 }
+
+const LIST_STYLE: ListStyle = {
+  text: lineText,
+  paragraph: lineText,
+  markers: listMarkers,
+};
 
 function richTexts(blocks: ReadonlyArray<RichBlock>): ReadonlyArray<string> {
   return A.mapWithIndex(blocks, (index, block) => {
     if (block.type === "paragraph") {
-      return guardLineStart(inlineText(block.runs));
+      return lineText(block.runs);
     }
-    return listText(block, listMarkers(blocks, index));
+    const markers = listMarkers(blocks, index);
+    return A.join(listLines(block, LIST_STYLE, markers), "\n");
   });
 }
 

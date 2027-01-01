@@ -1,6 +1,6 @@
 # Lanjut
 
-> Lanjut is a free, open-source ATS resume builder (a CV builder too) that runs in the browser with no account. Resumes stay on the person's own device; nothing is uploaded to a server.
+> Lanjut is a free, open-source ATS resume builder (a CV builder too) that runs in the browser with no account. Resumes stay on the person's own device and are never sent to a server.
 
 - Website: https://lanjut.org (English), https://lanjut.org/id (Indonesian), https://lanjut.org/fr (French), https://lanjut.org/es (Spanish), https://lanjut.org/de (German), https://lanjut.org/pt (Brazilian Portuguese), and https://lanjut.org/zh (Simplified Chinese)
 - Start a resume: https://lanjut.org/workspace

@@ -1,5 +1,6 @@
 import { emptyRichTextValue } from "@lanjut/resume";
 import type { ResolvedLetter } from "@lanjut/resume/letter/resolve-letter";
+import { isListNode } from "@lanjut/resume/rich-content";
 import { A, O, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import type { PageDocument } from "./page-document";
@@ -19,10 +20,6 @@ function nodeText(node: JSONContent): string {
 
 function hasText(node: JSONContent): boolean {
   return S.isNotEmpty(S.trim(nodeText(node)));
-}
-
-function isList(node: JSONContent): boolean {
-  return node.type === "bulletList" || node.type === "orderedList";
 }
 
 export function isTextEmpty(value: JSONContent): boolean {
@@ -73,19 +70,36 @@ export function singleLine(text: string): string {
   return S.trim(S.replaceByRe(text, /\s+/g, " "));
 }
 
+/** An item starts with a paragraph, so one over a lone sub-list stays. */
+function printedItem(item: JSONContent): JSONContent {
+  const content = printedNodes(item.content ?? []);
+  const isLone = O.mapWithDefault(A.head(content), false, isListNode);
+  return {
+    ...item,
+    content: isLone ? [{ type: "paragraph" }, ...content] : [...content],
+  };
+}
+
+function printedNodes(
+  nodes: ReadonlyArray<JSONContent>,
+): ReadonlyArray<JSONContent> {
+  return pipe(
+    nodes,
+    A.filter(hasText),
+    A.map((node) => {
+      if (!isListNode(node)) return node;
+      const items = A.filter(node.content ?? [], hasText);
+      return { ...node, content: [...A.map(items, printedItem)] };
+    }),
+  );
+}
+
 /**
  * What the page prints of a stored text. The page leaves out empty lines, so
  * the editor starts without them too, and no line moves when a text opens.
  */
 export function printedText(value: JSONContent): JSONContent {
-  const blocks = pipe(
-    value.content ?? [],
-    A.filter(hasText),
-    A.map((node) => {
-      if (!isList(node)) return node;
-      return { ...node, content: [...A.filter(node.content ?? [], hasText)] };
-    }),
-  );
+  const blocks = printedNodes(value.content ?? []);
   if (A.isEmpty(blocks)) return emptyRichTextValue();
   return { ...value, content: [...blocks] };
 }
@@ -105,14 +119,24 @@ function heldLine(): JSONContent {
   };
 }
 
+function isSameList(
+  nodes: ReadonlyArray<JSONContent>,
+  before: ReadonlyArray<JSONContent>,
+): boolean {
+  if (A.length(nodes) !== A.length(before)) return false;
+  return A.every(A.zip(nodes, before), ([node, old]) => node === old);
+}
+
+/** Gives each empty paragraph a height. The same node when none is empty. */
 function holdLines(node: JSONContent): JSONContent {
-  if (isList(node)) {
-    const items = A.map(node.content ?? [], (item) =>
-      hasText(item) ? item : { ...item, content: [heldLine()] },
-    );
-    return { ...node, content: [...items] };
+  if (!isListNode(node) && node.type !== "listItem") {
+    return hasText(node) ? node : heldLine();
   }
-  return hasText(node) ? node : heldLine();
+  const before = node.content ?? [];
+  const content = A.isEmpty(before) ? [heldLine()] : A.map(before, holdLines);
+  return isSameList(content, before)
+    ? node
+    : { ...node, content: [...content] };
 }
 
 /**
@@ -134,13 +158,8 @@ export function withHeldLines<T extends PageDocument>(
     document,
     (value) => {
       const blocks = value.content ?? [];
-      const needsHold =
-        A.isEmpty(blocks) ||
-        A.some(blocks, (node) =>
-          isList(node) ? !A.every(node.content ?? [], hasText) : !hasText(node),
-        );
-      if (!needsHold) return document;
       const held = A.isEmpty(blocks) ? [heldLine()] : A.map(blocks, holdLines);
+      if (isSameList(held, blocks)) return document;
       return withPageText(document, address, { ...value, content: [...held] });
     },
   );

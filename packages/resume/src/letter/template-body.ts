@@ -1,6 +1,7 @@
 import { A, D, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import { tiptapToRichBlocks } from "../rich-content";
+import { richTextLines } from "../rich-rows";
 import type { Resume } from "../types";
 import type { CoverLetter } from "./letter";
 import { resumeFacts } from "./letter-facts";
@@ -42,15 +43,7 @@ export function placeholderSpans(text: string): ReadonlyArray<PlaceholderSpan> {
 export function countPlaceholders(body: JSONContent): number {
   return pipe(
     tiptapToRichBlocks(body),
-    A.flatMap((block) =>
-      block.type === "paragraph" ? [block.runs] : block.items,
-    ),
-    A.map((runs) =>
-      A.join(
-        A.map(runs, (run) => run.text),
-        "",
-      ),
-    ),
+    richTextLines,
     A.reduce(0, (count, line) => count + A.length(placeholderSpans(line))),
   );
 }

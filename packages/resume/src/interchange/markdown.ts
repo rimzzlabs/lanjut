@@ -1,4 +1,4 @@
-import { A, F, G, O, pipe, S } from "@mobily/ts-belt";
+import { A, F, O, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";
 import { emptyRichTextValue } from "..";
 import { safeHref } from "../link";
@@ -7,6 +7,8 @@ import {
   type RichBlock,
   tiptapToRichBlocks,
 } from "../rich-content";
+import { type ListMarkers, type ListStyle, listLines } from "./list-lines";
+import { readBlocks } from "./list-read";
 
 /**
  * The interchange markdown dialect: exactly the restricted rich-text schema
@@ -49,17 +51,27 @@ function guardLineStart(line: string): string {
   return line;
 }
 
+const MARKERS: ListMarkers = { bullet: "-", delimiter: "." };
+
+function runsToMarkdown(runs: ReadonlyArray<InlineRun>): string {
+  return pipe(runs, A.map(runToMarkdown), A.join(""), S.trim);
+}
+
+function paragraphToMarkdown(runs: ReadonlyArray<InlineRun>): string {
+  return guardLineStart(runsToMarkdown(runs));
+}
+
+const LIST_STYLE: ListStyle = {
+  text: runsToMarkdown,
+  paragraph: paragraphToMarkdown,
+  markers: () => MARKERS,
+};
+
 function blockToInterchangeMarkdown(block: RichBlock): string {
   if (block.type === "paragraph") {
-    return guardLineStart(
-      pipe(block.runs, A.map(runToMarkdown), A.join(""), S.trim),
-    );
+    return paragraphToMarkdown(block.runs);
   }
-  const lines = A.mapWithIndex(block.items, (index, item) => {
-    const marker = block.ordered ? `${index + 1}.` : "-";
-    return `${marker} ${pipe(item, A.map(runToMarkdown), A.join(""), S.trim)}`;
-  });
-  return A.join(lines, "\n");
+  return A.join(listLines(block, LIST_STYLE, MARKERS), "\n");
 }
 
 export function richBlocksToInterchangeMarkdown(
@@ -240,76 +252,8 @@ export function parseInlineMarkdown(text: string): ReadonlyArray<InlineRun> {
   return runs;
 }
 
-const BULLET_LINE = /^\s*[-*]\s+/;
-const ORDERED_LINE = /^\s*\d+[.)]\s+/;
-
-interface OpenList {
-  ordered: boolean;
-  items: ReadonlyArray<ReadonlyArray<InlineRun>>;
-}
-
-interface ParseState {
-  blocks: ReadonlyArray<RichBlock>;
-  list: OpenList | null;
-}
-
-function flushList(state: ParseState): ParseState {
-  const { blocks, list } = state;
-  if (!list || A.isEmpty(list.items)) return { blocks, list: null };
-  const block: RichBlock = {
-    type: "list",
-    ordered: list.ordered,
-    items: list.items,
-  };
-  return { blocks: A.append(blocks, block), list: null };
-}
-
-/** The open list when it matches `ordered`, else a fresh one after a flush. */
-function listFor(
-  state: ParseState,
-  ordered: boolean,
-): ParseState & {
-  list: OpenList;
-} {
-  const { list } = state;
-  if (list && list.ordered === ordered) return { ...state, list };
-  return { ...flushList(state), list: { ordered, items: [] } };
-}
-
-interface ReadListLineParams {
-  state: ParseState;
-  line: string;
-  marker: string;
-}
-
-function readListLine(params: ReadListLineParams): ParseState {
-  const { state, line, marker } = params;
-  const current = listFor(state, ORDERED_LINE.test(line));
-  const runs = parseInlineMarkdown(
-    pipe(line, S.sliceToEnd(S.length(marker)), S.trim),
-  );
-  if (A.isEmpty(runs)) return current;
-  const items = A.append(current.list.items, runs);
-  return { ...current, list: { ...current.list, items } };
-}
-
-function readLine(state: ParseState, raw: string): ParseState {
-  const line = S.trim(raw);
-  if (!line) return flushList(state);
-  const marker = BULLET_LINE.exec(line) ?? ORDERED_LINE.exec(line);
-  if (marker) return readListLine({ state, line, marker: marker[0] });
-  const flushed = flushList(state);
-  const runs = parseInlineMarkdown(line);
-  if (A.isEmpty(runs)) return flushed;
-  const block: RichBlock = { type: "paragraph", runs };
-  return { ...flushed, blocks: A.append(flushed.blocks, block) };
-}
-
 export function markdownToRichBlocks(text: string): ReadonlyArray<RichBlock> {
-  const lines = pipe(text, S.splitByRe(/\r?\n/), A.filter(G.isString));
-  const initial: ParseState = { blocks: [], list: null };
-  const { blocks } = flushList(A.reduce(lines, initial, readLine));
-  return blocks;
+  return readBlocks(text, parseInlineMarkdown);
 }
 
 // --- building TipTap documents ---------------------------------------------
@@ -340,15 +284,22 @@ function paragraphNode(runs: ReadonlyArray<InlineRun>): JSONContent {
   return { type: "paragraph", content: F.toMutable(A.map(runs, textNode)) };
 }
 
+/** The schema starts each item with a paragraph, also an item with no text. */
+function itemNode(item: ReadonlyArray<RichBlock>): JSONContent {
+  const content = A.map(item, blockToTiptap);
+  const hasText = item[0]?.type === "paragraph";
+  return {
+    type: "listItem",
+    content: hasText ? [...content] : [{ type: "paragraph" }, ...content],
+  };
+}
+
 function blockToTiptap(block: RichBlock): JSONContent {
   if (block.type === "paragraph") return paragraphNode(block.runs);
-  const items = A.map(block.items, (item) => ({
-    type: "listItem",
-    content: [paragraphNode(item)],
-  }));
   return {
     type: block.ordered ? "orderedList" : "bulletList",
-    content: F.toMutable(items),
+    ...(block.start !== 1 && { attrs: { start: block.start } }),
+    content: F.toMutable(A.map(block.items, itemNode)),
   };
 }
 

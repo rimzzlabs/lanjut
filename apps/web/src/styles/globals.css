@@ -426,11 +426,13 @@ div.page-text-empty {
 [data-link-color] .page-text a {
   color: var(--resume-link-color);
 }
-/* The page prints a list item with several paragraphs, or a list in it, as one run. */
-.page-text li > p:not(:only-child),
-.page-text li :is(ul, ol, li) {
-  display: inline;
-  padding: 0;
+/* As `RichItem` prints it: the parts of an item stand apart like items, and a
+   list has no more indent from the fourth level on. */
+.page-text li > :not(:last-child) {
+  margin-bottom: 0.25rem;
+}
+.page-text li li li > :is(ul, ol) {
+  padding-left: 0;
 }
 /* A value on the page that opens a popover. It shows that by its color only, so
    no text moves. */

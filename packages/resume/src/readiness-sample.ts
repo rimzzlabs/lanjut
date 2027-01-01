@@ -1,9 +1,6 @@
 import { A, pipe, S } from "@mobily/ts-belt";
-import {
-  type InlineRun,
-  type RichBlock,
-  tiptapToRichBlocks,
-} from "./rich-content";
+import { tiptapToRichBlocks } from "./rich-content";
+import { richTextLines } from "./rich-rows";
 import { SAMPLE_RESUME_LIST } from "./samples";
 import type { Entry, Field, Resume, Section, SectionType } from "./types";
 
@@ -25,26 +22,12 @@ export function plainOf(field: Field | undefined): string {
   return S.trim(field.value);
 }
 
-function runsText(runs: ReadonlyArray<InlineRun>): string {
-  return pipe(
-    runs,
-    A.map((run) => run.text),
-    A.join(""),
-    S.trim,
-  );
-}
-
-function blockLines(block: RichBlock): ReadonlyArray<string> {
-  if (block.type === "paragraph") return [runsText(block.runs)];
-  return A.map(block.items, runsText);
-}
-
 /** Each paragraph and list item of a rich field, as plain text. */
 export function richLines(field: Field | undefined): ReadonlyArray<string> {
   if (field?.kind !== "richtext") return [];
   return pipe(
     tiptapToRichBlocks(field.value),
-    A.flatMap(blockLines),
+    richTextLines,
     A.reject(S.isEmpty),
   );
 }
