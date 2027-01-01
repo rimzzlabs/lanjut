@@ -43,5 +43,12 @@ gpui_platform = { workspace = true, features = ["font-kit", "runtime_shaders"] }
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 gpui = { workspace = true, features = ["test-support"] }
 
+# Without these two, GPUI opens no window on Linux.
+[target.'cfg(target_os = "linux")'.dependencies]
+gpui_platform = { workspace = true, features = ["wayland", "x11"] }
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+gpui = { workspace = true, features = ["test-support"] }
+
 [build-dependencies]
 winresource = "0.1"
