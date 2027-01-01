@@ -90,6 +90,28 @@ fn writes_a_formatted_answer_as_the_web_does() {
 }
 
 #[test]
+fn an_underline_stays_through_the_keys_of_a_list() {
+    let mut deep = 0;
+    for case in lines("feedback-keys") {
+        let mut rich = underlined(&case["doc"]);
+        let place = |at: usize| usize::try_from(case["place"][at].as_u64().unwrap()).unwrap();
+        let at = rich.lines().nth(place(0)).unwrap().0.start + place(1);
+        let did = match text(&case, "key") {
+            "tab" => rich.sink(&(at..at)),
+            "up" => rich.lift(&(at..at)),
+            "back" => rich.back(at).is_some(),
+            _ => rich.delete_forward(at).is_some(),
+        };
+        assert!(did, "{case}");
+        let marked = write_marked(&rich);
+        assert_eq!(marked, case["marked"], "{case}");
+        let is_deep = |line: &str| line.starts_with("   ") && line.contains("<ins>");
+        deep += usize::from(case["key"] == "tab" && marked.lines().any(is_deep));
+    }
+    assert!(deep > 20, "only {deep} cases underline a new sub-point");
+}
+
+#[test]
 fn asks_for_similar_issues_as_the_web_does() {
     let cases = &lines("feedback-similar")[0];
     for case in cases["queries"].as_array().unwrap() {
