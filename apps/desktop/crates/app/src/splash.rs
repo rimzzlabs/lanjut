@@ -197,12 +197,13 @@ impl Splash {
         };
         self.phase = Phase::Loading(None);
         let read = cx.background_executor().spawn(async move {
-            // Before the load, so that no change of another window falls
-            // between the two.
-            let changes = Changes::new(&store);
-            // The library asks for them again in a moment, and then says what
-            // it could not read.
-            store.load().ok();
+            // The splash stays until both are done, so they go side by side.
+            // The library loads again after them, and then says what it could
+            // not read. So no change of another window falls between the two.
+            let changes = std::thread::scope(|scope| {
+                scope.spawn(|| store.load().ok());
+                Changes::new(&store)
+            });
             (store, changes)
         });
         cx.spawn_in(window, async move |this, cx| {
