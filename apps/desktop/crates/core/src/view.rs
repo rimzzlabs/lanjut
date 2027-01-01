@@ -11,7 +11,7 @@ use crate::links::{printed_links, usable_labels, with_https};
 use crate::model::{Entry, Resume, Section};
 use crate::registry::SectionKind;
 use crate::rich::{RichBlock, blocks_of, is_empty};
-use crate::rich_edit::run_places;
+use crate::rich_rows::run_places;
 use crate::text::{is_js_space, join_present, js_trim};
 
 #[derive(Clone, Debug, PartialEq)]

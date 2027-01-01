@@ -10,6 +10,9 @@ use crate::scene::Scene;
 pub(super) struct Row {
     pub gap: f32,
     pub height: f32,
+    /// The height from here that stays on one page, when a page can hold it: an
+    /// item with its first sub-point. 0 for a row that stands for itself.
+    pub keep: f32,
     pub scene: Scene,
     /// The block that it belongs to, on a page of the screen.
     pub block: Option<Arc<str>>,

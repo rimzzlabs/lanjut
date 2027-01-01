@@ -66,7 +66,9 @@ impl Pages {
         const SLACK: f32 = 0.5;
         let gap = group.first().map_or(0.0, |row| row.gap);
         let height = height_of(&group) - gap;
-        if height <= HEIGHT + SLACK && self.used > 0.0 && self.used + gap + height > HEIGHT + SLACK
+        let kept = group.first().map_or(height, |row| height.max(row.keep));
+        let needed = if kept > HEIGHT { height } else { kept };
+        if height <= HEIGHT + SLACK && self.used > 0.0 && self.used + gap + needed > HEIGHT + SLACK
         {
             self.next();
         }
@@ -91,7 +93,9 @@ impl Pages {
         }
         let splits = height - first_gap > HEIGHT + TOLERANCE;
         for row in group {
-            if splits && self.used > 0.0 && self.used + row.gap + row.height > HEIGHT {
+            let keep = if row.keep > HEIGHT { 0.0 } else { row.keep };
+            let needed = row.gap + row.height.max(keep);
+            if splits && self.used > 0.0 && self.used + needed > HEIGHT {
                 self.next();
             }
             self.put(row);

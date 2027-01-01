@@ -15,7 +15,8 @@ pub(crate) enum Tag {
     Paragraph,
     Heading(u8),
     Bullets,
-    Numbers,
+    /// A numbered list, with its first number.
+    Numbers(usize),
     Item,
     Strong,
     Em,
@@ -58,7 +59,7 @@ impl Node {
     }
 
     pub fn is_list(&self) -> bool {
-        matches!(self.tag(), Some(Tag::Bullets | Tag::Numbers))
+        matches!(self.tag(), Some(Tag::Bullets | Tag::Numbers(_)))
     }
 }
 
@@ -825,7 +826,7 @@ impl Blocks<'_> {
     }
 
     fn list(&mut self, first: Marker) -> Result<Node, String> {
-        let (ordered, sign) = (first.ordered, first.sign);
+        let (ordered, sign, start) = (first.ordered, first.sign, first.number);
         let mut marker = first;
         let mut items = Vec::new();
         loop {
@@ -879,7 +880,11 @@ impl Blocks<'_> {
                 _ => break,
             }
         }
-        let tag = if ordered { Tag::Numbers } else { Tag::Bullets };
+        let tag = if ordered {
+            Tag::Numbers(start)
+        } else {
+            Tag::Bullets
+        };
         Ok(Node::new(tag, items))
     }
 

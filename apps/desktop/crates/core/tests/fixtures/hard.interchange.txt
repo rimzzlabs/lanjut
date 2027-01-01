@@ -116,7 +116,7 @@
       "variant": "rich",
       "title": "Hobbies",
       "hidden": false,
-      "body": "Climbing 🧗 and 山登り"
+      "body": "Climbing 🧗 and 山登り\n\n- Paint\n  - Blue\n    - Dark blue\n- Ropes\n\n9. Open the gate\n   - Lift the latch\n10. Close the gate\n    - Drop the latch\n\n- Led the team\n\n  Ten people\n-\n  1. Plan\n  2. Build\n- Wrote the book"
     },
     {
       "type": "languages",

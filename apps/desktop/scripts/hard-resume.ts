@@ -10,6 +10,7 @@ import {
   ul,
 } from "../../../packages/resume/src/seed-runs";
 import type { Resume } from "../../../packages/resume/src/types";
+import EXAMPLES from "../../../packages/resume/tests/fixtures/nested-examples.json";
 
 /** A 2x3 PNG. */
 const PHOTO =
@@ -168,7 +169,12 @@ export const HARD_RESUME: Resume = {
       entries: [
         {
           id: "hobby",
-          fields: { body: prose(p(t("Climbing 🧗 and 山登り"))) },
+          fields: {
+            body: prose(
+              p(t("Climbing 🧗 and 山登り")),
+              ...EXAMPLES.flatMap((example) => example.document.content),
+            ),
+          },
         },
       ],
     },

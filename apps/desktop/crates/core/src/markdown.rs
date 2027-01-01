@@ -6,6 +6,8 @@
 use serde_json::{Value, json};
 
 use crate::links::safe_href;
+use crate::list_lines::ListStyle;
+use crate::list_read::read_blocks;
 use crate::model::empty_rich;
 use crate::rich::{RichBlock, Run, block_of, blocks_of};
 use crate::text::{is_js_space, js_trim};
@@ -63,31 +65,30 @@ fn guard_line_start(line: String) -> String {
     line
 }
 
+fn paragraph_markdown(runs: &[Run]) -> String {
+    guard_line_start(runs_markdown(runs))
+}
+
+const LISTS: ListStyle = ListStyle {
+    text: runs_markdown,
+    paragraph: paragraph_markdown,
+    alternates: false,
+};
+
 fn block_markdown(block: &RichBlock) -> String {
     match block {
-        RichBlock::Paragraph(runs) => guard_line_start(runs_markdown(runs)),
-        RichBlock::List { ordered, items } => items
-            .iter()
-            .enumerate()
-            .map(|(index, runs)| {
-                let text = runs_markdown(runs);
-                if *ordered {
-                    format!("{}. {text}", index + 1)
-                } else {
-                    format!("- {text}")
-                }
-            })
-            .collect::<Vec<_>>()
-            .join("\n"),
+        RichBlock::Paragraph(runs) => paragraph_markdown(runs),
+        RichBlock::List(list) => LISTS.list(list, false).join("\n"),
     }
 }
 
+pub(crate) fn blocks_markdown(blocks: &[RichBlock]) -> String {
+    let blocks: Vec<_> = blocks.iter().map(block_markdown).collect();
+    blocks.join("\n\n")
+}
+
 pub fn to_markdown(doc: Option<&Value>) -> String {
-    blocks_of(doc)
-        .iter()
-        .map(block_markdown)
-        .collect::<Vec<_>>()
-        .join("\n\n")
+    blocks_markdown(&blocks_of(doc))
 }
 
 #[derive(Clone, Default)]
@@ -217,61 +218,8 @@ fn parse_inline(text: &str) -> Vec<Run> {
     runs
 }
 
-/// Whether the line is a list item: ordered or not, and the text after its marker.
-fn list_item(line: &str) -> Option<(bool, &str)> {
-    let after = |rest: &'_ str| rest.starts_with(is_js_space);
-    if let Some(rest) = line.strip_prefix(['-', '*'])
-        && after(rest)
-    {
-        return Some((false, js_trim(rest)));
-    }
-    let digits = line.bytes().take_while(u8::is_ascii_digit).count();
-    if digits > 0
-        && let Some(rest) = line[digits..].strip_prefix(['.', ')'])
-        && after(rest)
-    {
-        return Some((true, js_trim(rest)));
-    }
-    None
-}
-
 pub fn parse_blocks(text: &str) -> Vec<RichBlock> {
-    let mut blocks = Vec::new();
-    let mut list: Option<(bool, Vec<Vec<Run>>)> = None;
-    let flush = |list: &mut Option<(bool, Vec<Vec<Run>>)>, blocks: &mut Vec<RichBlock>| {
-        if let Some((ordered, items)) = list.take()
-            && !items.is_empty()
-        {
-            blocks.push(RichBlock::List { ordered, items });
-        }
-    };
-    for raw in text.split('\n') {
-        let line = js_trim(raw);
-        if line.is_empty() {
-            flush(&mut list, &mut blocks);
-            continue;
-        }
-        if let Some((ordered, rest)) = list_item(line) {
-            if list.as_ref().is_none_or(|open| open.0 != ordered) {
-                flush(&mut list, &mut blocks);
-                list = Some((ordered, Vec::new()));
-            }
-            let runs = parse_inline(rest);
-            if !runs.is_empty()
-                && let Some((_, items)) = &mut list
-            {
-                items.push(runs);
-            }
-            continue;
-        }
-        flush(&mut list, &mut blocks);
-        let runs = parse_inline(line);
-        if !runs.is_empty() {
-            blocks.push(RichBlock::Paragraph(runs));
-        }
-    }
-    flush(&mut list, &mut blocks);
-    blocks
+    read_blocks(text, parse_inline)
 }
 
 fn text_node(run: &Run) -> Value {
@@ -296,22 +244,31 @@ pub(crate) fn paragraph_node(runs: &[Run]) -> Value {
     json!({ "type": "paragraph", "content": content })
 }
 
-fn block_node(block: &RichBlock) -> Value {
-    match block {
-        RichBlock::Paragraph(runs) => paragraph_node(runs),
-        RichBlock::List { ordered, items } => {
-            let items: Vec<_> = items
-                .iter()
-                .map(|runs| json!({ "type": "listItem", "content": [paragraph_node(runs)] }))
-                .collect();
-            let kind = if *ordered {
-                "orderedList"
-            } else {
-                "bulletList"
-            };
-            json!({ "type": kind, "content": items })
-        }
+/// The editor of the web app starts each item with a paragraph, also an item
+/// with no text.
+fn item_node(item: &[RichBlock]) -> Value {
+    let mut content: Vec<_> = item.iter().map(block_node).collect();
+    if !matches!(item.first(), Some(RichBlock::Paragraph(_))) {
+        content.insert(0, json!({ "type": "paragraph" }));
     }
+    json!({ "type": "listItem", "content": content })
+}
+
+fn block_node(block: &RichBlock) -> Value {
+    let list = match block {
+        RichBlock::Paragraph(runs) => return paragraph_node(runs),
+        RichBlock::List(list) => list,
+    };
+    let kind = if list.ordered {
+        "orderedList"
+    } else {
+        "bulletList"
+    };
+    let items: Vec<_> = list.items.iter().map(|item| item_node(item)).collect();
+    if list.start == 1 {
+        return json!({ "type": kind, "content": items });
+    }
+    json!({ "type": kind, "attrs": { "start": list.start }, "content": items })
 }
 
 pub fn from_markdown(text: &str) -> Value {

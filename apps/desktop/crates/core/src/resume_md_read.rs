@@ -4,14 +4,14 @@
 use serde_json::{Map, Value, json};
 
 use crate::links::{MAX_LINKS, safe_href};
-use crate::markdown::{paragraph_node, to_markdown};
+use crate::markdown::blocks_markdown;
 use crate::md_nodes::{Node, Tag, parse};
 use crate::registry::SectionKind;
 use crate::resume_md::{
     EMPTY_HEADING, entry_field, entry_shape, header_field, is_dates_label, link_platform, one_line,
     read_label_line, read_section_heading, split_dates, split_name, type_of_title,
 };
-use crate::rich::{RichBlock, Run};
+use crate::rich::{RichBlock, RichList, Run, list_start};
 use crate::text::js_trim;
 
 // --- Rich text --------------------------------------------------------------
@@ -85,8 +85,8 @@ fn plain_of(runs: &[Run]) -> String {
     js_trim(&text).into()
 }
 
-/// The items of a list. A résumé list is flat, so a list in it gives its items
-/// to the outer one.
+/// The items of a list of skills or languages. They are flat, so a list in a
+/// list gives its items to the outer one.
 fn list_items(list: &Node) -> Vec<Vec<Run>> {
     let mut items = Vec::new();
     for item in list.children() {
@@ -108,40 +108,51 @@ fn list_items(list: &Node) -> Vec<Vec<Run>> {
     items
 }
 
+fn paragraph_block(nodes: &[Node]) -> Option<RichBlock> {
+    let runs = runs_of(nodes);
+    (!plain_of(&runs).is_empty()).then_some(RichBlock::Paragraph(runs))
+}
+
+/// The blocks of an item. Loose text between its blocks is one paragraph.
+fn item_blocks(item: &Node) -> Vec<RichBlock> {
+    let is_block = |node: &Node| {
+        node.is_list() || matches!(node.tag(), Some(Tag::Paragraph | Tag::Heading(_)))
+    };
+    let parts = item
+        .children()
+        .chunk_by(|one, other| !is_block(one) && !is_block(other));
+    let blocks = parts.flat_map(|nodes| {
+        if is_block(&nodes[0]) {
+            rich_blocks(nodes)
+        } else {
+            paragraph_block(nodes).into_iter().collect()
+        }
+    });
+    blocks.collect()
+}
+
 /// Any block that is not a list reads as a paragraph: a deep heading, for one.
 fn rich_blocks(nodes: &[Node]) -> Vec<RichBlock> {
-    nodes
-        .iter()
-        .filter_map(|node| {
-            if node.is_list() {
-                let items = list_items(node);
-                let ordered = node.tag() == Some(Tag::Numbers);
-                return (!items.is_empty()).then_some(RichBlock::List { ordered, items });
-            }
-            let runs = runs_of(node.children());
-            (!plain_of(&runs).is_empty()).then_some(RichBlock::Paragraph(runs))
-        })
-        .collect()
+    let block = |node: &Node| {
+        let (ordered, start) = match node.tag() {
+            Some(Tag::Bullets) => (false, 1),
+            Some(Tag::Numbers(start)) => (true, list_start(Some(&json!(start)))),
+            _ => return paragraph_block(node.children()),
+        };
+        let items = node.children().iter().map(item_blocks);
+        let items: Vec<_> = items.filter(|item| !item.is_empty()).collect();
+        (!items.is_empty()).then_some(RichBlock::List(RichList {
+            ordered,
+            start,
+            items,
+        }))
+    };
+    nodes.iter().filter_map(block).collect()
 }
 
 /// The rich text of the nodes, in the Markdown of the interchange.
 fn rich_text(nodes: &[Node]) -> String {
-    let content: Vec<_> = rich_blocks(nodes)
-        .iter()
-        .map(|block| match block {
-            RichBlock::Paragraph(runs) => paragraph_node(runs),
-            RichBlock::List { ordered, items } => {
-                let items: Vec<_> = items.iter().map(|runs| paragraph_node(runs)).collect();
-                let kind = if *ordered {
-                    "orderedList"
-                } else {
-                    "bulletList"
-                };
-                json!({ "type": kind, "content": items })
-            }
-        })
-        .collect();
-    to_markdown(Some(&json!({ "content": content })))
+    blocks_markdown(&rich_blocks(nodes))
 }
 
 /// The inline nodes of a paragraph, cut at each line break.
@@ -292,7 +303,7 @@ fn read_grid(nodes: &[Node], kind: SectionKind) -> Counted {
     for node in nodes {
         let was_open = std::mem::take(&mut is_open);
         match node.tag() {
-            Some(Tag::Bullets | Tag::Numbers) => {
+            Some(Tag::Bullets | Tag::Numbers(_)) => {
                 let items = list_items(node);
                 entries.extend(items.iter().map(|runs| compact_entry(&plain_of(runs))));
             }

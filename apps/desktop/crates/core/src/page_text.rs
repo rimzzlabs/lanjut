@@ -6,7 +6,7 @@
 
 use std::ops::Range;
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::edit;
 use crate::labels::labels;
@@ -15,7 +15,7 @@ use crate::letter_words::LetterField;
 use crate::model::{Entry, Resume, Section, empty_rich};
 use crate::person_name::{PersonName, join_name, spaced};
 use crate::registry::SectionKind;
-use crate::rich::{blocks_of, is_empty, runs_of};
+use crate::rich::{blocks_of, is_empty, is_list, runs_of};
 use crate::rich_edit::{RichText, Style};
 use crate::spot::{Part, Place};
 use crate::text::{join_present, js_trim};
@@ -306,20 +306,33 @@ fn has_text(node: &Value) -> bool {
     !js_trim(&text).is_empty()
 }
 
+/// The nodes that hold text. An item starts with a paragraph, so one over a
+/// lone sub-list stays.
+fn keep_printed(nodes: &mut Vec<Value>) {
+    nodes.retain(has_text);
+    for list in nodes.iter_mut().filter(|node| is_list(node)) {
+        let Some(items) = list.get_mut("content").and_then(Value::as_array_mut) else {
+            continue;
+        };
+        items.retain(has_text);
+        for item in items {
+            let Some(content) = item.get_mut("content").and_then(Value::as_array_mut) else {
+                continue;
+            };
+            keep_printed(content);
+            if content.first().is_some_and(is_list) {
+                content.insert(0, json!({ "type": "paragraph" }));
+            }
+        }
+    }
+}
+
 /// What the page prints of a stored text. The page leaves out empty lines, so
 /// the editor starts without them too, and no line moves when a text opens.
 pub fn printed_text(doc: Option<&Value>) -> RichText {
     let mut doc = doc.cloned().unwrap_or_else(empty_rich);
     if let Some(blocks) = doc.get_mut("content").and_then(Value::as_array_mut) {
-        blocks.retain(has_text);
-        for block in blocks {
-            let is_list = matches!(block["type"].as_str(), Some("bulletList" | "orderedList"));
-            if let Some(items) = block.get_mut("content").and_then(Value::as_array_mut)
-                && is_list
-            {
-                items.retain(has_text);
-            }
-        }
+        keep_printed(blocks);
     }
     RichText::from_doc(Some(&doc))
 }
