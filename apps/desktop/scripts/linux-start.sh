@@ -29,6 +29,15 @@ fail() {
     xwininfo -root -tree || true
   fi
   picture fail || true
+  # Shows if the Vulkan driver draws for another program on this screen.
+  if [ "$kind" = x11 ] && command -v vkcube >/dev/null; then
+    kill "${pid:-}" 2>/dev/null || true
+    sleep 2
+    vkcube >"$out/vkcube.log" 2>&1 &
+    started+=($!)
+    sleep 6
+    picture vkcube || true
+  fi
   exit 1
 }
 
@@ -58,6 +67,7 @@ if [ "$kind" != wayland ]; then
   has_window() { [ -n "$(window_id)" ]; }
   picture() { import -window root "$out/$kind-$1.png"; }
   close_window() { wmctrl -i -c "$(window_id)"; }
+  click() { xdotool mousemove "$1" "$2" click 1; }
 else
   export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman
   echo 'output HEADLESS-1 resolution 1440x928' >"$out/sway.conf"
@@ -77,6 +87,10 @@ else
   has_window() { swaymsg -t get_tree | grep -q '"app_id": "Lanjut"'; }
   picture() { grim "$out/$kind-$1.png"; }
   close_window() { swaymsg '[app_id="Lanjut"] kill'; }
+  click() {
+    swaymsg "seat - cursor set $1 $2" && swaymsg 'seat - cursor press button1' &&
+      swaymsg 'seat - cursor release button1'
+  }
 fi
 
 "$app" >"$log" 2>&1 &
@@ -100,6 +114,13 @@ for _ in $(seq 1 15); do
 done
 is_drawn || fail "the window stays empty"
 echo "the page came after $SECONDS s"
+
+# An open résumé takes another way to the close. The first card is at this point.
+click 390 400 || echo "no click on this screen"
+sleep 4
+picture editor
+changed=$(compare -metric AE "$out/$kind-library.png" "$out/$kind-editor.png" null: 2>&1 || true)
+echo "pixels that the click changed ($kind): $changed"
 
 close_window
 for _ in $(seq 1 40); do
