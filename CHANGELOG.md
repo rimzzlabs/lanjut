@@ -1,5 +1,56 @@
 # Changelog
 
+## [2.0.0](https://github.com/rimzzlabs/lanjut/compare/v1.8.4...v2.0.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* drop the desktop app, run the repo with moon and proto, and add vitest ([#302](https://github.com/rimzzlabs/lanjut/issues/302))
+
+### Features
+
+* accept feedback from the desktop app ([#337](https://github.com/rimzzlabs/lanjut/issues/337)) ([ec1ff01](https://github.com/rimzzlabs/lanjut/commit/ec1ff011620e63e4085c69738794ca1267962753))
+* add a job tracker with a keyword match score ([#299](https://github.com/rimzzlabs/lanjut/issues/299)) ([e6a2cd0](https://github.com/rimzzlabs/lanjut/commit/e6a2cd01276f65a6a34639788ef64b1470da9719))
+* add chinese ([#309](https://github.com/rimzzlabs/lanjut/issues/309)) ([2eba93c](https://github.com/rimzzlabs/lanjut/commit/2eba93c83a864aa3191a73b810113fa093291102))
+* add german ([#305](https://github.com/rimzzlabs/lanjut/issues/305)) ([4109052](https://github.com/rimzzlabs/lanjut/commit/4109052e7d905fea384c172edbcfd5b3c4d9eaf5))
+* add portuguese ([#306](https://github.com/rimzzlabs/lanjut/issues/306)) ([1770937](https://github.com/rimzzlabs/lanjut/commit/17709379025da8e303491346f62cf3d67892376f))
+* add résumé tabs to the editor ([#317](https://github.com/rimzzlabs/lanjut/issues/317)) ([be3e25a](https://github.com/rimzzlabs/lanjut/commit/be3e25ad74f340dd51951e4a700a468678ea3eae))
+* add spanish ([#304](https://github.com/rimzzlabs/lanjut/issues/304)) ([91ac172](https://github.com/rimzzlabs/lanjut/commit/91ac1722934fbac904fc011290a04f9755c8e1a1))
+* back up job applications ([#313](https://github.com/rimzzlabs/lanjut/issues/313)) ([40f4d96](https://github.com/rimzzlabs/lanjut/commit/40f4d96685d08ea9d241a911c7111778eaf0c6f1))
+* compare lanjut with typical paid builders ([#315](https://github.com/rimzzlabs/lanjut/issues/315)) ([dbf73ed](https://github.com/rimzzlabs/lanjut/commit/dbf73ed841fc021e8c28c0549e0912e8eb7f9e57))
+* drag a section by its whole row ([#327](https://github.com/rimzzlabs/lanjut/issues/327)) ([e53f4f4](https://github.com/rimzzlabs/lanjut/commit/e53f4f4ba8bc75b19a536982dbc7a66051d6f272))
+* edit the résumé on the page ([#321](https://github.com/rimzzlabs/lanjut/issues/321)) ([09a575c](https://github.com/rimzzlabs/lanjut/commit/09a575c8cb898c788bf2d910fc453087c778cfa0))
+* give each résumé its own cover letters ([#322](https://github.com/rimzzlabs/lanjut/issues/322)) ([edf8df8](https://github.com/rimzzlabs/lanjut/commit/edf8df8a5d4e2b721539efb178e02505e303ade2))
+* give the job tracker cards, company icons, and autosave ([#300](https://github.com/rimzzlabs/lanjut/issues/300)) ([5b16dd2](https://github.com/rimzzlabs/lanjut/commit/5b16dd25bb428b69c63e4a40c4e53989c12161b8))
+* keep sub-points and lists from word ([#334](https://github.com/rimzzlabs/lanjut/issues/334)) ([0d776a7](https://github.com/rimzzlabs/lanjut/commit/0d776a76b4a38f64900234706ea5205eaeeedbe0))
+* overhaul the brand, landing page, and app with cobalt ([#295](https://github.com/rimzzlabs/lanjut/issues/295)) ([328da2a](https://github.com/rimzzlabs/lanjut/commit/328da2afb7f712f5e25af6b43e3e39ad6ef1ee44))
+* rebuild the guide pages with post cards and a clearer layout ([#303](https://github.com/rimzzlabs/lanjut/issues/303)) ([54e9018](https://github.com/rimzzlabs/lanjut/commit/54e90182e775d6997db1909d73f96d8472fbb38a))
+* rebuild the home page around real samples, with a faster load and a dark footer ([#301](https://github.com/rimzzlabs/lanjut/issues/301)) ([b7f2ff7](https://github.com/rimzzlabs/lanjut/commit/b7f2ff74973c6dcf588bf256c9b1011937b47eae))
+* restyle the dialogs after coss ui ([#325](https://github.com/rimzzlabs/lanjut/issues/325)) ([5123f89](https://github.com/rimzzlabs/lanjut/commit/5123f89bc84628d5c07a978a08a1cba02b8e4b0f))
+* shorten the language lists ([#318](https://github.com/rimzzlabs/lanjut/issues/318)) ([fa88173](https://github.com/rimzzlabs/lanjut/commit/fa881739e922c4f3304b9dde1ed4d92747daaac6))
+* show the save state on the résumé tab ([#320](https://github.com/rimzzlabs/lanjut/issues/320)) ([043564e](https://github.com/rimzzlabs/lanjut/commit/043564e80ddbaeb8a15773d003659a0cad184625))
+
+
+### Bug Fixes
+
+* draw saved preferences before the first paint ([#319](https://github.com/rimzzlabs/lanjut/issues/319)) ([0ccce49](https://github.com/rimzzlabs/lanjut/commit/0ccce4942397fd9fe6911538fb3f18612663913d))
+* give each sample person their own links ([#308](https://github.com/rimzzlabs/lanjut/issues/308)) ([bfd0c25](https://github.com/rimzzlabs/lanjut/commit/bfd0c2524803208b21bfaa5b1da2a807bec34a84))
+* give long words room in every language ([#329](https://github.com/rimzzlabs/lanjut/issues/329)) ([bf7b612](https://github.com/rimzzlabs/lanjut/commit/bf7b6129d62faa418c16817597d35c1cc72c38d7))
+* import the field samples from pdf ([#314](https://github.com/rimzzlabs/lanjut/issues/314)) ([3629e63](https://github.com/rimzzlabs/lanjut/commit/3629e6388d42519dfb521380969f8c2d14f379f3))
+* keep list numbers whole and let the keyboard leave a list ([#335](https://github.com/rimzzlabs/lanjut/issues/335)) ([4fd7cef](https://github.com/rimzzlabs/lanjut/commit/4fd7cef6cf604de935a5f498169fd7d14f468270))
+* keep the style tab inside its panel ([#331](https://github.com/rimzzlabs/lanjut/issues/331)) ([3adeac1](https://github.com/rimzzlabs/lanjut/commit/3adeac1b5303948b4ed278591748fbd8989bde06))
+* lighten the borders and align the sidebar ([#330](https://github.com/rimzzlabs/lanjut/issues/330)) ([3d48fa6](https://github.com/rimzzlabs/lanjut/commit/3d48fa6310ddccd575c0ece53fb1787d0b60ef27))
+* name the title search on the privacy page ([#332](https://github.com/rimzzlabs/lanjut/issues/332)) ([1dec0dd](https://github.com/rimzzlabs/lanjut/commit/1dec0dd48e497ac0db4bfd26e3b032966150ac7d))
+* offer portuguese in the résumé language picker ([#307](https://github.com/rimzzlabs/lanjut/issues/307)) ([57ae276](https://github.com/rimzzlabs/lanjut/commit/57ae276be24b7b7e1cb1a8eeec0b2e0e28dfc932))
+* read chinese markdown bold ([#312](https://github.com/rimzzlabs/lanjut/issues/312)) ([852ed17](https://github.com/rimzzlabs/lanjut/commit/852ed177c1d5a8bb4adb546287eeaebc2c955386))
+* shorten long french labels ([#310](https://github.com/rimzzlabs/lanjut/issues/310)) ([4d188c7](https://github.com/rimzzlabs/lanjut/commit/4d188c79aebcf36b765da92c25adb5840991965a))
+* stop feedback text from making links or mentions on github ([#336](https://github.com/rimzzlabs/lanjut/issues/336)) ([192f1ef](https://github.com/rimzzlabs/lanjut/commit/192f1ef3128532d2c248cc5709b212cd2689a9c6))
+
+
+### Refactors
+
+* drop the desktop app, run the repo with moon and proto, and add vitest ([#302](https://github.com/rimzzlabs/lanjut/issues/302)) ([df592ab](https://github.com/rimzzlabs/lanjut/commit/df592ab5085f29de70d8e1e61c227b14081c506e))
+
 ## [1.8.4](https://github.com/rimzzlabs/lanjut/compare/v1.8.3...v1.8.4) (2026-12-25)
 
 
