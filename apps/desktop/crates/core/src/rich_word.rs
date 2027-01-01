@@ -8,10 +8,14 @@ use serde_json::{Value, json};
 
 use crate::rich_edit::Kind;
 
+/// Word has nine levels. More of them is a broken file.
+const DEEPEST: u32 = 9;
+
 /// The level of an item, from the `mso-list` of its paragraph.
 pub fn level_of(list: &str) -> Option<u32> {
     let mut parts = list.split_ascii_whitespace();
-    parts.find_map(|part| part.strip_prefix("level")?.parse().ok())
+    let level: u32 = parts.find_map(|part| part.strip_prefix("level")?.parse().ok())?;
+    Some(level.min(DEEPEST))
 }
 
 /// Whether a font draws signs where its text has letters.
@@ -139,6 +143,13 @@ mod tests {
              style='mso-list:Ignore'>{marker}<span style='font:7.0pt \"Times New \
              Roman\"'>&nbsp;&nbsp; </span></span></span><![endif]>{words}<o:p></o:p></p>\n"
         )
+    }
+
+    #[test]
+    fn a_level_past_the_ninth_is_the_ninth() {
+        let html = item(9, "Symbol", "·", "Nine") + &item(12, "Symbol", "·", "Twelve");
+        let read = rows(&html);
+        assert_eq!((read[0].1, read[1].1), (1, 1), "{read:?}");
     }
 
     #[test]

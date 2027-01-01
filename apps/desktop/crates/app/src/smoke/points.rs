@@ -10,7 +10,7 @@ const LISTS: &str = "<p>Led the team</p><ol start=\"4\"><li>Four<ul><li>A point<
     </li><li>Deeper</li></ol></li></ul></li><li>Five</li></ol><ul><li>Beside it</li></ul>";
 
 /// The lines of a text with their signs, a sub-point two spaces further in.
-fn shape(text: &RichText) -> String {
+pub(super) fn shape(text: &RichText) -> String {
     let lines = text.lines().map(|(range, line)| {
         let sign = match line.kind {
             Kind::Paragraph => "",

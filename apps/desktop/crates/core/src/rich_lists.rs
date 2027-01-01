@@ -97,6 +97,11 @@ impl RichText {
         (self.row(before).kind == row.kind).then_some(before)
     }
 
+    /// How many items a place is in.
+    pub fn level_at(&self, offset: usize) -> usize {
+        self.row(self.line_at(offset)).level
+    }
+
     /// Puts the items of a selection in the item above them. The first item of
     /// a list has none. Gives whether it did.
     pub fn sink(&mut self, range: &Range<usize>) -> bool {
