@@ -188,7 +188,7 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
 
 ## Tests
 
-- A project with tests has a `vitest.config.ts` (`defineProject`, `environment: "node"`) and a `tests/` folder of `*.test.ts` files beside `src/`. Today these are `packages/resume` and `apps/web`, which tests the pure modules of `src/lib`, with no DOM, Astro, or React, and the Worker's feedback endpoints with every outside service faked.
+- A project with tests has a `vitest.config.ts` (`defineProject`, `environment: "node"`) and a `tests/` folder of `*.test.ts` files beside `src/`. Today these are `packages/resume` and `apps/web`, which tests mostly the pure modules of `src/lib` in Node. A bug that only a rendered React part shows gets a `*.test.tsx` file with `// @vitest-environment happy-dom` on its first line. happy-dom has no layout and no input methods, so it proves the elements, not the look.
 - `pnpm test` runs every project once, with coverage (`vitest run --coverage`). `moon run <project>:test` runs one project, cached by the hash of its inputs. A project with no tests excludes the inherited `test` task in its `moon.yml`.
 - The root `vitest.config.ts` holds the coverage floor over `packages/resume/src` and `apps/web/src/lib`. Raise a number when coverage goes up. Never lower one, and never narrow the `include` to raise the number.
 - Import `describe`, `it`, and `expect` from `vitest`. Test what a function returns, not how it works. A test names the behavior in plain words ("refuses a document from a newer version").
