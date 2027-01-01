@@ -13,7 +13,11 @@ use crate::word::Word;
 pub const FONT: &str = "Inter";
 /// Inter has no Chinese signs. Left alone, Windows takes each sign from another
 /// font, so one word has two weights.
+#[cfg(not(target_os = "linux"))]
 const CHINESE: &str = "Microsoft YaHei UI";
+/// The templates carry it, and `linux::install` loads it.
+#[cfg(target_os = "linux")]
+pub const CHINESE: &str = "Noto Sans SC";
 /// The face of the wordmark.
 pub const BRAND: &str = "Plus Jakarta Sans";
 /// The same letters, closer together, for the titles. GPUI has no letter

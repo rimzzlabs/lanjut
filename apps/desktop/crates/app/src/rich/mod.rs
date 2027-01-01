@@ -15,7 +15,7 @@ mod menu_bar;
 pub mod page;
 mod toolbar;
 // A window of a test needs the test support of gpui.
-#[cfg(all(test, any(feature = "screenshots", target_os = "macos")))]
+#[cfg(all(test, any(feature = "screenshots", not(windows))))]
 mod undo_test;
 
 use std::ops::Range;

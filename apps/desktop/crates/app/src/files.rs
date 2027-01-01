@@ -96,8 +96,14 @@ pub fn clean_name(name: &str, ending: &str) -> String {
     format!("{clean}{ending}")
 }
 
+const HOME: &str = if cfg!(target_os = "linux") {
+    "HOME"
+} else {
+    "USERPROFILE"
+};
+
 fn documents() -> PathBuf {
-    std::env::var_os("USERPROFILE").map_or_else(PathBuf::new, |home| {
+    std::env::var_os(HOME).map_or_else(PathBuf::new, |home| {
         let documents = Path::new(&home).join("Documents");
         if documents.is_dir() {
             documents

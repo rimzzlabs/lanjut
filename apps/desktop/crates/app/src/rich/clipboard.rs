@@ -7,6 +7,8 @@ use lanjut_core::rich_edit::RichText;
 use serde_json::Value;
 
 use super::RichField;
+#[cfg(target_os = "linux")]
+use crate::linux::clipboard_html;
 #[cfg(target_os = "macos")]
 use crate::mac::clipboard_html;
 

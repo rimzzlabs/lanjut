@@ -14,6 +14,8 @@ use gpui::{
 use gpui_base::motion::{ReducedMotion, Transition, transition};
 
 use crate::copy::preferences as text;
+#[cfg(target_os = "linux")]
+use crate::linux::windows_moves;
 #[cfg(target_os = "macos")]
 use crate::mac::windows_moves;
 use crate::word::Word;

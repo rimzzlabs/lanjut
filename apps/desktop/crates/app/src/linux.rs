@@ -1,0 +1,133 @@
+//! What Linux does in place of the calls to Windows. A function here has the
+//! name of the one that it stands in for.
+
+use std::cell::Cell;
+use std::ffi::OsString;
+use std::path::PathBuf;
+
+use gpui::{App, Hsla, Window};
+use gpui_component::Root;
+
+mod dialogs;
+
+pub use dialogs::tell_if_refused;
+
+/// The fonts of the code and of Chinese signs, in the files of the templates.
+/// No Linux has the ones of Windows, and not each has a Chinese one.
+const FAMILIES: [&str; 2] = ["GeistMono", "NotoSansSC"];
+
+thread_local! {
+    static PIXELS: Cell<f32> = const { Cell::new(1.0) };
+}
+
+/// Runs before the first window, because gpui remembers a font that it did not
+/// find.
+pub fn install(cx: &mut App) {
+    for family in FAMILIES {
+        crate::faces::load_family(family, cx);
+    }
+    cx.observe_new::<Root>(|_, window, cx| {
+        if let Some(window) = window {
+            see_pixels(window);
+            cx.observe_window_bounds(window, |_, window, _| see_pixels(window))
+                .detach();
+        }
+    })
+    .detach();
+}
+
+/// How many pixels the window draws for each point.
+pub fn pixels() -> f32 {
+    PIXELS.get()
+}
+
+fn see_pixels(window: &Window) {
+    PIXELS.set(window.scale_factor());
+}
+
+pub fn usual_data_dir() -> Option<PathBuf> {
+    data_dir(std::env::var_os("XDG_DATA_HOME"), std::env::var_os("HOME"))
+}
+
+/// The XDG rule: a path that is not absolute does not count.
+fn data_dir(data: Option<OsString>, home: Option<OsString>) -> Option<PathBuf> {
+    let given = data.map(PathBuf::from).filter(|path| path.is_absolute());
+    let usual = || Some(PathBuf::from(home?).join(".local/share"));
+    Some(given.or_else(usual)?.join("Lanjut"))
+}
+
+/// Not read from the desktop yet, so "System" shows every motion.
+pub fn windows_moves() -> bool {
+    true
+}
+
+/// GPUI reads and writes plain text and pictures only on Linux.
+pub fn clipboard_html() -> Option<String> {
+    None
+}
+
+/// Linux has no cloak, and `placement::number` gives no number here.
+pub fn cloak(_: isize, _: bool) {}
+
+/// Only Windows fills new room of a window with a color of its class.
+pub fn tint(_: &Window, _: Hsla) {}
+
+/// Runs before the first frame.
+pub fn come_to_front(maximized: bool, window: &Window) {
+    see_pixels(window);
+    if maximized {
+        window.zoom_window();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use gpui::TestAppContext;
+    use lanjut_core::fonts::{FILES, FaceId};
+
+    use super::*;
+
+    fn folder(data: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
+        data_dir(data.map(OsString::from), home.map(OsString::from))
+    }
+
+    #[test]
+    fn the_data_is_where_xdg_says() {
+        let home = Some("/home/a");
+        let usual = Some(PathBuf::from("/home/a/.local/share/Lanjut"));
+        assert_eq!(folder(None, home), usual);
+        assert_eq!(folder(Some(""), home), usual);
+        assert_eq!(folder(Some("data"), home), usual);
+        assert_eq!(folder(Some("/data"), home), Some("/data/Lanjut".into()));
+        assert_eq!(folder(None, None), None);
+    }
+
+    #[test]
+    fn the_fonts_of_the_window_are_in_the_app() {
+        for (family, name) in FAMILIES
+            .into_iter()
+            .zip([crate::editor::code::MONO, crate::theme::CHINESE])
+        {
+            let mut faces = (0..FILES.len())
+                .map(FaceId)
+                .filter(|face| face.file().family == family);
+            assert!(faces.clone().count() > 0);
+            assert!(faces.all(|face| face.system_family() == name));
+        }
+    }
+
+    #[gpui::test]
+    fn the_shortcuts_of_the_app_use_ctrl(cx: &mut TestAppContext) {
+        cx.update(crate::init);
+        cx.update(|cx| {
+            let keymap = cx.key_bindings();
+            let keymap = keymap.borrow();
+            let keys: Vec<_> = keymap
+                .bindings_for_action(&crate::editor::Save)
+                .flat_map(gpui::KeyBinding::keystrokes)
+                .map(|key| key.inner().unparse(gpui::OperatingSystem::Linux))
+                .collect();
+            assert_eq!(keys, ["ctrl-s"]);
+        });
+    }
+}

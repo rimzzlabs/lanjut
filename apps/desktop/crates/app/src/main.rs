@@ -2,7 +2,7 @@
 
 #![windows_subsystem = "windows"]
 // Only the smoke test uses some parts, and it runs on Windows only.
-#![cfg_attr(target_os = "macos", allow(dead_code, unused_imports))]
+#![cfg_attr(not(windows), allow(dead_code, unused_imports))]
 
 mod after;
 mod asks;
@@ -46,6 +46,8 @@ mod library_empty;
 mod library_view;
 mod limit;
 mod links;
+#[cfg(target_os = "linux")]
+mod linux;
 #[cfg(target_os = "macos")]
 mod mac;
 mod mark;
@@ -79,7 +81,7 @@ mod sheet;
 mod shell;
 mod slide;
 mod slider;
-#[cfg_attr(target_os = "macos", path = "smoke_mac.rs")]
+#[cfg_attr(not(windows), path = "smoke_mac.rs")]
 mod smoke;
 mod splash;
 mod swap;
@@ -117,6 +119,8 @@ const DATA_DIR: &str = "LANJUT_DATA_DIR";
 fn usual_data_dir() -> Option<PathBuf> {
     Some(PathBuf::from(std::env::var_os("APPDATA")?).join("Lanjut"))
 }
+#[cfg(target_os = "linux")]
+use linux::usual_data_dir;
 #[cfg(target_os = "macos")]
 use mac::usual_data_dir;
 
@@ -179,6 +183,8 @@ fn run() {
             init(cx);
             #[cfg(target_os = "macos")]
             menu_bar::install(cx);
+            #[cfg(target_os = "linux")]
+            linux::install(cx);
             last_save::watch(cx);
             rescue::install();
             feedback::outside::connect(cx);

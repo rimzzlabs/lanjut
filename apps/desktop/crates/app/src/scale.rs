@@ -3,6 +3,7 @@
 //! all the letters are drawn at their real size. The layout keeps its points.
 
 #[cfg_attr(target_os = "macos", path = "scale/native_mac.rs")]
+#[cfg_attr(target_os = "linux", path = "scale/native_linux.rs")]
 mod native;
 
 use std::time::Duration;

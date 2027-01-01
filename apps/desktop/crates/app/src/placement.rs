@@ -10,6 +10,10 @@ use gpui::{
 use serde_json::{Map, Value, json};
 
 use crate::copy;
+#[cfg(target_os = "linux")]
+use crate::linux::cloak;
+#[cfg(target_os = "linux")]
+pub use crate::linux::tint;
 #[cfg(target_os = "macos")]
 use crate::mac::cloak;
 #[cfg(target_os = "macos")]
@@ -185,6 +189,8 @@ pub fn reveal(maximized: bool, window: &mut Window, cx: &App) {
     let Some(number) = number(window) else {
         #[cfg(target_os = "macos")]
         crate::mac::come_to_front(maximized, window, cx);
+        #[cfg(target_os = "linux")]
+        crate::linux::come_to_front(maximized, window);
         window.activate_window();
         return;
     };
