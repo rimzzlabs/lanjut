@@ -8,7 +8,11 @@
 
 use gpui::{Bounds, Edges, Pixels, Point, Size, Window, point, px, size};
 
+#[cfg(target_os = "linux")]
+use crate::linux::edges;
+
 /// What the frame takes at each side of the window.
+#[cfg(not(target_os = "linux"))]
 fn edges(_: &Window) -> Edges<Pixels> {
     Edges::default()
 }

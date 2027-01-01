@@ -31,6 +31,9 @@ const LATEST: Duration = Duration::from_millis(1500);
 pub struct Place {
     pub bounds: Bounds<Pixels>,
     pub maximized: bool,
+    /// Whether the app drew a shadow around it, as on most Linux desktops. The
+    /// bounds are without it.
+    pub shadow: bool,
 }
 
 impl Place {
@@ -46,6 +49,7 @@ impl Place {
                 size(number("width")?, number("height")?),
             ),
             maximized: saved.get("maximized").and_then(Value::as_bool) == Some(true),
+            shadow: saved.get("shadow").and_then(Value::as_bool) == Some(true),
         })
     }
 
@@ -54,20 +58,32 @@ impl Place {
             WindowBounds::Maximized(bounds) => (bounds, true),
             WindowBounds::Windowed(bounds) | WindowBounds::Fullscreen(bounds) => (bounds, false),
         };
+        #[cfg(target_os = "linux")]
+        let (bounds, shadow) = crate::linux::place_of(bounds, window);
+        #[cfg(not(target_os = "linux"))]
+        let shadow = false;
         // In the points of Windows, so it does not depend on the UI size.
         let bounds = bounds.map(|side| side * crate::scale::factor());
-        Self { bounds, maximized }
+        Self {
+            bounds,
+            maximized,
+            shadow,
+        }
     }
 
     pub fn write(&self) -> Value {
         let number = |at: Pixels| f64::from(f32::from(at).round());
-        json!({
+        let mut place = json!({
             "x": number(self.bounds.origin.x),
             "y": number(self.bounds.origin.y),
             "width": number(self.bounds.size.width),
             "height": number(self.bounds.size.height),
             "maximized": self.maximized,
-        })
+        });
+        if self.shadow {
+            place["shadow"] = true.into();
+        }
+        place
     }
 }
 
@@ -82,26 +98,27 @@ pub fn place(saved: Option<Place>, screens: &[Bounds<Pixels>], ui: f32) -> Place
     });
     let wanted = wanted.max(&least);
     let maximized = saved.is_some_and(|saved| saved.maximized);
+    let shadow = saved.map_or(cfg!(target_os = "linux"), |saved| saved.shadow);
+    let at = |bounds| Place {
+        bounds,
+        maximized,
+        shadow,
+    };
     if let Some(saved) = saved
         && screens
             .iter()
             .any(|screen| screen.contains(&saved.bounds.center()))
     {
-        let bounds = Bounds::new(saved.bounds.origin, wanted);
-        return Place { bounds, maximized };
+        return at(Bounds::new(saved.bounds.origin, wanted));
     }
     let Some(screen) = screens.first() else {
-        let bounds = Bounds::new(point(px(0.0), px(0.0)), wanted);
-        return Place { bounds, maximized };
+        return at(Bounds::new(point(px(0.0), px(0.0)), wanted));
     };
     let fits = wanted.min(&screen.size);
     let left = (screen.size.width - fits.width) / 2.0;
     let top = (screen.size.height - fits.height) / 2.0;
     let origin = screen.origin + point(left, top);
-    Place {
-        bounds: Bounds::new(origin, fits),
-        maximized,
-    }
+    at(Bounds::new(origin, fits))
 }
 
 /// A window with its own title bar. It opens hidden, and `reveal` shows it.
@@ -115,13 +132,19 @@ pub fn options(saved: Option<Place>, cx: &App) -> WindowOptions {
         .map(|display| display.visible_bounds())
         .collect();
     let place = place(saved, &screens, crate::scale::of_first_screen());
+    let (bounds, least) = (place.bounds, LEAST);
+    #[cfg(target_os = "linux")]
+    let (bounds, least) = (
+        crate::linux::around(bounds, place.shadow),
+        crate::linux::least(least, cx),
+    );
     let center = place.bounds.center();
     let display = displays
         .iter()
         .find(|display| display.bounds().contains(&center));
     WindowOptions {
-        window_bounds: Some(WindowBounds::Windowed(place.bounds)),
-        window_min_size: Some(size(px(LEAST.0), px(LEAST.1))),
+        window_bounds: Some(WindowBounds::Windowed(bounds)),
+        window_min_size: Some(size(px(least.0), px(least.1))),
         titlebar: Some(TitlebarOptions {
             title: Some(copy::APP.into()),
             appears_transparent: true,
@@ -133,6 +156,8 @@ pub fn options(saved: Option<Place>, cx: &App) -> WindowOptions {
         show: false,
         display_id: display.map(|display| display.id()),
         app_id: Some("Lanjut".into()),
+        #[cfg(target_os = "linux")]
+        window_decorations: Some(gpui::WindowDecorations::Client),
         ..WindowOptions::default()
     }
 }
@@ -232,6 +257,7 @@ mod tests {
         Some(Place {
             bounds,
             maximized: true,
+            shadow: false,
         })
     }
 
@@ -291,10 +317,14 @@ mod tests {
         let place = Place {
             bounds: at(-8.0, 12.0, 1200.0, 800.0),
             maximized: true,
+            shadow: false,
         };
         let mut settings = Map::new();
-        settings.insert(SETTING.into(), place.write());
-        assert_eq!(Place::read(&settings), Some(place));
+        for shadow in [false, true] {
+            let place = Place { shadow, ..place };
+            settings.insert(SETTING.into(), place.write());
+            assert_eq!(Place::read(&settings), Some(place));
+        }
         settings.insert(SETTING.into(), json!({ "x": 1, "y": "a" }));
         assert_eq!(Place::read(&settings), None);
     }

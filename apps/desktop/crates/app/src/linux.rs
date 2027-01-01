@@ -4,13 +4,16 @@
 use std::cell::Cell;
 use std::ffi::OsString;
 use std::path::PathBuf;
+use std::rc::Rc;
 
 use gpui::{App, Hsla, Window};
 use gpui_component::Root;
 
 mod dialogs;
+mod frame;
 
 pub use dialogs::tell_if_refused;
+pub use frame::{around, edges, has_button, least, moves, place_of, pulls, runs};
 
 /// The fonts of the code and of Chinese signs, in the files of the templates.
 /// No Linux has the ones of Windows, and not each has a Chinese one.
@@ -29,8 +32,11 @@ pub fn install(cx: &mut App) {
     cx.observe_new::<Root>(|_, window, cx| {
         if let Some(window) = window {
             see_pixels(window);
-            cx.observe_window_bounds(window, |_, window, _| see_pixels(window))
-                .detach();
+            cx.observe_window_bounds(window, |_, window, cx| {
+                see_pixels(window);
+                frame::undo_growth(window, cx);
+            })
+            .detach();
         }
     })
     .detach();
@@ -58,16 +64,20 @@ fn data_dir(data: Option<OsString>, home: Option<OsString>) -> Option<PathBuf> {
 
 /// Hears of a closed window. On Wayland, GPUI panics if a frame sets this, and
 /// the first page is made in a frame (gpui issue 1075). So it waits for the end
-/// of the frame.
+/// of the frame. The button of the strip asks the same.
 pub fn on_close(
     close: impl Fn(&mut Window, &mut App) -> bool + 'static,
     window: &Window,
-    cx: &App,
+    cx: &mut App,
 ) {
+    let close = Rc::new(close);
+    frame::closes_with(close.clone(), cx);
     window
         .spawn(cx, async move |cx| {
-            cx.update(|window, cx| window.on_window_should_close(cx, close))
-                .ok();
+            cx.update(|window, cx| {
+                window.on_window_should_close(cx, move |window, cx| close(window, cx));
+            })
+            .ok();
         })
         .detach();
 }
@@ -89,8 +99,9 @@ pub fn cloak(_: isize, _: bool) {}
 pub fn tint(_: &Window, _: Hsla) {}
 
 /// Runs before the first frame.
-pub fn come_to_front(maximized: bool, window: &Window) {
+pub fn come_to_front(maximized: bool, window: &mut Window) {
     see_pixels(window);
+    frame::tell_shadow(window);
     if maximized {
         window.zoom_window();
     }

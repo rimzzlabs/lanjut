@@ -8,6 +8,9 @@
 //! the bar of the page goes up to the edge, and the sidebar keeps a corner free
 //! for the buttons. GPUI does not ask macOS to move the window, so the empty
 //! parts do that themselves (`moves`).
+//!
+//! On Linux the app asks the system for each of these (`linux/frame.rs`). Where
+//! the system draws a frame of its own, the strip has no buttons.
 
 use std::cell::Cell;
 
@@ -104,6 +107,8 @@ thread_local! {
 /// be `solid`.
 pub fn moves<E: InteractiveElement>(ground: E) -> E {
     let ground = ground.window_control_area(WindowControlArea::Drag);
+    #[cfg(target_os = "linux")]
+    let ground = crate::linux::moves(ground);
     if !IS_MAC {
         return ground;
     }
@@ -203,7 +208,7 @@ fn button(sign: &Sign, window: &mut Window, cx: &mut App) -> impl IntoElement + 
         .blend(on_hover.opacity(share))
         .opacity(quiet + (1.0 - quiet) * share);
     let shape = sign.shape;
-    h_flex()
+    let button = h_flex()
         .id(sign.id)
         .group(sign.id)
         .role(Role::Button)
@@ -235,7 +240,10 @@ fn button(sign: &Sign, window: &mut Window, cx: &mut App) -> impl IntoElement + 
                     )
                     .size_full(),
                 ),
-        )
+        );
+    #[cfg(target_os = "linux")]
+    let button = crate::linux::runs(button, sign.area);
+    button
 }
 
 /// The part that moves the window and the three buttons, over everything. On
@@ -276,7 +284,13 @@ pub fn layer(sidebar: Option<f32>, window: &mut Window, cx: &mut App) -> AnyElem
             area: WindowControlArea::Close,
         },
     ];
-    let buttons = signs.each_ref().map(|sign| button(sign, window, cx));
+    #[cfg(target_os = "linux")]
+    let signs: Vec<_> = signs
+        .into_iter()
+        .filter(|sign| crate::linux::has_button(sign.area, window))
+        .collect();
+    let buttons = signs.iter().map(|sign| button(sign, window, cx));
+    let buttons: Vec<_> = buttons.collect();
     let bar = h_flex()
         .absolute()
         .top_0()
@@ -285,6 +299,8 @@ pub fn layer(sidebar: Option<f32>, window: &mut Window, cx: &mut App) -> AnyElem
         .h(px(STRIP))
         .child(moves(div().id("window-drag")).occlude().flex_1().h_full())
         .children(buttons);
+    #[cfg(target_os = "linux")]
+    let bar = bar.child(crate::linux::pulls());
     deferred(bar).with_priority(ON_TOP).into_any_element()
 }
 
