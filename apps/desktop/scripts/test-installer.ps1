@@ -23,7 +23,10 @@ $languages = "en", "id", "fr", "es", "de", "pt", "zh"
 $work = Join-Path $env:TEMP "lanjut-installer-$PID"
 $data = Join-Path $work "data"
 $app = Join-Path $env:LOCALAPPDATA "Programs\$name"
-$shortcut = Join-Path ([Environment]::GetFolderPath("Programs")) "$name.lnk"
+$shown = "$name Desktop"
+$shortcut = Join-Path ([Environment]::GetFolderPath("Programs")) "$shown.lnk"
+# The older Lanjut names its entry as the app. Here it opens an invented file.
+$oldEntry = Join-Path ([Environment]::GetFolderPath("Programs")) "$name.lnk"
 $entry = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{$id}_is1"
 $realApp = Join-Path $env:LOCALAPPDATA "Programs\Lanjut"
 $failed = @()
@@ -121,10 +124,11 @@ function Get-Print([string]$path) {
     ($files | ForEach-Object { "$($_.FullName) $((Get-FileHash -LiteralPath $_.FullName).Hash) $($_.LastWriteTimeUtc.Ticks)" }) -join "`n"
 }
 
-function Build([string]$version, [string]$source) {
-    $done = Start-Process $Iscc -WindowStyle Hidden -Wait -PassThru -ArgumentList @(
+function Build([string]$version, [string]$source, [string[]]$more = @()) {
+    $arguments = @(
         "/Qp", "`"/DAppName=$name`"", "`"/DAppId={{$id}`"", "/DMutex=$mutex", "/DVersion=$version",
-        "`"/DExe=$source`"", "`"/DLicenses=$Licenses`"", "`"/DOutput=$work`"", "`"$script`"")
+        "`"/DExe=$source`"", "`"/DLicenses=$Licenses`"", "`"/DOutput=$work`"") + $more + "`"$script`""
+    $done = Start-Process $Iscc -WindowStyle Hidden -Wait -PassThru -ArgumentList $arguments
     if ($done.ExitCode -ne 0) { throw "Inno Setup could not build version $version" }
     Join-Path $work "$name-$version-x64-setup.exe"
 }
@@ -148,12 +152,37 @@ function Start-Copy {
     Get-Process -Id $process
 }
 
+function Get-Target([string]$file) {
+    if (Test-Path -LiteralPath $file) { (New-Object -ComObject WScript.Shell).CreateShortcut($file).TargetPath }
+}
+
+# What the setup of the older Lanjut does, each time that it runs.
+function Write-OldEntry {
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($oldEntry)
+    $link.TargetPath = $oldApp
+    $link.Save()
+    # Windows gives the long form of a short path back, as in PERSON~1.
+    $script:oldTarget = Get-Target $oldEntry
+    if ((Split-Path -Leaf $oldTarget) -ne "lanjut.exe") { throw "The invented entry opens '$oldTarget'" }
+}
+
 function Get-Hash([string]$file) { (Get-FileHash -LiteralPath $file).Hash }
 
-if ((Test-Path -LiteralPath $app) -or (Test-Path $entry) -or (Test-Path -LiteralPath $shortcut)) {
+# Two runs at once would install over each other. Windows lets go of the lock when
+# a run ends in any way.
+$isOnlyRun = $false
+$lock = New-Object Threading.Mutex($true, "$mutex.run", [ref]$isOnlyRun)
+if (-not $isOnlyRun) {
+    $lock.Dispose()
+    throw "Another installer test runs now. Start this one again when it is over."
+}
+
+if ((Test-Path -LiteralPath $app) -or (Test-Path $entry) -or (Test-Path -LiteralPath $shortcut) -or (Test-Path -LiteralPath $oldEntry)) {
     throw "An old test left something at $app. Look at it, and remove it by hand."
 }
 $realBefore = if (Test-Path -LiteralPath $realApp) { Get-Print $realApp } else { "" }
+$oldApp = Join-Path $work "older\lanjut.exe"
+$oldTarget = $null
 $copies = @()
 
 try {
@@ -166,6 +195,8 @@ try {
     $end.Close()
     $old = Build "0.0.1" (Resolve-Path $Exe)
     $new = Build "0.0.2" $newer
+    # As the first installers were: the entry has the name of the older Lanjut.
+    $first = Build "0.0.0" (Resolve-Path $Exe) "`"/DShownName=$name`""
     $exe1 = Get-Hash $Exe
     $exe2 = Get-Hash $newer
     $installed = Join-Path $app "lanjut.exe"
@@ -176,11 +207,10 @@ try {
     foreach ($file in "LICENSE.txt", "OFL.txt", "THIRD-PARTY-LICENSES.txt") {
         Check ((Get-Item -LiteralPath (Join-Path $app $file)).Length -gt 1000) "$file is there"
     }
-    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
-    Check ($link.TargetPath -eq $installed) "the Start menu opens the app"
-    $shown = Get-ItemProperty $entry
-    Check ($shown.DisplayName -eq $name -and $shown.Publisher -eq "Lanjut" -and $shown.DisplayVersion -eq "0.0.1") "Windows lists the app, its publisher, and its version"
-    Check ($shown.DisplayIcon -eq $installed) "Windows lists the icon"
+    Check ((Get-Target $shortcut) -eq $installed) "the Start menu opens the app"
+    $listed = Get-ItemProperty $entry
+    Check ($listed.DisplayName -eq $shown -and $listed.Publisher -eq "Lanjut" -and $listed.DisplayVersion -eq "0.0.1") "Windows lists the app, its publisher, and its version"
+    Check ($listed.DisplayIcon -eq $installed) "Windows lists the icon"
 
     "-- the app runs"
     $env:LANJUT_DATA_DIR = $data
@@ -220,6 +250,31 @@ try {
     Check (-not (Test-Path $entry)) "Windows does not list it"
     Check ((Get-Print $data) -eq $before) "the data is the same to the byte"
 
+    "-- beside the older Lanjut"
+    New-Item -ItemType Directory -Path (Split-Path $oldApp) | Out-Null
+    [IO.File]::WriteAllText($oldApp, "invented")
+    Write-OldEntry
+    Check ((Install $old) -eq 0 -and (Get-Target $shortcut) -eq $installed) "the app gets an entry of its own"
+    Check ((Get-Target $oldEntry) -eq $oldTarget) "the older entry stays after an installation"
+    Write-OldEntry
+    Check ((Get-Target $shortcut) -eq $installed) "our entry stays when the older app comes again"
+    Check ((Install $new) -eq 0 -and (Get-Target $oldEntry) -eq $oldTarget) "the older entry stays after an update"
+    Check ((Uninstall) -eq 0 -and (Get-Target $oldEntry) -eq $oldTarget) "the older entry stays after an uninstall"
+    Check (-not (Test-Path -LiteralPath $shortcut)) "our entry is gone"
+    Remove-Item -LiteralPath $oldEntry
+
+    "-- an update from the first installers"
+    Check ((Install $first) -eq 0 -and (Get-Target $oldEntry) -eq $installed) "the first installers used the older name"
+    Check ((Install $new) -eq 0 -and (Get-Target $shortcut) -eq $installed) "the entry has the new name"
+    Check (-not (Test-Path -LiteralPath $oldEntry)) "the entry with the older name is gone"
+    Check ((Get-ItemProperty $entry).DisplayName -eq $shown) "Windows lists the new name"
+    Check ((Uninstall) -eq 0 -and -not (Test-Path -LiteralPath $app)) "it uninstalls"
+    Check ((Install $first) -eq 0) "the first installer again"
+    Write-OldEntry
+    Check ((Install $new) -eq 0 -and (Get-Target $oldEntry) -eq $oldTarget) "an update leaves the entry that the older app took over"
+    Check ((Uninstall) -eq 0 -and (Get-Target $oldEntry) -eq $oldTarget) "so does the uninstall after it"
+    Remove-Item -LiteralPath $oldEntry
+
     "-- each language"
     foreach ($language in $languages) {
         $code = Install $old $language
@@ -231,9 +286,11 @@ try {
 } finally {
     foreach ($copy in $copies) { if (-not $copy.HasExited) { $copy.Kill(); $copy.WaitForExit() } }
     if (Test-Path -LiteralPath (Join-Path $app "unins000.exe")) { Uninstall | Out-Null }
+    if ($oldTarget -and (Get-Target $oldEntry) -eq $oldTarget) { Remove-Item -LiteralPath $oldEntry }
     [Hidden]::Close()
     Remove-Item -LiteralPath $work -Recurse -Force
     Remove-Item Env:LANJUT_DATA_DIR, Env:LANJUT_MUTEX -ErrorAction SilentlyContinue
+    $lock.Dispose()
 }
 
 if ($failed.Count -gt 0) { "$($failed.Count) checks failed"; exit 1 }

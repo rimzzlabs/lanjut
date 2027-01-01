@@ -12,6 +12,11 @@
 #ifndef AppName
   #define AppName "Lanjut"
 #endif
+; The name in the Start menu and in the list of apps. The older Lanjut (1.8) has
+; a Lanjut.lnk there, so a name of our own keeps the two apart in any order.
+#ifndef ShownName
+  #define ShownName AppName + " Desktop"
+#endif
 #ifndef AppId
   #define AppId "{{CA4E6F7A-F31F-4138-A8D4-80EDA3A31F0F}"
 #endif
@@ -28,16 +33,20 @@
 
 [Setup]
 AppId={#AppId}
-AppName={#AppName}
+AppName={#ShownName}
 AppVersion={#Version}
-AppVerName={#AppName}
+AppVerName={#ShownName}
 AppPublisher=Lanjut
 AppPublisherURL={#Site}
 AppSupportURL={#Repository}/issues
 VersionInfoVersion={#Version}
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\{#AppName}
-UninstallDisplayName={#AppName}
+UninstallDisplayName={#ShownName}
+; The list of the first installers holds Lanjut.lnk, which can belong to the
+; older Lanjut now. A new list names only what this installer writes, so a file
+; that a later version drops needs a line in [InstallDelete].
+UninstallLogMode=overwrite
 UninstallDisplayIcon={app}\lanjut.exe
 SetupArchitecture=x64
 ArchitecturesAllowed=x64compatible
@@ -90,6 +99,14 @@ de.ConfirmUninstall=Möchtest du %1 entfernen? Deine Lebensläufe bleiben auf di
 pt.ConfirmUninstall=Quer remover o %1? Seus currículos continuam neste PC.
 zh.ConfirmUninstall=要移除 %1 吗？你的简历会保留在这台电脑上。
 
+; The new list must hold the folder too.
+[Dirs]
+Name: "{app}"; Flags: uninsalwaysuninstall
+
+; The entry of the first installers, unless it opens another program.
+[InstallDelete]
+Type: files; Name: "{autoprograms}\{#AppName}.lnk"; Check: IsOurOldEntry
+
 [Files]
 #ifdef Sign
 Source: "{#Exe}"; DestDir: "{app}"; DestName: "lanjut.exe"; Flags: ignoreversion signonce
@@ -101,7 +118,25 @@ Source: "{#Root}\apps\web\public\fonts\OFL.txt"; DestDir: "{app}"; Flags: ignore
 Source: "{#Licenses}"; DestDir: "{app}"; DestName: "THIRD-PARTY-LICENSES.txt"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\lanjut.exe"; WorkingDir: "{app}"
+Name: "{autoprograms}\{#ShownName}"; Filename: "{app}\lanjut.exe"; WorkingDir: "{app}"
 
 [Run]
-Filename: "{app}\lanjut.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\lanjut.exe"; Description: "{cm:LaunchProgram,{#ShownName}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+{ An entry that cannot be read stays. }
+function IsOurOldEntry(): Boolean;
+var
+  Entry: String;
+  Shell, Link: Variant;
+begin
+  Result := False;
+  Entry := ExpandConstant('{autoprograms}\{#AppName}.lnk');
+  if FileExists(Entry) then
+    try
+      Shell := CreateOleObject('WScript.Shell');
+      Link := Shell.CreateShortcut(Entry);
+      Result := CompareText(Link.TargetPath, ExpandConstant('{app}\lanjut.exe')) = 0;
+    except
+    end;
+end;

@@ -74,8 +74,9 @@ moon does not run these tasks, and CI does not build this app yet.
 One file installs Lanjut for the person who opens it, with no administrator, in the seven languages.
 `installer/lanjut.iss` describes it, and [Inno Setup 7](https://jrsoftware.org/isinfo.php) builds it.
 
-- The app goes to `%LOCALAPPDATA%\Programs\Lanjut`, with an entry in the Start menu and in the
-  installed apps of Windows. An update and an uninstall touch only that folder, so the résumés stay.
+- The app goes to `%LOCALAPPDATA%\Programs\Lanjut`, with the entry `Lanjut Desktop` in the
+  Start menu and in the installed apps of Windows. The window still says Lanjut. The older Lanjut (1.8) has an
+  entry `Lanjut`, which this installer never replaces or removes. An update and an uninstall touch only that folder, so the résumés stay.
 - The app holds the mutex `org.lanjut.desktop` while it runs (`src/running.rs`). An update and an
   uninstall ask the person to close every Lanjut window first, so Lanjut can save and ask.
 - The exe holds the Visual C++ runtime (`.cargo/config.toml`), because a clean PC does not have it.
