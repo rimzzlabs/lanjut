@@ -18,6 +18,7 @@ pub type Click = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// Where to drop a file. It grows with the lines of its text.
 pub fn drop_zone(browse: Click, cx: &App) -> impl IntoElement + use<> {
     let zone = ui::button("browse", Look::Ghost, cx)
+        .takes_focus()
         .steady()
         .over(cx.theme().muted.opacity(0.4))
         .w_full()
@@ -135,6 +136,7 @@ pub fn disclaimer(report: Click, cx: &App) -> impl IntoElement + use<> {
             div().flex_1().min_w_0().child(
                 h_flex().flex_wrap().children(words).child(
                     ui::button("report-import", Look::Link, cx)
+                        .takes_focus()
                         .px(px(0.0))
                         .h(px(20.0))
                         .accessibility_label(text::REPORT)

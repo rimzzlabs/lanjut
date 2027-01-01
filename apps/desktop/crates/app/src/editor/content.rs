@@ -430,6 +430,7 @@ impl Editor {
         v_flex().w_full().child(list).child(
             div().w_full().p(px(16.0)).child(
                 ui::labeled("add-section", Look::Outline, "plus", text::ADD_SECTION, cx)
+                    .takes_focus()
                     .w_full()
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.ask_section_name(None, window, cx);

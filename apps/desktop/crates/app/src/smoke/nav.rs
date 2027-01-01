@@ -11,7 +11,7 @@ const TEMPLATES: (f32, f32) = (110.0, 152.0);
 const TRACKER: (f32, f32) = (110.0, 188.0);
 
 impl Smoke {
-    fn focused(&self, cx: &mut AsyncApp) -> Check<Option<FocusHandle>> {
+    pub(super) fn focused(&self, cx: &mut AsyncApp) -> Check<Option<FocusHandle>> {
         self.update(cx, |_, window, cx| window.focused(cx))
     }
 

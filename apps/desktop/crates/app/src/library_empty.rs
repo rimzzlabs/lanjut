@@ -173,6 +173,7 @@ impl LibraryView {
             )
             .px(px(0.0))
             .disabled(self.busy())
+            .takes_focus()
             .on_click(cx.listener(|this, _, window, cx| this.ask_import(window, cx))),
         )
     }
@@ -190,6 +191,7 @@ impl LibraryView {
                     text::START_SAMPLE,
                     cx,
                 )
+                .takes_focus()
                 .h(px(40.0))
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Create(None)))),
             ))

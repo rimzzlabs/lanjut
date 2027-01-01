@@ -427,7 +427,12 @@ impl Editor {
                     .over(cx.theme().accent)
                     .on_click(cx.listener(|this, _, window, cx| {
                         this.show_list(false, window, cx);
-                        cx.emit(EditorEvent::New);
+                        // After the list gave the focus back to its button,
+                        // which the sheet then keeps for its own end.
+                        let this = cx.entity();
+                        crate::after::draw(window, cx, move |_, cx| {
+                            this.update(cx, |_, cx| cx.emit(EditorEvent::New));
+                        });
                     })),
             )
             .child(ui::separator(cx).my(px(4.0)))
@@ -466,6 +471,7 @@ impl Editor {
             })
             .trigger(
                 ui::button("add-tab", Look::Ghost, cx)
+                    .takes_focus()
                     .size(px(28.0))
                     .px(px(0.0))
                     .rounded(px(CORNER))

@@ -52,6 +52,7 @@ impl Editor {
         shows.then(|| {
             let label = bar::Text::new(Key("editor.chrome.edit"), bar::ICON);
             ui::button("edit-forms", Look::Primary, cx)
+                .takes_focus()
                 .h(px(40.0))
                 .says(label.clone())
                 .child(

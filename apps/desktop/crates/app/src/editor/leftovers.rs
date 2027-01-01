@@ -64,6 +64,7 @@ impl Editor {
                 .border_color(cx.theme().border)
                 .child(
                     ui::labeled("leftovers", Look::Outline, "tray", text::button(count), cx)
+                        .takes_focus()
                         .w_full()
                         .h(px(32.0))
                         .justify_start()

@@ -124,6 +124,7 @@ impl LibraryView {
             .child(tours::marked(
                 Spot::Create,
                 bar::labeled("new", Look::Primary, "plus", text::NEW, cx)
+                    .takes_focus()
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(LibraryEvent::Create(None)))),
             ))
     }
@@ -447,6 +448,7 @@ impl LibraryView {
                     text::create(&query),
                     cx,
                 )
+                .takes_focus()
                 .mt(px(16.0))
                 .max_w(px(240.0))
                 .on_click(cx.listener(move |_, _, _, cx| {

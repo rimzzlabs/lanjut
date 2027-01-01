@@ -62,7 +62,7 @@ impl Editor {
                 .default_value(before.clone())
         });
         limit::set(&input, LONGEST, window, cx);
-        input.update(cx, |input, cx| input.focus(window, cx));
+        let field = input.clone();
         let (title, hint) = if id.is_some() {
             (text::RENAME_TITLE, text::RENAME_HINT)
         } else {
@@ -122,6 +122,9 @@ impl Editor {
                 )
                 .show(window, cx)
         });
+        // Not before it opens, or the dialog would give the focus back to this
+        // field, which goes with it.
+        field.update(cx, |field, cx| field.focus(window, cx));
     }
 }
 
