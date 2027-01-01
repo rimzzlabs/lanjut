@@ -13,6 +13,12 @@ use crate::model::Resume;
 /// that is this new is always read.
 const FRESH: Duration = Duration::from_secs(2);
 
+/// Whether a later write must have another time than this one. A time in the
+/// future tells nothing.
+pub(super) fn is_old(time: SystemTime, now: SystemTime) -> bool {
+    now.duration_since(time).is_ok_and(|age| age > FRESH)
+}
+
 /// When a file was written, and how long it is.
 type Stamp = (SystemTime, u64);
 
@@ -40,11 +46,8 @@ impl Known {
         }
         let read = read_existing(path, parse_resume)?.map(|read| read.map(Arc::new));
         all.remove(path);
-        let is_old = |stamp: &Stamp| {
-            let age = SystemTime::now().duration_since(stamp.0);
-            age.is_ok_and(|age| age > FRESH)
-        };
-        if let (Some(stamp), Some(Ok(resume))) = (stamp.filter(is_old), &read) {
+        let stamp = stamp.filter(|stamp| is_old(stamp.0, SystemTime::now()));
+        if let (Some(stamp), Some(Ok(resume))) = (stamp, &read) {
             all.insert(path.into(), (stamp, resume.clone()));
         }
         Ok(read)
