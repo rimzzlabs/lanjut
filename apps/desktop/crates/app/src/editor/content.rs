@@ -20,12 +20,15 @@ use crate::icons;
 use crate::menu::{self, Menu, Row};
 use crate::motion;
 use crate::settle::{Places, places};
+use crate::ui::outline::{Line, outlined};
 use crate::ui::{self, Look};
 
 /// The height of a closed row, with the line under it.
 pub(super) const ROW: f32 = 55.0;
 /// The place of the caret, up to the eye.
 const CARET: f32 = 39.0;
+/// The keyboard focus of a head.
+const HEAD_LINE: Line = Line::Edged(ui::RADIUS_MD);
 /// The size of the dots of a grip.
 pub(super) const DOTS: f32 = 20.0;
 
@@ -155,7 +158,6 @@ impl Editor {
             .px(px(16.0))
             .gap(px(12.0))
             .cursor_pointer()
-            .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
             // The icon goes first, and then the grip comes in its place.
             .child(
                 icons::icon(icon)
@@ -334,6 +336,7 @@ impl Editor {
                     .h(px(36.0))
                     .track_focus(&focus)
                     .rounded(px(ui::RADIUS_MD))
+                    .focus_visible(|this| this.shadow(ui::inner_ring(cx)))
                     .child(
                         ui::plain_icon("dots-six-vertical-bold", cx)
                             .absolute()
@@ -360,7 +363,7 @@ impl Editor {
             .w_full()
             .on_hover(watch(row_over))
             .children(grip)
-            .child(head)
+            .child(outlined(head, HEAD_LINE))
             .child(tools);
         let up = motion::fade(
             (gpui::ElementId::from(group.clone()), "up"),
@@ -404,7 +407,7 @@ impl Editor {
         let form = fold
             .shows()
             .then(|| self.personal_form(None, window, cx).into_any_element());
-        let personal = Self::item(fold, head, form, cx).id("personal");
+        let personal = Self::item(fold, outlined(head, HEAD_LINE), form, cx).id("personal");
         let sections = self.resume().sections.clone();
         let ids = sections.iter().map(|section| section.id.clone()).collect();
         // A part that opens or closes moves the rows under it already.

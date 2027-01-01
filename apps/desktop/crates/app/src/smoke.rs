@@ -53,6 +53,8 @@ mod profiles;
 mod reach;
 mod report;
 mod returns;
+#[cfg(feature = "screenshots")]
+mod rings;
 mod row_press;
 mod rows;
 mod run;
@@ -110,7 +112,7 @@ pub const SMOKE: &str = "--smoke-test";
 pub const MEASURE: &str = "--measure";
 const PICTURES: &str = "--screenshots=";
 /// The parts do not need each other, and each has a data folder of its own.
-const PARTS: [&str; 47] = [
+const PARTS: [&str; 49] = [
     "pages",
     "editor",
     "profiles",
@@ -149,6 +151,8 @@ const PARTS: [&str; 47] = [
     "names",
     "nav",
     "returns",
+    "rings",
+    "rings-beside",
     "sizes",
     "drags",
     "glides",
@@ -361,6 +365,12 @@ impl Smoke {
             "names" => self.names(cx).await,
             "nav" => self.nav(cx).await,
             "returns" => self.returns(cx).await,
+            #[cfg(feature = "screenshots")]
+            "rings" => self.rings(cx).await,
+            #[cfg(feature = "screenshots")]
+            "rings-beside" => self.rings_beside(cx).await,
+            #[cfg(not(feature = "screenshots"))]
+            "rings" | "rings-beside" => Ok(()),
             "sizes" => self.sizes(cx).await,
             sizes::PICTURES => self.size_pictures(cx).await,
             _ if part.starts_with(tongues::PICTURES) => self.tongue(part, cx).await,

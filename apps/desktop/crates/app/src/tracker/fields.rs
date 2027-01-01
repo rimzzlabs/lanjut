@@ -23,6 +23,7 @@ use crate::drawer::aside;
 use crate::library::shown_title;
 use crate::mark::{At, Mark, Shape};
 use crate::menu::{self, Menu};
+use crate::ui::outline::{Line, outlined};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::wrong::Framed as _;
@@ -192,7 +193,7 @@ impl ApplicationSheet {
                 let on = tab == self.tab;
                 let (share, hovered) = crate::glow::over(name, window, cx);
                 let share = if on { 1.0 } else { share };
-                h_flex()
+                let tab = h_flex()
                     .id(name)
                     .role(gpui::Role::Tab)
                     .aria_label(name)
@@ -207,13 +208,13 @@ impl ApplicationSheet {
                     .text_color(theme::mixed(quiet, ink, share))
                     .on_hover(crate::glow::note(hovered))
                     .rounded(px(ui::RADIUS_MD))
-                    .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
                     .child(name)
                     .when_some(score.filter(|_| tab == Tab::Match), |this, score| {
                         this.child(div().text_color(score_ink).child(format!("{score}%")))
                     })
                     .children(on.then(|| at.here(tab as usize)))
-                    .on_click(cx.listener(move |this, _, _, cx| this.show_tab(tab, cx)))
+                    .on_click(cx.listener(move |this, _, _, cx| this.show_tab(tab, cx)));
+                outlined(tab, Line::Edged(ui::RADIUS_MD))
             }))
     }
 

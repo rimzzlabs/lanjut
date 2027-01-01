@@ -135,7 +135,7 @@ impl Smoke {
 
     /// The focus starts on a button of the sidebar, where the fault left it. That
     /// one opens a menu, which is none of what the test looks for.
-    async fn start_in_sidebar(&self, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn start_in_sidebar(&self, cx: &mut AsyncApp) -> Check {
         self.go(cx, |workspace, window, cx| {
             workspace.settings_focus.focus(window, cx);
         })?;

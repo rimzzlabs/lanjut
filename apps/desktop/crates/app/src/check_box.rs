@@ -10,6 +10,7 @@ use gpui::{
 };
 use gpui_component::{ActiveTheme as _, h_flex};
 
+use crate::ui::outline::{Line, line};
 use crate::{icons, motion, theme, ui};
 
 type OnChange = Rc<dyn Fn(bool, &mut Window, &mut App)>;
@@ -81,7 +82,7 @@ impl RenderOnce for CheckBox {
             .bg(theme::mixed(rest, theme.primary, share))
             .map(|this| {
                 if is_marked {
-                    this.border_color(theme.ring).shadow(ui::focus_ring(cx))
+                    this.border_color(theme.ring)
                 } else if self.on {
                     this.shadow(vec![ui::shadow(1.0, 2.0, 0.0, 0.05)])
                 } else {
@@ -90,6 +91,11 @@ impl RenderOnce for CheckBox {
                 }
             })
             .child(mark.text_color(gpui::white().opacity(share)));
+        let square = div()
+            .relative()
+            .flex_none()
+            .child(square)
+            .when(is_marked, |this| this.child(line(Line::Soft(4.0), cx)));
         let (on, change) = (self.on, self.change.filter(|_| !self.is_off));
         h_flex()
             .id(self.id)

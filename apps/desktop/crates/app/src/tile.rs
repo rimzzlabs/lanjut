@@ -15,7 +15,10 @@ use crate::over::Over;
 use crate::sheet::sheet;
 use crate::{icons, theme, ui};
 
-const CORNER: f32 = 9.6;
+/// The corner of the paper.
+pub const CORNER: f32 = 9.6;
+/// The name of a tile and the room over it.
+pub const UNDER_PAPER: f32 = 30.0;
 
 /// The sheet while its page is not drawn yet: white paper with faint lines.
 fn waiting(cx: &App) -> Div {

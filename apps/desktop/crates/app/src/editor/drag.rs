@@ -403,7 +403,7 @@ impl Editor {
             .role(gpui::Role::Button)
             .aria_label(label)
             .tab_index(0)
-            .focus_visible(|this| this.opacity(1.0).shadow(ui::focus_ring(cx)))
+            .focus_visible(|this| this.opacity(1.0))
             .on_key_down(cx.listener(move |this, event, window, cx| {
                 this.on_grip_key(&list, &id, event, window, cx);
             }))

@@ -17,6 +17,7 @@ use crate::copy::editor as text;
 use crate::menu::{self, Menu};
 use crate::settle::{Places, places};
 use crate::ui;
+use crate::ui::outline::{Line, outlined};
 
 /// A list with rows that a person can take.
 fn sorted(gap: f32, places: &Places, rows: Vec<AnyElement>) -> Div {
@@ -107,7 +108,10 @@ impl Editor {
             .w_full()
             .gap(px(8.0))
             .when(top, |this| this.items_start())
-            .child(grip.when(top, |this| this.mt(px(32.0))))
+            .child(outlined(
+                grip.when(top, |this| this.mt(px(32.0))),
+                Line::Full(ui::RADIUS_MD),
+            ))
             .child(div().flex_1().min_w_0().child(form))
             .relative()
             .child(self.anchor(place.entry))

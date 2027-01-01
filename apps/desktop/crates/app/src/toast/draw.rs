@@ -148,7 +148,7 @@ impl Toaster {
         let action = card.note.toast.action.as_ref()?;
         let (key, act, this) = (card.key, action.act.clone(), this.clone());
         let is_gone = card.leaves;
-        let ring = ui::focus_ring(cx);
+        let ring = ui::outline::focus_ring(cx);
         let button = div()
             .id("toast-action")
             .role(Role::Button)
@@ -188,7 +188,7 @@ impl Toaster {
         }
         let (key, this) = (card.key, this.clone());
         let theme = cx.theme();
-        let (ring, muted) = (ui::focus_ring(cx), theme.muted);
+        let (ring, muted) = (ui::outline::focus_ring(cx), theme.muted);
         let button = div()
             .id("toast-close")
             .role(Role::Button)

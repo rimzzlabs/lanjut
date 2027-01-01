@@ -31,6 +31,7 @@ use crate::copy::{self, create as text};
 use crate::dashes::dashes;
 use crate::drawer::{LG, Layer, is_below};
 use crate::preview;
+use crate::ui::outline::{Line, outlined};
 use crate::ui::{self, Look};
 use crate::word::Word;
 use crate::{faces, files, icons, import_box, theme, tile, titlebar};
@@ -408,13 +409,13 @@ impl CreateSheet {
         let tiles: Vec<_> = tiles
             .map(|(template, scene)| {
                 let on = Some(template == self.template);
-                tile::tile(template.id(), template.name(), scene, on, cx)
+                let tile = tile::tile(template.id(), template.name(), scene, on, cx)
                     .tab_index(0)
-                    .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.template = template;
                         this.draw(cx);
-                    }))
+                    }));
+                outlined(tile, Line::Paper)
             })
             .collect();
         v_flex()

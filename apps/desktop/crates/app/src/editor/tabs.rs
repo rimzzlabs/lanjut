@@ -454,7 +454,7 @@ impl Editor {
 
     fn add_tab(&self, cx: &mut Context<Self>) -> gpui::Div {
         let (editor, content, keys) = (cx.entity(), cx.entity(), cx.entity());
-        let list = Popup::new("open-list");
+        let list = Popup::new("open-list").starts_at_first();
         // The search takes the focus. A short list has none.
         let list = if self.tabs.search.is_some() {
             list.focuses_itself()

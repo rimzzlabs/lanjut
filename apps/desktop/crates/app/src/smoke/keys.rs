@@ -103,7 +103,7 @@ impl Smoke {
         ensure(asked, "Enter on Rename did not ask for a name")
     }
 
-    /// The popovers with buttons in them: Tab goes through these.
+    /// The popovers with buttons in them start at the first one.
     async fn shell_keys(&self, cx: &mut AsyncApp) -> Check {
         let settings =
             |cx: &mut AsyncApp| self.update(cx, |this, _, cx| this.read(cx).settings_open);
@@ -114,13 +114,16 @@ impl Smoke {
         ensure(settings(cx)?, "the settings did not give the focus back")?;
         let dark = |cx: &mut AsyncApp| self.update(cx, |_, _, cx| crate::theme::extra(cx).dark);
         let before = dark(cx)?;
-        self.press_all(&["tab", "space"], cx).await?;
-        ensure(dark(cx)? != before, "Tab did not reach the theme")?;
+        self.press_all(&["space"], cx).await?;
+        ensure(
+            dark(cx)? != before,
+            "the settings did not start at the theme",
+        )?;
         ensure(settings(cx)?, "the theme closed the settings")?;
         self.press_all(&["space", "escape"], cx).await?;
 
         self.open_by_key("profile-menu", cx).await?;
-        self.press_all(&["tab", "enter"], cx).await?;
+        self.key("enter", cx).await?;
         self.still(cx).await?;
         let edits = self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |workspace, cx| {
@@ -129,7 +132,7 @@ impl Smoke {
                 edits
             })
         })?;
-        ensure(edits, "Tab and Enter did not edit the profile")
+        ensure(edits, "Enter did not edit the profile")
     }
 
     /// The filter of the tracker, which is on the screen now.
@@ -197,10 +200,10 @@ impl Smoke {
         )?;
         self.key("escape", cx).await?;
         self.open_by_key("readiness", cx).await?;
-        self.press_all(&["tab", "enter"], cx).await?;
+        self.key("enter", cx).await?;
         ensure(
             !self.is_open("readiness", cx)?,
-            "Tab and Enter did not go to a check",
+            "Enter did not go to a check",
         )
     }
 
@@ -283,8 +286,8 @@ impl Smoke {
         ensure(platform(cx)? != first, "the keys did not pick a platform")
     }
 
-    async fn tab_menu_keys(&self, cx: &mut AsyncApp) -> Check {
-        // The list needs a résumé without a tab.
+    /// The list of the "+" needs a résumé without a tab.
+    pub(super) fn close_other_tab(&self, cx: &mut AsyncApp) -> Check {
         let editor = self.editor(cx)?;
         self.update(cx, |_, _, cx| {
             editor.update(cx, |editor, cx| {
@@ -294,12 +297,17 @@ impl Smoke {
                     cx.emit(EditorEvent::Close(id));
                 }
             });
-        })?;
+        })
+    }
+
+    async fn tab_menu_keys(&self, cx: &mut AsyncApp) -> Check {
+        let editor = self.editor(cx)?;
+        self.close_other_tab(cx)?;
         self.open_by_key("open-list", cx).await?;
         // The first row makes a new résumé, and the second is a saved one.
         let tabs = |cx: &mut AsyncApp| self.update(cx, |_, _, cx| editor.read(cx).tabs.open.len());
         let before = tabs(cx)?;
-        self.press_all(&["down", "down", "enter"], cx).await?;
+        self.press_all(&["down", "enter"], cx).await?;
         ensure(
             !self.is_open("open-list", cx)? && tabs(cx)? == before + 1,
             "the keys did not open a résumé from the list",

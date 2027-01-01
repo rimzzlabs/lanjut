@@ -18,6 +18,7 @@ use lanjut_core::letter_words::letter_date;
 use crate::copy::{self, letter as text};
 use crate::glow::glow;
 use crate::over::Over;
+use crate::ui::outline::{Line, line};
 use crate::ui::{self, Look};
 use crate::{moving, theme};
 
@@ -212,7 +213,7 @@ impl DayCalendar {
                 this.child(glow("day-glow", hover).radius(ui::RADIUS_MD))
             })
             .when(focused && self.at == day, |this| {
-                this.shadow(ui::focus_ring(cx))
+                this.child(line(Line::Soft(ui::RADIUS_MD), cx))
             })
             .child(Over::new(move |share, cx| {
                 let theme = cx.theme();

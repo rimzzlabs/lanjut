@@ -22,6 +22,7 @@ use crate::drawer::{self, Drawer};
 use crate::grab::{self, End};
 use crate::preview;
 use crate::sheet::sheet;
+use crate::ui::outline::{Line, outlined};
 use crate::ui::{self, Look};
 use crate::word::Word::Key;
 
@@ -139,7 +140,7 @@ impl CreateSheet {
                     .cursor_pointer()
                     .border_1()
                     .border_color(cx.theme().border)
-                    .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
+                    .focus_visible(|this| this.shadow(ui::outline::focus_ring(cx)))
                     .child(sheet(scene.clone(), px(5.0).into(), cx))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.show_template(index, cx);
@@ -181,7 +182,7 @@ impl CreateSheet {
                 } else {
                     cx.theme().muted_foreground.opacity(0.4)
                 };
-                div()
+                let dot = div()
                     .id(("dot", index))
                     .role(gpui::Role::Button)
                     .aria_label(fill(
@@ -196,7 +197,6 @@ impl CreateSheet {
                     .justify_center()
                     .rounded_full()
                     .cursor_pointer()
-                    .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
                     .child(
                         div()
                             .h(px(6.0))
@@ -204,7 +204,8 @@ impl CreateSheet {
                             .rounded_full()
                             .bg(ink),
                     )
-                    .on_click(cx.listener(move |this, _, _, cx| this.show_template(index, cx)))
+                    .on_click(cx.listener(move |this, _, _, cx| this.show_template(index, cx)));
+                outlined(dot, Line::Soft(12.0))
             })
             .collect();
         h_flex().justify_center().gap(px(4.0)).children(dots)

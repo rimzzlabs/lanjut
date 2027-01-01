@@ -71,6 +71,7 @@ pub struct Popup {
     open: bool,
     wide: bool,
     takes_focus: bool,
+    starts_at_first: bool,
     on_press: bool,
     /// The focus of a button that is somewhere else.
     button: Option<FocusHandle>,
@@ -91,6 +92,7 @@ impl Popup {
             open: false,
             wide: false,
             takes_focus: true,
+            starts_at_first: false,
             on_press: false,
             button: None,
             on_change: None,
@@ -145,6 +147,12 @@ impl Popup {
     /// The content focuses a field of its own.
     pub const fn focuses_itself(mut self) -> Self {
         self.takes_focus = false;
+        self
+    }
+
+    /// Its rows are buttons, and its own keys only go from one to the next.
+    pub const fn starts_at_first(mut self) -> Self {
+        self.starts_at_first = true;
         self
     }
 
@@ -205,6 +213,21 @@ impl RenderOnce for Popup {
             // The focus goes there in the middle of a frame, and what is drawn
             // already still shows the ring of before.
             window.defer(cx, |window, _| window.refresh());
+            // A menu marks its own first row. Anything else that a key opened
+            // starts at its first control, as on the web.
+            let has_stops = self.starts_at_first || self.on_key.is_none();
+            if has_stops && window.last_input_was_keyboard() {
+                let list = focus.clone();
+                crate::after::draw(window, cx, move |window, cx| {
+                    if list.is_focused(window) {
+                        window.focus_next(cx);
+                        // A note has no control: the focus stays on it.
+                        if !list.contains_focused(window, cx) {
+                            list.focus(window, cx);
+                        }
+                    }
+                });
+            }
         }
         if !open && was && (focused.is_none() || focus.contains_focused(window, cx)) {
             let before = state.update(cx, |state, _| state.before.take());

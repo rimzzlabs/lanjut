@@ -20,6 +20,7 @@ use crate::bar;
 use crate::copy::templates as text;
 use crate::library::shown_title;
 use crate::menu::{self, Menu, Row};
+use crate::ui::outline::{Line, line};
 use crate::ui::{self, Look};
 use crate::{icons, preview, tile};
 
@@ -93,7 +94,9 @@ impl TemplatesView {
                     Some(on),
                     cx,
                 )
-                .when(on && focused, |this| this.shadow(ui::focus_ring(cx)))
+                .when(on && focused, |this| {
+                    this.relative().child(line(Line::Paper, cx))
+                })
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.list_focus.focus(window, cx);
                     this.pick(Some(preset), cx);

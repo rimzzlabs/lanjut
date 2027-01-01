@@ -27,6 +27,7 @@ use crate::flight::{self, Place, Way};
 use crate::library::LibraryView;
 use crate::passage::{From, Passage};
 use crate::tours::{self, steps::Spot};
+use crate::ui::outline::{Line, outlined};
 use crate::{faces, page, tile, ui};
 
 /// Below this window width the web app shows three columns.
@@ -286,7 +287,7 @@ impl TemplatesView {
             .map(|(index, preset)| {
                 let scene = self.tiles.get(&(None, preset.id())).cloned();
                 let is_first = first && index == 0;
-                tile::tile_at(
+                let tile = tile::tile_at(
                     Some(Place::Tile(preset.id())),
                     gpui::SharedString::from(preset.id()),
                     text::preset_name(&preset),
@@ -296,10 +297,10 @@ impl TemplatesView {
                 )
                 .aria_label(text::preview_of(&text::preset_name(&preset)))
                 .tab_index(0)
-                .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
                 .on_click(cx.listener(move |this, _, _, cx| this.pick(Some(preset), cx)))
                 .relative()
-                .children(is_first.then(|| tours::mark(Spot::TemplateTry)))
+                .children(is_first.then(|| tours::mark(Spot::TemplateTry)));
+                outlined(tile, Line::Paper)
             })
             .collect();
         v_flex()

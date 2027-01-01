@@ -4,6 +4,8 @@
 pub mod email;
 pub mod ground;
 
+pub mod outline;
+
 use std::rc::Rc;
 
 use gpui::{
@@ -409,11 +411,6 @@ fn marked(pieces: &[Piece], color: Option<Hsla>, weight: FontWeight) -> gpui::St
         }
     }
     gpui::StyledText::new(text).with_highlights(marked)
-}
-
-/// The 3px ring around a control that has the focus.
-pub fn focus_ring(cx: &App) -> Vec<BoxShadow> {
-    vec![wide_ring(cx.theme().ring.opacity(0.5), 3.0)]
 }
 
 /// The 2px ring inside a tab that has the focus.

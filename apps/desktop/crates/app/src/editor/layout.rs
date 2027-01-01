@@ -80,7 +80,10 @@ impl Editor {
                     .border_1()
                     .border_color(if on { blue } else { cx.theme().border })
                     .when(on, |this| this.shadow(vec![ui::ring(blue)]))
-                    .focus_visible(|this| this.shadow(ui::focus_ring(cx)))
+                    .focus_visible(|this| {
+                        this.border_color(if on { blue } else { cx.theme().ring })
+                            .shadow(ui::outline::focus_ring(cx))
+                    })
                     .cursor_pointer()
                     .child(
                         div()
