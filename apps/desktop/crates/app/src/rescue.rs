@@ -53,10 +53,21 @@ impl Unsaved {
 }
 
 /// The open résumé, and its open letter.
-static UNSAVED: Mutex<Vec<Unsaved>> = Mutex::new(Vec::new());
+#[cfg(not(test))]
+fn waiting() -> &'static Mutex<Vec<Unsaved>> {
+    static UNSAVED: Mutex<Vec<Unsaved>> = Mutex::new(Vec::new());
+    &UNSAVED
+}
+
+/// The tests run at the same time, so each has a list of its own.
+#[cfg(test)]
+fn waiting() -> &'static Mutex<Vec<Unsaved>> {
+    thread_local!(static UNSAVED: &'static Mutex<Vec<Unsaved>> = Box::leak(Box::default()));
+    UNSAVED.with(|unsaved| *unsaved)
+}
 
 fn keep(work: Unsaved) {
-    if let Ok(mut unsaved) = UNSAVED.lock() {
+    if let Ok(mut unsaved) = waiting().lock() {
         unsaved.retain(|one| one.document.id() != work.document.id());
         unsaved.push(work);
     }
@@ -73,7 +84,7 @@ pub fn remember_letter(store: &Store, session: &LetterSession) {
 
 /// The changes of the document are saved, or the person dropped them.
 pub fn forget(id: &str) {
-    if let Ok(mut unsaved) = UNSAVED.lock() {
+    if let Ok(mut unsaved) = waiting().lock() {
         unsaved.retain(|one| one.document.id() != id);
     }
 }
@@ -105,7 +116,10 @@ pub fn install() {
 
 /// The fault can hold the lock of the store, so nobody waits for long.
 fn save() {
-    let Ok(unsaved) = UNSAVED.try_lock().map(|mut all| std::mem::take(&mut *all)) else {
+    let Ok(unsaved) = waiting()
+        .try_lock()
+        .map(|mut all| std::mem::take(&mut *all))
+    else {
         return;
     };
     if unsaved.is_empty() {
