@@ -224,7 +224,7 @@ fn a_backup_merges_and_deletes_nothing() {
 
     let mut newer = backups;
     newer[0].resumes[0].title = "Newer".into();
-    newer[0].resumes[0].updated_at = "2027-01-01T00:00:00.000Z".into();
+    newer[0].resumes[0].updated_at = "2999-01-01T00:00:00.000Z".into();
     newer[0].profile.applications.clear();
     let third = store.import_backup(&newer).unwrap();
     assert_eq!((third.updated, third.kept), (1, 1));
