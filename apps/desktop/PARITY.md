@@ -170,6 +170,13 @@ of gpui 0.3.0 does then. We did not cause a reset to test it.
 - What is lost then: the last 1.5 seconds in a profile or in an application, and a text with an error in
   the code mode.
 
+## The end of the Windows session
+
+A browser asks before it closes a page with unsaved work. GPUI hears of a sign out, a restart, or a
+shutdown only when Windows already ends the app, so the desktop app saves one last time and asks nothing.
+It waits 2 seconds at most. Work that cannot be saved then, such as code with an error, is lost, and the
+last good file stays.
+
 ## Cover letters
 
 | Web behavior                                                                         | State     | Note                                                                                                                                                                                                  |

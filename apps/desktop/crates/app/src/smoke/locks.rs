@@ -26,7 +26,7 @@ impl Drop for Second {
 }
 
 impl Smoke {
-    fn signal(&self, name: &str) -> PathBuf {
+    pub(super) fn signal(&self, name: &str) -> PathBuf {
         self.folder.join(format!("signal-{name}"))
     }
 
@@ -80,7 +80,7 @@ impl Smoke {
         })
     }
 
-    fn name_here(&self, name: &str, cx: &mut AsyncApp) -> Check {
+    pub(super) fn name_here(&self, name: &str, cx: &mut AsyncApp) -> Check {
         let editor = self.editor(cx)?;
         self.update(cx, |_, window, cx| {
             editor.update(cx, |editor, cx| {
@@ -196,7 +196,7 @@ impl Smoke {
         })
     }
 
-    fn open_profile(&self, cx: &mut AsyncApp) -> Check<Entity<ProfileForm>> {
+    pub(super) fn open_profile(&self, cx: &mut AsyncApp) -> Check<Entity<ProfileForm>> {
         self.update(cx, |workspace, window, cx| {
             workspace.update(cx, |workspace, cx| {
                 workspace.show_profile(Mode::Active, window, cx);
@@ -217,7 +217,12 @@ impl Smoke {
         })
     }
 
-    fn name_profile(&self, form: &Entity<ProfileForm>, name: &str, cx: &mut AsyncApp) -> Check {
+    pub(super) fn name_profile(
+        &self,
+        form: &Entity<ProfileForm>,
+        name: &str,
+        cx: &mut AsyncApp,
+    ) -> Check {
         self.update(cx, |_, window, cx| {
             let fields = form.read(cx).fields.clone();
             fields.update(cx, |fields, cx| {

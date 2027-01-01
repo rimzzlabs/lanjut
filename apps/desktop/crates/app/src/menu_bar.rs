@@ -2,16 +2,12 @@
 //! first, and to the menu only when nothing in the window took it, so no key
 //! acts twice.
 
-pub mod last_save;
-
-use gpui::{
-    AnyWindowHandle, App, Context, Global, KeyBinding, Menu, MenuItem, OsAction, SystemMenuType,
-    WeakEntity, Window, actions,
-};
+use gpui::{App, Context, KeyBinding, Menu, MenuItem, OsAction, SystemMenuType, Window, actions};
 use gpui_component::{WindowExt as _, input};
 
 use crate::copy::{APP, menu_bar as text};
 use crate::editor::Save;
+use crate::last_save::Open;
 use crate::workspace::{Page, Workspace};
 
 actions!(
@@ -28,11 +24,6 @@ actions!(
         FullScreen
     ]
 );
-
-/// The window with the pages, from the end of the start on.
-struct Open(AnyWindowHandle, WeakEntity<Workspace>);
-
-impl Global for Open {}
 
 pub fn install(cx: &mut App) {
     crate::mac::follow_pixels(cx);
@@ -160,8 +151,7 @@ fn quit(cx: &mut App) {
 impl Workspace {
     /// Lets the menu bar act on this window, and follow it to full screen.
     pub fn follow_menu_bar(window: &mut Window, cx: &mut Context<Self>) {
-        let this = cx.weak_entity();
-        cx.set_global(Open(window.window_handle(), this));
+        Self::remember_window(window, cx);
         let mut was_full = window.is_fullscreen();
         show(was_full, cx);
         cx.observe_window_bounds(window, move |_, window, cx| {

@@ -6,6 +6,7 @@ use lanjut_core::letter_words::LetterField;
 
 use super::places::code;
 use super::*;
+use crate::last_save;
 
 /// Ends the app as macOS does it: from the Dock, or at a log out.
 fn end(cx: &mut VisualTestContext) {
