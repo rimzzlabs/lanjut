@@ -3,7 +3,7 @@
 ; only its own folder, so the work of the person stays where it is.
 ;
 ; Build it with `bun apps/desktop/scripts/installer.ts`, which gives:
-;   Exe       the release build
+;   Exe       the build of the ship profile
 ;   Licenses  the file of scripts/licenses.ts
 ;   Output    the folder for the installer
 ;   Sign      only for a signed build: the name of a sign tool

@@ -4,11 +4,11 @@
 #
 #   powershell -ExecutionPolicy Bypass -File apps\desktop\scripts\test-installer.ps1
 #
-# It needs the release build, the license file, and Inno Setup 7, so run
+# It needs the build of the ship profile, the license file, and Inno Setup 7, so run
 # scripts/installer.ts first.
 
 param(
-    [string]$Exe = (Join-Path $PSScriptRoot "..\target\release\lanjut.exe"),
+    [string]$Exe = (Join-Path $PSScriptRoot "..\target\ship\lanjut.exe"),
     [string]$Licenses = (Join-Path $PSScriptRoot "..\target\licenses\THIRD-PARTY-LICENSES.txt"),
     [string]$Iscc = (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 7\ISCC.exe")
 )
@@ -188,6 +188,9 @@ try {
     [Hidden]::Open("lanjut-test-$PID")
     $copies = @(Start-Copy)
     Check (-not $copies[0].HasExited) "the installed app starts"
+    $said = Join-Path $work "said.txt"
+    $tested = Start-Process $installed -Wait -PassThru -ArgumentList "--smoke-test=none" -RedirectStandardError $said
+    Check ($tested.ExitCode -eq 1 -and (Get-Content -Raw $said) -match "no smoke test") "the app says that it has no smoke test"
     Check ((Install $new) -ne 0) "an update waits for one copy"
     $copies += Start-Copy
     [Hidden]::AskToClose($copies[0].Id)

@@ -10,7 +10,10 @@ mod page;
 
 use lanjut_core::application::Stage;
 
+// The smoke test uses the rest.
+#[cfg_attr(not(feature = "smoke"), allow(unused_imports))]
 pub use form::{ApplicationSheet, Closing, OpenLetter, Tab as SheetTab};
+#[cfg_attr(not(feature = "smoke"), allow(unused_imports))]
 pub use page::{TrackerEvent, TrackerView, WIDER, filter_says};
 
 const fn stage_icon(stage: Stage) -> &'static str {

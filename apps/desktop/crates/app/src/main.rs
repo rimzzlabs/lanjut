@@ -3,6 +3,9 @@
 #![windows_subsystem = "windows"]
 // Only the smoke test uses some parts, and it runs on Windows only.
 #![cfg_attr(target_os = "macos", allow(dead_code, unused_imports))]
+// A build without the smoke test does not call them. Clippy runs with the
+// feature too, and finds there what nothing uses.
+#![cfg_attr(not(feature = "smoke"), allow(dead_code))]
 
 mod after;
 mod asks;
@@ -81,6 +84,10 @@ mod shell;
 mod slide;
 mod slider;
 #[cfg_attr(target_os = "macos", path = "smoke_mac.rs")]
+#[cfg_attr(
+    all(not(target_os = "macos"), not(feature = "smoke")),
+    path = "smoke_off.rs"
+)]
 mod smoke;
 mod splash;
 mod swap;
