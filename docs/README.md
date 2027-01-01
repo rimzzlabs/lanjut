@@ -24,6 +24,7 @@ Then read the document for the part that you change:
 - [Schema migrations](schema-migrations.md): how a saved résumé or cover letter moves to a new version.
 - [Offline web app](offline.md): the service worker, its cache, and its rules.
 - [One editing window](multi-window.md): how two windows share one résumé with no lost edit.
+- [Desktop feedback endpoint](desktop-feedback.md): what the desktop app sends, the answers, the limits, and how to turn it on.
 - [Markdown dialect](markdown-dialect.md): the Markdown that the code mode writes and reads.
 - [Fonts](../apps/web/FONTS.md): the source and the license of each font.
 

@@ -1,6 +1,8 @@
 # Desktop feedback endpoint
 
-The native desktop app sends a bug, an idea, or a wording fix with `POST https://lanjut.org/api/feedback/desktop`. The Worker files it as a public GitHub issue and emails the maintainer, as it does for the web form. The app needs no key, token, or account.
+This document is the contract between the desktop app and the Worker for feedback, for developers of both.
+
+The native desktop app sends a bug, an idea, or a wording fix with `POST https://lanjut.org/api/feedback/desktop`. The Worker files it as a public GitHub issue and emails the maintainer, as it does for the web form. The same answers give the same issue from both: one schema checks them and one builder writes the issue. The app needs no key, token, or account.
 
 The endpoint is off until the maintainer turns it on. Until then it answers `503` with `feedback-disabled`.
 
@@ -19,7 +21,7 @@ The endpoint is off until the maintainer turns it on. Until then it answers `503
     "kind": "bug",
     "title": "The PDF misses my photo",
     "area": "pdf",
-    "steps": "I added a photo and downloaded the PDF.",
+    "steps": "1. I added a **photo**.\n2. I downloaded the PDF.",
     "expected": "The photo shows in the header.",
     "actual": "The header has no photo.",
     "frequency": "always",
@@ -46,13 +48,23 @@ Send every field. A field marked optional may be an empty string, but not left o
 - `impact`: `nice`, `time`, `blocker`
 - `language`: `en`, `id`, `fr`, `es`, `de`, `pt`, `zh`
 
-The longest texts are 90 for `title`, 80 for `name`, 500 for `current` and `suggested`, and 4,000 for the others. The unit is a UTF-16 code unit: in Rust, count with `text.encode_utf16().count()`, not `len()` or `chars().count()`.
+The longest texts are 90 for `title`, 80 for `name`, 500 for `current` and `suggested`, and 4,000 for the others. The unit is a Unicode code point, after the trim: in Rust, count with `text.chars().count()`. An emoji of one code point counts as one. The marks and the escapes of a long answer count too.
 
-Send plain text, not Markdown. Each answer appears in the issue as a code block, exactly as written, except that lines over 100 characters break at a space. In `name` and in the details, characters other than letters, digits, spaces, and `.,'’()&+-` become spaces.
+#### Long answers
+
+`steps`, `expected`, `actual`, `goal`, `idea`, `workaround`, and `note` are in the Markdown that the web form writes (`richToMarkdown` in `apps/web/src/lib/feedback/feedback-markdown.ts`):
+
+- `**bold**`, `_italic_`, `<ins>underline</ins>`, and `[label](<address>)`
+- A blank line between blocks, `- ` and `1. ` for list items, and three more spaces for each level of a sub-point
+- A backslash before each of ``\ ` * _ [ ] < > # | ~`` in the text, and before the marker of a line that only looks like a list item
+
+Everything else is text. `title`, `name`, `current`, `suggested`, and the details are plain text: send them as the person typed them, with no escapes.
+
+The server never passes a text on. It reads it with the marks above and writes the issue again from the result (`readAnswer` and `linesToMarkdown`), as it does for the web form. So a mention, an address, or a reference to an issue shows as code, a link shows as its label and its address, and an image or HTML shows as the characters that were typed.
 
 ### `details`
 
-`app` (the version, at most 40) and `os` (at most 60) are required. `language` (40), `page` (60), `template` (40), `font` (60), and `documentLanguage` (40) are optional: leave out what you do not have. The server adds "Platform: Desktop" itself. Show the person every detail before they send. Never put résumé text in a report.
+`app` (the version, at most 40) and `os` (at most 60) are required. `language` (40), `page` (60), `template` (40), `font` (60), and `documentLanguage` (40) are optional: leave out what you do not have. The server adds "Platform: Desktop" itself. The unit is the same. If the person shares no details, send `Not shared` for `app` and `os`, and the issue says so. Show the person every detail before they send. Never put résumé text in a report.
 
 ## Answers
 
@@ -66,7 +78,7 @@ Every answer is JSON. A success has `url`, and an error has a stable code in `er
 | 405    | `{ "error": "method-not-allowed" }`     | Not a `POST`.                                           | Do not retry.                                                     |
 | 409    | `{ "error": "in-progress" }`            | The same report is on its way to GitHub.                | Retry with the same `id` after `Retry-After`.                     |
 | 409    | `{ "error": "id-reused" }`              | This `id` came before with another report.              | Make a new `id`.                                                  |
-| 413    | `{ "error": "payload-too-large" }`      | The body is over 40,960 bytes.                          | Do not retry.                                                     |
+| 413    | `{ "error": "payload-too-large" }`      | The body is over 40,960 bytes. See below.               | Do not retry.                                                     |
 | 415    | `{ "error": "unsupported-media-type" }` | The content type is not JSON.                           | Do not retry.                                                     |
 | 429    | `{ "error": "rate-limited" }`           | Too many reports from this address.                     | Say when to try again, from `Retry-After`. Offer the GitHub link. |
 | 429    | `{ "error": "daily-limit" }`            | Too many reports from everyone today.                   | Offer the GitHub link.                                            |
@@ -75,7 +87,9 @@ Every answer is JSON. A success has `url`, and an error has a stable code in `er
 | 503    | `{ "error": "feedback-disabled" }`      | The endpoint is off.                                    | Offer the GitHub link.                                            |
 | 503    | `{ "error": "limiter-unavailable" }`    | The server cannot count reports, so it takes none.      | Offer the GitHub link, or let the person retry later.             |
 
-Each 429 and `in-progress` carries `Retry-After` in seconds. Treat an unknown code, or a body that is not JSON, by its status. The GitHub link is `https://github.com/rimzzlabs/lanjut/issues/new`.
+Each 429 and `in-progress` carries `Retry-After` in seconds. Treat an unknown code, or a body that is not JSON, by its status: a 404, or a 405 with no code, comes from a site without this endpoint, and a 5xx can come after the issue was filed. The GitHub link is `https://github.com/rimzzlabs/lanjut/issues/new`.
+
+The longest report in Chinese fits in 40,960 bytes. Three full answers of emoji do not, so check the size of the body before you send it.
 
 ## Limits
 

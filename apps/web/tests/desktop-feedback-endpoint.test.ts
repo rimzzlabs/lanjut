@@ -159,6 +159,27 @@ describe("a report from the desktop app", () => {
     expect(issue.body).toContain("| Platform | Desktop |");
   });
 
+  it("files its formatted answers as the web form does", async () => {
+    const steps =
+      "1. **Add** a photo\n   - _here_\n2. Ask @octocat <img src=x>";
+    const request = new Request("https://lanjut.test/api/feedback/desktop", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "CF-Connecting-IP": "203.0.113.1",
+      },
+      body: JSON.stringify({ report: { ...REPORT, steps }, details: DETAILS }),
+    });
+    expect((await setUp().send(request)).status).toBe(201);
+    await Promise.all(waiting);
+    const [, init] = github.mock.calls[0] ?? [];
+    expect(JSON.parse(String(init?.body)).body).toContain(
+      "1. <strong>Add</strong> a photo\n   - <em>here</em>\n2. Ask `@octocat` \\<img src=x\\>\n",
+    );
+    const [, mail] = email.mock.calls[0] ?? [];
+    expect(JSON.parse(String(mail?.body)).html).not.toMatch(/<img/);
+  });
+
   it("answers before the email is out", async () => {
     const held = Promise.withResolvers<Response>();
     email.mockImplementation(() => held.promise);
