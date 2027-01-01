@@ -5,7 +5,12 @@ use std::ffi::{CStr, c_void};
 
 use super::objc::{Object, class, get, objc_msgSend, sel_registerName, text};
 
+mod rtf;
+
 const HTML: &CStr = c"public.html";
+/// TextEdit and some others write this one and no HTML. With a picture they
+/// write `com.apple.flat-rtfd` too, and the same words are here.
+const RTF: &CStr = c"public.rtf";
 /// A larger text comes in without its format, so that no paste holds the
 /// window for long. The HTML of a long résumé is far smaller.
 const MOST: usize = 4 * 1024 * 1024;
@@ -24,9 +29,10 @@ fn board() -> Object {
 #[cfg(test)]
 use tests::board;
 
-/// The HTML that another program put on the clipboard.
+/// The HTML that another program put on the clipboard, or its RTF as HTML.
 pub fn clipboard_html() -> Option<String> {
-    decoded(&bytes(board(), HTML)?)
+    let html = bytes(board(), HTML).and_then(|bytes| decoded(&bytes));
+    html.or_else(|| rtf::to_html(&bytes(board(), RTF)?))
 }
 
 /// Another program can take the clipboard at any time. macOS then refuses, and
@@ -58,19 +64,23 @@ fn bytes(board: Object, kind: &CStr) -> Option<Vec<u8>> {
     }
 }
 
+/// The bytes as macOS takes them.
+#[allow(unsafe_code)]
+fn data_of(bytes: &[u8]) -> Object {
+    // SAFETY: the call has the types of its method, and macOS copies the bytes.
+    unsafe {
+        let make = std::mem::transmute::<unsafe extern "C" fn(), MakeData>(objc_msgSend);
+        let name = sel_registerName(c"dataWithBytes:length:".as_ptr());
+        make(class(c"NSData"), name, bytes.as_ptr(), bytes.len())
+    }
+}
+
 /// Puts one more type beside those of the clipboard, and clears nothing.
 #[allow(unsafe_code)]
 fn add(board: Object, kind: &CStr, bytes: &[u8]) -> bool {
-    // SAFETY: each call has the types of its method, and the data is a copy of
-    // the bytes.
+    // SAFETY: each call has the types of its method.
     unsafe {
-        let make = std::mem::transmute::<unsafe extern "C" fn(), MakeData>(objc_msgSend);
-        let data = make(
-            class(c"NSData"),
-            sel_registerName(c"dataWithBytes:length:".as_ptr()),
-            bytes.as_ptr(),
-            bytes.len(),
-        );
+        let data = data_of(bytes);
         let set = std::mem::transmute::<unsafe extern "C" fn(), SetData>(objc_msgSend);
         let name = sel_registerName(c"setData:forType:".as_ptr());
         set(board, name, data, text(kind))
