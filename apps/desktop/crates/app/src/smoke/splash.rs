@@ -37,6 +37,22 @@ impl Smoke {
         self.rest(cx).await?;
         ensure(over(&shown, cx), "the dark splash never ends")?;
         self.picture("film-splash-dark-rest", cx)?;
+        // The Alt that GPUI sends as it brings a window to the front.
+        let shown = self.show_splash(self.folder.clone(), cx)?;
+        self.film("splash-alt-a", 12, cx).await?;
+        self.update(cx, |_, window, cx| {
+            for modifiers in [gpui::Modifiers::alt(), gpui::Modifiers::default()] {
+                let event = gpui::ModifiersChangedEvent {
+                    modifiers,
+                    capslock: window.capslock(),
+                };
+                window.dispatch_event(gpui::PlatformInput::ModifiersChanged(event), cx);
+            }
+        })?;
+        self.film("splash-alt-b", 14, cx).await?;
+        ensure(!over(&shown, cx), "a lone Alt skips the splash")?;
+        self.rest(cx).await?;
+        ensure(over(&shown, cx), "the splash never ends after an Alt")?;
         // A key in the middle of it.
         let shown = self.show_splash(self.folder.clone(), cx)?;
         self.film("splash-skip-a", 12, cx).await?;

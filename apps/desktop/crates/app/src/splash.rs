@@ -180,7 +180,13 @@ impl Splash {
             come: Clock::default(),
             go: Clock::default(),
             hurry: false,
-            _keys: cx.observe_keystrokes(|this, _, _, cx| this.hurry(cx)),
+            // GPUI presses and releases Alt itself on Windows, to bring the new
+            // window to the front. No lone modifier is a wish to go on.
+            _keys: cx.observe_keystrokes(|this, event, _, cx| {
+                if !event.keystroke.is_modifier_key() {
+                    this.hurry(cx);
+                }
+            }),
         };
         splash.read(opened, window, cx);
         splash
