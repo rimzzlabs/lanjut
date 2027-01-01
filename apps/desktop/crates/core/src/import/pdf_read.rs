@@ -170,7 +170,14 @@ fn page_content(page: &Page, reads: &mut Reads) -> Vec<u8> {
 
 fn run_of(item: Item) -> Run {
     let [a, b, _, _, x, y] = item.transform;
-    let size = (a.hypot(b) * 10.0 + 0.5).floor() / 10.0;
+    // `hypot` of Linux rounds the last digit in another way, and then a size on
+    // the edge gets another name.
+    let length = if cfg!(target_os = "linux") {
+        (a * a + b * b).sqrt()
+    } else {
+        a.hypot(b)
+    };
+    let size = (length * 10.0 + 0.5).floor() / 10.0;
     Run {
         text: item.text,
         x: x + item.width / 2.0,
