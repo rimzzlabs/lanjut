@@ -1,9 +1,8 @@
 # Lanjut on Linux
 
-This page is for the person or the agent who goes on with the desktop app on Linux. Nothing is
-released. What works comes from three places: containers on GitHub with a software driver, a first look
-by a person on a real Ubuntu, and a test of the window on a screen with no monitor. Each part below
-says which one.
+This page is for the person or the agent who goes on with the desktop app on Linux. Nothing is released.
+What works comes from three places: containers on GitHub with a software driver, a look by a person on a
+real Ubuntu, and tests by a script on a screen with no monitor. Each part below says which one.
 
 ## Build, test, and start on Ubuntu
 
@@ -64,11 +63,12 @@ library on the screen.
 The lint and all tests pass on Linux too.
 
 On a real Ubuntu 26.04 (GNOME, AMD RX 6600 with the RADV driver), a person saw the app open and draw
-correctly in Wayland and in X11. That was before the app had a frame of its own. In X11 it then showed
-two title bars.
+correctly in Wayland and in X11. In X11 it showed two title bars then. After the app got a frame of its
+own, the person tried the window on the same desktop again and said "good".
 
 The frame of the app was tested on the same computer, in Wayland and in X11, in a second GNOME Shell 50
-with no monitor. A script moved the pointer there and took pictures. Nobody tried it by hand yet:
+with no monitor. A script moved the pointer there and took pictures. The person did not go through this
+list one by one:
 
 | Part                | What the test showed                                                                                                                                                                                                  |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -80,23 +80,37 @@ with no monitor. A script moved the pointer there and took pictures. Nobody trie
 | Saved place         | The size stays the same after many starts. On X11 the position comes back as the desktop wants it, and Wayland gives no position to an app. A window on one half of the screen keeps the place of before              |
 | Sheets and the rest | The create sheet, the feedback sheet, dialogs, menus, the settings, a toast, a tour, and the splash are in the right place. On one half of the screen, only the create sheet and the settings were looked at          |
 
+Copy and paste with format was tested in the same way, with a clipboard of its own. Nobody tried it by
+hand yet:
+
+| Part               | What the test showed                                                                                                                                                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Paste              | Bold, italic, a link, and a list come in from Firefox and LibreOffice Writer, in Wayland and in X11. Plain text comes in from GNOME Text Editor (Wayland only). Paste without format gives the words |
+| Copy               | Firefox and Writer get bold, italic, the link, and the list, in Wayland and in X11. GNOME Text Editor gets the words (Wayland only)                                                                  |
+| In the app         | A copy from a long text keeps its format. A copy from a field of one line has no HTML, also after a copy with format                                                                                 |
+| Pictures           | A picture on the clipboard becomes the photo, in Wayland and in X11. A file that is dropped on the window still arrives (Wayland only)                                                               |
+| Programs that hang | A paste in a long text stops after 2 seconds, and the next paste works                                                                                                                               |
+| The end            | After the app closes, the words of the last copy stay on the clipboard, without their format                                                                                                         |
+| No X server        | In GNOME on Wayland, a paste gives the words only                                                                                                                                                    |
+
 Written for Linux, and not tried in a real window: the message when a file dialog does not open.
 
 ## What does not work
 
-| Part                     | Today                                                                                                                                                                                        |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frame of the system      | Where the system keeps its own frame, as on X11 without a compositor, the strip stays there without buttons, and it is empty. Nobody saw this on a real desktop                              |
-| Resize inside the edge   | Over the strip and the sheets, only the outer 4 points of an edge resize the window. gpui-component puts its edge below them                                                                 |
-| Paste and copy of format | Plain text only. GPUI 0.3.0 has no `text/html` on Linux (`linux::clipboard_html` gives nothing)                                                                                              |
-| UI size                  | Hidden, as on macOS (`scale/native_linux.rs`)                                                                                                                                                |
-| Reduced motion           | The app does not read the setting of the desktop, so "System" shows every motion                                                                                                             |
-| Older résumés            | The note about the older Lanjut does not show: `old_lanjut.rs` knows only the folders of Windows and macOS. Lanjut 1.8 had a `.deb`, an `.rpm`, and an AppImage, so a Linux folder can exist |
-| No font on the system    | The app ends with a panic in `gpui_component::init`. A package needs a font as a dependency (seen on Arch without `ttf-dejavu`)                                                              |
+| Part                            | Today                                                                                                                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frame of the system             | Where the system keeps its own frame, as on X11 without a compositor, the strip stays there without buttons, and it is empty. Nobody saw this on a real desktop                              |
+| Resize inside the edge          | Over the strip and the sheets, only the outer 4 points of an edge resize the window. gpui-component puts its edge below them                                                                 |
+| Paste from a program that hangs | In a field of one line, GPUI reads the clipboard by itself. The window then stands still for 4 seconds in Wayland, and for up to 4 seconds for each type in X11                              |
+| UI size                         | Hidden, as on macOS (`scale/native_linux.rs`)                                                                                                                                                |
+| Reduced motion                  | The app does not read the setting of the desktop, so "System" shows every motion                                                                                                             |
+| Older résumés                   | The note about the older Lanjut does not show: `old_lanjut.rs` knows only the folders of Windows and macOS. Lanjut 1.8 had a `.deb`, an `.rpm`, and an AppImage, so a Linux folder can exist |
+| No font on the system           | The app ends with a panic in `gpui_component::init`. A package needs a font as a dependency (seen on Arch without `ttf-dejavu`)                                                              |
 
-Nobody tested: KDE, fractional scaling, two screens, the file dialogs, an input method, copy and paste,
-most of the keys, Mint, and how fast the app is. The frame has had no test on a real screen, on sway, or
-with the Ubuntu extensions of GNOME, such as its tiling assistant.
+Nobody tested: KDE, fractional scaling, two screens, the file dialogs, an input method, most of the
+keys, Mint, and how fast the app is. The frame has had no test on sway, or with the Ubuntu extensions of
+GNOME, such as its tiling assistant. Copy and paste with format has had no test outside GNOME 50. On
+sway and KDE, a paste should take another way than in GNOME, and nobody saw that way work.
 
 ## Open faults
 
@@ -110,19 +124,19 @@ open (`placement.rs`).
 
 ## Next steps, in this order
 
-Steps 1 to 5 are done: the look at the real Ubuntu, one title bar, the drag, the buttons, and the
-shadow. `docs/decisions.md` says why the app draws its own frame.
+These parts are done: the look at the real Ubuntu, one title bar, the drag, the buttons, the shadow, and
+copy and paste with format. `docs/decisions.md` says why the app draws its own frame, and how it gets to
+the clipboard.
 
-6. The side and the order of the buttons that the desktop wants (`cx.button_layout()`).
-7. Copy and paste with format, in `linux.rs` and `linux/`.
-8. Packages, all from one build: `.deb`, then `.rpm`, then AUR. The program and the package are
+1. The side and the order of the buttons that the desktop wants (`cx.button_layout()`).
+2. Packages, all from one build: `.deb`, then `.rpm`, then AUR. The program and the package are
    `lanjut-desktop`, because the older app has the package name `lanjut`. People see "Lanjut Desktop".
 
-The parts for Linux are in `crates/app/src/linux.rs`, `linux/`, and `scale/native_linux.rs`. The frame is
-`linux/frame.rs`. A shared file never asks `viewport_size()` for the room of the page, because that
-counts the shadow too. It asks `visible.rs`. The shared
-files have only short `cfg(target_os = "linux")` lines. Keep it so, because the same files build on
-Windows and macOS.
+The parts for Linux are in `crates/app/src/linux.rs`, `linux/`, and `scale/native_linux.rs`. The frame
+is `linux/frame.rs`, and the clipboard is `linux/clipboard.rs` with one file for each system. A shared
+file never asks `viewport_size()` for the room of the page, because that counts the shadow too. It asks
+`visible.rs`. The shared files have only short `cfg(target_os = "linux")` lines. Keep it so, because the
+same files build on Windows and macOS.
 
 ## Faults of GPUI to know
 
@@ -133,12 +147,16 @@ calls the app, and a second call in that time is a panic:
   end of the frame.
 - A close handler that removes the window or sets a callback by itself. Ours only saves, asks, and sets
   a flag. A close while a question is open works, in Wayland and in X11.
-- An observer of the button layout that asks the app for something. Step 6 needs this: wait for the end
-  of the update first.
+- An observer of the button layout that asks the app for something. The first of the next steps needs
+  this: wait for the end of the update first.
 
 An X11 window can be on the screen before the desktop hears of its shadow. GNOME then makes the window
 larger by the shadow. `linux::frame` says the size of the shadow first, and puts the size back once if
 that came too late.
+
+GNOME tells only one data device of a program what is on the clipboard. A second device that stays takes
+this away from GPUI, and then no paste works in the whole app. `linux/clipboard/wayland.rs` makes a
+device for each copy and each paste, and releases it at once.
 
 ## Order of the distributions
 
