@@ -115,7 +115,7 @@ fn a_letter_goes_through_a_device_and_back_into_the_same_file() {
         backups[0].resumes.iter().position(is_same)
     });
     assert_eq!(to_backup(&[again], LATER), to_backup(&backups[..1], LATER));
-    let job = applications_of(&library.profiles[0]).remove(0);
+    let job = applications_of(owner.unwrap()).remove(0);
     assert_eq!(job.letter_id.as_deref(), Some("letter-one"));
 }
 
