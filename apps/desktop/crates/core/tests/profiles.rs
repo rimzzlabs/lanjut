@@ -108,3 +108,25 @@ fn a_restore_keeps_the_resumes_of_this_device_where_they_show() {
     assert_eq!(after.owned(GUEST).len(), 1);
     assert!(after.owned(&older.id).is_empty());
 }
+
+/// A backup that the code of Lanjut 1.8.4 wrote, with an invented person: a
+/// plain résumé, and one with a photo and every kind of section.
+#[test]
+fn a_backup_of_the_older_app_restores_whole() {
+    let file = common::read("tests/fixtures/backup-1.8.json");
+    restores_all(&file, 2);
+}
+
+fn restores_all(file: &str, count: usize) {
+    let folder = Folder::new();
+    let store = Store::open(&folder.0).unwrap();
+    let here = library(&store);
+    let plans = plan_import(&parse_backup(file).unwrap(), &here);
+    assert!(store.restore(&here, &plans).unwrap().is_empty());
+    let after = library(&store);
+    assert!(after.bad_files.is_empty());
+    assert_eq!(after.profiles.len(), 1);
+    assert_eq!(after.owned(&after.profiles[0].id).len(), count);
+    let photo = |resume: &std::sync::Arc<Resume>| resume.header.photo.is_some();
+    assert_eq!(after.resumes.iter().filter(|one| photo(one)).count(), 1);
+}

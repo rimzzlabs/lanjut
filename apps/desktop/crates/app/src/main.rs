@@ -2,7 +2,10 @@
 
 #![windows_subsystem = "windows"]
 // Only the smoke test uses some parts, and it runs on Windows only.
-#![cfg_attr(not(windows), allow(dead_code, unused_imports))]
+#![cfg_attr(not(windows), allow(unused_imports))]
+// A build without the smoke test does not call them. Clippy runs with the
+// feature too, and finds there what nothing uses.
+#![cfg_attr(any(target_os = "macos", not(feature = "smoke")), allow(dead_code))]
 
 mod after;
 mod asks;
@@ -58,6 +61,7 @@ mod motion;
 mod moving;
 mod narrow;
 mod notice;
+mod old_lanjut;
 mod open_tabs;
 mod over;
 mod page;
@@ -81,7 +85,11 @@ mod sheet;
 mod shell;
 mod slide;
 mod slider;
-#[cfg_attr(not(windows), path = "smoke_mac.rs")]
+#[cfg_attr(target_os = "macos", path = "smoke_mac.rs")]
+#[cfg_attr(
+    all(not(target_os = "macos"), not(feature = "smoke")),
+    path = "smoke_off.rs"
+)]
 mod smoke;
 mod splash;
 mod swap;
@@ -188,6 +196,7 @@ fn run() {
             last_save::watch(cx);
             rescue::install();
             feedback::outside::connect(cx);
+            old_lanjut::look(cx);
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {
                     cx.quit();

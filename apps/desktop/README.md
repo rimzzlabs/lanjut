@@ -49,21 +49,23 @@ download.
 Install [rustup](https://rustup.rs) and the Visual Studio C++ build tools with a Windows SDK. rustup
 reads the pinned version from `rust-toolchain.toml`. Run these in `apps/desktop`:
 
-| Command                                                                 | What it does                                                                                                   |
-| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `cargo run`                                                             | Build and open the app                                                                                         |
-| `cargo build --release`                                                 | Build `target/release/lanjut.exe`                                                                              |
-| `cargo test --workspace`                                                | Run the tests                                                                                                  |
-| `cargo clippy --workspace --all-targets -- -D warnings`                 | Lint                                                                                                           |
-| `lanjut.exe --smoke-test`                                               | Check the main flows in hidden windows, then exit                                                              |
-| `lanjut.exe --smoke-test=words`                                         | Check one part only. `src/smoke.rs` names the parts                                                            |
-| `lanjut.exe --ui-size=128 --smoke-test=words`                           | Check a part at another UI size                                                                                |
-| `lanjut.exe --smoke-test=tongue-de-900x600 --screenshots=<folder>`      | Draw the main screens in a language and at a window size, for a look beside the web                            |
-| `lanjut.exe --smoke-test=tongue-tour-de-900x600 --screenshots=<folder>` | Draw each step of the guided tours in the same way                                                             |
-| `lanjut.exe --measure`                                                  | Print the frame times of the main flows                                                                        |
-| `lanjut.exe --smoke-test --screenshots=<dir> --compare`                 | In a build with the `screenshots` feature: also save each picture where a kept part differs from a new drawing |
-| `bun apps/desktop/scripts/installer.ts`                                 | From the repo root: build the app and `target/installer/Lanjut-<version>-x64-setup.exe`                        |
-| `scripts/test-installer.ps1`                                            | Test the installer with names and folders of its own, after `installer.ts`                                     |
+| Command                                                                  | What it does                                                                                                                           |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `cargo run`                                                              | Build and open the app                                                                                                                 |
+| `cargo build --release`                                                  | Build `target/release/lanjut.exe`                                                                                                      |
+| `cargo build --release --features smoke`                                 | The same with the smoke test and `--measure`, which the other builds leave out                                                         |
+| `cargo build --profile ship`                                             | Build `target/ship/lanjut.exe`, the smallest one, for people. It takes far longer                                                      |
+| `cargo test --workspace`                                                 | Run the tests                                                                                                                          |
+| `cargo clippy --workspace --all-targets --features smoke -- -D warnings` | Lint                                                                                                                                   |
+| `lanjut.exe --smoke-test`                                                | Check the main flows in hidden windows, then exit                                                                                      |
+| `lanjut.exe --smoke-test=words`                                          | Check one part only. `src/smoke.rs` names the parts                                                                                    |
+| `lanjut.exe --ui-size=128 --smoke-test=words`                            | Check a part at another UI size                                                                                                        |
+| `lanjut.exe --smoke-test=tongue-de-900x600 --screenshots=<folder>`       | Draw the main screens in a language and at a window size, for a look beside the web                                                    |
+| `lanjut.exe --smoke-test=tongue-tour-de-900x600 --screenshots=<folder>`  | Draw each step of the guided tours in the same way                                                                                     |
+| `lanjut.exe --measure`                                                   | Print the frame times of the main flows                                                                                                |
+| `lanjut.exe --smoke-test --screenshots=<dir> --compare`                  | In a build with `--features screenshots`, which holds `smoke` too: also save each picture where a kept part differs from a new drawing |
+| `bun apps/desktop/scripts/installer.ts`                                  | From the repo root: build the app and `target/installer/Lanjut-<version>-x64-setup.exe`                                                |
+| `scripts/test-installer.ps1`                                             | Test the installer with names and folders of its own, after `installer.ts`                                                             |
 
 moon does not run these tasks, and CI does not build this app yet.
 
@@ -72,14 +74,19 @@ moon does not run these tasks, and CI does not build this app yet.
 One file installs Lanjut for the person who opens it, with no administrator, in the seven languages.
 `installer/lanjut.iss` describes it, and [Inno Setup 7](https://jrsoftware.org/isinfo.php) builds it.
 
-- The app goes to `%LOCALAPPDATA%\Programs\Lanjut`, with an entry in the Start menu and in the
-  installed apps of Windows. An update and an uninstall touch only that folder, so the résumés stay.
+- The app goes to `%LOCALAPPDATA%\Programs\Lanjut`, with the entry `Lanjut Desktop` in the
+  Start menu and in the installed apps of Windows. The window still says Lanjut. The older Lanjut (1.8) has an
+  entry `Lanjut`, which this installer never replaces or removes. The installed file is
+  `lanjut-desktop.exe`, because the older setup ends each `lanjut.exe` that runs. An update and an uninstall touch only that folder, so the résumés stay.
 - The app holds the mutex `org.lanjut.desktop` while it runs (`src/running.rs`). An update and an
   uninstall ask the person to close every Lanjut window first, so Lanjut can save and ask.
 - The exe holds the Visual C++ runtime (`.cargo/config.toml`), because a clean PC does not have it.
   `installer.ts` stops if the exe still needs it. A `RUSTFLAGS` variable replaces that setting.
 - `scripts/licenses.ts` writes `THIRD-PARTY-LICENSES.txt`: the crates, the Rust library, the icons, and
   the data of other projects. It lies beside the exe, with `LICENSE.txt` and `OFL.txt`.
+- `installer.ts` builds the `ship` profile with no smoke test, and takes no exe that holds one. Run the smoke
+  test first on `cargo build --profile ship --features smoke`, which differs by that feature only.
+  `test-installer.ps1` then starts the real exe.
 - Nothing is signed yet, so Windows warns before the installer opens. `--sign=<tool>` signs the app, the
   installer, and the uninstaller with a sign tool of Inno Setup.
 - The tests set `LANJUT_MUTEX` and `LANJUT_DATA_DIR`, so they never meet a real Lanjut.
@@ -95,6 +102,9 @@ Each résumé is a JSON file in `%APPDATA%\Lanjut\resumes`. It is the web app's 
 - Fields that the app does not know stay in the file.
 - A file that is damaged, or that a newer version wrote, stays as it is. The library lists it.
 - A save replaces the file in one step, and only when nobody else changed it since it was read.
+- The older Lanjut (1.8) kept its résumés in a web view, which this app cannot read. At the start the app
+  asks only whether that folder exists, and an empty library then tells how to bring the résumés over
+  (`src/old_lanjut.rs`). `--smoke-test=old-note` uses an invented folder.
 
 ## The two crates
 

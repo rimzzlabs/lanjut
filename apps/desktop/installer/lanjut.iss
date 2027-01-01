@@ -3,7 +3,7 @@
 ; only its own folder, so the work of the person stays where it is.
 ;
 ; Build it with `bun apps/desktop/scripts/installer.ts`, which gives:
-;   Exe       the release build
+;   Exe       the build of the ship profile
 ;   Licenses  the file of scripts/licenses.ts
 ;   Output    the folder for the installer
 ;   Sign      only for a signed build: the name of a sign tool
@@ -11,6 +11,16 @@
 
 #ifndef AppName
   #define AppName "Lanjut"
+#endif
+; The name in the Start menu and in the list of apps. The older Lanjut (1.8) has
+; a Lanjut.lnk there, so a name of our own keeps the two apart in any order.
+#ifndef ShownName
+  #define ShownName AppName + " Desktop"
+#endif
+; The installed file. The setup of the older Lanjut ends each lanjut.exe that
+; runs, by its name only, and then Lanjut could not save.
+#ifndef ExeFile
+  #define ExeFile "lanjut-desktop.exe"
 #endif
 #ifndef AppId
   #define AppId "{{CA4E6F7A-F31F-4138-A8D4-80EDA3A31F0F}"
@@ -28,17 +38,21 @@
 
 [Setup]
 AppId={#AppId}
-AppName={#AppName}
+AppName={#ShownName}
 AppVersion={#Version}
-AppVerName={#AppName}
+AppVerName={#ShownName}
 AppPublisher=Lanjut
 AppPublisherURL={#Site}
 AppSupportURL={#Repository}/issues
 VersionInfoVersion={#Version}
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\{#AppName}
-UninstallDisplayName={#AppName}
-UninstallDisplayIcon={app}\lanjut.exe
+UninstallDisplayName={#ShownName}
+; The list of the first installers holds Lanjut.lnk, which can belong to the
+; older Lanjut now. A new list names only what this installer writes, so a file
+; that a later version drops needs a line in [InstallDelete].
+UninstallLogMode=overwrite
+UninstallDisplayIcon={app}\{#ExeFile}
 SetupArchitecture=x64
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -90,18 +104,46 @@ de.ConfirmUninstall=Möchtest du %1 entfernen? Deine Lebensläufe bleiben auf di
 pt.ConfirmUninstall=Quer remover o %1? Seus currículos continuam neste PC.
 zh.ConfirmUninstall=要移除 %1 吗？你的简历会保留在这台电脑上。
 
+; The new list must hold the folder too.
+[Dirs]
+Name: "{app}"; Flags: uninsalwaysuninstall
+
+; The file of the first installers, and their entry, unless it opens another
+; program.
+[InstallDelete]
+Type: files; Name: "{app}\lanjut.exe"
+Type: files; Name: "{autoprograms}\{#AppName}.lnk"; Check: IsOurOldEntry
+
 [Files]
 #ifdef Sign
-Source: "{#Exe}"; DestDir: "{app}"; DestName: "lanjut.exe"; Flags: ignoreversion signonce
+Source: "{#Exe}"; DestDir: "{app}"; DestName: "{#ExeFile}"; Flags: ignoreversion signonce
 #else
-Source: "{#Exe}"; DestDir: "{app}"; DestName: "lanjut.exe"; Flags: ignoreversion
+Source: "{#Exe}"; DestDir: "{app}"; DestName: "{#ExeFile}"; Flags: ignoreversion
 #endif
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "{#Root}\apps\web\public\fonts\OFL.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Licenses}"; DestDir: "{app}"; DestName: "THIRD-PARTY-LICENSES.txt"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\lanjut.exe"; WorkingDir: "{app}"
+Name: "{autoprograms}\{#ShownName}"; Filename: "{app}\{#ExeFile}"; WorkingDir: "{app}"
 
 [Run]
-Filename: "{app}\lanjut.exe"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#ExeFile}"; Description: "{cm:LaunchProgram,{#ShownName}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+{ An entry that cannot be read stays. }
+function IsOurOldEntry(): Boolean;
+var
+  Entry: String;
+  Shell, Link: Variant;
+begin
+  Result := False;
+  Entry := ExpandConstant('{autoprograms}\{#AppName}.lnk');
+  if FileExists(Entry) then
+    try
+      Shell := CreateOleObject('WScript.Shell');
+      Link := Shell.CreateShortcut(Entry);
+      Result := CompareText(Link.TargetPath, ExpandConstant('{app}\lanjut.exe')) = 0;
+    except
+    end;
+end;

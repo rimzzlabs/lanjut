@@ -40,6 +40,7 @@ mod names;
 mod narrow;
 mod narrow_focus;
 mod nav;
+mod old_note;
 mod own_words;
 mod page;
 mod page_contacts;
@@ -286,6 +287,7 @@ impl Smoke {
             locks::SECOND => return self.second(cx).await,
             tours::PART => return self.guided(cx).await,
             first::PART => return self.first_start(cx).await,
+            old_note::PART => return self.old_note(cx).await,
             cover_locks::SECOND => return self.cover_second(cx).await,
             page_locks::SECOND => return self.page_second(cx).await,
             ending::SECOND => return self.to_be_ended(cx).await,

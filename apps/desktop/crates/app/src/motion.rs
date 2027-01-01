@@ -96,7 +96,7 @@ pub const PAPER: SpringConfig = SpringConfig::new(484.0, 44.0, 1.0);
 pub const ENTRANCE: SpringConfig = SpringConfig::new(420.0, 28.0, 1.0);
 
 /// Between two things that come one shortly after the other: the parts of the
-/// mark, the letters of the name, and the cards of the first page.
+/// mark, and the letters of the name.
 pub const BEAT: Duration = Duration::from_millis(35);
 /// One breath of the light behind the mark, while a start takes long.
 pub const BREATH: Duration = Duration::from_millis(1600);

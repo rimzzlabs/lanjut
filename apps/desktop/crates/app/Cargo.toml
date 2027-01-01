@@ -12,8 +12,11 @@ name = "lanjut"
 path = "src/main.rs"
 
 [features]
+# The smoke test and the measurement of the frames. The exe that people get has
+# neither.
+smoke = []
 # Lets the smoke test write what it drew to PNG files. For development only.
-screenshots = ["gpui_platform/test-support"]
+screenshots = ["smoke", "gpui_platform/test-support"]
 
 [lints]
 workspace = true

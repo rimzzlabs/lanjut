@@ -477,6 +477,17 @@ fn tells_what_another_window_changed() {
     assert_eq!(changes.poll(), []);
 }
 
+/// The splash makes the changes, and the lists are read a moment later.
+#[test]
+fn tells_a_save_between_the_start_and_the_first_look() {
+    let (_folder, store, _locks, mut other, id) = setup();
+    let mut changes = Changes::new(&store);
+    store.load().unwrap();
+    assert_eq!(other.ask("rename", &id), "true");
+    assert_eq!(store.load().unwrap().resumes[0].revision, Some(2));
+    assert_eq!(changes.poll(), [change(StoredKind::Resume, &id, Some(2))]);
+}
+
 #[test]
 fn tells_a_profile_from_its_applications() {
     let (_folder, store) = Folder::new();

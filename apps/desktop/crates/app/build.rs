@@ -38,7 +38,7 @@ fn main() {
         .set("CompanyName", "Lanjut")
         .set("ProductName", "Lanjut")
         .set("FileDescription", "Lanjut")
-        .set("OriginalFilename", "lanjut.exe")
+        .set("OriginalFilename", "lanjut-desktop.exe")
         .set("LegalCopyright", "AGPL-3.0-only");
     if let Err(error) = resource.compile() {
         panic!("could not build the Windows resources: {error}");

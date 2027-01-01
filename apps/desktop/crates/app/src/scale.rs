@@ -19,6 +19,8 @@ use crate::copy::size as text;
 use crate::menu::{self, Menu};
 use crate::workspace::Workspace;
 use crate::{toast, ui};
+// The smoke test uses the rest.
+#[cfg_attr(not(feature = "smoke"), allow(unused_imports))]
 pub use native::{CAN_RESIZE, choice, choose, factor, is_settled, of_first_screen, percent};
 
 /// How far a ring reaches out of its box, for one that looks like a line of

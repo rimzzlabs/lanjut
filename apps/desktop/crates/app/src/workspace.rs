@@ -127,8 +127,19 @@ pub struct Workspace {
 
 impl Workspace {
     pub fn new(store: Store, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let store = Rc::new(store);
         let changes = Changes::new(&store);
+        Self::with_changes(store, changes, window, cx)
+    }
+
+    /// As `new`, for a start that made the changes away from the window. They
+    /// are from before the first load of the store.
+    pub fn with_changes(
+        store: Store,
+        changes: Changes,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        let store = Rc::new(store);
         let locks = EditLocks::new(&store);
         let settings = store.settings();
         let text = |key: &str| settings.get(key).and_then(|value| value.as_str());

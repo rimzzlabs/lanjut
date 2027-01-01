@@ -63,7 +63,7 @@ impl Smoke {
         Err(format!("the button {id} does not come into view"))
     }
 
-    async fn click_button(&self, id: &str, cx: &mut AsyncApp) -> Check {
+    pub(super) async fn click_button(&self, id: &str, cx: &mut AsyncApp) -> Check {
         let (x, y) = self.button_place(id, cx).await?;
         self.click(x, y, cx).await?;
         self.over_rests(cx).await
