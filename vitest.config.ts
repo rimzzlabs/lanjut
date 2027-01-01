@@ -17,10 +17,10 @@ export default defineConfig({
       // The floor: the coverage of the tests on 2026-12-30, rounded
       // down. Raise a number when the coverage goes up. Never lower one.
       thresholds: {
-        statements: 55,
-        branches: 51,
-        functions: 53,
-        lines: 58,
+        statements: 56,
+        branches: 52,
+        functions: 55,
+        lines: 59,
       },
     },
   },

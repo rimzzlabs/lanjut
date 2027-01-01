@@ -637,7 +637,8 @@ editorial
     sending off, the question hides and every report takes the GitHub path.
   - Details: required fields carry the red asterisk from the start, and an error
     clears as soon as the field is fixed. Long answers use the minimal rich-text
-    editor (lists, bold, italic, underline, links) and reach GitHub as Markdown.
+    editor (lists, bold, italic, underline, links). In the issue, a link shows
+    as its label and its address, and a mention or an address is in code type.
     A bug asks for a short title, the area, what was done, what was
     expected, what happened instead, and how often. An idea asks for the
     situation first, then what would help, how it is handled today, and how much
