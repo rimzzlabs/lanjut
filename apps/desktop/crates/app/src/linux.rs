@@ -56,6 +56,22 @@ fn data_dir(data: Option<OsString>, home: Option<OsString>) -> Option<PathBuf> {
     Some(given.or_else(usual)?.join("Lanjut"))
 }
 
+/// Hears of a closed window. On Wayland, GPUI panics if a frame sets this, and
+/// the first page is made in a frame (gpui issue 1075). So it waits for the end
+/// of the frame.
+pub fn on_close(
+    close: impl Fn(&mut Window, &mut App) -> bool + 'static,
+    window: &Window,
+    cx: &App,
+) {
+    window
+        .spawn(cx, async move |cx| {
+            cx.update(|window, cx| window.on_window_should_close(cx, close))
+                .ok();
+        })
+        .detach();
+}
+
 /// Not read from the desktop yet, so "System" shows every motion.
 pub fn windows_moves() -> bool {
     true

@@ -152,13 +152,17 @@ impl Workspace {
         ];
         let tabs = Self::stored_tabs(&settings, &library.read(cx).library().resumes);
         let this = cx.weak_entity();
-        window.on_window_should_close(cx, move |window, cx| {
+        let close = move |window: &mut Window, cx: &mut gpui::App| {
             let Some(this) = this.upgrade() else {
                 return true;
             };
             this.update(cx, |this, cx| this.ask_to_close(window, cx));
             false
-        });
+        };
+        #[cfg(not(target_os = "linux"))]
+        window.on_window_should_close(cx, close);
+        #[cfg(target_os = "linux")]
+        crate::linux::on_close(close, window, cx);
         let folded = settings.get(FOLDED).and_then(serde_json::Value::as_bool);
         let folded = folded.unwrap_or(false);
         let open_sidebar = if folded { 0.0 } else { 1.0 };
