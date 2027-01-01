@@ -147,7 +147,7 @@ function Uninstall {
 }
 
 function Start-Copy {
-    $process = [Hidden]::Start((Join-Path $app "lanjut.exe"), "")
+    $process = [Hidden]::Start((Join-Path $app "lanjut-desktop.exe"), "")
     for ($i = 0; $i -lt 100 -and -not [Hidden]::HasWindow($process); $i++) { Start-Sleep -Milliseconds 100 }
     Get-Process -Id $process
 }
@@ -195,11 +195,13 @@ try {
     $end.Close()
     $old = Build "0.0.1" (Resolve-Path $Exe)
     $new = Build "0.0.2" $newer
-    # As the first installers were: the entry has the name of the older Lanjut.
-    $first = Build "0.0.0" (Resolve-Path $Exe) "`"/DShownName=$name`""
+    # As the first installers were: the entry and the file have the names of the
+    # older Lanjut.
+    $first = Build "0.0.0" (Resolve-Path $Exe) "`"/DShownName=$name`"", "/DExeFile=lanjut.exe"
     $exe1 = Get-Hash $Exe
     $exe2 = Get-Hash $newer
-    $installed = Join-Path $app "lanjut.exe"
+    $installed = Join-Path $app "lanjut-desktop.exe"
+    $firstInstalled = Join-Path $app "lanjut.exe"
 
     "-- a new installation"
     Check ((Install $old) -eq 0) "it installs"
@@ -264,9 +266,10 @@ try {
     Remove-Item -LiteralPath $oldEntry
 
     "-- an update from the first installers"
-    Check ((Install $first) -eq 0 -and (Get-Target $oldEntry) -eq $installed) "the first installers used the older name"
+    Check ((Install $first) -eq 0 -and (Get-Target $oldEntry) -eq $firstInstalled) "the first installers used the older names"
     Check ((Install $new) -eq 0 -and (Get-Target $shortcut) -eq $installed) "the entry has the new name"
     Check (-not (Test-Path -LiteralPath $oldEntry)) "the entry with the older name is gone"
+    Check (-not (Test-Path -LiteralPath $firstInstalled)) "so is the file with the older name"
     Check ((Get-ItemProperty $entry).DisplayName -eq $shown) "Windows lists the new name"
     Check ((Uninstall) -eq 0 -and -not (Test-Path -LiteralPath $app)) "it uninstalls"
     Check ((Install $first) -eq 0) "the first installer again"

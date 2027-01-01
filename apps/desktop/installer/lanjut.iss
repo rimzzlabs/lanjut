@@ -17,6 +17,11 @@
 #ifndef ShownName
   #define ShownName AppName + " Desktop"
 #endif
+; The installed file. The setup of the older Lanjut ends each lanjut.exe that
+; runs, by its name only, and then Lanjut could not save.
+#ifndef ExeFile
+  #define ExeFile "lanjut-desktop.exe"
+#endif
 #ifndef AppId
   #define AppId "{{CA4E6F7A-F31F-4138-A8D4-80EDA3A31F0F}"
 #endif
@@ -47,7 +52,7 @@ UninstallDisplayName={#ShownName}
 ; older Lanjut now. A new list names only what this installer writes, so a file
 ; that a later version drops needs a line in [InstallDelete].
 UninstallLogMode=overwrite
-UninstallDisplayIcon={app}\lanjut.exe
+UninstallDisplayIcon={app}\{#ExeFile}
 SetupArchitecture=x64
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -103,25 +108,27 @@ zh.ConfirmUninstall=要移除 %1 吗？你的简历会保留在这台电脑上�
 [Dirs]
 Name: "{app}"; Flags: uninsalwaysuninstall
 
-; The entry of the first installers, unless it opens another program.
+; The file of the first installers, and their entry, unless it opens another
+; program.
 [InstallDelete]
+Type: files; Name: "{app}\lanjut.exe"
 Type: files; Name: "{autoprograms}\{#AppName}.lnk"; Check: IsOurOldEntry
 
 [Files]
 #ifdef Sign
-Source: "{#Exe}"; DestDir: "{app}"; DestName: "lanjut.exe"; Flags: ignoreversion signonce
+Source: "{#Exe}"; DestDir: "{app}"; DestName: "{#ExeFile}"; Flags: ignoreversion signonce
 #else
-Source: "{#Exe}"; DestDir: "{app}"; DestName: "lanjut.exe"; Flags: ignoreversion
+Source: "{#Exe}"; DestDir: "{app}"; DestName: "{#ExeFile}"; Flags: ignoreversion
 #endif
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "{#Root}\apps\web\public\fonts\OFL.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Licenses}"; DestDir: "{app}"; DestName: "THIRD-PARTY-LICENSES.txt"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#ShownName}"; Filename: "{app}\lanjut.exe"; WorkingDir: "{app}"
+Name: "{autoprograms}\{#ShownName}"; Filename: "{app}\{#ExeFile}"; WorkingDir: "{app}"
 
 [Run]
-Filename: "{app}\lanjut.exe"; Description: "{cm:LaunchProgram,{#ShownName}}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#ExeFile}"; Description: "{cm:LaunchProgram,{#ShownName}}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 { An entry that cannot be read stays. }

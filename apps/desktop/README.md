@@ -76,7 +76,8 @@ One file installs Lanjut for the person who opens it, with no administrator, in 
 
 - The app goes to `%LOCALAPPDATA%\Programs\Lanjut`, with the entry `Lanjut Desktop` in the
   Start menu and in the installed apps of Windows. The window still says Lanjut. The older Lanjut (1.8) has an
-  entry `Lanjut`, which this installer never replaces or removes. An update and an uninstall touch only that folder, so the résumés stay.
+  entry `Lanjut`, which this installer never replaces or removes. The installed file is
+  `lanjut-desktop.exe`, because the older setup ends each `lanjut.exe` that runs. An update and an uninstall touch only that folder, so the résumés stay.
 - The app holds the mutex `org.lanjut.desktop` while it runs (`src/running.rs`). An update and an
   uninstall ask the person to close every Lanjut window first, so Lanjut can save and ask.
 - The exe holds the Visual C++ runtime (`.cargo/config.toml`), because a clean PC does not have it.
