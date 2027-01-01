@@ -32,8 +32,6 @@ const LOWER: u32 = 2;
 const UPPER: u32 = 4;
 const LETTERS: u32 = 8;
 const WORDS: u32 = 14;
-/// All is there, and the mark rests.
-const READY: u32 = 23;
 
 /// The mark in its parts. Each keeps its place in the whole.
 #[derive(Clone)]
@@ -75,9 +73,20 @@ pub struct Time {
 }
 
 impl Time {
-    /// All is there.
-    pub fn is_ready(self) -> bool {
-        self.here >= BEAT * READY
+    /// How far the parts are in their coming, when the splash came `passed`
+    /// ago. Those that are not there when it leaves come in twice as fast, so
+    /// that the whole is at its place in the sidebar.
+    pub fn arrived(self, passed: Duration) -> Duration {
+        passed + self.leaving.unwrap_or_default()
+    }
+
+    /// All is there, and at its place.
+    pub fn is_over(self) -> bool {
+        let last = LETTERS + copy::APP.len() as u32;
+        self.go() >= 1.0
+            && self.part(UPPER, motion::ENTRANCE) >= 1.0
+            && self.part(last, motion::PAGE) >= 1.0
+            && self.part(WORDS, motion::PAGE) >= 1.0
     }
 
     pub fn go(self) -> f32 {
@@ -387,12 +396,31 @@ mod tests {
     }
 
     #[test]
-    fn every_part_is_there_when_the_splash_is_ready() {
+    fn the_splash_is_over_only_when_every_part_is_at_its_place() {
+        let long = Duration::from_secs(2);
+        let time = |here: Duration, leaving| Time { here, leaving };
+        assert!(!time(long, None).is_over());
+        assert!(!time(long, Some(BEAT)).is_over());
+        assert!(!time(BEAT * WORDS, Some(long)).is_over());
+        assert!(time(long, Some(long)).is_over());
+    }
+
+    #[test]
+    fn the_parts_come_in_twice_as_fast_once_the_splash_leaves() {
         let time = Time {
-            here: BEAT * READY,
+            here: BEAT,
+            leaving: Some(BEAT * 3),
+        };
+        assert_eq!(time.arrived(BEAT * 4), BEAT * 7);
+        assert_eq!(Time::default().arrived(BEAT * 4), BEAT * 4);
+    }
+
+    #[test]
+    fn every_part_is_there_after_a_while() {
+        let time = Time {
+            here: BEAT * 23,
             leaving: None,
         };
-        assert!(time.is_ready());
         for (beat, spring) in [
             (0, motion::ENTRANCE),
             (UPPER, motion::ENTRANCE),
