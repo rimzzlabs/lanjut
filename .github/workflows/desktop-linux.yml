@@ -1,0 +1,141 @@
+name: Desktop on Linux
+
+# A trial of the desktop app on Linux. It publishes nothing.
+on:
+  push:
+    branches: [frontend/desktop-linux-base]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # A program needs the glibc of its build, or a newer one. So the build runs
+    # on the oldest system that the app supports.
+    runs-on: ubuntu-latest
+    container: ubuntu:22.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: apps/desktop
+    env:
+      CARGO_TERM_COLOR: never
+      CARGO_INCREMENTAL: 0
+    steps:
+      - name: Install the packages of the build
+        working-directory: /
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            build-essential ca-certificates curl git pkg-config \
+            libfontconfig-dev libwayland-dev libx11-xcb-dev libxcb1-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev
+
+      - uses: actions/checkout@v7
+
+      # rustup takes the version from rust-toolchain.toml.
+      - name: Install Rust
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            apps/desktop/target
+          key: desktop-linux-${{ hashFiles('apps/desktop/Cargo.lock', 'apps/desktop/rust-toolchain.toml') }}-${{ github.sha }}
+          restore-keys: desktop-linux-${{ hashFiles('apps/desktop/Cargo.lock', 'apps/desktop/rust-toolchain.toml') }}-
+
+      - run: cargo fmt --check
+
+      - run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - run: cargo test --locked --workspace --no-fail-fast
+
+      - name: Build the app and the invented data
+        run: |
+          cargo build --locked -p lanjut-desktop
+          mkdir -p target/start
+          cargo run --locked -p lanjut-core --example invented -- target/start/data
+          strip -o target/start/lanjut target/debug/lanjut
+          ldd target/start/lanjut
+          objdump -T target/start/lanjut | grep -o 'GLIBC_[0-9.]*' | sort -Vu | tail -n 1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lanjut-linux
+          path: apps/desktop/target/start
+          retention-days: 3
+
+  start:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: ubuntu
+            image: ubuntu:22.04
+            install: >-
+              apt-get update && apt-get install -y --no-install-recommends
+              dbus imagemagick libfontconfig1 libvulkan1 libwayland-client0 libx11-xcb1 libxkbcommon-x11-0
+              mesa-vulkan-drivers openbox wmctrl xdotool xvfb grim sway
+          - system: debian
+            image: debian:stable
+            install: >-
+              apt-get update && apt-get install -y --no-install-recommends
+              dbus imagemagick libfontconfig1 libvulkan1 libwayland-client0 libx11-xcb1 libxkbcommon-x11-0
+              mesa-vulkan-drivers openbox wmctrl xdotool xvfb grim sway
+          - system: fedora
+            image: fedora:latest
+            install: >-
+              dnf install -y --setopt=install_weak_deps=False
+              dbus-daemon findutils fontconfig ImageMagick libX11-xcb libxkbcommon-x11 mesa-vulkan-drivers
+              openbox vulkan-loader wmctrl xdotool xorg-x11-server-Xvfb grim sway
+          - system: arch
+            image: archlinux:latest
+            install: >-
+              pacman -Syu --noconfirm --needed
+              dbus fontconfig imagemagick libx11 libxkbcommon-x11 vulkan-icd-loader vulkan-swrast wayland
+              openbox wmctrl xdotool xorg-server-xvfb grim sway
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install what the app needs to run
+        run: ${{ matrix.install }}
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: lanjut-linux
+          path: start
+
+      - name: Start on X11
+        run: |
+          chmod +x start/lanjut
+          cp -r start/data data-x11
+          apps/desktop/scripts/linux-start.sh x11 start/lanjut "$PWD/data-x11" shots
+
+      - name: Start on Wayland
+        if: always()
+        run: |
+          chmod +x start/lanjut
+          cp -r start/data data-wayland
+          apps/desktop/scripts/linux-start.sh wayland start/lanjut "$PWD/data-wayland" shots
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-${{ matrix.system }}
+          path: shots
+          retention-days: 7
