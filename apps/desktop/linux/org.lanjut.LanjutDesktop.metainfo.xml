@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>org.lanjut.LanjutDesktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>AGPL-3.0-only</project_license>
+  <name>Lanjut Desktop</name>
+  <summary>Write a résumé that hiring software can read</summary>
+  <description>
+    <p>
+      Lanjut is a free résumé builder. You write on the page that you print, and your résumés stay on
+      your computer. There is no account.
+    </p>
+    <ul>
+      <li>Templates for many fields of work, with your colors and fonts</li>
+      <li>Export to PDF, Word, and plain text</li>
+      <li>Cover letters, and a tracker for your job applications</li>
+      <li>Import of a PDF, and a backup that the web app reads too</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">lanjut-desktop.desktop</launchable>
+  <icon type="stock">lanjut-desktop</icon>
+  <categories>
+    <category>Office</category>
+  </categories>
+  <developer id="org.lanjut">
+    <name>Rizki Citra</name>
+  </developer>
+  <url type="homepage">https://lanjut.org</url>
+  <url type="bugtracker">https://github.com/rimzzlabs/lanjut/issues</url>
+  <provides>
+    <binary>lanjut-desktop</binary>
+  </provides>
+  <content_rating type="oars-1.1" />
+</component>

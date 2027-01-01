@@ -116,7 +116,16 @@ function standardText(one: Package, all: ReadonlyArray<Package>): string {
   const authors = (sibling ?? one).authors
     .map((author) => author.replace(/\s*<.*>$/, ""))
     .join(", ");
-  if (!authors) throw new Error(`${one.name} names no author`);
+  if (!authors) {
+    const release = all.find(
+      (other) =>
+        other.name === one.name &&
+        licenseFiles(dirname(other.manifest_path)).length > 0,
+    );
+    if (!release) throw new Error(`${one.name} names no author`);
+    const text = licenseFiles(dirname(release.manifest_path)).join("\n\n");
+    return `The package has no license file. This one is from ${release.name} ${release.version}.\n\n${text}`;
+  }
   return `The MIT License (MIT)\n\nThe package has no license file. Its authors: ${authors}.\n\n${MIT_TERMS}`;
 }
 
