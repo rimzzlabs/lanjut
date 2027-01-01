@@ -56,6 +56,7 @@ mod motion;
 mod moving;
 mod narrow;
 mod notice;
+mod old_lanjut;
 mod open_tabs;
 mod over;
 mod page;
@@ -182,6 +183,7 @@ fn run() {
             last_save::watch(cx);
             rescue::install();
             feedback::outside::connect(cx);
+            old_lanjut::look(cx);
             cx.on_window_closed(|cx, _| {
                 if cx.windows().is_empty() {
                     cx.quit();

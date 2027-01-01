@@ -530,6 +530,10 @@ impl Render for LibraryView {
             .p(px(padding(self.room)))
             .gap(px(32.0))
             .children(self.bad_files(cx))
+            .children(
+                self.old_note(cx)
+                    .map(|note| splash::rise(div().w_full(), 1, cx).child(note)),
+            )
             .child(div().w_full().opacity(shown).child(body))
             .child(div().flex_1())
             .child(splash::rise(div().w_full(), 8, cx).child(Self::thanks(cx)));

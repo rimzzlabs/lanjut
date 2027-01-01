@@ -95,6 +95,9 @@ Each résumé is a JSON file in `%APPDATA%\Lanjut\resumes`. It is the web app's 
 - Fields that the app does not know stay in the file.
 - A file that is damaged, or that a newer version wrote, stays as it is. The library lists it.
 - A save replaces the file in one step, and only when nobody else changed it since it was read.
+- The older Lanjut (1.8) kept its résumés in a web view, which this app cannot read. At the start the app
+  asks only whether that folder exists, and an empty library then tells how to bring the résumés over
+  (`src/old_lanjut.rs`). `--smoke-test=old-note` uses an invented folder.
 
 ## The two crates
 
