@@ -1,10 +1,10 @@
 /**
- * Builds the Mac app and its download: a disk image with Lanjut.app. It uses
- * only the tools of macOS, and it signs ad hoc, without an Apple account.
+ * Builds the Mac app and its download: a disk image with Lanjut Desktop.app.
+ * It uses only the tools of macOS, and it signs ad hoc, without an Apple account.
  *
  * Run from the root on a Mac: bun apps/desktop/scripts/mac-package.ts
  *
- *   --no-build     take the release build that is there
+ *   --no-build     take the build that is there (cargo build --profile ship)
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -21,11 +21,14 @@ import { join, resolve } from "node:path";
 
 const DESKTOP = resolve("apps/desktop");
 const LOGO = resolve("apps/web/public/favicon.svg");
-const EXE = join(DESKTOP, "target/release/lanjut");
+/** The file is not "Lanjut.app", because the older Lanjut app has that name. */
+const NAME = "Lanjut Desktop";
+const PROFILE = "ship";
+const EXE = join(DESKTOP, "target", PROFILE, "lanjut");
 const TRIPLE = "aarch64-apple-darwin";
 const OUTPUT = join(DESKTOP, "target/package");
 const IMAGE = join(OUTPUT, "image");
-const APP = join(IMAGE, "Lanjut.app");
+const APP = join(IMAGE, `${NAME}.app`);
 const CONTENTS = join(APP, "Contents");
 const RESOURCES = join(CONTENTS, "Resources");
 const ICON = join(OUTPUT, "icon.svg");
@@ -89,7 +92,7 @@ const version = /^version = "(.+)"$/m.exec(
 if (!version) throw new Error("apps/desktop/Cargo.toml has no version.");
 
 if (!process.argv.includes("--no-build")) {
-  execFileSync("cargo", ["build", "--release", "--locked"], {
+  execFileSync("cargo", ["build", "--profile", PROFILE, "--locked"], {
     cwd: DESKTOP,
     stdio: "inherit",
   });
@@ -114,13 +117,13 @@ run("codesign", ["--force", "--options", "runtime", "--sign", "-", APP]);
 run("codesign", ["--verify", "--strict", "--deep", APP]);
 
 symlinkSync("/Applications", join(IMAGE, "Applications"));
-const file = join(OUTPUT, `Lanjut-${version}-arm64.dmg`);
+const file = join(OUTPUT, `Lanjut-Desktop-${version}-arm64.dmg`);
 run("hdiutil", [
-  ...["create", "-quiet", "-volname", "Lanjut", "-fs", "HFS+"],
+  ...["create", "-quiet", "-volname", NAME, "-fs", "HFS+"],
   ...["-format", "ULMO", "-srcfolder", IMAGE, file],
 ]);
 run("hdiutil", ["verify", "-quiet", file]);
-// A second Lanjut.app on the disk can open in place of the installed one.
+// A second copy of the app on the disk can open in place of the installed one.
 for (const rest of [IMAGE, ICON, ICON_SET]) {
   rmSync(rest, { recursive: true });
 }
