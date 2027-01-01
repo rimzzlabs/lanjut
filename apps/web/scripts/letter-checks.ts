@@ -11,7 +11,7 @@ import {
   type ResolvedLetter,
   resolveLetter,
 } from "@lanjut/resume/letter/resolve-letter";
-import { richBlocksToText } from "@lanjut/resume/rich-content";
+import { richBlocksToText } from "@lanjut/resume/rich-rows";
 import { TEMPLATES, type TemplateId } from "@lanjut/resume/templates";
 import { A, pipe, S } from "@mobily/ts-belt";
 import type { JSONContent } from "@tiptap/core";

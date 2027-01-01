@@ -29,7 +29,11 @@ import {
   readPageLine,
   readPageText,
 } from "@/lib/page-text";
-import { rangeSelection, showStored } from "@/lib/page-text-document";
+import {
+  moveListLevel,
+  rangeSelection,
+  showStored,
+} from "@/lib/page-text-document";
 import {
   isPrintedEmpty,
   lineDocument,
@@ -206,6 +210,11 @@ export function PageTextEditor(props: PageTextEditorProps) {
     }
     if (event.key === "Tab" && editor) {
       const direction = event.shiftKey ? -1 : 1;
+      const moved = moveListLevel(editor.state, direction);
+      if (O.isSome(moved)) {
+        editor.view.dispatch(moved.scrollIntoView());
+        return true;
+      }
       const from = editor.view.dom;
       return props.onStep({ from, direction });
     }

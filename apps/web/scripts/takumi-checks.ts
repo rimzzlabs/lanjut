@@ -88,6 +88,7 @@ function probeDescription(index: number): ReadonlyArray<RichBlock> {
     {
       type: "list",
       ordered: false,
+      start: 1,
       items: pipe(
         [
           [
@@ -98,6 +99,7 @@ function probeDescription(index: number): ReadonlyArray<RichBlock> {
         ],
         A.concat(filler),
         A.append([{ text: `END-${index}` }]),
+        A.map((runs) => [{ type: "paragraph" as const, runs }]),
       ),
     },
   ];

@@ -77,6 +77,10 @@ adds:
   hidden from the reader but not from a parser, and ATS checkers flag it.
 - **No split entries**: a long résumé whose entries open with `START-n` and close with
   `END-n` must keep each pair on one page.
+- **Lists with levels**: `richRows` (`packages/resume/src/rich-rows.ts`) gives the level
+  and the number of each item to every export, so they always agree. The `.docx` has
+  real Word levels, and its numbering part changes only for a numbered list or a
+  sub-point (`docx-numbering.ts`).
 - **Parser-ready bullets**: in content order, a "•" comes before each list item's
   text, and an entry's first bullet sits within 1.4 line heights of the line above
   it. Parsers find bullets by a leading "•" and start a new entry at a larger gap,

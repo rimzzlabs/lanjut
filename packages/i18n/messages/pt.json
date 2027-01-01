@@ -48,7 +48,7 @@
     "library": {
       "welcome": {
         "title": "Boas-vindas ao Lanjut",
-        "content": "Um criador de currículo grátis e local primeiro. Tudo o que você escreve fica neste navegador. Nada é enviado a um servidor."
+        "content": "Um criador de currículo grátis e local primeiro. Seus currículos ficam neste navegador e nunca são enviados a um servidor."
       },
       "create": {
         "title": "Crie um currículo",
@@ -244,6 +244,10 @@
             "description": "Em uma tela larga, clique em qualquer texto seu na página do currículo e escreva ali mesmo: nome, cargos, empresas e descrições. Um clique ao lado de um texto leva ao mais próximo. Clique em uma data, um nível ou um contato para mudar. Selecione texto em uma descrição para usar negrito, itálico, listas e links. O painel lateral acompanha, e desfazer vale para os dois."
           },
           {
+            "title": "Subitens nas suas listas",
+            "description": "Coloque itens abaixo de outro item. Pressione Tab em uma lista para criar um subitem e Shift+Tab para trazê-lo de volta. Os subitens e seus números agora aparecem com recuo na página e nos arquivos PDF, Word e de texto. Uma lista numerada mantém o número com que começa, e os arquivos Word e de texto agora mostram números de verdade."
+          },
+          {
             "title": "Escreva uma carta de apresentação",
             "description": "Cada currículo agora tem suas próprias cartas de apresentação, no mesmo editor. Um menu no fim das abas leva você de um para a outra. Uma carta sempre mostra os contatos, o modelo, a fonte e as cores do currículo dela, mesmo depois que você muda algo. Ela começa como uma carta completa no idioma do seu currículo, com destaque no que só você pode preencher. Edite na página ou no painel lateral, e o Lanjut avisa antes de baixar se ainda faltar algo. Vai se candidatar a outro lugar? Duplique a carta para outra empresa. Baixe a carta, o currículo ou ambos em PDF, Word ou texto simples. Você também pode começar por uma das suas candidaturas, e seu backup inclui suas cartas."
           },
@@ -257,7 +261,7 @@
           },
           {
             "title": "Correções",
-            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. Se você edita o currículo como texto no Modo desenvolvedor, as palavras em negrito ou itálico logo antes de um caractere chinês agora continuam em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela. Na biblioteca, um currículo com carta de apresentação agora sempre mostra o nome do modelo. No editor, os controles da aba Estilo agora ficam dentro do painel lateral em todos os idiomas."
+            "description": "Os botões e os rótulos dos menus em francês ficaram mais curtos e não quebram mais em duas linhas. Se você edita o currículo como texto no Modo desenvolvedor, as palavras em negrito ou itálico logo antes de um caractere chinês agora continuam em negrito ou itálico. Se você usa a biblioteca em lista, ela agora já abre em lista, sem mostrar a grade antes. A importação de PDF lê mais currículos corretamente: seções personalizadas, como publicações ou prêmios, mantêm suas entradas, e links, locais e títulos longos voltam para o lugar certo. Se as suas últimas alterações não puderem ser salvas, o Lanjut agora pergunta antes de você ir para outra página e avisa antes de você fechar a janela. Na biblioteca, um currículo com carta de apresentação agora sempre mostra o nome do modelo. No editor, os controles da aba Estilo agora ficam dentro do painel lateral em todos os idiomas. Uma lista que você cola do Microsoft Word agora continua sendo uma lista, sem pontos nem números soltos no texto. A página Privacidade agora informa que o Lanjut envia as palavras do título de um feedback ao GitHub enquanto você digita, para encontrar issues parecidas."
           }
         ],
         "1_8_4": [
@@ -1751,7 +1755,7 @@
       "addDate": "Adicionar data",
       "addStartDate": "Adicionar data de início",
       "addEndDate": "Adicionar data de término",
-      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar.",
+      "moveHint": "Use as setas para ir de um texto a outro nesta parte. Pressione Enter para editar. Em uma lista, pressione Tab para criar um subitem e Shift+Tab para subir um nível. Pressione Esc e depois Tab para sair do texto.",
       "fullName": "Nome completo"
     },
     "custom": {
@@ -2108,7 +2112,7 @@
       },
       "storage": {
         "question": "Onde meu currículo fica salvo?",
-        "answer": "Seu currículo fica salvo neste navegador, neste dispositivo. O Lanjut guarda seus currículos no armazenamento do próprio navegador e não envia nada a um servidor. Se você limpar os dados do site ou trocar de navegador, os currículos ficam para trás, então faça o backup do seu perfil na página Perfis. Um arquivo guarda o perfil e todos os seus currículos, e ele pode ser importado em outro dispositivo."
+        "answer": "Seu currículo fica salvo neste navegador, neste dispositivo. O Lanjut guarda seus currículos no armazenamento do próprio navegador e nunca os envia a um servidor. Se você limpar os dados do site ou trocar de navegador, os currículos ficam para trás, então faça o backup do seu perfil na página Perfis. Um arquivo guarda o perfil e todos os seus currículos, e ele pode ser importado em outro dispositivo."
       },
       "offline": {
         "question": "O Lanjut funciona offline?",
@@ -2226,7 +2230,7 @@
   },
   "privacy": {
     "metaTitle": "Privacidade",
-    "metaDescription": "O que o Lanjut guarda e o que ele envia. Seus currículos ficam no seu navegador, nada é enviado, e não há conta, análise de uso nem anúncios.",
+    "metaDescription": "O que o Lanjut guarda e o que ele envia. Seus currículos ficam no seu navegador e nunca são enviados a um servidor. Sem conta, sem análise de uso e sem anúncios.",
     "heading": "Privacidade",
     "lead": "Você não precisa de conta para usar o Lanjut, e ele não tem análise de uso nem anúncios. Seus currículos ficam no seu dispositivo. Abaixo está cada vez que o site fala com um servidor, para você conferir uma por uma.",
     "storedTitle": "O que fica no seu dispositivo",
@@ -2247,7 +2251,7 @@
       },
       "feedback": {
         "title": "Feedback.",
-        "body": "Quando você envia feedback, o que você escreve vira uma issue pública no GitHub. Antes de enviar, você vê os detalhes técnicos que o acompanham, como seu navegador e a página, e pode deixá-los de fora. O texto do seu currículo nunca faz parte dele. Uma verificação da Cloudflare (Turnstile) confirma que uma pessoa o enviou. O mantenedor também recebe uma cópia da issue por e-mail, pelo Resend, um serviço de envio de e-mails."
+        "body": "Enquanto você digita um título, o Lanjut envia essas palavras ao GitHub para encontrar issues parecidas. Quando você envia feedback, o que você escreve vira uma issue pública no GitHub. Antes de enviar, você vê os detalhes técnicos que o acompanham, como seu navegador e a página, e pode deixá-los de fora. O texto do seu currículo nunca faz parte dele. Uma verificação da Cloudflare (Turnstile) confirma que uma pessoa o enviou. O mantenedor também recebe uma cópia da issue por e-mail, pelo Resend, um serviço de envio de e-mails."
       },
       "contributors": {
         "title": "Colaboradores.",
