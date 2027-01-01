@@ -341,6 +341,18 @@ fn without_marker(text: &str, numbered: bool) -> &str {
     }
 }
 
+/// The marker can stand in more than one run: TextEdit takes a sign that the
+/// font of the text does not have from another font.
+fn drop_marker(line: &mut [Run], numbered: bool) {
+    let text: String = line.iter().map(|run| run.text.as_str()).collect();
+    let mut left = text.len() - without_marker(&text, numbered).len();
+    for run in line {
+        let gone = left.min(run.text.len());
+        run.text.drain(..gone);
+        left -= gone;
+    }
+}
+
 fn written(runs: &[Run]) -> String {
     let mut html = String::new();
     let mut open: Vec<List> = Vec::new();
@@ -378,8 +390,8 @@ fn written(runs: &[Run]) -> String {
                 had.last = number;
             }
         }
-        if let (Some(list), Some(run)) = (lists.last(), line.first_mut()) {
-            run.text = without_marker(&run.text, list.numbered).to_owned();
+        if let Some(list) = lists.last() {
+            drop_marker(&mut line, list.numbered);
         }
         let name = if lists.is_empty() { "p" } else { "li" };
         let _ = write!(html, "<{name}>");

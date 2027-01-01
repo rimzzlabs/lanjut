@@ -1,4 +1,4 @@
-//! The samples hold invented words. `text_view*.rtf` are what a text view of
+//! The samples hold invented words. `text_*.rtf` are what a text view of
 //! macOS, as in TextEdit, copied to a clipboard of a test. The others are
 //! written by hand.
 
@@ -22,6 +22,18 @@ fn the_text_of_a_text_view_keeps_its_format() {
     // The picture is left out, and the rest stays.
     let with_picture = include_bytes!("samples/text_view_with_picture.rtf");
     assert_eq!(read(with_picture), text);
+}
+
+/// A text view that drew the text takes "◦" and "▪" from another font, so the
+/// marker is in three parts.
+#[test]
+fn a_marker_in_another_font_goes_too() {
+    assert_eq!(
+        read(include_bytes!("samples/text_edit.rtf")),
+        "**Zitronenkuchen heading**\n\nLed **two** and *three* teams in München 简历 👩\u{200d}💻, see \
+         [my page](https://a.example/?a=1&b=2).\n\nAfter one empty line\n\n- One\n  - Two\n    - \
+         **Three**\n- End\n\n4. Four\n5. Five\n\nLast line"
+    );
 }
 
 #[test]
