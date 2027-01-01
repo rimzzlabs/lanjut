@@ -10,6 +10,8 @@ pub mod steps;
 pub mod words;
 
 /// The width of the card of a step.
+// The smoke test uses the rest.
+#[cfg_attr(not(feature = "smoke"), allow(unused_imports))]
 pub use light::WIDTH as CARD;
 
 use std::time::Duration;

@@ -48,6 +48,15 @@ function checkRuntime(): void {
   }
 }
 
+/** A build with the smoke test lands at the same place, and is not for people. */
+function checkHasNoSmokeTest(): void {
+  if (!readFileSync(EXE).includes("this build has no smoke test")) {
+    throw new Error(
+      "The app holds the smoke test. Run this script without --no-build.",
+    );
+  }
+}
+
 const args = process.argv.slice(2);
 const sign = args.find((one) => one.startsWith(SIGN))?.slice(SIGN.length);
 const iscc = compiler();
@@ -55,6 +64,7 @@ if (!args.includes("--no-build")) {
   run("cargo", ["build", "--profile", PROFILE, "--locked"], "apps/desktop");
 }
 checkRuntime();
+checkHasNoSmokeTest();
 run("bun", ["apps/desktop/scripts/licenses.ts", LICENSES, TRIPLE]);
 run(iscc, [
   "/Qp",

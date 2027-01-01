@@ -188,6 +188,9 @@ try {
     [Hidden]::Open("lanjut-test-$PID")
     $copies = @(Start-Copy)
     Check (-not $copies[0].HasExited) "the installed app starts"
+    $said = Join-Path $work "said.txt"
+    $tested = Start-Process $installed -Wait -PassThru -ArgumentList "--smoke-test=none" -RedirectStandardError $said
+    Check ($tested.ExitCode -eq 1 -and (Get-Content -Raw $said) -match "no smoke test") "the app says that it has no smoke test"
     Check ((Install $new) -ne 0) "an update waits for one copy"
     $copies += Start-Copy
     [Hidden]::AskToClose($copies[0].Id)
