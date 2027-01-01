@@ -81,6 +81,11 @@ adds:
   and the number of each item to every export, so they always agree. The `.docx` has
   real Word levels, and its numbering part changes only for a numbered list or a
   sub-point (`docx-numbering.ts`).
+- **Wide list numbers** (`scripts/number-checks.ts`): a number of up to three digits
+  stays on one line, clear of its text and inside the page, and its text is where a dot
+  puts it. A number ends where a dot ends and grows to the left, into the page margin
+  if necessary, as on the screen. takumi-pdf cuts off what goes into a page margin, so
+  `render-resume-pdf.ts` gives it no left margin and pads the flow instead.
 - **Parser-ready bullets**: in content order, a "•" comes before each list item's
   text, and an entry's first bullet sits within 1.4 line heights of the line above
   it. Parsers find bullets by a leading "•" and start a new entry at a larger gap,
