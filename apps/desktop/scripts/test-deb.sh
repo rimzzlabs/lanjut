@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Tests the package for Debian and Ubuntu: installs it with apt, starts the app
-# on a virtual screen, upgrades it, installs the older Lanjut beside it, and
-# removes it. It changes the system, so run it as root in a new container only.
+# on a virtual screen, upgrades it, and removes it. With the .deb of the older
+# Lanjut, it installs that one first, and then puts ours over it in the way of
+# the updater of the older app, which calls dpkg and not apt. It changes the system, so run it as root in a new container only.
 #
 #   docker run --rm -v "$PWD/apps/desktop:/desktop:ro" -v <folder>:/out ubuntu:24.04 \
 #     /desktop/scripts/test-deb.sh <deb> <data of the example "invented"> [deb of the older Lanjut]
@@ -12,7 +13,7 @@ set -euo pipefail
 deb=$1
 data=$2
 old=${3:-}
-name=lanjut-desktop
+name=lanjut
 here=$(dirname "$0")
 export DEBIAN_FRONTEND=noninteractive
 failed=0
@@ -38,7 +39,7 @@ renumber() {
   sed -i 's/^Version: .*/Version: 99.0.0/' /tmp/newer/DEBIAN/control
   dpkg-deb --root-owner-group -b /tmp/newer /tmp/newer.deb >/dev/null
 }
-# What the two apps keep for a person. Only the owner may change it.
+# What the two versions keep for a person. Only the owner may change it.
 work_of() { cat /home/person/.local/share/{Lanjut,com.rimzzlabs.lanjut}/work; }
 
 apt-get update >/out/apt.log 2>&1
@@ -51,7 +52,17 @@ chown -R person /home/person
 before=$(work_of)
 
 cp "$deb" /tmp/package.deb
-check "apt installs the package" install /tmp/package.deb
+if [ -n "$old" ]; then
+  cp "$old" /tmp/old.deb
+  check "apt installs the older app" install /tmp/old.deb
+  files_of $name | sort >/tmp/old-files
+  check "dpkg alone puts the package over the older app" quiet dpkg -i /tmp/package.deb
+  check "no file of the older app stays" none "$(comm -23 /tmp/old-files <(files_of $name | sort) |
+    while read -r file; do [ ! -e "$file" ] || echo "$file"; done)"
+else
+  check "apt installs the package" install /tmp/package.deb
+fi
+check "the system has the package" installed $name
 check "each library is there" none "$(ldd /usr/bin/$name | grep 'not found' || true)"
 check "the files belong to root, and no other person can write them" none \
   "$(files_of $name | xargs -d '\n' stat -c '%U:%G %a %n' | grep -vE '^root:root (644|755) ' || true)"
@@ -70,19 +81,6 @@ done
 renumber
 check "apt upgrades the package" install /tmp/newer.deb
 check "the new version is there" test "$(dpkg-query -W -f '${Version}' $name)" = 99.0.0
-
-if [ -n "$old" ]; then
-  # Two packages with one file in both do not install. The older app needs a
-  # web view, which says nothing about that, so its libraries stay out.
-  check "the older app installs after ours" quiet dpkg -i --force-depends "$old"
-  check "no file is in both" none "$(comm -12 <(files_of $name | sort) <(files_of lanjut | sort))"
-  dpkg -r $name >>/out/apt.log 2>&1
-  check "the older app stays without ours" test -x /usr/bin/lanjut
-  check "ours installs after the older app" quiet dpkg -i --force-depends /tmp/package.deb
-  check "both are installed" eval "installed lanjut && test -x /usr/bin/lanjut && test -x /usr/bin/$name"
-  dpkg -r lanjut >>/out/apt.log 2>&1
-  check "ours stays without the older app" test -x /usr/bin/$name
-fi
 
 apt-get remove -y $name >>/out/apt.log 2>&1
 check "the package is gone" eval "! installed $name"

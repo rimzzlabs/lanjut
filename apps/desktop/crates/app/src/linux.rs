@@ -23,9 +23,10 @@ pub use frame::{around, edges, has_button, keep_page, least, moves, place_of, pu
 pub use layer::{Placed, application, last_word};
 pub use monitors::Server;
 
-/// The name of our desktop entry, without `.desktop`. The desktop finds the name
-/// and the icon of a window by it. The older Lanjut app has `Lanjut.desktop`.
-pub const APP_ID: &str = "lanjut-desktop";
+/// The `StartupWMClass` of our desktop entry. The desktop finds the name
+/// and the icon of a window by it. The entry itself is `Lanjut.desktop`, as in the
+/// versions before this app, so an icon in the dock stays.
+pub const APP_ID: &str = "lanjut";
 
 /// The fonts of the code and of Chinese signs, in the files of the templates.
 /// No Linux has the ones of Windows, and not each has a Chinese one.
@@ -155,7 +156,7 @@ mod tests {
 
     #[test]
     fn the_window_belongs_to_its_desktop_entry() {
-        let entry = include_str!("../../../linux/lanjut-desktop.desktop");
+        let entry = include_str!("../../../linux/Lanjut.desktop");
         let has = |line: String| entry.lines().any(|other| other == line);
         assert!(has(format!("StartupWMClass={APP_ID}")));
         assert!(has(format!("Icon={APP_ID}")));

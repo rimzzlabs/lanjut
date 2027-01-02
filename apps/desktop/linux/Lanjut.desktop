@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Lanjut Desktop
+Name=Lanjut
 GenericName=Résumé Builder
 Comment=Write a résumé that hiring software can read
-Exec=lanjut-desktop
-Icon=lanjut-desktop
+Exec=lanjut
+Icon=lanjut
 Terminal=false
 Categories=Office;
 Keywords=resume;cv;curriculum;job;ATS;cover letter;
 StartupNotify=true
-StartupWMClass=lanjut-desktop
+StartupWMClass=lanjut

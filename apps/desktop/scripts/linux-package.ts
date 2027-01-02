@@ -40,13 +40,30 @@ const DOC = `usr/share/doc`;
 const PROFILE = "ship";
 const TRIPLE = "x86_64-unknown-linux-gnu";
 const IMAGE = "lanjut-linux-build";
-/** The older Lanjut app has the package, the program, and the icon `lanjut`. */
-const NAME = "lanjut-desktop";
+/**
+ * The package, the program, and the icon. The app before this one (up to 1.8)
+ * has the same names, and the same desktop entry, so this package replaces it.
+ */
+const NAME = "lanjut";
+const ENTRY = "Lanjut.desktop";
+const CRATE = "lanjut-desktop";
 const PROGRAM = `usr/bin/${NAME}`;
 const MAINTAINER = "Rizki Citra <rimzzlabs@proton.me>";
 /** The glibc of Ubuntu 22.04. */
 const GLIBC = [2, 35] as const;
 const ICONS = [16, 24, 32, 48, 64, 128, 256, 512];
+
+/**
+ * Libraries that come with the package. The older app updates with `dpkg -i`,
+ * which installs no missing library, and a new Ubuntu 26.04 has none for the
+ * keyboard of X11. The three must be of one version, because they share memory.
+ */
+const OWN_LIBRARIES = `usr/lib/${NAME}`;
+const CARRIED = [
+  ["libxkbcommon.so.0", "libxkbcommon0"],
+  ["libxkbcommon-x11.so.0", "libxkbcommon-x11-0"],
+  ["libxcb-xkb.so.1", "libxcb-xkb1"],
+] as const;
 
 /** What the program opens when it runs, so dpkg-shlibdeps does not see it. */
 const OPENS = [
@@ -57,6 +74,8 @@ const OPENS = [
 ];
 /** GPUI ends with a panic on a system with no font. */
 const FONT = "fonts-dejavu-core | fonts-noto-core | fonts-liberation";
+/** The names of the keys, for the keyboard library that we carry. */
+const KEYS = "xkb-data";
 const RECOMMENDS = [
   // The driver of a graphics card. Without one, the processor draws.
   "mesa-vulkan-drivers | vulkan-icd",
@@ -134,8 +153,13 @@ function prepare(): void {
 }
 
 function build(): void {
+  // The old kind of path also counts for what a library of ours needs.
+  const path = `-Wl,--disable-new-dtags,-rpath,$ORIGIN/../lib/${NAME}`;
   inside(
-    ["cargo", "build", "--profile", PROFILE, "--locked", "-p", NAME],
+    [
+      ...["cargo", "rustc", "--profile", PROFILE, "--locked", "-p", CRATE],
+      ...["--bin", "lanjut", "--", "-C", `link-arg=${path}`],
+    ],
     "/source/apps/desktop",
     true,
   );
@@ -169,8 +193,29 @@ function put(path: string, content: string | Uint8Array): void {
   writeFileSync(file, content);
 }
 
+/** Puts the libraries of Ubuntu 22.04 in, and gives their licenses. */
+function carry(): ReadonlyArray<readonly [string, string]> {
+  mkdirSync(join(TREE, OWN_LIBRARIES), { recursive: true });
+  return CARRIED.map(([file, name]) => {
+    const from = `/usr/lib/x86_64-linux-gnu/${file}`;
+    inside(["cp", "--dereference", from, `/work/tree/${OWN_LIBRARIES}/`]);
+    return [file, inside(["cat", `/usr/share/doc/${name}/copyright`])];
+  });
+}
+
+/** Each library is there, and ours are the ones that the program takes. */
+function checkLibraries(): void {
+  const found = inside(["ldd", `/work/tree/${PROGRAM}`]);
+  for (const [file] of CARRIED) {
+    const line = found.split("\n").find((one) => one.includes(`${file} =>`));
+    if (!line?.includes(`/lib/${NAME}/${file}`)) {
+      throw new Error(`The program does not take our ${file}:\n${found}`);
+    }
+  }
+}
+
 /** The license of Lanjut, of its fonts, and of all that it carries. */
-function writeLicenses(): void {
+function writeLicenses(carried: ReturnType<typeof carry>): void {
   const file = join(WORK, "THIRD-PARTY-LICENSES.txt");
   execFileSync("bun", ["apps/desktop/scripts/licenses.ts", file, TRIPLE], {
     stdio: "inherit",
@@ -182,10 +227,11 @@ function writeLicenses(): void {
   const part = (name: string, text: string) =>
     `${line}\n${name}\n${line}\n\n${text.trim()}\n`;
   const text = [
-    `Lanjut Desktop\nCopyright: 2026-2027 Rizki Citra\nLicense: AGPL-3.0-only\nSource: https://github.com/rimzzlabs/lanjut\n`,
+    `Lanjut\nCopyright: 2026-2027 Rizki Citra\nLicense: AGPL-3.0-only\nSource: https://github.com/rimzzlabs/lanjut\n`,
     others,
     part("LICENSE.txt", read(join(ROOT, "LICENSE"))),
     part("OFL.txt", read(join(PUBLIC, "fonts/OFL.txt"))),
+    ...carried.map(([name, license]) => part(name, license)),
   ];
   put(`${DOC}/${NAME}/copyright`, text.join("\n"));
 }
@@ -195,9 +241,11 @@ function stage(): void {
   rmSync(TREE, { recursive: true, force: true });
   put(PROGRAM, readFileSync(join(WORK, "target", PROFILE, "lanjut")));
   checkProgram();
+  const carried = carry();
+  checkLibraries();
   for (const [name, folder] of [
-    [`${NAME}.desktop`, "applications"],
-    ["org.lanjut.LanjutDesktop.metainfo.xml", "metainfo"],
+    [ENTRY, "applications"],
+    ["org.lanjut.Lanjut.metainfo.xml", "metainfo"],
   ] as const) {
     put(`usr/share/${folder}/${name}`, readFileSync(join(PARTS, name)));
     const path = `/work/tree/usr/share/${folder}/${name}`;
@@ -215,7 +263,7 @@ function stage(): void {
       ...["--output", `/work/tree/${icon}`, `/work/tree/${logo}`],
     ]);
   }
-  writeLicenses();
+  writeLicenses(carried);
 }
 
 function filesOf(folder: string): ReadonlyArray<string> {
@@ -242,10 +290,14 @@ function linked(): ReadonlyArray<string> {
     join(WORK, "debian/control"),
     `Source: ${NAME}\n\nPackage: ${NAME}\nArchitecture: amd64\n`,
   );
-  const found = inside(["dpkg-shlibdeps", "-O", `tree/${PROGRAM}`]);
+  const found = inside([
+    ...["dpkg-shlibdeps", "-O", `tree/${PROGRAM}`],
+    ...CARRIED.map(([file]) => `tree/${OWN_LIBRARIES}/${file}`),
+  ]);
   const list = /^shlibs:Depends=(.+)$/m.exec(found)?.[1];
   if (!list) throw new Error("dpkg-shlibdeps found no library.");
-  return list.split(", ");
+  const own = CARRIED.map(([, name]) => name as string);
+  return list.split(", ").filter((one) => !own.includes(one.split(" ")[0]));
 }
 
 function deb(): string {
@@ -258,6 +310,7 @@ function deb(): string {
   const depends = [
     ...linked(),
     ...OPENS.filter((one) => !names.includes(one)),
+    KEYS,
     FONT,
   ];
   const control = `Package: ${NAME}

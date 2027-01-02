@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>org.lanjut.LanjutDesktop</id>
+  <id>org.lanjut.Lanjut</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-only</project_license>
-  <name>Lanjut Desktop</name>
+  <name>Lanjut</name>
   <summary>Write a résumé that hiring software can read</summary>
   <description>
     <p>
@@ -17,8 +17,8 @@
       <li>Import of a PDF, and a backup that the web app reads too</li>
     </ul>
   </description>
-  <launchable type="desktop-id">lanjut-desktop.desktop</launchable>
-  <icon type="stock">lanjut-desktop</icon>
+  <launchable type="desktop-id">Lanjut.desktop</launchable>
+  <icon type="stock">lanjut</icon>
   <categories>
     <category>Office</category>
   </categories>
@@ -28,7 +28,7 @@
   <url type="homepage">https://lanjut.org</url>
   <url type="bugtracker">https://github.com/rimzzlabs/lanjut/issues</url>
   <provides>
-    <binary>lanjut-desktop</binary>
+    <binary>lanjut</binary>
   </provides>
   <content_rating type="oars-1.1" />
 </component>
