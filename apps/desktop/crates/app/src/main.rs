@@ -203,7 +203,7 @@ fn run() {
         last_save::watch(cx);
         rescue::install();
         feedback::outside::connect(cx);
-        #[cfg(not(target_os = "linux"))]
+        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
         old_lanjut::tell_at_start(cx);
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {

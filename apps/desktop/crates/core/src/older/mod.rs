@@ -5,11 +5,11 @@
 //! - `webkit` reads one value of WebKit, for Linux and macOS.
 //! - `steps` brings a document to the schema of this app.
 //! - `bring` merges the records into the store.
-//! - `files` finds and copies the files on Linux. Another system needs only its
-//!   own source of `Record`s.
+//! - `files` finds and copies the files on Linux and macOS. Another system needs
+//!   only its own source of `Record`s.
 
 mod bring;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub mod files;
 pub mod steps;
 pub mod webkit;

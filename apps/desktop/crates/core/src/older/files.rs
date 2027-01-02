@@ -1,9 +1,9 @@
-//! The files of the older Lanjut on Linux, where WebKitGTK wrote them. Each
-//! database is copied first, and only the copy is opened, so the older app
+//! The files of the older Lanjut on Linux and macOS, where WebKit wrote them.
+//! Each database is copied first, and only the copy is opened, so the older app
 //! finds its own files as it left them.
 //!
-//! macOS has the same databases in another folder. What a Mac has to show
-//! before this can run there is in `apps/desktop/MACOS.md`.
+//! The databases are the same on both. The folders differ, and so does the way
+//! to see that the older app is open.
 
 use std::collections::HashSet;
 use std::fs::{self, Metadata};
@@ -14,6 +14,8 @@ use std::time::{Duration, SystemTime};
 
 use rusqlite::types::ValueRef;
 use rusqlite::{Connection, OpenFlags, Row};
+#[cfg(target_os = "macos")]
+use rustix::process::{Flock, FlockType, fcntl_getlk};
 
 use super::{Found, Preferences, Record, webkit};
 
@@ -22,7 +24,8 @@ const DATABASE: &str = "lanjut";
 /// WebKit changed its folders twice, and this name stayed.
 const DOCUMENTS: &str = "IndexedDB.sqlite3";
 /// SQLite keeps the newest changes beside the database until it closes it. An
-/// app that runs, or that crashed, can have all of its data there.
+/// app that runs, or that crashed, can have all of its data there. On macOS some
+/// of it stays there after a proper end too.
 const PARTS: [&str; 3] = ["", "-wal", "-journal"];
 /// More folders than WebKit ever puts into each other.
 const DEEPEST: usize = 8;
@@ -146,6 +149,7 @@ fn is_preferences(name: &str) -> bool {
 
 /// Whether a program has one of the databases open. SQLite keeps a lock on a
 /// database for as long as it is open, and Linux lists the locks.
+#[cfg(target_os = "linux")]
 fn is_open(databases: &[PathBuf]) -> bool {
     let files: HashSet<_> = databases
         .iter()
@@ -161,6 +165,18 @@ fn is_open(databases: &[PathBuf]) -> bool {
         })
         .filter_map(|file| file.rsplit(':').next())
         .any(|file| files.contains(file))
+}
+
+/// Whether a program has one of the databases open. SQLite keeps a lock on a
+/// database for as long as it is open, and macOS names the lock that stops ours.
+/// This asks only, and locks nothing.
+#[cfg(target_os = "macos")]
+fn is_open(databases: &[PathBuf]) -> bool {
+    let ours = Flock::from(FlockType::WriteLock);
+    databases
+        .iter()
+        .filter_map(|path| fs::File::open(path).ok())
+        .any(|file| fcntl_getlk(&file, &ours).is_ok_and(|held| held.is_some()))
 }
 
 /// The updater of the older app starts the new one before it ends, so a lock

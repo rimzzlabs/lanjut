@@ -2,7 +2,8 @@
 //! `fixtures/older` are what the real 0.26.2 and 1.8.2 wrote with invented
 //! résumés, and `dump.json` is what their own web view read from them.
 //! `running` is from a moment in which the app still ran, and `closed` from
-//! after it ended.
+//! after it ended. The `mac-` ones are from macOS, and the others from Linux.
+//! Both systems read both.
 
 mod common;
 
@@ -52,11 +53,12 @@ fn a_document_of_another_time_is_refused() {
     assert!(matches!(climb(json!([])), Err(Problem::Unreadable(_))));
 }
 
-#[cfg(target_os = "linux")]
-mod on_linux {
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+mod with_files {
     use std::fs;
     use std::io::{Read as _, Write as _};
     use std::path::{Path, PathBuf};
+    use std::time::{Duration, SystemTime};
 
     use lanjut_core::model::{Resume, sample};
     use lanjut_core::older::{self, Found, files};
@@ -64,7 +66,7 @@ mod on_linux {
 
     use super::*;
 
-    const VERSIONS: [&str; 2] = ["0.26.2", "1.8.2"];
+    const VERSIONS: [&str; 4] = ["0.26.2", "1.8.2", "mac-0.26.2", "mac-1.8.2"];
     const STATES: [&str; 2] = ["running", "closed"];
 
     struct Place(PathBuf);
@@ -122,6 +124,68 @@ mod on_linux {
         }
         all.sort();
         all
+    }
+
+    /// Every folder and file with its time, and the bytes of the files.
+    fn state_of(folder: &Path) -> Vec<(PathBuf, SystemTime, Option<Vec<u8>>)> {
+        let time = |path: &Path| fs::metadata(path).unwrap().modified().unwrap();
+        let mut all = vec![(folder.to_owned(), time(folder), None)];
+        for file in fs::read_dir(folder).unwrap().flatten() {
+            let path = file.path();
+            if path.is_dir() {
+                all.extend(state_of(&path));
+            } else {
+                all.push((path.clone(), time(&path), Some(fs::read(path).unwrap())));
+            }
+        }
+        all.sort();
+        all
+    }
+
+    /// Gives each file and folder a time long ago, so a write shows.
+    fn make_old(folder: &Path) {
+        let then = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
+        for (path, ..) in state_of(folder) {
+            fs::File::open(path).unwrap().set_modified(then).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_whole_move_changes_no_byte_and_no_time_of_the_older_app() {
+        for version in VERSIONS {
+            for state in STATES {
+                let place = Place::new();
+                let (folder, store) = (place.older(version).join(state), place.store());
+                make_old(&folder);
+                let before = state_of(&folder);
+                assert!(!files::preferences(&folder, store.root()).is_empty());
+                assert_eq!(store.bring_older(&place.read(&folder)).unwrap().resumes, 4);
+                assert!(before == state_of(&folder), "{version} {state} changed");
+                // And no copy of it stays in the library.
+                let left = fs::read_dir(store.root()).unwrap().flatten();
+                let mut left = left.map(|file| file.file_name().to_string_lossy().into_owned());
+                assert!(!left.any(|name| name.starts_with("older-copy")));
+            }
+        }
+    }
+
+    #[test]
+    fn a_large_photo_comes_over_whole() {
+        for version in ["mac-0.26.2", "mac-1.8.2"] {
+            let place = Place::new();
+            let folder = place.older(version);
+            let (dump, store) = (dump(&folder), place.store());
+            store
+                .bring_older(&place.read(&folder.join("closed")))
+                .unwrap();
+            let all = dump["resumes"].as_array().unwrap();
+            let before = all.iter().find(|one| one[0] == "big-photo").unwrap();
+            let before = before[1]["header"]["photo"].as_str().unwrap();
+            // SQLite spreads it over many pages.
+            assert!(before.len() > 80_000);
+            let after = resume(&store, "big-photo").header.photo;
+            assert!(after.as_deref() == Some(before), "{version}");
+        }
     }
 
     fn database(folder: &Path) -> PathBuf {
@@ -332,8 +396,16 @@ mod on_linux {
 
     #[test]
     fn a_damaged_database_gives_the_documents_that_it_still_has() {
+        for version in ["1.8.2", "mac-1.8.2"] {
+            damage(version);
+        }
+    }
+
+    fn damage(version: &str) {
         let place = Place::new();
-        let folder = place.older("1.8.2").join("closed");
+        let folder = place.older(version).join("closed");
+        // The newest pages beside the database would hide the damage.
+        fs::remove_file(files_beside(&database(&folder))).ok();
         let whole = place.read(&folder).records.len();
         let path = database(&folder);
         let bytes = fs::read(&path).unwrap();
@@ -363,21 +435,31 @@ mod on_linux {
         }
     }
 
+    fn files_beside(database: &Path) -> PathBuf {
+        database.with_file_name("IndexedDB.sqlite3-wal")
+    }
+
     #[test]
     fn a_database_that_another_program_holds_is_open() {
-        let place = Place::new();
-        let folder = place.older("1.8.2").join("running");
-        let preferences = all_files(&folder).into_iter().map(|(path, _)| path);
-        let preferences =
-            preferences.filter(|path| path.extension().is_some_and(|one| one == "localstorage"));
-        for path in preferences.chain([database(&folder)]) {
-            let held = hold(&path);
-            let found = place.read(&folder);
-            assert!(found.open, "{}", path.display());
-            assert!(!found.records.is_empty());
-            drop(held);
+        for version in ["1.8.2", "mac-1.8.2"] {
+            let place = Place::new();
+            let folder = place.older(version).join("running");
+            let preferences = all_files(&folder).into_iter().map(|(path, _)| path);
+            let preferences = preferences.filter(|path| {
+                path.ends_with("localstorage.sqlite3")
+                    || path.extension().is_some_and(|one| one == "localstorage")
+            });
+            let databases: Vec<_> = preferences.chain([database(&folder)]).collect();
+            assert_eq!(databases.len(), 2, "{version}");
+            for path in databases {
+                let held = hold(&path);
+                let found = place.read(&folder);
+                assert!(found.open, "{}", path.display());
+                assert!(!found.records.is_empty());
+                drop(held);
+            }
+            assert!(!place.read(&folder).open, "{version}");
         }
-        assert!(!place.read(&folder).open);
     }
 
     /// Another process with the database open, as the older app is.

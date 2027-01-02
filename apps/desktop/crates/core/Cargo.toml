@@ -38,9 +38,13 @@ uuid = { version = "1", features = ["v4"] }
 zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
 
 # It reads the documents of the older Lanjut, which are in SQLite files where the
-# web view was WebKit. macOS needs it as soon as it has a source for them.
-[target.'cfg(target_os = "linux")'.dependencies]
+# web view was WebKit.
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
 rusqlite.workspace = true
+
+# It tells who holds a lock. Linux lists the locks in a file.
+[target.'cfg(target_os = "macos")'.dependencies]
+rustix.workspace = true
 
 [dev-dependencies]
 lopdf = "0.48"

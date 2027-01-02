@@ -1,9 +1,9 @@
 //! A person who used the older Lanjut (up to 1.8) finds their documents here.
-//! They were in the storage of a web view. On Linux the first start reads them
-//! from there (`lanjut_core::older`), and the person does nothing.
+//! They were in the storage of a web view. On Linux and macOS the first start
+//! reads them from there (`lanjut_core::older`), and the person does nothing.
 //!
-//! The note is the last way out. It shows when that failed, and on Windows and
-//! macOS, where nothing reads the files yet.
+//! The note is the last way out. It shows when that failed, and on Windows,
+//! where nothing reads the files yet.
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -14,10 +14,10 @@ use gpui::{
     StatefulInteractiveElement as _, Styled as _, Window, div, px,
 };
 use gpui_component::{ActiveTheme as _, Disableable as _, h_flex, v_flex};
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use lanjut_core::older;
 use lanjut_core::older::Brought;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 use lanjut_core::store::SaveError;
 use lanjut_core::store::Store;
 
@@ -28,7 +28,7 @@ use crate::notice::Notice;
 use crate::toast;
 use crate::ui::{self, Look};
 
-#[cfg(any(target_os = "linux", test))]
+#[cfg(any(target_os = "linux", target_os = "macos", test))]
 mod preferences;
 
 /// The identifier of the older app, which names its folder.
@@ -49,7 +49,8 @@ impl Global for IsThere {}
 /// one of the person who runs it.
 static FOLDER: OnceLock<PathBuf> = OnceLock::new();
 
-/// Where the older app keeps its data on this system.
+/// Where the older app keeps its data on this system. WebKit names the folder
+/// by the identifier of the app on macOS.
 #[cfg(target_os = "linux")]
 fn usual_folder() -> Option<PathBuf> {
     crate::linux::data_dir(NAME)
@@ -76,7 +77,7 @@ pub fn look() {
 }
 
 /// No source reads the files on this system yet, so the note shows at once.
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 pub fn tell_at_start(cx: &mut App) {
     if let Some(folder) = FOLDER.get() {
         look_at(folder, cx);
@@ -97,7 +98,7 @@ pub enum Move {
 /// Takes the preferences that both apps have. A choice that the person made in
 /// this app stays. It runs before the first paint, which shows them.
 pub fn bring_preferences(store: &Store) {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     if let Some(folder) = FOLDER.get()
         && older::is_first(store)
     {
@@ -110,22 +111,22 @@ pub fn bring_preferences(store: &Store) {
             }
         }
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     let _ = store;
 }
 
 /// Brings the documents, away from the window.
 pub fn bring(store: &Store) -> Move {
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     if let Some(folder) = FOLDER.get() {
         return bring_from(folder, store);
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     let _ = store;
     Move::None
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn bring_from(folder: &Path, store: &Store) -> Move {
     if older::is_done(store) {
         return Move::None;
@@ -271,6 +272,16 @@ mod tests {
     fn the_older_app_keeps_its_data_beside_ours() {
         let ours = crate::linux::usual_data_dir().unwrap();
         assert_eq!(usual_folder(), Some(ours.with_file_name(NAME)));
+    }
+
+    /// One home holds both, so a test with a home of its own reaches neither of
+    /// the real ones.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn the_older_app_keeps_its_data_in_the_same_home() {
+        let ours = crate::mac::usual_data_dir().unwrap();
+        let library = ours.ancestors().nth(2).unwrap();
+        assert_eq!(usual_folder(), Some(library.join("WebKit").join(NAME)));
     }
 
     #[gpui::test]

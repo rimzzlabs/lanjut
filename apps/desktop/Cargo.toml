@@ -24,6 +24,7 @@ lanjut-core = { path = "crates/core" }
 nanoid = "0.5"
 raw-window-handle = "0.6"
 rusqlite = { version = "0.44", default-features = false, features = ["bundled"] }
+rustix = { version = "1.1", default-features = false, features = ["process", "std"] }
 rustybuzz = "0.20"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
