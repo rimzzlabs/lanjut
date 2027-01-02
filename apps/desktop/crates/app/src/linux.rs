@@ -70,14 +70,20 @@ fn see_pixels(window: &Window) {
 }
 
 pub fn usual_data_dir() -> Option<PathBuf> {
-    data_dir(std::env::var_os("XDG_DATA_HOME"), std::env::var_os("HOME"))
+    data_dir("Lanjut")
+}
+
+/// The folder of an app beside the data of the other apps. The older Lanjut goes
+/// by the same rule.
+pub fn data_dir(name: &str) -> Option<PathBuf> {
+    let (data, home) = (std::env::var_os("XDG_DATA_HOME"), std::env::var_os("HOME"));
+    Some(data_home(data, home)?.join(name))
 }
 
 /// The XDG rule: a path that is not absolute does not count.
-fn data_dir(data: Option<OsString>, home: Option<OsString>) -> Option<PathBuf> {
+fn data_home(data: Option<OsString>, home: Option<OsString>) -> Option<PathBuf> {
     let given = data.map(PathBuf::from).filter(|path| path.is_absolute());
-    let usual = || Some(PathBuf::from(home?).join(".local/share"));
-    Some(given.or_else(usual)?.join("Lanjut"))
+    given.or_else(|| Some(PathBuf::from(home?).join(".local/share")))
 }
 
 /// Hears of a closed window. On Wayland, GPUI panics if a frame sets this, and
@@ -133,7 +139,7 @@ mod tests {
     use super::*;
 
     fn folder(data: Option<&str>, home: Option<&str>) -> Option<PathBuf> {
-        data_dir(data.map(OsString::from), home.map(OsString::from))
+        Some(data_home(data.map(OsString::from), home.map(OsString::from))?.join("Lanjut"))
     }
 
     #[test]

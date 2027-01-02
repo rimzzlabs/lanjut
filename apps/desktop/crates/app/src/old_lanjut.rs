@@ -27,6 +27,12 @@ struct IsThere;
 impl Global for IsThere {}
 
 /// Where the older app keeps its data on this system.
+#[cfg(target_os = "linux")]
+fn usual_folder() -> Option<PathBuf> {
+    crate::linux::data_dir(NAME)
+}
+
+#[cfg(not(target_os = "linux"))]
 fn usual_folder() -> Option<PathBuf> {
     let (base, rest) = if cfg!(target_os = "macos") {
         ("HOME", "Library/WebKit")
@@ -118,11 +124,21 @@ impl LibraryView {
     }
 }
 
-#[cfg(all(test, any(feature = "screenshots", target_os = "macos")))]
+#[cfg(all(
+    test,
+    any(feature = "screenshots", target_os = "macos", target_os = "linux")
+))]
 mod tests {
     use gpui::TestAppContext;
 
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn the_older_app_keeps_its_data_beside_ours() {
+        let ours = crate::linux::usual_data_dir().unwrap();
+        assert_eq!(usual_folder(), Some(ours.with_file_name(NAME)));
+    }
 
     #[gpui::test]
     fn the_note_needs_the_folder_of_the_older_app(cx: &mut TestAppContext) {
