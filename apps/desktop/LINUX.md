@@ -112,10 +112,12 @@ The code is in `crates/core/src/older/`:
 
 | File        | What it does                                                                          | For             |
 | ----------- | ------------------------------------------------------------------------------------- | --------------- |
-| `files.rs`  | Finds the databases, copies them, and reads the records with SQLite (`rusqlite`)      | Linux           |
+| `files.rs`  | Finds the databases, copies them, and reads the records with SQLite (`rusqlite`)      | Linux and macOS |
 | `webkit.rs` | Reads one value in the form of WebKit                                                 | Linux and macOS |
 | `steps.rs`  | Brings a document from schema 23 to 28. The first desktop version wrote 23            | Each system     |
 | `bring.rs`  | Merges the records into the library, keeps the raw ones, and remembers what came over | Each system     |
+
+macOS does the same with another folder. [MACOS.md](MACOS.md) says what is different there.
 
 - **The older files never change.** The app copies each database with the `-wal` file beside it, because an
   app that runs or that crashed can have all its data there. If a file changes during the copy, the app
@@ -144,6 +146,7 @@ The code is in `crates/core/src/older/`:
 
 The fixtures in `crates/core/tests/fixtures/older` are what the real 0.26.2 and 1.8.2 wrote, with invented
 résumés. `dump.json` in each is what their own web view read.
+The files with `mac-` are from macOS, and the tests read all of them on both systems.
 
 ### The program for AI assistants
 

@@ -2,6 +2,30 @@
 
 This document lists the decisions about Lanjut that the code cannot explain by itself, for developers. Each entry says what was decided, why, and what was rejected. The newest entry is first.
 
+## 2027-01-02: The desktop app replaces the older Lanjut on macOS and brings its documents over
+
+**Decision.** The Mac app is `Lanjut.app`, as the versions up to 1.8. At the first start it reads the documents and the settings of the older app by itself, with the code that Linux has. `rusqlite` is now a dependency of `crates/core` on macOS too. `rustix` is a direct dependency there, to see that the older app is open.
+
+**Why.**
+
+- The reasons are those of the entry for Linux, below. A test with the real 0.26.2 and 1.8.2 on macOS 15.6 gave each record as their own web view reads it.
+- WebKit writes the same tables and the same values on both systems. Only the folders differ.
+- macOS did not ask the person when an app with another identifier read such a folder.
+- macOS has no `/proc/locks`. `fcntl` with `F_GETLK` names the lock that SQLite holds, and it does not change the file.
+
+**What follows.**
+
+- On macOS, a part of the data stays in the `-wal` file also after the older app ends in the right way. A copy of the database alone would lose the last edits.
+- The program for macOS grows by SQLite, as on Linux.
+- On macOS, the note with the steps for a backup now shows only when the files are damaged. On Windows it still shows at the first start.
+- `Lanjut Desktop.app` from an earlier test build stays in Applications. The person deletes it.
+
+**Rejected.**
+
+- A look at the list of running programs for the older app: a second copy of this app has the same name, and the web view writes in a process of its own.
+- A list of the open files of all programs: the lock already says it.
+- The folder `~/Library/WebKit/lanjut` too: only a build without its `.app` wrote there, and no release did.
+
 ## 2027-01-02: The desktop app replaces the older Lanjut on Linux and brings its documents over
 
 This replaces two decisions below: the one about the note on Linux, and the name in the one about the package.
@@ -20,7 +44,7 @@ This replaces two decisions below: the one about the note on Linux, and the name
 
 - The version must be higher than the last one of the older app. `Cargo.toml` says 2.0.0 for now.
 - The program grows by about 2 MB. The Windows program does not get SQLite.
-- The note with the steps for a backup is the last way out on Linux, when the files are damaged. Windows and macOS still show it, because nothing reads their files yet.
+- The note with the steps for a backup is the last way out on Linux, when the files are damaged. Windows still shows it, because nothing reads its files yet. For macOS, see the entry above.
 - `lanjut-mcp`, the program for AI assistants, goes away with the update.
 - The updater of the older app calls `dpkg -i`, which installs no missing library. So the package carries `libxkbcommon`, `libxkbcommon-x11`, and `libxcb-xkb` of Ubuntu 22.04: a new Ubuntu 26.04 desktop has no `libxkbcommon-x11-0`, and the program could not start there. The program takes our three always, because parts of two versions cannot work together. They get no update from the system.
 - The app knows the forms of WebKit up to version 17. The older app is the last one that writes them, but a newer web view under it can still change them.

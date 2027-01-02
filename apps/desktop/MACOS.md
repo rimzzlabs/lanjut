@@ -23,33 +23,73 @@ Run this from the root of the repository on a Mac with Apple silicon. It needs t
 bun apps/desktop/scripts/mac-package.ts
 ```
 
-It makes `apps/desktop/target/package/Lanjut-Desktop-<version>-arm64.dmg`, with Lanjut Desktop.app and a link to Applications.
+It makes `apps/desktop/target/package/Lanjut-<version>-arm64.dmg`, with Lanjut.app and a link to Applications.
 The app comes from the `ship` profile, which makes it smaller and takes far longer to build. `--no-build` takes the build that is there.
 
 - The image has the format ULMO (lzma). Lanjut needs macOS 11 or newer: GPUI compiles its shaders when the app starts, and older versions refuse them.
 - `macos/Info.plist` holds the name and the identifier, `org.lanjut.desktop`. The version comes from `Cargo.toml`, and the icon from `favicon.svg` of the web app.
-- The older Lanjut app (`com.rimzzlabs.lanjut`) is `Lanjut.app`, with its own data folder. The new app is `Lanjut Desktop.app`, so both can stay in Applications. Finder shows the file name. The menu bar, the Dock, and the window say Lanjut.
+- The file is `Lanjut.app`, as for the older Lanjut (up to 1.8). A person who drags it to Applications replaces the older app. Finder asks first.
 - The signature is ad hoc, so macOS refuses the first start of a downloaded copy. The person can allow it in System Settings, Privacy & Security, with "Open Anyway".
 - A release without this question needs a membership of the Apple Developer Program, a "Developer ID Application" certificate, a signature with a time stamp, and a notarization of the image with `xcrun notarytool` and `xcrun stapler`.
 
-## The name, and the move from the older Lanjut
+## The move from the older Lanjut
 
-On Linux, this app has the name of the older Lanjut, replaces it, and brings its documents over at the first start
-(`LINUX.md`, "The move from the older Lanjut"). On macOS nothing of this is done. To do it:
+At the first start, this app brings the documents and the settings of the older Lanjut (up to 1.8) over by
+itself. The code and its rules are the same as on Linux: [LINUX.md](LINUX.md), "The move from the older Lanjut".
+Only two things are different, the folder (`usual_folder` in `old_lanjut.rs`) and the sign that the older app is
+open (`is_open` in `files.rs`).
 
-- The older app is `Lanjut.app` with the identifier `com.rimzzlabs.lanjut`. An update replaces it only with the
-  same file name. Its updater takes a `.app.tar.gz` with a signature, from `latest.json` of the newest release.
-- This app has the identifier `org.lanjut.desktop`. Decide if it takes the older one. With another identifier,
-  macOS sees another app: the place in the Dock and the permissions start anew.
-- The values have the form of WebKit, as on Linux, so `webkit.rs`, `steps.rs`, and `bring.rs` can stay as they are.
-  `files.rs` is for Linux only now, and `rusqlite` too (`crates/core/Cargo.toml`).
+We looked at the real 0.26.2 and 1.8.2 on macOS 15.6 with invented résumés. Each ran as a copy with an
+identifier of its own and a home folder of its own.
 
-Look at these on a Mac first, with invented résumés in the real 0.26.2 and 1.8.2:
+| Question                      | What we saw                                                                                                                                        |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Where are the documents?      | `~/Library/WebKit/<identifier>/WebsiteData/Default/<hash>/<hash>/IndexedDB/<hash>/IndexedDB.sqlite3`                                               |
+| Where are the settings?       | `LocalStorage/localstorage.sqlite3`, beside that `IndexedDB` folder. Linux has a `.localstorage` file for each address                             |
+| Are the tables the same?      | Yes. The name of the database is plain text here, and UTF-16 on Linux. `is_ours` reads both                                                        |
+| Are the values the same?      | Yes. `webkit.rs`, `steps.rs`, and `bring.rs` have no change for macOS                                                                              |
+| Does macOS ask the person?    | No. An app with another identifier, which Launch Services started, read a folder of that kind in the real `~/Library/WebKit`                       |
+| Is the older app open?        | SQLite holds a lock for as long as the database is open. `fcntl` with `F_GETLK` names it, and locks nothing. The lock goes when the older app ends |
+| Is all the data in the files? | No. Much of it is in the `-wal` file beside the database, also after the person quits the older app. So the app always copies that file too        |
 
-1. Where is `IndexedDB.sqlite3`? We expect it under `~/Library/WebKit/com.rimzzlabs.lanjut/WebsiteData`. Nobody has looked.
-2. Are the names of the tables and the version of the values the same as on Linux? `webkit.rs` reads versions up to 17.
-3. Can this app read that folder without a question from macOS?
-4. How does it see that the older app is open? `/proc/locks` is only on Linux.
+- **The identifier in the path is a conclusion.** The copy with the identifier `org.lanjut.oldtest.v182` wrote
+  to a folder with that name. The older app has `com.rimzzlabs.lanjut`, so its folder is
+  `~/Library/WebKit/com.rimzzlabs.lanjut`. A folder with that name exists on a Mac with the older app.
+- An older macOS can have other folders between `WebsiteData` and the database. The app looks for the file name,
+  and not for the path. Nobody has tested an older macOS.
+- A folder `~/Library/WebKit/lanjut` comes from a build of the older app without its `.app`, which only
+  developers have. The app does not look there.
+- `HOME` gives both the folder of the older app and the library of this app. With `LANJUT_DATA_DIR`, the app is a
+  test, and it does not look at the older folder.
+
+The fixtures `mac-0.26.2.zip` and `mac-1.8.2.zip` in `crates/core/tests/fixtures/older` are what the two apps wrote.
+The tests read them on Linux too.
+
+### The update from the older app
+
+The older app looks for updates by itself (`tauri-plugin-updater` 2.11.0). This is what its source does on macOS:
+
+- It reads `latest.json` of the newest release on GitHub, and takes the entry for its kind of Mac.
+- It downloads the `.app.tar.gz` and checks its signature with the key in the older app.
+- It unpacks the archive without its first folder, moves the running app away, and puts the new one at the same
+  path. So the name in the archive does not count, and the app keeps the file name that it had.
+- It does not look at the identifier.
+
+**For a release:**
+
+1. `Cargo.toml` needs a version above the last one of the older app.
+2. Make `Lanjut_aarch64.app.tar.gz` from the `Lanjut.app` of the image, with `Lanjut.app` as its only top folder.
+   Set `COPYFILE_DISABLE=1` for `tar`. Without it, `tar` can add files that break the signature of the app.
+3. Sign the archive with the updater key of the older app. Without that key, no older app takes the update.
+4. Put `darwin-aarch64` and `darwin-aarch64-app` in `latest.json`, with the address and the text of the `.sig` file.
+5. Decide about Macs with Intel. The older app ran there too, and this package is for Apple silicon only. Without
+   an entry for `darwin-x86_64`, the older app stays there.
+
+The real updater was not tested with this package. It takes only files with that signature, and its address is
+fixed in the program.
+
+The older app had `lanjut-mcp` for AI assistants inside its `.app`, and the update removes it. LINUX.md says what
+that does ("The program for AI assistants").
 
 ## The window
 
