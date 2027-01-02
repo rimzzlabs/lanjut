@@ -3805,6 +3805,7 @@ dependencies = [
 name = "lanjut-desktop"
 version = "0.1.0"
 dependencies = [
+ "futures-channel",
  "gpui",
  "gpui-base",
  "gpui-component",

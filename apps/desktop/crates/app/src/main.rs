@@ -186,32 +186,36 @@ fn run() {
     let place = placement::Place::read(&settings);
     scale::load(&settings);
     language::load(&settings, || sys_locale::get_locales().collect());
-    gpui_platform::application()
-        .with_assets(icons::Assets)
-        .run(move |cx| {
-            init(cx);
-            #[cfg(target_os = "macos")]
-            menu_bar::install(cx);
+    #[cfg(not(target_os = "linux"))]
+    use gpui_platform::application;
+    #[cfg(target_os = "linux")]
+    use linux::application;
+    application().with_assets(icons::Assets).run(move |cx| {
+        init(cx);
+        #[cfg(target_os = "macos")]
+        menu_bar::install(cx);
+        #[cfg(target_os = "linux")]
+        linux::install(cx);
+        last_save::watch(cx);
+        rescue::install();
+        feedback::outside::connect(cx);
+        old_lanjut::look(cx);
+        cx.on_window_closed(|cx, _| {
+            if cx.windows().is_empty() {
+                cx.quit();
+            }
+        })
+        .detach();
+        cx.open_window(placement::options(place, cx), move |window, cx| {
             #[cfg(target_os = "linux")]
-            linux::install(cx);
-            last_save::watch(cx);
-            rescue::install();
-            feedback::outside::connect(cx);
-            old_lanjut::look(cx);
-            cx.on_window_closed(|cx, _| {
-                if cx.windows().is_empty() {
-                    cx.quit();
-                }
-            })
-            .detach();
-            cx.open_window(placement::options(place, cx), move |window, cx| {
-                scale::install(window);
-                let splash = cx.new(|cx| splash::Splash::new(folder, opened, window, cx));
-                splash::reveal(place, window, cx);
-                cx.new(|cx| Root::new(splash, window, cx).font(theme::window_font()))
-            })
-            .detach();
-        });
+            linux::open(window, cx);
+            scale::install(window);
+            let splash = cx.new(|cx| splash::Splash::new(folder, opened, window, cx));
+            splash::reveal(place, window, cx);
+            cx.new(|cx| Root::new(splash, window, cx).font(theme::window_font()))
+        })
+        .detach();
+    });
 }
 
 fn main() {

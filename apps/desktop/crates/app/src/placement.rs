@@ -58,12 +58,12 @@ impl Place {
             WindowBounds::Maximized(bounds) => (bounds, true),
             WindowBounds::Windowed(bounds) | WindowBounds::Fullscreen(bounds) => (bounds, false),
         };
+        // In the points of Windows, so it does not depend on the UI size.
+        let bounds = bounds.map(|side| side * crate::scale::factor());
         #[cfg(target_os = "linux")]
         let (bounds, shadow) = crate::linux::place_of(bounds, window);
         #[cfg(not(target_os = "linux"))]
         let shadow = false;
-        // In the points of Windows, so it does not depend on the UI size.
-        let bounds = bounds.map(|side| side * crate::scale::factor());
         Self {
             bounds,
             maximized,
@@ -132,11 +132,12 @@ pub fn options(saved: Option<Place>, cx: &App) -> WindowOptions {
         .map(|display| display.visible_bounds())
         .collect();
     let place = place(saved, &screens, crate::scale::of_first_screen());
+    #[cfg(not(target_os = "linux"))]
     let (bounds, least) = (place.bounds, LEAST);
     #[cfg(target_os = "linux")]
     let (bounds, least) = (
-        crate::linux::around(bounds, place.shadow),
-        crate::linux::least(least, cx),
+        crate::linux::around(place.bounds, place.shadow, cx),
+        crate::linux::least(cx),
     );
     let center = place.bounds.center();
     let display = displays

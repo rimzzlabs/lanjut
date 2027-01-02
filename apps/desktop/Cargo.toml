@@ -10,6 +10,7 @@ authors = ["Rizki Citra"]
 publish = false
 
 [workspace.dependencies]
+futures-channel = "=0.3.34"
 gpui = { version = "=0.3.0", default-features = false, features = ["windows-manifest"] }
 gpui_platform = "=0.3.0"
 gpui-base = "=1.2.0"
@@ -40,7 +41,7 @@ windows = { version = "0.62", features = [
     "Win32_UI_Shell",
     "Win32_UI_WindowsAndMessaging",
 ] }
-x11rb = "0.13.1"
+x11rb = { version = "0.13.1", features = ["randr"] }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

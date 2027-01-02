@@ -9,13 +9,19 @@ use std::rc::Rc;
 use gpui::{App, Hsla, Window};
 use gpui_component::Root;
 
+use crate::scale;
+
 mod clipboard;
 mod dialogs;
 mod frame;
+mod layer;
+mod monitors;
 
 pub use clipboard::{clipboard_html, clipboard_item, copy, own_copy};
 pub use dialogs::tell_if_refused;
-pub use frame::{around, edges, has_button, least, moves, place_of, pulls, runs};
+pub use frame::{around, edges, has_button, keep_page, least, moves, place_of, pulls, runs};
+pub use layer::{Placed, application, last_word};
+pub use monitors::Server;
 
 /// The name of our desktop entry, without `.desktop`. The desktop finds the name
 /// and the icon of a window by it. The older Lanjut app has `Lanjut.desktop`.
@@ -35,6 +41,7 @@ pub fn install(cx: &mut App) {
     for family in FAMILIES {
         crate::faces::load_family(family, cx);
     }
+    scale::see_first_screen(cx);
     cx.observe_new::<Root>(|_, window, cx| {
         if let Some(window) = window {
             see_pixels(window);
@@ -42,8 +49,12 @@ pub fn install(cx: &mut App) {
             cx.observe_window_bounds(window, |_, window, cx| {
                 see_pixels(window);
                 frame::undo_growth(window, cx);
+                window.defer(cx, scale::look);
             })
             .detach();
+            window
+                .observe_window_display(|window, cx| window.defer(cx, scale::look))
+                .detach();
         }
     })
     .detach();
@@ -99,6 +110,11 @@ pub fn cloak(_: isize, _: bool) {}
 
 /// Only Windows fills new room of a window with a color of its class.
 pub fn tint(_: &Window, _: Hsla) {}
+
+/// Runs as the window opens, before its first frame.
+pub fn open(window: &mut Window, cx: &mut App) {
+    scale::start(window, cx);
+}
 
 /// Runs before the first frame.
 pub fn come_to_front(maximized: bool, window: &mut Window) {

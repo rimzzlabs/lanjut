@@ -358,11 +358,10 @@ impl Element for RichElement {
         );
         let head = field.head();
         let focused = focus.is_focused(window);
-        window.handle_input(
-            &focus,
-            ElementInputHandler::new(bounds, self.field.clone()),
-            cx,
-        );
+        let input = ElementInputHandler::new(bounds, self.field.clone());
+        #[cfg(target_os = "linux")]
+        let input = crate::linux::Placed(input);
+        window.handle_input(&focus, input, cx);
         let ink = cx.theme().foreground;
         if field.placeholders {
             let ground = cx.theme().primary.opacity(0.16);

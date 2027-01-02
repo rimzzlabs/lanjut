@@ -23,6 +23,9 @@ use crate::{toast, ui};
 #[cfg_attr(not(feature = "smoke"), allow(unused_imports))]
 pub use native::{CAN_RESIZE, choice, choose, factor, is_settled, of_first_screen, percent};
 
+#[cfg(target_os = "linux")]
+pub use native::{look, opens_at, room, see_first_screen, see_screen, start};
+
 /// How far a ring reaches out of its box, for one that looks like a line of
 /// `points`. GPUI moves the edge of a shadow out to the next whole pixel, so a
 /// ring of 1.25 pixels would get two. Half a pixel less gives a whole number of
@@ -120,12 +123,18 @@ pub fn load(settings: &Map<String, Value>) {
 
 /// Gives the window its size, now and on each screen that it goes to.
 pub fn install(window: &Window) {
+    #[cfg(target_os = "linux")]
+    let _ = window; // `linux::open` did it.
+    #[cfg(not(target_os = "linux"))]
     if let Some(number) = crate::placement::number(window) {
         native::install(number);
     }
 }
 
 fn apply(window: &Window) {
+    #[cfg(target_os = "linux")]
+    native::ask(window);
+    #[cfg(not(target_os = "linux"))]
     if let Some(number) = crate::placement::number(window) {
         native::ask(number);
     }

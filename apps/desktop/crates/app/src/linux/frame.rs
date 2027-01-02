@@ -12,8 +12,10 @@ use gpui::{
 };
 
 use crate::visible::inside;
+use crate::{placement, scale};
 
-/// The shadow of `gpui_component::window_border`, at each side that is free.
+/// The shadow of `gpui_component::window_border`, at each side that is free. It
+/// has the points of the app.
 const SHADOW: f32 = 20.0;
 /// The line around the page, at the same sides.
 const LINE: f32 = 1.0;
@@ -24,9 +26,10 @@ const SLACK: f32 = 3.0;
 thread_local! {
     /// Where the button of the mouse went down on a part that moves the window.
     static HELD: Cell<Option<Point<Pixels>>> = const { Cell::new(None) };
-    /// The last place of the window while it was free.
+    /// The last place of the page while it was free, in points of the desktop.
     static FREE: Cell<Option<Bounds<Pixels>>> = const { Cell::new(None) };
-    /// The size that the window was opened with, until it gets another one.
+    /// The size that the window was opened with, until it gets another one. In
+    /// points of the desktop.
     static OPENED: Cell<Option<Size<Pixels>>> = const { Cell::new(None) };
 }
 
@@ -57,23 +60,41 @@ pub(super) fn tell_shadow(window: &mut Window) {
     }
 }
 
+/// The width of the shadow in points of the desktop, as the system hears it.
+fn shadow_at(ui: f32) -> Pixels {
+    px((SHADOW * ui).round())
+}
+
+fn twice(side: Pixels) -> Size<Pixels> {
+    size(side * 2.0, side * 2.0)
+}
+
+/// The window in whole points of the desktop.
+fn whole(window: &Window) -> Size<Pixels> {
+    let size = window.viewport_size();
+    size.map(|side| (side * scale::factor()).round())
+}
+
+fn resize(window: &mut Window, whole: Size<Pixels>) {
+    window.resize(whole.map(|side| side / scale::factor()));
+}
+
 /// Whether a window that was opened with one size got its shadow on top of it.
-fn has_grown(opened: Size<Pixels>, now: Size<Pixels>) -> bool {
-    let twice = px(2.0 * SHADOW);
-    now == opened + size(twice, twice)
+fn has_grown(opened: Size<Pixels>, now: Size<Pixels>, shadow: Pixels) -> bool {
+    now == opened + twice(shadow)
 }
 
 /// A desktop on X11 can place the new window before it hears of the shadow. It
 /// then takes the whole window for the page, and adds the shadow to it. The
 /// window would be larger after each start, so it gets its size back.
 pub(super) fn undo_growth(window: &Window, cx: &mut App) {
-    let now = window.viewport_size();
+    let now = whole(window);
     let Some(opened) = OPENED.get().filter(|opened| *opened != now) else {
         return;
     };
     OPENED.set(None);
-    if has_grown(opened, now) {
-        window.defer(cx, move |window, _| window.resize(opened));
+    if has_grown(opened, now, shadow_at(scale::factor())) {
+        window.defer(cx, move |window, _| resize(window, opened));
     }
 }
 
@@ -178,33 +199,97 @@ pub fn pulls() -> impl IntoElement {
     canvas(|_, _, _| (), listen).absolute().size_0()
 }
 
-fn shadow() -> Edges<Pixels> {
-    Edges::all(px(SHADOW))
+/// The least size of a page at a size of the interface, as far as the screen
+/// has room.
+fn least_page(ui: f32) -> Size<Pixels> {
+    let (width, height) = placement::LEAST;
+    size(px(width * ui), px(height * ui))
+        .min(&scale::room())
+        .map(|side| side.round())
 }
 
-/// The window of GPUI for a page at this place.
-pub fn around(page: Bounds<Pixels>, has_shadow: bool) -> Bounds<Pixels> {
-    FREE.set(Some(page));
-    let whole = if has_shadow {
-        page.extend(shadow())
+/// The page at a place, no smaller than the least, and the window around it.
+fn window_at(
+    page: Bounds<Pixels>,
+    has_shadow: bool,
+    ui: f32,
+    least: Size<Pixels>,
+) -> (Bounds<Pixels>, Bounds<Pixels>) {
+    let page = Bounds::new(page.origin, page.size.max(&least));
+    let shadow = if has_shadow {
+        shadow_at(ui)
     } else {
-        page
+        Pixels::ZERO
     };
+    (page, page.extend(Edges::all(shadow)))
+}
+
+/// The window of GPUI for a page at this place, in points of the desktop.
+pub fn around(page: Bounds<Pixels>, has_shadow: bool, cx: &App) -> Bounds<Pixels> {
+    let ui = scale::opens_at(page.center(), cx);
+    let (page, whole) = window_at(page, has_shadow, ui, least_page(ui));
+    FREE.set(Some(page));
     OPENED.set(has_shadow.then_some(whole.size));
     whole
 }
 
-/// The least size of a page, as the system wants to hear it. X11 counts the
-/// shadow too, and Wayland does not.
-pub fn least(page: (f32, f32), cx: &App) -> (f32, f32) {
-    if cx.compositor_name() == "X11" {
-        (
-            2.0f32.mul_add(SHADOW, page.0),
-            2.0f32.mul_add(SHADOW, page.1),
-        )
+/// The least size of a page, as the system wants to hear it when the window
+/// opens. X11 counts the shadow too, and Wayland does not.
+pub fn least(cx: &App) -> (f32, f32) {
+    let ui = scale::of_first_screen();
+    let page = least_page(ui);
+    let least = if cx.compositor_name() == "X11" {
+        page + twice(shadow_at(ui))
     } else {
         page
+    };
+    (least.width.into(), least.height.into())
+}
+
+/// The window for a page that had `before` as the size of its interface, and has
+/// `now`. The page stays as large as it is on the screen, or grows to the least.
+fn window_for(
+    whole: Size<Pixels>,
+    before: Pixels,
+    now: Pixels,
+    least: Size<Pixels>,
+) -> Size<Pixels> {
+    (whole - twice(before)).max(&least) + twice(now)
+}
+
+/// Keeps the page as the size of the interface changes, and gives the least size
+/// of the window. All of it has the points of the desktop.
+pub fn keep_page(before: f32, window: &mut Window) -> Size<Pixels> {
+    let decorations = window.window_decorations();
+    let shadow = |ui| shadow_of(decorations, ui);
+    let (before, now) = (shadow(before), shadow(scale::factor()));
+    let least = least_page(scale::factor());
+    // Wayland takes the shadow into account only with a new size. So it has to
+    // hear of the shadow first, and not with the next frame.
+    tell_shadow(window);
+    let is = whole(window);
+    let wanted = window_for(is, before, now, least);
+    if wanted != is && is_free(decorations, fills(window)) {
+        resize(window, wanted);
     }
+    least + twice(now)
+}
+
+fn shadow_of(decorations: Decorations, ui: f32) -> Pixels {
+    match decorations {
+        Decorations::Client { .. } => shadow_at(ui),
+        Decorations::Server => Pixels::ZERO,
+    }
+}
+
+fn fills(window: &Window) -> bool {
+    window.is_maximized() || window.is_fullscreen()
+}
+
+/// Whether the window neither fills the screen nor stands at an edge of it.
+fn is_free(decorations: Decorations, fills: bool) -> bool {
+    let tiled = matches!(decorations, Decorations::Client { tiling } if tiling.is_tiled());
+    !(fills || tiled)
 }
 
 /// The place to save: the page without its shadow. A window that fills the
@@ -214,21 +299,19 @@ fn page_of(
     decorations: Decorations,
     fills: bool,
     before: Option<Bounds<Pixels>>,
+    ui: f32,
 ) -> Bounds<Pixels> {
-    let (tiling, shadow) = match decorations {
-        Decorations::Client { tiling } => (tiling, shadow()),
-        Decorations::Server => (Tiling::default(), Edges::default()),
-    };
-    let is_free = !fills && !tiling.is_tiled();
     before
-        .filter(|_| !is_free)
-        .unwrap_or_else(|| inside(whole, shadow))
+        .filter(|_| !is_free(decorations, fills))
+        .unwrap_or_else(|| inside(whole, Edges::all(shadow_of(decorations, ui))))
 }
 
-/// The place to save, and whether the app drew a shadow around it.
+/// The place to save, and whether the app drew a shadow around it. `whole` has
+/// the points of the desktop.
 pub fn place_of(whole: Bounds<Pixels>, window: &Window) -> (Bounds<Pixels>, bool) {
-    let fills = window.is_maximized() || window.is_fullscreen();
-    let page = page_of(whole, window.window_decorations(), fills, FREE.get());
+    let decorations = window.window_decorations();
+    let (fills, before) = (fills(window), FREE.get());
+    let page = page_of(whole, decorations, fills, before, scale::factor());
     FREE.set(Some(page));
     (page, is_ours(window))
 }
@@ -310,29 +393,68 @@ mod tests {
         let drawn = cx.update_window(window.into(), |_, window, _| {
             gpui_component::window_paddings(window)
         });
-        assert_eq!(drawn.unwrap(), shadow());
+        assert_eq!(drawn.unwrap(), Edges::all(shadow_at(1.0)));
     }
+
+    /// 100 percent, those of the list, and a few of Automatic.
+    fn sizes() -> impl Iterator<Item = f32> {
+        let all = scale::STEPS.into_iter().chain([103, 128, 137]);
+        all.map(|step| step as f32 / 100.0)
+    }
+
+    const LEAST: Size<Pixels> = size(px(900.0), px(600.0));
 
     #[test]
     fn a_saved_place_is_the_same_after_each_start() {
-        let first = at(300.0, 80.0, 1200.0, 800.0);
-        for (decorations, has_shadow) in [(FREE_WINDOW, true), (Decorations::Server, false)] {
-            let mut saved = first;
-            for _ in 0..5 {
-                let whole = around(saved, has_shadow);
-                saved = page_of(whole, decorations, false, FREE.get());
+        let first = at(300.0, 80.0, 1201.0, 803.0);
+        for ui in sizes() {
+            for (decorations, has_shadow) in [(FREE_WINDOW, true), (Decorations::Server, false)] {
+                let mut saved = first;
+                for _ in 0..5 {
+                    let (page, whole) = window_at(saved, has_shadow, ui, LEAST);
+                    assert_eq!(page, saved);
+                    saved = page_of(whole, decorations, false, Some(page), ui);
+                }
+                assert_eq!(saved, first, "{ui}");
             }
-            assert_eq!(saved, first);
         }
+    }
+
+    #[test]
+    fn a_page_opens_with_its_least_size_at_least() {
+        let small = at(10.0, 20.0, 950.0, 500.0);
+        let (page, whole) = window_at(small, true, 1.28, LEAST);
+        assert_eq!(page, at(10.0, 20.0, 950.0, 600.0));
+        // 20 points of the app are 25.6 of the desktop, and it hears whole ones.
+        assert_eq!(whole, at(-16.0, -6.0, 1002.0, 652.0));
+    }
+
+    #[test]
+    fn a_page_keeps_its_size_while_the_interface_changes() {
+        let page = size(px(1201.0), px(803.0));
+        for before in sizes() {
+            for now in sizes() {
+                let (before, now) = (shadow_at(before), shadow_at(now));
+                let whole = window_for(page + twice(before), before, now, LEAST);
+                assert_eq!(whole, page + twice(now));
+            }
+        }
+        let small = size(px(800.0), px(700.0));
+        let whole = window_for(small, Pixels::ZERO, Pixels::ZERO, LEAST);
+        assert_eq!(whole, size(px(900.0), px(700.0)));
     }
 
     #[test]
     fn only_a_window_with_the_shadow_on_top_of_its_size_has_grown() {
         let opened = size(px(1321.0), px(842.0));
-        assert!(has_grown(opened, size(px(1361.0), px(882.0))));
-        assert!(!has_grown(opened, opened));
-        assert!(!has_grown(opened, size(px(1361.0), px(842.0))));
-        assert!(!has_grown(opened, size(px(1600.0), px(968.0))));
+        for (ui, grown) in [(1.0, (1361.0, 882.0)), (1.28, (1373.0, 894.0))] {
+            let shadow = shadow_at(ui);
+            let (width, height) = (px(grown.0), px(grown.1));
+            assert!(has_grown(opened, size(width, height), shadow));
+            assert!(!has_grown(opened, opened, shadow));
+            assert!(!has_grown(opened, size(width, px(842.0)), shadow));
+            assert!(!has_grown(opened, size(px(1600.0), px(968.0)), shadow));
+        }
     }
 
     #[test]
@@ -341,14 +463,17 @@ mod tests {
         let screen = at(0.0, 0.0, 1920.0, 1080.0);
         let half = at(0.0, 0.0, 980.0, 1080.0);
         let last = Some(before);
-        assert_eq!(page_of(screen, tiled([true; 4]), true, last), before);
-        assert_eq!(page_of(screen, Decorations::Server, true, last), before);
+        assert_eq!(page_of(screen, tiled([true; 4]), true, last, 1.0), before);
+        assert_eq!(
+            page_of(screen, Decorations::Server, true, last, 1.0),
+            before
+        );
         let left = tiled([true, false, true, true]);
-        assert_eq!(page_of(half, left, false, last), before);
+        assert_eq!(page_of(half, left, false, last, 1.0), before);
         // Free again, it has a place of its own.
         let whole = at(80.0, 80.0, 1040.0, 740.0);
         let page = at(100.0, 100.0, 1000.0, 700.0);
-        assert_eq!(page_of(whole, FREE_WINDOW, false, last), page);
+        assert_eq!(page_of(whole, FREE_WINDOW, false, last, 1.0), page);
     }
 
     #[gpui::test]

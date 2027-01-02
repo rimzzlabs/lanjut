@@ -300,7 +300,9 @@ pub fn layer(sidebar: Option<f32>, window: &mut Window, cx: &mut App) -> AnyElem
         .child(moves(div().id("window-drag")).occlude().flex_1().h_full())
         .children(buttons);
     #[cfg(target_os = "linux")]
-    let bar = bar.child(crate::linux::pulls());
+    let bar = bar
+        .child(crate::linux::pulls())
+        .child(crate::linux::last_word());
     deferred(bar).with_priority(ON_TOP).into_any_element()
 }
 
