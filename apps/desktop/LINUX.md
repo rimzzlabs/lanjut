@@ -81,6 +81,34 @@ for Debian 13. The first build took about 7 minutes with 12 cores. `--no-build` 
 `scripts/test-deb.sh` tests the package in a new container. It installs, starts, upgrades, and removes the
 app, also beside the older one. Its first lines show how to run it.
 
+## Résumés from the older Lanjut
+
+The older Lanjut keeps its résumés in `~/.local/share/com.rimzzlabs.lanjut`, or under `$XDG_DATA_HOME`. The
+new app never opens that folder. It only asks whether the folder exists, and an empty library then shows the
+note with the steps. With a résumé in the library, the note does not show, but the steps are the same:
+
+1. Open the older app ("Lanjut" in the list of apps). Version 0.19.0 and newer can write a backup, so 0.26.2
+   needs no update. Its message about 1.8.2 can wait ("Not now").
+2. Go to "Profiles", open a profile, and choose "Download backup". Do this once for each profile, and give
+   each file its own name.
+3. Open "Lanjut Desktop". Press the round profile button at the top right, and choose "Restore from backup".
+   Pick a file, and confirm. Do this once for each file.
+4. Look at the résumés of each profile. The same menu changes the profile.
+5. Then the older app can go: `sudo apt remove lanjut`. Its data stays in its folder.
+
+A version before 0.19.0 has no "Backup". Put the `.deb` of the [release 1.8.2](https://github.com/rimzzlabs/lanjut/releases/tag/v1.8.2)
+over it first: `sudo apt install ./Lanjut_1.8.2_amd64.deb`. Nobody tested that step from a version so old.
+
+Tested in containers of Ubuntu 26.04, with invented résumés and the real packages:
+
+| Part                 | What the test showed                                                                                                                                                                               |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Folder               | The `.deb` of 0.26.2 and of 1.8.2 and the AppImage of 1.8.2 use the same one. The `.deb` of 0.26.2 was also started with `XDG_DATA_HOME` set, empty, and relative: it follows the rule of this app |
+| Update to 1.8.2      | All résumés and profiles of 0.26.2 are there. The backup of a profile is the same in both versions, apart from its time                                                                            |
+| Restore              | Each field, the photo, the template, the font, the sizes, the order, a hidden section, and the dates are the same as in the storage of the older app. The three link fields are now one list       |
+| Note                 | It shows with the folder and no résumé, its link opens the release page, its button opens the file dialog, and it goes after the first restore                                                     |
+| Remove the older app | `apt remove` and `apt purge` change no file of its data. After a new install, all the résumés are there                                                                                            |
+
 ## What works
 
 Checked in the containers, in X11, in X11 with OpenGL, and in Wayland (sway):
@@ -109,6 +137,7 @@ with apt, starts in X11, in X11 with OpenGL, and in Wayland, upgrades, and leave
 installs beside the older Lanjut 0.26.2, in both orders. The one fault is the black window of the table
 above. In GNOME Shell 50, with no monitor, the window belongs to "Lanjut Desktop" in Wayland and in X11,
 also with the older app installed. A person then installed it with apt on the real Ubuntu 26.04 (GNOME, 2560 by 1440 at 100 percent) and started it. `dpkg -V` found no change in its files.
+The same person then installed `0.1.0+2` there, and said that the UI size and the splash feel right.
 
 The frame of the app was tested on the same computer, in Wayland and in X11, in a second GNOME Shell 50
 with no monitor. A script moved the pointer there and took pictures. The person did not go through this
@@ -163,17 +192,16 @@ The UI size was tested in the same way, on a screen of 2560 by 1440, in Wayland 
 
 ## What does not work
 
-| Part                            | Today                                                                                                                                                                                        |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frame of the system             | Where the system keeps its own frame, as on X11 without a compositor, the strip stays there without buttons, and it is empty. Nobody saw this on a real desktop                              |
-| Resize inside the edge          | Over the strip and the sheets, only the outer 4 points of an edge resize the window. gpui-component puts its edge below them                                                                 |
-| Paste from a program that hangs | In a field of one line, GPUI reads the clipboard by itself. The window then stands still for 4 seconds in Wayland, and for up to 4 seconds for each type in X11                              |
-| Least size in Wayland           | After a change to a smaller UI size, the window cannot get as small as it could. The next start corrects it, because Wayland takes the least size only as the window opens                   |
-| A screen that stands            | In Wayland, Automatic takes it as one that lies, because GPUI does not say that the screen is turned                                                                                         |
-| Saved place in X11              | After a resize at the left or the upper edge, the old position is saved until the next move. GPUI leaves the position out of a resize                                                        |
-| Reduced motion                  | The app does not read the setting of the desktop, so "System" shows every motion                                                                                                             |
-| Older résumés                   | The note about the older Lanjut does not show: `old_lanjut.rs` knows only the folders of Windows and macOS. Lanjut 1.8 had a `.deb`, an `.rpm`, and an AppImage, so a Linux folder can exist |
-| No font on the system           | The app ends with a panic in `gpui_component::init`. The `.deb` depends on one. The next packages need one too (seen on Arch without `ttf-dejavu`)                                           |
+| Part                            | Today                                                                                                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frame of the system             | Where the system keeps its own frame, as on X11 without a compositor, the strip stays there without buttons, and it is empty. Nobody saw this on a real desktop            |
+| Resize inside the edge          | Over the strip and the sheets, only the outer 4 points of an edge resize the window. gpui-component puts its edge below them                                               |
+| Paste from a program that hangs | In a field of one line, GPUI reads the clipboard by itself. The window then stands still for 4 seconds in Wayland, and for up to 4 seconds for each type in X11            |
+| Least size in Wayland           | After a change to a smaller UI size, the window cannot get as small as it could. The next start corrects it, because Wayland takes the least size only as the window opens |
+| A screen that stands            | In Wayland, Automatic takes it as one that lies, because GPUI does not say that the screen is turned                                                                       |
+| Saved place in X11              | After a resize at the left or the upper edge, the old position is saved until the next move. GPUI leaves the position out of a resize                                      |
+| Reduced motion                  | The app does not read the setting of the desktop, so "System" shows every motion                                                                                           |
+| No font on the system           | The app ends with a panic in `gpui_component::init`. The `.deb` depends on one. The next packages need one too (seen on Arch without `ttf-dejavu`)                         |
 
 Nobody tested: KDE, fractional scaling, an input method with a list of words, such as one for Chinese,
 most of the keys, Mint, and how fast the app is. The frame has had no test on sway, or with the Ubuntu extensions of
@@ -192,7 +220,7 @@ open (`placement.rs`).
 
 ## Next steps, in this order
 
-These parts are done: the look at the real Ubuntu, one title bar, the drag, the buttons, the shadow, copy and paste with format, the `.deb`, and the UI size. `docs/decisions.md` says why the app draws its own frame, and how it gets to
+These parts are done: the look at the real Ubuntu, one title bar, the drag, the buttons, the shadow, copy and paste with format, the `.deb`, the UI size, and the note about the older Lanjut. `docs/decisions.md` says why the app draws its own frame, and how it gets to
 the clipboard.
 
 1. The side and the order of the buttons that the desktop wants (`cx.button_layout()`).

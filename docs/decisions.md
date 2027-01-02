@@ -2,6 +2,19 @@
 
 This document lists the decisions about Lanjut that the code cannot explain by itself, for developers. Each entry says what was decided, why, and what was rejected. The newest entry is first.
 
+## 2027-01-02: The note about the older Lanjut shows on Linux too
+
+**Decision.** On Linux, the desktop app asks whether `com.rimzzlabs.lanjut` exists beside its own data folder, by the same rule of XDG. It never opens that folder. Only the older app writes a backup, as on Windows and macOS.
+
+**Why.**
+
+- The `.deb` and the AppImage of the older app keep their data there. A test with the real packages showed that they follow the same rule as this app for `XDG_DATA_HOME`.
+- The backup of 0.26.2 and the one of 1.8.2 are the same, and this app restores each field of them. So a person with 0.19.0 or newer needs no update first.
+
+**Rejected.**
+
+- A reader for the files of the web view: their format belongs to WebKit, and it can change with each version of the system.
+
 ## 2027-01-02: The splash of the desktop app stays for 1.2 seconds on Linux
 
 **Decision.** On Linux, the clock of the splash starts at the first frame that a person can see. The mark, the name, and the tagline then come in completely, rest for a moment, and go to the sidebar. With a small library this takes 1.2 seconds. `Pace` in `splash.rs` holds the numbers, and `Pace::HERE` is the one place that chooses them. Windows and macOS keep their time.
