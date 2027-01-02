@@ -8,7 +8,7 @@
 	<key>CFBundleDisplayName</key>
 	<string>Lanjut</string>
 	<key>CFBundleIdentifier</key>
-	<string>org.lanjut.desktop</string>
+	<string>com.rimzzlabs.lanjut</string>
 	<key>CFBundleExecutable</key>
 	<string>lanjut</string>
 	<key>CFBundleIconFile</key>

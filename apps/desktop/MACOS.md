@@ -27,7 +27,7 @@ It makes `apps/desktop/target/package/Lanjut-<version>-arm64.dmg`, with Lanjut.a
 The app comes from the `ship` profile, which makes it smaller and takes far longer to build. `--no-build` takes the build that is there.
 
 - The image has the format ULMO (lzma). Lanjut needs macOS 11 or newer: GPUI compiles its shaders when the app starts, and older versions refuse them.
-- `macos/Info.plist` holds the name and the identifier, `org.lanjut.desktop`. The version comes from `Cargo.toml`, and the icon from `favicon.svg` of the web app.
+- `macos/Info.plist` holds the name and the identifier, `com.rimzzlabs.lanjut`. The version comes from `Cargo.toml`, and the icon from `favicon.svg` of the web app.
 - The file is `Lanjut.app`, as for the older Lanjut (up to 1.8). A person who drags it to Applications replaces the older app. Finder asks first.
 - The signature is ad hoc, so macOS refuses the first start of a downloaded copy. The person can allow it in System Settings, Privacy & Security, with "Open Anyway".
 - A release without this question needs a membership of the Apple Developer Program, a "Developer ID Application" certificate, a signature with a time stamp, and a notarization of the image with `xcrun notarytool` and `xcrun stapler`.
@@ -64,6 +64,57 @@ identifier of its own and a home folder of its own.
 
 The fixtures `mac-0.26.2.zip` and `mac-1.8.2.zip` in `crates/core/tests/fixtures/older` are what the two apps wrote.
 The tests read them on Linux too.
+
+### The identifier
+
+This app has the identifier of the older one, `com.rimzzlabs.lanjut`. So macOS sees an update of one app, and not
+a second app. The move itself does not read the identifier.
+
+macOS stores two things by that name, in the places where the older app has them too:
+
+- `~/Library/Preferences/com.rimzzlabs.lanjut.plist`. The new app adds one key,
+  `NSAutoFillHeuristicControllerEnabled`.
+- A cache for the graphics, in the folder that `getconf DARWIN_USER_CACHE_DIR` prints.
+
+We saw no saved window state and no cookies. Nobody has tested what the Dock does with an icon of the older app.
+
+### Test a first start safely
+
+`LANJUT_DATA_DIR` turns the move off, so a test of the move needs a home folder of its own. **A temporary `HOME` is
+not enough.** macOS still writes the two things above in the real home. On a Mac that has the older app, they belong
+to that app.
+
+1. Make a temporary folder with `Library/WebKit/com.rimzzlabs.lanjut` in it.
+2. Unpack a `mac-` fixture, and copy its `closed/WebsiteData` into that folder.
+3. Write down the `stat` times of the real folders.
+4. Write a sandbox profile, `block.sb`. Replace `<home>` and `<cache>` with full paths. Take `<cache>` from
+   `getconf DARWIN_USER_CACHE_DIR`, put `/private` before it, and remove the last slash.
+
+   ```
+   (version 1)
+   (allow default)
+   (deny network-outbound (remote ip))
+   (deny user-preference-write)
+   (deny file-write* (subpath "<home>") (subpath "<cache>"))
+   (deny file-read* file-write*
+     (subpath "<home>/Library/WebKit")
+     (subpath "<home>/Library/Application Support/com.rimzzlabs.lanjut")
+     (subpath "<home>/Library/Application Support/Lanjut"))
+   ```
+
+5. Start the program itself, and not with `open`, which does not use the profile:
+
+   ```bash
+   sandbox-exec -f block.sb /usr/bin/env -u LANJUT_DATA_DIR HOME=<temporary> \
+     CFFIXED_USER_HOME=<temporary> TMPDIR=<temporary>/ <path>/Lanjut.app/Contents/MacOS/lanjut
+   ```
+
+6. Compare the `stat` times.
+
+**The block has one gap.** One start with the block made an empty file, `com.apple.metalfe/modules.timestamp`, in
+the real graphics cache. The block holds the app only, and probably a helper process of macOS wrote the file. The
+documents, the preferences, and the cookies did not change. To leave that cache alone too, give the copy of the app
+another `CFBundleIdentifier` and sign it again with `codesign --force -s -`.
 
 ### The update from the older app
 

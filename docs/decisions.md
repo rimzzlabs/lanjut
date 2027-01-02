@@ -4,12 +4,13 @@ This document lists the decisions about Lanjut that the code cannot explain by i
 
 ## 2027-01-02: The desktop app replaces the older Lanjut on macOS and brings its documents over
 
-**Decision.** The Mac app is `Lanjut.app`, as the versions up to 1.8. At the first start it reads the documents and the settings of the older app by itself, with the code that Linux has. `rusqlite` is now a dependency of `crates/core` on macOS too. `rustix` is a direct dependency there, to see that the older app is open.
+**Decision.** The Mac app is `Lanjut.app` with the identifier `com.rimzzlabs.lanjut`, as the versions up to 1.8. At the first start it reads the documents and the settings of the older app by itself, with the code that Linux has. `rusqlite` is now a dependency of `crates/core` on macOS too. `rustix` is a direct dependency there, to see that the older app is open.
 
 **Why.**
 
 - The reasons are those of the entry for Linux, below. A test with the real 0.26.2 and 1.8.2 on macOS 15.6 gave each record as their own web view reads it.
 - WebKit writes the same tables and the same values on both systems. Only the folders differ.
+- With the same identifier, macOS sees an update of one app. What it stores by identifier stays with that app. A change after the first release costs more than now.
 - macOS did not ask the person when an app with another identifier read such a folder.
 - macOS has no `/proc/locks`. `fcntl` with `F_GETLK` names the lock that SQLite holds, and it does not change the file.
 
@@ -18,10 +19,13 @@ This document lists the decisions about Lanjut that the code cannot explain by i
 - On macOS, a part of the data stays in the `-wal` file also after the older app ends in the right way. A copy of the database alone would lose the last edits.
 - The program for macOS grows by SQLite, as on Linux.
 - On macOS, the note with the steps for a backup now shows only when the files are damaged. On Windows it still shows at the first start.
+- The preferences file and the graphics cache of the older app are now those of the new app too. A test on a Mac with the older app needs care (`apps/desktop/MACOS.md`, "Test a first start safely").
+- The mutex of the Windows app keeps the name `org.lanjut.desktop`. It is not an identifier of macOS.
 - `Lanjut Desktop.app` from an earlier test build stays in Applications. The person deletes it.
 
 **Rejected.**
 
+- The identifier `org.lanjut.desktop`: macOS then sees a new app. The older updater and the move work with it too.
 - A look at the list of running programs for the older app: a second copy of this app has the same name, and the web view writes in a process of its own.
 - A list of the open files of all programs: the lock already says it.
 - The folder `~/Library/WebKit/lanjut` too: only a build without its `.app` wrote there, and no release did.
