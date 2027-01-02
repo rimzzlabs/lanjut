@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use gpui::{
     AnyElement, App, AppContext as _, Bounds, Context, Div, Entity, Global, Image, ImageFormat,
@@ -129,6 +129,63 @@ enum Phase {
     Over(Entity<Workspace>),
 }
 
+/// When the splash may go, for a library that is ready at once.
+#[derive(Clone, Copy, Debug)]
+struct Pace {
+    /// The frame that a person can see. The ones before it are only for the
+    /// system, and the clock waits for this one.
+    first: u32,
+    /// The system still opens the window, and the mark waits for that.
+    opens: Duration,
+    /// How long the splash is there before it goes to the sidebar.
+    stays: Duration,
+}
+
+impl Pace {
+    /// The mark comes in with the first frame, and goes as soon as it can.
+    const SHORT: Self = Self {
+        first: 1,
+        opens: Duration::ZERO,
+        stays: Duration::ZERO,
+    };
+    /// The mark, the name, and the tagline come in completely and stay for a
+    /// moment. With the way to the sidebar this is 1.2 seconds. GNOME zooms a
+    /// new window in, and after 100 ms it is almost at its size.
+    const CALM: Self = Self {
+        first: 3,
+        opens: Duration::from_millis(100),
+        stays: Duration::from_millis(950),
+    };
+    /// The pace of this system. This is the only place that chooses it.
+    const HERE: Self = if cfg!(target_os = "linux") {
+        Self::CALM
+    } else {
+        Self::SHORT
+    };
+}
+
+/// The time on the clock of the wall since a person can see the window. A slow
+/// computer draws few frames, and it must not wait longer for that.
+#[derive(Clone, Copy, Debug, Default)]
+struct Shown {
+    frames: u32,
+    since: Option<Instant>,
+}
+
+impl Shown {
+    fn tick(&mut self, now: Instant, pace: Pace) {
+        self.frames = self.frames.saturating_add(1);
+        if self.frames >= pace.first {
+            self.since.get_or_insert(now);
+        }
+    }
+
+    /// Whether the window is there for `least` already.
+    fn is_past(self, least: Duration, now: Instant) -> bool {
+        self.since.is_some_and(|since| now - since >= least)
+    }
+}
+
 /// A time after which every part is where it belongs.
 const LONG: Duration = Duration::from_secs(60);
 
@@ -138,6 +195,7 @@ pub struct Splash {
     phase: Phase,
     parts: Parts,
     time: Time,
+    shown: Shown,
     come: Clock,
     go: Clock,
     /// The person pressed a key or a button, and does not want to wait.
@@ -177,6 +235,7 @@ impl Splash {
             phase: Phase::Loading(None),
             parts: Parts::new(),
             time: Time::default(),
+            shown: Shown::default(),
             come: Clock::default(),
             go: Clock::default(),
             hurry: false,
@@ -266,14 +325,17 @@ impl Splash {
     /// Moves the splash on by one frame.
     fn step(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let now = cx.background_executor().now();
-        self.time.here = if self.hurry || cx.reduce_motion() {
-            LONG
-        } else {
-            self.time.arrived(self.come.tick(now))
-        };
+        let waits = !self.hurry && !cx.reduce_motion();
+        self.shown.tick(now, Pace::HERE);
+        if !waits {
+            self.time.here = LONG;
+        } else if self.shown.is_past(Pace::HERE.opens, now) {
+            self.time.here = self.time.arrived(self.come.tick(now));
+        }
         match &self.phase {
             Phase::Loading(read) => {
-                if read.is_some() {
+                let may_go = !waits || self.shown.is_past(Pace::HERE.stays, now);
+                if read.is_some() && may_go {
                     cx.defer_in(window, Self::start);
                 }
             }
@@ -417,6 +479,58 @@ mod tests {
             let leaves = leaves_in(Duration::from_millis(read));
             assert!(leaves < Duration::from_millis(540), "{read}: {leaves:?}");
         }
+    }
+
+    /// Frame by frame: when the mark moves for the first time, and when the
+    /// splash goes, both since the first frame.
+    fn start(pace: Pace, frame: Duration, read: Duration) -> (Duration, Duration) {
+        let (began, mut shown) = (Instant::now(), Shown::default());
+        let mut moves = None;
+        for number in 0..2000 {
+            let passed = frame * number;
+            let now = began + passed;
+            shown.tick(now, pace);
+            if shown.is_past(pace.opens, now) {
+                moves.get_or_insert(passed);
+            }
+            if passed >= read && shown.is_past(pace.stays, now) {
+                return (moves.unwrap(), passed);
+            }
+        }
+        panic!("the splash never goes");
+    }
+
+    #[test]
+    fn windows_and_macos_do_not_wait_for_the_splash() {
+        for read in [0, 20, 100, 800] {
+            let read = FRAME * read;
+            assert_eq!(start(Pace::SHORT, FRAME, read), (Duration::ZERO, read));
+        }
+    }
+
+    #[test]
+    fn a_calm_splash_is_there_for_a_moment_and_a_slow_start_does_not_wait_longer() {
+        let pace = Pace::CALM;
+        let seen = FRAME * (pace.first - 1);
+        let (moves, goes) = start(pace, FRAME, Duration::ZERO);
+        assert!(moves >= seen + pace.opens && moves <= seen + pace.opens + FRAME);
+        assert!(goes >= seen + pace.stays && goes <= seen + pace.stays + FRAME);
+        // All parts are in their places before they go.
+        let (rest, last) = (goes - moves, motion::BEAT * 14);
+        assert!(motion::at(motion::PAGE, rest - last) > 0.99);
+        // The mark is at its place in the sidebar, and the whole was 1.2 seconds.
+        let way = (0..).map(|n| FRAME * n);
+        let way = way
+            .clone()
+            .find(|way| motion::at(motion::PAPER, *way) > 0.98);
+        let whole = goes - seen + way.unwrap();
+        assert!(whole.as_millis().abs_diff(1200) < 60, "{whole:?}");
+
+        let read = Duration::from_secs(3);
+        assert!(start(pace, FRAME, read).1 < read + FRAME);
+        // Seven frames in a second.
+        let slow = Duration::from_millis(133);
+        assert!(start(pace, slow, Duration::ZERO).1 < slow * pace.first + pace.stays);
     }
 
     #[test]
