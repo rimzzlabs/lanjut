@@ -6,6 +6,8 @@
  * Run from the root: bun apps/desktop/scripts/linux-package.ts
  *
  *   --no-build     take the build that is there
+ *   --again=2      add "+2" to the version, so that apt takes the package as an
+ *                  upgrade of an earlier one with the same version
  *
  * `build` and `stage` know no package format. The next format takes the folder
  * that `stage` makes, as `deb` does.
@@ -78,10 +80,15 @@ function run(program: string, args: ReadonlyArray<string>): string {
   }).trim();
 }
 
-const version = /^version = "(.+)"$/m.exec(
+const numbered = /^version = "(.+)"$/m.exec(
   read(join(DESKTOP, "Cargo.toml")),
 )?.[1];
-if (!version) throw new Error("apps/desktop/Cargo.toml has no version.");
+if (!numbered) throw new Error("apps/desktop/Cargo.toml has no version.");
+const again = process.argv.find((value) => value.startsWith("--again="));
+if (again && !/^--again=[1-9]\d*$/.test(again)) {
+  throw new Error("--again takes a number, such as --again=2.");
+}
+const version = again ? `${numbered}+${again.split("=")[1]}` : numbered;
 const commit = run("git", ["log", "-1", "--format=%h"]);
 /** The same commit gives the same package. */
 const time = Number(run("git", ["log", "-1", "--format=%ct"]));
