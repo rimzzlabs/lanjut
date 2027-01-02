@@ -1,5 +1,5 @@
 /**
- * Builds the Mac app and its download: a disk image with Lanjut Desktop.app.
+ * Builds the Mac app and its download: a disk image with Lanjut.app.
  * It uses only the tools of macOS, and it signs ad hoc, without an Apple account.
  *
  * Run from the root on a Mac: bun apps/desktop/scripts/mac-package.ts
@@ -21,8 +21,8 @@ import { join, resolve } from "node:path";
 
 const DESKTOP = resolve("apps/desktop");
 const LOGO = resolve("apps/web/public/favicon.svg");
-/** The file is not "Lanjut.app", because the older Lanjut app has that name. */
-const NAME = "Lanjut Desktop";
+/** The older Lanjut (up to 1.8) has this file name too, so this app replaces it. */
+const NAME = "Lanjut";
 const PROFILE = "ship";
 const EXE = join(DESKTOP, "target", PROFILE, "lanjut");
 const TRIPLE = "aarch64-apple-darwin";
@@ -117,7 +117,7 @@ run("codesign", ["--force", "--options", "runtime", "--sign", "-", APP]);
 run("codesign", ["--verify", "--strict", "--deep", APP]);
 
 symlinkSync("/Applications", join(IMAGE, "Applications"));
-const file = join(OUTPUT, `Lanjut-Desktop-${version}-arm64.dmg`);
+const file = join(OUTPUT, `Lanjut-${version}-arm64.dmg`);
 run("hdiutil", [
   ...["create", "-quiet", "-volname", NAME, "-fs", "HFS+"],
   ...["-format", "ULMO", "-srcfolder", IMAGE, file],
