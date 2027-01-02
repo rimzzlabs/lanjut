@@ -34,7 +34,7 @@ download.
 - A UI size from 80 to 200 percent, like the zoom of a browser: in Settings, in Preferences,
   with Ctrl and plus, minus, or 0, and with Ctrl and the wheel. Automatic goes by the screen:
   100 percent up to 1920 by 1080, 128 at 2560 by 1440, and at most 150. It adds less to a scale
-  of Windows, and nothing from 150 percent on.
+  of the system, and nothing from 150 percent on. macOS does not have it.
 - Its own title bar, a window that remembers its size and place, and motion for each page change
   (`MOTION.md` lists what moves and what does not yet).
 - Guided tours of the library, the templates, and the editor.

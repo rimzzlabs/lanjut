@@ -2,6 +2,46 @@
 
 This document lists the decisions about Lanjut that the code cannot explain by itself, for developers. Each entry says what was decided, why, and what was rejected. The newest entry is first.
 
+## 2027-01-02: The splash of the desktop app stays for 1.2 seconds on Linux
+
+**Decision.** On Linux, the clock of the splash starts at the first frame that a person can see. The mark, the name, and the tagline then come in completely, rest for a moment, and go to the sidebar. With a small library this takes 1.2 seconds. `Pace` in `splash.rs` holds the numbers, and `Pace::HERE` is the one place that chooses them. Windows and macOS keep their time.
+
+**Why.**
+
+- The clock started with the first drawing. GNOME showed the window 10 to 40 ms later, and then zoomed it in for 165 ms. A small library was ready before that, so the splash went away while GNOME still opened the window.
+
+**What follows.**
+
+- The wait goes by real time. A library that takes longer to read does not add it on top. On a computer that draws few frames, the parts still come in completely before they go.
+- A click, a key, and reduced motion skip the wait.
+
+**Rejected.**
+
+- A wait for the end of the GNOME animation: no program hears of it, and other desktops have another one or none.
+- The same time on all systems now: that is a choice of its own. To make it, set `Pace::HERE` to `CALM`.
+
+## 2027-01-02: The UI size on Linux is a layer around the Linux platform of GPUI
+
+**Decision.** `crates/app/src/linux/layer.rs` and `linux/layer/` stand between GPUI and its Linux platform. The layer gives GPUI the scale of the desktop times the UI size. It changes each place and each size that goes through it: the window, the pointer, the scroll, dropped files, the input method, the menu of the window, the least size, and the shadow. All the other calls go through as they are. `futures-channel` is now a direct dependency on Linux, in the version that GPUI has, because the file dialogs answer with its type.
+
+**Why.**
+
+- On Windows, the app tells its window another DPI, and GPUI follows. Linux has no such message: Wayland gives a scale to the surface, and X11 gives one when the app starts.
+- The traits `Platform` and `PlatformWindow` of GPUI are public, and `Application::with_platform` takes any platform. So this needs no change in GPUI.
+- The letters are drawn at their real size, so they stay sharp. The size changes while the app runs.
+
+**What follows.**
+
+- A new version of GPUI can add a method with a body to a trait. The compiler says nothing then. The test `linux/layer/lists.rs` reads the traits in the source of GPUI and fails for a method that the layer does not have, and for one with a place or a size that goes through unchanged.
+- The Linux window asks the text field for the place of the caret by itself, past the layer. `Placed` (`linux/layer/input.rs`) gives it the points of the desktop.
+- Screens keep the points of the desktop. Only the code that places the window reads them. Their trait also needs the crate `uuid`, which the app does not have.
+- Wayland takes the least size only when the window opens. After a smaller UI size, the old one stays until the next start. After a larger one, a window that is too small grows 0.4 seconds after the last pull.
+
+**Rejected.**
+
+- A UI size that counts from the next start, through `GPUI_X11_SCALE_FACTOR`: it works on X11 only, and a person sees no change when they choose one.
+- A patch or a fork of GPUI: it is smaller, but each new version of GPUI needs it again, and Windows and macOS would build from it too.
+
 ## 2027-01-02: The desktop app on Linux is the package `lanjut-desktop`, built on Ubuntu 22.04
 
 **Decision.** `apps/desktop/scripts/linux-package.ts` builds the program in a container of Ubuntu 22.04 and makes a `.deb` for amd64. The package, the program, the desktop entry, the icon, and the app id of the window have one name: `lanjut-desktop`. Windows and macOS keep the app id `Lanjut`. The package has no maintainer script.

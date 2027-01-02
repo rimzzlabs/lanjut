@@ -63,7 +63,10 @@ for Debian 13. The first build took about 7 minutes with 12 cores. `--no-build` 
 | Remove  | `sudo apt remove lanjut-desktop`                                      |
 
 - The résumés are in `~/.local/share/Lanjut`. The package has no script, so an upgrade and a removal never
-  touch them. To take a build with the same version number again, use `sudo apt reinstall` with the file.
+  touch them.
+- For a second build of the same version, add `--again=2` to the command of the package. It makes
+  `0.1.0+2`, and apt takes that as an upgrade. With the same version number, apt leaves the package out
+  when its size in the control file is the same too.
 - The older Lanjut app has the package `lanjut`, with its own program, entry, icon, and data. Both can be
   installed at the same time.
 - The name of the desktop entry, the icon, and the app id of the window are all `lanjut-desktop`
@@ -105,7 +108,7 @@ The `.deb` was tested in clean containers of Ubuntu 22.04, 24.04, and 26.04 and 
 with apt, starts in X11, in X11 with OpenGL, and in Wayland, upgrades, and leaves no file behind. It also
 installs beside the older Lanjut 0.26.2, in both orders. The one fault is the black window of the table
 above. In GNOME Shell 50, with no monitor, the window belongs to "Lanjut Desktop" in Wayland and in X11,
-also with the older app installed. Nobody installed the package on a real desktop yet.
+also with the older app installed. A person then installed it with apt on the real Ubuntu 26.04 (GNOME, 2560 by 1440 at 100 percent) and started it. `dpkg -V` found no change in its files.
 
 The frame of the app was tested on the same computer, in Wayland and in X11, in a second GNOME Shell 50
 with no monitor. A script moved the pointer there and took pictures. The person did not go through this
@@ -133,7 +136,26 @@ Copy and paste with format was tested in the same way, with a clipboard of its o
 | The end            | After the app closes, the words of the last copy stay on the clipboard, without their format                                                                                                         |
 | No X server        | In GNOME on Wayland, a paste gives the words only                                                                                                                                                    |
 
-Written for Linux, and not tried in a real window: the message when a file dialog does not open.
+The file dialogs were tested in the same way, with the program of the package and the real portal of
+GNOME, in Wayland and in X11:
+
+| Part             | What the test showed                                                                                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Save             | A PDF, a DOCX, and a JSON land in the folder of the dialog, with the name that the app suggests. `pdftotext` reads the whole résumé from the PDF                |
+| Open             | A JSON comes back with every word. A PDF comes back as a new résumé. It has no links behind the names of companies, because the PDF shows only the names        |
+| Cancel           | The dialog closes, and nothing changes                                                                                                                          |
+| Without a portal | A note says "The export did not finish" or "The file dialog did not open", with the reason in the words of the system. It does not say which package is missing |
+
+The UI size was tested in the same way, on a screen of 2560 by 1440, in Wayland and in X11:
+
+| Part                | What the test showed                                                                                                                                                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Automatic           | 128 percent there, and 100 percent on a second screen of 1366 by 768. It changes when the window goes to the other screen                                                                                                               |
+| Change              | By the list in Settings, by Preferences, by Ctrl with plus, minus, and 0, and by Ctrl with the wheel, while the app runs. The letters stay sharp. The page keeps its size on the screen, and grows only when it is below the least size |
+| Least size          | 900 by 600 points of the app, so 1152 by 768 at 128 percent                                                                                                                                                                             |
+| Frame               | The shadow, the edges, half a screen, the maximized window, the drag, and the menu of the window are right at 128 percent. The saved size stays the same over three starts                                                              |
+| Input method        | GNOME and IBus get the place of the caret, to the point, in a field of one line and in a long text. Wayland was also read at 100 and 200 percent                                                                                        |
+| Clipboard and files | Copy, cut, and paste with format, and a picture that is dropped on the photo, work at 128 percent                                                                                                                                       |
 
 ## What does not work
 
@@ -142,13 +164,15 @@ Written for Linux, and not tried in a real window: the message when a file dialo
 | Frame of the system             | Where the system keeps its own frame, as on X11 without a compositor, the strip stays there without buttons, and it is empty. Nobody saw this on a real desktop                              |
 | Resize inside the edge          | Over the strip and the sheets, only the outer 4 points of an edge resize the window. gpui-component puts its edge below them                                                                 |
 | Paste from a program that hangs | In a field of one line, GPUI reads the clipboard by itself. The window then stands still for 4 seconds in Wayland, and for up to 4 seconds for each type in X11                              |
-| UI size                         | Hidden, as on macOS (`scale/native_linux.rs`)                                                                                                                                                |
+| Least size in Wayland           | After a change to a smaller UI size, the window cannot get as small as it could. The next start corrects it, because Wayland takes the least size only as the window opens                   |
+| A screen that stands            | In Wayland, Automatic takes it as one that lies, because GPUI does not say that the screen is turned                                                                                         |
+| Saved place in X11              | After a resize at the left or the upper edge, the old position is saved until the next move. GPUI leaves the position out of a resize                                                        |
 | Reduced motion                  | The app does not read the setting of the desktop, so "System" shows every motion                                                                                                             |
 | Older résumés                   | The note about the older Lanjut does not show: `old_lanjut.rs` knows only the folders of Windows and macOS. Lanjut 1.8 had a `.deb`, an `.rpm`, and an AppImage, so a Linux folder can exist |
 | No font on the system           | The app ends with a panic in `gpui_component::init`. The `.deb` depends on one. The next packages need one too (seen on Arch without `ttf-dejavu`)                                           |
 
-Nobody tested: KDE, fractional scaling, two screens, the file dialogs, an input method, most of the
-keys, Mint, and how fast the app is. The frame has had no test on sway, or with the Ubuntu extensions of
+Nobody tested: KDE, fractional scaling, an input method with a list of words, such as one for Chinese,
+most of the keys, Mint, and how fast the app is. The frame has had no test on sway, or with the Ubuntu extensions of
 GNOME, such as its tiling assistant. Copy and paste with format has had no test outside GNOME 50. On
 sway and KDE, a paste should take another way than in GNOME, and nobody saw that way work.
 
@@ -164,14 +188,16 @@ open (`placement.rs`).
 
 ## Next steps, in this order
 
-These parts are done: the look at the real Ubuntu, one title bar, the drag, the buttons, the shadow, copy and paste with format, and the `.deb`. `docs/decisions.md` says why the app draws its own frame, and how it gets to
+These parts are done: the look at the real Ubuntu, one title bar, the drag, the buttons, the shadow, copy and paste with format, the `.deb`, and the UI size. `docs/decisions.md` says why the app draws its own frame, and how it gets to
 the clipboard.
 
 1. The side and the order of the buttons that the desktop wants (`cx.button_layout()`).
 2. The next packages: `.rpm`, then AUR. `scripts/linux-package.ts` builds once (`build`) and puts the files of a package in one folder (`stage`). Each format is then one more function beside `deb`.
 
 The parts for Linux are in `crates/app/src/linux.rs`, `linux/`, and `scale/native_linux.rs`. The frame
-is `linux/frame.rs`, and the clipboard is `linux/clipboard.rs` with one file for each system. A shared
+is `linux/frame.rs`, and the clipboard is `linux/clipboard.rs` with one file for each system. The UI size
+is `linux/layer.rs` with its folder (see `docs/decisions.md`). Its test `lists.rs` compares it with the
+traits of GPUI, so run the tests after each update of GPUI. A shared
 file never asks `viewport_size()` for the room of the page, because that counts the shadow too. It asks
 `visible.rs`. The shared files have only short `cfg(target_os = "linux")` lines. Keep it so, because the
 same files build on Windows and macOS.
