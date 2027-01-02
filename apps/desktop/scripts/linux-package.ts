@@ -72,8 +72,8 @@ const FONT = "fonts-dejavu-core | fonts-noto-core | fonts-liberation";
 /** The names of the keys, for the keyboard library that we carry. */
 const KEYS = "xkb-data";
 const RECOMMENDS = [
-  // The driver of a graphics card. Without the first, the app takes OpenGL. A
-  // plain Ubuntu 22.04 with the older app has none, so it is not in Depends.
+  // The driver of a graphics card. Each desktop has the first, but a plain
+  // Ubuntu 22.04 with the older app does not. In Depends it would stop `dpkg -i`.
   "libvulkan1",
   "mesa-vulkan-drivers | vulkan-icd",
   "libgl1-mesa-dri",

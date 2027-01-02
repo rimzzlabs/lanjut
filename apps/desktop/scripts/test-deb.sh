@@ -68,8 +68,9 @@ check "the files belong to root, and no other person can write them" none \
   "$(files_of $name | xargs -d '\n' stat -c '%U:%G %a %n' | grep -vE '^root:root (644|755) ' || true)"
 
 # The tools of the test come after the package, so they hide no missing library.
-apt-get install -y --no-install-recommends dbus imagemagick openbox procps wmctrl x11-utils \
-  xdotool xvfb grim sway >>/out/apt.log 2>&1
+# Each desktop has Vulkan. Only the updater of the older app does not bring it.
+apt-get install -y --no-install-recommends libvulkan1 mesa-vulkan-drivers dbus imagemagick openbox \
+  procps wmctrl x11-utils xdotool xvfb grim sway >>/out/apt.log 2>&1
 chmod 777 /out
 for kind in x11 x11-gl wayland; do
   cp -r "$data" "/tmp/data-$kind"
