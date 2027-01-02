@@ -146,6 +146,10 @@ GNOME, in Wayland and in X11:
 | Cancel           | The dialog closes, and nothing changes                                                                                                                          |
 | Without a portal | A note says "The export did not finish" or "The file dialog did not open", with the reason in the words of the system. It does not say which package is missing |
 
+The splash was measured from the first frame that GNOME shows. In Wayland, on a free graphics card, the
+mark moves after 0.12 seconds, goes to the sidebar after 1.02, and is there after 1.27. On a card that
+another program uses fully, it goes at about the same time and is there after 2.4 seconds.
+
 The UI size was tested in the same way, on a screen of 2560 by 1440, in Wayland and in X11:
 
 | Part                | What the test showed                                                                                                                                                                                                                    |
