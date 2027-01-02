@@ -2,7 +2,38 @@
 
 This document lists the decisions about Lanjut that the code cannot explain by itself, for developers. Each entry says what was decided, why, and what was rejected. The newest entry is first.
 
+## 2027-01-02: The desktop app replaces the older Lanjut on Linux and brings its documents over
+
+This replaces two decisions below: the one about the note on Linux, and the name in the one about the package.
+
+**Decision.** The new app is the next version of Lanjut. On Linux its package, its program, its icon, and its app id are `lanjut`, and its entry is `Lanjut.desktop`, as in the versions up to 1.8. At the first start it reads the documents of the older app by itself, from the files of the web view, and merges them into the library. It works on a copy, so the older files never change. `rusqlite` 0.44 with its own SQLite is a dependency of `crates/core`, for Linux only.
+
+**Why.**
+
+- A person who updates wants to find their documents. Most would not export, restore, or read steps. They would leave.
+- The updater of the older app takes the newest release, so an update with the same name reaches the people who have the older one.
+- WebKitGTK keeps IndexedDB in SQLite, in a form that its source describes. A test with the real 0.26.2 and 1.8.2 gave each record as their own web view reads it.
+- While the older app runs, and after a crash, its data is in the `-wal` file beside the database. SQLite itself reads that in the right way. A small reader of our own could lose a résumé there.
+- The desktop versions wrote schema 23 to 27 only, so five steps are enough. A test compares each one with the code of the web app.
+
+**What follows.**
+
+- The version must be higher than the last one of the older app. `Cargo.toml` says 2.0.0 for now.
+- The program grows by about 2 MB. The Windows program does not get SQLite.
+- The note with the steps for a backup is the last way out on Linux, when the files are damaged. Windows and macOS still show it, because nothing reads their files yet.
+- `lanjut-mcp`, the program for AI assistants, goes away with the update.
+- The updater of the older app calls `dpkg -i`, which installs no missing library. So the package carries `libxkbcommon`, `libxkbcommon-x11`, and `libxcb-xkb` of Ubuntu 22.04: a new Ubuntu 26.04 desktop has no `libxkbcommon-x11-0`, and the program could not start there. The program takes our three always, because parts of two versions cannot work together. They get no update from the system.
+- The app knows the forms of WebKit up to version 17. The older app is the last one that writes them, but a newer web view under it can still change them.
+
+**Rejected.**
+
+- A hidden web view that reads the older data: the package would need WebKitGTK again, only for the first start.
+- A last version of the older app that writes a file: a person who skips that version finds an empty library.
+- The documents through a backup that the person makes: see the first reason.
+
 ## 2027-01-02: The note about the older Lanjut shows on Linux too
+
+Replaced by the entry above: the app now reads the older files on Linux.
 
 **Decision.** On Linux, the desktop app asks whether `com.rimzzlabs.lanjut` exists beside its own data folder, by the same rule of XDG. It never opens that folder. Only the older app writes a backup, as on Windows and macOS.
 
@@ -56,6 +87,8 @@ This document lists the decisions about Lanjut that the code cannot explain by i
 - A patch or a fork of GPUI: it is smaller, but each new version of GPUI needs it again, and Windows and macOS would build from it too.
 
 ## 2027-01-02: The desktop app on Linux is the package `lanjut-desktop`, built on Ubuntu 22.04
+
+The name is replaced by the first entry of this page: the package is `lanjut`. The rest of this entry stays.
 
 **Decision.** `apps/desktop/scripts/linux-package.ts` builds the program in a container of Ubuntu 22.04 and makes a `.deb` for amd64. The package, the program, the desktop entry, the icon, and the app id of the window have one name: `lanjut-desktop`. Windows and macOS keep the app id `Lanjut`. The package has no maintainer script.
 

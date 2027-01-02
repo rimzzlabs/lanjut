@@ -52,62 +52,118 @@ Run this from the root of the repository. It needs Docker, Bun, rustup, and the 
 bun apps/desktop/scripts/linux-package.ts
 ```
 
-It makes `apps/desktop/target/package/lanjut-desktop_<version>_amd64.deb`, for Ubuntu 22.04 and newer and
+It makes `apps/desktop/target/package/lanjut_<version>_amd64.deb`, for Ubuntu 22.04 and newer and
 for Debian 13. The first build took about 7 minutes with 12 cores. `--no-build` takes the build that is there.
 
 | To      | Run                                                                   |
 | ------- | --------------------------------------------------------------------- |
-| Install | `sudo apt install ./lanjut-desktop_<version>_amd64.deb`               |
-| Start   | Open "Lanjut Desktop" from the list of apps, or run `lanjut-desktop`  |
+| Install | `sudo apt install ./lanjut_<version>_amd64.deb`                       |
+| Start   | Open "Lanjut" from the list of apps, or run `lanjut`                  |
 | Upgrade | Close the app, then install the `.deb` with the higher version number |
-| Remove  | `sudo apt remove lanjut-desktop`                                      |
+| Remove  | `sudo apt remove lanjut`                                              |
 
 - The résumés are in `~/.local/share/Lanjut`. The package has no script, so an upgrade and a removal never
   touch them.
 - For a second build of the same version, add `--again=2` to the command of the package. It makes
-  `0.1.0+2`, and apt takes that as an upgrade. With the same version number, apt leaves the package out
+  `2.0.0+2`, and apt takes that as an upgrade. With the same version number, apt leaves the package out
   when its size in the control file is the same too.
-- The older Lanjut app has the package `lanjut`, with its own program, entry, icon, and data. Both can be
-  installed at the same time.
-- The name of the desktop entry, the icon, and the app id of the window are all `lanjut-desktop`
-  (`linux::APP_ID`). The desktop finds the name and the icon of a window by it. A test compares them.
+- The package has the name `lanjut`, as the app before it (up to 1.8). So its version must be higher than
+  the last one of that app, and apt replaces it. The program is `/usr/bin/lanjut` and the entry is
+  `Lanjut.desktop`, as before, so an icon in the dock stays. The next part says what happens to the résumés.
+- The app id of the window is `lanjut` (`linux::APP_ID`), and the entry has it as `StartupWMClass`. The
+  desktop finds the name and the icon of a window by it. A test compares them.
 - The build runs in a container of Ubuntu 22.04 (`linux/Dockerfile`), as the person and not as root. The
   script stops if the program needs a glibc above 2.35, holds the smoke test, or is not stripped.
 - `dpkg-shlibdeps` names the libraries that the program links. `OPENS` in the script names those that it
-  opens when it runs: OpenGL, Vulkan, and Wayland. All the names are the same in Ubuntu 22.04, 24.04, and
+  opens when it runs: OpenGL and Wayland. All the names are the same in Ubuntu 22.04, 24.04, and
   26.04 and in Debian 13.
+- `usr/lib/lanjut` holds three small libraries for the keyboard, from Ubuntu 22.04 (`CARRIED` in the script).
+  The program takes them and not the ones of the system. The next part says why.
 - Nothing is signed or published.
 
+### The update from the older app
+
+The older app (up to 1.8) looks for updates by itself. It asks for `latest.json` of the newest release on GitHub,
+downloads the `.deb`, checks its signature, and runs `pkexec dpkg -i` (`tauri-plugin-updater` 2.11.0).
+
+- **dpkg installs no missing library.** The program is then there and cannot start. So each library in `Depends`
+  must be one that the older app already needed. A new Ubuntu 26.04 desktop has no `libxkbcommon-x11-0`, and so
+  the package carries it. `scripts/test-deb.sh` with the older `.deb` checks this in a plain system. Run it after
+  each change of `Depends`.
+- A plain Ubuntu 22.04 with the older app has no `libvulkan1`, but each desktop of it that we looked at does. So
+  that library is in `Recommends`, and dpkg does not stop on it. Without it, the app draws with OpenGL in X11.
+  In Wayland it then opened no window on our virtual screen.
+- **For a release:** `latest.json` needs the new version and an entry for each kind of package, with a signature by
+  the key of the older app. Without that key no older app takes the update. A person with the AppImage or the
+  `.rpm` needs an entry of that kind, which nobody makes yet.
+- The real updater was not tested with this package. It takes only files with that signature, and its address is
+  fixed in the program.
+
 `scripts/test-deb.sh` tests the package in a new container. It installs, starts, upgrades, and removes the
-app, also beside the older one. Its first lines show how to run it.
+app, also over the older one. Its first lines show how to run it.
 
-## Résumés from the older Lanjut
+## The move from the older Lanjut
 
-The older Lanjut keeps its résumés in `~/.local/share/com.rimzzlabs.lanjut`, or under `$XDG_DATA_HOME`. The
-new app never opens that folder. It only asks whether the folder exists, and an empty library then shows the
-note with the steps. With a résumé in the library, the note does not show, but the steps are the same:
+The older Lanjut (up to 1.8) kept its documents in the storage of a web view, in
+`~/.local/share/com.rimzzlabs.lanjut`, or under `$XDG_DATA_HOME`. At the first start, the new app brings
+them over by itself, behind the splash. The person does nothing. One message says how many résumés came.
 
-1. Open the older app ("Lanjut" in the list of apps). Version 0.19.0 and newer can write a backup, so 0.26.2
-   needs no update. Its message about 1.8.2 can wait ("Not now").
-2. Go to "Profiles", open a profile, and choose "Download backup". Do this once for each profile, and give
-   each file its own name.
-3. Open "Lanjut Desktop". Press the round profile button at the top right, and choose "Restore from backup".
-   Pick a file, and confirm. Do this once for each file.
-4. Look at the résumés of each profile. The same menu changes the profile.
-5. Then the older app can go: `sudo apt remove lanjut`. Its data stays in its folder.
+The code is in `crates/core/src/older/`:
 
-A version before 0.19.0 has no "Backup". Put the `.deb` of the [release 1.8.2](https://github.com/rimzzlabs/lanjut/releases/tag/v1.8.2)
-over it first: `sudo apt install ./Lanjut_1.8.2_amd64.deb`. Nobody tested that step from a version so old.
+| File        | What it does                                                                          | For             |
+| ----------- | ------------------------------------------------------------------------------------- | --------------- |
+| `files.rs`  | Finds the databases, copies them, and reads the records with SQLite (`rusqlite`)      | Linux           |
+| `webkit.rs` | Reads one value in the form of WebKit                                                 | Linux and macOS |
+| `steps.rs`  | Brings a document from schema 23 to 28. The first desktop version wrote 23            | Each system     |
+| `bring.rs`  | Merges the records into the library, keeps the raw ones, and remembers what came over | Each system     |
 
-Tested in containers of Ubuntu 26.04, with invented résumés and the real packages:
+- **The older files never change.** The app copies each database with the `-wal` file beside it, because an
+  app that runs or that crashed can have all its data there. If a file changes during the copy, the app
+  copies again. Only the copy is opened, and it goes away after that.
+- **What comes over:** résumés with their photos, profiles, the active profile, the text that a PDF import
+  could not place, and the language, the theme, the motion, the view of the library, the folded sidebar, the
+  Developer mode, and the tours that the person saw. A setting of the new app stays.
+- **What does not:** the last open résumé, the state of the old updater, and the old copies that the app made
+  before a schema change. They stay in the older folder. No desktop version had cover letters or job
+  applications.
+- **A library that is not empty:** the documents merge by their id, and the newer edit stays.
+- **`older.json`** in the data folder says that the move is done, and lists each document that came. So a
+  document that the person deletes does not come back. A start that was stopped has no such file, and the next
+  start does the move again.
+- **The older app is still open:** SQLite holds a lock on its documents or its settings then, which
+  `/proc/locks` lists. The app
+  waits for 2 seconds, takes what is there, and asks the person to close the older one. The next start looks
+  again and takes the last changes.
+- **A document that cannot be read** never stops the others. The library names it, as it does for each file
+  that it cannot open. `older/` in the data folder keeps every document as the older app stored it.
+- **Files that are damaged:** the app takes each record that it can still reach, says that some documents are
+  missing, and tries again at the next start. Only then, and with an empty library, the note with the steps
+  for a backup shows (`old_lanjut.rs`). Those steps need the older app, which the update replaced. The
+  AppImage of [release 1.8.2](https://github.com/rimzzlabs/lanjut/releases/tag/v1.8.2) starts beside this one.
+- With `LANJUT_DATA_DIR`, the app is a test, and it does not look at the older folder.
 
-| Part                 | What the test showed                                                                                                                                                                               |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Folder               | The `.deb` of 0.26.2 and of 1.8.2 and the AppImage of 1.8.2 use the same one. The `.deb` of 0.26.2 was also started with `XDG_DATA_HOME` set, empty, and relative: it follows the rule of this app |
-| Update to 1.8.2      | All résumés and profiles of 0.26.2 are there. The backup of a profile is the same in both versions, apart from its time                                                                            |
-| Restore              | Each field, the photo, the template, the font, the sizes, the order, a hidden section, and the dates are the same as in the storage of the older app. The three link fields are now one list       |
-| Note                 | It shows with the folder and no résumé, its link opens the release page, its button opens the file dialog, and it goes after the first restore                                                     |
-| Remove the older app | `apt remove` and `apt purge` change no file of its data. After a new install, all the résumés are there                                                                                            |
+The fixtures in `crates/core/tests/fixtures/older` are what the real 0.26.2 and 1.8.2 wrote, with invented
+résumés. `dump.json` in each is what their own web view read.
+
+### The program for AI assistants
+
+Version 1.8 also had `/usr/bin/lanjut-mcp`, for AI assistants. This app has nothing like it, so the update
+removes that program. An assistant that was set up with it then says that it cannot start the server "lanjut".
+The person removes that entry from the settings of the assistant. Their documents do not change.
+
+### Windows
+
+Nothing reads the older files there yet, so the note with the steps still shows. This is what we know. It
+comes from Chromium on Linux with the same records, and nobody has looked at a Windows PC:
+
+- The documents should be in `%LOCALAPPDATA%\com.rimzzlabs.lanjut\EBWebView\Default\IndexedDB\http_tauri.localhost_0.indexeddb.leveldb`.
+  That is a LevelDB database and not SQLite. The newest records are in its `.log` file and the others in
+  `.ldb` files, which are packed with Snappy.
+- The values have the form of V8 (`ValueSerializer`), with a header of Blink before them. Chromium can pack a
+  large value, such as a résumé with a photo, or put it in a file of its own in `.indexeddb.blob`.
+- The settings are in `Local Storage\leveldb` beside that folder.
+- So Windows needs its own source of `Record`s: a reader for LevelDB, Snappy, and V8. The rest is there
+  (`steps.rs` and `bring.rs`).
 
 ## What works
 
@@ -132,12 +188,30 @@ On a real Ubuntu 26.04 (GNOME, AMD RX 6600 with the RADV driver), a person saw t
 correctly in Wayland and in X11. In X11 it showed two title bars then. After the app got a frame of its
 own, the person tried the window on the same desktop again and said "good".
 
-The `.deb` was tested in clean containers of Ubuntu 22.04, 24.04, and 26.04 and of Debian 13. It installs
-with apt, starts in X11, in X11 with OpenGL, and in Wayland, upgrades, and leaves no file behind. It also
-installs beside the older Lanjut 0.26.2, in both orders. The one fault is the black window of the table
-above. In GNOME Shell 50, with no monitor, the window belongs to "Lanjut Desktop" in Wayland and in X11,
-also with the older app installed. A person then installed it with apt on the real Ubuntu 26.04 (GNOME, 2560 by 1440 at 100 percent) and started it. `dpkg -V` found no change in its files.
-The same person then installed `0.1.0+2` there, and said that the UI size and the splash feel right.
+The `.deb` 2.0.0 was tested in clean containers of Ubuntu 22.04, 24.04, and 26.04 and of Debian 13
+(`test-deb.sh`). dpkg alone puts it over the older 1.8.2, as the updater does, and no file of the older app
+stays. It then starts in X11, in X11 with OpenGL, and in Wayland, upgrades, and leaves no file behind. The one
+fault is the black window of the table above. Nobody has installed 2.0.0 on a real desktop yet.
+
+The move was tested in containers of Ubuntu 24.04 and 26.04, from the real 0.26.2 and the real 1.8.2, with
+invented documents that those versions made. The windows were on a virtual screen in X11:
+
+| Part                       | What the test showed                                                                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| First start                | Each value of each résumé and profile is the same as in the web view of the older app, with photos and dates. Only the planned changes are there: the links, the text about a company, and the schema number |
+| Settings                   | The theme, the motion, the language, the view, the folded sidebar, and the active profile come over                                                                                                          |
+| The older files            | Their checksums are the same before and after                                                                                                                                                                |
+| Second start               | A résumé that was deleted stays away                                                                                                                                                                         |
+| A library with résumés     | They stay, with their settings, and the older ones come beside them                                                                                                                                          |
+| A stop in the middle       | The app was killed 41 times while it wrote. The next start brought all the documents, and none twice                                                                                                         |
+| The older app is open      | The move does not say that it is done, and the person reads why. This also holds while the older app shows its splash only. The next start finishes it                                                       |
+| A damaged database         | The documents that can be read come. With none, the note with the steps shows                                                                                                                                |
+| A document nobody can read | It stays as a raw file, and the library names it                                                                                                                                                             |
+
+On the real Ubuntu 26.04 (GNOME, 2560 by 1440 at 100 percent), a person installed the packages before this
+one with apt (`lanjut-desktop` 0.1.0 and `0.1.0+2`) and started them. `dpkg -V` found no change in the files,
+and the person said that the UI size and the splash feel right. In GNOME Shell 50, with no monitor, the
+window belonged to the entry of that package, in Wayland and in X11.
 
 The frame of the app was tested on the same computer, in Wayland and in X11, in a second GNOME Shell 50
 with no monitor. A script moved the pointer there and took pictures. The person did not go through this
@@ -220,7 +294,7 @@ open (`placement.rs`).
 
 ## Next steps, in this order
 
-These parts are done: the look at the real Ubuntu, one title bar, the drag, the buttons, the shadow, copy and paste with format, the `.deb`, the UI size, and the note about the older Lanjut. `docs/decisions.md` says why the app draws its own frame, and how it gets to
+These parts are done: the look at the real Ubuntu, one title bar, the drag, the buttons, the shadow, copy and paste with format, the `.deb`, the UI size, and the move from the older Lanjut. `docs/decisions.md` says why the app draws its own frame, and how it gets to
 the clipboard.
 
 1. The side and the order of the buttons that the desktop wants (`cx.button_layout()`).

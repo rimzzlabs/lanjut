@@ -32,6 +32,25 @@ The app comes from the `ship` profile, which makes it smaller and takes far long
 - The signature is ad hoc, so macOS refuses the first start of a downloaded copy. The person can allow it in System Settings, Privacy & Security, with "Open Anyway".
 - A release without this question needs a membership of the Apple Developer Program, a "Developer ID Application" certificate, a signature with a time stamp, and a notarization of the image with `xcrun notarytool` and `xcrun stapler`.
 
+## The name, and the move from the older Lanjut
+
+On Linux, this app has the name of the older Lanjut, replaces it, and brings its documents over at the first start
+(`LINUX.md`, "The move from the older Lanjut"). On macOS nothing of this is done. To do it:
+
+- The older app is `Lanjut.app` with the identifier `com.rimzzlabs.lanjut`. An update replaces it only with the
+  same file name. Its updater takes a `.app.tar.gz` with a signature, from `latest.json` of the newest release.
+- This app has the identifier `org.lanjut.desktop`. Decide if it takes the older one. With another identifier,
+  macOS sees another app: the place in the Dock and the permissions start anew.
+- The values have the form of WebKit, as on Linux, so `webkit.rs`, `steps.rs`, and `bring.rs` can stay as they are.
+  `files.rs` is for Linux only now, and `rusqlite` too (`crates/core/Cargo.toml`).
+
+Look at these on a Mac first, with invented résumés in the real 0.26.2 and 1.8.2:
+
+1. Where is `IndexedDB.sqlite3`? We expect it under `~/Library/WebKit/com.rimzzlabs.lanjut/WebsiteData`. Nobody has looked.
+2. Are the names of the tables and the version of the values the same as on Linux? `webkit.rs` reads versions up to 17.
+3. Can this app read that folder without a question from macOS?
+4. How does it see that the older app is open? `/proc/locks` is only on Linux.
+
 ## The window
 
 The window has the buttons of macOS, and the app draws none. The bar of the page is at the top edge, and

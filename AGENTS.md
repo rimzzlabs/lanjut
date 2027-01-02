@@ -180,7 +180,8 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
 
 - `apps/desktop` is native GPUI. No webview and no telemetry. Only the feedback form uses the network, and never with résumé text (`crates/app/src/feedback/`). It posts a report to `lanjut.org` when the person presses Send, and it sends the words of the title there when the typing pauses, to look for similar issues. Links open in the browser. `feedback/outside.rs` holds the real addresses, and a smoke test never gets them. Its README lists what works and the commands.
 - `crates/core` mirrors `packages/resume/src` and the 20 web templates. A template there is one row of measures in `templates.rs`, and `presets.rs` holds the gallery presets. A change to the document shape, the interchange, the backup, a section rule, a template, or a preset must reach it too. Write the fixtures again with `bun apps/desktop/scripts/generate-fixtures.ts`, then run `cargo test --workspace` in `apps/desktop`. The fixtures are the web code's own output.
-- It reads and writes schema version 28 only. It has no migration ladder: it refuses an older or a newer document and never replaces its file.
+- It reads and writes schema version 28 only. It refuses an older or a newer document in its library and never replaces its file. Only the move from the older Lanjut climbs: `crates/core/src/older/steps.rs` takes a document from schema 23 to 28. A new schema version needs its step there too, and `scripts/generate-fixtures.ts` writes the cases from the web code.
+- On Linux, the first start brings the documents of the older Lanjut (up to 1.8) over from the files of its web view (`crates/core/src/older/`, and `apps/desktop/LINUX.md`). It opens a copy only, and never writes in the older folder. Windows and macOS show a note instead (`old_lanjut.rs`).
 - The preview and the PDF draw the same marks (`scene.rs`). Do not draw a page in the window in another way.
 - On Linux, `crates/app/src/linux/layer.rs` stands between GPUI and its platform and makes the UI size. After an update of GPUI, run its test `lists.rs`: it fails when a trait of GPUI has a method that the layer does not pass on.
 - The copy of the interface is in `crates/app/src/copy.rs` and `crates/app/src/copy/`. A `Word` is a `Key` of the web messages, which `crates/core/build.rs` puts in the app, or an `Own` text that only this app has, in English. A test checks each key and each value of a message against `packages/i18n/messages`.
@@ -195,7 +196,8 @@ Contact labels (`Resume.contactLabels`) show a short text in place of an email o
   not released yet: a person builds its installer with
   `bun apps/desktop/scripts/installer.ts` on Windows, or its `.deb` with
   `bun apps/desktop/scripts/linux-package.ts` on Linux (`apps/desktop/LINUX.md`),
-  and nothing signs or publishes them. A part of
+  and nothing signs or publishes them. On Linux it has the name `lanjut` and
+  replaces the older app, so its version stays above the last one of that app. A part of
   the program that comes from another project needs its license in
   `apps/desktop/scripts/licenses.ts`. Until a release,
   `/download` stays as a `noindex` page that tells desktop users how to move their

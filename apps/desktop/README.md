@@ -79,6 +79,9 @@ One file installs Lanjut for the person who opens it, with no administrator, in 
   Start menu and in the installed apps of Windows. The window still says Lanjut. The older Lanjut (1.8) has an
   entry `Lanjut`, which this installer never replaces or removes. The installed file is
   `lanjut-desktop.exe`, because the older setup ends each `lanjut.exe` that runs. An update and an uninstall touch only that folder, so the résumés stay.
+  On Linux, this app already has the name of the older one and replaces it. For the same on Windows, change the
+  name of the entry and of the file, and let the setup remove the older app: its NSIS setup and its MSI
+  (upgrade code `d74b5259-696f-51ba-b46e-b015a9db0a89`). Bring the documents over first (LINUX.md, "Windows").
 - The app holds the mutex `org.lanjut.desktop` while it runs (`src/running.rs`). An update and an
   uninstall ask the person to close every Lanjut window first, so Lanjut can save and ask.
 - The exe holds the Visual C++ runtime (`.cargo/config.toml`), because a clean PC does not have it.
@@ -103,9 +106,10 @@ Each résumé is a JSON file in `%APPDATA%\Lanjut\resumes`. It is the web app's 
 - Fields that the app does not know stay in the file.
 - A file that is damaged, or that a newer version wrote, stays as it is. The library lists it.
 - A save replaces the file in one step, and only when nobody else changed it since it was read.
-- The older Lanjut (1.8) kept its résumés in a web view, which this app cannot read. At the start the app
-  asks only whether that folder exists, and an empty library then tells how to bring the résumés over
-  (`src/old_lanjut.rs`). `--smoke-test=old-note` uses an invented folder.
+- The older Lanjut (up to 1.8) kept its documents in the storage of a web view. On Linux, the first start
+  brings them over (`crates/core/src/older/`, and "The move from the older Lanjut" in [LINUX.md](LINUX.md)).
+  Windows and macOS have no reader yet: the app asks only whether that folder exists, and an empty library
+  then tells how to bring the résumés over (`src/old_lanjut.rs`). `--smoke-test=old-note` uses an invented folder.
 
 ## The two crates
 
