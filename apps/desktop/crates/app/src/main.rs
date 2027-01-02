@@ -182,6 +182,10 @@ fn run() {
     let folder = data_dir();
     // A start that fails says why in the window.
     let opened = splash::open(folder.as_ref());
+    old_lanjut::look();
+    if let Ok(store) = &opened {
+        old_lanjut::bring_preferences(store);
+    }
     let settings = opened.as_ref().map(Store::settings).unwrap_or_default();
     let place = placement::Place::read(&settings);
     scale::load(&settings);
@@ -199,7 +203,8 @@ fn run() {
         last_save::watch(cx);
         rescue::install();
         feedback::outside::connect(cx);
-        old_lanjut::look(cx);
+        #[cfg(not(target_os = "linux"))]
+        old_lanjut::tell_at_start(cx);
         cx.on_window_closed(|cx, _| {
             if cx.windows().is_empty() {
                 cx.quit();

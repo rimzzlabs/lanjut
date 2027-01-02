@@ -27,6 +27,7 @@ import {
 } from "../../../packages/resume/src/interchange/markdown";
 import { validateInterchange } from "../../../packages/resume/src/interchange/validate";
 import { createLetter } from "../../../packages/resume/src/letter/create-letter";
+import { runMigrations } from "../../../packages/resume/src/migrations";
 import { createProfile } from "../../../packages/resume/src/profile";
 import { measureReadiness } from "../../../packages/resume/src/readiness";
 import { SAMPLE_RESUMES } from "../../../packages/resume/src/samples";
@@ -57,6 +58,7 @@ const webRequire = createRequire(
 );
 const { createElement } = webRequire("react");
 const { renderToStaticMarkup } = webRequire("react-dom/server");
+const { R } = webRequire("@mobily/ts-belt");
 const { EnvelopeSimpleIcon, LinkIcon, MapPinIcon, PhoneIcon } = webRequire(
   "@phosphor-icons/react",
 );
@@ -382,3 +384,78 @@ writeJson(join(FIXTURES, "backup-v1.json"), {
   photos: backup.photos,
   resumes,
 });
+
+// The documents of the desktop versions before this one, and what the web makes
+// of them. The links get random ids, so their places stand in for them.
+const plain = (value: string) => ({ kind: "plain", value });
+const OLD_LINKS = {
+  website: plain("https://ada.example"),
+  linkedin: plain("linkedin.com/in/ada"),
+  link: plain("github.com/ada"),
+};
+
+function atVersion(schemaVersion: number, fields: Record<string, unknown>) {
+  const { links: _links, ...header } = HARD_RESUME.header;
+  const sections = HARD_RESUME.sections.map((section) => ({
+    ...section,
+    entries: section.entries.map((entry) => {
+      const { companyContext, ...rest } = entry.fields;
+      const isOld = schemaVersion < 24 || companyContext === undefined;
+      return { ...entry, fields: isOld ? rest : entry.fields };
+    }),
+  }));
+  return {
+    ...HARD_RESUME,
+    schemaVersion,
+    header: { ...header, fields: { ...header.fields, ...fields } },
+    sections,
+    contactLabels:
+      schemaVersion < 27
+        ? undefined
+        : { email: "Mail", website: "My site", link: "Code", gone: "Gone" },
+  };
+}
+
+const oldCases = [
+  ...[23, 24, 25, 26, 27].map((version) => ({
+    name: `version ${version}`,
+    before: atVersion(version, OLD_LINKS),
+  })),
+  {
+    name: "empty addresses",
+    before: atVersion(27, { website: plain(" "), linkedin: plain("") }),
+  },
+  { name: "no old address", before: atVersion(27, {}) },
+  {
+    name: "a header of another shape",
+    before: { ...atVersion(27, {}), header: { fields: [] } },
+  },
+  {
+    name: "parts of another shape",
+    before: {
+      schemaVersion: 23,
+      sections: [
+        null,
+        { type: "experience", entries: [null, { id: "a" }, { fields: {} }] },
+        { type: "internship", entries: "none" },
+        { type: "skills", entries: [{ fields: {} }] },
+      ],
+    },
+  },
+  { name: "the newest version", before: HARD_RESUME },
+].map((one) => {
+  const before = JSON.parse(JSON.stringify(one.before));
+  const after = R.toNullable(runMigrations(before));
+  const links = before.schemaVersion < 28 ? (after?.header?.links ?? []) : [];
+  const text = links.reduce(
+    (all: string, link: { readonly id: string }, at: number) =>
+      all.replaceAll(link.id, `link-${at}`),
+    JSON.stringify(after),
+  );
+  return { ...one, before, after: JSON.parse(text) };
+});
+mkdirSync(join(FIXTURES, "older"), { recursive: true });
+writeFileSync(
+  join(FIXTURES, "older/steps.txt"),
+  `${oldCases.map((one) => JSON.stringify(one)).join("\n")}\n`,
+);

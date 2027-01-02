@@ -14,7 +14,7 @@ use crate::templates::TemplatesView;
 use crate::ui;
 use crate::workspace::Workspace;
 
-const SETTING: &str = "language";
+pub const SETTING: &str = "language";
 
 /// Takes the language that the person chose, or the first one of Windows that
 /// Lanjut has.

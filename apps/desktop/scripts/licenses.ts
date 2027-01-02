@@ -151,6 +151,28 @@ function ofCrate(one: Package, all: ReadonlyArray<Package>) {
   return texts.map((text): Notice => ({ part, text }));
 }
 
+/** The crate brings the source of SQLite, and only names its own license. */
+function ofSqlite(all: ReadonlyArray<Package>): ReadonlyArray<Notice> {
+  const crate = all.find((one) => one.name === "libsqlite3-sys");
+  if (!crate) return [];
+  const folder = join(dirname(crate.manifest_path), "sqlite3");
+  const source = readText(join(folder, "sqlite3.h"));
+  const version = /^#define SQLITE_VERSION\s+"(.+)"$/m.exec(source)?.[1];
+  const words = /The author disclaims copyright[\s\S]*?\n\*\*\n\*{20}/.exec(
+    source,
+  );
+  if (!version || !words) throw new Error(`${folder} names no license`);
+  return [
+    {
+      part: `SQLite ${version} (public domain), https://sqlite.org`,
+      text: words[0]
+        .replace(/\n\*{20}$/, "")
+        .replace(/^\*\* ?/gm, "")
+        .trim(),
+    },
+  ];
+}
+
 function decode(html: string): string {
   return html
     .replace(/<[^>]*>/g, "")
@@ -239,6 +261,7 @@ const notices = [
   },
   ...ofPhone(),
   ...ofRust(),
+  ...ofSqlite(crates),
   ...crates.flatMap((one) => ofCrate(one, crates)),
 ];
 

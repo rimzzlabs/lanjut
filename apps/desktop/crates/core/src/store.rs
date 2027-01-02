@@ -51,6 +51,8 @@ impl From<io::Error> for SaveError {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BadFile {
     pub path: PathBuf,
+    /// What the person calls it, when that part can still be read.
+    pub title: Option<String>,
     pub problem: Problem,
 }
 
@@ -100,9 +102,21 @@ fn parse_profile(text: &str) -> Result<Profile, Problem> {
     serde_json::from_str(text).map_err(|error| Problem::Unreadable(error.to_string()))
 }
 
+/// The title of a résumé or the name of a profile, from a file that this app
+/// cannot open. It can also hold a value of the older Lanjut as it was.
+fn title_of(bytes: &[u8]) -> Option<String> {
+    let title = match serde_json::from_slice::<Value>(bytes) {
+        Ok(value) => ["title", "name"]
+            .iter()
+            .find_map(|key| value.get(key)?.as_str().map(str::to_owned)),
+        Err(_) => crate::older::webkit::title(bytes),
+    };
+    title.filter(|title| !title.trim().is_empty())
+}
+
 /// A file name for an id. The hash keeps ids apart that differ only in case or
 /// in a character that a file name cannot hold.
-fn file_name(id: &str) -> String {
+pub(crate) fn file_name(id: &str) -> String {
     let hash = id.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
         (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
     });
@@ -239,7 +253,12 @@ impl Store {
                 Ok(Some(Err(problem))) => problem,
                 Err(error) => Problem::Unreadable(error.to_string()),
             };
-            bad_files.push(BadFile { path, problem });
+            let title = fs::read(&path).ok().and_then(|bytes| title_of(&bytes));
+            bad_files.push(BadFile {
+                path,
+                title,
+                problem,
+            });
         }
         Ok(found)
     }

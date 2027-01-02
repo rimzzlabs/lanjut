@@ -4,7 +4,39 @@
 
 use crate::word::Word::{self, Key, Ours};
 
-/// Lanjut never opens the old folder, so it cannot say that a résumé is there.
+/// The start brought the résumés of the version before this one.
+pub const CAME: Word = Ours([
+    "{count, plural, one {# résumé} other {# résumés}} from your previous version of Lanjut came over.",
+    "{count} CV dari versi Lanjut sebelumnya sudah ada di sini.",
+    "{count, plural, one {# CV de votre version précédente de Lanjut est maintenant ici.} other {# CV de votre version précédente de Lanjut sont maintenant ici.}}",
+    "{count, plural, one {# CV de tu versión anterior de Lanjut ya está aquí.} other {# CV de tu versión anterior de Lanjut ya están aquí.}}",
+    "{count, plural, one {# Lebenslauf aus deiner vorherigen Lanjut-Version ist jetzt hier.} other {# Lebensläufe aus deiner vorherigen Lanjut-Version sind jetzt hier.}}",
+    "{count, plural, one {# currículo da sua versão anterior do Lanjut já está aqui.} other {# currículos da sua versão anterior do Lanjut já estão aqui.}}",
+    "上一版 Lanjut 中的 {count} 份简历已经在这里了。",
+]);
+
+pub const OPEN: Word = Ours([
+    "The previous Lanjut is still open. Close it, then start Lanjut again. Your last changes come over then.",
+    "Lanjut versi sebelumnya masih terbuka. Tutup dulu, lalu buka Lanjut lagi. Perubahan terakhirmu akan ikut pindah.",
+    "La version précédente de Lanjut est encore ouverte. Fermez-la, puis relancez Lanjut. Vos dernières modifications arriveront alors.",
+    "La versión anterior de Lanjut sigue abierta. Ciérrala y vuelve a abrir Lanjut. Tus últimos cambios llegarán entonces.",
+    "Die vorherige Lanjut-Version ist noch offen. Schließe sie und starte Lanjut neu. Dann kommen auch deine letzten Änderungen.",
+    "A versão anterior do Lanjut ainda está aberta. Feche-a e abra o Lanjut de novo. Suas últimas alterações virão então.",
+    "上一版 Lanjut 还开着。请关闭它，再重新启动 Lanjut，最后的修改就会转移过来。",
+]);
+
+pub const MISSED: Word = Ours([
+    "Some documents from your previous version of Lanjut could not come over. They are still on this computer, and Lanjut did not change them.",
+    "Beberapa dokumen dari versi Lanjut sebelumnya belum bisa dipindahkan. Semuanya masih ada di komputer ini, dan Lanjut nggak mengubahnya.",
+    "Certains documents de votre version précédente de Lanjut n'ont pas pu être repris. Ils sont toujours sur cet ordinateur, et Lanjut ne les a pas modifiés.",
+    "No se pudieron traer algunos documentos de tu versión anterior de Lanjut. Siguen en este dispositivo, y Lanjut no los cambió.",
+    "Einige Dokumente aus deiner vorherigen Lanjut-Version konnten nicht übernommen werden. Sie sind noch auf diesem Computer, und Lanjut hat sie nicht verändert.",
+    "Alguns documentos da sua versão anterior do Lanjut não puderam ser trazidos. Eles ainda estão neste computador, e o Lanjut não os alterou.",
+    "上一版 Lanjut 中的部分文档未能转移。它们仍在这台电脑上，Lanjut 没有改动它们。",
+]);
+
+/// The note shows when nothing could be read, so it cannot say that a résumé is
+/// there.
 pub const TITLE: Word = Ours([
     "Résumés from the older Lanjut can still be on this computer",
     "CV dari Lanjut versi lama mungkin masih ada di komputer ini",

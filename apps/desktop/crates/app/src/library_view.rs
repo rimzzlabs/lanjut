@@ -464,14 +464,17 @@ impl LibraryView {
         }
         let row = |(index, file): (usize, &BadFile)| {
             let path = file.path.clone();
-            let name = path.file_name().unwrap_or_default().to_string_lossy();
+            let name = file.title.clone().unwrap_or_else(|| {
+                let name = path.file_name().unwrap_or_default();
+                name.to_string_lossy().into_owned()
+            });
             h_flex()
                 .gap(px(12.0))
                 .child(
                     v_flex()
                         .flex_1()
                         .min_w_0()
-                        .child(div().truncate().text_size(px(14.0)).child(name.to_string()))
+                        .child(div().truncate().text_size(px(14.0)).child(name))
                         .child(ui::muted(problems::problem(&file.problem), 12.0, cx)),
                 )
                 .child(

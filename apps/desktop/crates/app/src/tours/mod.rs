@@ -32,7 +32,7 @@ pub fn place(spot: steps::Spot, cx: &App) -> Option<gpui::Bounds<gpui::Pixels>> 
 use steps::{Step, Tour};
 
 /// The setting with the tours that the person has seen.
-const SEEN: &str = "seenTours";
+pub const SEEN: &str = "seenTours";
 /// The focus contexts of what a person types in, and of an open menu.
 const BUSY: [&str; 3] = ["Input", crate::rich::FIELD, crate::popup::CONTEXT];
 

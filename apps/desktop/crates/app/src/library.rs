@@ -34,8 +34,8 @@ use crate::toast;
 use crate::ui::{self, Look};
 use crate::{avatar, download, files, limit, problems};
 
-const ACTIVE: &str = "activeProfile";
-const LAYOUT: &str = "libraryView";
+pub const ACTIVE: &str = "activeProfile";
+pub const LAYOUT: &str = "libraryView";
 const SORT: &str = "librarySort";
 
 /// How long a deleted résumé can come back.

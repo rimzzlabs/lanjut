@@ -32,6 +32,7 @@ pub mod markdown;
 mod md_nodes;
 pub mod model;
 pub mod moments;
+pub mod older;
 pub mod page_text;
 mod paragraph;
 pub mod pdf;

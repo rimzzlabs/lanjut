@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/core", "crates/app"]
 
 [workspace.package]
-version = "0.1.0"
+version = "2.0.0"
 edition = "2024"
 license = "AGPL-3.0-only"
 authors = ["Rizki Citra"]
@@ -23,6 +23,7 @@ krilla = { version = "0.8.2", default-features = false, features = ["raster-imag
 lanjut-core = { path = "crates/core" }
 nanoid = "0.5"
 raw-window-handle = "0.6"
+rusqlite = { version = "0.44", default-features = false, features = ["bundled"] }
 rustybuzz = "0.20"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }

@@ -19,6 +19,7 @@ use lanjut_core::store::changes::Changes;
 use crate::copy::window as text;
 use crate::motion;
 use crate::moving::{Clock, ask_frame};
+use crate::old_lanjut::{self, Move};
 use crate::theme::{self, Choice};
 use crate::ui::{self, Look};
 use crate::workspace::Workspace;
@@ -122,7 +123,7 @@ pub fn rise<E: gpui::Styled>(part: E, order: usize, cx: &App) -> E {
 enum Phase {
     /// The files are being read. With a store they are, and the mark still
     /// comes in.
-    Loading(Option<Box<(Store, Changes)>>),
+    Loading(Option<Box<(Store, Changes, Move)>>),
     Failed(String),
     /// The mark goes to its place over the first page.
     Leaving(Entity<Workspace>),
@@ -205,6 +206,8 @@ pub struct Splash {
     go: Clock,
     /// The person pressed a key or a button, and does not want to wait.
     hurry: bool,
+    /// What came from the older app. The first page tells it.
+    moved: Move,
     /// Nothing in the splash has the focus, so it hears the keys from here.
     _keys: Subscription,
 }
@@ -244,6 +247,7 @@ impl Splash {
             come: Clock::default(),
             go: Clock::default(),
             hurry: false,
+            moved: Move::None,
             // GPUI presses and releases Alt itself on Windows, to bring the new
             // window to the front. No lone modifier is a wish to go on.
             _keys: cx.observe_keystrokes(|this, event, _, cx| {
@@ -267,6 +271,8 @@ impl Splash {
         };
         self.phase = Phase::Loading(None);
         let read = cx.background_executor().spawn(async move {
+            // The documents of the older app are there before the first look.
+            let moved = old_lanjut::bring(&store);
             // The splash stays until both are done, so they go side by side.
             // The library loads again after them, and then says what it could
             // not read. So no change of another window falls between the two.
@@ -274,7 +280,7 @@ impl Splash {
                 scope.spawn(|| store.load().ok());
                 Changes::new(&store)
             });
-            (store, changes)
+            (store, changes, moved)
         });
         cx.spawn_in(window, async move |this, cx| {
             let read = read.await;
@@ -299,9 +305,10 @@ impl Splash {
         let Phase::Loading(read) = &mut self.phase else {
             return;
         };
-        let Some((store, changes)) = read.take().map(|read| *read) else {
+        let Some((store, changes, moved)) = read.take().map(|read| *read) else {
             return;
         };
+        self.moved = moved;
         let workspace = cx.new(|cx| Workspace::with_changes(store, changes, window, cx));
         workspace.update(cx, |workspace, cx| {
             Workspace::watch_windows(window, cx);
@@ -366,6 +373,8 @@ impl Splash {
                 if is_over {
                     self.phase = Phase::Over(workspace.clone());
                     cx.default_global::<Home>().away = false;
+                    let moved = std::mem::take(&mut self.moved);
+                    window.defer(cx, move |window, cx| old_lanjut::tell(&moved, window, cx));
                 }
             }
             Phase::Failed(_) | Phase::Over(_) => return,

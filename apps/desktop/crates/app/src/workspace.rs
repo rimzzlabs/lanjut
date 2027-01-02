@@ -36,7 +36,7 @@ use crate::{copy, files, motion, moving, placement, titlebar, toast};
 
 const SIDEBAR: &str = "sidebarWidth";
 const PLACE_REST: std::time::Duration = std::time::Duration::from_millis(400);
-const FOLDED: &str = "sidebarFolded";
+pub const FOLDED: &str = "sidebarFolded";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
