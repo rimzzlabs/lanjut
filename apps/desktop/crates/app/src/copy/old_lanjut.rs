@@ -44,13 +44,13 @@ pub const STEPS: [Word; 4] = [
         "在“Backup”下选择“Download backup”。每个档案都要做一次。",
     ]),
     Ours([
-        "Restore the first file here. For each other file, use “Import profile” in the profile menu.",
-        "Pulihkan berkas pertama di sini. Untuk berkas lainnya, pakai “Impor profil” di menu profil.",
-        "Restaurez le premier fichier ici. Pour chaque autre fichier, utilisez « Importer un profil » dans le menu du profil.",
-        "Restaura aquí el primer archivo. Para los demás, usa «Importar perfil» en el menú del perfil.",
-        "Stelle die erste Datei hier wieder her. Nutze für jede weitere Datei „Profil importieren“ im Profilmenü.",
-        "Restaure o primeiro arquivo aqui. Para os outros, use “Importar perfil” no menu do perfil.",
-        "在这里恢复第一个文件。其他文件请用档案菜单中的“导入档案”恢复。",
+        "Restore the first file here. For each other file, use “Restore from backup” in the profile menu.",
+        "Pulihkan berkas pertama di sini. Untuk berkas lainnya, pakai “Pulihkan dari cadangan” di menu profil.",
+        "Restaurez le premier fichier ici. Pour chaque autre fichier, utilisez « Restaurer une sauvegarde » dans le menu du profil.",
+        "Restaura aquí el primer archivo. Para los demás, usa «Restaurar una copia» en el menú del perfil.",
+        "Stelle die erste Datei hier wieder her. Nutze für jede weitere Datei „Aus Backup wiederherstellen“ im Profilmenü.",
+        "Restaure o primeiro arquivo aqui. Para os outros, use “Restaurar backup” no menu do perfil.",
+        "在这里恢复第一个文件。其他文件请用档案菜单中的“从备份恢复”。",
     ]),
 ];
 
@@ -77,3 +77,29 @@ pub const DOWNLOAD: Word = Ours([
     "Baixar o Lanjut antigo",
     "下载旧版 Lanjut",
 ]);
+
+#[cfg(test)]
+mod tests {
+    use lanjut_core::words::{LANGUAGES, word_in};
+
+    use super::*;
+    use crate::copy::shell;
+
+    #[test]
+    fn the_last_step_names_the_button_of_the_profile_menu() {
+        let (Key(label), Ours(steps)) = (shell::RESTORE, STEPS[3]) else {
+            panic!("the button or the step has another kind of text");
+        };
+        for (language, step) in LANGUAGES.into_iter().zip(steps) {
+            let label = word_in(language, label);
+            let quoted = [
+                format!("“{label}”"),
+                format!("« {label} »"),
+                format!("«{label}»"),
+                format!("„{label}“"),
+            ];
+            let named = quoted.iter().any(|name| step.contains(name.as_str()));
+            assert!(named, "{language}: {step} does not name {label}");
+        }
+    }
+}
