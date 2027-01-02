@@ -182,7 +182,12 @@ impl Shown {
 
     /// Whether the window is there for `least` already.
     fn is_past(self, least: Duration, now: Instant) -> bool {
-        self.since.is_some_and(|since| now - since >= least)
+        self.beyond(least, now).is_some()
+    }
+
+    /// How long it is there after `least`.
+    fn beyond(self, least: Duration, now: Instant) -> Option<Duration> {
+        (now - self.since?).checked_sub(least)
     }
 }
 
@@ -329,8 +334,13 @@ impl Splash {
         self.shown.tick(now, Pace::HERE);
         if !waits {
             self.time.here = LONG;
-        } else if self.shown.is_past(Pace::HERE.opens, now) {
-            self.time.here = self.time.arrived(self.come.tick(now));
+        } else if let Some(passed) = self.shown.beyond(Pace::HERE.opens, now) {
+            self.come.tick(now);
+            // With a fixed time to stay, all parts have to be there in time.
+            if matches!(self.phase, Phase::Loading(_)) && !Pace::HERE.stays.is_zero() {
+                self.come.reach(passed);
+            }
+            self.time.here = self.time.arrived(self.come.passed());
         }
         match &self.phase {
             Phase::Loading(read) => {

@@ -87,6 +87,15 @@ impl Clock {
         self.passed += passed.min(STEP.get());
         self.passed
     }
+
+    pub const fn passed(&self) -> Duration {
+        self.passed
+    }
+
+    /// Goes on to `least`, when the frames came too slowly to get there.
+    pub fn reach(&mut self, least: Duration) {
+        self.passed = self.passed.max(least);
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -253,6 +262,19 @@ mod tests {
     use crate::motion::PAGE;
 
     const FRAME: Duration = Duration::from_micros(16_667);
+
+    #[test]
+    fn a_clock_leaves_out_a_long_frame_and_can_still_catch_up() {
+        let (start, mut clock) = (Instant::now(), Clock::default());
+        let second = Duration::from_secs(1);
+        clock.tick(start);
+        assert_eq!(clock.tick(start + second), STEP.get());
+        clock.reach(second);
+        assert_eq!(clock.passed(), second);
+        clock.reach(FRAME);
+        assert_eq!(clock.passed(), second);
+        assert_eq!(clock.tick(start + second + FRAME), second + FRAME);
+    }
 
     fn run(moving: &mut Moving, at: &mut Instant, frames: u32) -> Vec<f32> {
         (0..frames)
